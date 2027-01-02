@@ -9,18 +9,18 @@ const internal = @import("_internal.zig");
 pub const XnSetupResponse_IEsValue = union(enum) {
     none: void,
     global_ng_ran_node_id: *root.GlobalNG_RANNode_ID,
-    tai_support_list: *root.TAISupport_List,
-    served_cells_nr: *root.ServedCells_NR,
-    served_cells_e_utra: *root.ServedCells_E_UTRA,
+    tai_support_list: root.TAISupport_List,
+    served_cells_nr: root.ServedCells_NR,
+    served_cells_e_utra: root.ServedCells_E_UTRA,
     criticality_diagnostics: *root.CriticalityDiagnostics,
-    amf_region_information: *root.AMF_Region_Information,
-    interface_instance_indication: *root.InterfaceInstanceIndication,
+    amf_region_information: root.AMF_Region_Information,
+    interface_instance_indication: root.InterfaceInstanceIndication,
     tnl_configuration_info: *root.TNLConfigurationInfo,
-    partial_list_indicator: *root.PartialListIndicator,
+    partial_list_indicator: root.PartialListIndicator,
     cell_and_capacity_assistance_info_nr: *root.CellAndCapacityAssistanceInfo_NR,
     cell_and_capacity_assistance_info_eutra: *root.CellAndCapacityAssistanceInfo_EUTRA,
     local_ng_ran_node_identifier: *root.Local_NG_RAN_Node_Identifier,
-    neighbour_ng_ran_node_list: *root.Neighbour_NG_RAN_Node_List,
+    neighbour_ng_ran_node_list: root.Neighbour_NG_RAN_Node_List,
     wab_mt_id: *root.WAB_MT_ID,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -48,10 +48,18 @@ pub const XnSetupResponse_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -83,28 +91,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnSetupResponse_IEsValue) runti
             try internal.encode_GlobalNG_RANNode_ID(b, payload);
         },
         .tai_support_list => |payload| {
-            try internal.encode_TAISupport_List(b, payload);
+            try internal.encode_TAISupport_List(b, &payload);
         },
         .served_cells_nr => |payload| {
-            try internal.encode_ServedCells_NR(b, payload);
+            try internal.encode_ServedCells_NR(b, &payload);
         },
         .served_cells_e_utra => |payload| {
-            try internal.encode_ServedCells_E_UTRA(b, payload);
+            try internal.encode_ServedCells_E_UTRA(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .amf_region_information => |payload| {
-            try internal.encode_AMF_Region_Information(b, payload);
+            try internal.encode_AMF_Region_Information(b, &payload);
         },
         .interface_instance_indication => |payload| {
-            try internal.encode_InterfaceInstanceIndication(b, payload);
+            try internal.encode_InterfaceInstanceIndication(b, &payload);
         },
         .tnl_configuration_info => |payload| {
             try internal.encode_TNLConfigurationInfo(b, payload);
         },
         .partial_list_indicator => |payload| {
-            try internal.encode_PartialListIndicator(b, payload);
+            try internal.encode_PartialListIndicator(b, &payload);
         },
         .cell_and_capacity_assistance_info_nr => |payload| {
             try internal.encode_CellAndCapacityAssistanceInfo_NR(b, payload);
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnSetupResponse_IEsValue) runti
             try internal.encode_Local_NG_RAN_Node_Identifier(b, payload);
         },
         .neighbour_ng_ran_node_list => |payload| {
-            try internal.encode_Neighbour_NG_RAN_Node_List(b, payload);
+            try internal.encode_Neighbour_NG_RAN_Node_List(b, &payload);
         },
         .wab_mt_id => |payload| {
             try internal.encode_WAB_MT_ID(b, payload);
@@ -131,115 +139,59 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnSetupResponse_IEsValue {
     const idx = try b.decodeEnumerated(14);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GlobalNG_RANNode_ID = undefined;
-            val_tmp = try internal.decode_GlobalNG_RANNode_ID(b);
             const ptr = try b.create(root.GlobalNG_RANNode_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalNG_RANNode_ID(b);
             return .{ .global_ng_ran_node_id = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TAISupport_List = undefined;
-            val_tmp = try internal.decode_TAISupport_List(b);
-            const ptr = try b.create(root.TAISupport_List);
-            ptr.* = val_tmp;
-            return .{ .tai_support_list = ptr };
+            return .{ .tai_support_list = try internal.decode_TAISupport_List(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ServedCells_NR = undefined;
-            val_tmp = try internal.decode_ServedCells_NR(b);
-            const ptr = try b.create(root.ServedCells_NR);
-            ptr.* = val_tmp;
-            return .{ .served_cells_nr = ptr };
+            return .{ .served_cells_nr = try internal.decode_ServedCells_NR(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ServedCells_E_UTRA = undefined;
-            val_tmp = try internal.decode_ServedCells_E_UTRA(b);
-            const ptr = try b.create(root.ServedCells_E_UTRA);
-            ptr.* = val_tmp;
-            return .{ .served_cells_e_utra = ptr };
+            return .{ .served_cells_e_utra = try internal.decode_ServedCells_E_UTRA(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMF_Region_Information = undefined;
-            val_tmp = try internal.decode_AMF_Region_Information(b);
-            const ptr = try b.create(root.AMF_Region_Information);
-            ptr.* = val_tmp;
-            return .{ .amf_region_information = ptr };
+            return .{ .amf_region_information = try internal.decode_AMF_Region_Information(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.InterfaceInstanceIndication = undefined;
-            val_tmp = try internal.decode_InterfaceInstanceIndication(b);
-            const ptr = try b.create(root.InterfaceInstanceIndication);
-            ptr.* = val_tmp;
-            return .{ .interface_instance_indication = ptr };
+            return .{ .interface_instance_indication = try internal.decode_InterfaceInstanceIndication(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TNLConfigurationInfo = undefined;
-            val_tmp = try internal.decode_TNLConfigurationInfo(b);
             const ptr = try b.create(root.TNLConfigurationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TNLConfigurationInfo(b);
             return .{ .tnl_configuration_info = ptr };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PartialListIndicator = undefined;
-            val_tmp = try internal.decode_PartialListIndicator(b);
-            const ptr = try b.create(root.PartialListIndicator);
-            ptr.* = val_tmp;
-            return .{ .partial_list_indicator = ptr };
+            return .{ .partial_list_indicator = try internal.decode_PartialListIndicator(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CellAndCapacityAssistanceInfo_NR = undefined;
-            val_tmp = try internal.decode_CellAndCapacityAssistanceInfo_NR(b);
             const ptr = try b.create(root.CellAndCapacityAssistanceInfo_NR);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CellAndCapacityAssistanceInfo_NR(b);
             return .{ .cell_and_capacity_assistance_info_nr = ptr };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CellAndCapacityAssistanceInfo_EUTRA = undefined;
-            val_tmp = try internal.decode_CellAndCapacityAssistanceInfo_EUTRA(b);
             const ptr = try b.create(root.CellAndCapacityAssistanceInfo_EUTRA);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CellAndCapacityAssistanceInfo_EUTRA(b);
             return .{ .cell_and_capacity_assistance_info_eutra = ptr };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Local_NG_RAN_Node_Identifier = undefined;
-            val_tmp = try internal.decode_Local_NG_RAN_Node_Identifier(b);
             const ptr = try b.create(root.Local_NG_RAN_Node_Identifier);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Local_NG_RAN_Node_Identifier(b);
             return .{ .local_ng_ran_node_identifier = ptr };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Neighbour_NG_RAN_Node_List = undefined;
-            val_tmp = try internal.decode_Neighbour_NG_RAN_Node_List(b);
-            const ptr = try b.create(root.Neighbour_NG_RAN_Node_List);
-            ptr.* = val_tmp;
-            return .{ .neighbour_ng_ran_node_list = ptr };
+            return .{ .neighbour_ng_ran_node_list = try internal.decode_Neighbour_NG_RAN_Node_List(b) };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.WAB_MT_ID = undefined;
-            val_tmp = try internal.decode_WAB_MT_ID(b);
             const ptr = try b.create(root.WAB_MT_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_WAB_MT_ID(b);
             return .{ .wab_mt_id = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

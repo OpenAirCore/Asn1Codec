@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCConnectionResume_v1610_IEs_IdleModeMeasurementReq_r16 = enum(i64) { true = 0, };
-pub const RRCConnectionResume_v1610_IEs_RestoreMCG_SCells_r16 = enum(i64) { true = 0, };
-pub const RRCConnectionResume_v1610_IEs_RestoreSCG_r16 = enum(i64) { true = 0, };
-
 // RRCConnectionResume_v1610_IEs is a SEQUENCE type
 pub const RRCConnectionResume_v1610_IEs = struct {
-    idle_mode_measurement_req_r16: ?RRCConnectionResume_v1610_IEs_IdleModeMeasurementReq_r16 = null,
-    restore_mcg_s_cells_r16: ?RRCConnectionResume_v1610_IEs_RestoreMCG_SCells_r16 = null,
-    restore_scg_r16: ?RRCConnectionResume_v1610_IEs_RestoreSCG_r16 = null,
+    pub const IdleModeMeasurementReq_r16Enum = enum(i64) { true = 0, };
+    pub const RestoreMCG_SCells_r16Enum = enum(i64) { true = 0, };
+    pub const RestoreSCG_r16Enum = enum(i64) { true = 0, };
+    idle_mode_measurement_req_r16: ?RRCConnectionResume_v1610_IEs.IdleModeMeasurementReq_r16Enum = null,
+    restore_mcg_s_cells_r16: ?RRCConnectionResume_v1610_IEs.RestoreMCG_SCells_r16Enum = null,
+    restore_scg_r16: ?RRCConnectionResume_v1610_IEs.RestoreSCG_r16Enum = null,
     s_cell_to_add_mod_list_r16: ?root.SCellToAddModList_r16 = null,
     s_cell_to_release_list_r16: ?root.SCellToReleaseListExt_r13 = null,
     s_cell_group_to_release_list_r16: ?root.SCellGroupToReleaseList_r15 = null,
@@ -50,10 +49,18 @@ pub const RRCConnectionResume_v1610_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -77,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionResume_v1610_IEs) 
     if (v.idle_mode_measurement_req_r16 != null) {
         b.setPath("RRCConnectionResume_v1610_IEs.idleModeMeasurementReq-r16");
         if (v.idle_mode_measurement_req_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_89: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_89, 1);
         }
@@ -85,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionResume_v1610_IEs) 
     if (v.restore_mcg_s_cells_r16 != null) {
         b.setPath("RRCConnectionResume_v1610_IEs.restoreMCG-SCells-r16");
         if (v.restore_mcg_s_cells_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_90: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_90, 1);
         }
@@ -93,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionResume_v1610_IEs) 
     if (v.restore_scg_r16 != null) {
         b.setPath("RRCConnectionResume_v1610_IEs.restoreSCG-r16");
         if (v.restore_scg_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_91: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_91, 1);
         }
@@ -101,70 +105,60 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionResume_v1610_IEs) 
     if (v.s_cell_to_add_mod_list_r16 != null) {
         b.setPath("RRCConnectionResume_v1610_IEs.sCellToAddModList-r16");
         if (v.s_cell_to_add_mod_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellToAddModList_r16(b, &val.*);
         }
     }
     if (v.s_cell_to_release_list_r16 != null) {
         b.setPath("RRCConnectionResume_v1610_IEs.sCellToReleaseList-r16");
         if (v.s_cell_to_release_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellToReleaseListExt_r13(b, &val.*);
         }
     }
     if (v.s_cell_group_to_release_list_r16 != null) {
         b.setPath("RRCConnectionResume_v1610_IEs.sCellGroupToReleaseList-r16");
         if (v.s_cell_group_to_release_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellGroupToReleaseList_r15(b, &val.*);
         }
     }
     if (v.s_cell_group_to_add_mod_list_r16 != null) {
         b.setPath("RRCConnectionResume_v1610_IEs.sCellGroupToAddModList-r16");
         if (v.s_cell_group_to_add_mod_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellGroupToAddModList_r15(b, &val.*);
         }
     }
     if (v.nr_secondary_cell_group_config_r16 != null) {
         b.setPath("RRCConnectionResume_v1610_IEs.nr-SecondaryCellGroupConfig-r16");
         if (v.nr_secondary_cell_group_config_r16) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.p_max_eutra_r16 != null) {
         b.setPath("RRCConnectionResume_v1610_IEs.p-MaxEUTRA-r16");
         if (v.p_max_eutra_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_P_Max(b, &val.*);
         }
     }
     if (v.p_max_ue_fr1_r16 != null) {
         b.setPath("RRCConnectionResume_v1610_IEs.p-MaxUE-FR1-r16");
         if (v.p_max_ue_fr1_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_P_Max(b, &val.*);
         }
     }
     if (v.tdm_pattern_config_r16 != null) {
         b.setPath("RRCConnectionResume_v1610_IEs.tdm-PatternConfig-r16");
         if (v.tdm_pattern_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_TDM_PatternConfig_r15(b, &val.*);
         }
     }
     if (v.tdm_pattern_config2_r16 != null) {
         b.setPath("RRCConnectionResume_v1610_IEs.tdm-PatternConfig2-r16");
         if (v.tdm_pattern_config2_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_TDM_PatternConfig_r15(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCConnectionResume_v1610_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_RRCConnectionResume_v1700_IEs(b, &val.*);
         }
     }
@@ -272,5 +266,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionResume_v1610_I
 
 pub fn validateImpl(v: *const RRCConnectionResume_v1610_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

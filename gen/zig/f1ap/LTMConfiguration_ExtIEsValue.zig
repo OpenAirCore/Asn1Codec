@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // LTMConfiguration_ExtIEsValue is a CHOICE type for LTMConfiguration_ExtIEs values
 pub const LTMConfiguration_ExtIEsValue = union(enum) {
     none: void,
-    tci_states_configurations_list: *root.TCIStatesConfigurationsList,
-    l1_execution_condition_list: *root.L1ExecutionConditionList,
+    tci_states_configurations_list: root.TCIStatesConfigurationsList,
+    l1_execution_condition_list: root.L1ExecutionConditionList,
     csi_rs_resource_config: *root.CSI_RSResourceConfig,
-    csi_report_config: *root.CSIReportConfig,
+    csi_report_config: root.CSIReportConfig,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +38,18 @@ pub const LTMConfiguration_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,16 +68,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMConfiguration_ExtIEsValue) r
     switch (v.*) {
         .none => {},
         .tci_states_configurations_list => |payload| {
-            try internal.encode_TCIStatesConfigurationsList(b, payload);
+            try internal.encode_TCIStatesConfigurationsList(b, &payload);
         },
         .l1_execution_condition_list => |payload| {
-            try internal.encode_L1ExecutionConditionList(b, payload);
+            try internal.encode_L1ExecutionConditionList(b, &payload);
         },
         .csi_rs_resource_config => |payload| {
             try internal.encode_CSI_RSResourceConfig(b, payload);
         },
         .csi_report_config => |payload| {
-            try internal.encode_CSIReportConfig(b, payload);
+            try internal.encode_CSIReportConfig(b, &payload);
         },
     }
 }
@@ -81,36 +89,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfiguration_ExtIEsValu
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TCIStatesConfigurationsList = undefined;
-            val_tmp = try internal.decode_TCIStatesConfigurationsList(b);
-            const ptr = try b.create(root.TCIStatesConfigurationsList);
-            ptr.* = val_tmp;
-            return .{ .tci_states_configurations_list = ptr };
+            return .{ .tci_states_configurations_list = try internal.decode_TCIStatesConfigurationsList(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.L1ExecutionConditionList = undefined;
-            val_tmp = try internal.decode_L1ExecutionConditionList(b);
-            const ptr = try b.create(root.L1ExecutionConditionList);
-            ptr.* = val_tmp;
-            return .{ .l1_execution_condition_list = ptr };
+            return .{ .l1_execution_condition_list = try internal.decode_L1ExecutionConditionList(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CSI_RSResourceConfig = undefined;
-            val_tmp = try internal.decode_CSI_RSResourceConfig(b);
             const ptr = try b.create(root.CSI_RSResourceConfig);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CSI_RSResourceConfig(b);
             return .{ .csi_rs_resource_config = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CSIReportConfig = undefined;
-            val_tmp = try internal.decode_CSIReportConfig(b);
-            const ptr = try b.create(root.CSIReportConfig);
-            ptr.* = val_tmp;
-            return .{ .csi_report_config = ptr };
+            return .{ .csi_report_config = try internal.decode_CSIReportConfig(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

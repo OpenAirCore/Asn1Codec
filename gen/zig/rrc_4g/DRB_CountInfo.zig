@@ -36,10 +36,18 @@ pub const DRB_CountInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,9 +58,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_CountInfo) runtime.Error!vo
     b.setPath("DRB_CountInfo.drb-Identity");
     try internal.encode_DRB_Identity(b, &v.drb_identity);
     b.setPath("DRB_CountInfo.count-Uplink");
-    try b.encodeConstrainedInt(@as(i64, v.count_uplink), 0, 4294967295);
+    try b.encodeConstrainedInt(v.count_uplink, 0, 4294967295);
     b.setPath("DRB_CountInfo.count-Downlink");
-    try b.encodeConstrainedInt(@as(i64, v.count_downlink), 0, 4294967295);
+    try b.encodeConstrainedInt(v.count_downlink, 0, 4294967295);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_CountInfo {
@@ -72,5 +80,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_CountInfo {
 
 pub fn validateImpl(v: *const DRB_CountInfo) runtime.Error!void {
     _ = v;
-    return;
 }

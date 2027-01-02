@@ -9,12 +9,12 @@ const internal = @import("_internal.zig");
 pub const UEInformationTransferIEsValue = union(enum) {
     none: void,
     five_g_s_tmsi: *root.FiveG_S_TMSI,
-    nb_io_t_ue_priority: *root.NB_IoT_UEPriority,
-    ue_radio_capability: *root.UERadioCapability,
+    nb_io_t_ue_priority: root.NB_IoT_UEPriority,
+    ue_radio_capability: root.UERadioCapability,
     s_nssai: *root.S_NSSAI,
-    allowed_nssai: *root.AllowedNSSAI,
+    allowed_nssai: root.AllowedNSSAI,
     ue_differentiation_info: *root.UE_DifferentiationInfo,
-    masked_imeisv: *root.MaskedIMEISV,
+    masked_imeisv: root.MaskedIMEISV,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +41,18 @@ pub const UEInformationTransferIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,22 +77,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEsValue) 
             try internal.encode_FiveG_S_TMSI(b, payload);
         },
         .nb_io_t_ue_priority => |payload| {
-            try internal.encode_NB_IoT_UEPriority(b, payload);
+            try internal.encode_NB_IoT_UEPriority(b, &payload);
         },
         .ue_radio_capability => |payload| {
-            try internal.encode_UERadioCapability(b, payload);
+            try internal.encode_UERadioCapability(b, &payload);
         },
         .s_nssai => |payload| {
             try internal.encode_S_NSSAI(b, payload);
         },
         .allowed_nssai => |payload| {
-            try internal.encode_AllowedNSSAI(b, payload);
+            try internal.encode_AllowedNSSAI(b, &payload);
         },
         .ue_differentiation_info => |payload| {
             try internal.encode_UE_DifferentiationInfo(b, payload);
         },
         .masked_imeisv => |payload| {
-            try internal.encode_MaskedIMEISV(b, payload);
+            try internal.encode_MaskedIMEISV(b, &payload);
         },
     }
 }
@@ -96,60 +104,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEsVal
     const idx = try b.decodeEnumerated(7);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.FiveG_S_TMSI = undefined;
-            val_tmp = try internal.decode_FiveG_S_TMSI(b);
             const ptr = try b.create(root.FiveG_S_TMSI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_FiveG_S_TMSI(b);
             return .{ .five_g_s_tmsi = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NB_IoT_UEPriority = undefined;
-            val_tmp = try internal.decode_NB_IoT_UEPriority(b);
-            const ptr = try b.create(root.NB_IoT_UEPriority);
-            ptr.* = val_tmp;
-            return .{ .nb_io_t_ue_priority = ptr };
+            return .{ .nb_io_t_ue_priority = try internal.decode_NB_IoT_UEPriority(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UERadioCapability = undefined;
-            val_tmp = try internal.decode_UERadioCapability(b);
-            const ptr = try b.create(root.UERadioCapability);
-            ptr.* = val_tmp;
-            return .{ .ue_radio_capability = ptr };
+            return .{ .ue_radio_capability = try internal.decode_UERadioCapability(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.S_NSSAI = undefined;
-            val_tmp = try internal.decode_S_NSSAI(b);
             const ptr = try b.create(root.S_NSSAI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_S_NSSAI(b);
             return .{ .s_nssai = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AllowedNSSAI = undefined;
-            val_tmp = try internal.decode_AllowedNSSAI(b);
-            const ptr = try b.create(root.AllowedNSSAI);
-            ptr.* = val_tmp;
-            return .{ .allowed_nssai = ptr };
+            return .{ .allowed_nssai = try internal.decode_AllowedNSSAI(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_DifferentiationInfo = undefined;
-            val_tmp = try internal.decode_UE_DifferentiationInfo(b);
             const ptr = try b.create(root.UE_DifferentiationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UE_DifferentiationInfo(b);
             return .{ .ue_differentiation_info = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MaskedIMEISV = undefined;
-            val_tmp = try internal.decode_MaskedIMEISV(b);
-            const ptr = try b.create(root.MaskedIMEISV);
-            ptr.* = val_tmp;
-            return .{ .masked_imeisv = ptr };
+            return .{ .masked_imeisv = try internal.decode_MaskedIMEISV(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

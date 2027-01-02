@@ -36,10 +36,18 @@ pub const CQI_ReportConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,16 +60,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportConfig) runtime.Error
     if (v.cqi_report_mode_aperiodic != null) {
         b.setPath("CQI_ReportConfig.cqi-ReportModeAperiodic");
         if (v.cqi_report_mode_aperiodic) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportModeAperiodic(b, &val.*);
         }
     }
     b.setPath("CQI_ReportConfig.nomPDSCH-RS-EPRE-Offset");
-    try b.encodeConstrainedInt(@as(i64, v.nom_pdsch_rs_epre_offset), -1, 6);
+    try b.encodeConstrainedInt(v.nom_pdsch_rs_epre_offset, -1, 6);
     if (v.cqi_report_periodic != null) {
         b.setPath("CQI_ReportConfig.cqi-ReportPeriodic");
         if (v.cqi_report_periodic) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportPeriodic(b, &val.*);
         }
     }
@@ -94,5 +100,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportConfig {
 
 pub fn validateImpl(v: *const CQI_ReportConfig) runtime.Error!void {
     _ = v;
-    return;
 }

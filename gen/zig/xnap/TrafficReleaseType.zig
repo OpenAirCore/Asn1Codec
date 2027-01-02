@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // TrafficReleaseType is a CHOICE type
 pub const TrafficReleaseType = union(enum) {
     none: void,
-    full_release: *root.AllTrafficIndication,
-    partial_release: *root.TrafficToBeRelease_List,
+    full_release: root.AllTrafficIndication,
+    partial_release: root.TrafficToBeRelease_List,
     choice_extension: []root.TrafficReleaseType_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,44 +37,40 @@ pub const TrafficReleaseType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn TrafficReleaseTypeVariantIndex(v: *const TrafficReleaseType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .full_release => 0,
-        .partial_release => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TrafficReleaseType) runtime.Error!void {
     b.setPath("TrafficReleaseType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .full_release => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("TrafficReleaseType.fullRelease");
-            try internal.encode_AllTrafficIndication(b, &payload.*);
+            try internal.encode_AllTrafficIndication(b, &payload);
             return;
         },
         .partial_release => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("TrafficReleaseType.partialRelease");
-            try internal.encode_TrafficToBeRelease_List(b, &payload.*);
+            try internal.encode_TrafficToBeRelease_List(b, &payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("TrafficReleaseType.choice-extension");
             try runtime.encodeList(b, root.TrafficReleaseType_ExtIEs, payload, 0, -1, false, internal.encode_TrafficReleaseType_ExtIEs);
@@ -91,19 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TrafficReleaseType {
     switch (idx) {
         0 => {
             b.setPath("TrafficReleaseType.fullRelease");
-            var _val: root.AllTrafficIndication = undefined;
-            _val = try internal.decode_AllTrafficIndication(b);
-            const _ptr = try b.create(root.AllTrafficIndication);
-            _ptr.* = _val;
-            return .{ .full_release = _ptr };
+            return .{ .full_release = try internal.decode_AllTrafficIndication(b) };
         },
         1 => {
             b.setPath("TrafficReleaseType.partialRelease");
-            var _val: root.TrafficToBeRelease_List = undefined;
-            _val = try internal.decode_TrafficToBeRelease_List(b);
-            const _ptr = try b.create(root.TrafficToBeRelease_List);
-            _ptr.* = _val;
-            return .{ .partial_release = _ptr };
+            return .{ .partial_release = try internal.decode_TrafficToBeRelease_List(b) };
         },
         2 => {
             b.setPath("TrafficReleaseType.choice-extension");

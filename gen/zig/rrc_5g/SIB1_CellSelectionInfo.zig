@@ -38,10 +38,18 @@ pub const SIB1_CellSelectionInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,29 +66,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB1_CellSelectionInfo) runtime
     if (v.q_rx_lev_min_offset != null) {
         b.setPath("SIB1_CellSelectionInfo.q-RxLevMinOffset");
         if (v.q_rx_lev_min_offset) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 8);
+            try b.encodeConstrainedInt(val.*, 1, 8);
         }
     }
     if (v.q_rx_lev_min_sul != null) {
         b.setPath("SIB1_CellSelectionInfo.q-RxLevMinSUL");
         if (v.q_rx_lev_min_sul) |*val| {
-            runtime.ignore(val);
             try internal.encode_Q_RxLevMin(b, &val.*);
         }
     }
     if (v.q_qual_min != null) {
         b.setPath("SIB1_CellSelectionInfo.q-QualMin");
         if (v.q_qual_min) |*val| {
-            runtime.ignore(val);
             try internal.encode_Q_QualMin(b, &val.*);
         }
     }
     if (v.q_qual_min_offset != null) {
         b.setPath("SIB1_CellSelectionInfo.q-QualMinOffset");
         if (v.q_qual_min_offset) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 8);
+            try b.encodeConstrainedInt(val.*, 1, 8);
         }
     }
 }
@@ -126,5 +130,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB1_CellSelectionInfo {
 
 pub fn validateImpl(v: *const SIB1_CellSelectionInfo) runtime.Error!void {
     _ = v;
-    return;
 }

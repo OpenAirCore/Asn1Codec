@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const BandNR_ChannelBW_UL_IAB_r16_Fr2_200mhz_Scs_60kHz = enum(i64) { supported = 0, };
-pub const BandNR_ChannelBW_UL_IAB_r16_Fr2_200mhz_Scs_120kHz = enum(i64) { supported = 0, };
 
 // BandNR_ChannelBW_UL_IAB_r16_Fr2_200mhz is a SEQUENCE type
 pub const BandNR_ChannelBW_UL_IAB_r16_Fr2_200mhz = struct {
-    scs_60k_hz: ?BandNR_ChannelBW_UL_IAB_r16_Fr2_200mhz_Scs_60kHz = null,
-    scs_120k_hz: ?BandNR_ChannelBW_UL_IAB_r16_Fr2_200mhz_Scs_120kHz = null,
+    pub const Scs_60kHzEnum = enum(i64) { supported = 0, };
+    pub const Scs_120kHzEnum = enum(i64) { supported = 0, };
+    scs_60k_hz: ?BandNR_ChannelBW_UL_IAB_r16_Fr2_200mhz.Scs_60kHzEnum = null,
+    scs_120k_hz: ?BandNR_ChannelBW_UL_IAB_r16_Fr2_200mhz.Scs_120kHzEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const BandNR_ChannelBW_UL_IAB_r16_Fr2_200mhz = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR_ChannelBW_UL_IAB_r16_Fr2
     if (v.scs_60k_hz != null) {
         b.setPath("BandNR_ChannelBW_UL_IAB_r16_Fr2_200mhz.scs-60kHz");
         if (v.scs_60k_hz) |*val| {
-            runtime.ignore(val);
             const _enum_int_2423: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2423, 1);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR_ChannelBW_UL_IAB_r16_Fr2
     if (v.scs_120k_hz != null) {
         b.setPath("BandNR_ChannelBW_UL_IAB_r16_Fr2_200mhz.scs-120kHz");
         if (v.scs_120k_hz) |*val| {
-            runtime.ignore(val);
             const _enum_int_2424: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2424, 1);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandNR_ChannelBW_UL_IAB_r16
 
 pub fn validateImpl(v: *const BandNR_ChannelBW_UL_IAB_r16_Fr2_200mhz) runtime.Error!void {
     _ = v;
-    return;
 }

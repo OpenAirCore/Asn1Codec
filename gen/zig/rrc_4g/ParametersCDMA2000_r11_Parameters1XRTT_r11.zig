@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ParametersCDMA2000_r11_Parameters1XRTT_r11_Csfb_DualRxTxSupport_r11 = enum(i64) { true = 0, };
-
 // ParametersCDMA2000_r11_Parameters1XRTT_r11 is a SEQUENCE type
 pub const ParametersCDMA2000_r11_Parameters1XRTT_r11 = struct {
+    pub const Csfb_DualRxTxSupport_r11Enum = enum(i64) { true = 0, };
     csfb_registration_param1_xrtt_r11: ?root.CSFB_RegistrationParam1XRTT = null,
     csfb_registration_param1_xrtt_ext_r11: ?root.CSFB_RegistrationParam1XRTT_v920 = null,
     long_code_state1_xrtt_r11: ?runtime.BitString = null,
     cell_reselection_parameters1_xrtt_r11: ?root.CellReselectionParametersCDMA2000_r11 = null,
     ac_barring_config1_xrtt_r11: ?root.AC_BarringConfig1XRTT_r9 = null,
     csfb_support_for_dual_rx_u_es_r11: ?bool = null,
-    csfb_dual_rx_tx_support_r11: ?ParametersCDMA2000_r11_Parameters1XRTT_r11_Csfb_DualRxTxSupport_r11 = null,
+    csfb_dual_rx_tx_support_r11: ?ParametersCDMA2000_r11_Parameters1XRTT_r11.Csfb_DualRxTxSupport_r11Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const ParametersCDMA2000_r11_Parameters1XRTT_r11 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,49 +70,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ParametersCDMA2000_r11_Paramete
     if (v.csfb_registration_param1_xrtt_r11 != null) {
         b.setPath("ParametersCDMA2000_r11_Parameters1XRTT_r11.csfb-RegistrationParam1XRTT-r11");
         if (v.csfb_registration_param1_xrtt_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSFB_RegistrationParam1XRTT(b, &val.*);
         }
     }
     if (v.csfb_registration_param1_xrtt_ext_r11 != null) {
         b.setPath("ParametersCDMA2000_r11_Parameters1XRTT_r11.csfb-RegistrationParam1XRTT-Ext-r11");
         if (v.csfb_registration_param1_xrtt_ext_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSFB_RegistrationParam1XRTT_v920(b, &val.*);
         }
     }
     if (v.long_code_state1_xrtt_r11 != null) {
         b.setPath("ParametersCDMA2000_r11_Parameters1XRTT_r11.longCodeState1XRTT-r11");
         if (v.long_code_state1_xrtt_r11) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 42, 42, 42);
         }
     }
     if (v.cell_reselection_parameters1_xrtt_r11 != null) {
         b.setPath("ParametersCDMA2000_r11_Parameters1XRTT_r11.cellReselectionParameters1XRTT-r11");
         if (v.cell_reselection_parameters1_xrtt_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellReselectionParametersCDMA2000_r11(b, &val.*);
         }
     }
     if (v.ac_barring_config1_xrtt_r11 != null) {
         b.setPath("ParametersCDMA2000_r11_Parameters1XRTT_r11.ac-BarringConfig1XRTT-r11");
         if (v.ac_barring_config1_xrtt_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_AC_BarringConfig1XRTT_r9(b, &val.*);
         }
     }
     if (v.csfb_support_for_dual_rx_u_es_r11 != null) {
         b.setPath("ParametersCDMA2000_r11_Parameters1XRTT_r11.csfb-SupportForDualRxUEs-r11");
         if (v.csfb_support_for_dual_rx_u_es_r11) |*val| {
-            runtime.ignore(val);
             try b.encodeBoolean(val.*);
         }
     }
     if (v.csfb_dual_rx_tx_support_r11 != null) {
         b.setPath("ParametersCDMA2000_r11_Parameters1XRTT_r11.csfb-DualRxTxSupport-r11");
         if (v.csfb_dual_rx_tx_support_r11) |*val| {
-            runtime.ignore(val);
             const _enum_int_1666: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1666, 1);
         }
@@ -172,5 +172,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ParametersCDMA2000_r11_Para
 
 pub fn validateImpl(v: *const ParametersCDMA2000_r11_Parameters1XRTT_r11) runtime.Error!void {
     _ = v;
-    return;
 }

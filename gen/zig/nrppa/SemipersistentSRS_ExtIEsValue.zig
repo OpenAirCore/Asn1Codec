@@ -10,7 +10,7 @@ pub const SemipersistentSRS_ExtIEsValue = union(enum) {
     none: void,
     spatial_relation_info: *root.SpatialRelationInfo,
     spatial_relation_per_srs_resource: *root.SpatialRelationPerSRSResource,
-    pos_srs_resource_set_aggregation_list: *root.PosSRSResourceSet_Aggregation_List,
+    pos_srs_resource_set_aggregation_list: root.PosSRSResourceSet_Aggregation_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const SemipersistentSRS_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,7 +72,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SemipersistentSRS_ExtIEsValue) 
             try internal.encode_SpatialRelationPerSRSResource(b, payload);
         },
         .pos_srs_resource_set_aggregation_list => |payload| {
-            try internal.encode_PosSRSResourceSet_Aggregation_List(b, payload);
+            try internal.encode_PosSRSResourceSet_Aggregation_List(b, &payload);
         },
     }
 }
@@ -76,28 +84,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SemipersistentSRS_ExtIEsVal
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SpatialRelationInfo = undefined;
-            val_tmp = try internal.decode_SpatialRelationInfo(b);
             const ptr = try b.create(root.SpatialRelationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SpatialRelationInfo(b);
             return .{ .spatial_relation_info = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SpatialRelationPerSRSResource = undefined;
-            val_tmp = try internal.decode_SpatialRelationPerSRSResource(b);
             const ptr = try b.create(root.SpatialRelationPerSRSResource);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SpatialRelationPerSRSResource(b);
             return .{ .spatial_relation_per_srs_resource = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PosSRSResourceSet_Aggregation_List = undefined;
-            val_tmp = try internal.decode_PosSRSResourceSet_Aggregation_List(b);
-            const ptr = try b.create(root.PosSRSResourceSet_Aggregation_List);
-            ptr.* = val_tmp;
-            return .{ .pos_srs_resource_set_aggregation_list = ptr };
+            return .{ .pos_srs_resource_set_aggregation_list = try internal.decode_PosSRSResourceSet_Aggregation_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SchedulingRequestToAddModExt_v1700_Sr_ProhibitTimer_v1700 = enum(i64) { ms192 = 0, ms256 = 1, ms320 = 2, ms384 = 3, ms448 = 4, ms512 = 5, ms576 = 6, ms640 = 7, ms1082 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
 
 // SchedulingRequestToAddModExt_v1700 is a SEQUENCE type
 pub const SchedulingRequestToAddModExt_v1700 = struct {
-    sr_prohibit_timer_v1700: ?SchedulingRequestToAddModExt_v1700_Sr_ProhibitTimer_v1700 = null,
+    pub const Sr_ProhibitTimer_v1700Enum = enum(i64) { ms192 = 0, ms256 = 1, ms320 = 2, ms384 = 3, ms448 = 4, ms512 = 5, ms576 = 6, ms640 = 7, ms1082 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    sr_prohibit_timer_v1700: ?SchedulingRequestToAddModExt_v1700.Sr_ProhibitTimer_v1700Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const SchedulingRequestToAddModExt_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SchedulingRequestToAddModExt_v1
     if (v.sr_prohibit_timer_v1700 != null) {
         b.setPath("SchedulingRequestToAddModExt_v1700.sr-ProhibitTimer-v1700");
         if (v.sr_prohibit_timer_v1700) |*val| {
-            runtime.ignore(val);
             const _enum_int_605: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_605, 16);
         }
@@ -76,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SchedulingRequestToAddModEx
 
 pub fn validateImpl(v: *const SchedulingRequestToAddModExt_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

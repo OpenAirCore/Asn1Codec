@@ -5,23 +5,22 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PDCP_ParametersNR_r15_Rohc_ContextMaxSessions_r15 = enum(i64) { cs2 = 0, cs4 = 1, cs8 = 2, cs12 = 3, cs16 = 4, cs24 = 5, cs32 = 6, cs48 = 7, cs64 = 8, cs128 = 9, cs256 = 10, cs512 = 11, cs1024 = 12, cs16384 = 13, spare2 = 14, spare1 = 15, };
-pub const PDCP_ParametersNR_r15_Rohc_ContextContinue_r15 = enum(i64) { supported = 0, };
-pub const PDCP_ParametersNR_r15_OutOfOrderDelivery_r15 = enum(i64) { supported = 0, };
-pub const PDCP_ParametersNR_r15_Sn_SizeLo_r15 = enum(i64) { supported = 0, };
-pub const PDCP_ParametersNR_r15_Ims_VoiceOverNR_PDCP_MCG_Bearer_r15 = enum(i64) { supported = 0, };
-pub const PDCP_ParametersNR_r15_Ims_VoiceOverNR_PDCP_SCG_Bearer_r15 = enum(i64) { supported = 0, };
-
 // PDCP_ParametersNR_r15 is a SEQUENCE type
 pub const PDCP_ParametersNR_r15 = struct {
+    pub const Rohc_ContextMaxSessions_r15Enum = enum(i64) { cs2 = 0, cs4 = 1, cs8 = 2, cs12 = 3, cs16 = 4, cs24 = 5, cs32 = 6, cs48 = 7, cs64 = 8, cs128 = 9, cs256 = 10, cs512 = 11, cs1024 = 12, cs16384 = 13, spare2 = 14, spare1 = 15, };
+    pub const Rohc_ContextContinue_r15Enum = enum(i64) { supported = 0, };
+    pub const OutOfOrderDelivery_r15Enum = enum(i64) { supported = 0, };
+    pub const Sn_SizeLo_r15Enum = enum(i64) { supported = 0, };
+    pub const Ims_VoiceOverNR_PDCP_MCG_Bearer_r15Enum = enum(i64) { supported = 0, };
+    pub const Ims_VoiceOverNR_PDCP_SCG_Bearer_r15Enum = enum(i64) { supported = 0, };
     rohc_profiles_r15: root.ROHC_ProfileSupportList_r15 = .{},
-    rohc_context_max_sessions_r15: PDCP_ParametersNR_r15_Rohc_ContextMaxSessions_r15 = @as(PDCP_ParametersNR_r15_Rohc_ContextMaxSessions_r15, .cs16),
+    rohc_context_max_sessions_r15: PDCP_ParametersNR_r15.Rohc_ContextMaxSessions_r15Enum = @as(PDCP_ParametersNR_r15.Rohc_ContextMaxSessions_r15Enum, .cs16),
     rohc_profiles_ul_only_r15: root.PDCP_ParametersNR_r15_Rohc_ProfilesUL_Only_r15 = .{},
-    rohc_context_continue_r15: ?PDCP_ParametersNR_r15_Rohc_ContextContinue_r15 = null,
-    out_of_order_delivery_r15: ?PDCP_ParametersNR_r15_OutOfOrderDelivery_r15 = null,
-    sn_size_lo_r15: ?PDCP_ParametersNR_r15_Sn_SizeLo_r15 = null,
-    ims_voice_over_nr_pdcp_mcg_bearer_r15: ?PDCP_ParametersNR_r15_Ims_VoiceOverNR_PDCP_MCG_Bearer_r15 = null,
-    ims_voice_over_nr_pdcp_scg_bearer_r15: ?PDCP_ParametersNR_r15_Ims_VoiceOverNR_PDCP_SCG_Bearer_r15 = null,
+    rohc_context_continue_r15: ?PDCP_ParametersNR_r15.Rohc_ContextContinue_r15Enum = null,
+    out_of_order_delivery_r15: ?PDCP_ParametersNR_r15.OutOfOrderDelivery_r15Enum = null,
+    sn_size_lo_r15: ?PDCP_ParametersNR_r15.Sn_SizeLo_r15Enum = null,
+    ims_voice_over_nr_pdcp_mcg_bearer_r15: ?PDCP_ParametersNR_r15.Ims_VoiceOverNR_PDCP_MCG_Bearer_r15Enum = null,
+    ims_voice_over_nr_pdcp_scg_bearer_r15: ?PDCP_ParametersNR_r15.Ims_VoiceOverNR_PDCP_SCG_Bearer_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -48,10 +47,18 @@ pub const PDCP_ParametersNR_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,7 +66,7 @@ pub const PDCP_ParametersNR_r15 = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_ParametersNR_r15) runtime.Error!void {
     b.setPath("PDCP_ParametersNR_r15");
-    try b.encodeBoolean(v.rohc_context_max_sessions_r15 != @as(PDCP_ParametersNR_r15_Rohc_ContextMaxSessions_r15, .cs16));
+    try b.encodeBoolean(v.rohc_context_max_sessions_r15 != @as(PDCP_ParametersNR_r15.Rohc_ContextMaxSessions_r15Enum, .cs16));
     try b.encodeBoolean(v.rohc_context_continue_r15 != null);
     try b.encodeBoolean(v.out_of_order_delivery_r15 != null);
     try b.encodeBoolean(v.sn_size_lo_r15 != null);
@@ -67,7 +74,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_ParametersNR_r15) runtime.
     try b.encodeBoolean(v.ims_voice_over_nr_pdcp_scg_bearer_r15 != null);
     b.setPath("PDCP_ParametersNR_r15.rohc-Profiles-r15");
     try internal.encode_ROHC_ProfileSupportList_r15(b, &v.rohc_profiles_r15);
-    if (v.rohc_context_max_sessions_r15 != @as(PDCP_ParametersNR_r15_Rohc_ContextMaxSessions_r15, .cs16)) {
+    if (v.rohc_context_max_sessions_r15 != @as(PDCP_ParametersNR_r15.Rohc_ContextMaxSessions_r15Enum, .cs16)) {
         b.setPath("PDCP_ParametersNR_r15.rohc-ContextMaxSessions-r15");
         const _enum_int_1005: i64 = @intFromEnum(v.rohc_context_max_sessions_r15);
         try b.encodeEnumerated(_enum_int_1005, 16);
@@ -77,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_ParametersNR_r15) runtime.
     if (v.rohc_context_continue_r15 != null) {
         b.setPath("PDCP_ParametersNR_r15.rohc-ContextContinue-r15");
         if (v.rohc_context_continue_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1006: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1006, 1);
         }
@@ -85,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_ParametersNR_r15) runtime.
     if (v.out_of_order_delivery_r15 != null) {
         b.setPath("PDCP_ParametersNR_r15.outOfOrderDelivery-r15");
         if (v.out_of_order_delivery_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1007: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1007, 1);
         }
@@ -93,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_ParametersNR_r15) runtime.
     if (v.sn_size_lo_r15 != null) {
         b.setPath("PDCP_ParametersNR_r15.sn-SizeLo-r15");
         if (v.sn_size_lo_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1008: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1008, 1);
         }
@@ -101,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_ParametersNR_r15) runtime.
     if (v.ims_voice_over_nr_pdcp_mcg_bearer_r15 != null) {
         b.setPath("PDCP_ParametersNR_r15.ims-VoiceOverNR-PDCP-MCG-Bearer-r15");
         if (v.ims_voice_over_nr_pdcp_mcg_bearer_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1009: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1009, 1);
         }
@@ -109,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_ParametersNR_r15) runtime.
     if (v.ims_voice_over_nr_pdcp_scg_bearer_r15 != null) {
         b.setPath("PDCP_ParametersNR_r15.ims-VoiceOverNR-PDCP-SCG-Bearer-r15");
         if (v.ims_voice_over_nr_pdcp_scg_bearer_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1010: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1010, 1);
         }
@@ -133,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_ParametersNR_r15 {
         b.setPath("PDCP_ParametersNR_r15.rohc-ContextMaxSessions-r15");
         v.rohc_context_max_sessions_r15 = @enumFromInt(try b.decodeEnumerated(16));
     } else {
-        v.rohc_context_max_sessions_r15 = @as(PDCP_ParametersNR_r15_Rohc_ContextMaxSessions_r15, .cs16);
+        v.rohc_context_max_sessions_r15 = @as(PDCP_ParametersNR_r15.Rohc_ContextMaxSessions_r15Enum, .cs16);
     }
     b.setPath("PDCP_ParametersNR_r15.rohc-ProfilesUL-Only-r15");
     v.rohc_profiles_ul_only_r15 = try internal.decode_PDCP_ParametersNR_r15_Rohc_ProfilesUL_Only_r15(b);
@@ -173,5 +175,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_ParametersNR_r15 {
 
 pub fn validateImpl(v: *const PDCP_ParametersNR_r15) runtime.Error!void {
     _ = v;
-    return;
 }

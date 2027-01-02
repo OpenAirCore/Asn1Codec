@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CB_Msg3_MPDCCH_Config_r19_Mpdcch_NumRepetition_r19 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, };
-pub const CB_Msg3_MPDCCH_Config_r19_Mpdcch_StartSF_CSS_r19 = enum(i64) { v1 = 0, v1dot5 = 1, v2 = 2, v2dot5 = 3, v4 = 4, v5 = 5, v8 = 6, v10 = 7, };
-pub const CB_Msg3_MPDCCH_Config_r19_Mpdcch_Offset_CSS_r19 = enum(i64) { zero = 0, one_eighth = 1, one_quarter = 2, three_eighth = 3, one_half = 4, five_eighth = 5, three_quarter = 6, seven_eighth = 7, };
-
 // CB_Msg3_MPDCCH_Config_r19 is a SEQUENCE type
 pub const CB_Msg3_MPDCCH_Config_r19 = struct {
+    pub const Mpdcch_NumRepetition_r19Enum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, };
+    pub const Mpdcch_StartSF_CSS_r19Enum = enum(i64) { v1 = 0, v1dot5 = 1, v2 = 2, v2dot5 = 3, v4 = 4, v5 = 5, v8 = 6, v10 = 7, };
+    pub const Mpdcch_Offset_CSS_r19Enum = enum(i64) { zero = 0, one_eighth = 1, one_quarter = 2, three_eighth = 3, one_half = 4, five_eighth = 5, three_quarter = 6, seven_eighth = 7, };
     mpdcch_narrowband_r19: []i64 = &.{},
     mpdcch_prb_pairs_config_r19: root.CB_Msg3_MPDCCH_Config_r19_Mpdcch_PRB_PairsConfig_r19 = .{},
-    mpdcch_num_repetition_r19: CB_Msg3_MPDCCH_Config_r19_Mpdcch_NumRepetition_r19 = @as(CB_Msg3_MPDCCH_Config_r19_Mpdcch_NumRepetition_r19, .r1),
-    mpdcch_start_sf_css_r19: CB_Msg3_MPDCCH_Config_r19_Mpdcch_StartSF_CSS_r19 = @as(CB_Msg3_MPDCCH_Config_r19_Mpdcch_StartSF_CSS_r19, .v1),
-    mpdcch_offset_css_r19: CB_Msg3_MPDCCH_Config_r19_Mpdcch_Offset_CSS_r19 = @as(CB_Msg3_MPDCCH_Config_r19_Mpdcch_Offset_CSS_r19, .zero),
+    mpdcch_num_repetition_r19: CB_Msg3_MPDCCH_Config_r19.Mpdcch_NumRepetition_r19Enum = .r1,
+    mpdcch_start_sf_css_r19: CB_Msg3_MPDCCH_Config_r19.Mpdcch_StartSF_CSS_r19Enum = .v1,
+    mpdcch_offset_css_r19: CB_Msg3_MPDCCH_Config_r19.Mpdcch_Offset_CSS_r19Enum = .zero,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const CB_Msg3_MPDCCH_Config_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +63,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CB_Msg3_MPDCCH_Config_r19) runt
     b.setPath("CB_Msg3_MPDCCH_Config_r19.mpdcch-Narrowband-r19");
     try runtime.encodeList(b, i64, v.mpdcch_narrowband_r19, 1, 2, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-            try enc.encodeConstrainedInt(@as(i64, item_val.*), 1, 16);
+            try enc.encodeConstrainedInt(item_val.*, 1, 16);
         }
     }.item);
     b.setPath("CB_Msg3_MPDCCH_Config_r19.mpdcch-PRB-PairsConfig-r19");
@@ -78,9 +85,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CB_Msg3_MPDCCH_Config_r19 {
     b.setPath("CB_Msg3_MPDCCH_Config_r19");
     var v: CB_Msg3_MPDCCH_Config_r19 = .{};
     b.setPath("CB_Msg3_MPDCCH_Config_r19.mpdcch-Narrowband-r19");
-    v.mpdcch_narrowband_r19 =  try runtime.decodeList(b, i64, 1, 2, false, struct {
+    v.mpdcch_narrowband_r19 = try runtime.decodeList(b, i64, 1, 2, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-            return try dec.decodeConstrainedInt(1, 16);
+            return dec.decodeConstrainedInt(1, 16);
         }
     }.item);
     b.setPath("CB_Msg3_MPDCCH_Config_r19.mpdcch-PRB-PairsConfig-r19");
@@ -97,5 +104,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CB_Msg3_MPDCCH_Config_r19 {
 
 pub fn validateImpl(v: *const CB_Msg3_MPDCCH_Config_r19) runtime.Error!void {
     _ = v;
-    return;
 }

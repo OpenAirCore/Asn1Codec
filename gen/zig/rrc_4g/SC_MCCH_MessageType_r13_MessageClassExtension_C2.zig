@@ -36,29 +36,28 @@ pub const SC_MCCH_MessageType_r13_MessageClassExtension_C2 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SC_MCCH_MessageType_r13_MessageClassExtension_C2VariantIndex(v: *const SC_MCCH_MessageType_r13_MessageClassExtension_C2) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .scptm_configuration_br_r14 => 0,
-        .spare => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SC_MCCH_MessageType_r13_MessageClassExtension_C2) runtime.Error!void {
     b.setPath("SC_MCCH_MessageType_r13_MessageClassExtension_C2");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .scptm_configuration_br_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SC_MCCH_MessageType_r13_MessageClassExtension_C2.scptmConfiguration-BR-r14");
             try internal.encode_SCPTMConfiguration_BR_r14(b, &payload.*);
@@ -81,8 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SC_MCCH_MessageType_r13_Mes
     switch (idx) {
         0 => {
             b.setPath("SC_MCCH_MessageType_r13_MessageClassExtension_C2.scptmConfiguration-BR-r14");
-            var _val: root.SCPTMConfiguration_BR_r14 = undefined;
-            _val = try internal.decode_SCPTMConfiguration_BR_r14(b);
+            const _val = try internal.decode_SCPTMConfiguration_BR_r14(b);
             const _ptr = try b.create(root.SCPTMConfiguration_BR_r14);
             _ptr.* = _val;
             return .{ .scptm_configuration_br_r14 = _ptr };

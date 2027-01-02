@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const IRAT_ParametersGERAN_v920_Dtm_r9 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersGERAN_v920_E_RedirectionGERAN_r9 = enum(i64) { supported = 0, };
 
 // IRAT_ParametersGERAN_v920 is a SEQUENCE type
 pub const IRAT_ParametersGERAN_v920 = struct {
-    dtm_r9: ?IRAT_ParametersGERAN_v920_Dtm_r9 = null,
-    e_redirection_geran_r9: ?IRAT_ParametersGERAN_v920_E_RedirectionGERAN_r9 = null,
+    pub const Dtm_r9Enum = enum(i64) { supported = 0, };
+    pub const E_RedirectionGERAN_r9Enum = enum(i64) { supported = 0, };
+    dtm_r9: ?IRAT_ParametersGERAN_v920.Dtm_r9Enum = null,
+    e_redirection_geran_r9: ?IRAT_ParametersGERAN_v920.E_RedirectionGERAN_r9Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const IRAT_ParametersGERAN_v920 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersGERAN_v920) runt
     if (v.dtm_r9 != null) {
         b.setPath("IRAT_ParametersGERAN_v920.dtm-r9");
         if (v.dtm_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_1021: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1021, 1);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersGERAN_v920) runt
     if (v.e_redirection_geran_r9 != null) {
         b.setPath("IRAT_ParametersGERAN_v920.e-RedirectionGERAN-r9");
         if (v.e_redirection_geran_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_1022: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1022, 1);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IRAT_ParametersGERAN_v920 {
 
 pub fn validateImpl(v: *const IRAT_ParametersGERAN_v920) runtime.Error!void {
     _ = v;
-    return;
 }

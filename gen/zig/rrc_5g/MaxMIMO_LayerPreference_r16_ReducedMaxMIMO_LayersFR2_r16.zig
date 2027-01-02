@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MaxMIMO_LayerPreference_r16_ReducedMaxMIMO_LayersFR2_r16 is a SEQUENCE type
 pub const MaxMIMO_LayerPreference_r16_ReducedMaxMIMO_LayersFR2_r16 = struct {
@@ -35,10 +34,18 @@ pub const MaxMIMO_LayerPreference_r16_ReducedMaxMIMO_LayersFR2_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,9 +54,9 @@ pub const MaxMIMO_LayerPreference_r16_ReducedMaxMIMO_LayersFR2_r16 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MaxMIMO_LayerPreference_r16_ReducedMaxMIMO_LayersFR2_r16) runtime.Error!void {
     b.setPath("MaxMIMO_LayerPreference_r16_ReducedMaxMIMO_LayersFR2_r16");
     b.setPath("MaxMIMO_LayerPreference_r16_ReducedMaxMIMO_LayersFR2_r16.reducedMIMO-LayersFR2-DL-r16");
-    try b.encodeConstrainedInt(@as(i64, v.reduced_mimo_layers_fr2_dl_r16), 1, 8);
+    try b.encodeConstrainedInt(v.reduced_mimo_layers_fr2_dl_r16, 1, 8);
     b.setPath("MaxMIMO_LayerPreference_r16_ReducedMaxMIMO_LayersFR2_r16.reducedMIMO-LayersFR2-UL-r16");
-    try b.encodeConstrainedInt(@as(i64, v.reduced_mimo_layers_fr2_ul_r16), 1, 4);
+    try b.encodeConstrainedInt(v.reduced_mimo_layers_fr2_ul_r16, 1, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MaxMIMO_LayerPreference_r16_ReducedMaxMIMO_LayersFR2_r16 {
@@ -67,5 +74,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MaxMIMO_LayerPreference_r16
 
 pub fn validateImpl(v: *const MaxMIMO_LayerPreference_r16_ReducedMaxMIMO_LayersFR2_r16) runtime.Error!void {
     _ = v;
-    return;
 }

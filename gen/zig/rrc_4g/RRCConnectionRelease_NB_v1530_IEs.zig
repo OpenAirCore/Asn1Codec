@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCConnectionRelease_NB_v1530_IEs_Drb_ContinueROHC_r15 = enum(i64) { true = 0, };
-
 // RRCConnectionRelease_NB_v1530_IEs is a SEQUENCE type
 pub const RRCConnectionRelease_NB_v1530_IEs = struct {
-    drb_continue_rohc_r15: ?RRCConnectionRelease_NB_v1530_IEs_Drb_ContinueROHC_r15 = null,
+    pub const Drb_ContinueROHC_r15Enum = enum(i64) { true = 0, };
+    drb_continue_rohc_r15: ?RRCConnectionRelease_NB_v1530_IEs.Drb_ContinueROHC_r15Enum = null,
     next_hop_chaining_count_r15: ?root.NextHopChainingCount = null,
     non_critical_extension: ?root.RRCConnectionRelease_NB_v1550_IEs = null,
 
@@ -38,10 +37,18 @@ pub const RRCConnectionRelease_NB_v1530_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionRelease_NB_v1530_I
     if (v.drb_continue_rohc_r15 != null) {
         b.setPath("RRCConnectionRelease_NB_v1530_IEs.drb-ContinueROHC-r15");
         if (v.drb_continue_rohc_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1328: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1328, 1);
         }
@@ -63,14 +69,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionRelease_NB_v1530_I
     if (v.next_hop_chaining_count_r15 != null) {
         b.setPath("RRCConnectionRelease_NB_v1530_IEs.nextHopChainingCount-r15");
         if (v.next_hop_chaining_count_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_NextHopChainingCount(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCConnectionRelease_NB_v1530_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_RRCConnectionRelease_NB_v1550_IEs(b, &val.*);
         }
     }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionRelease_NB_v15
 
 pub fn validateImpl(v: *const RRCConnectionRelease_NB_v1530_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,13 +8,13 @@ const internal = @import("_internal.zig");
 // PosMeasurementResultItemExtIEsValue is a CHOICE type for PosMeasurementResultItemExtIEs values
 pub const PosMeasurementResultItemExtIEsValue = union(enum) {
     none: void,
-    arp_id: *root.ARP_ID,
+    arp_id: root.ARP_ID,
     srs_resourcetype: *root.SRSResourcetype,
     lo_s_n_lo_s_information: *root.LoS_NLoSInformation,
     mobile_trp_location_information: *root.Mobile_TRP_LocationInformation,
-    aggregated_pos_srs_resource_id_list: *root.AggregatedPosSRSResourceIDList,
-    measured_frequency_hops: *root.MeasuredFrequencyHops,
-    meas_based_on_aggregated_resources: *root.MeasBasedOnAggregatedResources,
+    aggregated_pos_srs_resource_id_list: root.AggregatedPosSRSResourceIDList,
+    measured_frequency_hops: root.MeasuredFrequencyHops,
+    meas_based_on_aggregated_resources: root.MeasBasedOnAggregatedResources,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +41,18 @@ pub const PosMeasurementResultItemExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +74,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementResultItemExtIEsV
     switch (v.*) {
         .none => {},
         .arp_id => |payload| {
-            try internal.encode_ARP_ID(b, payload);
+            try internal.encode_ARP_ID(b, &payload);
         },
         .srs_resourcetype => |payload| {
             try internal.encode_SRSResourcetype(b, payload);
@@ -78,13 +86,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementResultItemExtIEsV
             try internal.encode_Mobile_TRP_LocationInformation(b, payload);
         },
         .aggregated_pos_srs_resource_id_list => |payload| {
-            try internal.encode_AggregatedPosSRSResourceIDList(b, payload);
+            try internal.encode_AggregatedPosSRSResourceIDList(b, &payload);
         },
         .measured_frequency_hops => |payload| {
-            try internal.encode_MeasuredFrequencyHops(b, payload);
+            try internal.encode_MeasuredFrequencyHops(b, &payload);
         },
         .meas_based_on_aggregated_resources => |payload| {
-            try internal.encode_MeasBasedOnAggregatedResources(b, payload);
+            try internal.encode_MeasBasedOnAggregatedResources(b, &payload);
         },
     }
 }
@@ -96,60 +104,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
     const idx = try b.decodeEnumerated(7);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ARP_ID = undefined;
-            val_tmp = try internal.decode_ARP_ID(b);
-            const ptr = try b.create(root.ARP_ID);
-            ptr.* = val_tmp;
-            return .{ .arp_id = ptr };
+            return .{ .arp_id = try internal.decode_ARP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRSResourcetype = undefined;
-            val_tmp = try internal.decode_SRSResourcetype(b);
             const ptr = try b.create(root.SRSResourcetype);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SRSResourcetype(b);
             return .{ .srs_resourcetype = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LoS_NLoSInformation = undefined;
-            val_tmp = try internal.decode_LoS_NLoSInformation(b);
             const ptr = try b.create(root.LoS_NLoSInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LoS_NLoSInformation(b);
             return .{ .lo_s_n_lo_s_information = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Mobile_TRP_LocationInformation = undefined;
-            val_tmp = try internal.decode_Mobile_TRP_LocationInformation(b);
             const ptr = try b.create(root.Mobile_TRP_LocationInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Mobile_TRP_LocationInformation(b);
             return .{ .mobile_trp_location_information = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AggregatedPosSRSResourceIDList = undefined;
-            val_tmp = try internal.decode_AggregatedPosSRSResourceIDList(b);
-            const ptr = try b.create(root.AggregatedPosSRSResourceIDList);
-            ptr.* = val_tmp;
-            return .{ .aggregated_pos_srs_resource_id_list = ptr };
+            return .{ .aggregated_pos_srs_resource_id_list = try internal.decode_AggregatedPosSRSResourceIDList(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasuredFrequencyHops = undefined;
-            val_tmp = try internal.decode_MeasuredFrequencyHops(b);
-            const ptr = try b.create(root.MeasuredFrequencyHops);
-            ptr.* = val_tmp;
-            return .{ .measured_frequency_hops = ptr };
+            return .{ .measured_frequency_hops = try internal.decode_MeasuredFrequencyHops(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasBasedOnAggregatedResources = undefined;
-            val_tmp = try internal.decode_MeasBasedOnAggregatedResources(b);
-            const ptr = try b.create(root.MeasBasedOnAggregatedResources);
-            ptr.* = val_tmp;
-            return .{ .meas_based_on_aggregated_resources = ptr };
+            return .{ .meas_based_on_aggregated_resources = try internal.decode_MeasBasedOnAggregatedResources(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_SizeOfRA_PreamblesGroupA = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, n36 = 8, n40 = 9, n44 = 10, n48 = 11, n52 = 12, n56 = 13, n60 = 14, };
-pub const RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_MessageSizeGroupA = enum(i64) { b56 = 0, b144 = 1, b208 = 2, b256 = 3, };
-pub const RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_MessagePowerOffsetGroupB = enum(i64) { minusinfinity = 0, db0 = 1, db5 = 2, db8 = 3, db10 = 4, db12 = 5, db15 = 6, db18 = 7, };
 
 // RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig is a SEQUENCE type
 pub const RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig = struct {
-    size_of_ra_preambles_group_a: RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_SizeOfRA_PreamblesGroupA = @as(RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_SizeOfRA_PreamblesGroupA, .n4),
-    message_size_group_a: RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_MessageSizeGroupA = @as(RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_MessageSizeGroupA, .b56),
-    message_power_offset_group_b: RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_MessagePowerOffsetGroupB = @as(RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_MessagePowerOffsetGroupB, .minusinfinity),
+    pub const SizeOfRA_PreamblesGroupAEnum = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, n36 = 8, n40 = 9, n44 = 10, n48 = 11, n52 = 12, n56 = 13, n60 = 14, };
+    pub const MessageSizeGroupAEnum = enum(i64) { b56 = 0, b144 = 1, b208 = 2, b256 = 3, };
+    pub const MessagePowerOffsetGroupBEnum = enum(i64) { minusinfinity = 0, db0 = 1, db5 = 2, db8 = 3, db10 = 4, db12 = 5, db15 = 6, db18 = 7, };
+    size_of_ra_preambles_group_a: RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig.SizeOfRA_PreamblesGroupAEnum = .n4,
+    message_size_group_a: RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig.MessageSizeGroupAEnum = .b56,
+    message_power_offset_group_b: RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig.MessagePowerOffsetGroupBEnum = .minusinfinity,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -43,10 +41,18 @@ pub const RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -73,12 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon_PreambleInfo_
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -113,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon_PreambleI
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -123,7 +124,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon_PreambleI
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -135,5 +135,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon_PreambleI
 
 pub fn validateImpl(v: *const RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig) runtime.Error!void {
     _ = v;
-    return;
 }

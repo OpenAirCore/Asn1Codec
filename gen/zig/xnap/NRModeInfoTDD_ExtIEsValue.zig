@@ -9,8 +9,8 @@ const internal = @import("_internal.zig");
 pub const NRModeInfoTDD_ExtIEsValue = union(enum) {
     none: void,
     intended_tdd_dl_ul_configuration_nr: *root.IntendedTDD_DL_ULConfiguration_NR,
-    tdduldl_configuration_common_nr: *root.TDDULDLConfigurationCommonNR,
-    nr_carrier_list: *root.NRCarrierList,
+    tdduldl_configuration_common_nr: root.TDDULDLConfigurationCommonNR,
+    nr_carrier_list: root.NRCarrierList,
     gnb_du_cell_resource_configuration: *root.GNB_DU_Cell_Resource_Configuration,
     transmission_bandwidth_asymmetric: *root.Transmission_Bandwidth_asymmetric,
 
@@ -39,10 +39,18 @@ pub const NRModeInfoTDD_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,10 +73,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRModeInfoTDD_ExtIEsValue) runt
             try internal.encode_IntendedTDD_DL_ULConfiguration_NR(b, payload);
         },
         .tdduldl_configuration_common_nr => |payload| {
-            try internal.encode_TDDULDLConfigurationCommonNR(b, payload);
+            try internal.encode_TDDULDLConfigurationCommonNR(b, &payload);
         },
         .nr_carrier_list => |payload| {
-            try internal.encode_NRCarrierList(b, payload);
+            try internal.encode_NRCarrierList(b, &payload);
         },
         .gnb_du_cell_resource_configuration => |payload| {
             try internal.encode_GNB_DU_Cell_Resource_Configuration(b, payload);
@@ -86,43 +94,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRModeInfoTDD_ExtIEsValue {
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IntendedTDD_DL_ULConfiguration_NR = undefined;
-            val_tmp = try internal.decode_IntendedTDD_DL_ULConfiguration_NR(b);
             const ptr = try b.create(root.IntendedTDD_DL_ULConfiguration_NR);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IntendedTDD_DL_ULConfiguration_NR(b);
             return .{ .intended_tdd_dl_ul_configuration_nr = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TDDULDLConfigurationCommonNR = undefined;
-            val_tmp = try internal.decode_TDDULDLConfigurationCommonNR(b);
-            const ptr = try b.create(root.TDDULDLConfigurationCommonNR);
-            ptr.* = val_tmp;
-            return .{ .tdduldl_configuration_common_nr = ptr };
+            return .{ .tdduldl_configuration_common_nr = try internal.decode_TDDULDLConfigurationCommonNR(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRCarrierList = undefined;
-            val_tmp = try internal.decode_NRCarrierList(b);
-            const ptr = try b.create(root.NRCarrierList);
-            ptr.* = val_tmp;
-            return .{ .nr_carrier_list = ptr };
+            return .{ .nr_carrier_list = try internal.decode_NRCarrierList(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_Cell_Resource_Configuration = undefined;
-            val_tmp = try internal.decode_GNB_DU_Cell_Resource_Configuration(b);
             const ptr = try b.create(root.GNB_DU_Cell_Resource_Configuration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_DU_Cell_Resource_Configuration(b);
             return .{ .gnb_du_cell_resource_configuration = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Transmission_Bandwidth_asymmetric = undefined;
-            val_tmp = try internal.decode_Transmission_Bandwidth_asymmetric(b);
             const ptr = try b.create(root.Transmission_Bandwidth_asymmetric);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Transmission_Bandwidth_asymmetric(b);
             return .{ .transmission_bandwidth_asymmetric = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

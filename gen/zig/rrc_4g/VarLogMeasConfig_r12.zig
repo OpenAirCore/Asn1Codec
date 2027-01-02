@@ -38,10 +38,18 @@ pub const VarLogMeasConfig_r12 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,14 +63,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarLogMeasConfig_r12) runtime.E
     if (v.area_configuration_r10 != null) {
         b.setPath("VarLogMeasConfig_r12.areaConfiguration-r10");
         if (v.area_configuration_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_AreaConfiguration_r10(b, &val.*);
         }
     }
     if (v.area_configuration_v1130 != null) {
         b.setPath("VarLogMeasConfig_r12.areaConfiguration-v1130");
         if (v.area_configuration_v1130) |*val| {
-            runtime.ignore(val);
             try internal.encode_AreaConfiguration_v1130(b, &val.*);
         }
     }
@@ -73,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarLogMeasConfig_r12) runtime.E
     if (v.target_mbsfn_area_list_r12 != null) {
         b.setPath("VarLogMeasConfig_r12.targetMBSFN-AreaList-r12");
         if (v.target_mbsfn_area_list_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_TargetMBSFN_AreaList_r12(b, &val.*);
         }
     }
@@ -115,5 +120,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarLogMeasConfig_r12 {
 
 pub fn validateImpl(v: *const VarLogMeasConfig_r12) runtime.Error!void {
     _ = v;
-    return;
 }

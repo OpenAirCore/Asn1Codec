@@ -5,18 +5,17 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MBS_RNTI_SpecificConfig_r17_Harq_FeedbackEnablerMulticast_r17 = enum(i64) { dci_enabler = 0, enabled = 1, };
-pub const MBS_RNTI_SpecificConfig_r17_Harq_FeedbackOptionMulticast_r17 = enum(i64) { ack_nack = 0, nack_only = 1, };
-pub const MBS_RNTI_SpecificConfig_r17_Pdsch_AggregationFactor_r17 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, };
-
 // MBS_RNTI_SpecificConfig_r17 is a SEQUENCE type
 pub const MBS_RNTI_SpecificConfig_r17 = struct {
+    pub const Harq_FeedbackEnablerMulticast_r17Enum = enum(i64) { dci_enabler = 0, enabled = 1, };
+    pub const Harq_FeedbackOptionMulticast_r17Enum = enum(i64) { ack_nack = 0, nack_only = 1, };
+    pub const Pdsch_AggregationFactor_r17Enum = enum(i64) { n2 = 0, n4 = 1, n8 = 2, };
     mbs_rnti_specific_config_id_r17: root.MBS_RNTI_SpecificConfigId_r17 = 0,
     group_common_rnti_r17: root.MBS_RNTI_SpecificConfig_r17_GroupCommon_RNTI_r17 = .{ .none = {} },
     drx_config_ptm_r17: ?root.SetupRelease = null,
-    harq_feedback_enabler_multicast_r17: ?MBS_RNTI_SpecificConfig_r17_Harq_FeedbackEnablerMulticast_r17 = null,
-    harq_feedback_option_multicast_r17: ?MBS_RNTI_SpecificConfig_r17_Harq_FeedbackOptionMulticast_r17 = null,
-    pdsch_aggregation_factor_r17: ?MBS_RNTI_SpecificConfig_r17_Pdsch_AggregationFactor_r17 = null,
+    harq_feedback_enabler_multicast_r17: ?MBS_RNTI_SpecificConfig_r17.Harq_FeedbackEnablerMulticast_r17Enum = null,
+    harq_feedback_option_multicast_r17: ?MBS_RNTI_SpecificConfig_r17.Harq_FeedbackOptionMulticast_r17Enum = null,
+    pdsch_aggregation_factor_r17: ?MBS_RNTI_SpecificConfig_r17.Pdsch_AggregationFactor_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -43,10 +42,18 @@ pub const MBS_RNTI_SpecificConfig_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,14 +72,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_RNTI_SpecificConfig_r17) ru
     if (v.drx_config_ptm_r17 != null) {
         b.setPath("MBS_RNTI_SpecificConfig_r17.drx-ConfigPTM-r17");
         if (v.drx_config_ptm_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.harq_feedback_enabler_multicast_r17 != null) {
         b.setPath("MBS_RNTI_SpecificConfig_r17.harq-FeedbackEnablerMulticast-r17");
         if (v.harq_feedback_enabler_multicast_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_304: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_304, 2);
         }
@@ -80,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_RNTI_SpecificConfig_r17) ru
     if (v.harq_feedback_option_multicast_r17 != null) {
         b.setPath("MBS_RNTI_SpecificConfig_r17.harq-FeedbackOptionMulticast-r17");
         if (v.harq_feedback_option_multicast_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_305: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_305, 2);
         }
@@ -88,7 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_RNTI_SpecificConfig_r17) ru
     if (v.pdsch_aggregation_factor_r17 != null) {
         b.setPath("MBS_RNTI_SpecificConfig_r17.pdsch-AggregationFactor-r17");
         if (v.pdsch_aggregation_factor_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_306: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_306, 3);
         }
@@ -138,5 +141,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_RNTI_SpecificConfig_r17
 
 pub fn validateImpl(v: *const MBS_RNTI_SpecificConfig_r17) runtime.Error!void {
     _ = v;
-    return;
 }

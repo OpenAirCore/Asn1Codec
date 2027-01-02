@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // AC_BarringConfig1XRTT_r9 is a SEQUENCE type
 pub const AC_BarringConfig1XRTT_r9 = struct {
@@ -43,10 +42,18 @@ pub const AC_BarringConfig1XRTT_r9 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,25 +62,25 @@ pub const AC_BarringConfig1XRTT_r9 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AC_BarringConfig1XRTT_r9) runtime.Error!void {
     b.setPath("AC_BarringConfig1XRTT_r9");
     b.setPath("AC_BarringConfig1XRTT_r9.ac-Barring0to9-r9");
-    try b.encodeConstrainedInt(@as(i64, v.ac_barring0to9_r9), 0, 63);
+    try b.encodeConstrainedInt(v.ac_barring0to9_r9, 0, 63);
     b.setPath("AC_BarringConfig1XRTT_r9.ac-Barring10-r9");
-    try b.encodeConstrainedInt(@as(i64, v.ac_barring10_r9), 0, 7);
+    try b.encodeConstrainedInt(v.ac_barring10_r9, 0, 7);
     b.setPath("AC_BarringConfig1XRTT_r9.ac-Barring11-r9");
-    try b.encodeConstrainedInt(@as(i64, v.ac_barring11_r9), 0, 7);
+    try b.encodeConstrainedInt(v.ac_barring11_r9, 0, 7);
     b.setPath("AC_BarringConfig1XRTT_r9.ac-Barring12-r9");
-    try b.encodeConstrainedInt(@as(i64, v.ac_barring12_r9), 0, 7);
+    try b.encodeConstrainedInt(v.ac_barring12_r9, 0, 7);
     b.setPath("AC_BarringConfig1XRTT_r9.ac-Barring13-r9");
-    try b.encodeConstrainedInt(@as(i64, v.ac_barring13_r9), 0, 7);
+    try b.encodeConstrainedInt(v.ac_barring13_r9, 0, 7);
     b.setPath("AC_BarringConfig1XRTT_r9.ac-Barring14-r9");
-    try b.encodeConstrainedInt(@as(i64, v.ac_barring14_r9), 0, 7);
+    try b.encodeConstrainedInt(v.ac_barring14_r9, 0, 7);
     b.setPath("AC_BarringConfig1XRTT_r9.ac-Barring15-r9");
-    try b.encodeConstrainedInt(@as(i64, v.ac_barring15_r9), 0, 7);
+    try b.encodeConstrainedInt(v.ac_barring15_r9, 0, 7);
     b.setPath("AC_BarringConfig1XRTT_r9.ac-BarringMsg-r9");
-    try b.encodeConstrainedInt(@as(i64, v.ac_barring_msg_r9), 0, 7);
+    try b.encodeConstrainedInt(v.ac_barring_msg_r9, 0, 7);
     b.setPath("AC_BarringConfig1XRTT_r9.ac-BarringReg-r9");
-    try b.encodeConstrainedInt(@as(i64, v.ac_barring_reg_r9), 0, 7);
+    try b.encodeConstrainedInt(v.ac_barring_reg_r9, 0, 7);
     b.setPath("AC_BarringConfig1XRTT_r9.ac-BarringEmg-r9");
-    try b.encodeConstrainedInt(@as(i64, v.ac_barring_emg_r9), 0, 7);
+    try b.encodeConstrainedInt(v.ac_barring_emg_r9, 0, 7);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AC_BarringConfig1XRTT_r9 {
@@ -107,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AC_BarringConfig1XRTT_r9 {
 
 pub fn validateImpl(v: *const AC_BarringConfig1XRTT_r9) runtime.Error!void {
     _ = v;
-    return;
 }

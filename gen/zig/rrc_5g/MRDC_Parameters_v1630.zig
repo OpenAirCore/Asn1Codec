@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MRDC_Parameters_v1630_InterBandMRDC_WithOverlapDL_Bands_r16 = enum(i64) { supported = 0, };
-
 // MRDC_Parameters_v1630 is a SEQUENCE type
 pub const MRDC_Parameters_v1630 = struct {
+    pub const InterBandMRDC_WithOverlapDL_Bands_r16Enum = enum(i64) { supported = 0, };
     max_uplink_duty_cycle_inter_band_endc_fdd_tdd_pc2_r16: ?root.MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16 = null,
-    inter_band_mrdc_with_overlap_dl_bands_r16: ?MRDC_Parameters_v1630_InterBandMRDC_WithOverlapDL_Bands_r16 = null,
+    inter_band_mrdc_with_overlap_dl_bands_r16: ?MRDC_Parameters_v1630.InterBandMRDC_WithOverlapDL_Bands_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const MRDC_Parameters_v1630 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,14 +60,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters_v1630) runtime.
     if (v.max_uplink_duty_cycle_inter_band_endc_fdd_tdd_pc2_r16 != null) {
         b.setPath("MRDC_Parameters_v1630.maxUplinkDutyCycle-interBandENDC-FDD-TDD-PC2-r16");
         if (v.max_uplink_duty_cycle_inter_band_endc_fdd_tdd_pc2_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16(b, &val.*);
         }
     }
     if (v.inter_band_mrdc_with_overlap_dl_bands_r16 != null) {
         b.setPath("MRDC_Parameters_v1630.interBandMRDC-WithOverlapDL-Bands-r16");
         if (v.inter_band_mrdc_with_overlap_dl_bands_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1242: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1242, 1);
         }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRDC_Parameters_v1630 {
 
 pub fn validateImpl(v: *const MRDC_Parameters_v1630) runtime.Error!void {
     _ = v;
-    return;
 }

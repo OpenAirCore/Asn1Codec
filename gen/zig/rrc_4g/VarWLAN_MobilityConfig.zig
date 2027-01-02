@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const VarWLAN_MobilityConfig_SuccessReportRequested = enum(i64) { true = 0, };
-
 // VarWLAN_MobilityConfig is a SEQUENCE type
 pub const VarWLAN_MobilityConfig = struct {
+    pub const SuccessReportRequestedEnum = enum(i64) { true = 0, };
     wlan_mobility_set_r13: ?root.WLAN_Id_List_r13 = null,
-    success_report_requested: ?VarWLAN_MobilityConfig_SuccessReportRequested = null,
+    success_report_requested: ?VarWLAN_MobilityConfig.SuccessReportRequestedEnum = null,
     wlan_suspend_config_r14: ?root.WLAN_SuspendConfig_r14 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const VarWLAN_MobilityConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarWLAN_MobilityConfig) runtime
     if (v.wlan_mobility_set_r13 != null) {
         b.setPath("VarWLAN_MobilityConfig.wlan-MobilitySet-r13");
         if (v.wlan_mobility_set_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_WLAN_Id_List_r13(b, &val.*);
         }
     }
     if (v.success_report_requested != null) {
         b.setPath("VarWLAN_MobilityConfig.successReportRequested");
         if (v.success_report_requested) |*val| {
-            runtime.ignore(val);
             const _enum_int_1622: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1622, 1);
         }
@@ -70,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarWLAN_MobilityConfig) runtime
     if (v.wlan_suspend_config_r14 != null) {
         b.setPath("VarWLAN_MobilityConfig.wlan-SuspendConfig-r14");
         if (v.wlan_suspend_config_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_WLAN_SuspendConfig_r14(b, &val.*);
         }
     }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarWLAN_MobilityConfig {
 
 pub fn validateImpl(v: *const VarWLAN_MobilityConfig) runtime.Error!void {
     _ = v;
-    return;
 }

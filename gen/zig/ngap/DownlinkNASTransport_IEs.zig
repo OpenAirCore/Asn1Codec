@@ -37,10 +37,18 @@ pub const DownlinkNASTransport_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const DownlinkNASTransport_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runtime.Error!void {
     b.setPath("DownlinkNASTransport_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AMF_UE_NGAP_ID(child, payload);
+            try internal.encode_AMF_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RAN_UE_NGAP_ID(child, payload);
+            try internal.encode_RAN_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RANPagingPriority(child, payload);
+            try internal.encode_RANPagingPriority(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NAS_PDU(child, payload);
+            try internal.encode_NAS_PDU(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_IndexToRFSP(child, payload);
+            try internal.encode_IndexToRFSP(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +142,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AllowedNSSAI(child, payload);
+            try internal.encode_AllowedNSSAI(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SRVCCOperationPossible(child, payload);
+            try internal.encode_SRVCCOperationPossible(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -152,7 +160,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Enhanced_CoverageRestriction(child, payload);
+            try internal.encode_Enhanced_CoverageRestriction(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Extended_ConnectedTime(child, payload);
+            try internal.encode_Extended_ConnectedTime(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -179,7 +187,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CEmodeBrestricted(child, payload);
+            try internal.encode_CEmodeBrestricted(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -188,7 +196,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UERadioCapability(child, payload);
+            try internal.encode_UERadioCapability(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -197,7 +205,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UECapabilityInfoRequest(child, payload);
+            try internal.encode_UECapabilityInfoRequest(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -206,7 +214,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_EndIndication(child, payload);
+            try internal.encode_EndIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -215,7 +223,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UERadioCapabilityID(child, payload);
+            try internal.encode_UERadioCapabilityID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -233,7 +241,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MaskedIMEISV(child, payload);
+            try internal.encode_MaskedIMEISV(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -247,7 +255,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
     var v: DownlinkNASTransport_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             b.setPath("DownlinkNASTransport_IEs.value.AMF_UE_NGAP_ID");
@@ -255,11 +263,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(child);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .amf_ue_ngap_id = ptr };
+            v.value = .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             b.setPath("DownlinkNASTransport_IEs.value.RAN_UE_NGAP_ID");
@@ -267,11 +271,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(child);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .ran_ue_ngap_id = ptr };
+            v.value = .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_OldAMF => {
             b.setPath("DownlinkNASTransport_IEs.value.AMFName");
@@ -279,10 +279,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMFName = undefined;
-            val_tmp = try internal.decode_AMFName(child);
             const ptr = try b.create(root.AMFName);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_AMFName(child);
             v.value = .{ .amf_name = ptr };
         },
         root.ProtocolIEID_id_RANPagingPriority => {
@@ -291,11 +289,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RANPagingPriority = undefined;
-            val_tmp = try internal.decode_RANPagingPriority(child);
-            const ptr = try b.create(root.RANPagingPriority);
-            ptr.* = val_tmp;
-            v.value = .{ .ran_paging_priority = ptr };
+            v.value = .{ .ran_paging_priority = try internal.decode_RANPagingPriority(child) };
         },
         root.ProtocolIEID_id_NAS_PDU => {
             b.setPath("DownlinkNASTransport_IEs.value.NAS_PDU");
@@ -303,11 +297,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NAS_PDU = undefined;
-            val_tmp = try internal.decode_NAS_PDU(child);
-            const ptr = try b.create(root.NAS_PDU);
-            ptr.* = val_tmp;
-            v.value = .{ .nas_pdu = ptr };
+            v.value = .{ .nas_pdu = try internal.decode_NAS_PDU(child) };
         },
         root.ProtocolIEID_id_MobilityRestrictionList => {
             b.setPath("DownlinkNASTransport_IEs.value.MobilityRestrictionList");
@@ -315,10 +305,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MobilityRestrictionList = undefined;
-            val_tmp = try internal.decode_MobilityRestrictionList(child);
             const ptr = try b.create(root.MobilityRestrictionList);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MobilityRestrictionList(child);
             v.value = .{ .mobility_restriction_list = ptr };
         },
         root.ProtocolIEID_id_IndexToRFSP => {
@@ -327,11 +315,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.IndexToRFSP = undefined;
-            val_tmp = try internal.decode_IndexToRFSP(child);
-            const ptr = try b.create(root.IndexToRFSP);
-            ptr.* = val_tmp;
-            v.value = .{ .index_to_rfsp = ptr };
+            v.value = .{ .index_to_rfsp = try internal.decode_IndexToRFSP(child) };
         },
         root.ProtocolIEID_id_UEAggregateMaximumBitRate => {
             b.setPath("DownlinkNASTransport_IEs.value.UEAggregateMaximumBitRate");
@@ -339,10 +323,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEAggregateMaximumBitRate = undefined;
-            val_tmp = try internal.decode_UEAggregateMaximumBitRate(child);
             const ptr = try b.create(root.UEAggregateMaximumBitRate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEAggregateMaximumBitRate(child);
             v.value = .{ .ue_aggregate_maximum_bit_rate = ptr };
         },
         root.ProtocolIEID_id_AllowedNSSAI => {
@@ -351,11 +333,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AllowedNSSAI = undefined;
-            val_tmp = try internal.decode_AllowedNSSAI(child);
-            const ptr = try b.create(root.AllowedNSSAI);
-            ptr.* = val_tmp;
-            v.value = .{ .allowed_nssai = ptr };
+            v.value = .{ .allowed_nssai = try internal.decode_AllowedNSSAI(child) };
         },
         root.ProtocolIEID_id_SRVCCOperationPossible => {
             b.setPath("DownlinkNASTransport_IEs.value.SRVCCOperationPossible");
@@ -363,11 +341,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRVCCOperationPossible = undefined;
-            val_tmp = try internal.decode_SRVCCOperationPossible(child);
-            const ptr = try b.create(root.SRVCCOperationPossible);
-            ptr.* = val_tmp;
-            v.value = .{ .srvcc_operation_possible = ptr };
+            v.value = .{ .srvcc_operation_possible = try internal.decode_SRVCCOperationPossible(child) };
         },
         root.ProtocolIEID_id_Enhanced_CoverageRestriction => {
             b.setPath("DownlinkNASTransport_IEs.value.Enhanced_CoverageRestriction");
@@ -375,11 +349,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Enhanced_CoverageRestriction = undefined;
-            val_tmp = try internal.decode_Enhanced_CoverageRestriction(child);
-            const ptr = try b.create(root.Enhanced_CoverageRestriction);
-            ptr.* = val_tmp;
-            v.value = .{ .enhanced_coverage_restriction = ptr };
+            v.value = .{ .enhanced_coverage_restriction = try internal.decode_Enhanced_CoverageRestriction(child) };
         },
         root.ProtocolIEID_id_Extended_ConnectedTime => {
             b.setPath("DownlinkNASTransport_IEs.value.Extended_ConnectedTime");
@@ -387,11 +357,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Extended_ConnectedTime = undefined;
-            val_tmp = try internal.decode_Extended_ConnectedTime(child);
-            const ptr = try b.create(root.Extended_ConnectedTime);
-            ptr.* = val_tmp;
-            v.value = .{ .extended_connected_time = ptr };
+            v.value = .{ .extended_connected_time = try internal.decode_Extended_ConnectedTime(child) };
         },
         root.ProtocolIEID_id_UE_DifferentiationInfo => {
             b.setPath("DownlinkNASTransport_IEs.value.UE_DifferentiationInfo");
@@ -399,10 +365,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_DifferentiationInfo = undefined;
-            val_tmp = try internal.decode_UE_DifferentiationInfo(child);
             const ptr = try b.create(root.UE_DifferentiationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UE_DifferentiationInfo(child);
             v.value = .{ .ue_differentiation_info = ptr };
         },
         root.ProtocolIEID_id_CEmodeBrestricted => {
@@ -411,11 +375,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CEmodeBrestricted = undefined;
-            val_tmp = try internal.decode_CEmodeBrestricted(child);
-            const ptr = try b.create(root.CEmodeBrestricted);
-            ptr.* = val_tmp;
-            v.value = .{ .c_emode_brestricted = ptr };
+            v.value = .{ .c_emode_brestricted = try internal.decode_CEmodeBrestricted(child) };
         },
         root.ProtocolIEID_id_UERadioCapability => {
             b.setPath("DownlinkNASTransport_IEs.value.UERadioCapability");
@@ -423,11 +383,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UERadioCapability = undefined;
-            val_tmp = try internal.decode_UERadioCapability(child);
-            const ptr = try b.create(root.UERadioCapability);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_radio_capability = ptr };
+            v.value = .{ .ue_radio_capability = try internal.decode_UERadioCapability(child) };
         },
         root.ProtocolIEID_id_UECapabilityInfoRequest => {
             b.setPath("DownlinkNASTransport_IEs.value.UECapabilityInfoRequest");
@@ -435,11 +391,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UECapabilityInfoRequest = undefined;
-            val_tmp = try internal.decode_UECapabilityInfoRequest(child);
-            const ptr = try b.create(root.UECapabilityInfoRequest);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_capability_info_request = ptr };
+            v.value = .{ .ue_capability_info_request = try internal.decode_UECapabilityInfoRequest(child) };
         },
         root.ProtocolIEID_id_EndIndication => {
             b.setPath("DownlinkNASTransport_IEs.value.EndIndication");
@@ -447,11 +399,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.EndIndication = undefined;
-            val_tmp = try internal.decode_EndIndication(child);
-            const ptr = try b.create(root.EndIndication);
-            ptr.* = val_tmp;
-            v.value = .{ .end_indication = ptr };
+            v.value = .{ .end_indication = try internal.decode_EndIndication(child) };
         },
         root.ProtocolIEID_id_UERadioCapabilityID => {
             b.setPath("DownlinkNASTransport_IEs.value.UERadioCapabilityID");
@@ -459,11 +407,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try internal.decode_UERadioCapabilityID(child);
-            const ptr = try b.create(root.UERadioCapabilityID);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_radio_capability_id = ptr };
+            v.value = .{ .ue_radio_capability_id = try internal.decode_UERadioCapabilityID(child) };
         },
         root.ProtocolIEID_id_TargetNSSAIInformation => {
             b.setPath("DownlinkNASTransport_IEs.value.TargetNSSAIInformation");
@@ -471,10 +415,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TargetNSSAIInformation = undefined;
-            val_tmp = try internal.decode_TargetNSSAIInformation(child);
             const ptr = try b.create(root.TargetNSSAIInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TargetNSSAIInformation(child);
             v.value = .{ .target_nssai_information = ptr };
         },
         root.ProtocolIEID_id_MaskedIMEISV => {
@@ -483,11 +425,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MaskedIMEISV = undefined;
-            val_tmp = try internal.decode_MaskedIMEISV(child);
-            const ptr = try b.create(root.MaskedIMEISV);
-            ptr.* = val_tmp;
-            v.value = .{ .masked_imeisv = ptr };
+            v.value = .{ .masked_imeisv = try internal.decode_MaskedIMEISV(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -501,7 +439,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             switch (v.value) {
                 .amf_ue_ngap_id => |payload| {
-                    internal.validate_AMF_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_AMF_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -511,7 +449,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             switch (v.value) {
                 .ran_ue_ngap_id => |payload| {
-                    internal.validate_RAN_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAN_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -531,7 +469,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_RANPagingPriority => {
             switch (v.value) {
                 .ran_paging_priority => |payload| {
-                    internal.validate_RANPagingPriority(payload) catch return error.ConstraintViolation;
+                    internal.validate_RANPagingPriority(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -541,7 +479,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_NAS_PDU => {
             switch (v.value) {
                 .nas_pdu => |payload| {
-                    internal.validate_NAS_PDU(payload) catch return error.ConstraintViolation;
+                    internal.validate_NAS_PDU(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -561,7 +499,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_IndexToRFSP => {
             switch (v.value) {
                 .index_to_rfsp => |payload| {
-                    internal.validate_IndexToRFSP(payload) catch return error.ConstraintViolation;
+                    internal.validate_IndexToRFSP(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -581,7 +519,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_AllowedNSSAI => {
             switch (v.value) {
                 .allowed_nssai => |payload| {
-                    internal.validate_AllowedNSSAI(payload) catch return error.ConstraintViolation;
+                    internal.validate_AllowedNSSAI(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -591,7 +529,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_SRVCCOperationPossible => {
             switch (v.value) {
                 .srvcc_operation_possible => |payload| {
-                    internal.validate_SRVCCOperationPossible(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRVCCOperationPossible(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -601,7 +539,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_Enhanced_CoverageRestriction => {
             switch (v.value) {
                 .enhanced_coverage_restriction => |payload| {
-                    internal.validate_Enhanced_CoverageRestriction(payload) catch return error.ConstraintViolation;
+                    internal.validate_Enhanced_CoverageRestriction(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -611,7 +549,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_Extended_ConnectedTime => {
             switch (v.value) {
                 .extended_connected_time => |payload| {
-                    internal.validate_Extended_ConnectedTime(payload) catch return error.ConstraintViolation;
+                    internal.validate_Extended_ConnectedTime(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -631,7 +569,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_CEmodeBrestricted => {
             switch (v.value) {
                 .c_emode_brestricted => |payload| {
-                    internal.validate_CEmodeBrestricted(payload) catch return error.ConstraintViolation;
+                    internal.validate_CEmodeBrestricted(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -641,7 +579,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_UERadioCapability => {
             switch (v.value) {
                 .ue_radio_capability => |payload| {
-                    internal.validate_UERadioCapability(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERadioCapability(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -651,7 +589,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_UECapabilityInfoRequest => {
             switch (v.value) {
                 .ue_capability_info_request => |payload| {
-                    internal.validate_UECapabilityInfoRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_UECapabilityInfoRequest(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -661,7 +599,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_EndIndication => {
             switch (v.value) {
                 .end_indication => |payload| {
-                    internal.validate_EndIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_EndIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -671,7 +609,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_UERadioCapabilityID => {
             switch (v.value) {
                 .ue_radio_capability_id => |payload| {
-                    internal.validate_UERadioCapabilityID(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERadioCapabilityID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -691,7 +629,7 @@ pub fn validateImpl(v: *const DownlinkNASTransport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_MaskedIMEISV => {
             switch (v.value) {
                 .masked_imeisv => |payload| {
-                    internal.validate_MaskedIMEISV(payload) catch return error.ConstraintViolation;
+                    internal.validate_MaskedIMEISV(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

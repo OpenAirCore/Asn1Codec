@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const VarMeasIdleConfig_r16_MeasIdleDuration_r16 = enum(i64) { sec10 = 0, sec30 = 1, sec60 = 2, sec120 = 3, sec180 = 4, sec240 = 5, sec300 = 6, spare = 7, };
-
 // VarMeasIdleConfig_r16 is a SEQUENCE type
 pub const VarMeasIdleConfig_r16 = struct {
+    pub const MeasIdleDuration_r16Enum = enum(i64) { sec10 = 0, sec30 = 1, sec60 = 2, sec120 = 3, sec180 = 4, sec240 = 5, sec300 = 6, spare = 7, };
     meas_idle_carrier_list_nr_r16: ?[]root.MeasIdleCarrierNR_r16 = null,
     meas_idle_carrier_list_eutra_r16: ?[]root.MeasIdleCarrierEUTRA_r16 = null,
-    meas_idle_duration_r16: VarMeasIdleConfig_r16_MeasIdleDuration_r16 = @as(VarMeasIdleConfig_r16_MeasIdleDuration_r16, .sec10),
+    meas_idle_duration_r16: VarMeasIdleConfig_r16.MeasIdleDuration_r16Enum = .sec10,
     validity_area_list_r16: ?root.ValidityAreaList_r16 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +38,18 @@ pub const VarMeasIdleConfig_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,14 +63,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarMeasIdleConfig_r16) runtime.
     if (v.meas_idle_carrier_list_nr_r16 != null) {
         b.setPath("VarMeasIdleConfig_r16.measIdleCarrierListNR-r16");
         if (v.meas_idle_carrier_list_nr_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.MeasIdleCarrierNR_r16, val.*, 1, 8, false, internal.encode_MeasIdleCarrierNR_r16);
         }
     }
     if (v.meas_idle_carrier_list_eutra_r16 != null) {
         b.setPath("VarMeasIdleConfig_r16.measIdleCarrierListEUTRA-r16");
         if (v.meas_idle_carrier_list_eutra_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.MeasIdleCarrierEUTRA_r16, val.*, 1, 8, false, internal.encode_MeasIdleCarrierEUTRA_r16);
         }
     }
@@ -73,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarMeasIdleConfig_r16) runtime.
     if (v.validity_area_list_r16 != null) {
         b.setPath("VarMeasIdleConfig_r16.validityAreaList-r16");
         if (v.validity_area_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_ValidityAreaList_r16(b, &val.*);
         }
     }
@@ -113,5 +117,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarMeasIdleConfig_r16 {
 
 pub fn validateImpl(v: *const VarMeasIdleConfig_r16) runtime.Error!void {
     _ = v;
-    return;
 }

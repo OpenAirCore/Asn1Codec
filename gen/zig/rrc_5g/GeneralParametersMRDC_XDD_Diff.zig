@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const GeneralParametersMRDC_XDD_Diff_SplitSRB_WithOneUL_Path = enum(i64) { supported = 0, };
-pub const GeneralParametersMRDC_XDD_Diff_SplitDRB_withUL_Both_MCG_SCG = enum(i64) { supported = 0, };
-pub const GeneralParametersMRDC_XDD_Diff_Srb3 = enum(i64) { supported = 0, };
-pub const GeneralParametersMRDC_XDD_Diff_Dummy = enum(i64) { supported = 0, };
 
 // GeneralParametersMRDC_XDD_Diff is a SEQUENCE type
 pub const GeneralParametersMRDC_XDD_Diff = struct {
-    split_srb_with_one_ul_path: ?GeneralParametersMRDC_XDD_Diff_SplitSRB_WithOneUL_Path = null,
-    split_drb_with_ul_both_mcg_scg: ?GeneralParametersMRDC_XDD_Diff_SplitDRB_withUL_Both_MCG_SCG = null,
-    srb3: ?GeneralParametersMRDC_XDD_Diff_Srb3 = null,
-    dummy: ?GeneralParametersMRDC_XDD_Diff_Dummy = null,
+    pub const SplitSRB_WithOneUL_PathEnum = enum(i64) { supported = 0, };
+    pub const SplitDRB_withUL_Both_MCG_SCGEnum = enum(i64) { supported = 0, };
+    pub const Srb3Enum = enum(i64) { supported = 0, };
+    pub const DummyEnum = enum(i64) { supported = 0, };
+    split_srb_with_one_ul_path: ?GeneralParametersMRDC_XDD_Diff.SplitSRB_WithOneUL_PathEnum = null,
+    split_drb_with_ul_both_mcg_scg: ?GeneralParametersMRDC_XDD_Diff.SplitDRB_withUL_Both_MCG_SCGEnum = null,
+    srb3: ?GeneralParametersMRDC_XDD_Diff.Srb3Enum = null,
+    dummy: ?GeneralParametersMRDC_XDD_Diff.DummyEnum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -45,10 +43,18 @@ pub const GeneralParametersMRDC_XDD_Diff = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GeneralParametersMRDC_XDD_Diff)
     if (v.split_srb_with_one_ul_path != null) {
         b.setPath("GeneralParametersMRDC_XDD_Diff.splitSRB-WithOneUL-Path");
         if (v.split_srb_with_one_ul_path) |*val| {
-            runtime.ignore(val);
             const _enum_int_1664: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1664, 1);
         }
@@ -73,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GeneralParametersMRDC_XDD_Diff)
     if (v.split_drb_with_ul_both_mcg_scg != null) {
         b.setPath("GeneralParametersMRDC_XDD_Diff.splitDRB-withUL-Both-MCG-SCG");
         if (v.split_drb_with_ul_both_mcg_scg) |*val| {
-            runtime.ignore(val);
             const _enum_int_1665: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1665, 1);
         }
@@ -81,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GeneralParametersMRDC_XDD_Diff)
     if (v.srb3 != null) {
         b.setPath("GeneralParametersMRDC_XDD_Diff.srb3");
         if (v.srb3) |*val| {
-            runtime.ignore(val);
             const _enum_int_1666: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1666, 1);
         }
@@ -89,7 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GeneralParametersMRDC_XDD_Diff)
     if (v.dummy != null) {
         b.setPath("GeneralParametersMRDC_XDD_Diff.dummy");
         if (v.dummy) |*val| {
-            runtime.ignore(val);
             const _enum_int_1667: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1667, 1);
         }
@@ -102,12 +104,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GeneralParametersMRDC_XDD_Diff)
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -164,7 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GeneralParametersMRDC_XDD_D
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -174,7 +171,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GeneralParametersMRDC_XDD_D
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -186,5 +182,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GeneralParametersMRDC_XDD_D
 
 pub fn validateImpl(v: *const GeneralParametersMRDC_XDD_Diff) runtime.Error!void {
     _ = v;
-    return;
 }

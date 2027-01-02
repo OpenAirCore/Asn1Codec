@@ -8,22 +8,22 @@ const internal = @import("_internal.zig");
 // MeasurementRequest_IEsValue is a CHOICE type for MeasurementRequest_IEs values
 pub const MeasurementRequest_IEsValue = union(enum) {
     none: void,
-    measurement_id: *root.Measurement_ID,
-    trp_measurement_request_list: *root.TRP_MeasurementRequestList,
-    report_characteristics: *root.ReportCharacteristics,
-    measurement_periodicity: *root.MeasurementPeriodicity,
-    trp_measurement_quantities: *root.TRPMeasurementQuantities,
-    relative_time1900: *root.RelativeTime1900,
+    measurement_id: root.Measurement_ID,
+    trp_measurement_request_list: root.TRP_MeasurementRequestList,
+    report_characteristics: root.ReportCharacteristics,
+    measurement_periodicity: root.MeasurementPeriodicity,
+    trp_measurement_quantities: root.TRPMeasurementQuantities,
+    relative_time1900: root.RelativeTime1900,
     srs_configuration: *root.SRSConfiguration,
-    measurement_beam_info_request: *root.MeasurementBeamInfoRequest,
-    system_frame_number: *root.SystemFrameNumber,
-    slot_number: *root.SlotNumber,
-    measurement_periodicity_extended: *root.MeasurementPeriodicityExtended,
+    measurement_beam_info_request: root.MeasurementBeamInfoRequest,
+    system_frame_number: root.SystemFrameNumber,
+    slot_number: root.SlotNumber,
+    measurement_periodicity_extended: root.MeasurementPeriodicityExtended,
     response_time: *root.ResponseTime,
-    measurement_characteristics_request_indicator: *root.MeasurementCharacteristicsRequestIndicator,
-    measurement_time_occasion: *root.MeasurementTimeOccasion,
-    measurement_amount: *root.MeasurementAmount,
-    time_window_information_measurement_list: *root.TimeWindowInformation_Measurement_List,
+    measurement_characteristics_request_indicator: root.MeasurementCharacteristicsRequestIndicator,
+    measurement_time_occasion: root.MeasurementTimeOccasion,
+    measurement_amount: root.MeasurementAmount,
+    time_window_information_measurement_list: root.TimeWindowInformation_Measurement_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -50,10 +50,18 @@ pub const MeasurementRequest_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -84,52 +92,52 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEsValue) ru
     switch (v.*) {
         .none => {},
         .measurement_id => |payload| {
-            try internal.encode_Measurement_ID(b, payload);
+            try internal.encode_Measurement_ID(b, &payload);
         },
         .trp_measurement_request_list => |payload| {
-            try internal.encode_TRP_MeasurementRequestList(b, payload);
+            try internal.encode_TRP_MeasurementRequestList(b, &payload);
         },
         .report_characteristics => |payload| {
-            try internal.encode_ReportCharacteristics(b, payload);
+            try internal.encode_ReportCharacteristics(b, &payload);
         },
         .measurement_periodicity => |payload| {
-            try internal.encode_MeasurementPeriodicity(b, payload);
+            try internal.encode_MeasurementPeriodicity(b, &payload);
         },
         .trp_measurement_quantities => |payload| {
-            try internal.encode_TRPMeasurementQuantities(b, payload);
+            try internal.encode_TRPMeasurementQuantities(b, &payload);
         },
         .relative_time1900 => |payload| {
-            try internal.encode_RelativeTime1900(b, payload);
+            try internal.encode_RelativeTime1900(b, &payload);
         },
         .srs_configuration => |payload| {
             try internal.encode_SRSConfiguration(b, payload);
         },
         .measurement_beam_info_request => |payload| {
-            try internal.encode_MeasurementBeamInfoRequest(b, payload);
+            try internal.encode_MeasurementBeamInfoRequest(b, &payload);
         },
         .system_frame_number => |payload| {
-            try internal.encode_SystemFrameNumber(b, payload);
+            try internal.encode_SystemFrameNumber(b, &payload);
         },
         .slot_number => |payload| {
-            try internal.encode_SlotNumber(b, payload);
+            try internal.encode_SlotNumber(b, &payload);
         },
         .measurement_periodicity_extended => |payload| {
-            try internal.encode_MeasurementPeriodicityExtended(b, payload);
+            try internal.encode_MeasurementPeriodicityExtended(b, &payload);
         },
         .response_time => |payload| {
             try internal.encode_ResponseTime(b, payload);
         },
         .measurement_characteristics_request_indicator => |payload| {
-            try internal.encode_MeasurementCharacteristicsRequestIndicator(b, payload);
+            try internal.encode_MeasurementCharacteristicsRequestIndicator(b, &payload);
         },
         .measurement_time_occasion => |payload| {
-            try internal.encode_MeasurementTimeOccasion(b, payload);
+            try internal.encode_MeasurementTimeOccasion(b, &payload);
         },
         .measurement_amount => |payload| {
-            try internal.encode_MeasurementAmount(b, payload);
+            try internal.encode_MeasurementAmount(b, &payload);
         },
         .time_window_information_measurement_list => |payload| {
-            try internal.encode_TimeWindowInformation_Measurement_List(b, payload);
+            try internal.encode_TimeWindowInformation_Measurement_List(b, &payload);
         },
     }
 }
@@ -141,132 +149,56 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEsValue
     const idx = try b.decodeEnumerated(16);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Measurement_ID = undefined;
-            val_tmp = try internal.decode_Measurement_ID(b);
-            const ptr = try b.create(root.Measurement_ID);
-            ptr.* = val_tmp;
-            return .{ .measurement_id = ptr };
+            return .{ .measurement_id = try internal.decode_Measurement_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TRP_MeasurementRequestList = undefined;
-            val_tmp = try internal.decode_TRP_MeasurementRequestList(b);
-            const ptr = try b.create(root.TRP_MeasurementRequestList);
-            ptr.* = val_tmp;
-            return .{ .trp_measurement_request_list = ptr };
+            return .{ .trp_measurement_request_list = try internal.decode_TRP_MeasurementRequestList(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ReportCharacteristics = undefined;
-            val_tmp = try internal.decode_ReportCharacteristics(b);
-            const ptr = try b.create(root.ReportCharacteristics);
-            ptr.* = val_tmp;
-            return .{ .report_characteristics = ptr };
+            return .{ .report_characteristics = try internal.decode_ReportCharacteristics(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasurementPeriodicity = undefined;
-            val_tmp = try internal.decode_MeasurementPeriodicity(b);
-            const ptr = try b.create(root.MeasurementPeriodicity);
-            ptr.* = val_tmp;
-            return .{ .measurement_periodicity = ptr };
+            return .{ .measurement_periodicity = try internal.decode_MeasurementPeriodicity(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TRPMeasurementQuantities = undefined;
-            val_tmp = try internal.decode_TRPMeasurementQuantities(b);
-            const ptr = try b.create(root.TRPMeasurementQuantities);
-            ptr.* = val_tmp;
-            return .{ .trp_measurement_quantities = ptr };
+            return .{ .trp_measurement_quantities = try internal.decode_TRPMeasurementQuantities(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RelativeTime1900 = undefined;
-            val_tmp = try internal.decode_RelativeTime1900(b);
-            const ptr = try b.create(root.RelativeTime1900);
-            ptr.* = val_tmp;
-            return .{ .relative_time1900 = ptr };
+            return .{ .relative_time1900 = try internal.decode_RelativeTime1900(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRSConfiguration = undefined;
-            val_tmp = try internal.decode_SRSConfiguration(b);
             const ptr = try b.create(root.SRSConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SRSConfiguration(b);
             return .{ .srs_configuration = ptr };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasurementBeamInfoRequest = undefined;
-            val_tmp = try internal.decode_MeasurementBeamInfoRequest(b);
-            const ptr = try b.create(root.MeasurementBeamInfoRequest);
-            ptr.* = val_tmp;
-            return .{ .measurement_beam_info_request = ptr };
+            return .{ .measurement_beam_info_request = try internal.decode_MeasurementBeamInfoRequest(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SystemFrameNumber = undefined;
-            val_tmp = try internal.decode_SystemFrameNumber(b);
-            const ptr = try b.create(root.SystemFrameNumber);
-            ptr.* = val_tmp;
-            return .{ .system_frame_number = ptr };
+            return .{ .system_frame_number = try internal.decode_SystemFrameNumber(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SlotNumber = undefined;
-            val_tmp = try internal.decode_SlotNumber(b);
-            const ptr = try b.create(root.SlotNumber);
-            ptr.* = val_tmp;
-            return .{ .slot_number = ptr };
+            return .{ .slot_number = try internal.decode_SlotNumber(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasurementPeriodicityExtended = undefined;
-            val_tmp = try internal.decode_MeasurementPeriodicityExtended(b);
-            const ptr = try b.create(root.MeasurementPeriodicityExtended);
-            ptr.* = val_tmp;
-            return .{ .measurement_periodicity_extended = ptr };
+            return .{ .measurement_periodicity_extended = try internal.decode_MeasurementPeriodicityExtended(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ResponseTime = undefined;
-            val_tmp = try internal.decode_ResponseTime(b);
             const ptr = try b.create(root.ResponseTime);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ResponseTime(b);
             return .{ .response_time = ptr };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasurementCharacteristicsRequestIndicator = undefined;
-            val_tmp = try internal.decode_MeasurementCharacteristicsRequestIndicator(b);
-            const ptr = try b.create(root.MeasurementCharacteristicsRequestIndicator);
-            ptr.* = val_tmp;
-            return .{ .measurement_characteristics_request_indicator = ptr };
+            return .{ .measurement_characteristics_request_indicator = try internal.decode_MeasurementCharacteristicsRequestIndicator(b) };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasurementTimeOccasion = undefined;
-            val_tmp = try internal.decode_MeasurementTimeOccasion(b);
-            const ptr = try b.create(root.MeasurementTimeOccasion);
-            ptr.* = val_tmp;
-            return .{ .measurement_time_occasion = ptr };
+            return .{ .measurement_time_occasion = try internal.decode_MeasurementTimeOccasion(b) };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasurementAmount = undefined;
-            val_tmp = try internal.decode_MeasurementAmount(b);
-            const ptr = try b.create(root.MeasurementAmount);
-            ptr.* = val_tmp;
-            return .{ .measurement_amount = ptr };
+            return .{ .measurement_amount = try internal.decode_MeasurementAmount(b) };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TimeWindowInformation_Measurement_List = undefined;
-            val_tmp = try internal.decode_TimeWindowInformation_Measurement_List(b);
-            const ptr = try b.create(root.TimeWindowInformation_Measurement_List);
-            ptr.* = val_tmp;
-            return .{ .time_window_information_measurement_list = ptr };
+            return .{ .time_window_information_measurement_list = try internal.decode_TimeWindowInformation_Measurement_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -35,10 +35,18 @@ pub const NR_MultiBandInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_MultiBandInfo) runtime.Error
     if (v.freq_band_indicator_nr != null) {
         b.setPath("NR_MultiBandInfo.freqBandIndicatorNR");
         if (v.freq_band_indicator_nr) |*val| {
-            runtime.ignore(val);
             try internal.encode_FreqBandIndicatorNR(b, &val.*);
         }
     }
     if (v.nr_ns_pmax_list != null) {
         b.setPath("NR_MultiBandInfo.nr-NS-PmaxList");
         if (v.nr_ns_pmax_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_NS_PmaxList(b, &val.*);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_MultiBandInfo {
 
 pub fn validateImpl(v: *const NR_MultiBandInfo) runtime.Error!void {
     _ = v;
-    return;
 }

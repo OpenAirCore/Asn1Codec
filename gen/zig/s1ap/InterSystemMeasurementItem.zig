@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const InterSystemMeasurementItem_SubcarrierSpacingSSB = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, k_hz240 = 4, k_hz480 = 5, k_hz960 = 6, _, };
-
 // InterSystemMeasurementItem is a SEQUENCE type
 pub const InterSystemMeasurementItem = struct {
+    pub const SubcarrierSpacingSSBEnum = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, k_hz240 = 4, k_hz480 = 5, k_hz960 = 6, _, };
     freq_band_indicator_nr: i64 = 0,
     ss_bfrequencies: i64 = 0,
-    subcarrier_spacing_ssb: InterSystemMeasurementItem_SubcarrierSpacingSSB = @as(InterSystemMeasurementItem_SubcarrierSpacingSSB, .k_hz15),
+    subcarrier_spacing_ssb: InterSystemMeasurementItem.SubcarrierSpacingSSBEnum = .k_hz15,
     max_rs_index_cell_qual: ?i64 = null,
     smtc: ?[]u8 = null,
     thresh_rs_index_r15: ?[]u8 = null,
@@ -46,10 +45,18 @@ pub const InterSystemMeasurementItem = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,9 +73,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterSystemMeasurementItem) run
     try b.encodeBoolean(v.excluded_cells_to_add_mod_list != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("InterSystemMeasurementItem.freqBandIndicatorNR");
-    try b.encodeConstrainedInt(@as(i64, v.freq_band_indicator_nr), 1, 1024);
+    try b.encodeConstrainedInt(v.freq_band_indicator_nr, 1, 1024);
     b.setPath("InterSystemMeasurementItem.sSBfrequencies");
-    try b.encodeConstrainedInt(@as(i64, v.ss_bfrequencies), 0, root.maxNARFCN);
+    try b.encodeConstrainedInt(v.ss_bfrequencies, 0, root.maxNARFCN);
     b.setPath("InterSystemMeasurementItem.subcarrierSpacingSSB");
     const _enum_int_17: i64 = @intFromEnum(v.subcarrier_spacing_ssb);
     if (_enum_int_17 < 5) {
@@ -81,56 +88,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterSystemMeasurementItem) run
     if (v.max_rs_index_cell_qual != null) {
         b.setPath("InterSystemMeasurementItem.maxRSIndexCellQual");
         if (v.max_rs_index_cell_qual) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 16);
+            try b.encodeConstrainedInt(val.*, 1, 16);
         }
     }
     if (v.smtc != null) {
         b.setPath("InterSystemMeasurementItem.sMTC");
         if (v.smtc) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.thresh_rs_index_r15 != null) {
         b.setPath("InterSystemMeasurementItem.threshRS-Index-r15");
         if (v.thresh_rs_index_r15) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.ssb_to_measure != null) {
         b.setPath("InterSystemMeasurementItem.sSBToMeasure");
         if (v.ssb_to_measure) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.ssrssi_measurement != null) {
         b.setPath("InterSystemMeasurementItem.sSRSSIMeasurement");
         if (v.ssrssi_measurement) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.quantity_config_nr_r15 != null) {
         b.setPath("InterSystemMeasurementItem.quantityConfigNR-R15");
         if (v.quantity_config_nr_r15) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.excluded_cells_to_add_mod_list != null) {
         b.setPath("InterSystemMeasurementItem.excludedCellsToAddModList");
         if (v.excluded_cells_to_add_mod_list) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("InterSystemMeasurementItem.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.InterSystemMeasurementItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_InterSystemMeasurementItem_ExtIEs);
         }
     }
@@ -216,5 +215,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterSystemMeasurementItem 
 
 pub fn validateImpl(v: *const InterSystemMeasurementItem) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType1_Si_WindowLength = enum(i64) { ms1 = 0, ms2 = 1, ms5 = 2, ms10 = 3, ms15 = 4, ms20 = 5, ms40 = 6, };
-
 // SystemInformationBlockType1 is a SEQUENCE type
 pub const SystemInformationBlockType1 = struct {
+    pub const Si_WindowLengthEnum = enum(i64) { ms1 = 0, ms2 = 1, ms5 = 2, ms10 = 3, ms15 = 4, ms20 = 5, ms40 = 6, };
     cell_access_related_info: root.SystemInformationBlockType1_CellAccessRelatedInfo = .{},
     cell_selection_info: root.SystemInformationBlockType1_CellSelectionInfo = .{},
     p_max: ?root.P_Max = null,
     freq_band_indicator: root.FreqBandIndicator = 0,
     scheduling_info_list: root.SchedulingInfoList = &.{},
     tdd_config: ?root.TDD_Config = null,
-    si_window_length: SystemInformationBlockType1_Si_WindowLength = @as(SystemInformationBlockType1_Si_WindowLength, .ms1),
+    si_window_length: SystemInformationBlockType1.Si_WindowLengthEnum = .ms1,
     system_info_value_tag: i64 = 0,
     non_critical_extension: ?root.SystemInformationBlockType1_v890_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
@@ -45,10 +44,18 @@ pub const SystemInformationBlockType1 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1) ru
     if (v.p_max != null) {
         b.setPath("SystemInformationBlockType1.p-Max");
         if (v.p_max) |*val| {
-            runtime.ignore(val);
             try internal.encode_P_Max(b, &val.*);
         }
     }
@@ -77,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1) ru
     if (v.tdd_config != null) {
         b.setPath("SystemInformationBlockType1.tdd-Config");
         if (v.tdd_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_TDD_Config(b, &val.*);
         }
     }
@@ -85,7 +90,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1) ru
     const _enum_int_140: i64 = @intFromEnum(v.si_window_length);
     try b.encodeEnumerated(_enum_int_140, 7);
     b.setPath("SystemInformationBlockType1.systemInfoValueTag");
-    try b.encodeConstrainedInt(@as(i64, v.system_info_value_tag), 0, 31);
+    try b.encodeConstrainedInt(v.system_info_value_tag, 0, 31);
     if (v.non_critical_extension_trailing_raw != null) {
         b.setPath("SystemInformationBlockType1.nonCriticalExtension");
         if (v.non_critical_extension_trailing_raw) |bits| {
@@ -138,5 +143,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType1) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -44,25 +44,22 @@ pub const NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17VariantIndex(v: *const NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .scs15_r17 => 0,
-        .scs30_r17 => 1,
-        .scs60_r17 => 2,
-        .scs120_r17 => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17) runtime.Error!void {
     b.setPath("NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17");
@@ -75,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_Periodicity_and_Resou
             return;
         },
         .scs15_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 4);
             b.setPath("NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17.scs15-r17");
@@ -83,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_Periodicity_and_Resou
             return;
         },
         .scs30_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 4);
             b.setPath("NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17.scs30-r17");
@@ -91,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_Periodicity_and_Resou
             return;
         },
         .scs60_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 4);
             b.setPath("NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17.scs60-r17");
@@ -99,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_Periodicity_and_Resou
             return;
         },
         .scs120_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 4);
             b.setPath("NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17.scs120-r17");
@@ -123,32 +116,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_Periodicity_and_R
     switch (idx) {
         0 => {
             b.setPath("NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17.scs15-r17");
-            var _val: root.NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs15_r17 = undefined;
-            _val = try internal.decode_NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs15_r17(b);
+            const _val = try internal.decode_NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs15_r17(b);
             const _ptr = try b.create(root.NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs15_r17);
             _ptr.* = _val;
             return .{ .scs15_r17 = _ptr };
         },
         1 => {
             b.setPath("NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17.scs30-r17");
-            var _val: root.NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs30_r17 = undefined;
-            _val = try internal.decode_NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs30_r17(b);
+            const _val = try internal.decode_NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs30_r17(b);
             const _ptr = try b.create(root.NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs30_r17);
             _ptr.* = _val;
             return .{ .scs30_r17 = _ptr };
         },
         2 => {
             b.setPath("NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17.scs60-r17");
-            var _val: root.NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs60_r17 = undefined;
-            _val = try internal.decode_NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs60_r17(b);
+            const _val = try internal.decode_NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs60_r17(b);
             const _ptr = try b.create(root.NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs60_r17);
             _ptr.* = _val;
             return .{ .scs60_r17 = _ptr };
         },
         3 => {
             b.setPath("NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17.scs120-r17");
-            var _val: root.NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs120_r17 = undefined;
-            _val = try internal.decode_NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs120_r17(b);
+            const _val = try internal.decode_NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs120_r17(b);
             const _ptr = try b.create(root.NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17_Scs120_r17);
             _ptr.* = _val;
             return .{ .scs120_r17 = _ptr };

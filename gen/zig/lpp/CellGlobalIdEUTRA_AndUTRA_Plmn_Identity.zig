@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CellGlobalIdEUTRA_AndUTRA_Plmn_Identity is a SEQUENCE type
 pub const CellGlobalIdEUTRA_AndUTRA_Plmn_Identity = struct {
@@ -35,10 +34,18 @@ pub const CellGlobalIdEUTRA_AndUTRA_Plmn_Identity = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,13 +56,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellGlobalIdEUTRA_AndUTRA_Plmn_
     b.setPath("CellGlobalIdEUTRA_AndUTRA_Plmn_Identity.mcc");
     try runtime.encodeList(b, i64, v.mcc, 3, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-            try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 9);
+            try enc.encodeConstrainedInt(item_val.*, 0, 9);
         }
     }.item);
     b.setPath("CellGlobalIdEUTRA_AndUTRA_Plmn_Identity.mnc");
     try runtime.encodeList(b, i64, v.mnc, 2, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-            try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 9);
+            try enc.encodeConstrainedInt(item_val.*, 0, 9);
         }
     }.item);
 }
@@ -66,15 +73,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellGlobalIdEUTRA_AndUTRA_P
     b.setPath("CellGlobalIdEUTRA_AndUTRA_Plmn_Identity");
     var v: CellGlobalIdEUTRA_AndUTRA_Plmn_Identity = .{};
     b.setPath("CellGlobalIdEUTRA_AndUTRA_Plmn_Identity.mcc");
-    v.mcc =  try runtime.decodeList(b, i64, 3, 3, false, struct {
+    v.mcc = try runtime.decodeList(b, i64, 3, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-            return try dec.decodeConstrainedInt(0, 9);
+            return dec.decodeConstrainedInt(0, 9);
         }
     }.item);
     b.setPath("CellGlobalIdEUTRA_AndUTRA_Plmn_Identity.mnc");
-    v.mnc =  try runtime.decodeList(b, i64, 2, 3, false, struct {
+    v.mnc = try runtime.decodeList(b, i64, 2, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-            return try dec.decodeConstrainedInt(0, 9);
+            return dec.decodeConstrainedInt(0, 9);
         }
     }.item);
     return v;
@@ -83,5 +90,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellGlobalIdEUTRA_AndUTRA_P
 
 pub fn validateImpl(v: *const CellGlobalIdEUTRA_AndUTRA_Plmn_Identity) runtime.Error!void {
     _ = v;
-    return;
 }

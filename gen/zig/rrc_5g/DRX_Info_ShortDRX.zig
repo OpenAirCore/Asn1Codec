@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const DRX_Info_ShortDRX_Drx_ShortCycle = enum(i64) { ms2 = 0, ms3 = 1, ms4 = 2, ms5 = 3, ms6 = 4, ms7 = 5, ms8 = 6, ms10 = 7, ms14 = 8, ms16 = 9, ms20 = 10, ms30 = 11, ms32 = 12, ms35 = 13, ms40 = 14, ms64 = 15, ms80 = 16, ms128 = 17, ms160 = 18, ms256 = 19, ms320 = 20, ms512 = 21, ms640 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
 
 // DRX_Info_ShortDRX is a SEQUENCE type
 pub const DRX_Info_ShortDRX = struct {
-    drx_short_cycle: DRX_Info_ShortDRX_Drx_ShortCycle = @as(DRX_Info_ShortDRX_Drx_ShortCycle, .ms2),
+    pub const Drx_ShortCycleEnum = enum(i64) { ms2 = 0, ms3 = 1, ms4 = 2, ms5 = 3, ms6 = 4, ms7 = 5, ms8 = 6, ms10 = 7, ms14 = 8, ms16 = 9, ms20 = 10, ms30 = 11, ms32 = 12, ms35 = 13, ms40 = 14, ms64 = 15, ms80 = 16, ms128 = 17, ms160 = 18, ms256 = 19, ms320 = 20, ms512 = 21, ms640 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
+    drx_short_cycle: DRX_Info_ShortDRX.Drx_ShortCycleEnum = .ms2,
     drx_short_cycle_timer: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +35,18 @@ pub const DRX_Info_ShortDRX = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_Info_ShortDRX) runtime.Erro
     const _enum_int_2357: i64 = @intFromEnum(v.drx_short_cycle);
     try b.encodeEnumerated(_enum_int_2357, 32);
     b.setPath("DRX_Info_ShortDRX.drx-ShortCycleTimer");
-    try b.encodeConstrainedInt(@as(i64, v.drx_short_cycle_timer), 1, 16);
+    try b.encodeConstrainedInt(v.drx_short_cycle_timer, 1, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_Info_ShortDRX {
@@ -70,5 +76,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_Info_ShortDRX {
 
 pub fn validateImpl(v: *const DRX_Info_ShortDRX) runtime.Error!void {
     _ = v;
-    return;
 }

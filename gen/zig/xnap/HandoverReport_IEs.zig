@@ -37,10 +37,18 @@ pub const HandoverReport_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const HandoverReport_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverReport_IEs) runtime.Error!void {
     b.setPath("HandoverReport_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverReport_IEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_HandoverReportType(child, payload);
+            try internal.encode_HandoverReportType(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverReport_IEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TargetCellinEUTRAN(child, payload);
+            try internal.encode_TargetCellinEUTRAN(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverReport_IEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_C_RNTI(child, payload);
+            try internal.encode_C_RNTI(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverReport_IEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MobilityInformation(child, payload);
+            try internal.encode_MobilityInformation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverReport_IEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TimeSinceFailure(child, payload);
+            try internal.encode_TimeSinceFailure(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -157,7 +165,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEs {
     var v: HandoverReport_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_HandoverReportType => {
             b.setPath("HandoverReport_IEs.value.HandoverReportType");
@@ -165,11 +173,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.HandoverReportType = undefined;
-            val_tmp = try internal.decode_HandoverReportType(child);
-            const ptr = try b.create(root.HandoverReportType);
-            ptr.* = val_tmp;
-            v.value = .{ .handover_report_type = ptr };
+            v.value = .{ .handover_report_type = try internal.decode_HandoverReportType(child) };
         },
         root.ProtocolIEID_id_HandoverCause => {
             b.setPath("HandoverReport_IEs.value.Cause");
@@ -177,10 +181,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(child);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(child);
             v.value = .{ .cause = ptr };
         },
         root.ProtocolIEID_id_SourceCellCGI => {
@@ -189,10 +191,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GlobalNG_RANCell_ID = undefined;
-            val_tmp = try internal.decode_GlobalNG_RANCell_ID(child);
             const ptr = try b.create(root.GlobalNG_RANCell_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalNG_RANCell_ID(child);
             v.value = .{ .global_ng_ran_cell_id = ptr };
         },
         root.ProtocolIEID_id_TargetCellCGI => {
@@ -201,10 +201,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GlobalNG_RANCell_ID = undefined;
-            val_tmp = try internal.decode_GlobalNG_RANCell_ID(child);
             const ptr = try b.create(root.GlobalNG_RANCell_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalNG_RANCell_ID(child);
             v.value = .{ .global_ng_ran_cell_id = ptr };
         },
         root.ProtocolIEID_id_ReEstablishmentCellCGI => {
@@ -213,10 +211,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GlobalCell_ID = undefined;
-            val_tmp = try internal.decode_GlobalCell_ID(child);
             const ptr = try b.create(root.GlobalCell_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalCell_ID(child);
             v.value = .{ .global_cell_id = ptr };
         },
         root.ProtocolIEID_id_TargetCellinEUTRAN => {
@@ -225,11 +221,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TargetCellinEUTRAN = undefined;
-            val_tmp = try internal.decode_TargetCellinEUTRAN(child);
-            const ptr = try b.create(root.TargetCellinEUTRAN);
-            ptr.* = val_tmp;
-            v.value = .{ .target_cellin_eutran = ptr };
+            v.value = .{ .target_cellin_eutran = try internal.decode_TargetCellinEUTRAN(child) };
         },
         root.ProtocolIEID_id_SourceCellCRNTI => {
             b.setPath("HandoverReport_IEs.value.C_RNTI");
@@ -237,11 +229,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.C_RNTI = undefined;
-            val_tmp = try internal.decode_C_RNTI(child);
-            const ptr = try b.create(root.C_RNTI);
-            ptr.* = val_tmp;
-            v.value = .{ .c_rnti = ptr };
+            v.value = .{ .c_rnti = try internal.decode_C_RNTI(child) };
         },
         root.ProtocolIEID_id_MobilityInformation => {
             b.setPath("HandoverReport_IEs.value.MobilityInformation");
@@ -249,11 +237,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MobilityInformation = undefined;
-            val_tmp = try internal.decode_MobilityInformation(child);
-            const ptr = try b.create(root.MobilityInformation);
-            ptr.* = val_tmp;
-            v.value = .{ .mobility_information = ptr };
+            v.value = .{ .mobility_information = try internal.decode_MobilityInformation(child) };
         },
         root.ProtocolIEID_id_UERLFReportContainer => {
             b.setPath("HandoverReport_IEs.value.UERLFReportContainer");
@@ -261,10 +245,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UERLFReportContainer = undefined;
-            val_tmp = try internal.decode_UERLFReportContainer(child);
             const ptr = try b.create(root.UERLFReportContainer);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UERLFReportContainer(child);
             v.value = .{ .uerlf_report_container = ptr };
         },
         root.ProtocolIEID_id_CHOConfiguration => {
@@ -273,10 +255,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CHOConfiguration = undefined;
-            val_tmp = try internal.decode_CHOConfiguration(child);
             const ptr = try b.create(root.CHOConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CHOConfiguration(child);
             v.value = .{ .cho_configuration = ptr };
         },
         root.ProtocolIEID_id_TargetCellCRNTI => {
@@ -285,11 +265,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.C_RNTI = undefined;
-            val_tmp = try internal.decode_C_RNTI(child);
-            const ptr = try b.create(root.C_RNTI);
-            ptr.* = val_tmp;
-            v.value = .{ .c_rnti = ptr };
+            v.value = .{ .c_rnti = try internal.decode_C_RNTI(child) };
         },
         root.ProtocolIEID_id_TimeSinceFailure => {
             b.setPath("HandoverReport_IEs.value.TimeSinceFailure");
@@ -297,11 +273,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TimeSinceFailure = undefined;
-            val_tmp = try internal.decode_TimeSinceFailure(child);
-            const ptr = try b.create(root.TimeSinceFailure);
-            ptr.* = val_tmp;
-            v.value = .{ .time_since_failure = ptr };
+            v.value = .{ .time_since_failure = try internal.decode_TimeSinceFailure(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -315,7 +287,7 @@ pub fn validateImpl(v: *const HandoverReport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_HandoverReportType => {
             switch (v.value) {
                 .handover_report_type => |payload| {
-                    internal.validate_HandoverReportType(payload) catch return error.ConstraintViolation;
+                    internal.validate_HandoverReportType(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -365,7 +337,7 @@ pub fn validateImpl(v: *const HandoverReport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_TargetCellinEUTRAN => {
             switch (v.value) {
                 .target_cellin_eutran => |payload| {
-                    internal.validate_TargetCellinEUTRAN(payload) catch return error.ConstraintViolation;
+                    internal.validate_TargetCellinEUTRAN(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -375,7 +347,7 @@ pub fn validateImpl(v: *const HandoverReport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_SourceCellCRNTI => {
             switch (v.value) {
                 .c_rnti => |payload| {
-                    internal.validate_C_RNTI(payload) catch return error.ConstraintViolation;
+                    internal.validate_C_RNTI(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -385,7 +357,7 @@ pub fn validateImpl(v: *const HandoverReport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_MobilityInformation => {
             switch (v.value) {
                 .mobility_information => |payload| {
-                    internal.validate_MobilityInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_MobilityInformation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -415,7 +387,7 @@ pub fn validateImpl(v: *const HandoverReport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_TargetCellCRNTI => {
             switch (v.value) {
                 .c_rnti => |payload| {
-                    internal.validate_C_RNTI(payload) catch return error.ConstraintViolation;
+                    internal.validate_C_RNTI(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -425,7 +397,7 @@ pub fn validateImpl(v: *const HandoverReport_IEs) runtime.Error!void {
         root.ProtocolIEID_id_TimeSinceFailure => {
             switch (v.value) {
                 .time_since_failure => |payload| {
-                    internal.validate_TimeSinceFailure(payload) catch return error.ConstraintViolation;
+                    internal.validate_TimeSinceFailure(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

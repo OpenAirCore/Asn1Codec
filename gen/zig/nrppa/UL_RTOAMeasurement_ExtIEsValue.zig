@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // UL_RTOAMeasurement_ExtIEsValue is a CHOICE type for UL_RTOAMeasurement_ExtIEs values
 pub const UL_RTOAMeasurement_ExtIEsValue = union(enum) {
     none: void,
-    extended_additional_path_list: *root.ExtendedAdditionalPathList,
+    extended_additional_path_list: root.ExtendedAdditionalPathList,
     trp_rx_teg_information: *root.TRP_Rx_TEGInformation,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,10 +36,18 @@ pub const UL_RTOAMeasurement_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +64,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_RTOAMeasurement_ExtIEsValue)
     switch (v.*) {
         .none => {},
         .extended_additional_path_list => |payload| {
-            try internal.encode_ExtendedAdditionalPathList(b, payload);
+            try internal.encode_ExtendedAdditionalPathList(b, &payload);
         },
         .trp_rx_teg_information => |payload| {
             try internal.encode_TRP_Rx_TEGInformation(b, payload);
@@ -71,19 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_RTOAMeasurement_ExtIEsVa
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ExtendedAdditionalPathList = undefined;
-            val_tmp = try internal.decode_ExtendedAdditionalPathList(b);
-            const ptr = try b.create(root.ExtendedAdditionalPathList);
-            ptr.* = val_tmp;
-            return .{ .extended_additional_path_list = ptr };
+            return .{ .extended_additional_path_list = try internal.decode_ExtendedAdditionalPathList(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TRP_Rx_TEGInformation = undefined;
-            val_tmp = try internal.decode_TRP_Rx_TEGInformation(b);
             const ptr = try b.create(root.TRP_Rx_TEGInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TRP_Rx_TEGInformation(b);
             return .{ .trp_rx_teg_information = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

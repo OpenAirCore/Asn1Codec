@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MTCH_SSB_MappingWindowCycleOffset_r17 is a CHOICE type
 pub const MTCH_SSB_MappingWindowCycleOffset_r17 = union(enum) {
@@ -40,71 +39,61 @@ pub const MTCH_SSB_MappingWindowCycleOffset_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MTCH_SSB_MappingWindowCycleOffset_r17VariantIndex(v: *const MTCH_SSB_MappingWindowCycleOffset_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ms10 => 0,
-        .ms20 => 1,
-        .ms32 => 2,
-        .ms64 => 3,
-        .ms128 => 4,
-        .ms256 => 5,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MTCH_SSB_MappingWindowCycleOffset_r17) runtime.Error!void {
     b.setPath("MTCH_SSB_MappingWindowCycleOffset_r17");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ms10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 6);
             b.setPath("MTCH_SSB_MappingWindowCycleOffset_r17.ms10");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 9);
+            try b.encodeConstrainedInt(payload, 0, 9);
             return;
         },
         .ms20 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 6);
             b.setPath("MTCH_SSB_MappingWindowCycleOffset_r17.ms20");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try b.encodeConstrainedInt(payload, 0, 19);
             return;
         },
         .ms32 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 6);
             b.setPath("MTCH_SSB_MappingWindowCycleOffset_r17.ms32");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 31);
+            try b.encodeConstrainedInt(payload, 0, 31);
             return;
         },
         .ms64 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 6);
             b.setPath("MTCH_SSB_MappingWindowCycleOffset_r17.ms64");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 63);
+            try b.encodeConstrainedInt(payload, 0, 63);
             return;
         },
         .ms128 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 6);
             b.setPath("MTCH_SSB_MappingWindowCycleOffset_r17.ms128");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 127);
+            try b.encodeConstrainedInt(payload, 0, 127);
             return;
         },
         .ms256 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 6);
             b.setPath("MTCH_SSB_MappingWindowCycleOffset_r17.ms256");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 255);
+            try b.encodeConstrainedInt(payload, 0, 255);
             return;
         },
     }
@@ -118,39 +107,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MTCH_SSB_MappingWindowCycle
     switch (idx) {
         0 => {
             b.setPath("MTCH_SSB_MappingWindowCycleOffset_r17.ms10");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 9);
-            return .{ .ms10 = _val };
+            return .{ .ms10 = try b.decodeConstrainedInt(0, 9) };
         },
         1 => {
             b.setPath("MTCH_SSB_MappingWindowCycleOffset_r17.ms20");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 19);
-            return .{ .ms20 = _val };
+            return .{ .ms20 = try b.decodeConstrainedInt(0, 19) };
         },
         2 => {
             b.setPath("MTCH_SSB_MappingWindowCycleOffset_r17.ms32");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 31);
-            return .{ .ms32 = _val };
+            return .{ .ms32 = try b.decodeConstrainedInt(0, 31) };
         },
         3 => {
             b.setPath("MTCH_SSB_MappingWindowCycleOffset_r17.ms64");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 63);
-            return .{ .ms64 = _val };
+            return .{ .ms64 = try b.decodeConstrainedInt(0, 63) };
         },
         4 => {
             b.setPath("MTCH_SSB_MappingWindowCycleOffset_r17.ms128");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 127);
-            return .{ .ms128 = _val };
+            return .{ .ms128 = try b.decodeConstrainedInt(0, 127) };
         },
         5 => {
             b.setPath("MTCH_SSB_MappingWindowCycleOffset_r17.ms256");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 255);
-            return .{ .ms256 = _val };
+            return .{ .ms256 = try b.decodeConstrainedInt(0, 255) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

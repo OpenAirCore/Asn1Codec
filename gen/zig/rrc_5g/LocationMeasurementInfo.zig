@@ -13,9 +13,9 @@ pub const LocationMeasurementInfoUnknownExtension = struct {
 
 pub const LocationMeasurementInfo = union(enum) {
     none: void,
-    eutra_rstd: *root.EUTRA_RSTD_InfoList,
+    eutra_rstd: root.EUTRA_RSTD_InfoList,
     eutra_fine_timing_detection: void,
-    nr_prs_measurement_r16: *root.NR_PRS_MeasurementInfoList_r16,
+    nr_prs_measurement_r16: root.NR_PRS_MeasurementInfoList_r16,
     unknown_extension: LocationMeasurementInfoUnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -43,24 +43,22 @@ pub const LocationMeasurementInfo = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn LocationMeasurementInfoVariantIndex(v: *const LocationMeasurementInfo) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .eutra_rstd => 0,
-        .eutra_fine_timing_detection => 1,
-        .nr_prs_measurement_r16 => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationMeasurementInfo) runtime.Error!void {
     b.setPath("LocationMeasurementInfo");
@@ -73,11 +71,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationMeasurementInfo) runtim
             return;
         },
         .eutra_rstd => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 1);
             b.setPath("LocationMeasurementInfo.eutra-RSTD");
-            try internal.encode_EUTRA_RSTD_InfoList(b, &payload.*);
+            try internal.encode_EUTRA_RSTD_InfoList(b, &payload);
             return;
         },
         .eutra_fine_timing_detection => {
@@ -92,14 +89,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationMeasurementInfo) runtim
             return;
         },
         .nr_prs_measurement_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("LocationMeasurementInfo.nr-PRS-Measurement-r16");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NR_PRS_MeasurementInfoList_r16(child, &payload.*);
+            try internal.encode_NR_PRS_MeasurementInfoList_r16(child, &payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -127,11 +123,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LocationMeasurementInfo {
             },
             1 => {
                 b.setPath("LocationMeasurementInfo.nr-PRS-Measurement-r16");
-                var _val: root.NR_PRS_MeasurementInfoList_r16 = undefined;
-                _val = try internal.decode_NR_PRS_MeasurementInfoList_r16(payload);
-                const _ptr = try payload.create(root.NR_PRS_MeasurementInfoList_r16);
-                _ptr.* = _val;
-                return .{ .nr_prs_measurement_r16 = _ptr };
+                return .{ .nr_prs_measurement_r16 = try internal.decode_NR_PRS_MeasurementInfoList_r16(payload) };
             },
             else => return .{ .unknown_extension = .{ .index = ext_idx, .value = data } },
         }
@@ -140,11 +132,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LocationMeasurementInfo {
     switch (idx) {
         0 => {
             b.setPath("LocationMeasurementInfo.eutra-RSTD");
-            var _val: root.EUTRA_RSTD_InfoList = undefined;
-            _val = try internal.decode_EUTRA_RSTD_InfoList(b);
-            const _ptr = try b.create(root.EUTRA_RSTD_InfoList);
-            _ptr.* = _val;
-            return .{ .eutra_rstd = _ptr };
+            return .{ .eutra_rstd = try internal.decode_EUTRA_RSTD_InfoList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

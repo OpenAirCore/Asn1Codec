@@ -40,10 +40,18 @@ pub const MBS_SessionInfo_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,28 +72,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_SessionInfo_r17) runtime.Er
     if (v.mtch_scheduling_info_r17 != null) {
         b.setPath("MBS_SessionInfo_r17.mtch-SchedulingInfo-r17");
         if (v.mtch_scheduling_info_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_DRX_ConfigPTM_Index_r17(b, &val.*);
         }
     }
     if (v.mtch_neighbour_cell_r17 != null) {
         b.setPath("MBS_SessionInfo_r17.mtch-NeighbourCell-r17");
         if (v.mtch_neighbour_cell_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 8, 8, 8);
         }
     }
     if (v.pdsch_config_index_r17 != null) {
         b.setPath("MBS_SessionInfo_r17.pdsch-ConfigIndex-r17");
         if (v.pdsch_config_index_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDSCH_ConfigIndex_r17(b, &val.*);
         }
     }
     if (v.mtch_ssb_mapping_window_index_r17 != null) {
         b.setPath("MBS_SessionInfo_r17.mtch-SSB-MappingWindowIndex-r17");
         if (v.mtch_ssb_mapping_window_index_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_MTCH_SSB_MappingWindowIndex_r17(b, &val.*);
         }
     }
@@ -136,5 +140,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_SessionInfo_r17 {
 
 pub fn validateImpl(v: *const MBS_SessionInfo_r17) runtime.Error!void {
     _ = v;
-    return;
 }

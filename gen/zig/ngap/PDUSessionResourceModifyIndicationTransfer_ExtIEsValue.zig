@@ -11,7 +11,7 @@ pub const PDUSessionResourceModifyIndicationTransfer_ExtIEsValue = union(enum) {
     secondary_rat_usage_information: *root.SecondaryRATUsageInformation,
     security_result: *root.SecurityResult,
     qos_flow_per_tnl_information: *root.QosFlowPerTNLInformation,
-    qos_flow_per_tnl_information_list: *root.QosFlowPerTNLInformationList,
+    qos_flow_per_tnl_information_list: root.QosFlowPerTNLInformationList,
     global_ran_node_id: *root.GlobalRANNodeID,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +39,18 @@ pub const PDUSessionResourceModifyIndicationTransfer_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModifyIndicat
             try internal.encode_QosFlowPerTNLInformation(b, payload);
         },
         .qos_flow_per_tnl_information_list => |payload| {
-            try internal.encode_QosFlowPerTNLInformationList(b, payload);
+            try internal.encode_QosFlowPerTNLInformationList(b, &payload);
         },
         .global_ran_node_id => |payload| {
             try internal.encode_GlobalRANNodeID(b, payload);
@@ -86,43 +94,26 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyInd
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SecondaryRATUsageInformation = undefined;
-            val_tmp = try internal.decode_SecondaryRATUsageInformation(b);
             const ptr = try b.create(root.SecondaryRATUsageInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecondaryRATUsageInformation(b);
             return .{ .secondary_rat_usage_information = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SecurityResult = undefined;
-            val_tmp = try internal.decode_SecurityResult(b);
             const ptr = try b.create(root.SecurityResult);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecurityResult(b);
             return .{ .security_result = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QosFlowPerTNLInformation = undefined;
-            val_tmp = try internal.decode_QosFlowPerTNLInformation(b);
             const ptr = try b.create(root.QosFlowPerTNLInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_QosFlowPerTNLInformation(b);
             return .{ .qos_flow_per_tnl_information = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QosFlowPerTNLInformationList = undefined;
-            val_tmp = try internal.decode_QosFlowPerTNLInformationList(b);
-            const ptr = try b.create(root.QosFlowPerTNLInformationList);
-            ptr.* = val_tmp;
-            return .{ .qos_flow_per_tnl_information_list = ptr };
+            return .{ .qos_flow_per_tnl_information_list = try internal.decode_QosFlowPerTNLInformationList(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GlobalRANNodeID = undefined;
-            val_tmp = try internal.decode_GlobalRANNodeID(b);
             const ptr = try b.create(root.GlobalRANNodeID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalRANNodeID(b);
             return .{ .global_ran_node_id = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // DataCollectionFailure_IEsValue is a CHOICE type for DataCollectionFailure_IEs values
 pub const DataCollectionFailure_IEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
-    measurement_id: *root.Measurement_ID,
+    transaction_id: root.TransactionID,
+    measurement_id: root.Measurement_ID,
     cause: *root.Cause,
     criticality_diagnostics: *root.CriticalityDiagnostics,
 
@@ -38,10 +38,18 @@ pub const DataCollectionFailure_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,10 +68,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataCollectionFailure_IEsValue)
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .measurement_id => |payload| {
-            try internal.encode_Measurement_ID(b, payload);
+            try internal.encode_Measurement_ID(b, &payload);
         },
         .cause => |payload| {
             try internal.encode_Cause(b, payload);
@@ -81,35 +89,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionFailure_IEsVa
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Measurement_ID = undefined;
-            val_tmp = try internal.decode_Measurement_ID(b);
-            const ptr = try b.create(root.Measurement_ID);
-            ptr.* = val_tmp;
-            return .{ .measurement_id = ptr };
+            return .{ .measurement_id = try internal.decode_Measurement_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(b);
             return .{ .cause = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

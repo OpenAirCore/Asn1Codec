@@ -5,18 +5,17 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_NR_Capability_v1530_Dummy = enum(i64) { supported = 0, };
-pub const UE_NR_Capability_v1530_InactiveState = enum(i64) { supported = 0, };
-pub const UE_NR_Capability_v1530_DelayBudgetReporting = enum(i64) { supported = 0, };
-
 // UE_NR_Capability_v1530 is a SEQUENCE type
 pub const UE_NR_Capability_v1530 = struct {
+    pub const DummyEnum = enum(i64) { supported = 0, };
+    pub const InactiveStateEnum = enum(i64) { supported = 0, };
+    pub const DelayBudgetReportingEnum = enum(i64) { supported = 0, };
     fdd_add_ue_nr_capabilities_v1530: ?root.UE_NR_CapabilityAddXDD_Mode_v1530 = null,
     tdd_add_ue_nr_capabilities_v1530: ?root.UE_NR_CapabilityAddXDD_Mode_v1530 = null,
-    dummy: ?UE_NR_Capability_v1530_Dummy = null,
+    dummy: ?UE_NR_Capability_v1530.DummyEnum = null,
     inter_rat_parameters: ?root.InterRAT_Parameters = null,
-    inactive_state: ?UE_NR_Capability_v1530_InactiveState = null,
-    delay_budget_reporting: ?UE_NR_Capability_v1530_DelayBudgetReporting = null,
+    inactive_state: ?UE_NR_Capability_v1530.InactiveStateEnum = null,
+    delay_budget_reporting: ?UE_NR_Capability_v1530.DelayBudgetReportingEnum = null,
     non_critical_extension: ?root.UE_NR_Capability_v1540 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -44,10 +43,18 @@ pub const UE_NR_Capability_v1530 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,21 +72,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1530) runtime
     if (v.fdd_add_ue_nr_capabilities_v1530 != null) {
         b.setPath("UE_NR_Capability_v1530.fdd-Add-UE-NR-Capabilities-v1530");
         if (v.fdd_add_ue_nr_capabilities_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_CapabilityAddXDD_Mode_v1530(b, &val.*);
         }
     }
     if (v.tdd_add_ue_nr_capabilities_v1530 != null) {
         b.setPath("UE_NR_Capability_v1530.tdd-Add-UE-NR-Capabilities-v1530");
         if (v.tdd_add_ue_nr_capabilities_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_CapabilityAddXDD_Mode_v1530(b, &val.*);
         }
     }
     if (v.dummy != null) {
         b.setPath("UE_NR_Capability_v1530.dummy");
         if (v.dummy) |*val| {
-            runtime.ignore(val);
             const _enum_int_1669: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1669, 1);
         }
@@ -87,14 +91,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1530) runtime
     if (v.inter_rat_parameters != null) {
         b.setPath("UE_NR_Capability_v1530.interRAT-Parameters");
         if (v.inter_rat_parameters) |*val| {
-            runtime.ignore(val);
             try internal.encode_InterRAT_Parameters(b, &val.*);
         }
     }
     if (v.inactive_state != null) {
         b.setPath("UE_NR_Capability_v1530.inactiveState");
         if (v.inactive_state) |*val| {
-            runtime.ignore(val);
             const _enum_int_1670: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1670, 1);
         }
@@ -102,7 +104,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1530) runtime
     if (v.delay_budget_reporting != null) {
         b.setPath("UE_NR_Capability_v1530.delayBudgetReporting");
         if (v.delay_budget_reporting) |*val| {
-            runtime.ignore(val);
             const _enum_int_1671: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1671, 1);
         }
@@ -110,7 +111,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1530) runtime
     if (v.non_critical_extension != null) {
         b.setPath("UE_NR_Capability_v1530.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_Capability_v1540(b, &val.*);
         }
     }
@@ -176,5 +176,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NR_Capability_v1530 {
 
 pub fn validateImpl(v: *const UE_NR_Capability_v1530) runtime.Error!void {
     _ = v;
-    return;
 }

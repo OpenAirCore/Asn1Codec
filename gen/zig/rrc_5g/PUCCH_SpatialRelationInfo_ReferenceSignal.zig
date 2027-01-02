@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // PUCCH_SpatialRelationInfo_ReferenceSignal is a CHOICE type
 pub const PUCCH_SpatialRelationInfo_ReferenceSignal = union(enum) {
     none: void,
-    ssb_index: *root.SSB_Index,
-    csi_rs_index: *root.NZP_CSI_RS_ResourceId,
+    ssb_index: root.SSB_Index,
+    csi_rs_index: root.NZP_CSI_RS_ResourceId,
     srs: *root.PUCCH_SRS,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,44 +37,40 @@ pub const PUCCH_SpatialRelationInfo_ReferenceSignal = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PUCCH_SpatialRelationInfo_ReferenceSignalVariantIndex(v: *const PUCCH_SpatialRelationInfo_ReferenceSignal) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ssb_index => 0,
-        .csi_rs_index => 1,
-        .srs => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_SpatialRelationInfo_ReferenceSignal) runtime.Error!void {
     b.setPath("PUCCH_SpatialRelationInfo_ReferenceSignal");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ssb_index => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("PUCCH_SpatialRelationInfo_ReferenceSignal.ssb-Index");
-            try internal.encode_SSB_Index(b, &payload.*);
+            try internal.encode_SSB_Index(b, &payload);
             return;
         },
         .csi_rs_index => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("PUCCH_SpatialRelationInfo_ReferenceSignal.csi-RS-Index");
-            try internal.encode_NZP_CSI_RS_ResourceId(b, &payload.*);
+            try internal.encode_NZP_CSI_RS_ResourceId(b, &payload);
             return;
         },
         .srs => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("PUCCH_SpatialRelationInfo_ReferenceSignal.srs");
             try internal.encode_PUCCH_SRS(b, &payload.*);
@@ -91,24 +87,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_SpatialRelationInfo_R
     switch (idx) {
         0 => {
             b.setPath("PUCCH_SpatialRelationInfo_ReferenceSignal.ssb-Index");
-            var _val: root.SSB_Index = undefined;
-            _val = try internal.decode_SSB_Index(b);
-            const _ptr = try b.create(root.SSB_Index);
-            _ptr.* = _val;
-            return .{ .ssb_index = _ptr };
+            return .{ .ssb_index = try internal.decode_SSB_Index(b) };
         },
         1 => {
             b.setPath("PUCCH_SpatialRelationInfo_ReferenceSignal.csi-RS-Index");
-            var _val: root.NZP_CSI_RS_ResourceId = undefined;
-            _val = try internal.decode_NZP_CSI_RS_ResourceId(b);
-            const _ptr = try b.create(root.NZP_CSI_RS_ResourceId);
-            _ptr.* = _val;
-            return .{ .csi_rs_index = _ptr };
+            return .{ .csi_rs_index = try internal.decode_NZP_CSI_RS_ResourceId(b) };
         },
         2 => {
             b.setPath("PUCCH_SpatialRelationInfo_ReferenceSignal.srs");
-            var _val: root.PUCCH_SRS = undefined;
-            _val = try internal.decode_PUCCH_SRS(b);
+            const _val = try internal.decode_PUCCH_SRS(b);
             const _ptr = try b.create(root.PUCCH_SRS);
             _ptr.* = _val;
             return .{ .srs = _ptr };

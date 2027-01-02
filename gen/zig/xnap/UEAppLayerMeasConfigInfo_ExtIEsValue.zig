@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // UEAppLayerMeasConfigInfo_ExtIEsValue is a CHOICE type for UEAppLayerMeasConfigInfo_ExtIEs values
 pub const UEAppLayerMeasConfigInfo_ExtIEsValue = union(enum) {
     none: void,
-    comm_service_type: *root.CommServiceType,
-    assistance_information_qo_e_meas: *root.AssistanceInformationQoE_Meas,
+    comm_service_type: root.CommServiceType,
+    assistance_information_qo_e_meas: root.AssistanceInformationQoE_Meas,
     qo_erv_qo_e_reporting_paths: *root.QoERVQoEReportingPaths,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +37,18 @@ pub const UEAppLayerMeasConfigInfo_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,10 +66,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEAppLayerMeasConfigInfo_ExtIEs
     switch (v.*) {
         .none => {},
         .comm_service_type => |payload| {
-            try internal.encode_CommServiceType(b, payload);
+            try internal.encode_CommServiceType(b, &payload);
         },
         .assistance_information_qo_e_meas => |payload| {
-            try internal.encode_AssistanceInformationQoE_Meas(b, payload);
+            try internal.encode_AssistanceInformationQoE_Meas(b, &payload);
         },
         .qo_erv_qo_e_reporting_paths => |payload| {
             try internal.encode_QoERVQoEReportingPaths(b, payload);
@@ -76,27 +84,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEAppLayerMeasConfigInfo_Ex
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CommServiceType = undefined;
-            val_tmp = try internal.decode_CommServiceType(b);
-            const ptr = try b.create(root.CommServiceType);
-            ptr.* = val_tmp;
-            return .{ .comm_service_type = ptr };
+            return .{ .comm_service_type = try internal.decode_CommServiceType(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AssistanceInformationQoE_Meas = undefined;
-            val_tmp = try internal.decode_AssistanceInformationQoE_Meas(b);
-            const ptr = try b.create(root.AssistanceInformationQoE_Meas);
-            ptr.* = val_tmp;
-            return .{ .assistance_information_qo_e_meas = ptr };
+            return .{ .assistance_information_qo_e_meas = try internal.decode_AssistanceInformationQoE_Meas(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QoERVQoEReportingPaths = undefined;
-            val_tmp = try internal.decode_QoERVQoEReportingPaths(b);
             const ptr = try b.create(root.QoERVQoEReportingPaths);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_QoERVQoEReportingPaths(b);
             return .{ .qo_erv_qo_e_reporting_paths = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

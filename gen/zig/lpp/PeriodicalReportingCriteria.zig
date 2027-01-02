@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PeriodicalReportingCriteria_ReportingAmount = enum(i64) { ra1 = 0, ra2 = 1, ra4 = 2, ra8 = 3, ra16 = 4, ra32 = 5, ra64 = 6, ra_infinity = 7, };
-pub const PeriodicalReportingCriteria_ReportingInterval = enum(i64) { no_periodical_reporting = 0, ri0_25 = 1, ri0_5 = 2, ri1 = 3, ri2 = 4, ri4 = 5, ri8 = 6, ri16 = 7, ri32 = 8, ri64 = 9, };
 
 // PeriodicalReportingCriteria is a SEQUENCE type
 pub const PeriodicalReportingCriteria = struct {
-    reporting_amount: PeriodicalReportingCriteria_ReportingAmount = @as(PeriodicalReportingCriteria_ReportingAmount, .ra_infinity),
-    reporting_interval: PeriodicalReportingCriteria_ReportingInterval = @as(PeriodicalReportingCriteria_ReportingInterval, .no_periodical_reporting),
+    pub const ReportingAmountEnum = enum(i64) { ra1 = 0, ra2 = 1, ra4 = 2, ra8 = 3, ra16 = 4, ra32 = 5, ra64 = 6, ra_infinity = 7, };
+    pub const ReportingIntervalEnum = enum(i64) { no_periodical_reporting = 0, ri0_25 = 1, ri0_5 = 2, ri1 = 3, ri2 = 4, ri4 = 5, ri8 = 6, ri16 = 7, ri32 = 8, ri64 = 9, };
+    reporting_amount: PeriodicalReportingCriteria.ReportingAmountEnum = @as(PeriodicalReportingCriteria.ReportingAmountEnum, .ra_infinity),
+    reporting_interval: PeriodicalReportingCriteria.ReportingIntervalEnum = .no_periodical_reporting,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const PeriodicalReportingCriteria = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,8 +55,8 @@ pub const PeriodicalReportingCriteria = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PeriodicalReportingCriteria) runtime.Error!void {
     b.setPath("PeriodicalReportingCriteria");
-    try b.encodeBoolean(v.reporting_amount != @as(PeriodicalReportingCriteria_ReportingAmount, .ra_infinity));
-    if (v.reporting_amount != @as(PeriodicalReportingCriteria_ReportingAmount, .ra_infinity)) {
+    try b.encodeBoolean(v.reporting_amount != @as(PeriodicalReportingCriteria.ReportingAmountEnum, .ra_infinity));
+    if (v.reporting_amount != @as(PeriodicalReportingCriteria.ReportingAmountEnum, .ra_infinity)) {
         b.setPath("PeriodicalReportingCriteria.reportingAmount");
         const _enum_int_34: i64 = @intFromEnum(v.reporting_amount);
         try b.encodeEnumerated(_enum_int_34, 8);
@@ -70,7 +76,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PeriodicalReportingCriteria
         b.setPath("PeriodicalReportingCriteria.reportingAmount");
         v.reporting_amount = @enumFromInt(try b.decodeEnumerated(8));
     } else {
-        v.reporting_amount = @as(PeriodicalReportingCriteria_ReportingAmount, .ra_infinity);
+        v.reporting_amount = @as(PeriodicalReportingCriteria.ReportingAmountEnum, .ra_infinity);
     }
     b.setPath("PeriodicalReportingCriteria.reportingInterval");
     v.reporting_interval = @enumFromInt(try b.decodeEnumerated(10));
@@ -80,5 +86,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PeriodicalReportingCriteria
 
 pub fn validateImpl(v: *const PeriodicalReportingCriteria) runtime.Error!void {
     _ = v;
-    return;
 }

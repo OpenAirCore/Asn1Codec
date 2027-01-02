@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RACH_ConfigCommon_PreambleInfo_NumberOfRA_Preambles = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, n36 = 8, n40 = 9, n44 = 10, n48 = 11, n52 = 12, n56 = 13, n60 = 14, n64 = 15, };
-
 // RACH_ConfigCommon_PreambleInfo is a SEQUENCE type
 pub const RACH_ConfigCommon_PreambleInfo = struct {
-    number_of_ra_preambles: RACH_ConfigCommon_PreambleInfo_NumberOfRA_Preambles = @as(RACH_ConfigCommon_PreambleInfo_NumberOfRA_Preambles, .n4),
+    pub const NumberOfRA_PreamblesEnum = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, n36 = 8, n40 = 9, n44 = 10, n48 = 11, n52 = 12, n56 = 13, n60 = 14, n64 = 15, };
+    number_of_ra_preambles: RACH_ConfigCommon_PreambleInfo.NumberOfRA_PreamblesEnum = .n4,
     preambles_group_a_config: ?root.RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +36,18 @@ pub const RACH_ConfigCommon_PreambleInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon_PreambleInfo)
     if (v.preambles_group_a_config != null) {
         b.setPath("RACH_ConfigCommon_PreambleInfo.preamblesGroupAConfig");
         if (v.preambles_group_a_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig(b, &val.*);
         }
     }
@@ -81,5 +87,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon_PreambleI
 
 pub fn validateImpl(v: *const RACH_ConfigCommon_PreambleInfo) runtime.Error!void {
     _ = v;
-    return;
 }

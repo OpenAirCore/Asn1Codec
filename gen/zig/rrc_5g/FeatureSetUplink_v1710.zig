@@ -3,27 +3,25 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const FeatureSetUplink_v1710_MTRP_PUSCH_TypeA_CB_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
-pub const FeatureSetUplink_v1710_MTRP_PUSCH_RepetitionTypeA_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
-pub const FeatureSetUplink_v1710_MTRP_PUCCH_IntraSlot_r17 = enum(i64) { pf0_2 = 0, pf1_3_4 = 1, pf0_4 = 2, };
-pub const FeatureSetUplink_v1710_Srs_AntennaSwitching2SP_1Periodic_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_v1710_Srs_ExtensionAperiodicSRS_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_v1710_Srs_OneAP_SRS_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_v1710_Ue_PowerClassPerBandPerBC_r17 = enum(i64) { pc1dot5 = 0, pc2 = 1, pc3 = 2, };
-pub const FeatureSetUplink_v1710_Tx_Support_UL_GapFR2_r17 = enum(i64) { supported = 0, };
 
 // FeatureSetUplink_v1710 is a SEQUENCE type
 pub const FeatureSetUplink_v1710 = struct {
-    mtrp_pusch_type_a_cb_r17: ?FeatureSetUplink_v1710_MTRP_PUSCH_TypeA_CB_r17 = null,
-    mtrp_pusch_repetition_type_a_r17: ?FeatureSetUplink_v1710_MTRP_PUSCH_RepetitionTypeA_r17 = null,
-    mtrp_pucch_intra_slot_r17: ?FeatureSetUplink_v1710_MTRP_PUCCH_IntraSlot_r17 = null,
-    srs_antenna_switching2_sp_1_periodic_r17: ?FeatureSetUplink_v1710_Srs_AntennaSwitching2SP_1Periodic_r17 = null,
-    srs_extension_aperiodic_srs_r17: ?FeatureSetUplink_v1710_Srs_ExtensionAperiodicSRS_r17 = null,
-    srs_one_ap_srs_r17: ?FeatureSetUplink_v1710_Srs_OneAP_SRS_r17 = null,
-    ue_power_class_per_band_per_bc_r17: ?FeatureSetUplink_v1710_Ue_PowerClassPerBandPerBC_r17 = null,
-    tx_support_ul_gap_fr2_r17: ?FeatureSetUplink_v1710_Tx_Support_UL_GapFR2_r17 = null,
+    pub const MTRP_PUSCH_TypeA_CB_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+    pub const MTRP_PUSCH_RepetitionTypeA_r17Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
+    pub const MTRP_PUCCH_IntraSlot_r17Enum = enum(i64) { pf0_2 = 0, pf1_3_4 = 1, pf0_4 = 2, };
+    pub const Srs_AntennaSwitching2SP_1Periodic_r17Enum = enum(i64) { supported = 0, };
+    pub const Srs_ExtensionAperiodicSRS_r17Enum = enum(i64) { supported = 0, };
+    pub const Srs_OneAP_SRS_r17Enum = enum(i64) { supported = 0, };
+    pub const Ue_PowerClassPerBandPerBC_r17Enum = enum(i64) { pc1dot5 = 0, pc2 = 1, pc3 = 2, };
+    pub const Tx_Support_UL_GapFR2_r17Enum = enum(i64) { supported = 0, };
+    mtrp_pusch_type_a_cb_r17: ?FeatureSetUplink_v1710.MTRP_PUSCH_TypeA_CB_r17Enum = null,
+    mtrp_pusch_repetition_type_a_r17: ?FeatureSetUplink_v1710.MTRP_PUSCH_RepetitionTypeA_r17Enum = null,
+    mtrp_pucch_intra_slot_r17: ?FeatureSetUplink_v1710.MTRP_PUCCH_IntraSlot_r17Enum = null,
+    srs_antenna_switching2_sp_1_periodic_r17: ?FeatureSetUplink_v1710.Srs_AntennaSwitching2SP_1Periodic_r17Enum = null,
+    srs_extension_aperiodic_srs_r17: ?FeatureSetUplink_v1710.Srs_ExtensionAperiodicSRS_r17Enum = null,
+    srs_one_ap_srs_r17: ?FeatureSetUplink_v1710.Srs_OneAP_SRS_r17Enum = null,
+    ue_power_class_per_band_per_bc_r17: ?FeatureSetUplink_v1710.Ue_PowerClassPerBandPerBC_r17Enum = null,
+    tx_support_ul_gap_fr2_r17: ?FeatureSetUplink_v1710.Tx_Support_UL_GapFR2_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -50,10 +48,18 @@ pub const FeatureSetUplink_v1710 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1710) runtime
     if (v.mtrp_pusch_type_a_cb_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.mTRP-PUSCH-TypeA-CB-r17");
         if (v.mtrp_pusch_type_a_cb_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_918: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_918, 3);
         }
@@ -80,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1710) runtime
     if (v.mtrp_pusch_repetition_type_a_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.mTRP-PUSCH-RepetitionTypeA-r17");
         if (v.mtrp_pusch_repetition_type_a_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_919: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_919, 4);
         }
@@ -88,7 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1710) runtime
     if (v.mtrp_pucch_intra_slot_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.mTRP-PUCCH-IntraSlot-r17");
         if (v.mtrp_pucch_intra_slot_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_920: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_920, 3);
         }
@@ -96,7 +99,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1710) runtime
     if (v.srs_antenna_switching2_sp_1_periodic_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.srs-AntennaSwitching2SP-1Periodic-r17");
         if (v.srs_antenna_switching2_sp_1_periodic_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_921: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_921, 1);
         }
@@ -104,7 +106,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1710) runtime
     if (v.srs_extension_aperiodic_srs_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.srs-ExtensionAperiodicSRS-r17");
         if (v.srs_extension_aperiodic_srs_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_922: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_922, 1);
         }
@@ -112,7 +113,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1710) runtime
     if (v.srs_one_ap_srs_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.srs-OneAP-SRS-r17");
         if (v.srs_one_ap_srs_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_923: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_923, 1);
         }
@@ -120,7 +120,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1710) runtime
     if (v.ue_power_class_per_band_per_bc_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.ue-PowerClassPerBandPerBC-r17");
         if (v.ue_power_class_per_band_per_bc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_924: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_924, 3);
         }
@@ -128,7 +127,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1710) runtime
     if (v.tx_support_ul_gap_fr2_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.tx-Support-UL-GapFR2-r17");
         if (v.tx_support_ul_gap_fr2_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_925: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_925, 1);
         }
@@ -202,5 +200,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_v1710 {
 
 pub fn validateImpl(v: *const FeatureSetUplink_v1710) runtime.Error!void {
     _ = v;
-    return;
 }

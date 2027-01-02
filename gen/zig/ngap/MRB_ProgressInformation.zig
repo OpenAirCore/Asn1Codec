@@ -37,44 +37,40 @@ pub const MRB_ProgressInformation = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MRB_ProgressInformationVariantIndex(v: *const MRB_ProgressInformation) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .pdcp_sn_length12 => 0,
-        .pdcp_sn_length18 => 1,
-        .choice_extensions => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MRB_ProgressInformation) runtime.Error!void {
     b.setPath("MRB_ProgressInformation");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .pdcp_sn_length12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("MRB_ProgressInformation.pDCP-SN-Length12");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 4095);
+            try b.encodeConstrainedInt(payload, 0, 4095);
             return;
         },
         .pdcp_sn_length18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("MRB_ProgressInformation.pDCP-SN-Length18");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 262143);
+            try b.encodeConstrainedInt(payload, 0, 262143);
             return;
         },
         .choice_extensions => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("MRB_ProgressInformation.choice-Extensions");
             try runtime.encodeList(b, root.MRB_ProgressInformation_ExtIEs, payload, 0, -1, false, internal.encode_MRB_ProgressInformation_ExtIEs);
@@ -91,15 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRB_ProgressInformation {
     switch (idx) {
         0 => {
             b.setPath("MRB_ProgressInformation.pDCP-SN-Length12");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 4095);
-            return .{ .pdcp_sn_length12 = _val };
+            return .{ .pdcp_sn_length12 = try b.decodeConstrainedInt(0, 4095) };
         },
         1 => {
             b.setPath("MRB_ProgressInformation.pDCP-SN-Length18");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 262143);
-            return .{ .pdcp_sn_length18 = _val };
+            return .{ .pdcp_sn_length18 = try b.decodeConstrainedInt(0, 262143) };
         },
         2 => {
             b.setPath("MRB_ProgressInformation.choice-Extensions");

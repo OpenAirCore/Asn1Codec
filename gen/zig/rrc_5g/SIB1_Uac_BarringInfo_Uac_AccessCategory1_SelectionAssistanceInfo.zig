@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo is a CHOICE type
 pub const SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo = union(enum) {
     none: void,
-    plmn_common: *root.UAC_AccessCategory1_SelectionAssistanceInfo,
+    plmn_common: root.UAC_AccessCategory1_SelectionAssistanceInfo,
     individual_plmn_list: []root.UAC_AccessCategory1_SelectionAssistanceInfo,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,36 +36,34 @@ pub const SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo = uni
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfoVariantIndex(v: *const SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .plmn_common => 0,
-        .individual_plmn_list => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo) runtime.Error!void {
     b.setPath("SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .plmn_common => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo.plmnCommon");
-            try internal.encode_UAC_AccessCategory1_SelectionAssistanceInfo(b, &payload.*);
+            try internal.encode_UAC_AccessCategory1_SelectionAssistanceInfo(b, &payload);
             return;
         },
         .individual_plmn_list => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo.individualPLMNList");
             try runtime.encodeList(b, root.UAC_AccessCategory1_SelectionAssistanceInfo, payload, 2, root.maxPLMN, false, internal.encode_UAC_AccessCategory1_SelectionAssistanceInfo);
@@ -82,11 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB1_Uac_BarringInfo_Uac_Ac
     switch (idx) {
         0 => {
             b.setPath("SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo.plmnCommon");
-            var _val: root.UAC_AccessCategory1_SelectionAssistanceInfo = undefined;
-            _val = try internal.decode_UAC_AccessCategory1_SelectionAssistanceInfo(b);
-            const _ptr = try b.create(root.UAC_AccessCategory1_SelectionAssistanceInfo);
-            _ptr.* = _val;
-            return .{ .plmn_common = _ptr };
+            return .{ .plmn_common = try internal.decode_UAC_AccessCategory1_SelectionAssistanceInfo(b) };
         },
         1 => {
             b.setPath("SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo.individualPLMNList");

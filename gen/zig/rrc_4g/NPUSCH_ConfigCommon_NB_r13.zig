@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NPUSCH_ConfigCommon_NB_r13_Srs_SubframeConfig_r13 = enum(i64) { sc0 = 0, sc1 = 1, sc2 = 2, sc3 = 3, sc4 = 4, sc5 = 5, sc6 = 6, sc7 = 7, sc8 = 8, sc9 = 9, sc10 = 10, sc11 = 11, sc12 = 12, sc13 = 13, sc14 = 14, sc15 = 15, };
-
 // NPUSCH_ConfigCommon_NB_r13 is a SEQUENCE type
 pub const NPUSCH_ConfigCommon_NB_r13 = struct {
+    pub const Srs_SubframeConfig_r13Enum = enum(i64) { sc0 = 0, sc1 = 1, sc2 = 2, sc3 = 3, sc4 = 4, sc5 = 5, sc6 = 6, sc7 = 7, sc8 = 8, sc9 = 9, sc10 = 10, sc11 = 11, sc12 = 12, sc13 = 13, sc14 = 14, sc15 = 15, };
     ack_nack_num_repetitions_msg4_r13: []root.ACK_NACK_NumRepetitions_NB_r13 = &.{},
-    srs_subframe_config_r13: ?NPUSCH_ConfigCommon_NB_r13_Srs_SubframeConfig_r13 = null,
+    srs_subframe_config_r13: ?NPUSCH_ConfigCommon_NB_r13.Srs_SubframeConfig_r13Enum = null,
     dmrs_config_r13: ?root.NPUSCH_ConfigCommon_NB_r13_Dmrs_Config_r13 = null,
     ul_reference_signals_npusch_r13: root.UL_ReferenceSignalsNPUSCH_NB_r13 = .{},
 
@@ -39,10 +38,18 @@ pub const NPUSCH_ConfigCommon_NB_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPUSCH_ConfigCommon_NB_r13) run
     if (v.srs_subframe_config_r13 != null) {
         b.setPath("NPUSCH_ConfigCommon_NB_r13.srs-SubframeConfig-r13");
         if (v.srs_subframe_config_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1462: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1462, 16);
         }
@@ -65,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPUSCH_ConfigCommon_NB_r13) run
     if (v.dmrs_config_r13 != null) {
         b.setPath("NPUSCH_ConfigCommon_NB_r13.dmrs-Config-r13");
         if (v.dmrs_config_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_NPUSCH_ConfigCommon_NB_r13_Dmrs_Config_r13(b, &val.*);
         }
     }
@@ -102,5 +107,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPUSCH_ConfigCommon_NB_r13 
 
 pub fn validateImpl(v: *const NPUSCH_ConfigCommon_NB_r13) runtime.Error!void {
     _ = v;
-    return;
 }

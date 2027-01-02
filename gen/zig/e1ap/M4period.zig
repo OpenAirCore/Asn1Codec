@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // M4period is an ENUMERATED type
 pub const M4period = enum(i64) {
@@ -37,15 +35,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!M4period {
         const _raw = std.math.add(i64, 5, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 4);
-    return switch (_raw) {
-        0 => .ms1024,
-        1 => .ms2048,
-        2 => .ms5120,
-        3 => .ms10240,
-        4 => .min1,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 4));
 }
 
 pub fn validateImpl(v: *const M4period) runtime.Error!void { _ = v; }

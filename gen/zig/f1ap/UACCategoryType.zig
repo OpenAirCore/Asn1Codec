@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // UACCategoryType is a CHOICE type
 pub const UACCategoryType = union(enum) {
     none: void,
-    ua_cstandardized: *root.UACAction,
+    ua_cstandardized: root.UACAction,
     uac_operator_defined: *root.UACOperatorDefined,
     choice_extension: []root.UACCategoryType_ExtIEs,
 
@@ -37,44 +37,40 @@ pub const UACCategoryType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UACCategoryTypeVariantIndex(v: *const UACCategoryType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ua_cstandardized => 0,
-        .uac_operator_defined => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UACCategoryType) runtime.Error!void {
     b.setPath("UACCategoryType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ua_cstandardized => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("UACCategoryType.uACstandardized");
-            try internal.encode_UACAction(b, &payload.*);
+            try internal.encode_UACAction(b, &payload);
             return;
         },
         .uac_operator_defined => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("UACCategoryType.uACOperatorDefined");
             try internal.encode_UACOperatorDefined(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("UACCategoryType.choice-extension");
             try runtime.encodeList(b, root.UACCategoryType_ExtIEs, payload, 0, -1, false, internal.encode_UACCategoryType_ExtIEs);
@@ -91,16 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UACCategoryType {
     switch (idx) {
         0 => {
             b.setPath("UACCategoryType.uACstandardized");
-            var _val: root.UACAction = undefined;
-            _val = try internal.decode_UACAction(b);
-            const _ptr = try b.create(root.UACAction);
-            _ptr.* = _val;
-            return .{ .ua_cstandardized = _ptr };
+            return .{ .ua_cstandardized = try internal.decode_UACAction(b) };
         },
         1 => {
             b.setPath("UACCategoryType.uACOperatorDefined");
-            var _val: root.UACOperatorDefined = undefined;
-            _val = try internal.decode_UACOperatorDefined(b);
+            const _val = try internal.decode_UACOperatorDefined(b);
             const _ptr = try b.create(root.UACOperatorDefined);
             _ptr.* = _val;
             return .{ .uac_operator_defined = _ptr };

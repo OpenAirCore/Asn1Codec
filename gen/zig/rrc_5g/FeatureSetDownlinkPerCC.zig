@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FeatureSetDownlinkPerCC_ChannelBW_90mhz = enum(i64) { supported = 0, };
-
 // FeatureSetDownlinkPerCC is a SEQUENCE type
 pub const FeatureSetDownlinkPerCC = struct {
+    pub const ChannelBW_90mhzEnum = enum(i64) { supported = 0, };
     supported_subcarrier_spacing_dl: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
     supported_bandwidth_dl: root.SupportedBandwidth = .{ .none = {} },
-    channel_bw_90mhz: ?FeatureSetDownlinkPerCC_ChannelBW_90mhz = null,
+    channel_bw_90mhz: ?FeatureSetDownlinkPerCC.ChannelBW_90mhzEnum = null,
     max_number_mimo_layers_pdsch: ?root.MIMO_LayersDL = null,
     supported_modulation_order_dl: ?root.ModulationOrder = null,
 
@@ -40,10 +39,18 @@ pub const FeatureSetDownlinkPerCC = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,7 +68,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlinkPerCC) runtim
     if (v.channel_bw_90mhz != null) {
         b.setPath("FeatureSetDownlinkPerCC.channelBW-90mhz");
         if (v.channel_bw_90mhz) |*val| {
-            runtime.ignore(val);
             const _enum_int_867: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_867, 1);
         }
@@ -69,14 +75,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlinkPerCC) runtim
     if (v.max_number_mimo_layers_pdsch != null) {
         b.setPath("FeatureSetDownlinkPerCC.maxNumberMIMO-LayersPDSCH");
         if (v.max_number_mimo_layers_pdsch) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_LayersDL(b, &val.*);
         }
     }
     if (v.supported_modulation_order_dl != null) {
         b.setPath("FeatureSetDownlinkPerCC.supportedModulationOrderDL");
         if (v.supported_modulation_order_dl) |*val| {
-            runtime.ignore(val);
             try internal.encode_ModulationOrder(b, &val.*);
         }
     }
@@ -118,5 +122,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDownlinkPerCC {
 
 pub fn validateImpl(v: *const FeatureSetDownlinkPerCC) runtime.Error!void {
     _ = v;
-    return;
 }

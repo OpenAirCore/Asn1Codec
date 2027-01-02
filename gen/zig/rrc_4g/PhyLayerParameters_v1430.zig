@@ -5,38 +5,37 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PhyLayerParameters_v1430_Ce_PUSCH_NB_MaxTBS_r14 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1430_Ce_PDSCH_PUSCH_MaxBandwidth_r14 = enum(i64) { bw5 = 0, bw20 = 1, };
-pub const PhyLayerParameters_v1430_Ce_HARQ_AckBundling_r14 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1430_Ce_PDSCH_TenProcesses_r14 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1430_Ce_RetuningSymbols_r14 = enum(i64) { n0 = 0, n1 = 1, };
-pub const PhyLayerParameters_v1430_Ce_PDSCH_PUSCH_Enhancement_r14 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1430_Ce_SchedulingEnhancement_r14 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1430_Ce_SRS_Enhancement_r14 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1430_Ce_PUCCH_Enhancement_r14 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1430_Ce_ClosedLoopTxAntennaSelection_r14 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1430_Tdd_SpecialSubframe_r14 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1430_Tdd_TTI_Bundling_r14 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1430_Dmrs_LessUpPTS_r14 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1430_AlternativeTBS_Index_r14 = enum(i64) { supported = 0, };
-
 // PhyLayerParameters_v1430 is a SEQUENCE type
 pub const PhyLayerParameters_v1430 = struct {
-    ce_pusch_nb_max_tbs_r14: ?PhyLayerParameters_v1430_Ce_PUSCH_NB_MaxTBS_r14 = null,
-    ce_pdsch_pusch_max_bandwidth_r14: ?PhyLayerParameters_v1430_Ce_PDSCH_PUSCH_MaxBandwidth_r14 = null,
-    ce_harq_ack_bundling_r14: ?PhyLayerParameters_v1430_Ce_HARQ_AckBundling_r14 = null,
-    ce_pdsch_ten_processes_r14: ?PhyLayerParameters_v1430_Ce_PDSCH_TenProcesses_r14 = null,
-    ce_retuning_symbols_r14: ?PhyLayerParameters_v1430_Ce_RetuningSymbols_r14 = null,
-    ce_pdsch_pusch_enhancement_r14: ?PhyLayerParameters_v1430_Ce_PDSCH_PUSCH_Enhancement_r14 = null,
-    ce_scheduling_enhancement_r14: ?PhyLayerParameters_v1430_Ce_SchedulingEnhancement_r14 = null,
-    ce_srs_enhancement_r14: ?PhyLayerParameters_v1430_Ce_SRS_Enhancement_r14 = null,
-    ce_pucch_enhancement_r14: ?PhyLayerParameters_v1430_Ce_PUCCH_Enhancement_r14 = null,
-    ce_closed_loop_tx_antenna_selection_r14: ?PhyLayerParameters_v1430_Ce_ClosedLoopTxAntennaSelection_r14 = null,
-    tdd_special_subframe_r14: ?PhyLayerParameters_v1430_Tdd_SpecialSubframe_r14 = null,
-    tdd_tti_bundling_r14: ?PhyLayerParameters_v1430_Tdd_TTI_Bundling_r14 = null,
-    dmrs_less_up_pts_r14: ?PhyLayerParameters_v1430_Dmrs_LessUpPTS_r14 = null,
+    pub const Ce_PUSCH_NB_MaxTBS_r14Enum = enum(i64) { supported = 0, };
+    pub const Ce_PDSCH_PUSCH_MaxBandwidth_r14Enum = enum(i64) { bw5 = 0, bw20 = 1, };
+    pub const Ce_HARQ_AckBundling_r14Enum = enum(i64) { supported = 0, };
+    pub const Ce_PDSCH_TenProcesses_r14Enum = enum(i64) { supported = 0, };
+    pub const Ce_RetuningSymbols_r14Enum = enum(i64) { n0 = 0, n1 = 1, };
+    pub const Ce_PDSCH_PUSCH_Enhancement_r14Enum = enum(i64) { supported = 0, };
+    pub const Ce_SchedulingEnhancement_r14Enum = enum(i64) { supported = 0, };
+    pub const Ce_SRS_Enhancement_r14Enum = enum(i64) { supported = 0, };
+    pub const Ce_PUCCH_Enhancement_r14Enum = enum(i64) { supported = 0, };
+    pub const Ce_ClosedLoopTxAntennaSelection_r14Enum = enum(i64) { supported = 0, };
+    pub const Tdd_SpecialSubframe_r14Enum = enum(i64) { supported = 0, };
+    pub const Tdd_TTI_Bundling_r14Enum = enum(i64) { supported = 0, };
+    pub const Dmrs_LessUpPTS_r14Enum = enum(i64) { supported = 0, };
+    pub const AlternativeTBS_Index_r14Enum = enum(i64) { supported = 0, };
+    ce_pusch_nb_max_tbs_r14: ?PhyLayerParameters_v1430.Ce_PUSCH_NB_MaxTBS_r14Enum = null,
+    ce_pdsch_pusch_max_bandwidth_r14: ?PhyLayerParameters_v1430.Ce_PDSCH_PUSCH_MaxBandwidth_r14Enum = null,
+    ce_harq_ack_bundling_r14: ?PhyLayerParameters_v1430.Ce_HARQ_AckBundling_r14Enum = null,
+    ce_pdsch_ten_processes_r14: ?PhyLayerParameters_v1430.Ce_PDSCH_TenProcesses_r14Enum = null,
+    ce_retuning_symbols_r14: ?PhyLayerParameters_v1430.Ce_RetuningSymbols_r14Enum = null,
+    ce_pdsch_pusch_enhancement_r14: ?PhyLayerParameters_v1430.Ce_PDSCH_PUSCH_Enhancement_r14Enum = null,
+    ce_scheduling_enhancement_r14: ?PhyLayerParameters_v1430.Ce_SchedulingEnhancement_r14Enum = null,
+    ce_srs_enhancement_r14: ?PhyLayerParameters_v1430.Ce_SRS_Enhancement_r14Enum = null,
+    ce_pucch_enhancement_r14: ?PhyLayerParameters_v1430.Ce_PUCCH_Enhancement_r14Enum = null,
+    ce_closed_loop_tx_antenna_selection_r14: ?PhyLayerParameters_v1430.Ce_ClosedLoopTxAntennaSelection_r14Enum = null,
+    tdd_special_subframe_r14: ?PhyLayerParameters_v1430.Tdd_SpecialSubframe_r14Enum = null,
+    tdd_tti_bundling_r14: ?PhyLayerParameters_v1430.Tdd_TTI_Bundling_r14Enum = null,
+    dmrs_less_up_pts_r14: ?PhyLayerParameters_v1430.Dmrs_LessUpPTS_r14Enum = null,
     mimo_ue_parameters_v1430: ?root.MIMO_UE_Parameters_v1430 = null,
-    alternative_tbs_index_r14: ?PhyLayerParameters_v1430_AlternativeTBS_Index_r14 = null,
+    alternative_tbs_index_r14: ?PhyLayerParameters_v1430.AlternativeTBS_Index_r14Enum = null,
     fe_mbms_unicast_parameters_r14: ?root.FeMBMS_Unicast_Parameters_r14 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -64,10 +63,18 @@ pub const PhyLayerParameters_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -94,7 +101,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.ce_pusch_nb_max_tbs_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.ce-PUSCH-NB-MaxTBS-r14");
         if (v.ce_pusch_nb_max_tbs_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_787: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_787, 1);
         }
@@ -102,7 +108,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.ce_pdsch_pusch_max_bandwidth_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.ce-PDSCH-PUSCH-MaxBandwidth-r14");
         if (v.ce_pdsch_pusch_max_bandwidth_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_788: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_788, 2);
         }
@@ -110,7 +115,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.ce_harq_ack_bundling_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.ce-HARQ-AckBundling-r14");
         if (v.ce_harq_ack_bundling_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_789: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_789, 1);
         }
@@ -118,7 +122,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.ce_pdsch_ten_processes_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.ce-PDSCH-TenProcesses-r14");
         if (v.ce_pdsch_ten_processes_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_790: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_790, 1);
         }
@@ -126,7 +129,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.ce_retuning_symbols_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.ce-RetuningSymbols-r14");
         if (v.ce_retuning_symbols_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_791: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_791, 2);
         }
@@ -134,7 +136,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.ce_pdsch_pusch_enhancement_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.ce-PDSCH-PUSCH-Enhancement-r14");
         if (v.ce_pdsch_pusch_enhancement_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_792: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_792, 1);
         }
@@ -142,7 +143,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.ce_scheduling_enhancement_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.ce-SchedulingEnhancement-r14");
         if (v.ce_scheduling_enhancement_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_793: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_793, 1);
         }
@@ -150,7 +150,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.ce_srs_enhancement_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.ce-SRS-Enhancement-r14");
         if (v.ce_srs_enhancement_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_794: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_794, 1);
         }
@@ -158,7 +157,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.ce_pucch_enhancement_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.ce-PUCCH-Enhancement-r14");
         if (v.ce_pucch_enhancement_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_795: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_795, 1);
         }
@@ -166,7 +164,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.ce_closed_loop_tx_antenna_selection_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.ce-ClosedLoopTxAntennaSelection-r14");
         if (v.ce_closed_loop_tx_antenna_selection_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_796: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_796, 1);
         }
@@ -174,7 +171,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.tdd_special_subframe_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.tdd-SpecialSubframe-r14");
         if (v.tdd_special_subframe_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_797: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_797, 1);
         }
@@ -182,7 +178,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.tdd_tti_bundling_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.tdd-TTI-Bundling-r14");
         if (v.tdd_tti_bundling_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_798: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_798, 1);
         }
@@ -190,7 +185,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.dmrs_less_up_pts_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.dmrs-LessUpPTS-r14");
         if (v.dmrs_less_up_pts_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_799: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_799, 1);
         }
@@ -198,14 +192,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.mimo_ue_parameters_v1430 != null) {
         b.setPath("PhyLayerParameters_v1430.mimo-UE-Parameters-v1430");
         if (v.mimo_ue_parameters_v1430) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_UE_Parameters_v1430(b, &val.*);
         }
     }
     if (v.alternative_tbs_index_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.alternativeTBS-Index-r14");
         if (v.alternative_tbs_index_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_800: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_800, 1);
         }
@@ -213,7 +205,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1430) runti
     if (v.fe_mbms_unicast_parameters_r14 != null) {
         b.setPath("PhyLayerParameters_v1430.feMBMS-Unicast-Parameters-r14");
         if (v.fe_mbms_unicast_parameters_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeMBMS_Unicast_Parameters_r14(b, &val.*);
         }
     }
@@ -342,5 +333,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1430 {
 
 pub fn validateImpl(v: *const PhyLayerParameters_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

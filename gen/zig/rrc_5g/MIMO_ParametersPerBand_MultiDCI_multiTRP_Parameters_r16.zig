@@ -5,19 +5,18 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16_OverlapPDSCHsInTimePartiallyFreq_r16 = enum(i64) { supported = 0, };
-pub const MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16_OutOfOrderOperationUL_r16 = enum(i64) { supported = 0, };
-pub const MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16_SeparateCRS_RateMatching_r16 = enum(i64) { supported = 0, };
-pub const MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16_DefaultQCL_PerCORESETPoolIndex_r16 = enum(i64) { supported = 0, };
-
 // MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16 is a SEQUENCE type
 pub const MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16 = struct {
+    pub const OverlapPDSCHsInTimePartiallyFreq_r16Enum = enum(i64) { supported = 0, };
+    pub const OutOfOrderOperationUL_r16Enum = enum(i64) { supported = 0, };
+    pub const SeparateCRS_RateMatching_r16Enum = enum(i64) { supported = 0, };
+    pub const DefaultQCL_PerCORESETPoolIndex_r16Enum = enum(i64) { supported = 0, };
     overlap_pdsc_hs_fully_freq_time_r16: ?i64 = null,
-    overlap_pdsc_hs_in_time_partially_freq_r16: ?MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16_OverlapPDSCHsInTimePartiallyFreq_r16 = null,
+    overlap_pdsc_hs_in_time_partially_freq_r16: ?MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16.OverlapPDSCHsInTimePartiallyFreq_r16Enum = null,
     out_of_order_operation_dl_r16: ?root.MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16_OutOfOrderOperationDL_r16 = null,
-    out_of_order_operation_ul_r16: ?MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16_OutOfOrderOperationUL_r16 = null,
-    separate_crs_rate_matching_r16: ?MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16_SeparateCRS_RateMatching_r16 = null,
-    default_qcl_per_coreset_pool_index_r16: ?MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16_DefaultQCL_PerCORESETPoolIndex_r16 = null,
+    out_of_order_operation_ul_r16: ?MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16.OutOfOrderOperationUL_r16Enum = null,
+    separate_crs_rate_matching_r16: ?MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16.SeparateCRS_RateMatching_r16Enum = null,
+    default_qcl_per_coreset_pool_index_r16: ?MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16.DefaultQCL_PerCORESETPoolIndex_r16Enum = null,
     max_number_activated_tci_states_r16: ?root.MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16_MaxNumberActivatedTCI_States_r16 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -45,10 +44,18 @@ pub const MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,14 +73,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_MultiDCI
     if (v.overlap_pdsc_hs_fully_freq_time_r16 != null) {
         b.setPath("MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16.overlapPDSCHsFullyFreqTime-r16");
         if (v.overlap_pdsc_hs_fully_freq_time_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 2);
+            try b.encodeConstrainedInt(val.*, 1, 2);
         }
     }
     if (v.overlap_pdsc_hs_in_time_partially_freq_r16 != null) {
         b.setPath("MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16.overlapPDSCHsInTimePartiallyFreq-r16");
         if (v.overlap_pdsc_hs_in_time_partially_freq_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2203: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2203, 1);
         }
@@ -81,14 +86,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_MultiDCI
     if (v.out_of_order_operation_dl_r16 != null) {
         b.setPath("MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16.outOfOrderOperationDL-r16");
         if (v.out_of_order_operation_dl_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16_OutOfOrderOperationDL_r16(b, &val.*);
         }
     }
     if (v.out_of_order_operation_ul_r16 != null) {
         b.setPath("MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16.outOfOrderOperationUL-r16");
         if (v.out_of_order_operation_ul_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2204: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2204, 1);
         }
@@ -96,7 +99,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_MultiDCI
     if (v.separate_crs_rate_matching_r16 != null) {
         b.setPath("MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16.separateCRS-RateMatching-r16");
         if (v.separate_crs_rate_matching_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2205: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2205, 1);
         }
@@ -104,7 +106,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_MultiDCI
     if (v.default_qcl_per_coreset_pool_index_r16 != null) {
         b.setPath("MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16.defaultQCL-PerCORESETPoolIndex-r16");
         if (v.default_qcl_per_coreset_pool_index_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2206: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2206, 1);
         }
@@ -112,7 +113,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_MultiDCI
     if (v.max_number_activated_tci_states_r16 != null) {
         b.setPath("MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16.maxNumberActivatedTCI-States-r16");
         if (v.max_number_activated_tci_states_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16_MaxNumberActivatedTCI_States_r16(b, &val.*);
         }
     }
@@ -178,5 +178,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_Mult
 
 pub fn validateImpl(v: *const MIMO_ParametersPerBand_MultiDCI_multiTRP_Parameters_r16) runtime.Error!void {
     _ = v;
-    return;
 }

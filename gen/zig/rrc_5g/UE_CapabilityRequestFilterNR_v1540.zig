@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_CapabilityRequestFilterNR_v1540_Srs_SwitchingTimeRequest = enum(i64) { true = 0, };
-
 // UE_CapabilityRequestFilterNR_v1540 is a SEQUENCE type
 pub const UE_CapabilityRequestFilterNR_v1540 = struct {
-    srs_switching_time_request: ?UE_CapabilityRequestFilterNR_v1540_Srs_SwitchingTimeRequest = null,
+    pub const Srs_SwitchingTimeRequestEnum = enum(i64) { true = 0, };
+    srs_switching_time_request: ?UE_CapabilityRequestFilterNR_v1540.Srs_SwitchingTimeRequestEnum = null,
     non_critical_extension: ?root.UE_CapabilityRequestFilterNR_v1710 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +36,18 @@ pub const UE_CapabilityRequestFilterNR_v1540 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_CapabilityRequestFilterNR_v1
     if (v.srs_switching_time_request != null) {
         b.setPath("UE_CapabilityRequestFilterNR_v1540.srs-SwitchingTimeRequest");
         if (v.srs_switching_time_request) |*val| {
-            runtime.ignore(val);
             const _enum_int_1662: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1662, 1);
         }
@@ -61,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_CapabilityRequestFilterNR_v1
     if (v.non_critical_extension != null) {
         b.setPath("UE_CapabilityRequestFilterNR_v1540.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_CapabilityRequestFilterNR_v1710(b, &val.*);
         }
     }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_CapabilityRequestFilterN
 
 pub fn validateImpl(v: *const UE_CapabilityRequestFilterNR_v1540) runtime.Error!void {
     _ = v;
-    return;
 }

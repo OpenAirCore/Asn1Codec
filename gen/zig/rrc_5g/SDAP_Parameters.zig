@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SDAP_Parameters_As_ReflectiveQoS = enum(i64) { true = 0, };
-pub const SDAP_Parameters_Sdap_QOS_IAB_r16 = enum(i64) { supported = 0, };
-pub const SDAP_Parameters_SdapHeaderIAB_r16 = enum(i64) { supported = 0, };
 
 // SDAP_Parameters is a SEQUENCE type
 pub const SDAP_Parameters = struct {
-    as_reflective_qo_s: ?SDAP_Parameters_As_ReflectiveQoS = null,
-    sdap_qos_iab_r16: ?SDAP_Parameters_Sdap_QOS_IAB_r16 = null,
-    sdap_header_iab_r16: ?SDAP_Parameters_SdapHeaderIAB_r16 = null,
+    pub const As_ReflectiveQoSEnum = enum(i64) { true = 0, };
+    pub const Sdap_QOS_IAB_r16Enum = enum(i64) { supported = 0, };
+    pub const SdapHeaderIAB_r16Enum = enum(i64) { supported = 0, };
+    as_reflective_qo_s: ?SDAP_Parameters.As_ReflectiveQoSEnum = null,
+    sdap_qos_iab_r16: ?SDAP_Parameters.Sdap_QOS_IAB_r16Enum = null,
+    sdap_header_iab_r16: ?SDAP_Parameters.SdapHeaderIAB_r16Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -43,10 +41,18 @@ pub const SDAP_Parameters = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +68,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDAP_Parameters) runtime.Error!
     if (v.as_reflective_qo_s != null) {
         b.setPath("SDAP_Parameters.as-ReflectiveQoS");
         if (v.as_reflective_qo_s) |*val| {
-            runtime.ignore(val);
             const _enum_int_1597: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1597, 1);
         }
@@ -71,7 +76,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDAP_Parameters) runtime.Error!
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -79,8 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDAP_Parameters) runtime.Error!
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -94,7 +99,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDAP_Parameters) runtime.Error!
             if (v.sdap_qos_iab_r16 != null) {
                 group_payload_0.setPath("SDAP_Parameters.sdap-QOS-IAB-r16");
                 if (v.sdap_qos_iab_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1598: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1598, 1);
                 }
@@ -102,7 +106,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDAP_Parameters) runtime.Error!
             if (v.sdap_header_iab_r16 != null) {
                 group_payload_0.setPath("SDAP_Parameters.sdapHeaderIAB-r16");
                 if (v.sdap_header_iab_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1599: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1599, 1);
                 }
@@ -150,7 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDAP_Parameters {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -189,5 +192,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDAP_Parameters {
 
 pub fn validateImpl(v: *const SDAP_Parameters) runtime.Error!void {
     _ = v;
-    return;
 }

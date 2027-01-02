@@ -42,23 +42,22 @@ pub const EventTriggerConfigNR_SL_r16_EventId_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn EventTriggerConfigNR_SL_r16_EventId_r16VariantIndex(v: *const EventTriggerConfigNR_SL_r16_EventId_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .event_c1 => 0,
-        .event_c2_r16 => 1,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigNR_SL_r16_EventId_r16) runtime.Error!void {
     b.setPath("EventTriggerConfigNR_SL_r16_EventId_r16");
@@ -71,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigNR_SL_r16_Eve
             return;
         },
         .event_c1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("EventTriggerConfigNR_SL_r16_EventId_r16.eventC1");
@@ -79,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigNR_SL_r16_Eve
             return;
         },
         .event_c2_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("EventTriggerConfigNR_SL_r16_EventId_r16.eventC2-r16");
@@ -103,16 +100,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfigNR_SL_r16
     switch (idx) {
         0 => {
             b.setPath("EventTriggerConfigNR_SL_r16_EventId_r16.eventC1");
-            var _val: root.EventTriggerConfigNR_SL_r16_EventId_r16_EventC1 = undefined;
-            _val = try internal.decode_EventTriggerConfigNR_SL_r16_EventId_r16_EventC1(b);
+            const _val = try internal.decode_EventTriggerConfigNR_SL_r16_EventId_r16_EventC1(b);
             const _ptr = try b.create(root.EventTriggerConfigNR_SL_r16_EventId_r16_EventC1);
             _ptr.* = _val;
             return .{ .event_c1 = _ptr };
         },
         1 => {
             b.setPath("EventTriggerConfigNR_SL_r16_EventId_r16.eventC2-r16");
-            var _val: root.EventTriggerConfigNR_SL_r16_EventId_r16_EventC2_r16 = undefined;
-            _val = try internal.decode_EventTriggerConfigNR_SL_r16_EventId_r16_EventC2_r16(b);
+            const _val = try internal.decode_EventTriggerConfigNR_SL_r16_EventId_r16_EventC2_r16(b);
             const _ptr = try b.create(root.EventTriggerConfigNR_SL_r16_EventId_r16_EventC2_r16);
             _ptr.* = _val;
             return .{ .event_c2_r16 = _ptr };

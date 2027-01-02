@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CauseMisc is an ENUMERATED type
 pub const CauseMisc = enum(i64) {
@@ -38,16 +36,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseMisc {
         const _raw = std.math.add(i64, 6, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 5);
-    return switch (_raw) {
-        0 => .control_processing_overload,
-        1 => .not_enough_user_plane_processing_resources,
-        2 => .hardware_failure,
-        3 => .om_intervention,
-        4 => .unspecified,
-        5 => .unknown_plmn,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 5));
 }
 
 pub fn validateImpl(v: *const CauseMisc) runtime.Error!void { _ = v; }

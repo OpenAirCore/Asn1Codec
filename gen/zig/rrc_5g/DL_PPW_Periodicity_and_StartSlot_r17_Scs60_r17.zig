@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17 is a CHOICE type
 pub const DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17UnknownExtension = struct {
@@ -57,38 +56,22 @@ pub const DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17VariantIndex(v: *const DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .n16_r17 => 0,
-        .n20_r17 => 1,
-        .n32_r17 => 2,
-        .n40_r17 => 3,
-        .n64_r17 => 4,
-        .n80_r17 => 5,
-        .n128_r17 => 6,
-        .n160_r17 => 7,
-        .n256_r17 => 8,
-        .n320_r17 => 9,
-        .n640_r17 => 10,
-        .n1280_r17 => 11,
-        .n2560_r17 => 12,
-        .n5120_r17 => 13,
-        .n10240_r17 => 14,
-        .n20480_r17 => 15,
-        .n40960_r17 => 16,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17) runtime.Error!void {
     b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17");
@@ -101,139 +84,122 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PPW_Periodicity_and_StartSlo
             return;
         },
         .n16_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n16-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 15);
+            try b.encodeConstrainedInt(payload, 0, 15);
             return;
         },
         .n20_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n20-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try b.encodeConstrainedInt(payload, 0, 19);
             return;
         },
         .n32_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n32-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 31);
+            try b.encodeConstrainedInt(payload, 0, 31);
             return;
         },
         .n40_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n40-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try b.encodeConstrainedInt(payload, 0, 39);
             return;
         },
         .n64_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(4, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n64-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 63);
+            try b.encodeConstrainedInt(payload, 0, 63);
             return;
         },
         .n80_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(5, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n80-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try b.encodeConstrainedInt(payload, 0, 79);
             return;
         },
         .n128_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(6, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n128-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 127);
+            try b.encodeConstrainedInt(payload, 0, 127);
             return;
         },
         .n160_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(7, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n160-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try b.encodeConstrainedInt(payload, 0, 159);
             return;
         },
         .n256_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(8, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n256-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 255);
+            try b.encodeConstrainedInt(payload, 0, 255);
             return;
         },
         .n320_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(9, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n320-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 319);
+            try b.encodeConstrainedInt(payload, 0, 319);
             return;
         },
         .n640_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(10, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n640-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
         .n1280_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(11, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n1280-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1279);
+            try b.encodeConstrainedInt(payload, 0, 1279);
             return;
         },
         .n2560_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(12, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n2560-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 2559);
+            try b.encodeConstrainedInt(payload, 0, 2559);
             return;
         },
         .n5120_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(13, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n5120-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 5119);
+            try b.encodeConstrainedInt(payload, 0, 5119);
             return;
         },
         .n10240_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(14, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n10240-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 10239);
+            try b.encodeConstrainedInt(payload, 0, 10239);
             return;
         },
         .n20480_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(15, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n20480-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 20479);
+            try b.encodeConstrainedInt(payload, 0, 20479);
             return;
         },
         .n40960_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(16, 17);
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n40960-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 40959);
+            try b.encodeConstrainedInt(payload, 0, 40959);
             return;
         },
     }
@@ -253,105 +219,71 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_PPW_Periodicity_and_Star
     switch (idx) {
         0 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n16-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 15);
-            return .{ .n16_r17 = _val };
+            return .{ .n16_r17 = try b.decodeConstrainedInt(0, 15) };
         },
         1 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n20-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 19);
-            return .{ .n20_r17 = _val };
+            return .{ .n20_r17 = try b.decodeConstrainedInt(0, 19) };
         },
         2 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n32-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 31);
-            return .{ .n32_r17 = _val };
+            return .{ .n32_r17 = try b.decodeConstrainedInt(0, 31) };
         },
         3 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n40-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 39);
-            return .{ .n40_r17 = _val };
+            return .{ .n40_r17 = try b.decodeConstrainedInt(0, 39) };
         },
         4 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n64-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 63);
-            return .{ .n64_r17 = _val };
+            return .{ .n64_r17 = try b.decodeConstrainedInt(0, 63) };
         },
         5 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n80-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 79);
-            return .{ .n80_r17 = _val };
+            return .{ .n80_r17 = try b.decodeConstrainedInt(0, 79) };
         },
         6 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n128-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 127);
-            return .{ .n128_r17 = _val };
+            return .{ .n128_r17 = try b.decodeConstrainedInt(0, 127) };
         },
         7 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n160-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 159);
-            return .{ .n160_r17 = _val };
+            return .{ .n160_r17 = try b.decodeConstrainedInt(0, 159) };
         },
         8 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n256-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 255);
-            return .{ .n256_r17 = _val };
+            return .{ .n256_r17 = try b.decodeConstrainedInt(0, 255) };
         },
         9 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n320-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 319);
-            return .{ .n320_r17 = _val };
+            return .{ .n320_r17 = try b.decodeConstrainedInt(0, 319) };
         },
         10 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n640-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .n640_r17 = _val };
+            return .{ .n640_r17 = try b.decodeConstrainedInt(0, 639) };
         },
         11 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n1280-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1279);
-            return .{ .n1280_r17 = _val };
+            return .{ .n1280_r17 = try b.decodeConstrainedInt(0, 1279) };
         },
         12 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n2560-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 2559);
-            return .{ .n2560_r17 = _val };
+            return .{ .n2560_r17 = try b.decodeConstrainedInt(0, 2559) };
         },
         13 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n5120-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 5119);
-            return .{ .n5120_r17 = _val };
+            return .{ .n5120_r17 = try b.decodeConstrainedInt(0, 5119) };
         },
         14 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n10240-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 10239);
-            return .{ .n10240_r17 = _val };
+            return .{ .n10240_r17 = try b.decodeConstrainedInt(0, 10239) };
         },
         15 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n20480-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 20479);
-            return .{ .n20480_r17 = _val };
+            return .{ .n20480_r17 = try b.decodeConstrainedInt(0, 20479) };
         },
         16 => {
             b.setPath("DL_PPW_Periodicity_and_StartSlot_r17_Scs60_r17.n40960-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 40959);
-            return .{ .n40960_r17 = _val };
+            return .{ .n40960_r17 = try b.decodeConstrainedInt(0, 40959) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

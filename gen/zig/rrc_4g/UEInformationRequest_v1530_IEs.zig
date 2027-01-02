@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UEInformationRequest_v1530_IEs_IdleModeMeasurementReq_r15 = enum(i64) { true = 0, };
-
 // UEInformationRequest_v1530_IEs is a SEQUENCE type
 pub const UEInformationRequest_v1530_IEs = struct {
-    idle_mode_measurement_req_r15: ?UEInformationRequest_v1530_IEs_IdleModeMeasurementReq_r15 = null,
+    pub const IdleModeMeasurementReq_r15Enum = enum(i64) { true = 0, };
+    idle_mode_measurement_req_r15: ?UEInformationRequest_v1530_IEs.IdleModeMeasurementReq_r15Enum = null,
     flight_path_info_req_r15: ?root.FlightPathInfoReportConfig_r15 = null,
     non_critical_extension: ?root.UEInformationRequest_v1710_IEs = null,
 
@@ -38,10 +37,18 @@ pub const UEInformationRequest_v1530_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationRequest_v1530_IEs)
     if (v.idle_mode_measurement_req_r15 != null) {
         b.setPath("UEInformationRequest_v1530_IEs.idleModeMeasurementReq-r15");
         if (v.idle_mode_measurement_req_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_190: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_190, 1);
         }
@@ -63,14 +69,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationRequest_v1530_IEs)
     if (v.flight_path_info_req_r15 != null) {
         b.setPath("UEInformationRequest_v1530_IEs.flightPathInfoReq-r15");
         if (v.flight_path_info_req_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_FlightPathInfoReportConfig_r15(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("UEInformationRequest_v1530_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UEInformationRequest_v1710_IEs(b, &val.*);
         }
     }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationRequest_v1530_
 
 pub fn validateImpl(v: *const UEInformationRequest_v1530_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

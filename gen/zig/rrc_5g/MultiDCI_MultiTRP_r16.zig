@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MultiDCI_MultiTRP_r16_MaxNumberCORESET_r16 = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n5 = 3, };
-pub const MultiDCI_MultiTRP_r16_MaxNumberUnicastPDSCH_PerPool_r16 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n7 = 4, };
 
 // MultiDCI_MultiTRP_r16 is a SEQUENCE type
 pub const MultiDCI_MultiTRP_r16 = struct {
-    max_number_coreset_r16: MultiDCI_MultiTRP_r16_MaxNumberCORESET_r16 = @as(MultiDCI_MultiTRP_r16_MaxNumberCORESET_r16, .n2),
+    pub const MaxNumberCORESET_r16Enum = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n5 = 3, };
+    pub const MaxNumberUnicastPDSCH_PerPool_r16Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n7 = 4, };
+    max_number_coreset_r16: MultiDCI_MultiTRP_r16.MaxNumberCORESET_r16Enum = .n2,
     max_number_coreset_per_pool_index_r16: i64 = 0,
-    max_number_unicast_pdsch_per_pool_r16: MultiDCI_MultiTRP_r16_MaxNumberUnicastPDSCH_PerPool_r16 = @as(MultiDCI_MultiTRP_r16_MaxNumberUnicastPDSCH_PerPool_r16, .n1),
+    max_number_unicast_pdsch_per_pool_r16: MultiDCI_MultiTRP_r16.MaxNumberUnicastPDSCH_PerPool_r16Enum = .n1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +37,18 @@ pub const MultiDCI_MultiTRP_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MultiDCI_MultiTRP_r16) runtime.
     const _enum_int_875: i64 = @intFromEnum(v.max_number_coreset_r16);
     try b.encodeEnumerated(_enum_int_875, 4);
     b.setPath("MultiDCI_MultiTRP_r16.maxNumberCORESETPerPoolIndex-r16");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_coreset_per_pool_index_r16), 1, 3);
+    try b.encodeConstrainedInt(v.max_number_coreset_per_pool_index_r16, 1, 3);
     b.setPath("MultiDCI_MultiTRP_r16.maxNumberUnicastPDSCH-PerPool-r16");
     const _enum_int_876: i64 = @intFromEnum(v.max_number_unicast_pdsch_per_pool_r16);
     try b.encodeEnumerated(_enum_int_876, 5);
@@ -77,5 +83,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MultiDCI_MultiTRP_r16 {
 
 pub fn validateImpl(v: *const MultiDCI_MultiTRP_r16) runtime.Error!void {
     _ = v;
-    return;
 }

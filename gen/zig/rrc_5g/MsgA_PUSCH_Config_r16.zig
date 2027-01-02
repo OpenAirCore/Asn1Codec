@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MsgA_PUSCH_Config_r16_MsgA_TransformPrecoder_r16 = enum(i64) { enabled = 0, disabled = 1, };
-
 // MsgA_PUSCH_Config_r16 is a SEQUENCE type
 pub const MsgA_PUSCH_Config_r16 = struct {
+    pub const MsgA_TransformPrecoder_r16Enum = enum(i64) { enabled = 0, disabled = 1, };
     msg_a_pusch_resource_group_a_r16: ?root.MsgA_PUSCH_Resource_r16 = null,
     msg_a_pusch_resource_group_b_r16: ?root.MsgA_PUSCH_Resource_r16 = null,
-    msg_a_transform_precoder_r16: ?MsgA_PUSCH_Config_r16_MsgA_TransformPrecoder_r16 = null,
+    msg_a_transform_precoder_r16: ?MsgA_PUSCH_Config_r16.MsgA_TransformPrecoder_r16Enum = null,
     msg_a_data_scrambling_index_r16: ?i64 = null,
     msg_a_delta_preamble_r16: ?i64 = null,
 
@@ -40,10 +39,18 @@ pub const MsgA_PUSCH_Config_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,21 +66,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MsgA_PUSCH_Config_r16) runtime.
     if (v.msg_a_pusch_resource_group_a_r16 != null) {
         b.setPath("MsgA_PUSCH_Config_r16.msgA-PUSCH-ResourceGroupA-r16");
         if (v.msg_a_pusch_resource_group_a_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_MsgA_PUSCH_Resource_r16(b, &val.*);
         }
     }
     if (v.msg_a_pusch_resource_group_b_r16 != null) {
         b.setPath("MsgA_PUSCH_Config_r16.msgA-PUSCH-ResourceGroupB-r16");
         if (v.msg_a_pusch_resource_group_b_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_MsgA_PUSCH_Resource_r16(b, &val.*);
         }
     }
     if (v.msg_a_transform_precoder_r16 != null) {
         b.setPath("MsgA_PUSCH_Config_r16.msgA-TransformPrecoder-r16");
         if (v.msg_a_transform_precoder_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_342: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_342, 2);
         }
@@ -81,15 +85,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MsgA_PUSCH_Config_r16) runtime.
     if (v.msg_a_data_scrambling_index_r16 != null) {
         b.setPath("MsgA_PUSCH_Config_r16.msgA-DataScramblingIndex-r16");
         if (v.msg_a_data_scrambling_index_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 1023);
+            try b.encodeConstrainedInt(val.*, 0, 1023);
         }
     }
     if (v.msg_a_delta_preamble_r16 != null) {
         b.setPath("MsgA_PUSCH_Config_r16.msgA-DeltaPreamble-r16");
         if (v.msg_a_delta_preamble_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -1, 6);
+            try b.encodeConstrainedInt(val.*, -1, 6);
         }
     }
 }
@@ -140,5 +142,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MsgA_PUSCH_Config_r16 {
 
 pub fn validateImpl(v: *const MsgA_PUSCH_Config_r16) runtime.Error!void {
     _ = v;
-    return;
 }

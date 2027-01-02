@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SRS_SwitchingTimeNR_SwitchingTimeDL = enum(i64) { n0us = 0, n30us = 1, n100us = 2, n140us = 3, n200us = 4, n300us = 5, n500us = 6, n900us = 7, };
-pub const SRS_SwitchingTimeNR_SwitchingTimeUL = enum(i64) { n0us = 0, n30us = 1, n100us = 2, n140us = 3, n200us = 4, n300us = 5, n500us = 6, n900us = 7, };
 
 // SRS_SwitchingTimeNR is a SEQUENCE type
 pub const SRS_SwitchingTimeNR = struct {
-    switching_time_dl: ?SRS_SwitchingTimeNR_SwitchingTimeDL = null,
-    switching_time_ul: ?SRS_SwitchingTimeNR_SwitchingTimeUL = null,
+    pub const SwitchingTimeDLEnum = enum(i64) { n0us = 0, n30us = 1, n100us = 2, n140us = 3, n200us = 4, n300us = 5, n500us = 6, n900us = 7, };
+    pub const SwitchingTimeULEnum = enum(i64) { n0us = 0, n30us = 1, n100us = 2, n140us = 3, n200us = 4, n300us = 5, n500us = 6, n900us = 7, };
+    switching_time_dl: ?SRS_SwitchingTimeNR.SwitchingTimeDLEnum = null,
+    switching_time_ul: ?SRS_SwitchingTimeNR.SwitchingTimeULEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const SRS_SwitchingTimeNR = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_SwitchingTimeNR) runtime.Er
     if (v.switching_time_dl != null) {
         b.setPath("SRS_SwitchingTimeNR.switchingTimeDL");
         if (v.switching_time_dl) |*val| {
-            runtime.ignore(val);
             const _enum_int_1638: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1638, 8);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_SwitchingTimeNR) runtime.Er
     if (v.switching_time_ul != null) {
         b.setPath("SRS_SwitchingTimeNR.switchingTimeUL");
         if (v.switching_time_ul) |*val| {
-            runtime.ignore(val);
             const _enum_int_1639: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1639, 8);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_SwitchingTimeNR {
 
 pub fn validateImpl(v: *const SRS_SwitchingTimeNR) runtime.Error!void {
     _ = v;
-    return;
 }

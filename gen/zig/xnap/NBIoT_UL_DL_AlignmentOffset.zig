@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NBIoT_UL_DL_AlignmentOffset is an ENUMERATED type
 pub const NBIoT_UL_DL_AlignmentOffset = enum(i64) {
@@ -35,13 +33,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NBIoT_UL_DL_AlignmentOffset
         const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 2);
-    return switch (_raw) {
-        0 => .khz_7dot5,
-        1 => .khz0,
-        2 => .khz7dot5,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 2));
 }
 
 pub fn validateImpl(v: *const NBIoT_UL_DL_AlignmentOffset) runtime.Error!void { _ = v; }

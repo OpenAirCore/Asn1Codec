@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const DRX_Config_Drx_onDurationTimer_MilliSeconds = enum(i64) { ms1 = 0, ms2 = 1, ms3 = 2, ms4 = 3, ms5 = 4, ms6 = 5, ms8 = 6, ms10 = 7, ms20 = 8, ms30 = 9, ms40 = 10, ms50 = 11, ms60 = 12, ms80 = 13, ms100 = 14, ms200 = 15, ms300 = 16, ms400 = 17, ms500 = 18, ms600 = 19, ms800 = 20, ms1000 = 21, ms1200 = 22, ms1600 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
 
 // DRX_Config_Drx_onDurationTimer is a CHOICE type
 pub const DRX_Config_Drx_onDurationTimer = union(enum) {
+    pub const MilliSecondsEnum = enum(i64) { ms1 = 0, ms2 = 1, ms3 = 2, ms4 = 3, ms5 = 4, ms6 = 5, ms8 = 6, ms10 = 7, ms20 = 8, ms30 = 9, ms40 = 10, ms50 = 11, ms60 = 12, ms80 = 13, ms100 = 14, ms200 = 15, ms300 = 16, ms400 = 17, ms500 = 18, ms600 = 19, ms800 = 20, ms1000 = 21, ms1200 = 22, ms1600 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
     none: void,
     sub_milli_seconds: i64,
-    milli_seconds: DRX_Config_Drx_onDurationTimer_MilliSeconds,
+    milli_seconds: DRX_Config_Drx_onDurationTimer.MilliSecondsEnum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,36 +36,34 @@ pub const DRX_Config_Drx_onDurationTimer = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn DRX_Config_Drx_onDurationTimerVariantIndex(v: *const DRX_Config_Drx_onDurationTimer) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .sub_milli_seconds => 0,
-        .milli_seconds => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_Config_Drx_onDurationTimer) runtime.Error!void {
     b.setPath("DRX_Config_Drx_onDurationTimer");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .sub_milli_seconds => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("DRX_Config_Drx_onDurationTimer.subMilliSeconds");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 31);
+            try b.encodeConstrainedInt(payload, 1, 31);
             return;
         },
         .milli_seconds => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("DRX_Config_Drx_onDurationTimer.milliSeconds");
             const _enum_int_1987: i64 = @intFromEnum(payload);
@@ -85,15 +81,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_Config_Drx_onDurationTi
     switch (idx) {
         0 => {
             b.setPath("DRX_Config_Drx_onDurationTimer.subMilliSeconds");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 31);
-            return .{ .sub_milli_seconds = _val };
+            return .{ .sub_milli_seconds = try b.decodeConstrainedInt(1, 31) };
         },
         1 => {
             b.setPath("DRX_Config_Drx_onDurationTimer.milliSeconds");
-            var _val: DRX_Config_Drx_onDurationTimer_MilliSeconds = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(32));
-            return .{ .milli_seconds = _val };
+            return .{ .milli_seconds = @enumFromInt(try b.decodeEnumerated(32)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

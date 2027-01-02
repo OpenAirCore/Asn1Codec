@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PUSCH_ConfigDedicated_r13_BetaOffsetMC_r13 is a SEQUENCE type
 pub const PUSCH_ConfigDedicated_r13_BetaOffsetMC_r13 = struct {
@@ -37,10 +36,18 @@ pub const PUSCH_ConfigDedicated_r13_BetaOffsetMC_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,18 +57,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigDedicated_r13_BetaO
     b.setPath("PUSCH_ConfigDedicated_r13_BetaOffsetMC_r13");
     try b.encodeBoolean(v.beta_offset2_ack_index_mc_r13 != null);
     b.setPath("PUSCH_ConfigDedicated_r13_BetaOffsetMC_r13.betaOffset-ACK-Index-MC-r13");
-    try b.encodeConstrainedInt(@as(i64, v.beta_offset_ack_index_mc_r13), 0, 15);
+    try b.encodeConstrainedInt(v.beta_offset_ack_index_mc_r13, 0, 15);
     if (v.beta_offset2_ack_index_mc_r13 != null) {
         b.setPath("PUSCH_ConfigDedicated_r13_BetaOffsetMC_r13.betaOffset2-ACK-Index-MC-r13");
         if (v.beta_offset2_ack_index_mc_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
     b.setPath("PUSCH_ConfigDedicated_r13_BetaOffsetMC_r13.betaOffset-RI-Index-MC-r13");
-    try b.encodeConstrainedInt(@as(i64, v.beta_offset_ri_index_mc_r13), 0, 15);
+    try b.encodeConstrainedInt(v.beta_offset_ri_index_mc_r13, 0, 15);
     b.setPath("PUSCH_ConfigDedicated_r13_BetaOffsetMC_r13.betaOffset-CQI-Index-MC-r13");
-    try b.encodeConstrainedInt(@as(i64, v.beta_offset_cqi_index_mc_r13), 0, 15);
+    try b.encodeConstrainedInt(v.beta_offset_cqi_index_mc_r13, 0, 15);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ConfigDedicated_r13_BetaOffsetMC_r13 {
@@ -88,5 +94,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ConfigDedicated_r13_B
 
 pub fn validateImpl(v: *const PUSCH_ConfigDedicated_r13_BetaOffsetMC_r13) runtime.Error!void {
     _ = v;
-    return;
 }

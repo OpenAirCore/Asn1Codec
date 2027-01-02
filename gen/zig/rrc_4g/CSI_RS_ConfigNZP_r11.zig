@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CSI_RS_ConfigNZP_r11_AntennaPortsCount_r11 = enum(i64) { an1 = 0, an2 = 1, an4 = 2, an8 = 3, };
-
 // CSI_RS_ConfigNZP_r11 is a SEQUENCE type
 pub const CSI_RS_ConfigNZP_r11 = struct {
+    pub const AntennaPortsCount_r11Enum = enum(i64) { an1 = 0, an2 = 1, an4 = 2, an8 = 3, };
     csi_rs_config_nzp_id_r11: root.CSI_RS_ConfigNZPId_r11 = 0,
-    antenna_ports_count_r11: CSI_RS_ConfigNZP_r11_AntennaPortsCount_r11 = @as(CSI_RS_ConfigNZP_r11_AntennaPortsCount_r11, .an1),
+    antenna_ports_count_r11: CSI_RS_ConfigNZP_r11.AntennaPortsCount_r11Enum = .an1,
     resource_config_r11: i64 = 0,
     subframe_config_r11: i64 = 0,
     scrambling_identity_r11: i64 = 0,
@@ -48,10 +47,18 @@ pub const CSI_RS_ConfigNZP_r11 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,15 +79,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNZP_r11) runtime.E
     const _enum_int_332: i64 = @intFromEnum(v.antenna_ports_count_r11);
     try b.encodeEnumerated(_enum_int_332, 4);
     b.setPath("CSI_RS_ConfigNZP_r11.resourceConfig-r11");
-    try b.encodeConstrainedInt(@as(i64, v.resource_config_r11), 0, 31);
+    try b.encodeConstrainedInt(v.resource_config_r11, 0, 31);
     b.setPath("CSI_RS_ConfigNZP_r11.subframeConfig-r11");
-    try b.encodeConstrainedInt(@as(i64, v.subframe_config_r11), 0, 154);
+    try b.encodeConstrainedInt(v.subframe_config_r11, 0, 154);
     b.setPath("CSI_RS_ConfigNZP_r11.scramblingIdentity-r11");
-    try b.encodeConstrainedInt(@as(i64, v.scrambling_identity_r11), 0, 503);
+    try b.encodeConstrainedInt(v.scrambling_identity_r11, 0, 503);
     if (v.qcl_crs_info_r11 != null) {
         b.setPath("CSI_RS_ConfigNZP_r11.qcl-CRS-Info-r11");
         if (v.qcl_crs_info_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11(b, &val.*);
         }
     }
@@ -88,7 +94,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNZP_r11) runtime.E
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -96,8 +104,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNZP_r11) runtime.E
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -110,7 +116,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNZP_r11) runtime.E
             if (v.csi_rs_config_nzp_id_v1310 != null) {
                 group_payload_0.setPath("CSI_RS_ConfigNZP_r11.csi-RS-ConfigNZPId-v1310");
                 if (v.csi_rs_config_nzp_id_v1310) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CSI_RS_ConfigNZPId_v1310(group_payload_0, &val.*);
                 }
             }
@@ -132,14 +137,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNZP_r11) runtime.E
             if (v.transmission_comb_r14 != null) {
                 group_payload_1.setPath("CSI_RS_ConfigNZP_r11.transmissionComb-r14");
                 if (v.transmission_comb_r14) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NZP_TransmissionComb_r14(group_payload_1, &val.*);
                 }
             }
             if (v.frequency_density_r14 != null) {
                 group_payload_1.setPath("CSI_RS_ConfigNZP_r11.frequencyDensity-r14");
                 if (v.frequency_density_r14) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NZP_FrequencyDensity_r14(group_payload_1, &val.*);
                 }
             }
@@ -160,7 +163,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNZP_r11) runtime.E
             if (v.mbsfn_subframe_config_list_v1430 != null) {
                 group_payload_2.setPath("CSI_RS_ConfigNZP_r11.mbsfn-SubframeConfigList-v1430");
                 if (v.mbsfn_subframe_config_list_v1430) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CSI_RS_ConfigNZP_r11_Mbsfn_SubframeConfigList_v1430(group_payload_2, &val.*);
                 }
             }
@@ -219,7 +221,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigNZP_r11 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -276,5 +278,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigNZP_r11 {
 
 pub fn validateImpl(v: *const CSI_RS_ConfigNZP_r11) runtime.Error!void {
     _ = v;
-    return;
 }

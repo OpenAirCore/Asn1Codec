@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // CP_TransportLayerAddress is a CHOICE type
 pub const CP_TransportLayerAddress = union(enum) {
     none: void,
-    endpoint_ip_address: *root.TransportLayerAddress,
+    endpoint_ip_address: root.TransportLayerAddress,
     endpoint_ip_address_and_port: *root.Endpoint_IP_address_and_port,
     choice_extension: []root.CP_TransportLayerAddress_ExtIEs,
 
@@ -37,44 +37,40 @@ pub const CP_TransportLayerAddress = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CP_TransportLayerAddressVariantIndex(v: *const CP_TransportLayerAddress) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .endpoint_ip_address => 0,
-        .endpoint_ip_address_and_port => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CP_TransportLayerAddress) runtime.Error!void {
     b.setPath("CP_TransportLayerAddress");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .endpoint_ip_address => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("CP_TransportLayerAddress.endpoint-IP-address");
-            try internal.encode_TransportLayerAddress(b, &payload.*);
+            try internal.encode_TransportLayerAddress(b, &payload);
             return;
         },
         .endpoint_ip_address_and_port => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("CP_TransportLayerAddress.endpoint-IP-address-and-port");
             try internal.encode_Endpoint_IP_address_and_port(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("CP_TransportLayerAddress.choice-extension");
             try runtime.encodeList(b, root.CP_TransportLayerAddress_ExtIEs, payload, 0, -1, false, internal.encode_CP_TransportLayerAddress_ExtIEs);
@@ -91,16 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CP_TransportLayerAddress {
     switch (idx) {
         0 => {
             b.setPath("CP_TransportLayerAddress.endpoint-IP-address");
-            var _val: root.TransportLayerAddress = undefined;
-            _val = try internal.decode_TransportLayerAddress(b);
-            const _ptr = try b.create(root.TransportLayerAddress);
-            _ptr.* = _val;
-            return .{ .endpoint_ip_address = _ptr };
+            return .{ .endpoint_ip_address = try internal.decode_TransportLayerAddress(b) };
         },
         1 => {
             b.setPath("CP_TransportLayerAddress.endpoint-IP-address-and-port");
-            var _val: root.Endpoint_IP_address_and_port = undefined;
-            _val = try internal.decode_Endpoint_IP_address_and_port(b);
+            const _val = try internal.decode_Endpoint_IP_address_and_port(b);
             const _ptr = try b.create(root.Endpoint_IP_address_and_port);
             _ptr.* = _val;
             return .{ .endpoint_ip_address_and_port = _ptr };

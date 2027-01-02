@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const HorizontalWithVerticalVelocityAndUncertainty_VerticalDirection = enum(i64) { upward = 0, downward = 1, };
 
 // HorizontalWithVerticalVelocityAndUncertainty is a SEQUENCE type
 pub const HorizontalWithVerticalVelocityAndUncertainty = struct {
+    pub const VerticalDirectionEnum = enum(i64) { upward = 0, downward = 1, };
     bearing: i64 = 0,
     horizontal_speed: i64 = 0,
-    vertical_direction: HorizontalWithVerticalVelocityAndUncertainty_VerticalDirection = @as(HorizontalWithVerticalVelocityAndUncertainty_VerticalDirection, .upward),
+    vertical_direction: HorizontalWithVerticalVelocityAndUncertainty.VerticalDirectionEnum = .upward,
     vertical_speed: i64 = 0,
     horizontal_uncertainty_speed: i64 = 0,
     vertical_uncertainty_speed: i64 = 0,
@@ -41,10 +39,18 @@ pub const HorizontalWithVerticalVelocityAndUncertainty = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,18 +59,18 @@ pub const HorizontalWithVerticalVelocityAndUncertainty = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HorizontalWithVerticalVelocityAndUncertainty) runtime.Error!void {
     b.setPath("HorizontalWithVerticalVelocityAndUncertainty");
     b.setPath("HorizontalWithVerticalVelocityAndUncertainty.bearing");
-    try b.encodeConstrainedInt(@as(i64, v.bearing), 0, 359);
+    try b.encodeConstrainedInt(v.bearing, 0, 359);
     b.setPath("HorizontalWithVerticalVelocityAndUncertainty.horizontalSpeed");
-    try b.encodeConstrainedInt(@as(i64, v.horizontal_speed), 0, 2047);
+    try b.encodeConstrainedInt(v.horizontal_speed, 0, 2047);
     b.setPath("HorizontalWithVerticalVelocityAndUncertainty.verticalDirection");
     const _enum_int_10: i64 = @intFromEnum(v.vertical_direction);
     try b.encodeEnumerated(_enum_int_10, 2);
     b.setPath("HorizontalWithVerticalVelocityAndUncertainty.verticalSpeed");
-    try b.encodeConstrainedInt(@as(i64, v.vertical_speed), 0, 255);
+    try b.encodeConstrainedInt(v.vertical_speed, 0, 255);
     b.setPath("HorizontalWithVerticalVelocityAndUncertainty.horizontalUncertaintySpeed");
-    try b.encodeConstrainedInt(@as(i64, v.horizontal_uncertainty_speed), 0, 255);
+    try b.encodeConstrainedInt(v.horizontal_uncertainty_speed, 0, 255);
     b.setPath("HorizontalWithVerticalVelocityAndUncertainty.verticalUncertaintySpeed");
-    try b.encodeConstrainedInt(@as(i64, v.vertical_uncertainty_speed), 0, 255);
+    try b.encodeConstrainedInt(v.vertical_uncertainty_speed, 0, 255);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HorizontalWithVerticalVelocityAndUncertainty {
@@ -90,5 +96,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HorizontalWithVerticalVeloc
 
 pub fn validateImpl(v: *const HorizontalWithVerticalVelocityAndUncertainty) runtime.Error!void {
     _ = v;
-    return;
 }

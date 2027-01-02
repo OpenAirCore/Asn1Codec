@@ -37,10 +37,18 @@ pub const PDUSessionResourceSetupResponseTransfer_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PDUSessionResourceSetupResponseTransfer_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponseTransfer_ExtIEs) runtime.Error!void {
     b.setPath("PDUSessionResourceSetupResponseTransfer_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponse
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_QosFlowPerTNLInformationList(child, payload);
+            try internal.encode_QosFlowPerTNLInformationList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponse
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MBS_SupportIndicator(child, payload);
+            try internal.encode_MBS_SupportIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponse
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MBSSessionSetupResponseList(child, payload);
+            try internal.encode_MBSSessionSetupResponseList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponse
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MBSSessionFailedtoSetupList(child, payload);
+            try internal.encode_MBSSessionFailedtoSetupList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -130,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
     var v: PDUSessionResourceSetupResponseTransfer_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_RedundantDLQosFlowPerTNLInformation => {
             b.setPath("PDUSessionResourceSetupResponseTransfer_ExtIEs.extension.QosFlowPerTNLInformation");
@@ -138,10 +146,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.QosFlowPerTNLInformation = undefined;
-            val_tmp = try internal.decode_QosFlowPerTNLInformation(child);
             const ptr = try b.create(root.QosFlowPerTNLInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_QosFlowPerTNLInformation(child);
             v.extension = .{ .qos_flow_per_tnl_information = ptr };
         },
         root.ProtocolIEID_id_AdditionalRedundantDLQosFlowPerTNLInformation => {
@@ -150,11 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.QosFlowPerTNLInformationList = undefined;
-            val_tmp = try internal.decode_QosFlowPerTNLInformationList(child);
-            const ptr = try b.create(root.QosFlowPerTNLInformationList);
-            ptr.* = val_tmp;
-            v.extension = .{ .qos_flow_per_tnl_information_list = ptr };
+            v.extension = .{ .qos_flow_per_tnl_information_list = try internal.decode_QosFlowPerTNLInformationList(child) };
         },
         root.ProtocolIEID_id_UsedRSNInformation => {
             b.setPath("PDUSessionResourceSetupResponseTransfer_ExtIEs.extension.RedundantPDUSessionInformation");
@@ -162,10 +164,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RedundantPDUSessionInformation = undefined;
-            val_tmp = try internal.decode_RedundantPDUSessionInformation(child);
             const ptr = try b.create(root.RedundantPDUSessionInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RedundantPDUSessionInformation(child);
             v.extension = .{ .redundant_pdu_session_information = ptr };
         },
         root.ProtocolIEID_id_GlobalRANNodeID => {
@@ -174,10 +174,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GlobalRANNodeID = undefined;
-            val_tmp = try internal.decode_GlobalRANNodeID(child);
             const ptr = try b.create(root.GlobalRANNodeID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalRANNodeID(child);
             v.extension = .{ .global_ran_node_id = ptr };
         },
         root.ProtocolIEID_id_MBS_SupportIndicator => {
@@ -186,11 +184,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_SupportIndicator = undefined;
-            val_tmp = try internal.decode_MBS_SupportIndicator(child);
-            const ptr = try b.create(root.MBS_SupportIndicator);
-            ptr.* = val_tmp;
-            v.extension = .{ .mbs_support_indicator = ptr };
+            v.extension = .{ .mbs_support_indicator = try internal.decode_MBS_SupportIndicator(child) };
         },
         root.ProtocolIEID_id_MBSSessionSetupResponseList => {
             b.setPath("PDUSessionResourceSetupResponseTransfer_ExtIEs.extension.MBSSessionSetupResponseList");
@@ -198,11 +192,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBSSessionSetupResponseList = undefined;
-            val_tmp = try internal.decode_MBSSessionSetupResponseList(child);
-            const ptr = try b.create(root.MBSSessionSetupResponseList);
-            ptr.* = val_tmp;
-            v.extension = .{ .mbs_session_setup_response_list = ptr };
+            v.extension = .{ .mbs_session_setup_response_list = try internal.decode_MBSSessionSetupResponseList(child) };
         },
         root.ProtocolIEID_id_MBSSessionFailedtoSetupList => {
             b.setPath("PDUSessionResourceSetupResponseTransfer_ExtIEs.extension.MBSSessionFailedtoSetupList");
@@ -210,11 +200,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBSSessionFailedtoSetupList = undefined;
-            val_tmp = try internal.decode_MBSSessionFailedtoSetupList(child);
-            const ptr = try b.create(root.MBSSessionFailedtoSetupList);
-            ptr.* = val_tmp;
-            v.extension = .{ .mbs_session_failedto_setup_list = ptr };
+            v.extension = .{ .mbs_session_failedto_setup_list = try internal.decode_MBSSessionFailedtoSetupList(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -238,7 +224,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupResponseTransfer_ExtIEs) ru
         root.ProtocolIEID_id_AdditionalRedundantDLQosFlowPerTNLInformation => {
             switch (v.extension) {
                 .qos_flow_per_tnl_information_list => |payload| {
-                    internal.validate_QosFlowPerTNLInformationList(payload) catch return error.ConstraintViolation;
+                    internal.validate_QosFlowPerTNLInformationList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -268,7 +254,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupResponseTransfer_ExtIEs) ru
         root.ProtocolIEID_id_MBS_SupportIndicator => {
             switch (v.extension) {
                 .mbs_support_indicator => |payload| {
-                    internal.validate_MBS_SupportIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBS_SupportIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -278,7 +264,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupResponseTransfer_ExtIEs) ru
         root.ProtocolIEID_id_MBSSessionSetupResponseList => {
             switch (v.extension) {
                 .mbs_session_setup_response_list => |payload| {
-                    internal.validate_MBSSessionSetupResponseList(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBSSessionSetupResponseList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -288,7 +274,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupResponseTransfer_ExtIEs) ru
         root.ProtocolIEID_id_MBSSessionFailedtoSetupList => {
             switch (v.extension) {
                 .mbs_session_failedto_setup_list => |payload| {
-                    internal.validate_MBSSessionFailedtoSetupList(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBSSessionFailedtoSetupList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

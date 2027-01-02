@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MIMO_ParametersPerBand_UnifiedSeparateTCI_multiMAC_CE_r17_MinBeamApplicationTime_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n7 = 3, n14 = 4, n28 = 5, n42 = 6, n56 = 7, n70 = 8, n84 = 9, n98 = 10, n112 = 11, n224 = 12, n336 = 13, };
 
 // MIMO_ParametersPerBand_UnifiedSeparateTCI_multiMAC_CE_r17 is a SEQUENCE type
 pub const MIMO_ParametersPerBand_UnifiedSeparateTCI_multiMAC_CE_r17 = struct {
-    min_beam_application_time_r17: MIMO_ParametersPerBand_UnifiedSeparateTCI_multiMAC_CE_r17_MinBeamApplicationTime_r17 = @as(MIMO_ParametersPerBand_UnifiedSeparateTCI_multiMAC_CE_r17_MinBeamApplicationTime_r17, .n1),
+    pub const MinBeamApplicationTime_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n7 = 3, n14 = 4, n28 = 5, n42 = 6, n56 = 7, n70 = 8, n84 = 9, n98 = 10, n112 = 11, n224 = 12, n336 = 13, };
+    min_beam_application_time_r17: MIMO_ParametersPerBand_UnifiedSeparateTCI_multiMAC_CE_r17.MinBeamApplicationTime_r17Enum = .n1,
     max_activated_dl_tci_per_cc_r17: i64 = 0,
     max_activated_ul_tci_per_cc_r17: i64 = 0,
 
@@ -38,10 +36,18 @@ pub const MIMO_ParametersPerBand_UnifiedSeparateTCI_multiMAC_CE_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,9 +59,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_UnifiedS
     const _enum_int_2228: i64 = @intFromEnum(v.min_beam_application_time_r17);
     try b.encodeEnumerated(_enum_int_2228, 14);
     b.setPath("MIMO_ParametersPerBand_UnifiedSeparateTCI_multiMAC_CE_r17.maxActivatedDL-TCIPerCC-r17");
-    try b.encodeConstrainedInt(@as(i64, v.max_activated_dl_tci_per_cc_r17), 2, 8);
+    try b.encodeConstrainedInt(v.max_activated_dl_tci_per_cc_r17, 2, 8);
     b.setPath("MIMO_ParametersPerBand_UnifiedSeparateTCI_multiMAC_CE_r17.maxActivatedUL-TCIPerCC-r17");
-    try b.encodeConstrainedInt(@as(i64, v.max_activated_ul_tci_per_cc_r17), 2, 8);
+    try b.encodeConstrainedInt(v.max_activated_ul_tci_per_cc_r17, 2, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_UnifiedSeparateTCI_multiMAC_CE_r17 {
@@ -75,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_Unif
 
 pub fn validateImpl(v: *const MIMO_ParametersPerBand_UnifiedSeparateTCI_multiMAC_CE_r17) runtime.Error!void {
     _ = v;
-    return;
 }

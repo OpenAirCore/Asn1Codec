@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // E_UTRA_CoordinationAssistanceInfo is an ENUMERATED type
 pub const E_UTRA_CoordinationAssistanceInfo = enum(i64) {
@@ -33,11 +31,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_UTRA_CoordinationAssistan
         const _raw = std.math.add(i64, 1, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 0);
-    return switch (_raw) {
-        0 => .coordination_not_required,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 0));
 }
 
 pub fn validateImpl(v: *const E_UTRA_CoordinationAssistanceInfo) runtime.Error!void { _ = v; }

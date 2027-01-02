@@ -43,24 +43,22 @@ pub const RIMRoutingAddress = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RIMRoutingAddressVariantIndex(v: *const RIMRoutingAddress) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .geran_cell_id => 0,
-        .target_rnc_id => 1,
-        .ehrpd_sector_id => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RIMRoutingAddress) runtime.Error!void {
     b.setPath("RIMRoutingAddress");
@@ -73,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RIMRoutingAddress) runtime.Erro
             return;
         },
         .geran_cell_id => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 1);
             b.setPath("RIMRoutingAddress.gERAN-Cell-ID");
@@ -81,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RIMRoutingAddress) runtime.Erro
             return;
         },
         .target_rnc_id => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("RIMRoutingAddress.targetRNC-ID");
@@ -93,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RIMRoutingAddress) runtime.Erro
             return;
         },
         .ehrpd_sector_id => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("RIMRoutingAddress.eHRPD-Sector-ID");
@@ -123,17 +118,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RIMRoutingAddress {
         switch (ext_idx) {
             0 => {
                 b.setPath("RIMRoutingAddress.targetRNC-ID");
-                var _val: root.TargetRNC_ID = undefined;
-                _val = try internal.decode_TargetRNC_ID(payload);
+                const _val = try internal.decode_TargetRNC_ID(payload);
                 const _ptr = try payload.create(root.TargetRNC_ID);
                 _ptr.* = _val;
                 return .{ .target_rnc_id = _ptr };
             },
             1 => {
                 b.setPath("RIMRoutingAddress.eHRPD-Sector-ID");
-                var _val: []u8 = undefined;
-                _val = try payload.decodeOctetString(16, 16);
-                return .{ .ehrpd_sector_id = _val };
+                return .{ .ehrpd_sector_id = try payload.decodeOctetString(16, 16) };
             },
             else => return .{ .unknown_extension = .{ .index = ext_idx, .value = data } },
         }
@@ -142,8 +134,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RIMRoutingAddress {
     switch (idx) {
         0 => {
             b.setPath("RIMRoutingAddress.gERAN-Cell-ID");
-            var _val: root.GERAN_Cell_ID = undefined;
-            _val = try internal.decode_GERAN_Cell_ID(b);
+            const _val = try internal.decode_GERAN_Cell_ID(b);
             const _ptr = try b.create(root.GERAN_Cell_ID);
             _ptr.* = _val;
             return .{ .geran_cell_id = _ptr };

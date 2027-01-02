@@ -47,28 +47,22 @@ pub const MeasObjectToAddMod_MeasObject = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MeasObjectToAddMod_MeasObjectVariantIndex(v: *const MeasObjectToAddMod_MeasObject) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .meas_object_nr => 0,
-        .meas_object_eutra => 1,
-        .meas_object_utra_fdd_r16 => 2,
-        .meas_object_nr_sl_r16 => 3,
-        .meas_object_cli_r16 => 4,
-        .meas_object_rx_tx_diff_r17 => 5,
-        .meas_object_relay_r17 => 6,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddMod_MeasObject) runtime.Error!void {
     b.setPath("MeasObjectToAddMod_MeasObject");
@@ -81,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddMod_MeasObject) 
             return;
         },
         .meas_object_nr => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 1);
             b.setPath("MeasObjectToAddMod_MeasObject.measObjectNR");
@@ -89,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddMod_MeasObject) 
             return;
         },
         .meas_object_eutra => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("MeasObjectToAddMod_MeasObject.measObjectEUTRA");
@@ -101,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddMod_MeasObject) 
             return;
         },
         .meas_object_utra_fdd_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("MeasObjectToAddMod_MeasObject.measObjectUTRA-FDD-r16");
@@ -113,7 +104,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddMod_MeasObject) 
             return;
         },
         .meas_object_nr_sl_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("MeasObjectToAddMod_MeasObject.measObjectNR-SL-r16");
@@ -125,7 +115,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddMod_MeasObject) 
             return;
         },
         .meas_object_cli_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(3);
             b.setPath("MeasObjectToAddMod_MeasObject.measObjectCLI-r16");
@@ -137,7 +126,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddMod_MeasObject) 
             return;
         },
         .meas_object_rx_tx_diff_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(4);
             b.setPath("MeasObjectToAddMod_MeasObject.measObjectRxTxDiff-r17");
@@ -149,7 +137,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddMod_MeasObject) 
             return;
         },
         .meas_object_relay_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(5);
             b.setPath("MeasObjectToAddMod_MeasObject.measObjectRelay-r17");
@@ -179,48 +166,42 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectToAddMod_MeasObje
         switch (ext_idx) {
             0 => {
                 b.setPath("MeasObjectToAddMod_MeasObject.measObjectEUTRA");
-                var _val: root.MeasObjectEUTRA = undefined;
-                _val = try internal.decode_MeasObjectEUTRA(payload);
+                const _val = try internal.decode_MeasObjectEUTRA(payload);
                 const _ptr = try payload.create(root.MeasObjectEUTRA);
                 _ptr.* = _val;
                 return .{ .meas_object_eutra = _ptr };
             },
             1 => {
                 b.setPath("MeasObjectToAddMod_MeasObject.measObjectUTRA-FDD-r16");
-                var _val: root.MeasObjectUTRA_FDD_r16 = undefined;
-                _val = try internal.decode_MeasObjectUTRA_FDD_r16(payload);
+                const _val = try internal.decode_MeasObjectUTRA_FDD_r16(payload);
                 const _ptr = try payload.create(root.MeasObjectUTRA_FDD_r16);
                 _ptr.* = _val;
                 return .{ .meas_object_utra_fdd_r16 = _ptr };
             },
             2 => {
                 b.setPath("MeasObjectToAddMod_MeasObject.measObjectNR-SL-r16");
-                var _val: root.MeasObjectNR_SL_r16 = undefined;
-                _val = try internal.decode_MeasObjectNR_SL_r16(payload);
+                const _val = try internal.decode_MeasObjectNR_SL_r16(payload);
                 const _ptr = try payload.create(root.MeasObjectNR_SL_r16);
                 _ptr.* = _val;
                 return .{ .meas_object_nr_sl_r16 = _ptr };
             },
             3 => {
                 b.setPath("MeasObjectToAddMod_MeasObject.measObjectCLI-r16");
-                var _val: root.MeasObjectCLI_r16 = undefined;
-                _val = try internal.decode_MeasObjectCLI_r16(payload);
+                const _val = try internal.decode_MeasObjectCLI_r16(payload);
                 const _ptr = try payload.create(root.MeasObjectCLI_r16);
                 _ptr.* = _val;
                 return .{ .meas_object_cli_r16 = _ptr };
             },
             4 => {
                 b.setPath("MeasObjectToAddMod_MeasObject.measObjectRxTxDiff-r17");
-                var _val: root.MeasObjectRxTxDiff_r17 = undefined;
-                _val = try internal.decode_MeasObjectRxTxDiff_r17(payload);
+                const _val = try internal.decode_MeasObjectRxTxDiff_r17(payload);
                 const _ptr = try payload.create(root.MeasObjectRxTxDiff_r17);
                 _ptr.* = _val;
                 return .{ .meas_object_rx_tx_diff_r17 = _ptr };
             },
             5 => {
                 b.setPath("MeasObjectToAddMod_MeasObject.measObjectRelay-r17");
-                var _val: root.SL_MeasObject_r16 = undefined;
-                _val = try internal.decode_SL_MeasObject_r16(payload);
+                const _val = try internal.decode_SL_MeasObject_r16(payload);
                 const _ptr = try payload.create(root.SL_MeasObject_r16);
                 _ptr.* = _val;
                 return .{ .meas_object_relay_r17 = _ptr };
@@ -232,8 +213,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectToAddMod_MeasObje
     switch (idx) {
         0 => {
             b.setPath("MeasObjectToAddMod_MeasObject.measObjectNR");
-            var _val: root.MeasObjectNR = undefined;
-            _val = try internal.decode_MeasObjectNR(b);
+            const _val = try internal.decode_MeasObjectNR(b);
             const _ptr = try b.create(root.MeasObjectNR);
             _ptr.* = _val;
             return .{ .meas_object_nr = _ptr };

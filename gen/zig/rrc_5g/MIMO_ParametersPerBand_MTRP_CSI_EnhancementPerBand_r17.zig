@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17_CSI_Report_mode_r17 = enum(i64) { mode1 = 0, mode2 = 1, both = 2, };
-pub const MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17_CodebookModeNCJT_r17 = enum(i64) { mode1 = 0, mode1_and2 = 1, };
-
 // MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17 is a SEQUENCE type
 pub const MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17 = struct {
+    pub const CSI_Report_mode_r17Enum = enum(i64) { mode1 = 0, mode2 = 1, both = 2, };
+    pub const CodebookModeNCJT_r17Enum = enum(i64) { mode1 = 0, mode1_and2 = 1, };
     max_num_nzp_csi_rs_r17: i64 = 0,
-    csi_report_mode_r17: MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17_CSI_Report_mode_r17 = @as(MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17_CSI_Report_mode_r17, .mode1),
+    csi_report_mode_r17: MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17.CSI_Report_mode_r17Enum = .mode1,
     supported_combo_across_c_cs_r17: []root.CSI_MultiTRP_SupportedCombinations_r17 = &.{},
-    codebook_mode_ncjt_r17: MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17_CodebookModeNCJT_r17 = @as(MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17_CodebookModeNCJT_r17, .mode1),
+    codebook_mode_ncjt_r17: MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17.CodebookModeNCJT_r17Enum = .mode1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +39,18 @@ pub const MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,7 +59,7 @@ pub const MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17) runtime.Error!void {
     b.setPath("MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17");
     b.setPath("MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17.maxNumNZP-CSI-RS-r17");
-    try b.encodeConstrainedInt(@as(i64, v.max_num_nzp_csi_rs_r17), 2, 8);
+    try b.encodeConstrainedInt(v.max_num_nzp_csi_rs_r17, 2, 8);
     b.setPath("MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17.cSI-Report-mode-r17");
     const _enum_int_2243: i64 = @intFromEnum(v.csi_report_mode_r17);
     try b.encodeEnumerated(_enum_int_2243, 3);
@@ -82,5 +89,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_MTRP
 
 pub fn validateImpl(v: *const MIMO_ParametersPerBand_MTRP_CSI_EnhancementPerBand_r17) runtime.Error!void {
     _ = v;
-    return;
 }

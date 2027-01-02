@@ -43,24 +43,22 @@ pub const E1AP_PDU = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn E1AP_PDUVariantIndex(v: *const E1AP_PDU) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .initiating_message => 0,
-        .successful_outcome => 1,
-        .unsuccessful_outcome => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E1AP_PDU) runtime.Error!void {
     b.setPath("E1AP_PDU");
@@ -73,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E1AP_PDU) runtime.Error!void {
             return;
         },
         .initiating_message => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("E1AP_PDU.initiatingMessage");
@@ -81,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E1AP_PDU) runtime.Error!void {
             return;
         },
         .successful_outcome => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("E1AP_PDU.successfulOutcome");
@@ -89,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E1AP_PDU) runtime.Error!void {
             return;
         },
         .unsuccessful_outcome => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("E1AP_PDU.unsuccessfulOutcome");
@@ -113,24 +108,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E1AP_PDU {
     switch (idx) {
         0 => {
             b.setPath("E1AP_PDU.initiatingMessage");
-            var _val: root.InitiatingMessage = undefined;
-            _val = try internal.decode_InitiatingMessage(b);
+            const _val = try internal.decode_InitiatingMessage(b);
             const _ptr = try b.create(root.InitiatingMessage);
             _ptr.* = _val;
             return .{ .initiating_message = _ptr };
         },
         1 => {
             b.setPath("E1AP_PDU.successfulOutcome");
-            var _val: root.SuccessfulOutcome = undefined;
-            _val = try internal.decode_SuccessfulOutcome(b);
+            const _val = try internal.decode_SuccessfulOutcome(b);
             const _ptr = try b.create(root.SuccessfulOutcome);
             _ptr.* = _val;
             return .{ .successful_outcome = _ptr };
         },
         2 => {
             b.setPath("E1AP_PDU.unsuccessfulOutcome");
-            var _val: root.UnsuccessfulOutcome = undefined;
-            _val = try internal.decode_UnsuccessfulOutcome(b);
+            const _val = try internal.decode_UnsuccessfulOutcome(b);
             const _ptr = try b.create(root.UnsuccessfulOutcome);
             _ptr.* = _val;
             return .{ .unsuccessful_outcome = _ptr };

@@ -5,27 +5,26 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType20_r13_Sc_mcch_RepetitionPeriod_r13 = enum(i64) { rf2 = 0, rf4 = 1, rf8 = 2, rf16 = 3, rf32 = 4, rf64 = 5, rf128 = 6, rf256 = 7, };
-pub const SystemInformationBlockType20_r13_Sc_mcch_ModificationPeriod_r13 = enum(i64) { rf2 = 0, rf4 = 1, rf8 = 2, rf16 = 3, rf32 = 4, rf64 = 5, rf128 = 6, rf256 = 7, rf512 = 8, rf1024 = 9, r2048 = 10, rf4096 = 11, rf8192 = 12, rf16384 = 13, rf32768 = 14, rf65536 = 15, };
-pub const SystemInformationBlockType20_r13_Pdsch_maxNumRepetitionCEmodeA_SC_MTCH_r14 = enum(i64) { r16 = 0, r32 = 1, };
-pub const SystemInformationBlockType20_r13_Pdsch_maxNumRepetitionCEmodeB_SC_MTCH_r14 = enum(i64) { r192 = 0, r256 = 1, r384 = 2, r512 = 3, r768 = 4, r1024 = 5, r1536 = 6, r2048 = 7, };
-pub const SystemInformationBlockType20_r13_Sc_mcch_RepetitionPeriod_v1470 = enum(i64) { rf1 = 0, };
-pub const SystemInformationBlockType20_r13_Sc_mcch_ModificationPeriod_v1470 = enum(i64) { rf1 = 0, };
-
 // SystemInformationBlockType20_r13 is a SEQUENCE type
 pub const SystemInformationBlockType20_r13 = struct {
-    sc_mcch_repetition_period_r13: SystemInformationBlockType20_r13_Sc_mcch_RepetitionPeriod_r13 = @as(SystemInformationBlockType20_r13_Sc_mcch_RepetitionPeriod_r13, .rf2),
+    pub const Sc_mcch_RepetitionPeriod_r13Enum = enum(i64) { rf2 = 0, rf4 = 1, rf8 = 2, rf16 = 3, rf32 = 4, rf64 = 5, rf128 = 6, rf256 = 7, };
+    pub const Sc_mcch_ModificationPeriod_r13Enum = enum(i64) { rf2 = 0, rf4 = 1, rf8 = 2, rf16 = 3, rf32 = 4, rf64 = 5, rf128 = 6, rf256 = 7, rf512 = 8, rf1024 = 9, r2048 = 10, rf4096 = 11, rf8192 = 12, rf16384 = 13, rf32768 = 14, rf65536 = 15, };
+    pub const Pdsch_maxNumRepetitionCEmodeA_SC_MTCH_r14Enum = enum(i64) { r16 = 0, r32 = 1, };
+    pub const Pdsch_maxNumRepetitionCEmodeB_SC_MTCH_r14Enum = enum(i64) { r192 = 0, r256 = 1, r384 = 2, r512 = 3, r768 = 4, r1024 = 5, r1536 = 6, r2048 = 7, };
+    pub const Sc_mcch_RepetitionPeriod_v1470Enum = enum(i64) { rf1 = 0, };
+    pub const Sc_mcch_ModificationPeriod_v1470Enum = enum(i64) { rf1 = 0, };
+    sc_mcch_repetition_period_r13: SystemInformationBlockType20_r13.Sc_mcch_RepetitionPeriod_r13Enum = .rf2,
     sc_mcch_offset_r13: i64 = 0,
     sc_mcch_first_subframe_r13: i64 = 0,
     sc_mcch_duration_r13: ?i64 = null,
-    sc_mcch_modification_period_r13: SystemInformationBlockType20_r13_Sc_mcch_ModificationPeriod_r13 = @as(SystemInformationBlockType20_r13_Sc_mcch_ModificationPeriod_r13, .rf2),
+    sc_mcch_modification_period_r13: SystemInformationBlockType20_r13.Sc_mcch_ModificationPeriod_r13Enum = .rf2,
     late_non_critical_extension: ?[]u8 = null,
     br_bcch_config_r14: ?root.SystemInformationBlockType20_r13_Br_BCCH_Config_r14 = null,
     sc_mcch_scheduling_info_r14: ?root.SC_MCCH_SchedulingInfo_r14 = null,
-    pdsch_max_num_repetition_c_emode_a_sc_mtch_r14: ?SystemInformationBlockType20_r13_Pdsch_maxNumRepetitionCEmodeA_SC_MTCH_r14 = null,
-    pdsch_max_num_repetition_c_emode_b_sc_mtch_r14: ?SystemInformationBlockType20_r13_Pdsch_maxNumRepetitionCEmodeB_SC_MTCH_r14 = null,
-    sc_mcch_repetition_period_v1470: ?SystemInformationBlockType20_r13_Sc_mcch_RepetitionPeriod_v1470 = null,
-    sc_mcch_modification_period_v1470: ?SystemInformationBlockType20_r13_Sc_mcch_ModificationPeriod_v1470 = null,
+    pdsch_max_num_repetition_c_emode_a_sc_mtch_r14: ?SystemInformationBlockType20_r13.Pdsch_maxNumRepetitionCEmodeA_SC_MTCH_r14Enum = null,
+    pdsch_max_num_repetition_c_emode_b_sc_mtch_r14: ?SystemInformationBlockType20_r13.Pdsch_maxNumRepetitionCEmodeB_SC_MTCH_r14Enum = null,
+    sc_mcch_repetition_period_v1470: ?SystemInformationBlockType20_r13.Sc_mcch_RepetitionPeriod_v1470Enum = null,
+    sc_mcch_modification_period_v1470: ?SystemInformationBlockType20_r13.Sc_mcch_ModificationPeriod_v1470Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -55,10 +54,18 @@ pub const SystemInformationBlockType20_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -80,14 +87,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_r1
     const _enum_int_261: i64 = @intFromEnum(v.sc_mcch_repetition_period_r13);
     try b.encodeEnumerated(_enum_int_261, 8);
     b.setPath("SystemInformationBlockType20_r13.sc-mcch-Offset-r13");
-    try b.encodeConstrainedInt(@as(i64, v.sc_mcch_offset_r13), 0, 10);
+    try b.encodeConstrainedInt(v.sc_mcch_offset_r13, 0, 10);
     b.setPath("SystemInformationBlockType20_r13.sc-mcch-FirstSubframe-r13");
-    try b.encodeConstrainedInt(@as(i64, v.sc_mcch_first_subframe_r13), 0, 9);
+    try b.encodeConstrainedInt(v.sc_mcch_first_subframe_r13, 0, 9);
     if (v.sc_mcch_duration_r13 != null) {
         b.setPath("SystemInformationBlockType20_r13.sc-mcch-duration-r13");
         if (v.sc_mcch_duration_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 2, 9);
+            try b.encodeConstrainedInt(val.*, 2, 9);
         }
     }
     b.setPath("SystemInformationBlockType20_r13.sc-mcch-ModificationPeriod-r13");
@@ -96,7 +102,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_r1
     if (v.late_non_critical_extension != null) {
         b.setPath("SystemInformationBlockType20_r13.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -104,7 +109,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_r1
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -112,8 +119,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_r1
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -129,21 +134,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_r1
             if (v.br_bcch_config_r14 != null) {
                 group_payload_0.setPath("SystemInformationBlockType20_r13.br-BCCH-Config-r14");
                 if (v.br_bcch_config_r14) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SystemInformationBlockType20_r13_Br_BCCH_Config_r14(group_payload_0, &val.*);
                 }
             }
             if (v.sc_mcch_scheduling_info_r14 != null) {
                 group_payload_0.setPath("SystemInformationBlockType20_r13.sc-mcch-SchedulingInfo-r14");
                 if (v.sc_mcch_scheduling_info_r14) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SC_MCCH_SchedulingInfo_r14(group_payload_0, &val.*);
                 }
             }
             if (v.pdsch_max_num_repetition_c_emode_a_sc_mtch_r14 != null) {
                 group_payload_0.setPath("SystemInformationBlockType20_r13.pdsch-maxNumRepetitionCEmodeA-SC-MTCH-r14");
                 if (v.pdsch_max_num_repetition_c_emode_a_sc_mtch_r14) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_263: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_263, 2);
                 }
@@ -151,7 +153,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_r1
             if (v.pdsch_max_num_repetition_c_emode_b_sc_mtch_r14 != null) {
                 group_payload_0.setPath("SystemInformationBlockType20_r13.pdsch-maxNumRepetitionCEmodeB-SC-MTCH-r14");
                 if (v.pdsch_max_num_repetition_c_emode_b_sc_mtch_r14) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_264: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_264, 8);
                 }
@@ -174,7 +175,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_r1
             if (v.sc_mcch_repetition_period_v1470 != null) {
                 group_payload_1.setPath("SystemInformationBlockType20_r13.sc-mcch-RepetitionPeriod-v1470");
                 if (v.sc_mcch_repetition_period_v1470) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_265: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_265, 1);
                 }
@@ -182,7 +182,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_r1
             if (v.sc_mcch_modification_period_v1470 != null) {
                 group_payload_1.setPath("SystemInformationBlockType20_r13.sc-mcch-ModificationPeriod-v1470");
                 if (v.sc_mcch_modification_period_v1470) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_266: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_266, 1);
                 }
@@ -249,7 +248,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -318,5 +317,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
 
 pub fn validateImpl(v: *const SystemInformationBlockType20_r13) runtime.Error!void {
     _ = v;
-    return;
 }

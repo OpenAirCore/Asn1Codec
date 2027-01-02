@@ -8,13 +8,13 @@ const internal = @import("_internal.zig");
 // FiveG_ProSeAuthorized_ExtIEsValue is a CHOICE type for FiveG_ProSeAuthorized_ExtIEs values
 pub const FiveG_ProSeAuthorized_ExtIEsValue = union(enum) {
     none: void,
-    five_g_pro_se_layer2_multipath: *root.FiveG_ProSeLayer2Multipath,
-    five_g_pro_se_layer2_u_eto_ue_relay: *root.FiveG_ProSeLayer2UEtoUERelay,
-    five_g_pro_se_layer2_u_eto_ue_remote: *root.FiveG_ProSeLayer2UEtoUERemote,
-    five_g_pro_se_layer3_mhu_eto_network_relay: *root.FiveGProSeLayer3MHUEtoNetworkRelay,
-    five_g_pro_se_layer2_mhu_eto_network_relay: *root.FiveGProSeLayer2MHUEtoNetworkRelay,
-    five_g_pro_se_layer2_mh_intermediate_u_eto_network_relay: *root.FiveGProSeLayer2MHIntermediateUEtoNetworkRelay,
-    five_g_pro_se_layer2_mh_remote: *root.FiveGProSeLayer2MHRemote,
+    five_g_pro_se_layer2_multipath: root.FiveG_ProSeLayer2Multipath,
+    five_g_pro_se_layer2_u_eto_ue_relay: root.FiveG_ProSeLayer2UEtoUERelay,
+    five_g_pro_se_layer2_u_eto_ue_remote: root.FiveG_ProSeLayer2UEtoUERemote,
+    five_g_pro_se_layer3_mhu_eto_network_relay: root.FiveGProSeLayer3MHUEtoNetworkRelay,
+    five_g_pro_se_layer2_mhu_eto_network_relay: root.FiveGProSeLayer2MHUEtoNetworkRelay,
+    five_g_pro_se_layer2_mh_intermediate_u_eto_network_relay: root.FiveGProSeLayer2MHIntermediateUEtoNetworkRelay,
+    five_g_pro_se_layer2_mh_remote: root.FiveGProSeLayer2MHRemote,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +41,18 @@ pub const FiveG_ProSeAuthorized_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,25 +74,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FiveG_ProSeAuthorized_ExtIEsVal
     switch (v.*) {
         .none => {},
         .five_g_pro_se_layer2_multipath => |payload| {
-            try internal.encode_FiveG_ProSeLayer2Multipath(b, payload);
+            try internal.encode_FiveG_ProSeLayer2Multipath(b, &payload);
         },
         .five_g_pro_se_layer2_u_eto_ue_relay => |payload| {
-            try internal.encode_FiveG_ProSeLayer2UEtoUERelay(b, payload);
+            try internal.encode_FiveG_ProSeLayer2UEtoUERelay(b, &payload);
         },
         .five_g_pro_se_layer2_u_eto_ue_remote => |payload| {
-            try internal.encode_FiveG_ProSeLayer2UEtoUERemote(b, payload);
+            try internal.encode_FiveG_ProSeLayer2UEtoUERemote(b, &payload);
         },
         .five_g_pro_se_layer3_mhu_eto_network_relay => |payload| {
-            try internal.encode_FiveGProSeLayer3MHUEtoNetworkRelay(b, payload);
+            try internal.encode_FiveGProSeLayer3MHUEtoNetworkRelay(b, &payload);
         },
         .five_g_pro_se_layer2_mhu_eto_network_relay => |payload| {
-            try internal.encode_FiveGProSeLayer2MHUEtoNetworkRelay(b, payload);
+            try internal.encode_FiveGProSeLayer2MHUEtoNetworkRelay(b, &payload);
         },
         .five_g_pro_se_layer2_mh_intermediate_u_eto_network_relay => |payload| {
-            try internal.encode_FiveGProSeLayer2MHIntermediateUEtoNetworkRelay(b, payload);
+            try internal.encode_FiveGProSeLayer2MHIntermediateUEtoNetworkRelay(b, &payload);
         },
         .five_g_pro_se_layer2_mh_remote => |payload| {
-            try internal.encode_FiveGProSeLayer2MHRemote(b, payload);
+            try internal.encode_FiveGProSeLayer2MHRemote(b, &payload);
         },
     }
 }
@@ -96,60 +104,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FiveG_ProSeAuthorized_ExtIE
     const idx = try b.decodeEnumerated(7);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.FiveG_ProSeLayer2Multipath = undefined;
-            val_tmp = try internal.decode_FiveG_ProSeLayer2Multipath(b);
-            const ptr = try b.create(root.FiveG_ProSeLayer2Multipath);
-            ptr.* = val_tmp;
-            return .{ .five_g_pro_se_layer2_multipath = ptr };
+            return .{ .five_g_pro_se_layer2_multipath = try internal.decode_FiveG_ProSeLayer2Multipath(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.FiveG_ProSeLayer2UEtoUERelay = undefined;
-            val_tmp = try internal.decode_FiveG_ProSeLayer2UEtoUERelay(b);
-            const ptr = try b.create(root.FiveG_ProSeLayer2UEtoUERelay);
-            ptr.* = val_tmp;
-            return .{ .five_g_pro_se_layer2_u_eto_ue_relay = ptr };
+            return .{ .five_g_pro_se_layer2_u_eto_ue_relay = try internal.decode_FiveG_ProSeLayer2UEtoUERelay(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.FiveG_ProSeLayer2UEtoUERemote = undefined;
-            val_tmp = try internal.decode_FiveG_ProSeLayer2UEtoUERemote(b);
-            const ptr = try b.create(root.FiveG_ProSeLayer2UEtoUERemote);
-            ptr.* = val_tmp;
-            return .{ .five_g_pro_se_layer2_u_eto_ue_remote = ptr };
+            return .{ .five_g_pro_se_layer2_u_eto_ue_remote = try internal.decode_FiveG_ProSeLayer2UEtoUERemote(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.FiveGProSeLayer3MHUEtoNetworkRelay = undefined;
-            val_tmp = try internal.decode_FiveGProSeLayer3MHUEtoNetworkRelay(b);
-            const ptr = try b.create(root.FiveGProSeLayer3MHUEtoNetworkRelay);
-            ptr.* = val_tmp;
-            return .{ .five_g_pro_se_layer3_mhu_eto_network_relay = ptr };
+            return .{ .five_g_pro_se_layer3_mhu_eto_network_relay = try internal.decode_FiveGProSeLayer3MHUEtoNetworkRelay(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.FiveGProSeLayer2MHUEtoNetworkRelay = undefined;
-            val_tmp = try internal.decode_FiveGProSeLayer2MHUEtoNetworkRelay(b);
-            const ptr = try b.create(root.FiveGProSeLayer2MHUEtoNetworkRelay);
-            ptr.* = val_tmp;
-            return .{ .five_g_pro_se_layer2_mhu_eto_network_relay = ptr };
+            return .{ .five_g_pro_se_layer2_mhu_eto_network_relay = try internal.decode_FiveGProSeLayer2MHUEtoNetworkRelay(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.FiveGProSeLayer2MHIntermediateUEtoNetworkRelay = undefined;
-            val_tmp = try internal.decode_FiveGProSeLayer2MHIntermediateUEtoNetworkRelay(b);
-            const ptr = try b.create(root.FiveGProSeLayer2MHIntermediateUEtoNetworkRelay);
-            ptr.* = val_tmp;
-            return .{ .five_g_pro_se_layer2_mh_intermediate_u_eto_network_relay = ptr };
+            return .{ .five_g_pro_se_layer2_mh_intermediate_u_eto_network_relay = try internal.decode_FiveGProSeLayer2MHIntermediateUEtoNetworkRelay(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.FiveGProSeLayer2MHRemote = undefined;
-            val_tmp = try internal.decode_FiveGProSeLayer2MHRemote(b);
-            const ptr = try b.create(root.FiveGProSeLayer2MHRemote);
-            ptr.* = val_tmp;
-            return .{ .five_g_pro_se_layer2_mh_remote = ptr };
+            return .{ .five_g_pro_se_layer2_mh_remote = try internal.decode_FiveGProSeLayer2MHRemote(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

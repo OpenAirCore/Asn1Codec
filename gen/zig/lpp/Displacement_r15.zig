@@ -3,20 +3,18 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const Displacement_r15_BearingRef_r15 = enum(i64) { geographic_north = 0, magnetic_north = 1, local = 2, };
-pub const Displacement_r15_VerticalDirection_r15 = enum(i64) { upward = 0, downward = 1, };
 
 // Displacement_r15 is a SEQUENCE type
 pub const Displacement_r15 = struct {
+    pub const BearingRef_r15Enum = enum(i64) { geographic_north = 0, magnetic_north = 1, local = 2, };
+    pub const VerticalDirection_r15Enum = enum(i64) { upward = 0, downward = 1, };
     bearing_r15: i64 = 0,
     bearing_unc_confidence_r15: ?i64 = null,
-    bearing_ref_r15: Displacement_r15_BearingRef_r15 = @as(Displacement_r15_BearingRef_r15, .geographic_north),
+    bearing_ref_r15: Displacement_r15.BearingRef_r15Enum = .geographic_north,
     horizontal_distance_r15: i64 = 0,
     horizontal_distance_unc_r15: ?i64 = null,
     horizontal_unc_confidence_r15: ?i64 = null,
-    vertical_direction_r15: ?Displacement_r15_VerticalDirection_r15 = null,
+    vertical_direction_r15: ?Displacement_r15.VerticalDirection_r15Enum = null,
     vertical_distance_r15: ?i64 = null,
     vertical_distance_unc_r15: ?i64 = null,
     vertical_unc_confidence_r15: ?i64 = null,
@@ -49,10 +47,18 @@ pub const Displacement_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,37 +76,33 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Displacement_r15) runtime.Error
     try b.encodeBoolean(v.vertical_distance_unc_r15 != null);
     try b.encodeBoolean(v.vertical_unc_confidence_r15 != null);
     b.setPath("Displacement_r15.bearing-r15");
-    try b.encodeConstrainedInt(@as(i64, v.bearing_r15), 0, 3599);
+    try b.encodeConstrainedInt(v.bearing_r15, 0, 3599);
     if (v.bearing_unc_confidence_r15 != null) {
         b.setPath("Displacement_r15.bearingUncConfidence-r15");
         if (v.bearing_unc_confidence_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 100);
+            try b.encodeConstrainedInt(val.*, 0, 100);
         }
     }
     b.setPath("Displacement_r15.bearingRef-r15");
     const _enum_int_526: i64 = @intFromEnum(v.bearing_ref_r15);
     try b.encodeEnumerated(_enum_int_526, 3);
     b.setPath("Displacement_r15.horizontalDistance-r15");
-    try b.encodeConstrainedInt(@as(i64, v.horizontal_distance_r15), 0, 8191);
+    try b.encodeConstrainedInt(v.horizontal_distance_r15, 0, 8191);
     if (v.horizontal_distance_unc_r15 != null) {
         b.setPath("Displacement_r15.horizontalDistanceUnc-r15");
         if (v.horizontal_distance_unc_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 255);
+            try b.encodeConstrainedInt(val.*, 0, 255);
         }
     }
     if (v.horizontal_unc_confidence_r15 != null) {
         b.setPath("Displacement_r15.horizontalUncConfidence-r15");
         if (v.horizontal_unc_confidence_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 100);
+            try b.encodeConstrainedInt(val.*, 0, 100);
         }
     }
     if (v.vertical_direction_r15 != null) {
         b.setPath("Displacement_r15.verticalDirection-r15");
         if (v.vertical_direction_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_527: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_527, 2);
         }
@@ -108,22 +110,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Displacement_r15) runtime.Error
     if (v.vertical_distance_r15 != null) {
         b.setPath("Displacement_r15.verticalDistance-r15");
         if (v.vertical_distance_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 8191);
+            try b.encodeConstrainedInt(val.*, 0, 8191);
         }
     }
     if (v.vertical_distance_unc_r15 != null) {
         b.setPath("Displacement_r15.verticalDistanceUnc-r15");
         if (v.vertical_distance_unc_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 255);
+            try b.encodeConstrainedInt(val.*, 0, 255);
         }
     }
     if (v.vertical_unc_confidence_r15 != null) {
         b.setPath("Displacement_r15.verticalUncConfidence-r15");
         if (v.vertical_unc_confidence_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 100);
+            try b.encodeConstrainedInt(val.*, 0, 100);
         }
     }
     if (has_extensions) {
@@ -134,12 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Displacement_r15) runtime.Error
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -223,7 +217,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Displacement_r15 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -233,7 +227,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Displacement_r15 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -245,5 +238,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Displacement_r15 {
 
 pub fn validateImpl(v: *const Displacement_r15) runtime.Error!void {
     _ = v;
-    return;
 }

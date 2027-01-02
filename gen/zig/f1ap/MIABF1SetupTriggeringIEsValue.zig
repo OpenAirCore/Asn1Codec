@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // MIABF1SetupTriggeringIEsValue is a CHOICE type for MIABF1SetupTriggeringIEs values
 pub const MIABF1SetupTriggeringIEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
+    transaction_id: root.TransactionID,
     global_gnb_id: *root.GlobalGNB_ID,
-    transport_layer_address: *root.TransportLayerAddress,
+    transport_layer_address: root.TransportLayerAddress,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const MIABF1SetupTriggeringIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,13 +66,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIABF1SetupTriggeringIEsValue) 
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .global_gnb_id => |payload| {
             try internal.encode_GlobalGNB_ID(b, payload);
         },
         .transport_layer_address => |payload| {
-            try internal.encode_TransportLayerAddress(b, payload);
+            try internal.encode_TransportLayerAddress(b, &payload);
         },
     }
 }
@@ -76,28 +84,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIABF1SetupTriggeringIEsVal
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GlobalGNB_ID = undefined;
-            val_tmp = try internal.decode_GlobalGNB_ID(b);
             const ptr = try b.create(root.GlobalGNB_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalGNB_ID(b);
             return .{ .global_gnb_id = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(b);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            return .{ .transport_layer_address = ptr };
+            return .{ .transport_layer_address = try internal.decode_TransportLayerAddress(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

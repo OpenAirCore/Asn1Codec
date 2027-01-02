@@ -3,18 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PTRS_DownlinkConfig_ResourceElementOffset = enum(i64) { offset01 = 0, offset10 = 1, offset11 = 2, };
-pub const PTRS_DownlinkConfig_MaxNrofPorts_r16 = enum(i64) { n1 = 0, n2 = 1, };
 
 // PTRS_DownlinkConfig is a SEQUENCE type
 pub const PTRS_DownlinkConfig = struct {
+    pub const ResourceElementOffsetEnum = enum(i64) { offset01 = 0, offset10 = 1, offset11 = 2, };
+    pub const MaxNrofPorts_r16Enum = enum(i64) { n1 = 0, n2 = 1, };
     frequency_density: ?[]i64 = null,
     time_density: ?[]i64 = null,
     epre_ratio: ?i64 = null,
-    resource_element_offset: ?PTRS_DownlinkConfig_ResourceElementOffset = null,
-    max_nrof_ports_r16: ?PTRS_DownlinkConfig_MaxNrofPorts_r16 = null,
+    resource_element_offset: ?PTRS_DownlinkConfig.ResourceElementOffsetEnum = null,
+    max_nrof_ports_r16: ?PTRS_DownlinkConfig.MaxNrofPorts_r16Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -44,10 +42,18 @@ pub const PTRS_DownlinkConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,10 +71,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PTRS_DownlinkConfig) runtime.Er
     if (v.frequency_density != null) {
         b.setPath("PTRS_DownlinkConfig.frequencyDensity");
         if (v.frequency_density) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 2, 2, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 1, 276);
+                    try enc.encodeConstrainedInt(item_val.*, 1, 276);
                 }
             }.item);
         }
@@ -76,10 +81,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PTRS_DownlinkConfig) runtime.Er
     if (v.time_density != null) {
         b.setPath("PTRS_DownlinkConfig.timeDensity");
         if (v.time_density) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 3, 3, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 29);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 29);
                 }
             }.item);
         }
@@ -87,14 +91,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PTRS_DownlinkConfig) runtime.Er
     if (v.epre_ratio != null) {
         b.setPath("PTRS_DownlinkConfig.epre-Ratio");
         if (v.epre_ratio) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 3);
+            try b.encodeConstrainedInt(val.*, 0, 3);
         }
     }
     if (v.resource_element_offset != null) {
         b.setPath("PTRS_DownlinkConfig.resourceElementOffset");
         if (v.resource_element_offset) |*val| {
-            runtime.ignore(val);
             const _enum_int_463: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_463, 3);
         }
@@ -103,7 +105,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PTRS_DownlinkConfig) runtime.Er
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -111,8 +115,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PTRS_DownlinkConfig) runtime.Er
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -125,7 +127,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PTRS_DownlinkConfig) runtime.Er
             if (v.max_nrof_ports_r16 != null) {
                 group_payload_0.setPath("PTRS_DownlinkConfig.maxNrofPorts-r16");
                 if (v.max_nrof_ports_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_464: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_464, 2);
                 }
@@ -161,9 +162,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PTRS_DownlinkConfig {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PTRS_DownlinkConfig.frequencyDensity");
-        v.frequency_density =  try runtime.decodeList(b, i64, 2, 2, false, struct {
+        v.frequency_density = try runtime.decodeList(b, i64, 2, 2, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(1, 276);
+                return dec.decodeConstrainedInt(1, 276);
             }
         }.item);
     } else {
@@ -171,9 +172,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PTRS_DownlinkConfig {
     }
     if (_p_1) {
         b.setPath("PTRS_DownlinkConfig.timeDensity");
-        v.time_density =  try runtime.decodeList(b, i64, 3, 3, false, struct {
+        v.time_density = try runtime.decodeList(b, i64, 3, 3, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 29);
+                return dec.decodeConstrainedInt(0, 29);
             }
         }.item);
     } else {
@@ -201,7 +202,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PTRS_DownlinkConfig {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -233,5 +234,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PTRS_DownlinkConfig {
 
 pub fn validateImpl(v: *const PTRS_DownlinkConfig) runtime.Error!void {
     _ = v;
-    return;
 }

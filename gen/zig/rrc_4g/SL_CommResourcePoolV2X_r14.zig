@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_CommResourcePoolV2X_r14_SizeSubchannel_r14 = enum(i64) { n4 = 0, n5 = 1, n6 = 2, n8 = 3, n9 = 4, n10 = 5, n12 = 6, n15 = 7, n16 = 8, n18 = 9, n20 = 10, n25 = 11, n30 = 12, n48 = 13, n50 = 14, n72 = 15, n75 = 16, n96 = 17, n100 = 18, spare13 = 19, spare12 = 20, spare11 = 21, spare10 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
-pub const SL_CommResourcePoolV2X_r14_NumSubchannel_r14 = enum(i64) { n1 = 0, n3 = 1, n5 = 2, n8 = 3, n10 = 4, n15 = 5, n20 = 6, spare1 = 7, };
-pub const SL_CommResourcePoolV2X_r14_Sl_A2X_Service_r18 = enum(i64) { brid = 0, daa = 1, brid_and_daa = 2, spare1 = 3, };
-
 // SL_CommResourcePoolV2X_r14 is a SEQUENCE type
 pub const SL_CommResourcePoolV2X_r14 = struct {
+    pub const SizeSubchannel_r14Enum = enum(i64) { n4 = 0, n5 = 1, n6 = 2, n8 = 3, n9 = 4, n10 = 5, n12 = 6, n15 = 7, n16 = 8, n18 = 9, n20 = 10, n25 = 11, n30 = 12, n48 = 13, n50 = 14, n72 = 15, n75 = 16, n96 = 17, n100 = 18, spare13 = 19, spare12 = 20, spare11 = 21, spare10 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
+    pub const NumSubchannel_r14Enum = enum(i64) { n1 = 0, n3 = 1, n5 = 2, n8 = 3, n10 = 4, n15 = 5, n20 = 6, spare1 = 7, };
+    pub const Sl_A2X_Service_r18Enum = enum(i64) { brid = 0, daa = 1, brid_and_daa = 2, spare1 = 3, };
     sl_offset_indicator_r14: ?root.SL_OffsetIndicator_r12 = null,
     sl_subframe_r14: root.SubframeBitmapSL_r14 = .{ .none = {} },
     adjacency_pscch_pssch_r14: bool = false,
-    size_subchannel_r14: SL_CommResourcePoolV2X_r14_SizeSubchannel_r14 = @as(SL_CommResourcePoolV2X_r14_SizeSubchannel_r14, .n4),
-    num_subchannel_r14: SL_CommResourcePoolV2X_r14_NumSubchannel_r14 = @as(SL_CommResourcePoolV2X_r14_NumSubchannel_r14, .n1),
+    size_subchannel_r14: SL_CommResourcePoolV2X_r14.SizeSubchannel_r14Enum = .n4,
+    num_subchannel_r14: SL_CommResourcePoolV2X_r14.NumSubchannel_r14Enum = .n1,
     start_rb_subchannel_r14: i64 = 0,
     start_rb_pscch_pool_r14: ?i64 = null,
     rx_parameters_n_cell_r14: ?root.SL_CommResourcePoolV2X_r14_RxParametersNCell_r14 = null,
@@ -29,7 +28,7 @@ pub const SL_CommResourcePoolV2X_r14 = struct {
     restrict_resource_reservation_period_r14: ?root.SL_RestrictResourceReservationPeriodList_r14 = null,
     sl_min_t2_value_list_r15: ?root.SL_MinT2ValueList_r15 = null,
     cbr_pssch_tx_config_list_v1530: ?root.SL_CBR_PPPP_TxConfigList_v1530 = null,
-    sl_a2_x_service_r18: ?SL_CommResourcePoolV2X_r14_Sl_A2X_Service_r18 = null,
+    sl_a2_x_service_r18: ?SL_CommResourcePoolV2X_r14.Sl_A2X_Service_r18Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -59,10 +58,18 @@ pub const SL_CommResourcePoolV2X_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -89,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_CommResourcePoolV2X_r14) run
     if (v.sl_offset_indicator_r14 != null) {
         b.setPath("SL_CommResourcePoolV2X_r14.sl-OffsetIndicator-r14");
         if (v.sl_offset_indicator_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_OffsetIndicator_r12(b, &val.*);
         }
     }
@@ -104,74 +110,64 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_CommResourcePoolV2X_r14) run
     const _enum_int_1282: i64 = @intFromEnum(v.num_subchannel_r14);
     try b.encodeEnumerated(_enum_int_1282, 8);
     b.setPath("SL_CommResourcePoolV2X_r14.startRB-Subchannel-r14");
-    try b.encodeConstrainedInt(@as(i64, v.start_rb_subchannel_r14), 0, 99);
+    try b.encodeConstrainedInt(v.start_rb_subchannel_r14, 0, 99);
     if (v.start_rb_pscch_pool_r14 != null) {
         b.setPath("SL_CommResourcePoolV2X_r14.startRB-PSCCH-Pool-r14");
         if (v.start_rb_pscch_pool_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 99);
+            try b.encodeConstrainedInt(val.*, 0, 99);
         }
     }
     if (v.rx_parameters_n_cell_r14 != null) {
         b.setPath("SL_CommResourcePoolV2X_r14.rxParametersNCell-r14");
         if (v.rx_parameters_n_cell_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CommResourcePoolV2X_r14_RxParametersNCell_r14(b, &val.*);
         }
     }
     if (v.data_tx_parameters_r14 != null) {
         b.setPath("SL_CommResourcePoolV2X_r14.dataTxParameters-r14");
         if (v.data_tx_parameters_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_TxParameters_r12(b, &val.*);
         }
     }
     if (v.zone_id_r14 != null) {
         b.setPath("SL_CommResourcePoolV2X_r14.zoneID-r14");
         if (v.zone_id_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 7);
+            try b.encodeConstrainedInt(val.*, 0, 7);
         }
     }
     if (v.thresh_s_rssi_cbr_r14 != null) {
         b.setPath("SL_CommResourcePoolV2X_r14.threshS-RSSI-CBR-r14");
         if (v.thresh_s_rssi_cbr_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 45);
+            try b.encodeConstrainedInt(val.*, 0, 45);
         }
     }
     if (v.pool_report_id_r14 != null) {
         b.setPath("SL_CommResourcePoolV2X_r14.poolReportId-r14");
         if (v.pool_report_id_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_V2X_TxPoolReportIdentity_r14(b, &val.*);
         }
     }
     if (v.cbr_pssch_tx_config_list_r14 != null) {
         b.setPath("SL_CommResourcePoolV2X_r14.cbr-pssch-TxConfigList-r14");
         if (v.cbr_pssch_tx_config_list_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CBR_PPPP_TxConfigList_r14(b, &val.*);
         }
     }
     if (v.resource_selection_config_p2_x_r14 != null) {
         b.setPath("SL_CommResourcePoolV2X_r14.resourceSelectionConfigP2X-r14");
         if (v.resource_selection_config_p2_x_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_P2X_ResourceSelectionConfig_r14(b, &val.*);
         }
     }
     if (v.sync_allowed_r14 != null) {
         b.setPath("SL_CommResourcePoolV2X_r14.syncAllowed-r14");
         if (v.sync_allowed_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_SyncAllowed_r14(b, &val.*);
         }
     }
     if (v.restrict_resource_reservation_period_r14 != null) {
         b.setPath("SL_CommResourcePoolV2X_r14.restrictResourceReservationPeriod-r14");
         if (v.restrict_resource_reservation_period_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_RestrictResourceReservationPeriodList_r14(b, &val.*);
         }
     }
@@ -179,7 +175,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_CommResourcePoolV2X_r14) run
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -187,8 +185,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_CommResourcePoolV2X_r14) run
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -202,14 +198,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_CommResourcePoolV2X_r14) run
             if (v.sl_min_t2_value_list_r15 != null) {
                 group_payload_0.setPath("SL_CommResourcePoolV2X_r14.sl-MinT2ValueList-r15");
                 if (v.sl_min_t2_value_list_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SL_MinT2ValueList_r15(group_payload_0, &val.*);
                 }
             }
             if (v.cbr_pssch_tx_config_list_v1530 != null) {
                 group_payload_0.setPath("SL_CommResourcePoolV2X_r14.cbr-pssch-TxConfigList-v1530");
                 if (v.cbr_pssch_tx_config_list_v1530) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SL_CBR_PPPP_TxConfigList_v1530(group_payload_0, &val.*);
                 }
             }
@@ -230,7 +224,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_CommResourcePoolV2X_r14) run
             if (v.sl_a2_x_service_r18 != null) {
                 group_payload_1.setPath("SL_CommResourcePoolV2X_r14.sl-A2X-Service-r18");
                 if (v.sl_a2_x_service_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1283: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1283, 4);
                 }
@@ -359,7 +352,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_CommResourcePoolV2X_r14 
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -407,5 +400,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_CommResourcePoolV2X_r14 
 
 pub fn validateImpl(v: *const SL_CommResourcePoolV2X_r14) runtime.Error!void {
     _ = v;
-    return;
 }

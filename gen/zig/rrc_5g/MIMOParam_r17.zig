@@ -5,19 +5,18 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MIMOParam_r17_UnifiedTCI_StateType_r17 = enum(i64) { separate = 0, joint = 1, };
-pub const MIMOParam_r17_SfnSchemePDCCH_r17 = enum(i64) { sfn_scheme_a = 0, sfn_scheme_b = 1, };
-pub const MIMOParam_r17_SfnSchemePDSCH_r17 = enum(i64) { sfn_scheme_a = 0, sfn_scheme_b = 1, };
-
 // MIMOParam_r17 is a SEQUENCE type
 pub const MIMOParam_r17 = struct {
+    pub const UnifiedTCI_StateType_r17Enum = enum(i64) { separate = 0, joint = 1, };
+    pub const SfnSchemePDCCH_r17Enum = enum(i64) { sfn_scheme_a = 0, sfn_scheme_b = 1, };
+    pub const SfnSchemePDSCH_r17Enum = enum(i64) { sfn_scheme_a = 0, sfn_scheme_b = 1, };
     additional_pci_to_add_mod_list_r17: ?[]root.SSB_MTC_AdditionalPCI_r17 = null,
     additional_pci_to_release_list_r17: ?[]root.AdditionalPCIIndex_r17 = null,
-    unified_tci_state_type_r17: ?MIMOParam_r17_UnifiedTCI_StateType_r17 = null,
+    unified_tci_state_type_r17: ?MIMOParam_r17.UnifiedTCI_StateType_r17Enum = null,
     uplink_power_control_to_add_mod_list_r17: ?[]root.Uplink_powerControl_r17 = null,
     uplink_power_control_to_release_list_r17: ?[]root.Uplink_powerControlId_r17 = null,
-    sfn_scheme_pdcch_r17: ?MIMOParam_r17_SfnSchemePDCCH_r17 = null,
-    sfn_scheme_pdsch_r17: ?MIMOParam_r17_SfnSchemePDSCH_r17 = null,
+    sfn_scheme_pdcch_r17: ?MIMOParam_r17.SfnSchemePDCCH_r17Enum = null,
+    sfn_scheme_pdsch_r17: ?MIMOParam_r17.SfnSchemePDSCH_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +43,18 @@ pub const MIMOParam_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,21 +72,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMOParam_r17) runtime.Error!vo
     if (v.additional_pci_to_add_mod_list_r17 != null) {
         b.setPath("MIMOParam_r17.additionalPCI-ToAddModList-r17");
         if (v.additional_pci_to_add_mod_list_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SSB_MTC_AdditionalPCI_r17, val.*, 1, 7, false, internal.encode_SSB_MTC_AdditionalPCI_r17);
         }
     }
     if (v.additional_pci_to_release_list_r17 != null) {
         b.setPath("MIMOParam_r17.additionalPCI-ToReleaseList-r17");
         if (v.additional_pci_to_release_list_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.AdditionalPCIIndex_r17, val.*, 1, 7, false, internal.encode_AdditionalPCIIndex_r17);
         }
     }
     if (v.unified_tci_state_type_r17 != null) {
         b.setPath("MIMOParam_r17.unifiedTCI-StateType-r17");
         if (v.unified_tci_state_type_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_639: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_639, 2);
         }
@@ -87,21 +91,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMOParam_r17) runtime.Error!vo
     if (v.uplink_power_control_to_add_mod_list_r17 != null) {
         b.setPath("MIMOParam_r17.uplink-PowerControlToAddModList-r17");
         if (v.uplink_power_control_to_add_mod_list_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.Uplink_powerControl_r17, val.*, 1, 64, false, internal.encode_Uplink_powerControl_r17);
         }
     }
     if (v.uplink_power_control_to_release_list_r17 != null) {
         b.setPath("MIMOParam_r17.uplink-PowerControlToReleaseList-r17");
         if (v.uplink_power_control_to_release_list_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.Uplink_powerControlId_r17, val.*, 1, 64, false, internal.encode_Uplink_powerControlId_r17);
         }
     }
     if (v.sfn_scheme_pdcch_r17 != null) {
         b.setPath("MIMOParam_r17.sfnSchemePDCCH-r17");
         if (v.sfn_scheme_pdcch_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_640: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_640, 2);
         }
@@ -109,7 +110,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMOParam_r17) runtime.Error!vo
     if (v.sfn_scheme_pdsch_r17 != null) {
         b.setPath("MIMOParam_r17.sfnSchemePDSCH-r17");
         if (v.sfn_scheme_pdsch_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_641: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_641, 2);
         }
@@ -176,5 +176,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMOParam_r17 {
 
 pub fn validateImpl(v: *const MIMOParam_r17) runtime.Error!void {
     _ = v;
-    return;
 }

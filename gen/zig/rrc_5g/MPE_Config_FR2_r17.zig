@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MPE_Config_FR2_r17_Mpe_ProhibitTimer_r17 = enum(i64) { sf0 = 0, sf10 = 1, sf20 = 2, sf50 = 3, sf100 = 4, sf200 = 5, sf500 = 6, sf1000 = 7, };
-pub const MPE_Config_FR2_r17_Mpe_Threshold_r17 = enum(i64) { db3 = 0, db6 = 1, db9 = 2, db12 = 3, };
 
 // MPE_Config_FR2_r17 is a SEQUENCE type
 pub const MPE_Config_FR2_r17 = struct {
-    mpe_prohibit_timer_r17: MPE_Config_FR2_r17_Mpe_ProhibitTimer_r17 = @as(MPE_Config_FR2_r17_Mpe_ProhibitTimer_r17, .sf0),
-    mpe_threshold_r17: MPE_Config_FR2_r17_Mpe_Threshold_r17 = @as(MPE_Config_FR2_r17_Mpe_Threshold_r17, .db3),
+    pub const Mpe_ProhibitTimer_r17Enum = enum(i64) { sf0 = 0, sf10 = 1, sf20 = 2, sf50 = 3, sf100 = 4, sf200 = 5, sf500 = 6, sf1000 = 7, };
+    pub const Mpe_Threshold_r17Enum = enum(i64) { db3 = 0, db6 = 1, db9 = 2, db12 = 3, };
+    mpe_prohibit_timer_r17: MPE_Config_FR2_r17.Mpe_ProhibitTimer_r17Enum = .sf0,
+    mpe_threshold_r17: MPE_Config_FR2_r17.Mpe_Threshold_r17Enum = .db3,
     number_of_n_r17: i64 = 0,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -42,10 +40,18 @@ pub const MPE_Config_FR2_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +68,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MPE_Config_FR2_r17) runtime.Err
     const _enum_int_420: i64 = @intFromEnum(v.mpe_threshold_r17);
     try b.encodeEnumerated(_enum_int_420, 4);
     b.setPath("MPE_Config_FR2_r17.numberOfN-r17");
-    try b.encodeConstrainedInt(@as(i64, v.number_of_n_r17), 1, 4);
+    try b.encodeConstrainedInt(v.number_of_n_r17, 1, 4);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -71,12 +77,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MPE_Config_FR2_r17) runtime.Err
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -111,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MPE_Config_FR2_r17 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -121,7 +122,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MPE_Config_FR2_r17 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -133,5 +133,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MPE_Config_FR2_r17 {
 
 pub fn validateImpl(v: *const MPE_Config_FR2_r17) runtime.Error!void {
     _ = v;
-    return;
 }

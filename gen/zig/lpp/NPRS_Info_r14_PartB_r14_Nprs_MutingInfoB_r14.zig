@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14 is a CHOICE type
 pub const NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14UnknownExtension = struct {
@@ -44,25 +43,22 @@ pub const NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14VariantIndex(v: *const NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .po2_r14 => 0,
-        .po4_r14 => 1,
-        .po8_r14 => 2,
-        .po16_r14 => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14) runtime.Error!void {
     b.setPath("NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14");
@@ -75,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRS_Info_r14_PartB_r14_Nprs_Mu
             return;
         },
         .po2_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 4);
             b.setPath("NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14.po2-r14");
@@ -83,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRS_Info_r14_PartB_r14_Nprs_Mu
             return;
         },
         .po4_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 4);
             b.setPath("NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14.po4-r14");
@@ -91,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRS_Info_r14_PartB_r14_Nprs_Mu
             return;
         },
         .po8_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 4);
             b.setPath("NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14.po8-r14");
@@ -99,7 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRS_Info_r14_PartB_r14_Nprs_Mu
             return;
         },
         .po16_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 4);
             b.setPath("NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14.po16-r14");
@@ -123,27 +115,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRS_Info_r14_PartB_r14_Npr
     switch (idx) {
         0 => {
             b.setPath("NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14.po2-r14");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(2, 2);
-            return .{ .po2_r14 = _val };
+            return .{ .po2_r14 = try b.decodeBitString(2, 2) };
         },
         1 => {
             b.setPath("NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14.po4-r14");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .po4_r14 = _val };
+            return .{ .po4_r14 = try b.decodeBitString(4, 4) };
         },
         2 => {
             b.setPath("NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14.po8-r14");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .po8_r14 = _val };
+            return .{ .po8_r14 = try b.decodeBitString(8, 8) };
         },
         3 => {
             b.setPath("NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14.po16-r14");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(16, 16);
-            return .{ .po16_r14 = _val };
+            return .{ .po16_r14 = try b.decodeBitString(16, 16) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -5,18 +5,17 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NPRS_Info_r14_PartB_r14_Nprs_Period_r14 = enum(i64) { ms160 = 0, ms320 = 1, ms640 = 2, ms1280 = 3, ms2560_v1510 = 4, _, };
-pub const NPRS_Info_r14_PartB_r14_Nprs_startSF_r14 = enum(i64) { zero = 0, one_eighth = 1, two_eighths = 2, three_eighths = 3, four_eighths = 4, five_eighths = 5, six_eighths = 6, seven_eighths = 7, _, };
-pub const NPRS_Info_r14_PartB_r14_Nprs_NumSF_r14 = enum(i64) { sf10 = 0, sf20 = 1, sf40 = 2, sf80 = 3, sf160 = 4, sf320 = 5, sf640 = 6, sf1280 = 7, sf2560_v1510 = 8, _, };
-pub const NPRS_Info_r14_PartB_r14_Sib1_SF_TDD_r15 = enum(i64) { sf0 = 0, sf4 = 1, sf0and5 = 2, };
-
 // NPRS_Info_r14_PartB_r14 is a SEQUENCE type
 pub const NPRS_Info_r14_PartB_r14 = struct {
-    nprs_period_r14: NPRS_Info_r14_PartB_r14_Nprs_Period_r14 = @as(NPRS_Info_r14_PartB_r14_Nprs_Period_r14, .ms160),
-    nprs_start_sf_r14: NPRS_Info_r14_PartB_r14_Nprs_startSF_r14 = @as(NPRS_Info_r14_PartB_r14_Nprs_startSF_r14, .zero),
-    nprs_num_sf_r14: NPRS_Info_r14_PartB_r14_Nprs_NumSF_r14 = @as(NPRS_Info_r14_PartB_r14_Nprs_NumSF_r14, .sf10),
+    pub const Nprs_Period_r14Enum = enum(i64) { ms160 = 0, ms320 = 1, ms640 = 2, ms1280 = 3, ms2560_v1510 = 4, _, };
+    pub const Nprs_startSF_r14Enum = enum(i64) { zero = 0, one_eighth = 1, two_eighths = 2, three_eighths = 3, four_eighths = 4, five_eighths = 5, six_eighths = 6, seven_eighths = 7, _, };
+    pub const Nprs_NumSF_r14Enum = enum(i64) { sf10 = 0, sf20 = 1, sf40 = 2, sf80 = 3, sf160 = 4, sf320 = 5, sf640 = 6, sf1280 = 7, sf2560_v1510 = 8, _, };
+    pub const Sib1_SF_TDD_r15Enum = enum(i64) { sf0 = 0, sf4 = 1, sf0and5 = 2, };
+    nprs_period_r14: NPRS_Info_r14_PartB_r14.Nprs_Period_r14Enum = .ms160,
+    nprs_start_sf_r14: NPRS_Info_r14_PartB_r14.Nprs_startSF_r14Enum = .zero,
+    nprs_num_sf_r14: NPRS_Info_r14_PartB_r14.Nprs_NumSF_r14Enum = .sf10,
     nprs_muting_info_b_r14: ?root.NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14 = null,
-    sib1_sf_tdd_r15: ?NPRS_Info_r14_PartB_r14_Sib1_SF_TDD_r15 = null,
+    sib1_sf_tdd_r15: ?NPRS_Info_r14_PartB_r14.Sib1_SF_TDD_r15Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -46,10 +45,18 @@ pub const NPRS_Info_r14_PartB_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -91,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRS_Info_r14_PartB_r14) runtim
     if (v.nprs_muting_info_b_r14 != null) {
         b.setPath("NPRS_Info_r14_PartB_r14.nprs-MutingInfoB-r14");
         if (v.nprs_muting_info_b_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14(b, &val.*);
         }
     }
@@ -99,7 +105,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRS_Info_r14_PartB_r14) runtim
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -107,8 +115,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRS_Info_r14_PartB_r14) runtim
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -121,7 +127,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRS_Info_r14_PartB_r14) runtim
             if (v.sib1_sf_tdd_r15 != null) {
                 group_payload_0.setPath("NPRS_Info_r14_PartB_r14.sib1-SF-TDD-r15");
                 if (v.sib1_sf_tdd_r15) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_853: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_853, 3);
                 }
@@ -195,7 +200,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRS_Info_r14_PartB_r14 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -227,5 +232,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRS_Info_r14_PartB_r14 {
 
 pub fn validateImpl(v: *const NPRS_Info_r14_PartB_r14) runtime.Error!void {
     _ = v;
-    return;
 }

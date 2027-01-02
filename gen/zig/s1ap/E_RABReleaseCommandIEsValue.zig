@@ -8,11 +8,11 @@ const internal = @import("_internal.zig");
 // E_RABReleaseCommandIEsValue is a CHOICE type for E_RABReleaseCommandIEs values
 pub const E_RABReleaseCommandIEsValue = union(enum) {
     none: void,
-    mme_ue_s1_ap_id: *root.MME_UE_S1AP_ID,
-    enb_ue_s1_ap_id: *root.ENB_UE_S1AP_ID,
+    mme_ue_s1_ap_id: root.MME_UE_S1AP_ID,
+    enb_ue_s1_ap_id: root.ENB_UE_S1AP_ID,
     ue_aggregate_maximum_bitrate: *root.UEAggregateMaximumBitrate,
-    e_rab_list: *root.E_RABList,
-    nas_pdu: *root.NAS_PDU,
+    e_rab_list: root.E_RABList,
+    nas_pdu: root.NAS_PDU,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +39,18 @@ pub const E_RABReleaseCommandIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,19 +70,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABReleaseCommandIEsValue) ru
     switch (v.*) {
         .none => {},
         .mme_ue_s1_ap_id => |payload| {
-            try internal.encode_MME_UE_S1AP_ID(b, payload);
+            try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
-            try internal.encode_ENB_UE_S1AP_ID(b, payload);
+            try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .ue_aggregate_maximum_bitrate => |payload| {
             try internal.encode_UEAggregateMaximumBitrate(b, payload);
         },
         .e_rab_list => |payload| {
-            try internal.encode_E_RABList(b, payload);
+            try internal.encode_E_RABList(b, &payload);
         },
         .nas_pdu => |payload| {
-            try internal.encode_NAS_PDU(b, payload);
+            try internal.encode_NAS_PDU(b, &payload);
         },
     }
 }
@@ -86,44 +94,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABReleaseCommandIEsValue
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_MME_UE_S1AP_ID(b);
-            const ptr = try b.create(root.MME_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .mme_ue_s1_ap_id = ptr };
+            return .{ .mme_ue_s1_ap_id = try internal.decode_MME_UE_S1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(b);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .enb_ue_s1_ap_id = ptr };
+            return .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEAggregateMaximumBitrate = undefined;
-            val_tmp = try internal.decode_UEAggregateMaximumBitrate(b);
             const ptr = try b.create(root.UEAggregateMaximumBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEAggregateMaximumBitrate(b);
             return .{ .ue_aggregate_maximum_bitrate = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_RABList = undefined;
-            val_tmp = try internal.decode_E_RABList(b);
-            const ptr = try b.create(root.E_RABList);
-            ptr.* = val_tmp;
-            return .{ .e_rab_list = ptr };
+            return .{ .e_rab_list = try internal.decode_E_RABList(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NAS_PDU = undefined;
-            val_tmp = try internal.decode_NAS_PDU(b);
-            const ptr = try b.create(root.NAS_PDU);
-            ptr.* = val_tmp;
-            return .{ .nas_pdu = ptr };
+            return .{ .nas_pdu = try internal.decode_NAS_PDU(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

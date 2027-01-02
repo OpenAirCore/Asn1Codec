@@ -5,31 +5,30 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FeatureSetDownlink_ScalingFactor = enum(i64) { f0p4 = 0, f0p75 = 1, f0p8 = 2, };
-pub const FeatureSetDownlink_Dummy8 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_ScellWithoutSSB = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_Csi_RS_MeasSCellWithoutSSB = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_Dummy1 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_Type1_3_CSS = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_Pdcch_MonitoringAnyOccasions = enum(i64) { without_dci_gap = 0, with_dci_gap = 1, };
-pub const FeatureSetDownlink_Dummy2 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_Ue_SpecificUL_DL_Assignment = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_SearchSpaceSharingCA_DL = enum(i64) { supported = 0, };
-
 // FeatureSetDownlink is a SEQUENCE type
 pub const FeatureSetDownlink = struct {
+    pub const ScalingFactorEnum = enum(i64) { f0p4 = 0, f0p75 = 1, f0p8 = 2, };
+    pub const Dummy8Enum = enum(i64) { supported = 0, };
+    pub const ScellWithoutSSBEnum = enum(i64) { supported = 0, };
+    pub const Csi_RS_MeasSCellWithoutSSBEnum = enum(i64) { supported = 0, };
+    pub const Dummy1Enum = enum(i64) { supported = 0, };
+    pub const Type1_3_CSSEnum = enum(i64) { supported = 0, };
+    pub const Pdcch_MonitoringAnyOccasionsEnum = enum(i64) { without_dci_gap = 0, with_dci_gap = 1, };
+    pub const Dummy2Enum = enum(i64) { supported = 0, };
+    pub const Ue_SpecificUL_DL_AssignmentEnum = enum(i64) { supported = 0, };
+    pub const SearchSpaceSharingCA_DLEnum = enum(i64) { supported = 0, };
     feature_set_list_per_downlink_cc: []root.FeatureSetDownlinkPerCC_Id = &.{},
     intra_band_freq_separation_dl: ?root.FreqSeparationClass = null,
-    scaling_factor: ?FeatureSetDownlink_ScalingFactor = null,
-    dummy8: ?FeatureSetDownlink_Dummy8 = null,
-    scell_without_ssb: ?FeatureSetDownlink_ScellWithoutSSB = null,
-    csi_rs_meas_s_cell_without_ssb: ?FeatureSetDownlink_Csi_RS_MeasSCellWithoutSSB = null,
-    dummy1: ?FeatureSetDownlink_Dummy1 = null,
-    type1_3_css: ?FeatureSetDownlink_Type1_3_CSS = null,
-    pdcch_monitoring_any_occasions: ?FeatureSetDownlink_Pdcch_MonitoringAnyOccasions = null,
-    dummy2: ?FeatureSetDownlink_Dummy2 = null,
-    ue_specific_ul_dl_assignment: ?FeatureSetDownlink_Ue_SpecificUL_DL_Assignment = null,
-    search_space_sharing_ca_dl: ?FeatureSetDownlink_SearchSpaceSharingCA_DL = null,
+    scaling_factor: ?FeatureSetDownlink.ScalingFactorEnum = null,
+    dummy8: ?FeatureSetDownlink.Dummy8Enum = null,
+    scell_without_ssb: ?FeatureSetDownlink.ScellWithoutSSBEnum = null,
+    csi_rs_meas_s_cell_without_ssb: ?FeatureSetDownlink.Csi_RS_MeasSCellWithoutSSBEnum = null,
+    dummy1: ?FeatureSetDownlink.Dummy1Enum = null,
+    type1_3_css: ?FeatureSetDownlink.Type1_3_CSSEnum = null,
+    pdcch_monitoring_any_occasions: ?FeatureSetDownlink.Pdcch_MonitoringAnyOccasionsEnum = null,
+    dummy2: ?FeatureSetDownlink.Dummy2Enum = null,
+    ue_specific_ul_dl_assignment: ?FeatureSetDownlink.Ue_SpecificUL_DL_AssignmentEnum = null,
+    search_space_sharing_ca_dl: ?FeatureSetDownlink.SearchSpaceSharingCA_DLEnum = null,
     time_duration_for_qcl: ?root.FeatureSetDownlink_TimeDurationForQCL = null,
     pdsch_processing_type1_different_tb_per_slot: ?root.FeatureSetDownlink_Pdsch_ProcessingType1_DifferentTB_PerSlot = null,
     dummy3: ?root.DummyA = null,
@@ -63,10 +62,18 @@ pub const FeatureSetDownlink = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -97,14 +104,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink) runtime.Err
     if (v.intra_band_freq_separation_dl != null) {
         b.setPath("FeatureSetDownlink.intraBandFreqSeparationDL");
         if (v.intra_band_freq_separation_dl) |*val| {
-            runtime.ignore(val);
             try internal.encode_FreqSeparationClass(b, &val.*);
         }
     }
     if (v.scaling_factor != null) {
         b.setPath("FeatureSetDownlink.scalingFactor");
         if (v.scaling_factor) |*val| {
-            runtime.ignore(val);
             const _enum_int_817: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_817, 3);
         }
@@ -112,7 +117,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink) runtime.Err
     if (v.dummy8 != null) {
         b.setPath("FeatureSetDownlink.dummy8");
         if (v.dummy8) |*val| {
-            runtime.ignore(val);
             const _enum_int_818: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_818, 1);
         }
@@ -120,7 +124,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink) runtime.Err
     if (v.scell_without_ssb != null) {
         b.setPath("FeatureSetDownlink.scellWithoutSSB");
         if (v.scell_without_ssb) |*val| {
-            runtime.ignore(val);
             const _enum_int_819: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_819, 1);
         }
@@ -128,7 +131,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink) runtime.Err
     if (v.csi_rs_meas_s_cell_without_ssb != null) {
         b.setPath("FeatureSetDownlink.csi-RS-MeasSCellWithoutSSB");
         if (v.csi_rs_meas_s_cell_without_ssb) |*val| {
-            runtime.ignore(val);
             const _enum_int_820: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_820, 1);
         }
@@ -136,7 +138,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink) runtime.Err
     if (v.dummy1 != null) {
         b.setPath("FeatureSetDownlink.dummy1");
         if (v.dummy1) |*val| {
-            runtime.ignore(val);
             const _enum_int_821: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_821, 1);
         }
@@ -144,7 +145,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink) runtime.Err
     if (v.type1_3_css != null) {
         b.setPath("FeatureSetDownlink.type1-3-CSS");
         if (v.type1_3_css) |*val| {
-            runtime.ignore(val);
             const _enum_int_822: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_822, 1);
         }
@@ -152,7 +152,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink) runtime.Err
     if (v.pdcch_monitoring_any_occasions != null) {
         b.setPath("FeatureSetDownlink.pdcch-MonitoringAnyOccasions");
         if (v.pdcch_monitoring_any_occasions) |*val| {
-            runtime.ignore(val);
             const _enum_int_823: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_823, 2);
         }
@@ -160,7 +159,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink) runtime.Err
     if (v.dummy2 != null) {
         b.setPath("FeatureSetDownlink.dummy2");
         if (v.dummy2) |*val| {
-            runtime.ignore(val);
             const _enum_int_824: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_824, 1);
         }
@@ -168,7 +166,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink) runtime.Err
     if (v.ue_specific_ul_dl_assignment != null) {
         b.setPath("FeatureSetDownlink.ue-SpecificUL-DL-Assignment");
         if (v.ue_specific_ul_dl_assignment) |*val| {
-            runtime.ignore(val);
             const _enum_int_825: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_825, 1);
         }
@@ -176,7 +173,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink) runtime.Err
     if (v.search_space_sharing_ca_dl != null) {
         b.setPath("FeatureSetDownlink.searchSpaceSharingCA-DL");
         if (v.search_space_sharing_ca_dl) |*val| {
-            runtime.ignore(val);
             const _enum_int_826: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_826, 1);
         }
@@ -184,49 +180,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink) runtime.Err
     if (v.time_duration_for_qcl != null) {
         b.setPath("FeatureSetDownlink.timeDurationForQCL");
         if (v.time_duration_for_qcl) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeatureSetDownlink_TimeDurationForQCL(b, &val.*);
         }
     }
     if (v.pdsch_processing_type1_different_tb_per_slot != null) {
         b.setPath("FeatureSetDownlink.pdsch-ProcessingType1-DifferentTB-PerSlot");
         if (v.pdsch_processing_type1_different_tb_per_slot) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeatureSetDownlink_Pdsch_ProcessingType1_DifferentTB_PerSlot(b, &val.*);
         }
     }
     if (v.dummy3 != null) {
         b.setPath("FeatureSetDownlink.dummy3");
         if (v.dummy3) |*val| {
-            runtime.ignore(val);
             try internal.encode_DummyA(b, &val.*);
         }
     }
     if (v.dummy4 != null) {
         b.setPath("FeatureSetDownlink.dummy4");
         if (v.dummy4) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.DummyB, val.*, 1, root.maxNrofCodebooks, false, internal.encode_DummyB);
         }
     }
     if (v.dummy5 != null) {
         b.setPath("FeatureSetDownlink.dummy5");
         if (v.dummy5) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.DummyC, val.*, 1, root.maxNrofCodebooks, false, internal.encode_DummyC);
         }
     }
     if (v.dummy6 != null) {
         b.setPath("FeatureSetDownlink.dummy6");
         if (v.dummy6) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.DummyD, val.*, 1, root.maxNrofCodebooks, false, internal.encode_DummyD);
         }
     }
     if (v.dummy7 != null) {
         b.setPath("FeatureSetDownlink.dummy7");
         if (v.dummy7) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.DummyE, val.*, 1, root.maxNrofCodebooks, false, internal.encode_DummyE);
         }
     }
@@ -371,5 +360,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDownlink {
 
 pub fn validateImpl(v: *const FeatureSetDownlink) runtime.Error!void {
     _ = v;
-    return;
 }

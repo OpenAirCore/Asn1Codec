@@ -5,19 +5,18 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUSCH_ServingCellConfig_RateMatching = enum(i64) { limited_buffer_rm = 0, };
-pub const PUSCH_ServingCellConfig_XOverhead = enum(i64) { xoh6 = 0, xoh12 = 1, xoh18 = 2, };
-pub const PUSCH_ServingCellConfig_NrofHARQ_ProcessesForPUSCH_r17 = enum(i64) { n32 = 0, };
-
 // PUSCH_ServingCellConfig is a SEQUENCE type
 pub const PUSCH_ServingCellConfig = struct {
+    pub const RateMatchingEnum = enum(i64) { limited_buffer_rm = 0, };
+    pub const XOverheadEnum = enum(i64) { xoh6 = 0, xoh12 = 1, xoh18 = 2, };
+    pub const NrofHARQ_ProcessesForPUSCH_r17Enum = enum(i64) { n32 = 0, };
     code_block_group_transmission: ?root.SetupRelease = null,
-    rate_matching: ?PUSCH_ServingCellConfig_RateMatching = null,
-    x_overhead: ?PUSCH_ServingCellConfig_XOverhead = null,
+    rate_matching: ?PUSCH_ServingCellConfig.RateMatchingEnum = null,
+    x_overhead: ?PUSCH_ServingCellConfig.XOverheadEnum = null,
     max_mimo_layers: ?i64 = null,
     processing_type2_enabled: ?bool = null,
     max_mimo_layers_dci_0_2_r16: ?root.SetupRelease = null,
-    nrof_harq_processes_for_pusch_r17: ?PUSCH_ServingCellConfig_NrofHARQ_ProcessesForPUSCH_r17 = null,
+    nrof_harq_processes_for_pusch_r17: ?PUSCH_ServingCellConfig.NrofHARQ_ProcessesForPUSCH_r17Enum = null,
     uplink_harq_mode_r17: ?root.SetupRelease = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -48,10 +47,18 @@ pub const PUSCH_ServingCellConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,14 +79,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ServingCellConfig) runtim
     if (v.code_block_group_transmission != null) {
         b.setPath("PUSCH_ServingCellConfig.codeBlockGroupTransmission");
         if (v.code_block_group_transmission) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.rate_matching != null) {
         b.setPath("PUSCH_ServingCellConfig.rateMatching");
         if (v.rate_matching) |*val| {
-            runtime.ignore(val);
             const _enum_int_520: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_520, 1);
         }
@@ -87,7 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ServingCellConfig) runtim
     if (v.x_overhead != null) {
         b.setPath("PUSCH_ServingCellConfig.xOverhead");
         if (v.x_overhead) |*val| {
-            runtime.ignore(val);
             const _enum_int_521: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_521, 3);
         }
@@ -96,7 +100,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ServingCellConfig) runtim
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -104,8 +110,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ServingCellConfig) runtim
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -119,14 +123,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ServingCellConfig) runtim
             if (v.max_mimo_layers != null) {
                 group_payload_0.setPath("PUSCH_ServingCellConfig.maxMIMO-Layers");
                 if (v.max_mimo_layers) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 1, 4);
+                    try group_payload_0.encodeConstrainedInt(val.*, 1, 4);
                 }
             }
             if (v.processing_type2_enabled != null) {
                 group_payload_0.setPath("PUSCH_ServingCellConfig.processingType2Enabled");
                 if (v.processing_type2_enabled) |*val| {
-                    runtime.ignore(val);
                     try group_payload_0.encodeBoolean(val.*);
                 }
             }
@@ -147,7 +149,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ServingCellConfig) runtim
             if (v.max_mimo_layers_dci_0_2_r16 != null) {
                 group_payload_1.setPath("PUSCH_ServingCellConfig.maxMIMO-LayersDCI-0-2-r16");
                 if (v.max_mimo_layers_dci_0_2_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
@@ -169,7 +170,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ServingCellConfig) runtim
             if (v.nrof_harq_processes_for_pusch_r17 != null) {
                 group_payload_2.setPath("PUSCH_ServingCellConfig.nrofHARQ-ProcessesForPUSCH-r17");
                 if (v.nrof_harq_processes_for_pusch_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_522: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_522, 1);
                 }
@@ -177,7 +177,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ServingCellConfig) runtim
             if (v.uplink_harq_mode_r17 != null) {
                 group_payload_2.setPath("PUSCH_ServingCellConfig.uplinkHARQ-mode-r17");
                 if (v.uplink_harq_mode_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_2, &val.*);
                 }
             }
@@ -241,7 +240,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ServingCellConfig {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -305,5 +304,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ServingCellConfig {
 
 pub fn validateImpl(v: *const PUSCH_ServingCellConfig) runtime.Error!void {
     _ = v;
-    return;
 }

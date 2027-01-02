@@ -35,10 +35,18 @@ pub const RRCConnectionRelease_v1320_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionRelease_v1320_IEs)
     if (v.resume_identity_r13 != null) {
         b.setPath("RRCConnectionRelease_v1320_IEs.resumeIdentity-r13");
         if (v.resume_identity_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_ResumeIdentity_r13(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCConnectionRelease_v1320_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_RRCConnectionRelease_v1530_IEs(b, &val.*);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionRelease_v1320_
 
 pub fn validateImpl(v: *const RRCConnectionRelease_v1320_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

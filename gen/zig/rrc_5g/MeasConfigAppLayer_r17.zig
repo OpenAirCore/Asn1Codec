@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MeasConfigAppLayer_r17_ServiceType_r17 = enum(i64) { streaming = 0, mtsi = 1, vr = 2, spare5 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
-
 // MeasConfigAppLayer_r17 is a SEQUENCE type
 pub const MeasConfigAppLayer_r17 = struct {
+    pub const ServiceType_r17Enum = enum(i64) { streaming = 0, mtsi = 1, vr = 2, spare5 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
     meas_config_app_layer_id_r17: root.MeasConfigAppLayerId_r17 = 0,
     meas_config_app_layer_container_r17: ?[]u8 = null,
-    service_type_r17: ?MeasConfigAppLayer_r17_ServiceType_r17 = null,
+    service_type_r17: ?MeasConfigAppLayer_r17.ServiceType_r17Enum = null,
     pause_reporting_r17: ?bool = null,
     transmission_of_session_start_stop_r17: ?bool = null,
     ran_visible_parameters_r17: ?root.SetupRelease = null,
@@ -44,10 +43,18 @@ pub const MeasConfigAppLayer_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -67,14 +74,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasConfigAppLayer_r17) runtime
     if (v.meas_config_app_layer_container_r17 != null) {
         b.setPath("MeasConfigAppLayer_r17.measConfigAppLayerContainer-r17");
         if (v.meas_config_app_layer_container_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 1, 8000);
         }
     }
     if (v.service_type_r17 != null) {
         b.setPath("MeasConfigAppLayer_r17.serviceType-r17");
         if (v.service_type_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1754: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1754, 8);
         }
@@ -82,21 +87,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasConfigAppLayer_r17) runtime
     if (v.pause_reporting_r17 != null) {
         b.setPath("MeasConfigAppLayer_r17.pauseReporting-r17");
         if (v.pause_reporting_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBoolean(val.*);
         }
     }
     if (v.transmission_of_session_start_stop_r17 != null) {
         b.setPath("MeasConfigAppLayer_r17.transmissionOfSessionStartStop-r17");
         if (v.transmission_of_session_start_stop_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBoolean(val.*);
         }
     }
     if (v.ran_visible_parameters_r17 != null) {
         b.setPath("MeasConfigAppLayer_r17.ran-VisibleParameters-r17");
         if (v.ran_visible_parameters_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
@@ -108,12 +110,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasConfigAppLayer_r17) runtime
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -179,7 +176,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasConfigAppLayer_r17 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -189,7 +186,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasConfigAppLayer_r17 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -201,5 +197,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasConfigAppLayer_r17 {
 
 pub fn validateImpl(v: *const MeasConfigAppLayer_r17) runtime.Error!void {
     _ = v;
-    return;
 }

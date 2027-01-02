@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SystemInformationBlockType3_NB_r13_CellReselectionInfoCommon_r13_Q_Hyst_r13 = enum(i64) { db0 = 0, db1 = 1, db2 = 2, db3 = 3, db4 = 4, db5 = 5, db6 = 6, db8 = 7, db10 = 8, db12 = 9, db14 = 10, db16 = 11, db18 = 12, db20 = 13, db22 = 14, db24 = 15, };
 
 // SystemInformationBlockType3_NB_r13_CellReselectionInfoCommon_r13 is a SEQUENCE type
 pub const SystemInformationBlockType3_NB_r13_CellReselectionInfoCommon_r13 = struct {
-    q_hyst_r13: SystemInformationBlockType3_NB_r13_CellReselectionInfoCommon_r13_Q_Hyst_r13 = @as(SystemInformationBlockType3_NB_r13_CellReselectionInfoCommon_r13_Q_Hyst_r13, .db0),
+    pub const Q_Hyst_r13Enum = enum(i64) { db0 = 0, db1 = 1, db2 = 2, db3 = 3, db4 = 4, db5 = 5, db6 = 6, db8 = 7, db10 = 8, db12 = 9, db14 = 10, db16 = 11, db18 = 12, db20 = 13, db22 = 14, db24 = 15, };
+    q_hyst_r13: SystemInformationBlockType3_NB_r13_CellReselectionInfoCommon_r13.Q_Hyst_r13Enum = .db0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const SystemInformationBlockType3_NB_r13_CellReselectionInfoCommon_r13 = str
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,5 +71,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType3
 
 pub fn validateImpl(v: *const SystemInformationBlockType3_NB_r13_CellReselectionInfoCommon_r13) runtime.Error!void {
     _ = v;
-    return;
 }

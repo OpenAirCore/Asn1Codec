@@ -8,14 +8,14 @@ const internal = @import("_internal.zig");
 // HandoverRequiredIEsValue is a CHOICE type for HandoverRequiredIEs values
 pub const HandoverRequiredIEsValue = union(enum) {
     none: void,
-    amf_ue_ngap_id: *root.AMF_UE_NGAP_ID,
-    ran_ue_ngap_id: *root.RAN_UE_NGAP_ID,
-    handover_type: *root.HandoverType,
+    amf_ue_ngap_id: root.AMF_UE_NGAP_ID,
+    ran_ue_ngap_id: root.RAN_UE_NGAP_ID,
+    handover_type: root.HandoverType,
     cause: *root.Cause,
     target_id: *root.TargetID,
-    direct_forwarding_path_availability: *root.DirectForwardingPathAvailability,
-    pdu_session_resource_list_ho_rqd: *root.PDUSessionResourceListHORqd,
-    source_to_target_transparent_container: *root.SourceToTarget_TransparentContainer,
+    direct_forwarding_path_availability: root.DirectForwardingPathAvailability,
+    pdu_session_resource_list_ho_rqd: root.PDUSessionResourceListHORqd,
+    source_to_target_transparent_container: root.SourceToTarget_TransparentContainer,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +42,18 @@ pub const HandoverRequiredIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,13 +76,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequiredIEsValue) runti
     switch (v.*) {
         .none => {},
         .amf_ue_ngap_id => |payload| {
-            try internal.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
-            try internal.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .handover_type => |payload| {
-            try internal.encode_HandoverType(b, payload);
+            try internal.encode_HandoverType(b, &payload);
         },
         .cause => |payload| {
             try internal.encode_Cause(b, payload);
@@ -83,13 +91,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequiredIEsValue) runti
             try internal.encode_TargetID(b, payload);
         },
         .direct_forwarding_path_availability => |payload| {
-            try internal.encode_DirectForwardingPathAvailability(b, payload);
+            try internal.encode_DirectForwardingPathAvailability(b, &payload);
         },
         .pdu_session_resource_list_ho_rqd => |payload| {
-            try internal.encode_PDUSessionResourceListHORqd(b, payload);
+            try internal.encode_PDUSessionResourceListHORqd(b, &payload);
         },
         .source_to_target_transparent_container => |payload| {
-            try internal.encode_SourceToTarget_TransparentContainer(b, payload);
+            try internal.encode_SourceToTarget_TransparentContainer(b, &payload);
         },
     }
 }
@@ -101,68 +109,32 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequiredIEsValue {
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .amf_ue_ngap_id = ptr };
+            return .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .ran_ue_ngap_id = ptr };
+            return .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.HandoverType = undefined;
-            val_tmp = try internal.decode_HandoverType(b);
-            const ptr = try b.create(root.HandoverType);
-            ptr.* = val_tmp;
-            return .{ .handover_type = ptr };
+            return .{ .handover_type = try internal.decode_HandoverType(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(b);
             return .{ .cause = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TargetID = undefined;
-            val_tmp = try internal.decode_TargetID(b);
             const ptr = try b.create(root.TargetID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TargetID(b);
             return .{ .target_id = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DirectForwardingPathAvailability = undefined;
-            val_tmp = try internal.decode_DirectForwardingPathAvailability(b);
-            const ptr = try b.create(root.DirectForwardingPathAvailability);
-            ptr.* = val_tmp;
-            return .{ .direct_forwarding_path_availability = ptr };
+            return .{ .direct_forwarding_path_availability = try internal.decode_DirectForwardingPathAvailability(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionResourceListHORqd = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceListHORqd(b);
-            const ptr = try b.create(root.PDUSessionResourceListHORqd);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resource_list_ho_rqd = ptr };
+            return .{ .pdu_session_resource_list_ho_rqd = try internal.decode_PDUSessionResourceListHORqd(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SourceToTarget_TransparentContainer = undefined;
-            val_tmp = try internal.decode_SourceToTarget_TransparentContainer(b);
-            const ptr = try b.create(root.SourceToTarget_TransparentContainer);
-            ptr.* = val_tmp;
-            return .{ .source_to_target_transparent_container = ptr };
+            return .{ .source_to_target_transparent_container = try internal.decode_SourceToTarget_TransparentContainer(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

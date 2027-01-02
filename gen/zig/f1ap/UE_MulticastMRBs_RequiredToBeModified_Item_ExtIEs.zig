@@ -37,10 +37,18 @@ pub const UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEs) runtime.Error!void {
     b.setPath("UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_MulticastMRBs_RequiredToBeMo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MulticastF1UContextReferenceCU(child, payload);
+            try internal.encode_MulticastF1UContextReferenceCU(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -76,7 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_MulticastMRBs_RequiredTo
     var v: UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_MulticastF1UContextReferenceCU => {
             b.setPath("UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEs.extension.MulticastF1UContextReferenceCU");
@@ -84,11 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_MulticastMRBs_RequiredTo
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MulticastF1UContextReferenceCU = undefined;
-            val_tmp = try internal.decode_MulticastF1UContextReferenceCU(child);
-            const ptr = try b.create(root.MulticastF1UContextReferenceCU);
-            ptr.* = val_tmp;
-            v.extension = .{ .multicast_f1_u_context_reference_cu = ptr };
+            v.extension = .{ .multicast_f1_u_context_reference_cu = try internal.decode_MulticastF1UContextReferenceCU(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -102,7 +106,7 @@ pub fn validateImpl(v: *const UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEs)
         root.ProtocolIEID_id_MulticastF1UContextReferenceCU => {
             switch (v.extension) {
                 .multicast_f1_u_context_reference_cu => |payload| {
-                    internal.validate_MulticastF1UContextReferenceCU(payload) catch return error.ConstraintViolation;
+                    internal.validate_MulticastF1UContextReferenceCU(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -38,52 +38,46 @@ pub const SymbolAllocation_in_Slot = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SymbolAllocation_in_SlotVariantIndex(v: *const SymbolAllocation_in_Slot) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .all_dl => 0,
-        .all_ul => 1,
-        .both_d_land_ul => 2,
-        .choice_extension => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SymbolAllocation_in_Slot) runtime.Error!void {
     b.setPath("SymbolAllocation_in_Slot");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .all_dl => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("SymbolAllocation_in_Slot.allDL");
             try internal.encode_SymbolAllocation_in_Slot_AllDL(b, &payload.*);
             return;
         },
         .all_ul => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("SymbolAllocation_in_Slot.allUL");
             try internal.encode_SymbolAllocation_in_Slot_AllUL(b, &payload.*);
             return;
         },
         .both_d_land_ul => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("SymbolAllocation_in_Slot.bothDLandUL");
             try internal.encode_SymbolAllocation_in_Slot_BothDLandUL(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("SymbolAllocation_in_Slot.choice-extension");
             try runtime.encodeList(b, root.SymbolAllocation_in_Slot_ExtIEs, payload, 0, -1, false, internal.encode_SymbolAllocation_in_Slot_ExtIEs);
@@ -100,24 +94,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SymbolAllocation_in_Slot {
     switch (idx) {
         0 => {
             b.setPath("SymbolAllocation_in_Slot.allDL");
-            var _val: root.SymbolAllocation_in_Slot_AllDL = undefined;
-            _val = try internal.decode_SymbolAllocation_in_Slot_AllDL(b);
+            const _val = try internal.decode_SymbolAllocation_in_Slot_AllDL(b);
             const _ptr = try b.create(root.SymbolAllocation_in_Slot_AllDL);
             _ptr.* = _val;
             return .{ .all_dl = _ptr };
         },
         1 => {
             b.setPath("SymbolAllocation_in_Slot.allUL");
-            var _val: root.SymbolAllocation_in_Slot_AllUL = undefined;
-            _val = try internal.decode_SymbolAllocation_in_Slot_AllUL(b);
+            const _val = try internal.decode_SymbolAllocation_in_Slot_AllUL(b);
             const _ptr = try b.create(root.SymbolAllocation_in_Slot_AllUL);
             _ptr.* = _val;
             return .{ .all_ul = _ptr };
         },
         2 => {
             b.setPath("SymbolAllocation_in_Slot.bothDLandUL");
-            var _val: root.SymbolAllocation_in_Slot_BothDLandUL = undefined;
-            _val = try internal.decode_SymbolAllocation_in_Slot_BothDLandUL(b);
+            const _val = try internal.decode_SymbolAllocation_in_Slot_BothDLandUL(b);
             const _ptr = try b.create(root.SymbolAllocation_in_Slot_BothDLandUL);
             _ptr.* = _val;
             return .{ .both_d_land_ul = _ptr };

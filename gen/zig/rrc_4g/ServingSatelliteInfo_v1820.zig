@@ -36,10 +36,18 @@ pub const ServingSatelliteInfo_v1820 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,22 +61,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingSatelliteInfo_v1820) run
     if (v.satellite_id_r18 != null) {
         b.setPath("ServingSatelliteInfo_v1820.satelliteId-r18");
         if (v.satellite_id_r18) |*val| {
-            runtime.ignore(val);
             try internal.encode_SatelliteId_r18(b, &val.*);
         }
     }
     if (v.reference_location_r18 != null) {
         b.setPath("ServingSatelliteInfo_v1820.referenceLocation-r18");
         if (v.reference_location_r18) |*val| {
-            runtime.ignore(val);
             try internal.encode_ServingSatelliteInfo_v1820_ReferenceLocation_r18(b, &val.*);
         }
     }
     if (v.distance_thresh_r18 != null) {
         b.setPath("ServingSatelliteInfo_v1820.distanceThresh-r18");
         if (v.distance_thresh_r18) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 65535);
+            try b.encodeConstrainedInt(val.*, 0, 65535);
         }
     }
 }
@@ -105,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServingSatelliteInfo_v1820 
 
 pub fn validateImpl(v: *const ServingSatelliteInfo_v1820) runtime.Error!void {
     _ = v;
-    return;
 }

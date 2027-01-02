@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // OffsetOfNbiotChannelNumberToEARFCN is an ENUMERATED type
 pub const OffsetOfNbiotChannelNumberToEARFCN = enum(i64) {
@@ -57,35 +55,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OffsetOfNbiotChannelNumberT
         const _raw = std.math.add(i64, 25, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 24);
-    return switch (_raw) {
-        0 => .minus_ten,
-        1 => .minus_nine,
-        2 => .minus_eight_dot_five,
-        3 => .minus_eight,
-        4 => .minus_seven,
-        5 => .minus_six,
-        6 => .minus_five,
-        7 => .minus_four_dot_five,
-        8 => .minus_four,
-        9 => .minus_three,
-        10 => .minus_two,
-        11 => .minus_one,
-        12 => .minus_zero_dot_five,
-        13 => .zero,
-        14 => .one,
-        15 => .two,
-        16 => .three,
-        17 => .three_dot_five,
-        18 => .four,
-        19 => .five,
-        20 => .six,
-        21 => .seven,
-        22 => .seven_dot_five,
-        23 => .eight,
-        24 => .nine,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 24));
 }
 
 pub fn validateImpl(v: *const OffsetOfNbiotChannelNumberToEARFCN) runtime.Error!void { _ = v; }

@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // ReportingPeriodicity is an ENUMERATED type
 pub const ReportingPeriodicity = enum(i64) {
@@ -37,15 +35,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportingPeriodicity {
         const _raw = std.math.add(i64, 5, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 4);
-    return switch (_raw) {
-        0 => .ms500,
-        1 => .ms1000,
-        2 => .ms2000,
-        3 => .ms5000,
-        4 => .ms10000,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 4));
 }
 
 pub fn validateImpl(v: *const ReportingPeriodicity) runtime.Error!void { _ = v; }

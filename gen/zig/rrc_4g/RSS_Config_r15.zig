@@ -3,18 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RSS_Config_r15_Duration_r15 = enum(i64) { sf8 = 0, sf16 = 1, sf32 = 2, sf40 = 3, };
-pub const RSS_Config_r15_Periodicity_r15 = enum(i64) { ms160 = 0, ms320 = 1, ms640 = 2, ms1280 = 3, };
-pub const RSS_Config_r15_PowerBoost_r15 = enum(i64) { db0 = 0, db3 = 1, db4dot8 = 2, db6 = 3, };
 
 // RSS_Config_r15 is a SEQUENCE type
 pub const RSS_Config_r15 = struct {
-    duration_r15: RSS_Config_r15_Duration_r15 = @as(RSS_Config_r15_Duration_r15, .sf8),
+    pub const Duration_r15Enum = enum(i64) { sf8 = 0, sf16 = 1, sf32 = 2, sf40 = 3, };
+    pub const Periodicity_r15Enum = enum(i64) { ms160 = 0, ms320 = 1, ms640 = 2, ms1280 = 3, };
+    pub const PowerBoost_r15Enum = enum(i64) { db0 = 0, db3 = 1, db4dot8 = 2, db6 = 3, };
+    duration_r15: RSS_Config_r15.Duration_r15Enum = .sf8,
     freq_location_r15: i64 = 0,
-    periodicity_r15: RSS_Config_r15_Periodicity_r15 = @as(RSS_Config_r15_Periodicity_r15, .ms160),
-    power_boost_r15: RSS_Config_r15_PowerBoost_r15 = @as(RSS_Config_r15_PowerBoost_r15, .db0),
+    periodicity_r15: RSS_Config_r15.Periodicity_r15Enum = .ms160,
+    power_boost_r15: RSS_Config_r15.PowerBoost_r15Enum = .db0,
     time_offset_r15: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -42,10 +40,18 @@ pub const RSS_Config_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RSS_Config_r15) runtime.Error!v
     const _enum_int_484: i64 = @intFromEnum(v.duration_r15);
     try b.encodeEnumerated(_enum_int_484, 4);
     b.setPath("RSS_Config_r15.freqLocation-r15");
-    try b.encodeConstrainedInt(@as(i64, v.freq_location_r15), 0, 98);
+    try b.encodeConstrainedInt(v.freq_location_r15, 0, 98);
     b.setPath("RSS_Config_r15.periodicity-r15");
     const _enum_int_485: i64 = @intFromEnum(v.periodicity_r15);
     try b.encodeEnumerated(_enum_int_485, 4);
@@ -65,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RSS_Config_r15) runtime.Error!v
     const _enum_int_486: i64 = @intFromEnum(v.power_boost_r15);
     try b.encodeEnumerated(_enum_int_486, 4);
     b.setPath("RSS_Config_r15.timeOffset-r15");
-    try b.encodeConstrainedInt(@as(i64, v.time_offset_r15), 0, 31);
+    try b.encodeConstrainedInt(v.time_offset_r15, 0, 31);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RSS_Config_r15 {
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RSS_Config_r15 {
 
 pub fn validateImpl(v: *const RSS_Config_r15) runtime.Error!void {
     _ = v;
-    return;
 }

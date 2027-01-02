@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CQI_ReportPeriodicProcExt_r11_PeriodicityFactorWB_r13 = enum(i64) { n2 = 0, n4 = 1, };
-
 // CQI_ReportPeriodicProcExt_r11 is a SEQUENCE type
 pub const CQI_ReportPeriodicProcExt_r11 = struct {
+    pub const PeriodicityFactorWB_r13Enum = enum(i64) { n2 = 0, n4 = 1, };
     cqi_report_periodic_proc_ext_id_r11: root.CQI_ReportPeriodicProcExtId_r11 = 0,
     cqi_pmi_config_index_r11: i64 = 0,
     cqi_format_indicator_periodic_r11: root.CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11 = .{ .none = {} },
     ri_config_index_r11: ?i64 = null,
     csi_config_index_r11: ?root.CQI_ReportPeriodicProcExt_r11_Csi_ConfigIndex_r11 = null,
     cri_report_config_r13: ?root.CRI_ReportConfig_r13 = null,
-    periodicity_factor_wb_r13: ?CQI_ReportPeriodicProcExt_r11_PeriodicityFactorWB_r13 = null,
+    periodicity_factor_wb_r13: ?CQI_ReportPeriodicProcExt_r11.PeriodicityFactorWB_r13Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -45,10 +44,18 @@ pub const CQI_ReportPeriodicProcExt_r11 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,20 +72,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportPeriodicProcExt_r11) 
     b.setPath("CQI_ReportPeriodicProcExt_r11.cqi-ReportPeriodicProcExtId-r11");
     try internal.encode_CQI_ReportPeriodicProcExtId_r11(b, &v.cqi_report_periodic_proc_ext_id_r11);
     b.setPath("CQI_ReportPeriodicProcExt_r11.cqi-pmi-ConfigIndex-r11");
-    try b.encodeConstrainedInt(@as(i64, v.cqi_pmi_config_index_r11), 0, 1023);
+    try b.encodeConstrainedInt(v.cqi_pmi_config_index_r11, 0, 1023);
     b.setPath("CQI_ReportPeriodicProcExt_r11.cqi-FormatIndicatorPeriodic-r11");
     try internal.encode_CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11(b, &v.cqi_format_indicator_periodic_r11);
     if (v.ri_config_index_r11 != null) {
         b.setPath("CQI_ReportPeriodicProcExt_r11.ri-ConfigIndex-r11");
         if (v.ri_config_index_r11) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 1023);
+            try b.encodeConstrainedInt(val.*, 0, 1023);
         }
     }
     if (v.csi_config_index_r11 != null) {
         b.setPath("CQI_ReportPeriodicProcExt_r11.csi-ConfigIndex-r11");
         if (v.csi_config_index_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportPeriodicProcExt_r11_Csi_ConfigIndex_r11(b, &val.*);
         }
     }
@@ -86,7 +91,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportPeriodicProcExt_r11) 
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -94,8 +101,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportPeriodicProcExt_r11) 
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -108,7 +113,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportPeriodicProcExt_r11) 
             if (v.cri_report_config_r13 != null) {
                 group_payload_0.setPath("CQI_ReportPeriodicProcExt_r11.cri-ReportConfig-r13");
                 if (v.cri_report_config_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CRI_ReportConfig_r13(group_payload_0, &val.*);
                 }
             }
@@ -129,7 +133,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportPeriodicProcExt_r11) 
             if (v.periodicity_factor_wb_r13 != null) {
                 group_payload_1.setPath("CQI_ReportPeriodicProcExt_r11.periodicityFactorWB-r13");
                 if (v.periodicity_factor_wb_r13) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_314: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_314, 2);
                 }
@@ -190,7 +193,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportPeriodicProcExt_r
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -231,5 +234,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportPeriodicProcExt_r
 
 pub fn validateImpl(v: *const CQI_ReportPeriodicProcExt_r11) runtime.Error!void {
     _ = v;
-    return;
 }

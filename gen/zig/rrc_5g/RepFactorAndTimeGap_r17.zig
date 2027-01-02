@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RepFactorAndTimeGap_r17_RepetitionFactor_r17 = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n8 = 3, n16 = 4, n32 = 5, spare2 = 6, spare1 = 7, };
-pub const RepFactorAndTimeGap_r17_TimeGap_r17 = enum(i64) { s1 = 0, s2 = 1, s4 = 2, s8 = 3, s16 = 4, s32 = 5, spare2 = 6, spare1 = 7, };
 
 // RepFactorAndTimeGap_r17 is a SEQUENCE type
 pub const RepFactorAndTimeGap_r17 = struct {
-    repetition_factor_r17: RepFactorAndTimeGap_r17_RepetitionFactor_r17 = @as(RepFactorAndTimeGap_r17_RepetitionFactor_r17, .n2),
-    time_gap_r17: RepFactorAndTimeGap_r17_TimeGap_r17 = @as(RepFactorAndTimeGap_r17_TimeGap_r17, .s1),
+    pub const RepetitionFactor_r17Enum = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n8 = 3, n16 = 4, n32 = 5, spare2 = 6, spare1 = 7, };
+    pub const TimeGap_r17Enum = enum(i64) { s1 = 0, s2 = 1, s4 = 2, s8 = 3, s16 = 4, s32 = 5, spare2 = 6, spare1 = 7, };
+    repetition_factor_r17: RepFactorAndTimeGap_r17.RepetitionFactor_r17Enum = .n2,
+    time_gap_r17: RepFactorAndTimeGap_r17.TimeGap_r17Enum = .s1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const RepFactorAndTimeGap_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,5 +78,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RepFactorAndTimeGap_r17 {
 
 pub fn validateImpl(v: *const RepFactorAndTimeGap_r17) runtime.Error!void {
     _ = v;
-    return;
 }

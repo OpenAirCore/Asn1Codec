@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_Parameters_v1800_Sl_A2X_Service_r18 = enum(i64) { brid = 0, daa = 1, brid_and_daa = 2, };
-
 // SL_Parameters_v1800 is a SEQUENCE type
 pub const SL_Parameters_v1800 = struct {
+    pub const Sl_A2X_Service_r18Enum = enum(i64) { brid = 0, daa = 1, brid_and_daa = 2, };
     sl_a2_x_supported_band_combination_list_r18: ?root.SL_A2X_SupportedBandCombination_r18 = null,
-    sl_a2_x_service_r18: ?SL_Parameters_v1800_Sl_A2X_Service_r18 = null,
+    sl_a2_x_service_r18: ?SL_Parameters_v1800.Sl_A2X_Service_r18Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const SL_Parameters_v1800 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,14 +60,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_v1800) runtime.Er
     if (v.sl_a2_x_supported_band_combination_list_r18 != null) {
         b.setPath("SL_Parameters_v1800.sl-A2X-SupportedBandCombinationList-r18");
         if (v.sl_a2_x_supported_band_combination_list_r18) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_A2X_SupportedBandCombination_r18(b, &val.*);
         }
     }
     if (v.sl_a2_x_service_r18 != null) {
         b.setPath("SL_Parameters_v1800.sl-A2X-Service-r18");
         if (v.sl_a2_x_service_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1217: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1217, 3);
         }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_Parameters_v1800 {
 
 pub fn validateImpl(v: *const SL_Parameters_v1800) runtime.Error!void {
     _ = v;
-    return;
 }

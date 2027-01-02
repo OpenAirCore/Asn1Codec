@@ -38,10 +38,18 @@ pub const InterFreqCarrierFreqInfo_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,35 +65,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo_v1610)
     if (v.inter_freq_neigh_cell_list_v1610 != null) {
         b.setPath("InterFreqCarrierFreqInfo_v1610.interFreqNeighCellList-v1610");
         if (v.inter_freq_neigh_cell_list_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_InterFreqNeighCellList_v1610(b, &val.*);
         }
     }
     if (v.smtc2_lp_r16 != null) {
         b.setPath("InterFreqCarrierFreqInfo_v1610.smtc2-LP-r16");
         if (v.smtc2_lp_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SSB_MTC2_LP_r16(b, &val.*);
         }
     }
     if (v.inter_freq_allowed_cell_list_r16 != null) {
         b.setPath("InterFreqCarrierFreqInfo_v1610.interFreqAllowedCellList-r16");
         if (v.inter_freq_allowed_cell_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_InterFreqAllowedCellList_r16(b, &val.*);
         }
     }
     if (v.ssb_position_qcl_common_r16 != null) {
         b.setPath("InterFreqCarrierFreqInfo_v1610.ssb-PositionQCL-Common-r16");
         if (v.ssb_position_qcl_common_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SSB_PositionQCL_Relation_r16(b, &val.*);
         }
     }
     if (v.inter_freq_cag_cell_list_r16 != null) {
         b.setPath("InterFreqCarrierFreqInfo_v1610.interFreqCAG-CellList-r16");
         if (v.inter_freq_cag_cell_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.InterFreqCAG_CellListPerPLMN_r16, val.*, 1, root.maxPLMN, false, internal.encode_InterFreqCAG_CellListPerPLMN_r16);
         }
     }
@@ -137,5 +140,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo_v1
 
 pub fn validateImpl(v: *const InterFreqCarrierFreqInfo_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

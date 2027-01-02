@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MBMS_NotificationConfig_r9_NotificationRepetitionCoeff_r9 = enum(i64) { n2 = 0, n4 = 1, };
 
 // MBMS_NotificationConfig_r9 is a SEQUENCE type
 pub const MBMS_NotificationConfig_r9 = struct {
-    notification_repetition_coeff_r9: MBMS_NotificationConfig_r9_NotificationRepetitionCoeff_r9 = @as(MBMS_NotificationConfig_r9_NotificationRepetitionCoeff_r9, .n2),
+    pub const NotificationRepetitionCoeff_r9Enum = enum(i64) { n2 = 0, n4 = 1, };
+    notification_repetition_coeff_r9: MBMS_NotificationConfig_r9.NotificationRepetitionCoeff_r9Enum = .n2,
     notification_offset_r9: i64 = 0,
     notification_sf_index_r9: i64 = 0,
 
@@ -38,10 +36,18 @@ pub const MBMS_NotificationConfig_r9 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,9 +59,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_NotificationConfig_r9) run
     const _enum_int_1257: i64 = @intFromEnum(v.notification_repetition_coeff_r9);
     try b.encodeEnumerated(_enum_int_1257, 2);
     b.setPath("MBMS_NotificationConfig_r9.notificationOffset-r9");
-    try b.encodeConstrainedInt(@as(i64, v.notification_offset_r9), 0, 10);
+    try b.encodeConstrainedInt(v.notification_offset_r9, 0, 10);
     b.setPath("MBMS_NotificationConfig_r9.notificationSF-Index-r9");
-    try b.encodeConstrainedInt(@as(i64, v.notification_sf_index_r9), 1, 6);
+    try b.encodeConstrainedInt(v.notification_sf_index_r9, 1, 6);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_NotificationConfig_r9 {
@@ -75,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_NotificationConfig_r9 
 
 pub fn validateImpl(v: *const MBMS_NotificationConfig_r9) runtime.Error!void {
     _ = v;
-    return;
 }

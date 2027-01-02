@@ -5,20 +5,19 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19_Pmch_TimeInterleavingM_r19 = enum(i64) { sf4 = 0, sf8 = 1, sf16 = 2, sf32 = 3, };
-pub const PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19_Pmch_TimeInterleavingN_r19 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n16 = 3, };
-pub const PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19_Pmch_TimeInterleavingM_LastMTCH_r19 = enum(i64) { sf4 = 0, sf8 = 1, sf16 = 2, sf32 = 3, };
-pub const PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19_Pmch_TimeInterleavingN_LastMTCH_r19 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, };
-pub const PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19_Pmch_CyclicShiftAlpha_r19 = enum(i64) { alpha1 = 0, alpha2 = 1, alpha3 = 2, };
-
 // PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19 is a SEQUENCE type
 pub const PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19 = struct {
-    pmch_time_interleaving_m_r19: PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19_Pmch_TimeInterleavingM_r19 = @as(PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19_Pmch_TimeInterleavingM_r19, .sf4),
-    pmch_time_interleaving_n_r19: PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19_Pmch_TimeInterleavingN_r19 = @as(PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19_Pmch_TimeInterleavingN_r19, .n2),
-    pmch_time_interleaving_m_last_mtch_r19: ?PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19_Pmch_TimeInterleavingM_LastMTCH_r19 = null,
-    pmch_time_interleaving_n_last_mtch_r19: ?PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19_Pmch_TimeInterleavingN_LastMTCH_r19 = null,
+    pub const Pmch_TimeInterleavingM_r19Enum = enum(i64) { sf4 = 0, sf8 = 1, sf16 = 2, sf32 = 3, };
+    pub const Pmch_TimeInterleavingN_r19Enum = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n16 = 3, };
+    pub const Pmch_TimeInterleavingM_LastMTCH_r19Enum = enum(i64) { sf4 = 0, sf8 = 1, sf16 = 2, sf32 = 3, };
+    pub const Pmch_TimeInterleavingN_LastMTCH_r19Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, };
+    pub const Pmch_CyclicShiftAlpha_r19Enum = enum(i64) { alpha1 = 0, alpha2 = 1, alpha3 = 2, };
+    pmch_time_interleaving_m_r19: PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19.Pmch_TimeInterleavingM_r19Enum = .sf4,
+    pmch_time_interleaving_n_r19: PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19.Pmch_TimeInterleavingN_r19Enum = .n2,
+    pmch_time_interleaving_m_last_mtch_r19: ?PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19.Pmch_TimeInterleavingM_LastMTCH_r19Enum = null,
+    pmch_time_interleaving_n_last_mtch_r19: ?PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19.Pmch_TimeInterleavingN_LastMTCH_r19Enum = null,
     pmch_soft_buffer_size_parameters_r19: root.PMCH_SoftBufferSizeParameters_r19 = .{},
-    pmch_cyclic_shift_alpha_r19: ?PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19_Pmch_CyclicShiftAlpha_r19 = null,
+    pmch_cyclic_shift_alpha_r19: ?PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19.Pmch_CyclicShiftAlpha_r19Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -45,10 +44,18 @@ pub const PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PMCH_TFI_Config_r19_Pmch_TimeIn
     if (v.pmch_time_interleaving_m_last_mtch_r19 != null) {
         b.setPath("PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19.pmch-TimeInterleavingM-LastMTCH-r19");
         if (v.pmch_time_interleaving_m_last_mtch_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_1939: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1939, 4);
         }
@@ -76,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PMCH_TFI_Config_r19_Pmch_TimeIn
     if (v.pmch_time_interleaving_n_last_mtch_r19 != null) {
         b.setPath("PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19.pmch-TimeInterleavingN-LastMTCH-r19");
         if (v.pmch_time_interleaving_n_last_mtch_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_1940: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1940, 5);
         }
@@ -86,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PMCH_TFI_Config_r19_Pmch_TimeIn
     if (v.pmch_cyclic_shift_alpha_r19 != null) {
         b.setPath("PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19.pmch-CyclicShiftAlpha-r19");
         if (v.pmch_cyclic_shift_alpha_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_1941: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1941, 3);
         }
@@ -131,5 +135,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PMCH_TFI_Config_r19_Pmch_Ti
 
 pub fn validateImpl(v: *const PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19) runtime.Error!void {
     _ = v;
-    return;
 }

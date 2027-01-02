@@ -9,8 +9,8 @@ test "e1ap validation mandatory mismatch and duplicate" {
         .criticality = m.CriticalityReject,
     };
     try std.testing.expectError(error.ConstraintViolation, ie.validate());
-    var id: m.GNB_CU_CP_UE_E1AP_ID = 3;
-    ie.value = .{ .gnb_cu_cp_ue_e1_ap_id = &id };
+    const id: m.GNB_CU_CP_UE_E1AP_ID = 3;
+    ie.value = .{ .gnb_cu_cp_ue_e1_ap_id = id };
     try ie.validate();
     ie.criticality = m.CriticalityIgnore;
     try std.testing.expectError(error.ConstraintViolation, ie.validate());

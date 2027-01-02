@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MMTEL_Parameters_r14_DelayBudgetReporting_r14 = enum(i64) { supported = 0, };
-pub const MMTEL_Parameters_r14_Pusch_Enhancements_r14 = enum(i64) { supported = 0, };
-pub const MMTEL_Parameters_r14_RecommendedBitRate_r14 = enum(i64) { supported = 0, };
-pub const MMTEL_Parameters_r14_RecommendedBitRateQuery_r14 = enum(i64) { supported = 0, };
 
 // MMTEL_Parameters_r14 is a SEQUENCE type
 pub const MMTEL_Parameters_r14 = struct {
-    delay_budget_reporting_r14: ?MMTEL_Parameters_r14_DelayBudgetReporting_r14 = null,
-    pusch_enhancements_r14: ?MMTEL_Parameters_r14_Pusch_Enhancements_r14 = null,
-    recommended_bit_rate_r14: ?MMTEL_Parameters_r14_RecommendedBitRate_r14 = null,
-    recommended_bit_rate_query_r14: ?MMTEL_Parameters_r14_RecommendedBitRateQuery_r14 = null,
+    pub const DelayBudgetReporting_r14Enum = enum(i64) { supported = 0, };
+    pub const Pusch_Enhancements_r14Enum = enum(i64) { supported = 0, };
+    pub const RecommendedBitRate_r14Enum = enum(i64) { supported = 0, };
+    pub const RecommendedBitRateQuery_r14Enum = enum(i64) { supported = 0, };
+    delay_budget_reporting_r14: ?MMTEL_Parameters_r14.DelayBudgetReporting_r14Enum = null,
+    pusch_enhancements_r14: ?MMTEL_Parameters_r14.Pusch_Enhancements_r14Enum = null,
+    recommended_bit_rate_r14: ?MMTEL_Parameters_r14.RecommendedBitRate_r14Enum = null,
+    recommended_bit_rate_query_r14: ?MMTEL_Parameters_r14.RecommendedBitRateQuery_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const MMTEL_Parameters_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MMTEL_Parameters_r14) runtime.E
     if (v.delay_budget_reporting_r14 != null) {
         b.setPath("MMTEL_Parameters_r14.delayBudgetReporting-r14");
         if (v.delay_budget_reporting_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1219: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1219, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MMTEL_Parameters_r14) runtime.E
     if (v.pusch_enhancements_r14 != null) {
         b.setPath("MMTEL_Parameters_r14.pusch-Enhancements-r14");
         if (v.pusch_enhancements_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1220: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1220, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MMTEL_Parameters_r14) runtime.E
     if (v.recommended_bit_rate_r14 != null) {
         b.setPath("MMTEL_Parameters_r14.recommendedBitRate-r14");
         if (v.recommended_bit_rate_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1221: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1221, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MMTEL_Parameters_r14) runtime.E
     if (v.recommended_bit_rate_query_r14 != null) {
         b.setPath("MMTEL_Parameters_r14.recommendedBitRateQuery-r14");
         if (v.recommended_bit_rate_query_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1222: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1222, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MMTEL_Parameters_r14 {
 
 pub fn validateImpl(v: *const MMTEL_Parameters_r14) runtime.Error!void {
     _ = v;
-    return;
 }

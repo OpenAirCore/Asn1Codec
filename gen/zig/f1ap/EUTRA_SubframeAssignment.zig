@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // EUTRA_SubframeAssignment is an ENUMERATED type
 pub const EUTRA_SubframeAssignment = enum(i64) {
@@ -39,17 +37,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_SubframeAssignment {
         const _raw = std.math.add(i64, 7, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 6);
-    return switch (_raw) {
-        0 => .sa0,
-        1 => .sa1,
-        2 => .sa2,
-        3 => .sa3,
-        4 => .sa4,
-        5 => .sa5,
-        6 => .sa6,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 6));
 }
 
 pub fn validateImpl(v: *const EUTRA_SubframeAssignment) runtime.Error!void { _ = v; }

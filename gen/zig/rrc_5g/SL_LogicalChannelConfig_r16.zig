@@ -5,22 +5,21 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_LogicalChannelConfig_r16_Sl_PrioritisedBitRate_r16 = enum(i64) { k_bps0 = 0, k_bps8 = 1, k_bps16 = 2, k_bps32 = 3, k_bps64 = 4, k_bps128 = 5, k_bps256 = 6, k_bps512 = 7, k_bps1024 = 8, k_bps2048 = 9, k_bps4096 = 10, k_bps8192 = 11, k_bps16384 = 12, k_bps32768 = 13, k_bps65536 = 14, infinity = 15, };
-pub const SL_LogicalChannelConfig_r16_Sl_BucketSizeDuration_r16 = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms50 = 3, ms100 = 4, ms150 = 5, ms300 = 6, ms500 = 7, ms1000 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-pub const SL_LogicalChannelConfig_r16_Sl_ConfiguredGrantType1Allowed_r16 = enum(i64) { true = 0, };
-pub const SL_LogicalChannelConfig_r16_Sl_HARQ_FeedbackEnabled_r16 = enum(i64) { enabled = 0, disabled = 1, };
-pub const SL_LogicalChannelConfig_r16_Sl_MaxPUSCH_Duration_r16 = enum(i64) { ms0p02 = 0, ms0p04 = 1, ms0p0625 = 2, ms0p125 = 3, ms0p25 = 4, ms0p5 = 5, spare2 = 6, spare1 = 7, };
-
 // SL_LogicalChannelConfig_r16 is a SEQUENCE type
 pub const SL_LogicalChannelConfig_r16 = struct {
+    pub const Sl_PrioritisedBitRate_r16Enum = enum(i64) { k_bps0 = 0, k_bps8 = 1, k_bps16 = 2, k_bps32 = 3, k_bps64 = 4, k_bps128 = 5, k_bps256 = 6, k_bps512 = 7, k_bps1024 = 8, k_bps2048 = 9, k_bps4096 = 10, k_bps8192 = 11, k_bps16384 = 12, k_bps32768 = 13, k_bps65536 = 14, infinity = 15, };
+    pub const Sl_BucketSizeDuration_r16Enum = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms50 = 3, ms100 = 4, ms150 = 5, ms300 = 6, ms500 = 7, ms1000 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    pub const Sl_ConfiguredGrantType1Allowed_r16Enum = enum(i64) { true = 0, };
+    pub const Sl_HARQ_FeedbackEnabled_r16Enum = enum(i64) { enabled = 0, disabled = 1, };
+    pub const Sl_MaxPUSCH_Duration_r16Enum = enum(i64) { ms0p02 = 0, ms0p04 = 1, ms0p0625 = 2, ms0p125 = 3, ms0p25 = 4, ms0p5 = 5, spare2 = 6, spare1 = 7, };
     sl_priority_r16: i64 = 0,
-    sl_prioritised_bit_rate_r16: SL_LogicalChannelConfig_r16_Sl_PrioritisedBitRate_r16 = @as(SL_LogicalChannelConfig_r16_Sl_PrioritisedBitRate_r16, .k_bps0),
-    sl_bucket_size_duration_r16: SL_LogicalChannelConfig_r16_Sl_BucketSizeDuration_r16 = @as(SL_LogicalChannelConfig_r16_Sl_BucketSizeDuration_r16, .ms5),
-    sl_configured_grant_type1_allowed_r16: ?SL_LogicalChannelConfig_r16_Sl_ConfiguredGrantType1Allowed_r16 = null,
-    sl_harq_feedback_enabled_r16: ?SL_LogicalChannelConfig_r16_Sl_HARQ_FeedbackEnabled_r16 = null,
+    sl_prioritised_bit_rate_r16: SL_LogicalChannelConfig_r16.Sl_PrioritisedBitRate_r16Enum = .k_bps0,
+    sl_bucket_size_duration_r16: SL_LogicalChannelConfig_r16.Sl_BucketSizeDuration_r16Enum = .ms5,
+    sl_configured_grant_type1_allowed_r16: ?SL_LogicalChannelConfig_r16.Sl_ConfiguredGrantType1Allowed_r16Enum = null,
+    sl_harq_feedback_enabled_r16: ?SL_LogicalChannelConfig_r16.Sl_HARQ_FeedbackEnabled_r16Enum = null,
     sl_allowed_cg_list_r16: ?[]root.SL_ConfigIndexCG_r16 = null,
     sl_allowed_scs_list_r16: ?[]root.SubcarrierSpacing = null,
-    sl_max_pusch_duration_r16: ?SL_LogicalChannelConfig_r16_Sl_MaxPUSCH_Duration_r16 = null,
+    sl_max_pusch_duration_r16: ?SL_LogicalChannelConfig_r16.Sl_MaxPUSCH_Duration_r16Enum = null,
     sl_logical_channel_group_r16: ?i64 = null,
     sl_scheduling_request_id_r16: ?root.SchedulingRequestId = null,
     sl_logical_channel_sr_delay_timer_applied_r16: ?bool = null,
@@ -53,10 +52,18 @@ pub const SL_LogicalChannelConfig_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -75,7 +82,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_LogicalChannelConfig_r16) ru
     try b.encodeBoolean(v.sl_scheduling_request_id_r16 != null);
     try b.encodeBoolean(v.sl_logical_channel_sr_delay_timer_applied_r16 != null);
     b.setPath("SL_LogicalChannelConfig_r16.sl-Priority-r16");
-    try b.encodeConstrainedInt(@as(i64, v.sl_priority_r16), 1, 8);
+    try b.encodeConstrainedInt(v.sl_priority_r16, 1, 8);
     b.setPath("SL_LogicalChannelConfig_r16.sl-PrioritisedBitRate-r16");
     const _enum_int_1828: i64 = @intFromEnum(v.sl_prioritised_bit_rate_r16);
     try b.encodeEnumerated(_enum_int_1828, 16);
@@ -85,7 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_LogicalChannelConfig_r16) ru
     if (v.sl_configured_grant_type1_allowed_r16 != null) {
         b.setPath("SL_LogicalChannelConfig_r16.sl-ConfiguredGrantType1Allowed-r16");
         if (v.sl_configured_grant_type1_allowed_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1830: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1830, 1);
         }
@@ -93,7 +99,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_LogicalChannelConfig_r16) ru
     if (v.sl_harq_feedback_enabled_r16 != null) {
         b.setPath("SL_LogicalChannelConfig_r16.sl-HARQ-FeedbackEnabled-r16");
         if (v.sl_harq_feedback_enabled_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1831: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1831, 2);
         }
@@ -101,21 +106,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_LogicalChannelConfig_r16) ru
     if (v.sl_allowed_cg_list_r16 != null) {
         b.setPath("SL_LogicalChannelConfig_r16.sl-AllowedCG-List-r16");
         if (v.sl_allowed_cg_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_ConfigIndexCG_r16, val.*, 0, 7, false, internal.encode_SL_ConfigIndexCG_r16);
         }
     }
     if (v.sl_allowed_scs_list_r16 != null) {
         b.setPath("SL_LogicalChannelConfig_r16.sl-AllowedSCS-List-r16");
         if (v.sl_allowed_scs_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SubcarrierSpacing, val.*, 1, root.maxSCSs, false, internal.encode_SubcarrierSpacing);
         }
     }
     if (v.sl_max_pusch_duration_r16 != null) {
         b.setPath("SL_LogicalChannelConfig_r16.sl-MaxPUSCH-Duration-r16");
         if (v.sl_max_pusch_duration_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1832: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1832, 8);
         }
@@ -123,21 +125,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_LogicalChannelConfig_r16) ru
     if (v.sl_logical_channel_group_r16 != null) {
         b.setPath("SL_LogicalChannelConfig_r16.sl-LogicalChannelGroup-r16");
         if (v.sl_logical_channel_group_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 7);
+            try b.encodeConstrainedInt(val.*, 0, 7);
         }
     }
     if (v.sl_scheduling_request_id_r16 != null) {
         b.setPath("SL_LogicalChannelConfig_r16.sl-SchedulingRequestId-r16");
         if (v.sl_scheduling_request_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SchedulingRequestId(b, &val.*);
         }
     }
     if (v.sl_logical_channel_sr_delay_timer_applied_r16 != null) {
         b.setPath("SL_LogicalChannelConfig_r16.sl-LogicalChannelSR-DelayTimerApplied-r16");
         if (v.sl_logical_channel_sr_delay_timer_applied_r16) |*val| {
-            runtime.ignore(val);
             try b.encodeBoolean(val.*);
         }
     }
@@ -149,12 +148,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_LogicalChannelConfig_r16) ru
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -245,7 +239,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_LogicalChannelConfig_r16
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -255,7 +249,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_LogicalChannelConfig_r16
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -267,5 +260,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_LogicalChannelConfig_r16
 
 pub fn validateImpl(v: *const SL_LogicalChannelConfig_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,37 +3,35 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxSRSposBandwidthForEachSCS_withinCC_FR1_r17 = enum(i64) { bw5 = 0, bw10 = 1, bw15 = 2, bw20 = 3, bw25 = 4, bw30 = 5, bw35 = 6, bw40 = 7, bw45 = 8, bw50 = 9, bw60 = 10, bw70 = 11, bw80 = 12, bw90 = 13, bw100 = 14, };
-pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxSRSposBandwidthForEachSCS_withinCC_FR2_r17 = enum(i64) { bw50 = 0, bw100 = 1, bw200 = 2, bw400 = 3, };
-pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfSRSposResourceSets_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n12 = 4, n16 = 5, };
-pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicSRSposResources_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
-pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicSRSposResourcesPerSlot_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
-pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_DifferentNumerologyBetweenSRSposAndInitialBWP_r17 = enum(i64) { supported = 0, };
-pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_SrsPosWithoutRestrictionOnBWP_r17 = enum(i64) { supported = 0, };
-pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicAndSemipersistentSRSposResources_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
-pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicAndSemipersistentSRSposResourcesPerSlot_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
-pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_DifferentCenterFreqBetweenSRSposAndInitialBWP_r17 = enum(i64) { supported = 0, };
-pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_SwitchingTimeSRS_TX_OtherTX_r17 = enum(i64) { us100 = 0, us140 = 1, us200 = 2, us300 = 3, us500 = 4, };
-pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfSemiPersistentSRSposResources_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
-pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfSemiPersistentSRSposResourcesPerSlot_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
 
 // PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17 is a SEQUENCE type
 pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17 = struct {
-    max_sr_spos_bandwidth_for_each_scs_within_cc_fr1_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxSRSposBandwidthForEachSCS_withinCC_FR1_r17 = null,
-    max_sr_spos_bandwidth_for_each_scs_within_cc_fr2_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxSRSposBandwidthForEachSCS_withinCC_FR2_r17 = null,
-    max_num_of_sr_spos_resource_sets_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfSRSposResourceSets_r17 = null,
-    max_num_of_periodic_sr_spos_resources_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicSRSposResources_r17 = null,
-    max_num_of_periodic_sr_spos_resources_per_slot_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicSRSposResourcesPerSlot_r17 = null,
-    different_numerology_between_sr_spos_and_initial_bwp_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_DifferentNumerologyBetweenSRSposAndInitialBWP_r17 = null,
-    srs_pos_without_restriction_on_bwp_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_SrsPosWithoutRestrictionOnBWP_r17 = null,
-    max_num_of_periodic_and_semipersistent_sr_spos_resources_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicAndSemipersistentSRSposResources_r17 = null,
-    max_num_of_periodic_and_semipersistent_sr_spos_resources_per_slot_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicAndSemipersistentSRSposResourcesPerSlot_r17 = null,
-    different_center_freq_between_sr_spos_and_initial_bwp_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_DifferentCenterFreqBetweenSRSposAndInitialBWP_r17 = null,
-    switching_time_srs_tx_other_tx_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_SwitchingTimeSRS_TX_OtherTX_r17 = null,
-    max_num_of_semi_persistent_sr_spos_resources_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfSemiPersistentSRSposResources_r17 = null,
-    max_num_of_semi_persistent_sr_spos_resources_per_slot_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfSemiPersistentSRSposResourcesPerSlot_r17 = null,
+    pub const MaxSRSposBandwidthForEachSCS_withinCC_FR1_r17Enum = enum(i64) { bw5 = 0, bw10 = 1, bw15 = 2, bw20 = 3, bw25 = 4, bw30 = 5, bw35 = 6, bw40 = 7, bw45 = 8, bw50 = 9, bw60 = 10, bw70 = 11, bw80 = 12, bw90 = 13, bw100 = 14, };
+    pub const MaxSRSposBandwidthForEachSCS_withinCC_FR2_r17Enum = enum(i64) { bw50 = 0, bw100 = 1, bw200 = 2, bw400 = 3, };
+    pub const MaxNumOfSRSposResourceSets_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n12 = 4, n16 = 5, };
+    pub const MaxNumOfPeriodicSRSposResources_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+    pub const MaxNumOfPeriodicSRSposResourcesPerSlot_r17Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
+    pub const DifferentNumerologyBetweenSRSposAndInitialBWP_r17Enum = enum(i64) { supported = 0, };
+    pub const SrsPosWithoutRestrictionOnBWP_r17Enum = enum(i64) { supported = 0, };
+    pub const MaxNumOfPeriodicAndSemipersistentSRSposResources_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+    pub const MaxNumOfPeriodicAndSemipersistentSRSposResourcesPerSlot_r17Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
+    pub const DifferentCenterFreqBetweenSRSposAndInitialBWP_r17Enum = enum(i64) { supported = 0, };
+    pub const SwitchingTimeSRS_TX_OtherTX_r17Enum = enum(i64) { us100 = 0, us140 = 1, us200 = 2, us300 = 3, us500 = 4, };
+    pub const MaxNumOfSemiPersistentSRSposResources_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+    pub const MaxNumOfSemiPersistentSRSposResourcesPerSlot_r17Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
+    max_sr_spos_bandwidth_for_each_scs_within_cc_fr1_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.MaxSRSposBandwidthForEachSCS_withinCC_FR1_r17Enum = null,
+    max_sr_spos_bandwidth_for_each_scs_within_cc_fr2_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.MaxSRSposBandwidthForEachSCS_withinCC_FR2_r17Enum = null,
+    max_num_of_sr_spos_resource_sets_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.MaxNumOfSRSposResourceSets_r17Enum = null,
+    max_num_of_periodic_sr_spos_resources_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.MaxNumOfPeriodicSRSposResources_r17Enum = null,
+    max_num_of_periodic_sr_spos_resources_per_slot_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.MaxNumOfPeriodicSRSposResourcesPerSlot_r17Enum = null,
+    different_numerology_between_sr_spos_and_initial_bwp_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.DifferentNumerologyBetweenSRSposAndInitialBWP_r17Enum = null,
+    srs_pos_without_restriction_on_bwp_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.SrsPosWithoutRestrictionOnBWP_r17Enum = null,
+    max_num_of_periodic_and_semipersistent_sr_spos_resources_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.MaxNumOfPeriodicAndSemipersistentSRSposResources_r17Enum = null,
+    max_num_of_periodic_and_semipersistent_sr_spos_resources_per_slot_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.MaxNumOfPeriodicAndSemipersistentSRSposResourcesPerSlot_r17Enum = null,
+    different_center_freq_between_sr_spos_and_initial_bwp_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.DifferentCenterFreqBetweenSRSposAndInitialBWP_r17Enum = null,
+    switching_time_srs_tx_other_tx_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.SwitchingTimeSRS_TX_OtherTX_r17Enum = null,
+    max_num_of_semi_persistent_sr_spos_resources_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.MaxNumOfSemiPersistentSRSposResources_r17Enum = null,
+    max_num_of_semi_persistent_sr_spos_resources_per_slot_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.MaxNumOfSemiPersistentSRSposResourcesPerSlot_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -63,10 +61,18 @@ pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -92,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
     if (v.max_sr_spos_bandwidth_for_each_scs_within_cc_fr1_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxSRSposBandwidthForEachSCS-withinCC-FR1-r17");
         if (v.max_sr_spos_bandwidth_for_each_scs_within_cc_fr1_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1456: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1456, 15);
         }
@@ -100,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
     if (v.max_sr_spos_bandwidth_for_each_scs_within_cc_fr2_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxSRSposBandwidthForEachSCS-withinCC-FR2-r17");
         if (v.max_sr_spos_bandwidth_for_each_scs_within_cc_fr2_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1457: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1457, 4);
         }
@@ -108,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
     if (v.max_num_of_sr_spos_resource_sets_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfSRSposResourceSets-r17");
         if (v.max_num_of_sr_spos_resource_sets_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1458: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1458, 6);
         }
@@ -116,7 +119,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
     if (v.max_num_of_periodic_sr_spos_resources_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfPeriodicSRSposResources-r17");
         if (v.max_num_of_periodic_sr_spos_resources_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1459: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1459, 7);
         }
@@ -124,7 +126,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
     if (v.max_num_of_periodic_sr_spos_resources_per_slot_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfPeriodicSRSposResourcesPerSlot-r17");
         if (v.max_num_of_periodic_sr_spos_resources_per_slot_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1460: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1460, 10);
         }
@@ -132,7 +133,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
     if (v.different_numerology_between_sr_spos_and_initial_bwp_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.differentNumerologyBetweenSRSposAndInitialBWP-r17");
         if (v.different_numerology_between_sr_spos_and_initial_bwp_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1461: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1461, 1);
         }
@@ -140,7 +140,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
     if (v.srs_pos_without_restriction_on_bwp_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.srsPosWithoutRestrictionOnBWP-r17");
         if (v.srs_pos_without_restriction_on_bwp_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1462: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1462, 1);
         }
@@ -148,7 +147,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
     if (v.max_num_of_periodic_and_semipersistent_sr_spos_resources_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfPeriodicAndSemipersistentSRSposResources-r17");
         if (v.max_num_of_periodic_and_semipersistent_sr_spos_resources_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1463: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1463, 7);
         }
@@ -156,7 +154,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
     if (v.max_num_of_periodic_and_semipersistent_sr_spos_resources_per_slot_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfPeriodicAndSemipersistentSRSposResourcesPerSlot-r17");
         if (v.max_num_of_periodic_and_semipersistent_sr_spos_resources_per_slot_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1464: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1464, 10);
         }
@@ -164,7 +161,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
     if (v.different_center_freq_between_sr_spos_and_initial_bwp_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.differentCenterFreqBetweenSRSposAndInitialBWP-r17");
         if (v.different_center_freq_between_sr_spos_and_initial_bwp_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1465: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1465, 1);
         }
@@ -172,7 +168,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
     if (v.switching_time_srs_tx_other_tx_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.switchingTimeSRS-TX-OtherTX-r17");
         if (v.switching_time_srs_tx_other_tx_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1466: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1466, 5);
         }
@@ -180,7 +175,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
     if (v.max_num_of_semi_persistent_sr_spos_resources_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfSemiPersistentSRSposResources-r17");
         if (v.max_num_of_semi_persistent_sr_spos_resources_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1467: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1467, 7);
         }
@@ -188,7 +182,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
     if (v.max_num_of_semi_persistent_sr_spos_resources_per_slot_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfSemiPersistentSRSposResourcesPerSlot-r17");
         if (v.max_num_of_semi_persistent_sr_spos_resources_per_slot_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1468: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1468, 10);
         }
@@ -201,12 +194,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -326,7 +314,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRS_RRC_Inactive_Outside
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -336,7 +324,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRS_RRC_Inactive_Outside
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -348,5 +335,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRS_RRC_Inactive_Outside
 
 pub fn validateImpl(v: *const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17) runtime.Error!void {
     _ = v;
-    return;
 }

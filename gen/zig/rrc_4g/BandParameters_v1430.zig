@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BandParameters_v1430_Ul_256QAM_r14 = enum(i64) { supported = 0, };
-
 // BandParameters_v1430 is a SEQUENCE type
 pub const BandParameters_v1430 = struct {
+    pub const Ul_256QAM_r14Enum = enum(i64) { supported = 0, };
     band_parameters_dl_v1430: ?root.MIMO_CA_ParametersPerBoBC_v1430 = null,
-    ul_256_qam_r14: ?BandParameters_v1430_Ul_256QAM_r14 = null,
+    ul_256_qam_r14: ?BandParameters_v1430.Ul_256QAM_r14Enum = null,
     ul_256_qam_per_cc_info_list_r14: ?[]root.UL_256QAM_perCC_Info_r14 = null,
     srs_capability_per_band_pair_list_r14: ?[]root.SRS_CapabilityPerBandPair_r14 = null,
 
@@ -39,10 +38,18 @@ pub const BandParameters_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,14 +64,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1430) runtime.E
     if (v.band_parameters_dl_v1430 != null) {
         b.setPath("BandParameters_v1430.bandParametersDL-v1430");
         if (v.band_parameters_dl_v1430) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_CA_ParametersPerBoBC_v1430(b, &val.*);
         }
     }
     if (v.ul_256_qam_r14 != null) {
         b.setPath("BandParameters_v1430.ul-256QAM-r14");
         if (v.ul_256_qam_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_884: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_884, 1);
         }
@@ -72,14 +77,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1430) runtime.E
     if (v.ul_256_qam_per_cc_info_list_r14 != null) {
         b.setPath("BandParameters_v1430.ul-256QAM-perCC-InfoList-r14");
         if (v.ul_256_qam_per_cc_info_list_r14) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.UL_256QAM_perCC_Info_r14, val.*, 2, 32, false, internal.encode_UL_256QAM_perCC_Info_r14);
         }
     }
     if (v.srs_capability_per_band_pair_list_r14 != null) {
         b.setPath("BandParameters_v1430.srs-CapabilityPerBandPairList-r14");
         if (v.srs_capability_per_band_pair_list_r14) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SRS_CapabilityPerBandPair_r14, val.*, 1, 64, false, internal.encode_SRS_CapabilityPerBandPair_r14);
         }
     }
@@ -124,5 +127,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParameters_v1430 {
 
 pub fn validateImpl(v: *const BandParameters_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

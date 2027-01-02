@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FreqHoppingParameters_r13_Dummy = enum(i64) { nb2 = 0, nb4 = 1, };
-
 // FreqHoppingParameters_r13 is a SEQUENCE type
 pub const FreqHoppingParameters_r13 = struct {
-    dummy: ?FreqHoppingParameters_r13_Dummy = null,
+    pub const DummyEnum = enum(i64) { nb2 = 0, nb4 = 1, };
+    dummy: ?FreqHoppingParameters_r13.DummyEnum = null,
     dummy2: ?root.FreqHoppingParameters_r13_Dummy2 = null,
     dummy3: ?root.FreqHoppingParameters_r13_Dummy3 = null,
     interval_ul_hopping_config_common_mode_a_r13: ?root.FreqHoppingParameters_r13_Interval_ULHoppingConfigCommonModeA_r13 = null,
@@ -41,10 +40,18 @@ pub const FreqHoppingParameters_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,7 +68,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FreqHoppingParameters_r13) runt
     if (v.dummy != null) {
         b.setPath("FreqHoppingParameters_r13.dummy");
         if (v.dummy) |*val| {
-            runtime.ignore(val);
             const _enum_int_454: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_454, 2);
         }
@@ -69,36 +75,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FreqHoppingParameters_r13) runt
     if (v.dummy2 != null) {
         b.setPath("FreqHoppingParameters_r13.dummy2");
         if (v.dummy2) |*val| {
-            runtime.ignore(val);
             try internal.encode_FreqHoppingParameters_r13_Dummy2(b, &val.*);
         }
     }
     if (v.dummy3 != null) {
         b.setPath("FreqHoppingParameters_r13.dummy3");
         if (v.dummy3) |*val| {
-            runtime.ignore(val);
             try internal.encode_FreqHoppingParameters_r13_Dummy3(b, &val.*);
         }
     }
     if (v.interval_ul_hopping_config_common_mode_a_r13 != null) {
         b.setPath("FreqHoppingParameters_r13.interval-ULHoppingConfigCommonModeA-r13");
         if (v.interval_ul_hopping_config_common_mode_a_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_FreqHoppingParameters_r13_Interval_ULHoppingConfigCommonModeA_r13(b, &val.*);
         }
     }
     if (v.interval_ul_hopping_config_common_mode_b_r13 != null) {
         b.setPath("FreqHoppingParameters_r13.interval-ULHoppingConfigCommonModeB-r13");
         if (v.interval_ul_hopping_config_common_mode_b_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_FreqHoppingParameters_r13_Interval_ULHoppingConfigCommonModeB_r13(b, &val.*);
         }
     }
     if (v.dummy4 != null) {
         b.setPath("FreqHoppingParameters_r13.dummy4");
         if (v.dummy4) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 16);
+            try b.encodeConstrainedInt(val.*, 1, 16);
         }
     }
 }
@@ -156,5 +157,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FreqHoppingParameters_r13 {
 
 pub fn validateImpl(v: *const FreqHoppingParameters_r13) runtime.Error!void {
     _ = v;
-    return;
 }

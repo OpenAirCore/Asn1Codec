@@ -36,36 +36,34 @@ pub const CellsToAddMod_v1810_EphemerisInfo_r18 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CellsToAddMod_v1810_EphemerisInfo_r18VariantIndex(v: *const CellsToAddMod_v1810_EphemerisInfo_r18) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .state_vectors_r18 => 0,
-        .orbital_parameters_r18 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellsToAddMod_v1810_EphemerisInfo_r18) runtime.Error!void {
     b.setPath("CellsToAddMod_v1810_EphemerisInfo_r18");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .state_vectors_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("CellsToAddMod_v1810_EphemerisInfo_r18.stateVectors-r18");
             try internal.encode_EphemerisStateVectors_r17(b, &payload.*);
             return;
         },
         .orbital_parameters_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("CellsToAddMod_v1810_EphemerisInfo_r18.orbitalParameters-r18");
             try internal.encode_EphemerisOrbitalParameters_r17(b, &payload.*);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellsToAddMod_v1810_Ephemer
     switch (idx) {
         0 => {
             b.setPath("CellsToAddMod_v1810_EphemerisInfo_r18.stateVectors-r18");
-            var _val: root.EphemerisStateVectors_r17 = undefined;
-            _val = try internal.decode_EphemerisStateVectors_r17(b);
+            const _val = try internal.decode_EphemerisStateVectors_r17(b);
             const _ptr = try b.create(root.EphemerisStateVectors_r17);
             _ptr.* = _val;
             return .{ .state_vectors_r18 = _ptr };
         },
         1 => {
             b.setPath("CellsToAddMod_v1810_EphemerisInfo_r18.orbitalParameters-r18");
-            var _val: root.EphemerisOrbitalParameters_r17 = undefined;
-            _val = try internal.decode_EphemerisOrbitalParameters_r17(b);
+            const _val = try internal.decode_EphemerisOrbitalParameters_r17(b);
             const _ptr = try b.create(root.EphemerisOrbitalParameters_r17);
             _ptr.* = _val;
             return .{ .orbital_parameters_r18 = _ptr };

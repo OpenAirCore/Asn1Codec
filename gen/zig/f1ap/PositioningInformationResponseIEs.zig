@@ -37,10 +37,18 @@ pub const PositioningInformationResponseIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PositioningInformationResponseIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationResponseIEs) runtime.Error!void {
     b.setPath("PositioningInformationResponseIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationResponseI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_UE_F1AP_ID(child, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationResponseI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_DU_UE_F1AP_ID(child, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationResponseI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RelativeTime1900(child, payload);
+            try internal.encode_RelativeTime1900(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationResponseI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SRSPosRRCInactiveConfig(child, payload);
+            try internal.encode_SRSPosRRCInactiveConfig(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationResponseI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SRSPosRRCInactiveValidityAreaConfig(child, payload);
+            try internal.encode_SRSPosRRCInactiveValidityAreaConfig(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationResponseI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SRSPreconfiguration_List(child, payload);
+            try internal.encode_SRSPreconfiguration_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -139,7 +147,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
     var v: PositioningInformationResponseIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_gNB_CU_UE_F1AP_ID => {
             b.setPath("PositioningInformationResponseIEs.value.GNB_CU_UE_F1AP_ID");
@@ -147,11 +155,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_ue_f1_ap_id = ptr };
+            v.value = .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_gNB_DU_UE_F1AP_ID => {
             b.setPath("PositioningInformationResponseIEs.value.GNB_DU_UE_F1AP_ID");
@@ -159,11 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_du_ue_f1_ap_id = ptr };
+            v.value = .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_SRSConfiguration => {
             b.setPath("PositioningInformationResponseIEs.value.SRSConfiguration");
@@ -171,10 +171,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRSConfiguration = undefined;
-            val_tmp = try internal.decode_SRSConfiguration(child);
             const ptr = try b.create(root.SRSConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SRSConfiguration(child);
             v.value = .{ .srs_configuration = ptr };
         },
         root.ProtocolIEID_id_SFNInitialisationTime => {
@@ -183,11 +181,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RelativeTime1900 = undefined;
-            val_tmp = try internal.decode_RelativeTime1900(child);
-            const ptr = try b.create(root.RelativeTime1900);
-            ptr.* = val_tmp;
-            v.value = .{ .relative_time1900 = ptr };
+            v.value = .{ .relative_time1900 = try internal.decode_RelativeTime1900(child) };
         },
         root.ProtocolIEID_id_CriticalityDiagnostics => {
             b.setPath("PositioningInformationResponseIEs.value.CriticalityDiagnostics");
@@ -195,10 +189,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(child);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(child);
             v.value = .{ .criticality_diagnostics = ptr };
         },
         root.ProtocolIEID_id_SRSPosRRCInactiveConfig => {
@@ -207,11 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRSPosRRCInactiveConfig = undefined;
-            val_tmp = try internal.decode_SRSPosRRCInactiveConfig(child);
-            const ptr = try b.create(root.SRSPosRRCInactiveConfig);
-            ptr.* = val_tmp;
-            v.value = .{ .srs_pos_rrc_inactive_config = ptr };
+            v.value = .{ .srs_pos_rrc_inactive_config = try internal.decode_SRSPosRRCInactiveConfig(child) };
         },
         root.ProtocolIEID_id_SRSPosRRCInactiveValidityAreaConfig => {
             b.setPath("PositioningInformationResponseIEs.value.SRSPosRRCInactiveValidityAreaConfig");
@@ -219,11 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRSPosRRCInactiveValidityAreaConfig = undefined;
-            val_tmp = try internal.decode_SRSPosRRCInactiveValidityAreaConfig(child);
-            const ptr = try b.create(root.SRSPosRRCInactiveValidityAreaConfig);
-            ptr.* = val_tmp;
-            v.value = .{ .srs_pos_rrc_inactive_validity_area_config = ptr };
+            v.value = .{ .srs_pos_rrc_inactive_validity_area_config = try internal.decode_SRSPosRRCInactiveValidityAreaConfig(child) };
         },
         root.ProtocolIEID_id_SRSPreconfiguration_List => {
             b.setPath("PositioningInformationResponseIEs.value.SRSPreconfiguration_List");
@@ -231,11 +215,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRSPreconfiguration_List = undefined;
-            val_tmp = try internal.decode_SRSPreconfiguration_List(child);
-            const ptr = try b.create(root.SRSPreconfiguration_List);
-            ptr.* = val_tmp;
-            v.value = .{ .srs_preconfiguration_list = ptr };
+            v.value = .{ .srs_preconfiguration_list = try internal.decode_SRSPreconfiguration_List(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -249,7 +229,7 @@ pub fn validateImpl(v: *const PositioningInformationResponseIEs) runtime.Error!v
         root.ProtocolIEID_id_gNB_CU_UE_F1AP_ID => {
             switch (v.value) {
                 .gnb_cu_ue_f1_ap_id => |payload| {
-                    internal.validate_GNB_CU_UE_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_UE_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -259,7 +239,7 @@ pub fn validateImpl(v: *const PositioningInformationResponseIEs) runtime.Error!v
         root.ProtocolIEID_id_gNB_DU_UE_F1AP_ID => {
             switch (v.value) {
                 .gnb_du_ue_f1_ap_id => |payload| {
-                    internal.validate_GNB_DU_UE_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_DU_UE_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -279,7 +259,7 @@ pub fn validateImpl(v: *const PositioningInformationResponseIEs) runtime.Error!v
         root.ProtocolIEID_id_SFNInitialisationTime => {
             switch (v.value) {
                 .relative_time1900 => |payload| {
-                    internal.validate_RelativeTime1900(payload) catch return error.ConstraintViolation;
+                    internal.validate_RelativeTime1900(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -299,7 +279,7 @@ pub fn validateImpl(v: *const PositioningInformationResponseIEs) runtime.Error!v
         root.ProtocolIEID_id_SRSPosRRCInactiveConfig => {
             switch (v.value) {
                 .srs_pos_rrc_inactive_config => |payload| {
-                    internal.validate_SRSPosRRCInactiveConfig(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRSPosRRCInactiveConfig(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -309,7 +289,7 @@ pub fn validateImpl(v: *const PositioningInformationResponseIEs) runtime.Error!v
         root.ProtocolIEID_id_SRSPosRRCInactiveValidityAreaConfig => {
             switch (v.value) {
                 .srs_pos_rrc_inactive_validity_area_config => |payload| {
-                    internal.validate_SRSPosRRCInactiveValidityAreaConfig(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRSPosRRCInactiveValidityAreaConfig(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -319,7 +299,7 @@ pub fn validateImpl(v: *const PositioningInformationResponseIEs) runtime.Error!v
         root.ProtocolIEID_id_SRSPreconfiguration_List => {
             switch (v.value) {
                 .srs_preconfiguration_list => |payload| {
-                    internal.validate_SRSPreconfiguration_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRSPreconfiguration_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SpatialRelations_MaxNumberConfiguredSpatialRelations = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, n96 = 5, };
-pub const SpatialRelations_MaxNumberActiveSpatialRelations = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n14 = 4, };
-pub const SpatialRelations_AdditionalActiveSpatialRelationPUCCH = enum(i64) { supported = 0, };
-pub const SpatialRelations_MaxNumberDL_RS_QCL_TypeD = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n14 = 4, };
 
 // SpatialRelations is a SEQUENCE type
 pub const SpatialRelations = struct {
-    max_number_configured_spatial_relations: SpatialRelations_MaxNumberConfiguredSpatialRelations = @as(SpatialRelations_MaxNumberConfiguredSpatialRelations, .n4),
-    max_number_active_spatial_relations: SpatialRelations_MaxNumberActiveSpatialRelations = @as(SpatialRelations_MaxNumberActiveSpatialRelations, .n1),
-    additional_active_spatial_relation_pucch: ?SpatialRelations_AdditionalActiveSpatialRelationPUCCH = null,
-    max_number_dl_rs_qcl_type_d: SpatialRelations_MaxNumberDL_RS_QCL_TypeD = @as(SpatialRelations_MaxNumberDL_RS_QCL_TypeD, .n1),
+    pub const MaxNumberConfiguredSpatialRelationsEnum = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, n96 = 5, };
+    pub const MaxNumberActiveSpatialRelationsEnum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n14 = 4, };
+    pub const AdditionalActiveSpatialRelationPUCCHEnum = enum(i64) { supported = 0, };
+    pub const MaxNumberDL_RS_QCL_TypeDEnum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n14 = 4, };
+    max_number_configured_spatial_relations: SpatialRelations.MaxNumberConfiguredSpatialRelationsEnum = .n4,
+    max_number_active_spatial_relations: SpatialRelations.MaxNumberActiveSpatialRelationsEnum = .n1,
+    additional_active_spatial_relation_pucch: ?SpatialRelations.AdditionalActiveSpatialRelationPUCCHEnum = null,
+    max_number_dl_rs_qcl_type_d: SpatialRelations.MaxNumberDL_RS_QCL_TypeDEnum = .n1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const SpatialRelations = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SpatialRelations) runtime.Error
     if (v.additional_active_spatial_relation_pucch != null) {
         b.setPath("SpatialRelations.additionalActiveSpatialRelationPUCCH");
         if (v.additional_active_spatial_relation_pucch) |*val| {
-            runtime.ignore(val);
             const _enum_int_1221: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1221, 1);
         }
@@ -97,5 +102,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SpatialRelations {
 
 pub fn validateImpl(v: *const SpatialRelations) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -34,10 +34,18 @@ pub const MBMS_Parameters_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_Parameters_v1700) runtime.
     if (v.mbms_supported_band_info_list_v1700 != null) {
         b.setPath("MBMS_Parameters_v1700.mbms-SupportedBandInfoList-v1700");
         if (v.mbms_supported_band_info_list_v1700) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.MBMS_SupportedBandInfo_v1700, val.*, 1, root.maxBands, false, internal.encode_MBMS_SupportedBandInfo_v1700);
         }
     }
@@ -73,5 +80,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_Parameters_v1700 {
 
 pub fn validateImpl(v: *const MBMS_Parameters_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

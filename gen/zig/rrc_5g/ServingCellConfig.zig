@@ -5,81 +5,80 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ServingCellConfig_Bwp_InactivityTimer = enum(i64) { ms2 = 0, ms3 = 1, ms4 = 2, ms5 = 3, ms6 = 4, ms8 = 5, ms10 = 6, ms20 = 7, ms30 = 8, ms40 = 9, ms50 = 10, ms60 = 11, ms80 = 12, ms100 = 13, ms200 = 14, ms300 = 15, ms500 = 16, ms750 = 17, ms1280 = 18, ms1920 = 19, ms2560 = 20, spare10 = 21, spare9 = 22, spare8 = 23, spare7 = 24, spare6 = 25, spare5 = 26, spare4 = 27, spare3 = 28, spare2 = 29, spare1 = 30, };
-pub const ServingCellConfig_SCellDeactivationTimer = enum(i64) { ms20 = 0, ms40 = 1, ms80 = 2, ms160 = 3, ms200 = 4, ms240 = 5, ms320 = 6, ms400 = 7, ms480 = 8, ms520 = 9, ms640 = 10, ms720 = 11, ms840 = 12, ms1280 = 13, spare2 = 14, spare1 = 15, };
-pub const ServingCellConfig_Dummy1 = enum(i64) { enabled = 0, };
-pub const ServingCellConfig_PathlossReferenceLinking = enum(i64) { sp_cell = 0, s_cell = 1, };
-pub const ServingCellConfig_SupplementaryUplinkRelease_r16 = enum(i64) { true = 0, };
-pub const ServingCellConfig_Csi_RS_ValidationWithDCI_r16 = enum(i64) { enabled = 0, };
-pub const ServingCellConfig_Crs_RateMatch_PerCORESETPoolIndex_r16 = enum(i64) { enabled = 0, };
-pub const ServingCellConfig_EnableTwoDefaultTCI_States_r16 = enum(i64) { enabled = 0, };
-pub const ServingCellConfig_EnableDefaultTCI_StatePerCoresetPoolIndex_r16 = enum(i64) { enabled = 0, };
-pub const ServingCellConfig_EnableBeamSwitchTiming_r16 = enum(i64) { true = 0, };
-pub const ServingCellConfig_Cbg_TxDiffTBsProcessingType1_r16 = enum(i64) { enabled = 0, };
-pub const ServingCellConfig_Cbg_TxDiffTBsProcessingType2_r16 = enum(i64) { enabled = 0, };
-pub const ServingCellConfig_DirectionalCollisionHandling_r16 = enum(i64) { enabled = 0, };
-pub const ServingCellConfig_ChannelAccessMode2_r17 = enum(i64) { enabled = 0, };
-pub const ServingCellConfig_TimeDomainHARQ_BundlingType1_r17 = enum(i64) { enabled = 0, };
-pub const ServingCellConfig_NrofHARQ_BundlingGroups_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
-pub const ServingCellConfig_Fdmed_ReceptionMulticast_r17 = enum(i64) { true = 0, };
-pub const ServingCellConfig_MoreThanOneNackOnlyMode_r17 = enum(i64) { mode2 = 0, };
-pub const ServingCellConfig_DirectionalCollisionHandling_DC_r17 = enum(i64) { enabled = 0, };
-pub const ServingCellConfig_Lte_NeighCellsCRS_Assumptions_r17 = enum(i64) { false = 0, };
-
 // ServingCellConfig is a SEQUENCE type
 pub const ServingCellConfig = struct {
+    pub const Bwp_InactivityTimerEnum = enum(i64) { ms2 = 0, ms3 = 1, ms4 = 2, ms5 = 3, ms6 = 4, ms8 = 5, ms10 = 6, ms20 = 7, ms30 = 8, ms40 = 9, ms50 = 10, ms60 = 11, ms80 = 12, ms100 = 13, ms200 = 14, ms300 = 15, ms500 = 16, ms750 = 17, ms1280 = 18, ms1920 = 19, ms2560 = 20, spare10 = 21, spare9 = 22, spare8 = 23, spare7 = 24, spare6 = 25, spare5 = 26, spare4 = 27, spare3 = 28, spare2 = 29, spare1 = 30, };
+    pub const SCellDeactivationTimerEnum = enum(i64) { ms20 = 0, ms40 = 1, ms80 = 2, ms160 = 3, ms200 = 4, ms240 = 5, ms320 = 6, ms400 = 7, ms480 = 8, ms520 = 9, ms640 = 10, ms720 = 11, ms840 = 12, ms1280 = 13, spare2 = 14, spare1 = 15, };
+    pub const Dummy1Enum = enum(i64) { enabled = 0, };
+    pub const PathlossReferenceLinkingEnum = enum(i64) { sp_cell = 0, s_cell = 1, };
+    pub const SupplementaryUplinkRelease_r16Enum = enum(i64) { true = 0, };
+    pub const Csi_RS_ValidationWithDCI_r16Enum = enum(i64) { enabled = 0, };
+    pub const Crs_RateMatch_PerCORESETPoolIndex_r16Enum = enum(i64) { enabled = 0, };
+    pub const EnableTwoDefaultTCI_States_r16Enum = enum(i64) { enabled = 0, };
+    pub const EnableDefaultTCI_StatePerCoresetPoolIndex_r16Enum = enum(i64) { enabled = 0, };
+    pub const EnableBeamSwitchTiming_r16Enum = enum(i64) { true = 0, };
+    pub const Cbg_TxDiffTBsProcessingType1_r16Enum = enum(i64) { enabled = 0, };
+    pub const Cbg_TxDiffTBsProcessingType2_r16Enum = enum(i64) { enabled = 0, };
+    pub const DirectionalCollisionHandling_r16Enum = enum(i64) { enabled = 0, };
+    pub const ChannelAccessMode2_r17Enum = enum(i64) { enabled = 0, };
+    pub const TimeDomainHARQ_BundlingType1_r17Enum = enum(i64) { enabled = 0, };
+    pub const NrofHARQ_BundlingGroups_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+    pub const Fdmed_ReceptionMulticast_r17Enum = enum(i64) { true = 0, };
+    pub const MoreThanOneNackOnlyMode_r17Enum = enum(i64) { mode2 = 0, };
+    pub const DirectionalCollisionHandling_DC_r17Enum = enum(i64) { enabled = 0, };
+    pub const Lte_NeighCellsCRS_Assumptions_r17Enum = enum(i64) { false = 0, };
     tdd_ul_dl_configuration_dedicated: ?root.TDD_UL_DL_ConfigDedicated = null,
     initial_downlink_bwp: ?root.BWP_DownlinkDedicated = null,
     downlink_bwp_to_release_list: ?[]root.BWP_Id = null,
     downlink_bwp_to_add_mod_list: ?[]root.BWP_Downlink = null,
     first_active_downlink_bwp_id: ?root.BWP_Id = null,
-    bwp_inactivity_timer: ?ServingCellConfig_Bwp_InactivityTimer = null,
+    bwp_inactivity_timer: ?ServingCellConfig.Bwp_InactivityTimerEnum = null,
     default_downlink_bwp_id: ?root.BWP_Id = null,
     uplink_config: ?root.UplinkConfig = null,
     supplementary_uplink: ?root.UplinkConfig = null,
     pdcch_serving_cell_config: ?root.SetupRelease = null,
     pdsch_serving_cell_config: ?root.SetupRelease = null,
     csi_meas_config: ?root.SetupRelease = null,
-    s_cell_deactivation_timer: ?ServingCellConfig_SCellDeactivationTimer = null,
+    s_cell_deactivation_timer: ?ServingCellConfig.SCellDeactivationTimerEnum = null,
     cross_carrier_scheduling_config: ?root.CrossCarrierSchedulingConfig = null,
     tag_id: root.TAG_Id = 0,
-    dummy1: ?ServingCellConfig_Dummy1 = null,
-    pathloss_reference_linking: ?ServingCellConfig_PathlossReferenceLinking = null,
+    dummy1: ?ServingCellConfig.Dummy1Enum = null,
+    pathloss_reference_linking: ?ServingCellConfig.PathlossReferenceLinkingEnum = null,
     serving_cell_mo: ?root.MeasObjectId = null,
     lte_crs_to_match_around: ?root.SetupRelease = null,
     rate_match_pattern_to_add_mod_list: ?[]root.RateMatchPattern = null,
     rate_match_pattern_to_release_list: ?[]root.RateMatchPatternId = null,
     downlink_channel_bw_per_scs_list: ?[]root.SCS_SpecificCarrier = null,
-    supplementary_uplink_release_r16: ?ServingCellConfig_SupplementaryUplinkRelease_r16 = null,
+    supplementary_uplink_release_r16: ?ServingCellConfig.SupplementaryUplinkRelease_r16Enum = null,
     tdd_ul_dl_configuration_dedicated_iab_mt_r16: ?root.TDD_UL_DL_ConfigDedicated_IAB_MT_r16 = null,
     dormant_bwp_config_r16: ?root.SetupRelease = null,
     ca_slot_offset_r16: ?root.ServingCellConfig_Ca_SlotOffset_r16 = null,
     dummy2: ?root.SetupRelease = null,
     intra_cell_guard_bands_dl_list_r16: ?[]root.IntraCellGuardBandsPerSCS_r16 = null,
     intra_cell_guard_bands_ul_list_r16: ?[]root.IntraCellGuardBandsPerSCS_r16 = null,
-    csi_rs_validation_with_dci_r16: ?ServingCellConfig_Csi_RS_ValidationWithDCI_r16 = null,
+    csi_rs_validation_with_dci_r16: ?ServingCellConfig.Csi_RS_ValidationWithDCI_r16Enum = null,
     lte_crs_pattern_list1_r16: ?root.SetupRelease = null,
     lte_crs_pattern_list2_r16: ?root.SetupRelease = null,
-    crs_rate_match_per_coreset_pool_index_r16: ?ServingCellConfig_Crs_RateMatch_PerCORESETPoolIndex_r16 = null,
-    enable_two_default_tci_states_r16: ?ServingCellConfig_EnableTwoDefaultTCI_States_r16 = null,
-    enable_default_tci_state_per_coreset_pool_index_r16: ?ServingCellConfig_EnableDefaultTCI_StatePerCoresetPoolIndex_r16 = null,
-    enable_beam_switch_timing_r16: ?ServingCellConfig_EnableBeamSwitchTiming_r16 = null,
-    cbg_tx_diff_t_bs_processing_type1_r16: ?ServingCellConfig_Cbg_TxDiffTBsProcessingType1_r16 = null,
-    cbg_tx_diff_t_bs_processing_type2_r16: ?ServingCellConfig_Cbg_TxDiffTBsProcessingType2_r16 = null,
-    directional_collision_handling_r16: ?ServingCellConfig_DirectionalCollisionHandling_r16 = null,
+    crs_rate_match_per_coreset_pool_index_r16: ?ServingCellConfig.Crs_RateMatch_PerCORESETPoolIndex_r16Enum = null,
+    enable_two_default_tci_states_r16: ?ServingCellConfig.EnableTwoDefaultTCI_States_r16Enum = null,
+    enable_default_tci_state_per_coreset_pool_index_r16: ?ServingCellConfig.EnableDefaultTCI_StatePerCoresetPoolIndex_r16Enum = null,
+    enable_beam_switch_timing_r16: ?ServingCellConfig.EnableBeamSwitchTiming_r16Enum = null,
+    cbg_tx_diff_t_bs_processing_type1_r16: ?ServingCellConfig.Cbg_TxDiffTBsProcessingType1_r16Enum = null,
+    cbg_tx_diff_t_bs_processing_type2_r16: ?ServingCellConfig.Cbg_TxDiffTBsProcessingType2_r16Enum = null,
+    directional_collision_handling_r16: ?ServingCellConfig.DirectionalCollisionHandling_r16Enum = null,
     channel_access_config_r16: ?root.SetupRelease = null,
     nr_dl_prs_pdc_info_r17: ?root.SetupRelease = null,
     semi_static_channel_access_config_ue_r17: ?root.SetupRelease = null,
     mimo_param_r17: ?root.SetupRelease = null,
-    channel_access_mode2_r17: ?ServingCellConfig_ChannelAccessMode2_r17 = null,
-    time_domain_harq_bundling_type1_r17: ?ServingCellConfig_TimeDomainHARQ_BundlingType1_r17 = null,
-    nrof_harq_bundling_groups_r17: ?ServingCellConfig_NrofHARQ_BundlingGroups_r17 = null,
-    fdmed_reception_multicast_r17: ?ServingCellConfig_Fdmed_ReceptionMulticast_r17 = null,
-    more_than_one_nack_only_mode_r17: ?ServingCellConfig_MoreThanOneNackOnlyMode_r17 = null,
+    channel_access_mode2_r17: ?ServingCellConfig.ChannelAccessMode2_r17Enum = null,
+    time_domain_harq_bundling_type1_r17: ?ServingCellConfig.TimeDomainHARQ_BundlingType1_r17Enum = null,
+    nrof_harq_bundling_groups_r17: ?ServingCellConfig.NrofHARQ_BundlingGroups_r17Enum = null,
+    fdmed_reception_multicast_r17: ?ServingCellConfig.Fdmed_ReceptionMulticast_r17Enum = null,
+    more_than_one_nack_only_mode_r17: ?ServingCellConfig.MoreThanOneNackOnlyMode_r17Enum = null,
     tci_activated_config_r17: ?root.TCI_ActivatedConfig_r17 = null,
-    directional_collision_handling_dc_r17: ?ServingCellConfig_DirectionalCollisionHandling_DC_r17 = null,
+    directional_collision_handling_dc_r17: ?ServingCellConfig.DirectionalCollisionHandling_DC_r17Enum = null,
     lte_neigh_cells_crs_assist_info_list_r17: ?root.SetupRelease = null,
-    lte_neigh_cells_crs_assumptions_r17: ?ServingCellConfig_Lte_NeighCellsCRS_Assumptions_r17 = null,
+    lte_neigh_cells_crs_assumptions_r17: ?ServingCellConfig.Lte_NeighCellsCRS_Assumptions_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -109,10 +108,18 @@ pub const ServingCellConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -176,42 +183,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
     if (v.tdd_ul_dl_configuration_dedicated != null) {
         b.setPath("ServingCellConfig.tdd-UL-DL-ConfigurationDedicated");
         if (v.tdd_ul_dl_configuration_dedicated) |*val| {
-            runtime.ignore(val);
             try internal.encode_TDD_UL_DL_ConfigDedicated(b, &val.*);
         }
     }
     if (v.initial_downlink_bwp != null) {
         b.setPath("ServingCellConfig.initialDownlinkBWP");
         if (v.initial_downlink_bwp) |*val| {
-            runtime.ignore(val);
             try internal.encode_BWP_DownlinkDedicated(b, &val.*);
         }
     }
     if (v.downlink_bwp_to_release_list != null) {
         b.setPath("ServingCellConfig.downlinkBWP-ToReleaseList");
         if (v.downlink_bwp_to_release_list) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.BWP_Id, val.*, 1, root.maxNrofBWPs, false, internal.encode_BWP_Id);
         }
     }
     if (v.downlink_bwp_to_add_mod_list != null) {
         b.setPath("ServingCellConfig.downlinkBWP-ToAddModList");
         if (v.downlink_bwp_to_add_mod_list) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.BWP_Downlink, val.*, 1, root.maxNrofBWPs, false, internal.encode_BWP_Downlink);
         }
     }
     if (v.first_active_downlink_bwp_id != null) {
         b.setPath("ServingCellConfig.firstActiveDownlinkBWP-Id");
         if (v.first_active_downlink_bwp_id) |*val| {
-            runtime.ignore(val);
             try internal.encode_BWP_Id(b, &val.*);
         }
     }
     if (v.bwp_inactivity_timer != null) {
         b.setPath("ServingCellConfig.bwp-InactivityTimer");
         if (v.bwp_inactivity_timer) |*val| {
-            runtime.ignore(val);
             const _enum_int_611: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_611, 31);
         }
@@ -219,49 +220,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
     if (v.default_downlink_bwp_id != null) {
         b.setPath("ServingCellConfig.defaultDownlinkBWP-Id");
         if (v.default_downlink_bwp_id) |*val| {
-            runtime.ignore(val);
             try internal.encode_BWP_Id(b, &val.*);
         }
     }
     if (v.uplink_config != null) {
         b.setPath("ServingCellConfig.uplinkConfig");
         if (v.uplink_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_UplinkConfig(b, &val.*);
         }
     }
     if (v.supplementary_uplink != null) {
         b.setPath("ServingCellConfig.supplementaryUplink");
         if (v.supplementary_uplink) |*val| {
-            runtime.ignore(val);
             try internal.encode_UplinkConfig(b, &val.*);
         }
     }
     if (v.pdcch_serving_cell_config != null) {
         b.setPath("ServingCellConfig.pdcch-ServingCellConfig");
         if (v.pdcch_serving_cell_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.pdsch_serving_cell_config != null) {
         b.setPath("ServingCellConfig.pdsch-ServingCellConfig");
         if (v.pdsch_serving_cell_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.csi_meas_config != null) {
         b.setPath("ServingCellConfig.csi-MeasConfig");
         if (v.csi_meas_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.s_cell_deactivation_timer != null) {
         b.setPath("ServingCellConfig.sCellDeactivationTimer");
         if (v.s_cell_deactivation_timer) |*val| {
-            runtime.ignore(val);
             const _enum_int_612: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_612, 16);
         }
@@ -269,7 +263,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
     if (v.cross_carrier_scheduling_config != null) {
         b.setPath("ServingCellConfig.crossCarrierSchedulingConfig");
         if (v.cross_carrier_scheduling_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_CrossCarrierSchedulingConfig(b, &val.*);
         }
     }
@@ -278,7 +271,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
     if (v.dummy1 != null) {
         b.setPath("ServingCellConfig.dummy1");
         if (v.dummy1) |*val| {
-            runtime.ignore(val);
             const _enum_int_613: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_613, 1);
         }
@@ -286,7 +278,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
     if (v.pathloss_reference_linking != null) {
         b.setPath("ServingCellConfig.pathlossReferenceLinking");
         if (v.pathloss_reference_linking) |*val| {
-            runtime.ignore(val);
             const _enum_int_614: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_614, 2);
         }
@@ -294,7 +285,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
     if (v.serving_cell_mo != null) {
         b.setPath("ServingCellConfig.servingCellMO");
         if (v.serving_cell_mo) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasObjectId(b, &val.*);
         }
     }
@@ -302,7 +292,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
         var ext_count: usize = 5;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -310,8 +302,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -327,28 +317,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.lte_crs_to_match_around != null) {
                 group_payload_0.setPath("ServingCellConfig.lte-CRS-ToMatchAround");
                 if (v.lte_crs_to_match_around) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.rate_match_pattern_to_add_mod_list != null) {
                 group_payload_0.setPath("ServingCellConfig.rateMatchPatternToAddModList");
                 if (v.rate_match_pattern_to_add_mod_list) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_0, root.RateMatchPattern, val.*, 1, root.maxNrofRateMatchPatterns, false, internal.encode_RateMatchPattern);
                 }
             }
             if (v.rate_match_pattern_to_release_list != null) {
                 group_payload_0.setPath("ServingCellConfig.rateMatchPatternToReleaseList");
                 if (v.rate_match_pattern_to_release_list) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_0, root.RateMatchPatternId, val.*, 1, root.maxNrofRateMatchPatterns, false, internal.encode_RateMatchPatternId);
                 }
             }
             if (v.downlink_channel_bw_per_scs_list != null) {
                 group_payload_0.setPath("ServingCellConfig.downlinkChannelBW-PerSCS-List");
                 if (v.downlink_channel_bw_per_scs_list) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_0, root.SCS_SpecificCarrier, val.*, 1, root.maxSCSs, false, internal.encode_SCS_SpecificCarrier);
                 }
             }
@@ -384,7 +370,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.supplementary_uplink_release_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.supplementaryUplinkRelease-r16");
                 if (v.supplementary_uplink_release_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_615: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_615, 1);
                 }
@@ -392,49 +377,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.tdd_ul_dl_configuration_dedicated_iab_mt_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.tdd-UL-DL-ConfigurationDedicated-IAB-MT-r16");
                 if (v.tdd_ul_dl_configuration_dedicated_iab_mt_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_TDD_UL_DL_ConfigDedicated_IAB_MT_r16(group_payload_1, &val.*);
                 }
             }
             if (v.dormant_bwp_config_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.dormantBWP-Config-r16");
                 if (v.dormant_bwp_config_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.ca_slot_offset_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.ca-SlotOffset-r16");
                 if (v.ca_slot_offset_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ServingCellConfig_Ca_SlotOffset_r16(group_payload_1, &val.*);
                 }
             }
             if (v.dummy2 != null) {
                 group_payload_1.setPath("ServingCellConfig.dummy2");
                 if (v.dummy2) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.intra_cell_guard_bands_dl_list_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.intraCellGuardBandsDL-List-r16");
                 if (v.intra_cell_guard_bands_dl_list_r16) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_1, root.IntraCellGuardBandsPerSCS_r16, val.*, 1, root.maxSCSs, false, internal.encode_IntraCellGuardBandsPerSCS_r16);
                 }
             }
             if (v.intra_cell_guard_bands_ul_list_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.intraCellGuardBandsUL-List-r16");
                 if (v.intra_cell_guard_bands_ul_list_r16) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_1, root.IntraCellGuardBandsPerSCS_r16, val.*, 1, root.maxSCSs, false, internal.encode_IntraCellGuardBandsPerSCS_r16);
                 }
             }
             if (v.csi_rs_validation_with_dci_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.csi-RS-ValidationWithDCI-r16");
                 if (v.csi_rs_validation_with_dci_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_616: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_616, 1);
                 }
@@ -442,21 +420,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.lte_crs_pattern_list1_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.lte-CRS-PatternList1-r16");
                 if (v.lte_crs_pattern_list1_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.lte_crs_pattern_list2_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.lte-CRS-PatternList2-r16");
                 if (v.lte_crs_pattern_list2_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.crs_rate_match_per_coreset_pool_index_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.crs-RateMatch-PerCORESETPoolIndex-r16");
                 if (v.crs_rate_match_per_coreset_pool_index_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_617: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_617, 1);
                 }
@@ -464,7 +439,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.enable_two_default_tci_states_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.enableTwoDefaultTCI-States-r16");
                 if (v.enable_two_default_tci_states_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_618: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_618, 1);
                 }
@@ -472,7 +446,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.enable_default_tci_state_per_coreset_pool_index_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.enableDefaultTCI-StatePerCoresetPoolIndex-r16");
                 if (v.enable_default_tci_state_per_coreset_pool_index_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_619: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_619, 1);
                 }
@@ -480,7 +453,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.enable_beam_switch_timing_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.enableBeamSwitchTiming-r16");
                 if (v.enable_beam_switch_timing_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_620: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_620, 1);
                 }
@@ -488,7 +460,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.cbg_tx_diff_t_bs_processing_type1_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.cbg-TxDiffTBsProcessingType1-r16");
                 if (v.cbg_tx_diff_t_bs_processing_type1_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_621: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_621, 1);
                 }
@@ -496,7 +467,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.cbg_tx_diff_t_bs_processing_type2_r16 != null) {
                 group_payload_1.setPath("ServingCellConfig.cbg-TxDiffTBsProcessingType2-r16");
                 if (v.cbg_tx_diff_t_bs_processing_type2_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_622: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_622, 1);
                 }
@@ -519,7 +489,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.directional_collision_handling_r16 != null) {
                 group_payload_2.setPath("ServingCellConfig.directionalCollisionHandling-r16");
                 if (v.directional_collision_handling_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_623: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_623, 1);
                 }
@@ -527,7 +496,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.channel_access_config_r16 != null) {
                 group_payload_2.setPath("ServingCellConfig.channelAccessConfig-r16");
                 if (v.channel_access_config_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_2, &val.*);
                 }
             }
@@ -558,28 +526,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.nr_dl_prs_pdc_info_r17 != null) {
                 group_payload_3.setPath("ServingCellConfig.nr-dl-PRS-PDC-Info-r17");
                 if (v.nr_dl_prs_pdc_info_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_3, &val.*);
                 }
             }
             if (v.semi_static_channel_access_config_ue_r17 != null) {
                 group_payload_3.setPath("ServingCellConfig.semiStaticChannelAccessConfigUE-r17");
                 if (v.semi_static_channel_access_config_ue_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_3, &val.*);
                 }
             }
             if (v.mimo_param_r17 != null) {
                 group_payload_3.setPath("ServingCellConfig.mimoParam-r17");
                 if (v.mimo_param_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_3, &val.*);
                 }
             }
             if (v.channel_access_mode2_r17 != null) {
                 group_payload_3.setPath("ServingCellConfig.channelAccessMode2-r17");
                 if (v.channel_access_mode2_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_624: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_624, 1);
                 }
@@ -587,7 +551,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.time_domain_harq_bundling_type1_r17 != null) {
                 group_payload_3.setPath("ServingCellConfig.timeDomainHARQ-BundlingType1-r17");
                 if (v.time_domain_harq_bundling_type1_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_625: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_625, 1);
                 }
@@ -595,7 +558,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.nrof_harq_bundling_groups_r17 != null) {
                 group_payload_3.setPath("ServingCellConfig.nrofHARQ-BundlingGroups-r17");
                 if (v.nrof_harq_bundling_groups_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_626: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_626, 3);
                 }
@@ -603,7 +565,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.fdmed_reception_multicast_r17 != null) {
                 group_payload_3.setPath("ServingCellConfig.fdmed-ReceptionMulticast-r17");
                 if (v.fdmed_reception_multicast_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_627: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_627, 1);
                 }
@@ -611,7 +572,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.more_than_one_nack_only_mode_r17 != null) {
                 group_payload_3.setPath("ServingCellConfig.moreThanOneNackOnlyMode-r17");
                 if (v.more_than_one_nack_only_mode_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_628: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_628, 1);
                 }
@@ -619,14 +579,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.tci_activated_config_r17 != null) {
                 group_payload_3.setPath("ServingCellConfig.tci-ActivatedConfig-r17");
                 if (v.tci_activated_config_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_TCI_ActivatedConfig_r17(group_payload_3, &val.*);
                 }
             }
             if (v.directional_collision_handling_dc_r17 != null) {
                 group_payload_3.setPath("ServingCellConfig.directionalCollisionHandling-DC-r17");
                 if (v.directional_collision_handling_dc_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_629: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_629, 1);
                 }
@@ -634,7 +592,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.lte_neigh_cells_crs_assist_info_list_r17 != null) {
                 group_payload_3.setPath("ServingCellConfig.lte-NeighCellsCRS-AssistInfoList-r17");
                 if (v.lte_neigh_cells_crs_assist_info_list_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_3, &val.*);
                 }
             }
@@ -655,7 +612,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig) runtime.Erro
             if (v.lte_neigh_cells_crs_assumptions_r17 != null) {
                 group_payload_4.setPath("ServingCellConfig.lte-NeighCellsCRS-Assumptions-r17");
                 if (v.lte_neigh_cells_crs_assumptions_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_630: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_630, 1);
                 }
@@ -849,7 +805,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServingCellConfig {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -1120,5 +1076,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServingCellConfig {
 
 pub fn validateImpl(v: *const ServingCellConfig) runtime.Error!void {
     _ = v;
-    return;
 }

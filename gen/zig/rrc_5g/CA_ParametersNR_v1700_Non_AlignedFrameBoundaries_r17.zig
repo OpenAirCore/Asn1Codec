@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CA_ParametersNR_v1700_Non_AlignedFrameBoundaries_r17 is a SEQUENCE type
 pub const CA_ParametersNR_v1700_Non_AlignedFrameBoundaries_r17 = struct {
@@ -39,10 +38,18 @@ pub const CA_ParametersNR_v1700_Non_AlignedFrameBoundaries_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,42 +66,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1700_Non_Align
     if (v.scs15k_hz_15k_hz_r17 != null) {
         b.setPath("CA_ParametersNR_v1700_Non_AlignedFrameBoundaries_r17.scs15kHz-15kHz-r17");
         if (v.scs15k_hz_15k_hz_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 496);
         }
     }
     if (v.scs15k_hz_30k_hz_r17 != null) {
         b.setPath("CA_ParametersNR_v1700_Non_AlignedFrameBoundaries_r17.scs15kHz-30kHz-r17");
         if (v.scs15k_hz_30k_hz_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 496);
         }
     }
     if (v.scs15k_hz_60k_hz_r17 != null) {
         b.setPath("CA_ParametersNR_v1700_Non_AlignedFrameBoundaries_r17.scs15kHz-60kHz-r17");
         if (v.scs15k_hz_60k_hz_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 496);
         }
     }
     if (v.scs30k_hz_30k_hz_r17 != null) {
         b.setPath("CA_ParametersNR_v1700_Non_AlignedFrameBoundaries_r17.scs30kHz-30kHz-r17");
         if (v.scs30k_hz_30k_hz_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 496);
         }
     }
     if (v.scs30k_hz_60k_hz_r17 != null) {
         b.setPath("CA_ParametersNR_v1700_Non_AlignedFrameBoundaries_r17.scs30kHz-60kHz-r17");
         if (v.scs30k_hz_60k_hz_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 496);
         }
     }
     if (v.scs60k_hz_60k_hz_r17 != null) {
         b.setPath("CA_ParametersNR_v1700_Non_AlignedFrameBoundaries_r17.scs60kHz-60kHz-r17");
         if (v.scs60k_hz_60k_hz_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 496);
         }
     }
@@ -153,5 +154,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR_v1700_Non_A
 
 pub fn validateImpl(v: *const CA_ParametersNR_v1700_Non_AlignedFrameBoundaries_r17) runtime.Error!void {
     _ = v;
-    return;
 }

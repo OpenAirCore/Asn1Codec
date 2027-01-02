@@ -39,10 +39,18 @@ pub const BandCombination_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,42 +67,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombination_v1700) runtime.
     if (v.ca_parameters_nr_v1700 != null) {
         b.setPath("BandCombination_v1700.ca-ParametersNR-v1700");
         if (v.ca_parameters_nr_v1700) |*val| {
-            runtime.ignore(val);
             try internal.encode_CA_ParametersNR_v1700(b, &val.*);
         }
     }
     if (v.ca_parameters_nrdc_v1700 != null) {
         b.setPath("BandCombination_v1700.ca-ParametersNRDC-v1700");
         if (v.ca_parameters_nrdc_v1700) |*val| {
-            runtime.ignore(val);
             try internal.encode_CA_ParametersNRDC_v1700(b, &val.*);
         }
     }
     if (v.mrdc_parameters_v1700 != null) {
         b.setPath("BandCombination_v1700.mrdc-Parameters-v1700");
         if (v.mrdc_parameters_v1700) |*val| {
-            runtime.ignore(val);
             try internal.encode_MRDC_Parameters_v1700(b, &val.*);
         }
     }
     if (v.band_list_v1710 != null) {
         b.setPath("BandCombination_v1700.bandList-v1710");
         if (v.band_list_v1710) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.BandParameters_v1710, val.*, 1, root.maxSimultaneousBands, false, internal.encode_BandParameters_v1710);
         }
     }
     if (v.supported_band_comb_list_per_bc_sl_relay_discovery_r17 != null) {
         b.setPath("BandCombination_v1700.supportedBandCombListPerBC-SL-RelayDiscovery-r17");
         if (v.supported_band_comb_list_per_bc_sl_relay_discovery_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, root.maxBandComb);
         }
     }
     if (v.supported_band_comb_list_per_bc_sl_non_relay_discovery_r17 != null) {
         b.setPath("BandCombination_v1700.supportedBandCombListPerBC-SL-NonRelayDiscovery-r17");
         if (v.supported_band_comb_list_per_bc_sl_non_relay_discovery_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, root.maxBandComb);
         }
     }
@@ -153,5 +155,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombination_v1700 {
 
 pub fn validateImpl(v: *const BandCombination_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

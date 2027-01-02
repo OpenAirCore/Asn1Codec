@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // E_CID_MeasuredResults_Value_ExtIEsValue is a CHOICE type for E_CID_MeasuredResults_Value_ExtIEs values
 pub const E_CID_MeasuredResults_Value_ExtIEsValue = union(enum) {
     none: void,
-    nr_tadv: *root.NR_TADV,
-    e_cid_ao_a_nr_per_trp: *root.E_CID_AoA_NR_per_TRP,
+    nr_tadv: root.NR_TADV,
+    e_cid_ao_a_nr_per_trp: root.E_CID_AoA_NR_per_TRP,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const E_CID_MeasuredResults_Value_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,10 +64,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CID_MeasuredResults_Value_Ext
     switch (v.*) {
         .none => {},
         .nr_tadv => |payload| {
-            try internal.encode_NR_TADV(b, payload);
+            try internal.encode_NR_TADV(b, &payload);
         },
         .e_cid_ao_a_nr_per_trp => |payload| {
-            try internal.encode_E_CID_AoA_NR_per_TRP(b, payload);
+            try internal.encode_E_CID_AoA_NR_per_TRP(b, &payload);
         },
     }
 }
@@ -71,20 +79,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CID_MeasuredResults_Value
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NR_TADV = undefined;
-            val_tmp = try internal.decode_NR_TADV(b);
-            const ptr = try b.create(root.NR_TADV);
-            ptr.* = val_tmp;
-            return .{ .nr_tadv = ptr };
+            return .{ .nr_tadv = try internal.decode_NR_TADV(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_CID_AoA_NR_per_TRP = undefined;
-            val_tmp = try internal.decode_E_CID_AoA_NR_per_TRP(b);
-            const ptr = try b.create(root.E_CID_AoA_NR_per_TRP);
-            ptr.* = val_tmp;
-            return .{ .e_cid_ao_a_nr_per_trp = ptr };
+            return .{ .e_cid_ao_a_nr_per_trp = try internal.decode_E_CID_AoA_NR_per_TRP(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

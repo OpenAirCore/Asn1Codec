@@ -10,7 +10,7 @@ pub const IAB_DU_Cell_Resource_Configuration_TDD_Info_ExtIEsValue = union(enum) 
     none: void,
     nr_freq_info: *root.NRFreqInfo,
     transmission_bandwidth: *root.Transmission_Bandwidth,
-    nr_carrier_list: *root.NRCarrierList,
+    nr_carrier_list: root.NRCarrierList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const IAB_DU_Cell_Resource_Configuration_TDD_Info_ExtIEsValue = union(enum) 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,7 +72,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_DU_Cell_Resource_Configurat
             try internal.encode_Transmission_Bandwidth(b, payload);
         },
         .nr_carrier_list => |payload| {
-            try internal.encode_NRCarrierList(b, payload);
+            try internal.encode_NRCarrierList(b, &payload);
         },
     }
 }
@@ -76,28 +84,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_DU_Cell_Resource_Config
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRFreqInfo = undefined;
-            val_tmp = try internal.decode_NRFreqInfo(b);
             const ptr = try b.create(root.NRFreqInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRFreqInfo(b);
             return .{ .nr_freq_info = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Transmission_Bandwidth = undefined;
-            val_tmp = try internal.decode_Transmission_Bandwidth(b);
             const ptr = try b.create(root.Transmission_Bandwidth);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Transmission_Bandwidth(b);
             return .{ .transmission_bandwidth = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRCarrierList = undefined;
-            val_tmp = try internal.decode_NRCarrierList(b);
-            const ptr = try b.create(root.NRCarrierList);
-            ptr.* = val_tmp;
-            return .{ .nr_carrier_list = ptr };
+            return .{ .nr_carrier_list = try internal.decode_NRCarrierList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RRCConnectionReject_v1320_IEs_Rrc_SuspendIndication_r13 = enum(i64) { true = 0, };
 
 // RRCConnectionReject_v1320_IEs is a SEQUENCE type
 pub const RRCConnectionReject_v1320_IEs = struct {
-    rrc_suspend_indication_r13: ?RRCConnectionReject_v1320_IEs_Rrc_SuspendIndication_r13 = null,
+    pub const Rrc_SuspendIndication_r13Enum = enum(i64) { true = 0, };
+    rrc_suspend_indication_r13: ?RRCConnectionReject_v1320_IEs.Rrc_SuspendIndication_r13Enum = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
@@ -38,10 +36,18 @@ pub const RRCConnectionReject_v1320_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionReject_v1320_IEs) 
     if (v.rrc_suspend_indication_r13 != null) {
         b.setPath("RRCConnectionReject_v1320_IEs.rrc-SuspendIndication-r13");
         if (v.rrc_suspend_indication_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_71: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_71, 1);
         }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionReject_v1320_I
 
 pub fn validateImpl(v: *const RRCConnectionReject_v1320_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

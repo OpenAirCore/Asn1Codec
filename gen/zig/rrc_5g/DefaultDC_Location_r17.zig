@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // DefaultDC_Location_r17 is a CHOICE type
 pub const DefaultDC_Location_r17 = union(enum) {
     none: void,
-    ul: *root.FrequencyComponent_r17,
-    dl: *root.FrequencyComponent_r17,
-    ul_and_dl: *root.FrequencyComponent_r17,
+    ul: root.FrequencyComponent_r17,
+    dl: root.FrequencyComponent_r17,
+    ul_and_dl: root.FrequencyComponent_r17,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,47 +37,43 @@ pub const DefaultDC_Location_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn DefaultDC_Location_r17VariantIndex(v: *const DefaultDC_Location_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ul => 0,
-        .dl => 1,
-        .ul_and_dl => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DefaultDC_Location_r17) runtime.Error!void {
     b.setPath("DefaultDC_Location_r17");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ul => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("DefaultDC_Location_r17.ul");
-            try internal.encode_FrequencyComponent_r17(b, &payload.*);
+            try internal.encode_FrequencyComponent_r17(b, &payload);
             return;
         },
         .dl => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("DefaultDC_Location_r17.dl");
-            try internal.encode_FrequencyComponent_r17(b, &payload.*);
+            try internal.encode_FrequencyComponent_r17(b, &payload);
             return;
         },
         .ul_and_dl => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("DefaultDC_Location_r17.ulAndDL");
-            try internal.encode_FrequencyComponent_r17(b, &payload.*);
+            try internal.encode_FrequencyComponent_r17(b, &payload);
             return;
         },
     }
@@ -91,27 +87,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DefaultDC_Location_r17 {
     switch (idx) {
         0 => {
             b.setPath("DefaultDC_Location_r17.ul");
-            var _val: root.FrequencyComponent_r17 = undefined;
-            _val = try internal.decode_FrequencyComponent_r17(b);
-            const _ptr = try b.create(root.FrequencyComponent_r17);
-            _ptr.* = _val;
-            return .{ .ul = _ptr };
+            return .{ .ul = try internal.decode_FrequencyComponent_r17(b) };
         },
         1 => {
             b.setPath("DefaultDC_Location_r17.dl");
-            var _val: root.FrequencyComponent_r17 = undefined;
-            _val = try internal.decode_FrequencyComponent_r17(b);
-            const _ptr = try b.create(root.FrequencyComponent_r17);
-            _ptr.* = _val;
-            return .{ .dl = _ptr };
+            return .{ .dl = try internal.decode_FrequencyComponent_r17(b) };
         },
         2 => {
             b.setPath("DefaultDC_Location_r17.ulAndDL");
-            var _val: root.FrequencyComponent_r17 = undefined;
-            _val = try internal.decode_FrequencyComponent_r17(b);
-            const _ptr = try b.create(root.FrequencyComponent_r17);
-            _ptr.* = _val;
-            return .{ .ul_and_dl = _ptr };
+            return .{ .ul_and_dl = try internal.decode_FrequencyComponent_r17(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

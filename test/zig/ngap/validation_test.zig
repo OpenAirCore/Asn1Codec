@@ -10,8 +10,8 @@ test "ngap validation mandatory mismatch and duplicate" {
         .criticality = m.CriticalityReject,
     };
     try std.testing.expectError(error.ConstraintViolation, ie.validate());
-    var val: m.RAN_UE_NGAP_ID = 3;
-    ie.value = .{ .ran_ue_ngap_id = &val };
+    const val: m.RAN_UE_NGAP_ID = 3;
+    ie.value = .{ .ran_ue_ngap_id = val };
     try ie.validate();
     ie.criticality = m.CriticalityIgnore;
     try std.testing.expectError(error.ConstraintViolation, ie.validate());

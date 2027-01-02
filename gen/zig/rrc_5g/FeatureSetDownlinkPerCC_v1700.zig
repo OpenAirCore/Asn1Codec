@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FeatureSetDownlinkPerCC_v1700_BroadcastSCell_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlinkPerCC_v1700_MaxNumberMIMO_LayersMulticastPDSCH_r17 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, };
-pub const FeatureSetDownlinkPerCC_v1700_DynamicMulticastSCell_r17 = enum(i64) { supported = 0, };
-
 // FeatureSetDownlinkPerCC_v1700 is a SEQUENCE type
 pub const FeatureSetDownlinkPerCC_v1700 = struct {
+    pub const BroadcastSCell_r17Enum = enum(i64) { supported = 0, };
+    pub const MaxNumberMIMO_LayersMulticastPDSCH_r17Enum = enum(i64) { n2 = 0, n4 = 1, n8 = 2, };
+    pub const DynamicMulticastSCell_r17Enum = enum(i64) { supported = 0, };
     supported_min_bandwidth_dl_r17: ?root.SupportedBandwidth_v1700 = null,
-    broadcast_s_cell_r17: ?FeatureSetDownlinkPerCC_v1700_BroadcastSCell_r17 = null,
-    max_number_mimo_layers_multicast_pdsch_r17: ?FeatureSetDownlinkPerCC_v1700_MaxNumberMIMO_LayersMulticastPDSCH_r17 = null,
-    dynamic_multicast_s_cell_r17: ?FeatureSetDownlinkPerCC_v1700_DynamicMulticastSCell_r17 = null,
+    broadcast_s_cell_r17: ?FeatureSetDownlinkPerCC_v1700.BroadcastSCell_r17Enum = null,
+    max_number_mimo_layers_multicast_pdsch_r17: ?FeatureSetDownlinkPerCC_v1700.MaxNumberMIMO_LayersMulticastPDSCH_r17Enum = null,
+    dynamic_multicast_s_cell_r17: ?FeatureSetDownlinkPerCC_v1700.DynamicMulticastSCell_r17Enum = null,
     supported_bandwidth_dl_v1710: ?root.SupportedBandwidth_v1700 = null,
     supported_crs_interf_mitigation_r17: ?root.CRS_InterfMitigation_r17 = null,
 
@@ -43,10 +42,18 @@ pub const FeatureSetDownlinkPerCC_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,14 +70,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlinkPerCC_v1700) 
     if (v.supported_min_bandwidth_dl_r17 != null) {
         b.setPath("FeatureSetDownlinkPerCC_v1700.supportedMinBandwidthDL-r17");
         if (v.supported_min_bandwidth_dl_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SupportedBandwidth_v1700(b, &val.*);
         }
     }
     if (v.broadcast_s_cell_r17 != null) {
         b.setPath("FeatureSetDownlinkPerCC_v1700.broadcastSCell-r17");
         if (v.broadcast_s_cell_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_869: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_869, 1);
         }
@@ -78,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlinkPerCC_v1700) 
     if (v.max_number_mimo_layers_multicast_pdsch_r17 != null) {
         b.setPath("FeatureSetDownlinkPerCC_v1700.maxNumberMIMO-LayersMulticastPDSCH-r17");
         if (v.max_number_mimo_layers_multicast_pdsch_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_870: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_870, 3);
         }
@@ -86,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlinkPerCC_v1700) 
     if (v.dynamic_multicast_s_cell_r17 != null) {
         b.setPath("FeatureSetDownlinkPerCC_v1700.dynamicMulticastSCell-r17");
         if (v.dynamic_multicast_s_cell_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_871: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_871, 1);
         }
@@ -94,14 +97,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlinkPerCC_v1700) 
     if (v.supported_bandwidth_dl_v1710 != null) {
         b.setPath("FeatureSetDownlinkPerCC_v1700.supportedBandwidthDL-v1710");
         if (v.supported_bandwidth_dl_v1710) |*val| {
-            runtime.ignore(val);
             try internal.encode_SupportedBandwidth_v1700(b, &val.*);
         }
     }
     if (v.supported_crs_interf_mitigation_r17 != null) {
         b.setPath("FeatureSetDownlinkPerCC_v1700.supportedCRS-InterfMitigation-r17");
         if (v.supported_crs_interf_mitigation_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CRS_InterfMitigation_r17(b, &val.*);
         }
     }
@@ -160,5 +161,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDownlinkPerCC_v17
 
 pub fn validateImpl(v: *const FeatureSetDownlinkPerCC_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

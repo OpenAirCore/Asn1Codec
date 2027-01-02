@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // ShortNonIntegerDRXCycleLength is an ENUMERATED type
 pub const ShortNonIntegerDRXCycleLength = enum(i64) {
@@ -49,27 +47,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ShortNonIntegerDRXCycleLeng
         const _raw = std.math.add(i64, 17, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 16);
-    return switch (_raw) {
-        0 => .ms1001over240,
-        1 => .ms25over6,
-        2 => .ms25over3,
-        3 => .ms1001over120,
-        4 => .ms100over9,
-        5 => .ms25over2,
-        6 => .ms40over3,
-        7 => .ms125over9,
-        8 => .ms50over3,
-        9 => .ms1001over60,
-        10 => .ms125over6,
-        11 => .ms200over9,
-        12 => .ms100over3,
-        13 => .ms1001over30,
-        14 => .ms125over3,
-        15 => .ms1001over24,
-        16 => .ms200over3,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 16));
 }
 
 pub fn validateImpl(v: *const ShortNonIntegerDRXCycleLength) runtime.Error!void { _ = v; }

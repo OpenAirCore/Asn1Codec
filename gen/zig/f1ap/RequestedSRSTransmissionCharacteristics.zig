@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RequestedSRSTransmissionCharacteristics_ResourceType = enum(i64) { periodic = 0, semi_persistent = 1, aperiodic = 2, _, };
-
 // RequestedSRSTransmissionCharacteristics is a SEQUENCE type
 pub const RequestedSRSTransmissionCharacteristics = struct {
+    pub const ResourceTypeEnum = enum(i64) { periodic = 0, semi_persistent = 1, aperiodic = 2, _, };
     number_of_transmissions: ?i64 = null,
-    resource_type: RequestedSRSTransmissionCharacteristics_ResourceType = @as(RequestedSRSTransmissionCharacteristics_ResourceType, .periodic),
+    resource_type: RequestedSRSTransmissionCharacteristics.ResourceTypeEnum = .periodic,
     bandwidth_srs: root.BandwidthSRS = .{ .none = {} },
     srs_resource_set_list: ?root.SRSResourceSetList = null,
     ssb_information: ?root.SSBInformation = null,
@@ -41,10 +40,18 @@ pub const RequestedSRSTransmissionCharacteristics = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,8 +66,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedSRSTransmissionCharact
     if (v.number_of_transmissions != null) {
         b.setPath("RequestedSRSTransmissionCharacteristics.numberOfTransmissions");
         if (v.number_of_transmissions) |*val| {
-            runtime.ignore(val);
-            try b.encodeExtensibleInt(@as(i64, val.*), 0, 500);
+            try b.encodeExtensibleInt(val.*, 0, 500);
         }
     }
     b.setPath("RequestedSRSTransmissionCharacteristics.resourceType");
@@ -77,21 +83,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedSRSTransmissionCharact
     if (v.srs_resource_set_list != null) {
         b.setPath("RequestedSRSTransmissionCharacteristics.sRSResourceSetList");
         if (v.srs_resource_set_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_SRSResourceSetList(b, &val.*);
         }
     }
     if (v.ssb_information != null) {
         b.setPath("RequestedSRSTransmissionCharacteristics.sSBInformation");
         if (v.ssb_information) |*val| {
-            runtime.ignore(val);
             try internal.encode_SSBInformation(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("RequestedSRSTransmissionCharacteristics.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.RequestedSRSTransmissionCharacteristics_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_RequestedSRSTransmissionCharacteristics_ExtIEs);
         }
     }
@@ -147,12 +150,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
 
 pub fn validateImpl(v: *const RequestedSRSTransmissionCharacteristics) runtime.Error!void {
     if (v.ie_extensions) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_RequestedSRSTransmissionCharacteristics_ExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_RequestedSRSTransmissionCharacteristics_ExtIEs);
     }
-    return;
 }

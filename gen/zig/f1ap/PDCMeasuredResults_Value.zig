@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // PDCMeasuredResults_Value is a CHOICE type
 pub const PDCMeasuredResults_Value = union(enum) {
     none: void,
-    pdc_tadv_nr: *root.PDC_TADV_NR,
-    pdc_rx_tx_time_diff: *root.PDC_RxTxTimeDiff,
+    pdc_tadv_nr: root.PDC_TADV_NR,
+    pdc_rx_tx_time_diff: root.PDC_RxTxTimeDiff,
     choice_extension: []root.PDCMeasuredResults_Value_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,44 +37,40 @@ pub const PDCMeasuredResults_Value = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PDCMeasuredResults_ValueVariantIndex(v: *const PDCMeasuredResults_Value) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .pdc_tadv_nr => 0,
-        .pdc_rx_tx_time_diff => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCMeasuredResults_Value) runtime.Error!void {
     b.setPath("PDCMeasuredResults_Value");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .pdc_tadv_nr => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("PDCMeasuredResults_Value.pDC-TADV-NR");
-            try internal.encode_PDC_TADV_NR(b, &payload.*);
+            try internal.encode_PDC_TADV_NR(b, &payload);
             return;
         },
         .pdc_rx_tx_time_diff => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("PDCMeasuredResults_Value.pDC-RxTxTimeDiff");
-            try internal.encode_PDC_RxTxTimeDiff(b, &payload.*);
+            try internal.encode_PDC_RxTxTimeDiff(b, &payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("PDCMeasuredResults_Value.choice-extension");
             try runtime.encodeList(b, root.PDCMeasuredResults_Value_ExtIEs, payload, 0, -1, false, internal.encode_PDCMeasuredResults_Value_ExtIEs);
@@ -91,19 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCMeasuredResults_Value {
     switch (idx) {
         0 => {
             b.setPath("PDCMeasuredResults_Value.pDC-TADV-NR");
-            var _val: root.PDC_TADV_NR = undefined;
-            _val = try internal.decode_PDC_TADV_NR(b);
-            const _ptr = try b.create(root.PDC_TADV_NR);
-            _ptr.* = _val;
-            return .{ .pdc_tadv_nr = _ptr };
+            return .{ .pdc_tadv_nr = try internal.decode_PDC_TADV_NR(b) };
         },
         1 => {
             b.setPath("PDCMeasuredResults_Value.pDC-RxTxTimeDiff");
-            var _val: root.PDC_RxTxTimeDiff = undefined;
-            _val = try internal.decode_PDC_RxTxTimeDiff(b);
-            const _ptr = try b.create(root.PDC_RxTxTimeDiff);
-            _ptr.* = _val;
-            return .{ .pdc_rx_tx_time_diff = _ptr };
+            return .{ .pdc_rx_tx_time_diff = try internal.decode_PDC_RxTxTimeDiff(b) };
         },
         2 => {
             b.setPath("PDCMeasuredResults_Value.choice-extension");

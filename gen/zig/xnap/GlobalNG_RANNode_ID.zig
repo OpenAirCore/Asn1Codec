@@ -37,44 +37,40 @@ pub const GlobalNG_RANNode_ID = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn GlobalNG_RANNode_IDVariantIndex(v: *const GlobalNG_RANNode_ID) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .gnb => 0,
-        .ng_e_nb => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GlobalNG_RANNode_ID) runtime.Error!void {
     b.setPath("GlobalNG_RANNode_ID");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .gnb => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("GlobalNG_RANNode_ID.gNB");
             try internal.encode_GlobalgNB_ID(b, &payload.*);
             return;
         },
         .ng_e_nb => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("GlobalNG_RANNode_ID.ng-eNB");
             try internal.encode_GlobalngeNB_ID(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("GlobalNG_RANNode_ID.choice-extension");
             try runtime.encodeList(b, root.GlobalNG_RANNode_ID_ExtIEs, payload, 0, -1, false, internal.encode_GlobalNG_RANNode_ID_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GlobalNG_RANNode_ID {
     switch (idx) {
         0 => {
             b.setPath("GlobalNG_RANNode_ID.gNB");
-            var _val: root.GlobalgNB_ID = undefined;
-            _val = try internal.decode_GlobalgNB_ID(b);
+            const _val = try internal.decode_GlobalgNB_ID(b);
             const _ptr = try b.create(root.GlobalgNB_ID);
             _ptr.* = _val;
             return .{ .gnb = _ptr };
         },
         1 => {
             b.setPath("GlobalNG_RANNode_ID.ng-eNB");
-            var _val: root.GlobalngeNB_ID = undefined;
-            _val = try internal.decode_GlobalngeNB_ID(b);
+            const _val = try internal.decode_GlobalngeNB_ID(b);
             const _ptr = try b.create(root.GlobalngeNB_ID);
             _ptr.* = _val;
             return .{ .ng_e_nb = _ptr };

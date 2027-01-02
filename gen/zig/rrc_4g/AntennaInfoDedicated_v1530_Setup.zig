@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const AntennaInfoDedicated_v1530_Setup_Ue_TxAntennaSelection_SRS_2T4R_NrOfPairs_r15 = enum(i64) { two = 0, three = 1, };
 
 // AntennaInfoDedicated_v1530_Setup is a CHOICE type
 pub const AntennaInfoDedicated_v1530_Setup = union(enum) {
+    pub const Ue_TxAntennaSelection_SRS_2T4R_NrOfPairs_r15Enum = enum(i64) { two = 0, three = 1, };
     none: void,
     ue_tx_antenna_selection_srs_1_t4_r_config_r15: void,
-    ue_tx_antenna_selection_srs_2_t4_r_nr_of_pairs_r15: AntennaInfoDedicated_v1530_Setup_Ue_TxAntennaSelection_SRS_2T4R_NrOfPairs_r15,
+    ue_tx_antenna_selection_srs_2_t4_r_nr_of_pairs_r15: AntennaInfoDedicated_v1530_Setup.Ue_TxAntennaSelection_SRS_2T4R_NrOfPairs_r15Enum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,22 +36,22 @@ pub const AntennaInfoDedicated_v1530_Setup = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn AntennaInfoDedicated_v1530_SetupVariantIndex(v: *const AntennaInfoDedicated_v1530_Setup) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ue_tx_antenna_selection_srs_1_t4_r_config_r15 => 0,
-        .ue_tx_antenna_selection_srs_2_t4_r_nr_of_pairs_r15 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AntennaInfoDedicated_v1530_Setup) runtime.Error!void {
     b.setPath("AntennaInfoDedicated_v1530_Setup");
@@ -66,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AntennaInfoDedicated_v1530_Setu
             return;
         },
         .ue_tx_antenna_selection_srs_2_t4_r_nr_of_pairs_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("AntennaInfoDedicated_v1530_Setup.ue-TxAntennaSelection-SRS-2T4R-NrOfPairs-r15");
             const _enum_int_1679: i64 = @intFromEnum(payload);
@@ -89,9 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AntennaInfoDedicated_v1530_
         },
         1 => {
             b.setPath("AntennaInfoDedicated_v1530_Setup.ue-TxAntennaSelection-SRS-2T4R-NrOfPairs-r15");
-            var _val: AntennaInfoDedicated_v1530_Setup_Ue_TxAntennaSelection_SRS_2T4R_NrOfPairs_r15 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(2));
-            return .{ .ue_tx_antenna_selection_srs_2_t4_r_nr_of_pairs_r15 = _val };
+            return .{ .ue_tx_antenna_selection_srs_2_t4_r_nr_of_pairs_r15 = @enumFromInt(try b.decodeEnumerated(2)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

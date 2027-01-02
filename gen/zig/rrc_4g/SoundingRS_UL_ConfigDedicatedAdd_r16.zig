@@ -36,10 +36,18 @@ pub const SoundingRS_UL_ConfigDedicatedAdd_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,18 +58,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SoundingRS_UL_ConfigDedicatedAd
     try b.encodeBoolean(v.srs_config_ap_dci_format4_r16 != null);
     try b.encodeBoolean(v.srs_activate_ap_r13 != null);
     b.setPath("SoundingRS_UL_ConfigDedicatedAdd_r16.srs-ConfigIndexAp-r16");
-    try b.encodeConstrainedInt(@as(i64, v.srs_config_index_ap_r16), 0, 31);
+    try b.encodeConstrainedInt(v.srs_config_index_ap_r16, 0, 31);
     if (v.srs_config_ap_dci_format4_r16 != null) {
         b.setPath("SoundingRS_UL_ConfigDedicatedAdd_r16.srs-ConfigApDCI-Format4-r16");
         if (v.srs_config_ap_dci_format4_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SRS_ConfigAdd_r16, val.*, 1, 3, false, internal.encode_SRS_ConfigAdd_r16);
         }
     }
     if (v.srs_activate_ap_r13 != null) {
         b.setPath("SoundingRS_UL_ConfigDedicatedAdd_r16.srs-ActivateAp-r13");
         if (v.srs_activate_ap_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SoundingRS_UL_ConfigDedicatedAdd_r16_Srs_ActivateAp_r13(b, &val.*);
         }
     }
@@ -94,5 +100,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SoundingRS_UL_ConfigDedicat
 
 pub fn validateImpl(v: *const SoundingRS_UL_ConfigDedicatedAdd_r16) runtime.Error!void {
     _ = v;
-    return;
 }

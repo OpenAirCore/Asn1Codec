@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // BroadcastTransportResourceRequestIEsValue is a CHOICE type for BroadcastTransportResourceRequestIEs values
 pub const BroadcastTransportResourceRequestIEsValue = union(enum) {
     none: void,
-    gnb_cu_mbs_f1_ap_id: *root.GNB_CU_MBS_F1AP_ID,
-    gnb_du_mbs_f1_ap_id: *root.GNB_DU_MBS_F1AP_ID,
-    broadcast_mr_bs_transport_request_list: *root.Broadcast_MRBs_Transport_Request_List,
-    f1_u_path_failure: *root.F1U_PathFailure,
+    gnb_cu_mbs_f1_ap_id: root.GNB_CU_MBS_F1AP_ID,
+    gnb_du_mbs_f1_ap_id: root.GNB_DU_MBS_F1AP_ID,
+    broadcast_mr_bs_transport_request_list: root.Broadcast_MRBs_Transport_Request_List,
+    f1_u_path_failure: root.F1U_PathFailure,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +38,18 @@ pub const BroadcastTransportResourceRequestIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,16 +68,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastTransportResourceReque
     switch (v.*) {
         .none => {},
         .gnb_cu_mbs_f1_ap_id => |payload| {
-            try internal.encode_GNB_CU_MBS_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_MBS_F1AP_ID(b, &payload);
         },
         .gnb_du_mbs_f1_ap_id => |payload| {
-            try internal.encode_GNB_DU_MBS_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_MBS_F1AP_ID(b, &payload);
         },
         .broadcast_mr_bs_transport_request_list => |payload| {
-            try internal.encode_Broadcast_MRBs_Transport_Request_List(b, payload);
+            try internal.encode_Broadcast_MRBs_Transport_Request_List(b, &payload);
         },
         .f1_u_path_failure => |payload| {
-            try internal.encode_F1U_PathFailure(b, payload);
+            try internal.encode_F1U_PathFailure(b, &payload);
         },
     }
 }
@@ -81,36 +89,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastTransportResourceR
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_MBS_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_MBS_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_MBS_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_mbs_f1_ap_id = ptr };
+            return .{ .gnb_cu_mbs_f1_ap_id = try internal.decode_GNB_CU_MBS_F1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_MBS_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_MBS_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_DU_MBS_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_mbs_f1_ap_id = ptr };
+            return .{ .gnb_du_mbs_f1_ap_id = try internal.decode_GNB_DU_MBS_F1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Broadcast_MRBs_Transport_Request_List = undefined;
-            val_tmp = try internal.decode_Broadcast_MRBs_Transport_Request_List(b);
-            const ptr = try b.create(root.Broadcast_MRBs_Transport_Request_List);
-            ptr.* = val_tmp;
-            return .{ .broadcast_mr_bs_transport_request_list = ptr };
+            return .{ .broadcast_mr_bs_transport_request_list = try internal.decode_Broadcast_MRBs_Transport_Request_List(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.F1U_PathFailure = undefined;
-            val_tmp = try internal.decode_F1U_PathFailure(b);
-            const ptr = try b.create(root.F1U_PathFailure);
-            ptr.* = val_tmp;
-            return .{ .f1_u_path_failure = ptr };
+            return .{ .f1_u_path_failure = try internal.decode_F1U_PathFailure(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

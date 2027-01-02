@@ -3,18 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const LWA_Parameters_r13_Lwa_r13 = enum(i64) { supported = 0, };
-pub const LWA_Parameters_r13_Lwa_SplitBearer_r13 = enum(i64) { supported = 0, };
-pub const LWA_Parameters_r13_Lwa_BufferSize_r13 = enum(i64) { supported = 0, };
 
 // LWA_Parameters_r13 is a SEQUENCE type
 pub const LWA_Parameters_r13 = struct {
-    lwa_r13: ?LWA_Parameters_r13_Lwa_r13 = null,
-    lwa_split_bearer_r13: ?LWA_Parameters_r13_Lwa_SplitBearer_r13 = null,
+    pub const Lwa_r13Enum = enum(i64) { supported = 0, };
+    pub const Lwa_SplitBearer_r13Enum = enum(i64) { supported = 0, };
+    pub const Lwa_BufferSize_r13Enum = enum(i64) { supported = 0, };
+    lwa_r13: ?LWA_Parameters_r13.Lwa_r13Enum = null,
+    lwa_split_bearer_r13: ?LWA_Parameters_r13.Lwa_SplitBearer_r13Enum = null,
     wlan_mac_address_r13: ?[]u8 = null,
-    lwa_buffer_size_r13: ?LWA_Parameters_r13_Lwa_BufferSize_r13 = null,
+    lwa_buffer_size_r13: ?LWA_Parameters_r13.Lwa_BufferSize_r13Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +39,18 @@ pub const LWA_Parameters_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,7 +65,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LWA_Parameters_r13) runtime.Err
     if (v.lwa_r13 != null) {
         b.setPath("LWA_Parameters_r13.lwa-r13");
         if (v.lwa_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1181: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1181, 1);
         }
@@ -67,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LWA_Parameters_r13) runtime.Err
     if (v.lwa_split_bearer_r13 != null) {
         b.setPath("LWA_Parameters_r13.lwa-SplitBearer-r13");
         if (v.lwa_split_bearer_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1182: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1182, 1);
         }
@@ -75,14 +79,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LWA_Parameters_r13) runtime.Err
     if (v.wlan_mac_address_r13 != null) {
         b.setPath("LWA_Parameters_r13.wlan-MAC-Address-r13");
         if (v.wlan_mac_address_r13) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 6, 6);
         }
     }
     if (v.lwa_buffer_size_r13 != null) {
         b.setPath("LWA_Parameters_r13.lwa-BufferSize-r13");
         if (v.lwa_buffer_size_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1183: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1183, 1);
         }
@@ -128,5 +130,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LWA_Parameters_r13 {
 
 pub fn validateImpl(v: *const LWA_Parameters_r13) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,21 +3,19 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SharedSpectrumChAccessParamsPerBand_v1640_Csi_RSRP_AndRSRQ_MeasWithSSB_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_v1640_Csi_RSRP_AndRSRQ_MeasWithoutSSB_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_v1640_Csi_SINR_Meas_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_v1640_Ssb_AndCSI_RS_RLM_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_v1640_Csi_RS_CFRA_ForHO_r16 = enum(i64) { supported = 0, };
 
 // SharedSpectrumChAccessParamsPerBand_v1640 is a SEQUENCE type
 pub const SharedSpectrumChAccessParamsPerBand_v1640 = struct {
-    csi_rsrp_and_rsrq_meas_with_ssb_r16: ?SharedSpectrumChAccessParamsPerBand_v1640_Csi_RSRP_AndRSRQ_MeasWithSSB_r16 = null,
-    csi_rsrp_and_rsrq_meas_without_ssb_r16: ?SharedSpectrumChAccessParamsPerBand_v1640_Csi_RSRP_AndRSRQ_MeasWithoutSSB_r16 = null,
-    csi_sinr_meas_r16: ?SharedSpectrumChAccessParamsPerBand_v1640_Csi_SINR_Meas_r16 = null,
-    ssb_and_csi_rs_rlm_r16: ?SharedSpectrumChAccessParamsPerBand_v1640_Ssb_AndCSI_RS_RLM_r16 = null,
-    csi_rs_cfra_for_ho_r16: ?SharedSpectrumChAccessParamsPerBand_v1640_Csi_RS_CFRA_ForHO_r16 = null,
+    pub const Csi_RSRP_AndRSRQ_MeasWithSSB_r16Enum = enum(i64) { supported = 0, };
+    pub const Csi_RSRP_AndRSRQ_MeasWithoutSSB_r16Enum = enum(i64) { supported = 0, };
+    pub const Csi_SINR_Meas_r16Enum = enum(i64) { supported = 0, };
+    pub const Ssb_AndCSI_RS_RLM_r16Enum = enum(i64) { supported = 0, };
+    pub const Csi_RS_CFRA_ForHO_r16Enum = enum(i64) { supported = 0, };
+    csi_rsrp_and_rsrq_meas_with_ssb_r16: ?SharedSpectrumChAccessParamsPerBand_v1640.Csi_RSRP_AndRSRQ_MeasWithSSB_r16Enum = null,
+    csi_rsrp_and_rsrq_meas_without_ssb_r16: ?SharedSpectrumChAccessParamsPerBand_v1640.Csi_RSRP_AndRSRQ_MeasWithoutSSB_r16Enum = null,
+    csi_sinr_meas_r16: ?SharedSpectrumChAccessParamsPerBand_v1640.Csi_SINR_Meas_r16Enum = null,
+    ssb_and_csi_rs_rlm_r16: ?SharedSpectrumChAccessParamsPerBand_v1640.Ssb_AndCSI_RS_RLM_r16Enum = null,
+    csi_rs_cfra_for_ho_r16: ?SharedSpectrumChAccessParamsPerBand_v1640.Csi_RS_CFRA_ForHO_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +42,18 @@ pub const SharedSpectrumChAccessParamsPerBand_v1640 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.csi_rsrp_and_rsrq_meas_with_ssb_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_v1640.csi-RSRP-AndRSRQ-MeasWithSSB-r16");
         if (v.csi_rsrp_and_rsrq_meas_with_ssb_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1745: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1745, 1);
         }
@@ -71,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.csi_rsrp_and_rsrq_meas_without_ssb_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_v1640.csi-RSRP-AndRSRQ-MeasWithoutSSB-r16");
         if (v.csi_rsrp_and_rsrq_meas_without_ssb_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1746: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1746, 1);
         }
@@ -79,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.csi_sinr_meas_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_v1640.csi-SINR-Meas-r16");
         if (v.csi_sinr_meas_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1747: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1747, 1);
         }
@@ -87,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ssb_and_csi_rs_rlm_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_v1640.ssb-AndCSI-RS-RLM-r16");
         if (v.ssb_and_csi_rs_rlm_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1748: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1748, 1);
         }
@@ -95,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.csi_rs_cfra_for_ho_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_v1640.csi-RS-CFRA-ForHO-r16");
         if (v.csi_rs_cfra_for_ho_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1749: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1749, 1);
         }
@@ -148,5 +149,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SharedSpectrumChAccessParam
 
 pub fn validateImpl(v: *const SharedSpectrumChAccessParamsPerBand_v1640) runtime.Error!void {
     _ = v;
-    return;
 }

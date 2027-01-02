@@ -37,44 +37,40 @@ pub const MDTModeNr = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MDTModeNrVariantIndex(v: *const MDTModeNr) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .immediate_mdt_nr => 0,
-        .logged_mdt_nr => 1,
-        .choice_extensions => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MDTModeNr) runtime.Error!void {
     b.setPath("MDTModeNr");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .immediate_mdt_nr => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("MDTModeNr.immediateMDTNr");
             try internal.encode_ImmediateMDTNr(b, &payload.*);
             return;
         },
         .logged_mdt_nr => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("MDTModeNr.loggedMDTNr");
             try internal.encode_LoggedMDTNr(b, &payload.*);
             return;
         },
         .choice_extensions => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("MDTModeNr.choice-Extensions");
             try runtime.encodeList(b, root.MDTModeNr_ExtIEs, payload, 0, -1, false, internal.encode_MDTModeNr_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MDTModeNr {
     switch (idx) {
         0 => {
             b.setPath("MDTModeNr.immediateMDTNr");
-            var _val: root.ImmediateMDTNr = undefined;
-            _val = try internal.decode_ImmediateMDTNr(b);
+            const _val = try internal.decode_ImmediateMDTNr(b);
             const _ptr = try b.create(root.ImmediateMDTNr);
             _ptr.* = _val;
             return .{ .immediate_mdt_nr = _ptr };
         },
         1 => {
             b.setPath("MDTModeNr.loggedMDTNr");
-            var _val: root.LoggedMDTNr = undefined;
-            _val = try internal.decode_LoggedMDTNr(b);
+            const _val = try internal.decode_LoggedMDTNr(b);
             const _ptr = try b.create(root.LoggedMDTNr);
             _ptr.* = _val;
             return .{ .logged_mdt_nr = _ptr };

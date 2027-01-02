@@ -5,26 +5,25 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ControlResourceSet_PrecoderGranularity = enum(i64) { same_as_reg_bundle = 0, all_contiguous_r_bs = 1, };
-pub const ControlResourceSet_Tci_PresentInDCI = enum(i64) { enabled = 0, };
-pub const ControlResourceSet_FollowUnifiedTCIstate_r17 = enum(i64) { enabled = 0, };
-
 // ControlResourceSet is a SEQUENCE type
 pub const ControlResourceSet = struct {
+    pub const PrecoderGranularityEnum = enum(i64) { same_as_reg_bundle = 0, all_contiguous_r_bs = 1, };
+    pub const Tci_PresentInDCIEnum = enum(i64) { enabled = 0, };
+    pub const FollowUnifiedTCIstate_r17Enum = enum(i64) { enabled = 0, };
     control_resource_set_id: root.ControlResourceSetId = 0,
     frequency_domain_resources: runtime.BitString = .{},
     duration: i64 = 0,
     cce_reg_mapping_type: root.ControlResourceSet_Cce_REG_MappingType = .{ .none = {} },
-    precoder_granularity: ControlResourceSet_PrecoderGranularity = @as(ControlResourceSet_PrecoderGranularity, .same_as_reg_bundle),
+    precoder_granularity: ControlResourceSet.PrecoderGranularityEnum = .same_as_reg_bundle,
     tci_states_pdcch_to_add_list: ?[]root.TCI_StateId = null,
     tci_states_pdcch_to_release_list: ?[]root.TCI_StateId = null,
-    tci_present_in_dci: ?ControlResourceSet_Tci_PresentInDCI = null,
+    tci_present_in_dci: ?ControlResourceSet.Tci_PresentInDCIEnum = null,
     pdcch_dmrs_scrambling_id: ?i64 = null,
     rb_offset_r16: ?i64 = null,
     tci_present_dci_1_2_r16: ?i64 = null,
     coreset_pool_index_r16: ?i64 = null,
     control_resource_set_id_v1610: ?root.ControlResourceSetId_v1610 = null,
-    follow_unified_tc_istate_r17: ?ControlResourceSet_FollowUnifiedTCIstate_r17 = null,
+    follow_unified_tc_istate_r17: ?ControlResourceSet.FollowUnifiedTCIstate_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -54,10 +53,18 @@ pub const ControlResourceSet = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -81,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ControlResourceSet) runtime.Err
     b.setPath("ControlResourceSet.frequencyDomainResources");
     try b.encodeBitString((v.frequency_domain_resources).data, 45, 45, 45);
     b.setPath("ControlResourceSet.duration");
-    try b.encodeConstrainedInt(@as(i64, v.duration), 1, root.maxCoReSetDuration);
+    try b.encodeConstrainedInt(v.duration, 1, root.maxCoReSetDuration);
     b.setPath("ControlResourceSet.cce-REG-MappingType");
     try internal.encode_ControlResourceSet_Cce_REG_MappingType(b, &v.cce_reg_mapping_type);
     b.setPath("ControlResourceSet.precoderGranularity");
@@ -90,21 +97,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ControlResourceSet) runtime.Err
     if (v.tci_states_pdcch_to_add_list != null) {
         b.setPath("ControlResourceSet.tci-StatesPDCCH-ToAddList");
         if (v.tci_states_pdcch_to_add_list) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.TCI_StateId, val.*, 1, 64, false, internal.encode_TCI_StateId);
         }
     }
     if (v.tci_states_pdcch_to_release_list != null) {
         b.setPath("ControlResourceSet.tci-StatesPDCCH-ToReleaseList");
         if (v.tci_states_pdcch_to_release_list) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.TCI_StateId, val.*, 1, 64, false, internal.encode_TCI_StateId);
         }
     }
     if (v.tci_present_in_dci != null) {
         b.setPath("ControlResourceSet.tci-PresentInDCI");
         if (v.tci_present_in_dci) |*val| {
-            runtime.ignore(val);
             const _enum_int_228: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_228, 1);
         }
@@ -112,15 +116,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ControlResourceSet) runtime.Err
     if (v.pdcch_dmrs_scrambling_id != null) {
         b.setPath("ControlResourceSet.pdcch-DMRS-ScramblingID");
         if (v.pdcch_dmrs_scrambling_id) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 65535);
+            try b.encodeConstrainedInt(val.*, 0, 65535);
         }
     }
     if (has_extensions) {
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -128,8 +133,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ControlResourceSet) runtime.Err
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -145,28 +148,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ControlResourceSet) runtime.Err
             if (v.rb_offset_r16 != null) {
                 group_payload_0.setPath("ControlResourceSet.rb-Offset-r16");
                 if (v.rb_offset_r16) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 5);
+                    try group_payload_0.encodeConstrainedInt(val.*, 0, 5);
                 }
             }
             if (v.tci_present_dci_1_2_r16 != null) {
                 group_payload_0.setPath("ControlResourceSet.tci-PresentDCI-1-2-r16");
                 if (v.tci_present_dci_1_2_r16) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 1, 3);
+                    try group_payload_0.encodeConstrainedInt(val.*, 1, 3);
                 }
             }
             if (v.coreset_pool_index_r16 != null) {
                 group_payload_0.setPath("ControlResourceSet.coresetPoolIndex-r16");
                 if (v.coreset_pool_index_r16) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                    try group_payload_0.encodeConstrainedInt(val.*, 0, 1);
                 }
             }
             if (v.control_resource_set_id_v1610 != null) {
                 group_payload_0.setPath("ControlResourceSet.controlResourceSetId-v1610");
                 if (v.control_resource_set_id_v1610) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ControlResourceSetId_v1610(group_payload_0, &val.*);
                 }
             }
@@ -187,7 +186,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ControlResourceSet) runtime.Err
             if (v.follow_unified_tc_istate_r17 != null) {
                 group_payload_1.setPath("ControlResourceSet.followUnifiedTCIstate-r17");
                 if (v.follow_unified_tc_istate_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_229: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_229, 1);
                 }
@@ -269,7 +267,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ControlResourceSet {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -331,5 +329,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ControlResourceSet {
 
 pub fn validateImpl(v: *const ControlResourceSet) runtime.Error!void {
     _ = v;
-    return;
 }

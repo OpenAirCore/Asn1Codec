@@ -3,31 +3,29 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CE_MultiTB_Parameters_r16_Pdsch_MultiTB_CE_ModeA_r16 = enum(i64) { supported = 0, };
-pub const CE_MultiTB_Parameters_r16_Pdsch_MultiTB_CE_ModeB_r16 = enum(i64) { supported = 0, };
-pub const CE_MultiTB_Parameters_r16_Pusch_MultiTB_CE_ModeA_r16 = enum(i64) { supported = 0, };
-pub const CE_MultiTB_Parameters_r16_Pusch_MultiTB_CE_ModeB_r16 = enum(i64) { supported = 0, };
-pub const CE_MultiTB_Parameters_r16_Ce_MultiTB_64QAM_r16 = enum(i64) { supported = 0, };
-pub const CE_MultiTB_Parameters_r16_Ce_MultiTB_EarlyTermination_r16 = enum(i64) { supported = 0, };
-pub const CE_MultiTB_Parameters_r16_Ce_MultiTB_FrequencyHopping_r16 = enum(i64) { supported = 0, };
-pub const CE_MultiTB_Parameters_r16_Ce_MultiTB_HARQ_AckBundling_r16 = enum(i64) { supported = 0, };
-pub const CE_MultiTB_Parameters_r16_Ce_MultiTB_Interleaving_r16 = enum(i64) { supported = 0, };
-pub const CE_MultiTB_Parameters_r16_Ce_MultiTB_SubPRB_r16 = enum(i64) { supported = 0, };
 
 // CE_MultiTB_Parameters_r16 is a SEQUENCE type
 pub const CE_MultiTB_Parameters_r16 = struct {
-    pdsch_multi_tb_ce_mode_a_r16: ?CE_MultiTB_Parameters_r16_Pdsch_MultiTB_CE_ModeA_r16 = null,
-    pdsch_multi_tb_ce_mode_b_r16: ?CE_MultiTB_Parameters_r16_Pdsch_MultiTB_CE_ModeB_r16 = null,
-    pusch_multi_tb_ce_mode_a_r16: ?CE_MultiTB_Parameters_r16_Pusch_MultiTB_CE_ModeA_r16 = null,
-    pusch_multi_tb_ce_mode_b_r16: ?CE_MultiTB_Parameters_r16_Pusch_MultiTB_CE_ModeB_r16 = null,
-    ce_multi_tb_64_qam_r16: ?CE_MultiTB_Parameters_r16_Ce_MultiTB_64QAM_r16 = null,
-    ce_multi_tb_early_termination_r16: ?CE_MultiTB_Parameters_r16_Ce_MultiTB_EarlyTermination_r16 = null,
-    ce_multi_tb_frequency_hopping_r16: ?CE_MultiTB_Parameters_r16_Ce_MultiTB_FrequencyHopping_r16 = null,
-    ce_multi_tb_harq_ack_bundling_r16: ?CE_MultiTB_Parameters_r16_Ce_MultiTB_HARQ_AckBundling_r16 = null,
-    ce_multi_tb_interleaving_r16: ?CE_MultiTB_Parameters_r16_Ce_MultiTB_Interleaving_r16 = null,
-    ce_multi_tb_sub_prb_r16: ?CE_MultiTB_Parameters_r16_Ce_MultiTB_SubPRB_r16 = null,
+    pub const Pdsch_MultiTB_CE_ModeA_r16Enum = enum(i64) { supported = 0, };
+    pub const Pdsch_MultiTB_CE_ModeB_r16Enum = enum(i64) { supported = 0, };
+    pub const Pusch_MultiTB_CE_ModeA_r16Enum = enum(i64) { supported = 0, };
+    pub const Pusch_MultiTB_CE_ModeB_r16Enum = enum(i64) { supported = 0, };
+    pub const Ce_MultiTB_64QAM_r16Enum = enum(i64) { supported = 0, };
+    pub const Ce_MultiTB_EarlyTermination_r16Enum = enum(i64) { supported = 0, };
+    pub const Ce_MultiTB_FrequencyHopping_r16Enum = enum(i64) { supported = 0, };
+    pub const Ce_MultiTB_HARQ_AckBundling_r16Enum = enum(i64) { supported = 0, };
+    pub const Ce_MultiTB_Interleaving_r16Enum = enum(i64) { supported = 0, };
+    pub const Ce_MultiTB_SubPRB_r16Enum = enum(i64) { supported = 0, };
+    pdsch_multi_tb_ce_mode_a_r16: ?CE_MultiTB_Parameters_r16.Pdsch_MultiTB_CE_ModeA_r16Enum = null,
+    pdsch_multi_tb_ce_mode_b_r16: ?CE_MultiTB_Parameters_r16.Pdsch_MultiTB_CE_ModeB_r16Enum = null,
+    pusch_multi_tb_ce_mode_a_r16: ?CE_MultiTB_Parameters_r16.Pusch_MultiTB_CE_ModeA_r16Enum = null,
+    pusch_multi_tb_ce_mode_b_r16: ?CE_MultiTB_Parameters_r16.Pusch_MultiTB_CE_ModeB_r16Enum = null,
+    ce_multi_tb_64_qam_r16: ?CE_MultiTB_Parameters_r16.Ce_MultiTB_64QAM_r16Enum = null,
+    ce_multi_tb_early_termination_r16: ?CE_MultiTB_Parameters_r16.Ce_MultiTB_EarlyTermination_r16Enum = null,
+    ce_multi_tb_frequency_hopping_r16: ?CE_MultiTB_Parameters_r16.Ce_MultiTB_FrequencyHopping_r16Enum = null,
+    ce_multi_tb_harq_ack_bundling_r16: ?CE_MultiTB_Parameters_r16.Ce_MultiTB_HARQ_AckBundling_r16Enum = null,
+    ce_multi_tb_interleaving_r16: ?CE_MultiTB_Parameters_r16.Ce_MultiTB_Interleaving_r16Enum = null,
+    ce_multi_tb_sub_prb_r16: ?CE_MultiTB_Parameters_r16.Ce_MultiTB_SubPRB_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -54,10 +52,18 @@ pub const CE_MultiTB_Parameters_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -78,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_MultiTB_Parameters_r16) runt
     if (v.pdsch_multi_tb_ce_mode_a_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.pdsch-MultiTB-CE-ModeA-r16");
         if (v.pdsch_multi_tb_ce_mode_a_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1142: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1142, 1);
         }
@@ -86,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_MultiTB_Parameters_r16) runt
     if (v.pdsch_multi_tb_ce_mode_b_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.pdsch-MultiTB-CE-ModeB-r16");
         if (v.pdsch_multi_tb_ce_mode_b_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1143: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1143, 1);
         }
@@ -94,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_MultiTB_Parameters_r16) runt
     if (v.pusch_multi_tb_ce_mode_a_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.pusch-MultiTB-CE-ModeA-r16");
         if (v.pusch_multi_tb_ce_mode_a_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1144: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1144, 1);
         }
@@ -102,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_MultiTB_Parameters_r16) runt
     if (v.pusch_multi_tb_ce_mode_b_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.pusch-MultiTB-CE-ModeB-r16");
         if (v.pusch_multi_tb_ce_mode_b_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1145: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1145, 1);
         }
@@ -110,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_MultiTB_Parameters_r16) runt
     if (v.ce_multi_tb_64_qam_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-64QAM-r16");
         if (v.ce_multi_tb_64_qam_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1146: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1146, 1);
         }
@@ -118,7 +119,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_MultiTB_Parameters_r16) runt
     if (v.ce_multi_tb_early_termination_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-EarlyTermination-r16");
         if (v.ce_multi_tb_early_termination_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1147: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1147, 1);
         }
@@ -126,7 +126,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_MultiTB_Parameters_r16) runt
     if (v.ce_multi_tb_frequency_hopping_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-FrequencyHopping-r16");
         if (v.ce_multi_tb_frequency_hopping_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1148: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1148, 1);
         }
@@ -134,7 +133,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_MultiTB_Parameters_r16) runt
     if (v.ce_multi_tb_harq_ack_bundling_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-HARQ-AckBundling-r16");
         if (v.ce_multi_tb_harq_ack_bundling_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1149: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1149, 1);
         }
@@ -142,7 +140,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_MultiTB_Parameters_r16) runt
     if (v.ce_multi_tb_interleaving_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-Interleaving-r16");
         if (v.ce_multi_tb_interleaving_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1150: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1150, 1);
         }
@@ -150,7 +147,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_MultiTB_Parameters_r16) runt
     if (v.ce_multi_tb_sub_prb_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-SubPRB-r16");
         if (v.ce_multi_tb_sub_prb_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1151: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1151, 1);
         }
@@ -238,5 +234,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CE_MultiTB_Parameters_r16 {
 
 pub fn validateImpl(v: *const CE_MultiTB_Parameters_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SRS_Resource_FreqHopping is a SEQUENCE type
 pub const SRS_Resource_FreqHopping = struct {
@@ -36,10 +35,18 @@ pub const SRS_Resource_FreqHopping = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,11 +55,11 @@ pub const SRS_Resource_FreqHopping = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resource_FreqHopping) runtime.Error!void {
     b.setPath("SRS_Resource_FreqHopping");
     b.setPath("SRS_Resource_FreqHopping.c-SRS");
-    try b.encodeConstrainedInt(@as(i64, v.c_srs), 0, 63);
+    try b.encodeConstrainedInt(v.c_srs, 0, 63);
     b.setPath("SRS_Resource_FreqHopping.b-SRS");
-    try b.encodeConstrainedInt(@as(i64, v.b_srs), 0, 3);
+    try b.encodeConstrainedInt(v.b_srs, 0, 3);
     b.setPath("SRS_Resource_FreqHopping.b-hop");
-    try b.encodeConstrainedInt(@as(i64, v.b_hop), 0, 3);
+    try b.encodeConstrainedInt(v.b_hop, 0, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Resource_FreqHopping {
@@ -72,5 +79,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Resource_FreqHopping {
 
 pub fn validateImpl(v: *const SRS_Resource_FreqHopping) runtime.Error!void {
     _ = v;
-    return;
 }

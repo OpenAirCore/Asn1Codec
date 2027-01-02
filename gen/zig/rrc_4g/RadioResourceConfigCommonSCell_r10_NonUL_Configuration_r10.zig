@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10_Dl_Bandwidth_r10 = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, };
-
 // RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10 is a SEQUENCE type
 pub const RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10 = struct {
-    dl_bandwidth_r10: RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10_Dl_Bandwidth_r10 = @as(RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10_Dl_Bandwidth_r10, .n6),
+    pub const Dl_Bandwidth_r10Enum = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, };
+    dl_bandwidth_r10: RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10.Dl_Bandwidth_r10Enum = .n6,
     antenna_info_common_r10: root.AntennaInfoCommon = .{},
     mbsfn_subframe_config_list_r10: ?root.MBSFN_SubframeConfigList = null,
     phich_config_r10: root.PHICH_Config = .{},
@@ -41,10 +40,18 @@ pub const RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSCell_
     if (v.mbsfn_subframe_config_list_r10 != null) {
         b.setPath("RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10.mbsfn-SubframeConfigList-r10");
         if (v.mbsfn_subframe_config_list_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_MBSFN_SubframeConfigList(b, &val.*);
         }
     }
@@ -73,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSCell_
     if (v.tdd_config_r10 != null) {
         b.setPath("RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10.tdd-Config-r10");
         if (v.tdd_config_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_TDD_Config(b, &val.*);
         }
     }
@@ -112,5 +117,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSC
 
 pub fn validateImpl(v: *const RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10) runtime.Error!void {
     _ = v;
-    return;
 }

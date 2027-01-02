@@ -5,33 +5,32 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const DRB_ToAddMod_Drb_TypeChange_r12 = enum(i64) { to_mcg = 0, };
-pub const DRB_ToAddMod_Drb_TypeLWIP_r13 = enum(i64) { lwip = 0, lwip_dl_only = 1, lwip_ul_only = 2, eutran = 3, };
-pub const DRB_ToAddMod_Lwa_WLAN_AC_r14 = enum(i64) { ac_bk = 0, ac_be = 1, ac_vi = 2, ac_vo = 3, };
-pub const DRB_ToAddMod_Daps_HO_r16 = enum(i64) { true = 0, };
-
 // DRB_ToAddMod is a SEQUENCE type
 pub const DRB_ToAddMod = struct {
+    pub const Drb_TypeChange_r12Enum = enum(i64) { to_mcg = 0, };
+    pub const Drb_TypeLWIP_r13Enum = enum(i64) { lwip = 0, lwip_dl_only = 1, lwip_ul_only = 2, eutran = 3, };
+    pub const Lwa_WLAN_AC_r14Enum = enum(i64) { ac_bk = 0, ac_be = 1, ac_vi = 2, ac_vo = 3, };
+    pub const Daps_HO_r16Enum = enum(i64) { true = 0, };
     eps_bearer_identity: ?i64 = null,
     drb_identity: root.DRB_Identity = 0,
     pdcp_config: ?root.PDCP_Config = null,
     rlc_config: ?root.RLC_Config = null,
     logical_channel_identity: ?i64 = null,
     logical_channel_config: ?root.LogicalChannelConfig = null,
-    drb_type_change_r12: ?DRB_ToAddMod_Drb_TypeChange_r12 = null,
+    drb_type_change_r12: ?DRB_ToAddMod.Drb_TypeChange_r12Enum = null,
     rlc_config_v1250: ?root.RLC_Config_v1250 = null,
     rlc_config_v1310: ?root.RLC_Config_v1310 = null,
     drb_type_lwa_r13: ?bool = null,
-    drb_type_lwip_r13: ?DRB_ToAddMod_Drb_TypeLWIP_r13 = null,
+    drb_type_lwip_r13: ?DRB_ToAddMod.Drb_TypeLWIP_r13Enum = null,
     rlc_config_v1430: ?root.RLC_Config_v1430 = null,
     lwip_ul_aggregation_r14: ?bool = null,
     lwip_dl_aggregation_r14: ?bool = null,
-    lwa_wlan_ac_r14: ?DRB_ToAddMod_Lwa_WLAN_AC_r14 = null,
+    lwa_wlan_ac_r14: ?DRB_ToAddMod.Lwa_WLAN_AC_r14Enum = null,
     rlc_config_v1510: ?root.RLC_Config_v1510 = null,
     rlc_config_v1530: ?root.RLC_Config_v1530 = null,
     rlc_bearer_config_secondary_r15: ?root.RLC_BearerConfig_r15 = null,
     logical_channel_identity_r15: ?i64 = null,
-    daps_ho_r16: ?DRB_ToAddMod_Daps_HO_r16 = null,
+    daps_ho_r16: ?DRB_ToAddMod.Daps_HO_r16Enum = null,
     rlc_config_v1700: ?root.RLC_Config_v1700 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -62,10 +61,18 @@ pub const DRB_ToAddMod = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -98,8 +105,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToAddMod) runtime.Error!voi
     if (v.eps_bearer_identity != null) {
         b.setPath("DRB_ToAddMod.eps-BearerIdentity");
         if (v.eps_bearer_identity) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
     b.setPath("DRB_ToAddMod.drb-Identity");
@@ -107,28 +113,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToAddMod) runtime.Error!voi
     if (v.pdcp_config != null) {
         b.setPath("DRB_ToAddMod.pdcp-Config");
         if (v.pdcp_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDCP_Config(b, &val.*);
         }
     }
     if (v.rlc_config != null) {
         b.setPath("DRB_ToAddMod.rlc-Config");
         if (v.rlc_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_RLC_Config(b, &val.*);
         }
     }
     if (v.logical_channel_identity != null) {
         b.setPath("DRB_ToAddMod.logicalChannelIdentity");
         if (v.logical_channel_identity) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 3, 10);
+            try b.encodeConstrainedInt(val.*, 3, 10);
         }
     }
     if (v.logical_channel_config != null) {
         b.setPath("DRB_ToAddMod.logicalChannelConfig");
         if (v.logical_channel_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_LogicalChannelConfig(b, &val.*);
         }
     }
@@ -136,7 +138,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToAddMod) runtime.Error!voi
         var ext_count: usize = 7;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -144,8 +148,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToAddMod) runtime.Error!voi
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -159,7 +161,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToAddMod) runtime.Error!voi
             if (v.drb_type_change_r12 != null) {
                 group_payload_0.setPath("DRB_ToAddMod.drb-TypeChange-r12");
                 if (v.drb_type_change_r12) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_471: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_471, 1);
                 }
@@ -167,7 +168,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToAddMod) runtime.Error!voi
             if (v.rlc_config_v1250 != null) {
                 group_payload_0.setPath("DRB_ToAddMod.rlc-Config-v1250");
                 if (v.rlc_config_v1250) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLC_Config_v1250(group_payload_0, &val.*);
                 }
             }
@@ -190,21 +190,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToAddMod) runtime.Error!voi
             if (v.rlc_config_v1310 != null) {
                 group_payload_1.setPath("DRB_ToAddMod.rlc-Config-v1310");
                 if (v.rlc_config_v1310) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLC_Config_v1310(group_payload_1, &val.*);
                 }
             }
             if (v.drb_type_lwa_r13 != null) {
                 group_payload_1.setPath("DRB_ToAddMod.drb-TypeLWA-r13");
                 if (v.drb_type_lwa_r13) |*val| {
-                    runtime.ignore(val);
                     try group_payload_1.encodeBoolean(val.*);
                 }
             }
             if (v.drb_type_lwip_r13 != null) {
                 group_payload_1.setPath("DRB_ToAddMod.drb-TypeLWIP-r13");
                 if (v.drb_type_lwip_r13) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_472: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_472, 4);
                 }
@@ -229,28 +226,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToAddMod) runtime.Error!voi
             if (v.rlc_config_v1430 != null) {
                 group_payload_2.setPath("DRB_ToAddMod.rlc-Config-v1430");
                 if (v.rlc_config_v1430) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLC_Config_v1430(group_payload_2, &val.*);
                 }
             }
             if (v.lwip_ul_aggregation_r14 != null) {
                 group_payload_2.setPath("DRB_ToAddMod.lwip-UL-Aggregation-r14");
                 if (v.lwip_ul_aggregation_r14) |*val| {
-                    runtime.ignore(val);
                     try group_payload_2.encodeBoolean(val.*);
                 }
             }
             if (v.lwip_dl_aggregation_r14 != null) {
                 group_payload_2.setPath("DRB_ToAddMod.lwip-DL-Aggregation-r14");
                 if (v.lwip_dl_aggregation_r14) |*val| {
-                    runtime.ignore(val);
                     try group_payload_2.encodeBoolean(val.*);
                 }
             }
             if (v.lwa_wlan_ac_r14 != null) {
                 group_payload_2.setPath("DRB_ToAddMod.lwa-WLAN-AC-r14");
                 if (v.lwa_wlan_ac_r14) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_473: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_473, 4);
                 }
@@ -272,7 +265,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToAddMod) runtime.Error!voi
             if (v.rlc_config_v1510 != null) {
                 group_payload_3.setPath("DRB_ToAddMod.rlc-Config-v1510");
                 if (v.rlc_config_v1510) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLC_Config_v1510(group_payload_3, &val.*);
                 }
             }
@@ -295,22 +287,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToAddMod) runtime.Error!voi
             if (v.rlc_config_v1530 != null) {
                 group_payload_4.setPath("DRB_ToAddMod.rlc-Config-v1530");
                 if (v.rlc_config_v1530) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLC_Config_v1530(group_payload_4, &val.*);
                 }
             }
             if (v.rlc_bearer_config_secondary_r15 != null) {
                 group_payload_4.setPath("DRB_ToAddMod.rlc-BearerConfigSecondary-r15");
                 if (v.rlc_bearer_config_secondary_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLC_BearerConfig_r15(group_payload_4, &val.*);
                 }
             }
             if (v.logical_channel_identity_r15 != null) {
                 group_payload_4.setPath("DRB_ToAddMod.logicalChannelIdentity-r15");
                 if (v.logical_channel_identity_r15) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_4.encodeConstrainedInt(@as(i64, val.*), 32, 38);
+                    try group_payload_4.encodeConstrainedInt(val.*, 32, 38);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -330,7 +319,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToAddMod) runtime.Error!voi
             if (v.daps_ho_r16 != null) {
                 group_payload_5.setPath("DRB_ToAddMod.daps-HO-r16");
                 if (v.daps_ho_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_474: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_474, 1);
                 }
@@ -352,7 +340,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToAddMod) runtime.Error!voi
             if (v.rlc_config_v1700 != null) {
                 group_payload_6.setPath("DRB_ToAddMod.rlc-Config-v1700");
                 if (v.rlc_config_v1700) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLC_Config_v1700(group_payload_6, &val.*);
                 }
             }
@@ -442,7 +429,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_ToAddMod {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -584,5 +571,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_ToAddMod {
 
 pub fn validateImpl(v: *const DRB_ToAddMod) runtime.Error!void {
     _ = v;
-    return;
 }

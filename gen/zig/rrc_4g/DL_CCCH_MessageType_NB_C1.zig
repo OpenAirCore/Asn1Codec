@@ -42,63 +42,52 @@ pub const DL_CCCH_MessageType_NB_C1 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn DL_CCCH_MessageType_NB_C1VariantIndex(v: *const DL_CCCH_MessageType_NB_C1) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rrc_connection_reestablishment_r13 => 0,
-        .rrc_connection_reestablishment_reject_r13 => 1,
-        .rrc_connection_reject_r13 => 2,
-        .rrc_connection_setup_r13 => 3,
-        .rrc_early_data_complete_r15 => 4,
-        .spare3 => 5,
-        .spare2 => 6,
-        .spare1 => 7,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_CCCH_MessageType_NB_C1) runtime.Error!void {
     b.setPath("DL_CCCH_MessageType_NB_C1");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rrc_connection_reestablishment_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 8);
             b.setPath("DL_CCCH_MessageType_NB_C1.rrcConnectionReestablishment-r13");
             try internal.encode_RRCConnectionReestablishment_NB(b, &payload.*);
             return;
         },
         .rrc_connection_reestablishment_reject_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 8);
             b.setPath("DL_CCCH_MessageType_NB_C1.rrcConnectionReestablishmentReject-r13");
             try internal.encode_RRCConnectionReestablishmentReject(b, &payload.*);
             return;
         },
         .rrc_connection_reject_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 8);
             b.setPath("DL_CCCH_MessageType_NB_C1.rrcConnectionReject-r13");
             try internal.encode_RRCConnectionReject_NB(b, &payload.*);
             return;
         },
         .rrc_connection_setup_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 8);
             b.setPath("DL_CCCH_MessageType_NB_C1.rrcConnectionSetup-r13");
             try internal.encode_RRCConnectionSetup_NB(b, &payload.*);
             return;
         },
         .rrc_early_data_complete_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 8);
             b.setPath("DL_CCCH_MessageType_NB_C1.rrcEarlyDataComplete-r15");
             try internal.encode_RRCEarlyDataComplete_NB_r15(b, &payload.*);
@@ -133,40 +122,35 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_CCCH_MessageType_NB_C1 {
     switch (idx) {
         0 => {
             b.setPath("DL_CCCH_MessageType_NB_C1.rrcConnectionReestablishment-r13");
-            var _val: root.RRCConnectionReestablishment_NB = undefined;
-            _val = try internal.decode_RRCConnectionReestablishment_NB(b);
+            const _val = try internal.decode_RRCConnectionReestablishment_NB(b);
             const _ptr = try b.create(root.RRCConnectionReestablishment_NB);
             _ptr.* = _val;
             return .{ .rrc_connection_reestablishment_r13 = _ptr };
         },
         1 => {
             b.setPath("DL_CCCH_MessageType_NB_C1.rrcConnectionReestablishmentReject-r13");
-            var _val: root.RRCConnectionReestablishmentReject = undefined;
-            _val = try internal.decode_RRCConnectionReestablishmentReject(b);
+            const _val = try internal.decode_RRCConnectionReestablishmentReject(b);
             const _ptr = try b.create(root.RRCConnectionReestablishmentReject);
             _ptr.* = _val;
             return .{ .rrc_connection_reestablishment_reject_r13 = _ptr };
         },
         2 => {
             b.setPath("DL_CCCH_MessageType_NB_C1.rrcConnectionReject-r13");
-            var _val: root.RRCConnectionReject_NB = undefined;
-            _val = try internal.decode_RRCConnectionReject_NB(b);
+            const _val = try internal.decode_RRCConnectionReject_NB(b);
             const _ptr = try b.create(root.RRCConnectionReject_NB);
             _ptr.* = _val;
             return .{ .rrc_connection_reject_r13 = _ptr };
         },
         3 => {
             b.setPath("DL_CCCH_MessageType_NB_C1.rrcConnectionSetup-r13");
-            var _val: root.RRCConnectionSetup_NB = undefined;
-            _val = try internal.decode_RRCConnectionSetup_NB(b);
+            const _val = try internal.decode_RRCConnectionSetup_NB(b);
             const _ptr = try b.create(root.RRCConnectionSetup_NB);
             _ptr.* = _val;
             return .{ .rrc_connection_setup_r13 = _ptr };
         },
         4 => {
             b.setPath("DL_CCCH_MessageType_NB_C1.rrcEarlyDataComplete-r15");
-            var _val: root.RRCEarlyDataComplete_NB_r15 = undefined;
-            _val = try internal.decode_RRCEarlyDataComplete_NB_r15(b);
+            const _val = try internal.decode_RRCEarlyDataComplete_NB_r15(b);
             const _ptr = try b.create(root.RRCEarlyDataComplete_NB_r15);
             _ptr.* = _val;
             return .{ .rrc_early_data_complete_r15 = _ptr };

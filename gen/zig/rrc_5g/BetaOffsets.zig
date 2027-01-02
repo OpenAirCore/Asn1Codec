@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // BetaOffsets is a SEQUENCE type
 pub const BetaOffsets = struct {
@@ -40,10 +39,18 @@ pub const BetaOffsets = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,50 +68,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BetaOffsets) runtime.Error!void
     if (v.beta_offset_ack_index1 != null) {
         b.setPath("BetaOffsets.betaOffsetACK-Index1");
         if (v.beta_offset_ack_index1) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 31);
+            try b.encodeConstrainedInt(val.*, 0, 31);
         }
     }
     if (v.beta_offset_ack_index2 != null) {
         b.setPath("BetaOffsets.betaOffsetACK-Index2");
         if (v.beta_offset_ack_index2) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 31);
+            try b.encodeConstrainedInt(val.*, 0, 31);
         }
     }
     if (v.beta_offset_ack_index3 != null) {
         b.setPath("BetaOffsets.betaOffsetACK-Index3");
         if (v.beta_offset_ack_index3) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 31);
+            try b.encodeConstrainedInt(val.*, 0, 31);
         }
     }
     if (v.beta_offset_csi_part1_index1 != null) {
         b.setPath("BetaOffsets.betaOffsetCSI-Part1-Index1");
         if (v.beta_offset_csi_part1_index1) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 31);
+            try b.encodeConstrainedInt(val.*, 0, 31);
         }
     }
     if (v.beta_offset_csi_part1_index2 != null) {
         b.setPath("BetaOffsets.betaOffsetCSI-Part1-Index2");
         if (v.beta_offset_csi_part1_index2) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 31);
+            try b.encodeConstrainedInt(val.*, 0, 31);
         }
     }
     if (v.beta_offset_csi_part2_index1 != null) {
         b.setPath("BetaOffsets.betaOffsetCSI-Part2-Index1");
         if (v.beta_offset_csi_part2_index1) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 31);
+            try b.encodeConstrainedInt(val.*, 0, 31);
         }
     }
     if (v.beta_offset_csi_part2_index2 != null) {
         b.setPath("BetaOffsets.betaOffsetCSI-Part2-Index2");
         if (v.beta_offset_csi_part2_index2) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 31);
+            try b.encodeConstrainedInt(val.*, 0, 31);
         }
     }
 }
@@ -169,5 +169,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BetaOffsets {
 
 pub fn validateImpl(v: *const BetaOffsets) runtime.Error!void {
     _ = v;
-    return;
 }

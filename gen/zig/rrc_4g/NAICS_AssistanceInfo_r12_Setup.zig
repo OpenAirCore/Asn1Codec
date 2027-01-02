@@ -36,10 +36,18 @@ pub const NAICS_AssistanceInfo_r12_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,21 +61,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NAICS_AssistanceInfo_r12_Setup)
     if (v.neigh_cells_to_release_list_r12 != null) {
         b.setPath("NAICS_AssistanceInfo_r12_Setup.neighCellsToReleaseList-r12");
         if (v.neigh_cells_to_release_list_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_NeighCellsToReleaseList_r12(b, &val.*);
         }
     }
     if (v.neigh_cells_to_add_mod_list_r12 != null) {
         b.setPath("NAICS_AssistanceInfo_r12_Setup.neighCellsToAddModList-r12");
         if (v.neigh_cells_to_add_mod_list_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_NeighCellsToAddModList_r12(b, &val.*);
         }
     }
     if (v.serv_cellp_a_r12 != null) {
         b.setPath("NAICS_AssistanceInfo_r12_Setup.servCellp-a-r12");
         if (v.serv_cellp_a_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_P_a(b, &val.*);
         }
     }
@@ -105,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NAICS_AssistanceInfo_r12_Se
 
 pub fn validateImpl(v: *const NAICS_AssistanceInfo_r12_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

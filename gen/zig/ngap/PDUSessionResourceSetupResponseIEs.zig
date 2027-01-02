@@ -37,10 +37,18 @@ pub const PDUSessionResourceSetupResponseIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PDUSessionResourceSetupResponseIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponseIEs) runtime.Error!void {
     b.setPath("PDUSessionResourceSetupResponseIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponse
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AMF_UE_NGAP_ID(child, payload);
+            try internal.encode_AMF_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponse
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RAN_UE_NGAP_ID(child, payload);
+            try internal.encode_RAN_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponse
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSessionResourceSetupListSURes(child, payload);
+            try internal.encode_PDUSessionResourceSetupListSURes(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponse
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSessionResourceFailedToSetupListSURes(child, payload);
+            try internal.encode_PDUSessionResourceFailedToSetupListSURes(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -121,7 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
     var v: PDUSessionResourceSetupResponseIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             b.setPath("PDUSessionResourceSetupResponseIEs.value.AMF_UE_NGAP_ID");
@@ -129,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(child);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .amf_ue_ngap_id = ptr };
+            v.value = .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             b.setPath("PDUSessionResourceSetupResponseIEs.value.RAN_UE_NGAP_ID");
@@ -141,11 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(child);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .ran_ue_ngap_id = ptr };
+            v.value = .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_PDUSessionResourceSetupListSURes => {
             b.setPath("PDUSessionResourceSetupResponseIEs.value.PDUSessionResourceSetupListSURes");
@@ -153,11 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionResourceSetupListSURes = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceSetupListSURes(child);
-            const ptr = try b.create(root.PDUSessionResourceSetupListSURes);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_session_resource_setup_list_su_res = ptr };
+            v.value = .{ .pdu_session_resource_setup_list_su_res = try internal.decode_PDUSessionResourceSetupListSURes(child) };
         },
         root.ProtocolIEID_id_PDUSessionResourceFailedToSetupListSURes => {
             b.setPath("PDUSessionResourceSetupResponseIEs.value.PDUSessionResourceFailedToSetupListSURes");
@@ -165,11 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionResourceFailedToSetupListSURes = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceFailedToSetupListSURes(child);
-            const ptr = try b.create(root.PDUSessionResourceFailedToSetupListSURes);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_session_resource_failed_to_setup_list_su_res = ptr };
+            v.value = .{ .pdu_session_resource_failed_to_setup_list_su_res = try internal.decode_PDUSessionResourceFailedToSetupListSURes(child) };
         },
         root.ProtocolIEID_id_CriticalityDiagnostics => {
             b.setPath("PDUSessionResourceSetupResponseIEs.value.CriticalityDiagnostics");
@@ -177,10 +169,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(child);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(child);
             v.value = .{ .criticality_diagnostics = ptr };
         },
         root.ProtocolIEID_id_UserLocationInformation => {
@@ -189,10 +179,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UserLocationInformation = undefined;
-            val_tmp = try internal.decode_UserLocationInformation(child);
             const ptr = try b.create(root.UserLocationInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UserLocationInformation(child);
             v.value = .{ .user_location_information = ptr };
         },
         else => {
@@ -207,7 +195,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupResponseIEs) runtime.Error!
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             switch (v.value) {
                 .amf_ue_ngap_id => |payload| {
-                    internal.validate_AMF_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_AMF_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -217,7 +205,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupResponseIEs) runtime.Error!
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             switch (v.value) {
                 .ran_ue_ngap_id => |payload| {
-                    internal.validate_RAN_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAN_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -227,7 +215,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupResponseIEs) runtime.Error!
         root.ProtocolIEID_id_PDUSessionResourceSetupListSURes => {
             switch (v.value) {
                 .pdu_session_resource_setup_list_su_res => |payload| {
-                    internal.validate_PDUSessionResourceSetupListSURes(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionResourceSetupListSURes(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -237,7 +225,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupResponseIEs) runtime.Error!
         root.ProtocolIEID_id_PDUSessionResourceFailedToSetupListSURes => {
             switch (v.value) {
                 .pdu_session_resource_failed_to_setup_list_su_res => |payload| {
-                    internal.validate_PDUSessionResourceFailedToSetupListSURes(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionResourceFailedToSetupListSURes(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

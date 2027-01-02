@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const NPRACH_ProbabilityAnchor_NB_r14_Nprach_ProbabilityAnchor_r14 = enum(i64) { zero = 0, one_sixteenth = 1, one_fifteenth = 2, one_fourteenth = 3, one_thirteenth = 4, one_twelfth = 5, one_eleventh = 6, one_tenth = 7, one_ninth = 8, one_eighth = 9, one_seventh = 10, one_sixth = 11, one_fifth = 12, one_fourth = 13, one_third = 14, one_half = 15, };
 
 // NPRACH_ProbabilityAnchor_NB_r14 is a SEQUENCE type
 pub const NPRACH_ProbabilityAnchor_NB_r14 = struct {
-    nprach_probability_anchor_r14: ?NPRACH_ProbabilityAnchor_NB_r14_Nprach_ProbabilityAnchor_r14 = null,
+    pub const Nprach_ProbabilityAnchor_r14Enum = enum(i64) { zero = 0, one_sixteenth = 1, one_fifteenth = 2, one_fourteenth = 3, one_thirteenth = 4, one_twelfth = 5, one_eleventh = 6, one_tenth = 7, one_ninth = 8, one_eighth = 9, one_seventh = 10, one_sixth = 11, one_fifth = 12, one_fourth = 13, one_third = 14, one_half = 15, };
+    nprach_probability_anchor_r14: ?NPRACH_ProbabilityAnchor_NB_r14.Nprach_ProbabilityAnchor_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const NPRACH_ProbabilityAnchor_NB_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ProbabilityAnchor_NB_r14
     if (v.nprach_probability_anchor_r14 != null) {
         b.setPath("NPRACH_ProbabilityAnchor_NB_r14.nprach-ProbabilityAnchor-r14");
         if (v.nprach_probability_anchor_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1410: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1410, 16);
         }
@@ -76,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACH_ProbabilityAnchor_NB
 
 pub fn validateImpl(v: *const NPRACH_ProbabilityAnchor_NB_r14) runtime.Error!void {
     _ = v;
-    return;
 }

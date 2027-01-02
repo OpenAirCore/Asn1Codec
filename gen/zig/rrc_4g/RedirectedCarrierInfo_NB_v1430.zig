@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RedirectedCarrierInfo_NB_v1430_RedirectedCarrierOffsetDedicated_r14 = enum(i64) { db1 = 0, db2 = 1, db3 = 2, db4 = 3, db5 = 4, db6 = 5, db8 = 6, db10 = 7, db12 = 8, db14 = 9, db16 = 10, db18 = 11, db20 = 12, db22 = 13, db24 = 14, db26 = 15, };
-pub const RedirectedCarrierInfo_NB_v1430_T322_r14 = enum(i64) { min5 = 0, min10 = 1, min20 = 2, min30 = 3, min60 = 4, min120 = 5, min180 = 6, spare1 = 7, };
 
 // RedirectedCarrierInfo_NB_v1430 is a SEQUENCE type
 pub const RedirectedCarrierInfo_NB_v1430 = struct {
-    redirected_carrier_offset_dedicated_r14: RedirectedCarrierInfo_NB_v1430_RedirectedCarrierOffsetDedicated_r14 = @as(RedirectedCarrierInfo_NB_v1430_RedirectedCarrierOffsetDedicated_r14, .db1),
-    t322_r14: RedirectedCarrierInfo_NB_v1430_T322_r14 = @as(RedirectedCarrierInfo_NB_v1430_T322_r14, .min5),
+    pub const RedirectedCarrierOffsetDedicated_r14Enum = enum(i64) { db1 = 0, db2 = 1, db3 = 2, db4 = 3, db5 = 4, db6 = 5, db8 = 6, db10 = 7, db12 = 8, db14 = 9, db16 = 10, db18 = 11, db20 = 12, db22 = 13, db24 = 14, db26 = 15, };
+    pub const T322_r14Enum = enum(i64) { min5 = 0, min10 = 1, min20 = 2, min30 = 3, min60 = 4, min120 = 5, min180 = 6, spare1 = 7, };
+    redirected_carrier_offset_dedicated_r14: RedirectedCarrierInfo_NB_v1430.RedirectedCarrierOffsetDedicated_r14Enum = .db1,
+    t322_r14: RedirectedCarrierInfo_NB_v1430.T322_r14Enum = .min5,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const RedirectedCarrierInfo_NB_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,5 +78,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RedirectedCarrierInfo_NB_v1
 
 pub fn validateImpl(v: *const RedirectedCarrierInfo_NB_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

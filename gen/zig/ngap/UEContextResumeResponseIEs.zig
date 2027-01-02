@@ -37,10 +37,18 @@ pub const UEContextResumeResponseIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const UEContextResumeResponseIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeResponseIEs) runtime.Error!void {
     b.setPath("UEContextResumeResponseIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeResponseIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AMF_UE_NGAP_ID(child, payload);
+            try internal.encode_AMF_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeResponseIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RAN_UE_NGAP_ID(child, payload);
+            try internal.encode_RAN_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeResponseIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSessionResourceResumeListRESRes(child, payload);
+            try internal.encode_PDUSessionResourceResumeListRESRes(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeResponseIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSessionResourceFailedToResumeListRESRes(child, payload);
+            try internal.encode_PDUSessionResourceFailedToResumeListRESRes(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeResponseIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Suspend_Response_Indication(child, payload);
+            try internal.encode_Suspend_Response_Indication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeResponseIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Extended_ConnectedTime(child, payload);
+            try internal.encode_Extended_ConnectedTime(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -139,7 +147,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEs 
     var v: UEContextResumeResponseIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             b.setPath("UEContextResumeResponseIEs.value.AMF_UE_NGAP_ID");
@@ -147,11 +155,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(child);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .amf_ue_ngap_id = ptr };
+            v.value = .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             b.setPath("UEContextResumeResponseIEs.value.RAN_UE_NGAP_ID");
@@ -159,11 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(child);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .ran_ue_ngap_id = ptr };
+            v.value = .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_PDUSessionResourceResumeListRESRes => {
             b.setPath("UEContextResumeResponseIEs.value.PDUSessionResourceResumeListRESRes");
@@ -171,11 +171,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionResourceResumeListRESRes = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceResumeListRESRes(child);
-            const ptr = try b.create(root.PDUSessionResourceResumeListRESRes);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_session_resource_resume_list_res_res = ptr };
+            v.value = .{ .pdu_session_resource_resume_list_res_res = try internal.decode_PDUSessionResourceResumeListRESRes(child) };
         },
         root.ProtocolIEID_id_PDUSessionResourceFailedToResumeListRESRes => {
             b.setPath("UEContextResumeResponseIEs.value.PDUSessionResourceFailedToResumeListRESRes");
@@ -183,11 +179,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionResourceFailedToResumeListRESRes = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceFailedToResumeListRESRes(child);
-            const ptr = try b.create(root.PDUSessionResourceFailedToResumeListRESRes);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_session_resource_failed_to_resume_list_res_res = ptr };
+            v.value = .{ .pdu_session_resource_failed_to_resume_list_res_res = try internal.decode_PDUSessionResourceFailedToResumeListRESRes(child) };
         },
         root.ProtocolIEID_id_SecurityContext => {
             b.setPath("UEContextResumeResponseIEs.value.SecurityContext");
@@ -195,10 +187,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SecurityContext = undefined;
-            val_tmp = try internal.decode_SecurityContext(child);
             const ptr = try b.create(root.SecurityContext);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecurityContext(child);
             v.value = .{ .security_context = ptr };
         },
         root.ProtocolIEID_id_Suspend_Response_Indication => {
@@ -207,11 +197,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Suspend_Response_Indication = undefined;
-            val_tmp = try internal.decode_Suspend_Response_Indication(child);
-            const ptr = try b.create(root.Suspend_Response_Indication);
-            ptr.* = val_tmp;
-            v.value = .{ .suspend_response_indication = ptr };
+            v.value = .{ .suspend_response_indication = try internal.decode_Suspend_Response_Indication(child) };
         },
         root.ProtocolIEID_id_Extended_ConnectedTime => {
             b.setPath("UEContextResumeResponseIEs.value.Extended_ConnectedTime");
@@ -219,11 +205,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Extended_ConnectedTime = undefined;
-            val_tmp = try internal.decode_Extended_ConnectedTime(child);
-            const ptr = try b.create(root.Extended_ConnectedTime);
-            ptr.* = val_tmp;
-            v.value = .{ .extended_connected_time = ptr };
+            v.value = .{ .extended_connected_time = try internal.decode_Extended_ConnectedTime(child) };
         },
         root.ProtocolIEID_id_CriticalityDiagnostics => {
             b.setPath("UEContextResumeResponseIEs.value.CriticalityDiagnostics");
@@ -231,10 +213,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(child);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(child);
             v.value = .{ .criticality_diagnostics = ptr };
         },
         else => {
@@ -249,7 +229,7 @@ pub fn validateImpl(v: *const UEContextResumeResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             switch (v.value) {
                 .amf_ue_ngap_id => |payload| {
-                    internal.validate_AMF_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_AMF_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -259,7 +239,7 @@ pub fn validateImpl(v: *const UEContextResumeResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             switch (v.value) {
                 .ran_ue_ngap_id => |payload| {
-                    internal.validate_RAN_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAN_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -269,7 +249,7 @@ pub fn validateImpl(v: *const UEContextResumeResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_PDUSessionResourceResumeListRESRes => {
             switch (v.value) {
                 .pdu_session_resource_resume_list_res_res => |payload| {
-                    internal.validate_PDUSessionResourceResumeListRESRes(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionResourceResumeListRESRes(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -279,7 +259,7 @@ pub fn validateImpl(v: *const UEContextResumeResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_PDUSessionResourceFailedToResumeListRESRes => {
             switch (v.value) {
                 .pdu_session_resource_failed_to_resume_list_res_res => |payload| {
-                    internal.validate_PDUSessionResourceFailedToResumeListRESRes(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionResourceFailedToResumeListRESRes(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -299,7 +279,7 @@ pub fn validateImpl(v: *const UEContextResumeResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_Suspend_Response_Indication => {
             switch (v.value) {
                 .suspend_response_indication => |payload| {
-                    internal.validate_Suspend_Response_Indication(payload) catch return error.ConstraintViolation;
+                    internal.validate_Suspend_Response_Indication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -309,7 +289,7 @@ pub fn validateImpl(v: *const UEContextResumeResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_Extended_ConnectedTime => {
             switch (v.value) {
                 .extended_connected_time => |payload| {
-                    internal.validate_Extended_ConnectedTime(payload) catch return error.ConstraintViolation;
+                    internal.validate_Extended_ConnectedTime(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

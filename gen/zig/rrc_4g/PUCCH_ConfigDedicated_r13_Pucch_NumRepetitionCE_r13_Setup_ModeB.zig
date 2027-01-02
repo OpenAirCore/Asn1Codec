@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13_Setup_ModeB_Pucch_NumRepetitionCE_format1_r13 = enum(i64) { r4 = 0, r8 = 1, r16 = 2, r32 = 3, };
-pub const PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13_Setup_ModeB_Pucch_NumRepetitionCE_format2_r13 = enum(i64) { r4 = 0, r8 = 1, r16 = 2, r32 = 3, };
 
 // PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13_Setup_ModeB is a SEQUENCE type
 pub const PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13_Setup_ModeB = struct {
-    pucch_num_repetition_ce_format1_r13: PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13_Setup_ModeB_Pucch_NumRepetitionCE_format1_r13 = @as(PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13_Setup_ModeB_Pucch_NumRepetitionCE_format1_r13, .r4),
-    pucch_num_repetition_ce_format2_r13: PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13_Setup_ModeB_Pucch_NumRepetitionCE_format2_r13 = @as(PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13_Setup_ModeB_Pucch_NumRepetitionCE_format2_r13, .r4),
+    pub const Pucch_NumRepetitionCE_format1_r13Enum = enum(i64) { r4 = 0, r8 = 1, r16 = 2, r32 = 3, };
+    pub const Pucch_NumRepetitionCE_format2_r13Enum = enum(i64) { r4 = 0, r8 = 1, r16 = 2, r32 = 3, };
+    pucch_num_repetition_ce_format1_r13: PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13_Setup_ModeB.Pucch_NumRepetitionCE_format1_r13Enum = .r4,
+    pucch_num_repetition_ce_format2_r13: PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13_Setup_ModeB.Pucch_NumRepetitionCE_format2_r13Enum = .r4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13_Setup_ModeB = stru
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,5 +78,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigDedicated_r13_P
 
 pub fn validateImpl(v: *const PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13_Setup_ModeB) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -37,10 +37,18 @@ pub const GlobalRANNodeID_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const GlobalRANNodeID_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GlobalRANNodeID_ExtIEs) runtime.Error!void {
     b.setPath("GlobalRANNodeID_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -94,7 +102,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GlobalRANNodeID_ExtIEs {
     var v: GlobalRANNodeID_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_GlobalTNGF_ID => {
             b.setPath("GlobalRANNodeID_ExtIEs.value.GlobalTNGF_ID");
@@ -102,10 +110,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GlobalRANNodeID_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GlobalTNGF_ID = undefined;
-            val_tmp = try internal.decode_GlobalTNGF_ID(child);
             const ptr = try b.create(root.GlobalTNGF_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalTNGF_ID(child);
             v.value = .{ .global_tngf_id = ptr };
         },
         root.ProtocolIEID_id_GlobalTWIF_ID => {
@@ -114,10 +120,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GlobalRANNodeID_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GlobalTWIF_ID = undefined;
-            val_tmp = try internal.decode_GlobalTWIF_ID(child);
             const ptr = try b.create(root.GlobalTWIF_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalTWIF_ID(child);
             v.value = .{ .global_twif_id = ptr };
         },
         root.ProtocolIEID_id_GlobalW_AGF_ID => {
@@ -126,10 +130,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GlobalRANNodeID_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GlobalW_AGF_ID = undefined;
-            val_tmp = try internal.decode_GlobalW_AGF_ID(child);
             const ptr = try b.create(root.GlobalW_AGF_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalW_AGF_ID(child);
             v.value = .{ .global_w_agf_id = ptr };
         },
         else => {

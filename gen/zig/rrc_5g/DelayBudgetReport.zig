@@ -3,9 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const DelayBudgetReport_Type1 = enum(i64) { ms_minus1280 = 0, ms_minus640 = 1, ms_minus320 = 2, ms_minus160 = 3, ms_minus80 = 4, ms_minus60 = 5, ms_minus40 = 6, ms_minus20 = 7, ms0 = 8, ms20 = 9, ms40 = 10, ms60 = 11, ms80 = 12, ms160 = 13, ms320 = 14, ms640 = 15, ms1280 = 16, };
 
 // DelayBudgetReport is a CHOICE type
 pub const DelayBudgetReportUnknownExtension = struct {
@@ -14,8 +11,9 @@ pub const DelayBudgetReportUnknownExtension = struct {
 };
 
 pub const DelayBudgetReport = union(enum) {
+    pub const Type1Enum = enum(i64) { ms_minus1280 = 0, ms_minus640 = 1, ms_minus320 = 2, ms_minus160 = 3, ms_minus80 = 4, ms_minus60 = 5, ms_minus40 = 6, ms_minus20 = 7, ms0 = 8, ms20 = 9, ms40 = 10, ms60 = 11, ms80 = 12, ms160 = 13, ms320 = 14, ms640 = 15, ms1280 = 16, };
     none: void,
-    type1: DelayBudgetReport_Type1,
+    type1: DelayBudgetReport.Type1Enum,
     unknown_extension: DelayBudgetReportUnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -43,22 +41,22 @@ pub const DelayBudgetReport = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn DelayBudgetReportVariantIndex(v: *const DelayBudgetReport) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .type1 => 0,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DelayBudgetReport) runtime.Error!void {
     b.setPath("DelayBudgetReport");
@@ -71,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DelayBudgetReport) runtime.Erro
             return;
         },
         .type1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 1);
             b.setPath("DelayBudgetReport.type1");
@@ -96,9 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DelayBudgetReport {
     switch (idx) {
         0 => {
             b.setPath("DelayBudgetReport.type1");
-            var _val: DelayBudgetReport_Type1 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(17));
-            return .{ .type1 = _val };
+            return .{ .type1 = @enumFromInt(try b.decodeEnumerated(17)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

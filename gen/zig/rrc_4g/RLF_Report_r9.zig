@@ -5,19 +5,18 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RLF_Report_r9_ConnectionFailureType_r10 = enum(i64) { rlf = 0, hof = 1, };
-pub const RLF_Report_r9_Drb_EstablishedWithQCI_1_r13 = enum(i64) { qci1 = 0, };
-pub const RLF_Report_r9_VoiceFallbackHO_r18 = enum(i64) { true = 0, };
-
 // RLF_Report_r9 is a SEQUENCE type
 pub const RLF_Report_r9 = struct {
+    pub const ConnectionFailureType_r10Enum = enum(i64) { rlf = 0, hof = 1, };
+    pub const Drb_EstablishedWithQCI_1_r13Enum = enum(i64) { qci1 = 0, };
+    pub const VoiceFallbackHO_r18Enum = enum(i64) { true = 0, };
     meas_result_last_serv_cell_r9: root.RLF_Report_r9_MeasResultLastServCell_r9 = .{},
     meas_result_neigh_cells_r9: ?root.RLF_Report_r9_MeasResultNeighCells_r9 = null,
     location_info_r10: ?root.LocationInfo_r10 = null,
     failed_p_cell_id_r10: ?root.RLF_Report_r9_FailedPCellId_r10 = null,
     reestablishment_cell_id_r10: ?root.CellGlobalIdEUTRA = null,
     time_conn_failure_r10: ?i64 = null,
-    connection_failure_type_r10: ?RLF_Report_r9_ConnectionFailureType_r10 = null,
+    connection_failure_type_r10: ?RLF_Report_r9.ConnectionFailureType_r10Enum = null,
     previous_p_cell_id_r10: ?root.CellGlobalIdEUTRA = null,
     failed_p_cell_id_v1090: ?root.RLF_Report_r9_FailedPCellId_v1090 = null,
     basic_fields_r11: ?root.RLF_Report_r9_BasicFields_r11 = null,
@@ -27,7 +26,7 @@ pub const RLF_Report_r9 = struct {
     meas_result_last_serv_cell_v1250: ?root.RSRQ_Range_v1250 = null,
     last_serv_cell_rsrq_type_r12: ?root.RSRQ_Type_r12 = null,
     meas_result_list_eutra_v1250: ?root.MeasResultList2EUTRA_v1250 = null,
-    drb_established_with_qci_1_r13: ?RLF_Report_r9_Drb_EstablishedWithQCI_1_r13 = null,
+    drb_established_with_qci_1_r13: ?RLF_Report_r9.Drb_EstablishedWithQCI_1_r13Enum = null,
     meas_result_last_serv_cell_v1360: ?root.RSRP_Range_v1360 = null,
     log_meas_result_list_bt_r15: ?root.LogMeasResultListBT_r15 = null,
     log_meas_result_list_wlan_r15: ?root.LogMeasResultListWLAN_r15 = null,
@@ -38,7 +37,7 @@ pub const RLF_Report_r9 = struct {
     time_until_reconnection_r16: ?root.TimeUntilReconnection_r16 = null,
     meas_result_list_nr_v1640: ?root.RLF_Report_r9_MeasResultListNR_v1640 = null,
     meas_result_list_ext_nr_r16: ?root.MeasResultFreqListNR_r16 = null,
-    voice_fallback_ho_r18: ?RLF_Report_r9_VoiceFallbackHO_r18 = null,
+    voice_fallback_ho_r18: ?RLF_Report_r9.VoiceFallbackHO_r18Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -68,10 +67,18 @@ pub const RLF_Report_r9 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -113,7 +120,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
     if (v.meas_result_neigh_cells_r9 != null) {
         b.setPath("RLF_Report_r9.measResultNeighCells-r9");
         if (v.meas_result_neigh_cells_r9) |*val| {
-            runtime.ignore(val);
             try internal.encode_RLF_Report_r9_MeasResultNeighCells_r9(b, &val.*);
         }
     }
@@ -121,7 +127,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
         var ext_count: usize = 10;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -129,8 +137,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -148,35 +154,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
             if (v.location_info_r10 != null) {
                 group_payload_0.setPath("RLF_Report_r9.locationInfo-r10");
                 if (v.location_info_r10) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_LocationInfo_r10(group_payload_0, &val.*);
                 }
             }
             if (v.failed_p_cell_id_r10 != null) {
                 group_payload_0.setPath("RLF_Report_r9.failedPCellId-r10");
                 if (v.failed_p_cell_id_r10) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLF_Report_r9_FailedPCellId_r10(group_payload_0, &val.*);
                 }
             }
             if (v.reestablishment_cell_id_r10 != null) {
                 group_payload_0.setPath("RLF_Report_r9.reestablishmentCellId-r10");
                 if (v.reestablishment_cell_id_r10) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CellGlobalIdEUTRA(group_payload_0, &val.*);
                 }
             }
             if (v.time_conn_failure_r10 != null) {
                 group_payload_0.setPath("RLF_Report_r9.timeConnFailure-r10");
                 if (v.time_conn_failure_r10) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 1023);
+                    try group_payload_0.encodeConstrainedInt(val.*, 0, 1023);
                 }
             }
             if (v.connection_failure_type_r10 != null) {
                 group_payload_0.setPath("RLF_Report_r9.connectionFailureType-r10");
                 if (v.connection_failure_type_r10) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_193: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_193, 2);
                 }
@@ -184,7 +185,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
             if (v.previous_p_cell_id_r10 != null) {
                 group_payload_0.setPath("RLF_Report_r9.previousPCellId-r10");
                 if (v.previous_p_cell_id_r10) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CellGlobalIdEUTRA(group_payload_0, &val.*);
                 }
             }
@@ -205,7 +205,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
             if (v.failed_p_cell_id_v1090 != null) {
                 group_payload_1.setPath("RLF_Report_r9.failedPCellId-v1090");
                 if (v.failed_p_cell_id_v1090) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLF_Report_r9_FailedPCellId_v1090(group_payload_1, &val.*);
                 }
             }
@@ -228,21 +227,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
             if (v.basic_fields_r11 != null) {
                 group_payload_2.setPath("RLF_Report_r9.basicFields-r11");
                 if (v.basic_fields_r11) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLF_Report_r9_BasicFields_r11(group_payload_2, &val.*);
                 }
             }
             if (v.previous_utra_cell_id_r11 != null) {
                 group_payload_2.setPath("RLF_Report_r9.previousUTRA-CellId-r11");
                 if (v.previous_utra_cell_id_r11) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLF_Report_r9_PreviousUTRA_CellId_r11(group_payload_2, &val.*);
                 }
             }
             if (v.selected_utra_cell_id_r11 != null) {
                 group_payload_2.setPath("RLF_Report_r9.selectedUTRA-CellId-r11");
                 if (v.selected_utra_cell_id_r11) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLF_Report_r9_SelectedUTRA_CellId_r11(group_payload_2, &val.*);
                 }
             }
@@ -266,28 +262,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
             if (v.failed_p_cell_id_v1250 != null) {
                 group_payload_3.setPath("RLF_Report_r9.failedPCellId-v1250");
                 if (v.failed_p_cell_id_v1250) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLF_Report_r9_FailedPCellId_v1250(group_payload_3, &val.*);
                 }
             }
             if (v.meas_result_last_serv_cell_v1250 != null) {
                 group_payload_3.setPath("RLF_Report_r9.measResultLastServCell-v1250");
                 if (v.meas_result_last_serv_cell_v1250) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RSRQ_Range_v1250(group_payload_3, &val.*);
                 }
             }
             if (v.last_serv_cell_rsrq_type_r12 != null) {
                 group_payload_3.setPath("RLF_Report_r9.lastServCellRSRQ-Type-r12");
                 if (v.last_serv_cell_rsrq_type_r12) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RSRQ_Type_r12(group_payload_3, &val.*);
                 }
             }
             if (v.meas_result_list_eutra_v1250 != null) {
                 group_payload_3.setPath("RLF_Report_r9.measResultListEUTRA-v1250");
                 if (v.meas_result_list_eutra_v1250) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultList2EUTRA_v1250(group_payload_3, &val.*);
                 }
             }
@@ -308,7 +300,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
             if (v.drb_established_with_qci_1_r13 != null) {
                 group_payload_4.setPath("RLF_Report_r9.drb-EstablishedWithQCI-1-r13");
                 if (v.drb_established_with_qci_1_r13) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_194: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_194, 1);
                 }
@@ -330,7 +321,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
             if (v.meas_result_last_serv_cell_v1360 != null) {
                 group_payload_5.setPath("RLF_Report_r9.measResultLastServCell-v1360");
                 if (v.meas_result_last_serv_cell_v1360) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RSRP_Range_v1360(group_payload_5, &val.*);
                 }
             }
@@ -352,14 +342,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
             if (v.log_meas_result_list_bt_r15 != null) {
                 group_payload_6.setPath("RLF_Report_r9.logMeasResultListBT-r15");
                 if (v.log_meas_result_list_bt_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_LogMeasResultListBT_r15(group_payload_6, &val.*);
                 }
             }
             if (v.log_meas_result_list_wlan_r15 != null) {
                 group_payload_6.setPath("RLF_Report_r9.logMeasResultListWLAN-r15");
                 if (v.log_meas_result_list_wlan_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_LogMeasResultListWLAN_r15(group_payload_6, &val.*);
                 }
             }
@@ -384,35 +372,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
             if (v.meas_result_list_nr_r16 != null) {
                 group_payload_7.setPath("RLF_Report_r9.measResultListNR-r16");
                 if (v.meas_result_list_nr_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultCellListNR_r15(group_payload_7, &val.*);
                 }
             }
             if (v.previous_nr_p_cell_id_r16 != null) {
                 group_payload_7.setPath("RLF_Report_r9.previousNR-PCellId-r16");
                 if (v.previous_nr_p_cell_id_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CellGlobalIdNR_r16(group_payload_7, &val.*);
                 }
             }
             if (v.failed_nr_p_cell_id_r16 != null) {
                 group_payload_7.setPath("RLF_Report_r9.failedNR-PCellId-r16");
                 if (v.failed_nr_p_cell_id_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLF_Report_r9_FailedNR_PCellId_r16(group_payload_7, &val.*);
                 }
             }
             if (v.reconnect_cell_id_r16 != null) {
                 group_payload_7.setPath("RLF_Report_r9.reconnectCellId-r16");
                 if (v.reconnect_cell_id_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLF_Report_r9_ReconnectCellId_r16(group_payload_7, &val.*);
                 }
             }
             if (v.time_until_reconnection_r16 != null) {
                 group_payload_7.setPath("RLF_Report_r9.timeUntilReconnection-r16");
                 if (v.time_until_reconnection_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_TimeUntilReconnection_r16(group_payload_7, &val.*);
                 }
             }
@@ -434,14 +417,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
             if (v.meas_result_list_nr_v1640 != null) {
                 group_payload_8.setPath("RLF_Report_r9.measResultListNR-v1640");
                 if (v.meas_result_list_nr_v1640) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLF_Report_r9_MeasResultListNR_v1640(group_payload_8, &val.*);
                 }
             }
             if (v.meas_result_list_ext_nr_r16 != null) {
                 group_payload_8.setPath("RLF_Report_r9.measResultListExtNR-r16");
                 if (v.meas_result_list_ext_nr_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultFreqListNR_r16(group_payload_8, &val.*);
                 }
             }
@@ -462,7 +443,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9) runtime.Error!vo
             if (v.voice_fallback_ho_r18 != null) {
                 group_payload_9.setPath("RLF_Report_r9.voiceFallbackHO-r18");
                 if (v.voice_fallback_ho_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_195: i64 = @intFromEnum(val.*);
                     try group_payload_9.encodeEnumerated(_enum_int_195, 1);
                 }
@@ -536,7 +516,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_Report_r9 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -761,5 +741,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_Report_r9 {
 
 pub fn validateImpl(v: *const RLF_Report_r9) runtime.Error!void {
     _ = v;
-    return;
 }

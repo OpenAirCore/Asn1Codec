@@ -5,24 +5,23 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_UpPtsAdd_r13 = enum(i64) { sym2 = 0, sym4 = 1, };
-pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_Bandwidth_r13 = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
-pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_HoppingBandwidth_r13 = enum(i64) { hbw0 = 0, hbw1 = 1, hbw2 = 2, hbw3 = 3, };
-pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_CyclicShift_r13 = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, cs8 = 8, cs9 = 9, cs10 = 10, cs11 = 11, };
-pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_TransmissionCombNum_r13 = enum(i64) { n2 = 0, n4 = 1, };
-
 // SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup is a SEQUENCE type
 pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup = struct {
-    srs_up_pts_add_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_UpPtsAdd_r13 = @as(SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_UpPtsAdd_r13, .sym2),
-    srs_bandwidth_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_Bandwidth_r13 = @as(SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_Bandwidth_r13, .bw0),
-    srs_hopping_bandwidth_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_HoppingBandwidth_r13 = @as(SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_HoppingBandwidth_r13, .hbw0),
+    pub const Srs_UpPtsAdd_r13Enum = enum(i64) { sym2 = 0, sym4 = 1, };
+    pub const Srs_Bandwidth_r13Enum = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
+    pub const Srs_HoppingBandwidth_r13Enum = enum(i64) { hbw0 = 0, hbw1 = 1, hbw2 = 2, hbw3 = 3, };
+    pub const CyclicShift_r13Enum = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, cs8 = 8, cs9 = 9, cs10 = 10, cs11 = 11, };
+    pub const TransmissionCombNum_r13Enum = enum(i64) { n2 = 0, n4 = 1, };
+    srs_up_pts_add_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.Srs_UpPtsAdd_r13Enum = .sym2,
+    srs_bandwidth_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.Srs_Bandwidth_r13Enum = .bw0,
+    srs_hopping_bandwidth_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.Srs_HoppingBandwidth_r13Enum = .hbw0,
     freq_domain_position_r13: i64 = 0,
     duration_r13: bool = false,
     srs_config_index_r13: i64 = 0,
     transmission_comb_r13: i64 = 0,
-    cyclic_shift_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_CyclicShift_r13 = @as(SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_CyclicShift_r13, .cs0),
+    cyclic_shift_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.CyclicShift_r13Enum = .cs0,
     srs_antenna_port_r13: root.SRS_AntennaPort = @as(root.SRS_AntennaPort, .an1),
-    transmission_comb_num_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_TransmissionCombNum_r13 = @as(SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_TransmissionCombNum_r13, .n2),
+    transmission_comb_num_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.TransmissionCombNum_r13Enum = .n2,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -49,10 +48,18 @@ pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,13 +77,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SoundingRS_UL_ConfigDedicatedUp
     const _enum_int_1781: i64 = @intFromEnum(v.srs_hopping_bandwidth_r13);
     try b.encodeEnumerated(_enum_int_1781, 4);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.freqDomainPosition-r13");
-    try b.encodeConstrainedInt(@as(i64, v.freq_domain_position_r13), 0, 23);
+    try b.encodeConstrainedInt(v.freq_domain_position_r13, 0, 23);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.duration-r13");
     try b.encodeBoolean(v.duration_r13);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.srs-ConfigIndex-r13");
-    try b.encodeConstrainedInt(@as(i64, v.srs_config_index_r13), 0, 1023);
+    try b.encodeConstrainedInt(v.srs_config_index_r13, 0, 1023);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.transmissionComb-r13");
-    try b.encodeConstrainedInt(@as(i64, v.transmission_comb_r13), 0, 3);
+    try b.encodeConstrainedInt(v.transmission_comb_r13, 0, 3);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.cyclicShift-r13");
     const _enum_int_1782: i64 = @intFromEnum(v.cyclic_shift_r13);
     try b.encodeEnumerated(_enum_int_1782, 12);
@@ -118,5 +125,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SoundingRS_UL_ConfigDedicat
 
 pub fn validateImpl(v: *const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NRNRB is an ENUMERATED type
 pub const NRNRB = enum(i64) {
@@ -74,39 +72,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRNRB {
         const _raw = std.math.add(i64, 29, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 28);
-    return switch (_raw) {
-        0 => .nrb11,
-        1 => .nrb18,
-        2 => .nrb24,
-        3 => .nrb25,
-        4 => .nrb31,
-        5 => .nrb32,
-        6 => .nrb38,
-        7 => .nrb51,
-        8 => .nrb52,
-        9 => .nrb65,
-        10 => .nrb66,
-        11 => .nrb78,
-        12 => .nrb79,
-        13 => .nrb93,
-        14 => .nrb106,
-        15 => .nrb107,
-        16 => .nrb121,
-        17 => .nrb132,
-        18 => .nrb133,
-        19 => .nrb135,
-        20 => .nrb160,
-        21 => .nrb162,
-        22 => .nrb189,
-        23 => .nrb216,
-        24 => .nrb217,
-        25 => .nrb245,
-        26 => .nrb264,
-        27 => .nrb270,
-        28 => .nrb273,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 28));
 }
 
 pub fn validateImpl(v: *const NRNRB) runtime.Error!void { _ = v; }

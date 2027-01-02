@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NumberOfAntennaPorts_E_UTRA is an ENUMERATED type
 pub const NumberOfAntennaPorts_E_UTRA = enum(i64) {
@@ -35,13 +33,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NumberOfAntennaPorts_E_UTRA
         const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 2);
-    return switch (_raw) {
-        0 => .an1,
-        1 => .an2,
-        2 => .an4,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 2));
 }
 
 pub fn validateImpl(v: *const NumberOfAntennaPorts_E_UTRA) runtime.Error!void { _ = v; }

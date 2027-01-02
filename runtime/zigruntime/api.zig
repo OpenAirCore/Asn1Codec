@@ -2,6 +2,7 @@ const std = @import("std");
 const types = @import("types.zig");
 const encoder = @import("encoder.zig");
 const decoder = @import("decoder.zig");
+const scratch = @import("scratch.zig");
 
 const Allocator = types.Allocator;
 const Encoding = types.Encoding;
@@ -37,7 +38,7 @@ pub fn encodeAlloc(
     comptime encodeFn: fn (*Encoder, *const T) Error!void,
 ) Error![]u8 {
     if (diag) |d| d.clear();
-    var enc = Encoder.init(allocator, options.encoding orelse default_encoding, diag);
+    var enc = Encoder.initCapacity(allocator, options.encoding orelse default_encoding, options.initial_capacity, diag);
     defer enc.deinit();
     try encodeFn(&enc, value);
     return enc.toOwnedSlice();
@@ -56,7 +57,12 @@ pub fn encodeInto(
     comptime encodeFn: fn (*Encoder, *const T) Error!void,
 ) Error!usize {
     if (diag) |d| d.clear();
-    var enc = Encoder.initFixed(out, options.encoding orelse default_encoding, diag);
+    var scratch_buf: [8 * 1024]u8 = undefined;
+    var scratch_alloc = scratch.ScratchAllocator.init(
+        &scratch_buf,
+        options.scratch_allocator orelse std.heap.page_allocator,
+    );
+    var enc = Encoder.initBufferWithAllocator(out, options.encoding orelse default_encoding, scratch_alloc.allocator(), diag);
     defer enc.deinit();
     try encodeFn(&enc, value);
     return enc.byteLen();
@@ -77,6 +83,9 @@ fn decodeWith(
     var dec = Decoder.init(allocator, input, options.encoding orelse default_encoding, &budget, diag);
     const value = try decodeFn(&dec);
     if (options.require_full_input and dec.remainingBits() >= 8) {
+        return dec.fail(error.TrailingData);
+    }
+    if (options.require_zero_padding and !dec.remainingBitsAreZero()) {
         return dec.fail(error.TrailingData);
     }
     if (options.validate_after_decode) {
@@ -107,7 +116,7 @@ pub fn decodeOwned(
 
 /// Decode using a caller-owned arena. The caller controls the arena lifetime
 /// and can reuse it with `arena.reset(.retain_capacity)` between messages.
-pub fn decodeOwnedWithArena(
+pub fn decodeWithArena(
     comptime T: type,
     arena: *std.heap.ArenaAllocator,
     default_encoding: Encoding,
@@ -120,9 +129,23 @@ pub fn decodeOwnedWithArena(
     return decodeWith(T, arena.allocator(), default_encoding, input, options, diag, decodeFn, validateFn);
 }
 
+/// Backward-compatible alias for `decodeWithArena`.
+pub fn decodeOwnedWithArena(
+    comptime T: type,
+    arena: *std.heap.ArenaAllocator,
+    default_encoding: Encoding,
+    input: []const u8,
+    options: DecodeOptions,
+    diag: ?*Diagnostic,
+    comptime decodeFn: fn (*Decoder) Error!T,
+    comptime validateFn: fn (*const T) Error!void,
+) Error!T {
+    return decodeWithArena(T, arena, default_encoding, input, options, diag, decodeFn, validateFn);
+}
+
 /// Decode using a caller-provided allocator. Nested allocations are not freed
 /// automatically; pass an arena allocator unless you manage them yourself.
-pub fn decodeInto(
+pub fn decodeWithAllocator(
     comptime T: type,
     allocator: Allocator,
     default_encoding: Encoding,
@@ -133,4 +156,18 @@ pub fn decodeInto(
     comptime validateFn: fn (*const T) Error!void,
 ) Error!T {
     return decodeWith(T, allocator, default_encoding, input, options, diag, decodeFn, validateFn);
+}
+
+/// Backward-compatible alias for `decodeWithAllocator`.
+pub fn decodeInto(
+    comptime T: type,
+    allocator: Allocator,
+    default_encoding: Encoding,
+    input: []const u8,
+    options: DecodeOptions,
+    diag: ?*Diagnostic,
+    comptime decodeFn: fn (*Decoder) Error!T,
+    comptime validateFn: fn (*const T) Error!void,
+) Error!T {
+    return decodeWithAllocator(T, allocator, default_encoding, input, options, diag, decodeFn, validateFn);
 }

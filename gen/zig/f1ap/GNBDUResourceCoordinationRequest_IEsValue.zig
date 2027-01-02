@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // GNBDUResourceCoordinationRequest_IEsValue is a CHOICE type for GNBDUResourceCoordinationRequest_IEs values
 pub const GNBDUResourceCoordinationRequest_IEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
-    request_type: *root.RequestType,
-    eutra_nr_cell_resource_coordination_req_container: *root.EUTRA_NR_CellResourceCoordinationReq_Container,
-    ignore_resource_coordination_container: *root.IgnoreResourceCoordinationContainer,
+    transaction_id: root.TransactionID,
+    request_type: root.RequestType,
+    eutra_nr_cell_resource_coordination_req_container: root.EUTRA_NR_CellResourceCoordinationReq_Container,
+    ignore_resource_coordination_container: root.IgnoreResourceCoordinationContainer,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +38,18 @@ pub const GNBDUResourceCoordinationRequest_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,16 +68,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUResourceCoordinationReques
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .request_type => |payload| {
-            try internal.encode_RequestType(b, payload);
+            try internal.encode_RequestType(b, &payload);
         },
         .eutra_nr_cell_resource_coordination_req_container => |payload| {
-            try internal.encode_EUTRA_NR_CellResourceCoordinationReq_Container(b, payload);
+            try internal.encode_EUTRA_NR_CellResourceCoordinationReq_Container(b, &payload);
         },
         .ignore_resource_coordination_container => |payload| {
-            try internal.encode_IgnoreResourceCoordinationContainer(b, payload);
+            try internal.encode_IgnoreResourceCoordinationContainer(b, &payload);
         },
     }
 }
@@ -81,36 +89,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUResourceCoordinationRe
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RequestType = undefined;
-            val_tmp = try internal.decode_RequestType(b);
-            const ptr = try b.create(root.RequestType);
-            ptr.* = val_tmp;
-            return .{ .request_type = ptr };
+            return .{ .request_type = try internal.decode_RequestType(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EUTRA_NR_CellResourceCoordinationReq_Container = undefined;
-            val_tmp = try internal.decode_EUTRA_NR_CellResourceCoordinationReq_Container(b);
-            const ptr = try b.create(root.EUTRA_NR_CellResourceCoordinationReq_Container);
-            ptr.* = val_tmp;
-            return .{ .eutra_nr_cell_resource_coordination_req_container = ptr };
+            return .{ .eutra_nr_cell_resource_coordination_req_container = try internal.decode_EUTRA_NR_CellResourceCoordinationReq_Container(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IgnoreResourceCoordinationContainer = undefined;
-            val_tmp = try internal.decode_IgnoreResourceCoordinationContainer(b);
-            const ptr = try b.create(root.IgnoreResourceCoordinationContainer);
-            ptr.* = val_tmp;
-            return .{ .ignore_resource_coordination_container = ptr };
+            return .{ .ignore_resource_coordination_container = try internal.decode_IgnoreResourceCoordinationContainer(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

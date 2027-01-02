@@ -5,44 +5,43 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_AperiodicCsi_ReportingSTTI_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_BasedSPDCCH_MBSFN_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_BasedSPDCCH_nonMBSFN_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_PositionPattern_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_SharingSubslotPDSCH_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_RepetitionSubslotPDSCH_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Epdcch_SPT_differentCells_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Epdcch_STTI_differentCells_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_MaxLayersSlotOrSubslotPUSCH_r15 = enum(i64) { one_layer = 0, two_layers = 1, four_layers = 2, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Pdsch_SlotSubslotPDSCH_Decoding_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_PowerUCI_SlotPUSCH = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_PowerUCI_SubslotPUSCH = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_SlotPDSCH_TxDiv_TM9and10 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_SubslotPDSCH_TxDiv_TM9and10 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Spdcch_differentRS_types_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Srs_DCI7_TriggeringFS2_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Sps_cyclicShift_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Spdcch_Reuse_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Sps_STTI_r15 = enum(i64) { slot = 0, subslot = 1, slot_and_subslot = 2, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm8_slotPDSCH_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm9_slotSubslot_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm9_slotSubslotMBSFN_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm10_slotSubslot_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm10_slotSubslotMBSFN_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_TxDiv_SPUCCH_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Ul_AsyncHarqSharingDiff_TTI_Lengths_r15 = enum(i64) { supported = 0, };
-
 // PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15 is a SEQUENCE type
 pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15 = struct {
-    aperiodic_csi_reporting_stti_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_AperiodicCsi_ReportingSTTI_r15 = null,
-    dmrs_based_spdcch_mbsfn_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_BasedSPDCCH_MBSFN_r15 = null,
-    dmrs_based_spdcch_non_mbsfn_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_BasedSPDCCH_nonMBSFN_r15 = null,
-    dmrs_position_pattern_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_PositionPattern_r15 = null,
-    dmrs_sharing_subslot_pdsch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_SharingSubslotPDSCH_r15 = null,
-    dmrs_repetition_subslot_pdsch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_RepetitionSubslotPDSCH_r15 = null,
-    epdcch_spt_different_cells_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Epdcch_SPT_differentCells_r15 = null,
-    epdcch_stti_different_cells_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Epdcch_STTI_differentCells_r15 = null,
-    max_layers_slot_or_subslot_pusch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_MaxLayersSlotOrSubslotPUSCH_r15 = null,
+    pub const AperiodicCsi_ReportingSTTI_r15Enum = enum(i64) { supported = 0, };
+    pub const Dmrs_BasedSPDCCH_MBSFN_r15Enum = enum(i64) { supported = 0, };
+    pub const Dmrs_BasedSPDCCH_nonMBSFN_r15Enum = enum(i64) { supported = 0, };
+    pub const Dmrs_PositionPattern_r15Enum = enum(i64) { supported = 0, };
+    pub const Dmrs_SharingSubslotPDSCH_r15Enum = enum(i64) { supported = 0, };
+    pub const Dmrs_RepetitionSubslotPDSCH_r15Enum = enum(i64) { supported = 0, };
+    pub const Epdcch_SPT_differentCells_r15Enum = enum(i64) { supported = 0, };
+    pub const Epdcch_STTI_differentCells_r15Enum = enum(i64) { supported = 0, };
+    pub const MaxLayersSlotOrSubslotPUSCH_r15Enum = enum(i64) { one_layer = 0, two_layers = 1, four_layers = 2, };
+    pub const Pdsch_SlotSubslotPDSCH_Decoding_r15Enum = enum(i64) { supported = 0, };
+    pub const PowerUCI_SlotPUSCHEnum = enum(i64) { supported = 0, };
+    pub const PowerUCI_SubslotPUSCHEnum = enum(i64) { supported = 0, };
+    pub const SlotPDSCH_TxDiv_TM9and10Enum = enum(i64) { supported = 0, };
+    pub const SubslotPDSCH_TxDiv_TM9and10Enum = enum(i64) { supported = 0, };
+    pub const Spdcch_differentRS_types_r15Enum = enum(i64) { supported = 0, };
+    pub const Srs_DCI7_TriggeringFS2_r15Enum = enum(i64) { supported = 0, };
+    pub const Sps_cyclicShift_r15Enum = enum(i64) { supported = 0, };
+    pub const Spdcch_Reuse_r15Enum = enum(i64) { supported = 0, };
+    pub const Sps_STTI_r15Enum = enum(i64) { slot = 0, subslot = 1, slot_and_subslot = 2, };
+    pub const Tm8_slotPDSCH_r15Enum = enum(i64) { supported = 0, };
+    pub const Tm9_slotSubslot_r15Enum = enum(i64) { supported = 0, };
+    pub const Tm9_slotSubslotMBSFN_r15Enum = enum(i64) { supported = 0, };
+    pub const Tm10_slotSubslot_r15Enum = enum(i64) { supported = 0, };
+    pub const Tm10_slotSubslotMBSFN_r15Enum = enum(i64) { supported = 0, };
+    pub const TxDiv_SPUCCH_r15Enum = enum(i64) { supported = 0, };
+    pub const Ul_AsyncHarqSharingDiff_TTI_Lengths_r15Enum = enum(i64) { supported = 0, };
+    aperiodic_csi_reporting_stti_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.AperiodicCsi_ReportingSTTI_r15Enum = null,
+    dmrs_based_spdcch_mbsfn_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Dmrs_BasedSPDCCH_MBSFN_r15Enum = null,
+    dmrs_based_spdcch_non_mbsfn_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Dmrs_BasedSPDCCH_nonMBSFN_r15Enum = null,
+    dmrs_position_pattern_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Dmrs_PositionPattern_r15Enum = null,
+    dmrs_sharing_subslot_pdsch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Dmrs_SharingSubslotPDSCH_r15Enum = null,
+    dmrs_repetition_subslot_pdsch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Dmrs_RepetitionSubslotPDSCH_r15Enum = null,
+    epdcch_spt_different_cells_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Epdcch_SPT_differentCells_r15Enum = null,
+    epdcch_stti_different_cells_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Epdcch_STTI_differentCells_r15Enum = null,
+    max_layers_slot_or_subslot_pusch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.MaxLayersSlotOrSubslotPUSCH_r15Enum = null,
     max_number_updated_csi_proc_spt_r15: ?i64 = null,
     max_number_updated_csi_proc_stti_comb77_r15: ?i64 = null,
     max_number_updated_csi_proc_stti_comb27_r15: ?i64 = null,
@@ -51,23 +50,23 @@ pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15 = struct {
     mimo_ue_parameters_stti_r15: ?root.MIMO_UE_Parameters_r13 = null,
     mimo_ue_parameters_stti_v1530: ?root.MIMO_UE_Parameters_v1430 = null,
     number_of_blind_decodes_uss_r15: ?i64 = null,
-    pdsch_slot_subslot_pdsch_decoding_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Pdsch_SlotSubslotPDSCH_Decoding_r15 = null,
-    power_uci_slot_pusch: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_PowerUCI_SlotPUSCH = null,
-    power_uci_subslot_pusch: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_PowerUCI_SubslotPUSCH = null,
-    slot_pdsch_tx_div_tm9and10: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_SlotPDSCH_TxDiv_TM9and10 = null,
-    subslot_pdsch_tx_div_tm9and10: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_SubslotPDSCH_TxDiv_TM9and10 = null,
-    spdcch_different_rs_types_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Spdcch_differentRS_types_r15 = null,
-    srs_dci7_triggering_fs2_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Srs_DCI7_TriggeringFS2_r15 = null,
-    sps_cyclic_shift_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Sps_cyclicShift_r15 = null,
-    spdcch_reuse_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Spdcch_Reuse_r15 = null,
-    sps_stti_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Sps_STTI_r15 = null,
-    tm8_slot_pdsch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm8_slotPDSCH_r15 = null,
-    tm9_slot_subslot_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm9_slotSubslot_r15 = null,
-    tm9_slot_subslot_mbsfn_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm9_slotSubslotMBSFN_r15 = null,
-    tm10_slot_subslot_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm10_slotSubslot_r15 = null,
-    tm10_slot_subslot_mbsfn_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm10_slotSubslotMBSFN_r15 = null,
-    tx_div_spucch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_TxDiv_SPUCCH_r15 = null,
-    ul_async_harq_sharing_diff_tti_lengths_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Ul_AsyncHarqSharingDiff_TTI_Lengths_r15 = null,
+    pdsch_slot_subslot_pdsch_decoding_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Pdsch_SlotSubslotPDSCH_Decoding_r15Enum = null,
+    power_uci_slot_pusch: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.PowerUCI_SlotPUSCHEnum = null,
+    power_uci_subslot_pusch: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.PowerUCI_SubslotPUSCHEnum = null,
+    slot_pdsch_tx_div_tm9and10: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.SlotPDSCH_TxDiv_TM9and10Enum = null,
+    subslot_pdsch_tx_div_tm9and10: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.SubslotPDSCH_TxDiv_TM9and10Enum = null,
+    spdcch_different_rs_types_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Spdcch_differentRS_types_r15Enum = null,
+    srs_dci7_triggering_fs2_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Srs_DCI7_TriggeringFS2_r15Enum = null,
+    sps_cyclic_shift_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Sps_cyclicShift_r15Enum = null,
+    spdcch_reuse_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Spdcch_Reuse_r15Enum = null,
+    sps_stti_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Sps_STTI_r15Enum = null,
+    tm8_slot_pdsch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Tm8_slotPDSCH_r15Enum = null,
+    tm9_slot_subslot_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Tm9_slotSubslot_r15Enum = null,
+    tm9_slot_subslot_mbsfn_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Tm9_slotSubslotMBSFN_r15Enum = null,
+    tm10_slot_subslot_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Tm10_slotSubslot_r15Enum = null,
+    tm10_slot_subslot_mbsfn_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Tm10_slotSubslotMBSFN_r15Enum = null,
+    tx_div_spucch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.TxDiv_SPUCCH_r15Enum = null,
+    ul_async_harq_sharing_diff_tti_lengths_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.Ul_AsyncHarqSharingDiff_TTI_Lengths_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -94,10 +93,18 @@ pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -142,7 +149,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.aperiodic_csi_reporting_stti_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.aperiodicCsi-ReportingSTTI-r15");
         if (v.aperiodic_csi_reporting_stti_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1832: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1832, 1);
         }
@@ -150,7 +156,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.dmrs_based_spdcch_mbsfn_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-BasedSPDCCH-MBSFN-r15");
         if (v.dmrs_based_spdcch_mbsfn_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1833: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1833, 1);
         }
@@ -158,7 +163,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.dmrs_based_spdcch_non_mbsfn_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-BasedSPDCCH-nonMBSFN-r15");
         if (v.dmrs_based_spdcch_non_mbsfn_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1834: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1834, 1);
         }
@@ -166,7 +170,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.dmrs_position_pattern_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-PositionPattern-r15");
         if (v.dmrs_position_pattern_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1835: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1835, 1);
         }
@@ -174,7 +177,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.dmrs_sharing_subslot_pdsch_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-SharingSubslotPDSCH-r15");
         if (v.dmrs_sharing_subslot_pdsch_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1836: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1836, 1);
         }
@@ -182,7 +184,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.dmrs_repetition_subslot_pdsch_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-RepetitionSubslotPDSCH-r15");
         if (v.dmrs_repetition_subslot_pdsch_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1837: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1837, 1);
         }
@@ -190,7 +191,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.epdcch_spt_different_cells_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.epdcch-SPT-differentCells-r15");
         if (v.epdcch_spt_different_cells_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1838: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1838, 1);
         }
@@ -198,7 +198,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.epdcch_stti_different_cells_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.epdcch-STTI-differentCells-r15");
         if (v.epdcch_stti_different_cells_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1839: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1839, 1);
         }
@@ -206,7 +205,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.max_layers_slot_or_subslot_pusch_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.maxLayersSlotOrSubslotPUSCH-r15");
         if (v.max_layers_slot_or_subslot_pusch_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1840: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1840, 3);
         }
@@ -214,63 +212,54 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.max_number_updated_csi_proc_spt_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.maxNumberUpdatedCSI-Proc-SPT-r15");
         if (v.max_number_updated_csi_proc_spt_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 5, 32);
+            try b.encodeConstrainedInt(val.*, 5, 32);
         }
     }
     if (v.max_number_updated_csi_proc_stti_comb77_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.maxNumberUpdatedCSI-Proc-STTI-Comb77-r15");
         if (v.max_number_updated_csi_proc_stti_comb77_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 32);
+            try b.encodeConstrainedInt(val.*, 1, 32);
         }
     }
     if (v.max_number_updated_csi_proc_stti_comb27_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.maxNumberUpdatedCSI-Proc-STTI-Comb27-r15");
         if (v.max_number_updated_csi_proc_stti_comb27_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 32);
+            try b.encodeConstrainedInt(val.*, 1, 32);
         }
     }
     if (v.max_number_updated_csi_proc_stti_comb22_set1_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.maxNumberUpdatedCSI-Proc-STTI-Comb22-Set1-r15");
         if (v.max_number_updated_csi_proc_stti_comb22_set1_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 32);
+            try b.encodeConstrainedInt(val.*, 1, 32);
         }
     }
     if (v.max_number_updated_csi_proc_stti_comb22_set2_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.maxNumberUpdatedCSI-Proc-STTI-Comb22-Set2-r15");
         if (v.max_number_updated_csi_proc_stti_comb22_set2_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 32);
+            try b.encodeConstrainedInt(val.*, 1, 32);
         }
     }
     if (v.mimo_ue_parameters_stti_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.mimo-UE-ParametersSTTI-r15");
         if (v.mimo_ue_parameters_stti_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_UE_Parameters_r13(b, &val.*);
         }
     }
     if (v.mimo_ue_parameters_stti_v1530 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.mimo-UE-ParametersSTTI-v1530");
         if (v.mimo_ue_parameters_stti_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_UE_Parameters_v1430(b, &val.*);
         }
     }
     if (v.number_of_blind_decodes_uss_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.numberOfBlindDecodesUSS-r15");
         if (v.number_of_blind_decodes_uss_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 4, 32);
+            try b.encodeConstrainedInt(val.*, 4, 32);
         }
     }
     if (v.pdsch_slot_subslot_pdsch_decoding_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.pdsch-SlotSubslotPDSCH-Decoding-r15");
         if (v.pdsch_slot_subslot_pdsch_decoding_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1841: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1841, 1);
         }
@@ -278,7 +267,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.power_uci_slot_pusch != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.powerUCI-SlotPUSCH");
         if (v.power_uci_slot_pusch) |*val| {
-            runtime.ignore(val);
             const _enum_int_1842: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1842, 1);
         }
@@ -286,7 +274,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.power_uci_subslot_pusch != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.powerUCI-SubslotPUSCH");
         if (v.power_uci_subslot_pusch) |*val| {
-            runtime.ignore(val);
             const _enum_int_1843: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1843, 1);
         }
@@ -294,7 +281,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.slot_pdsch_tx_div_tm9and10 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.slotPDSCH-TxDiv-TM9and10");
         if (v.slot_pdsch_tx_div_tm9and10) |*val| {
-            runtime.ignore(val);
             const _enum_int_1844: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1844, 1);
         }
@@ -302,7 +288,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.subslot_pdsch_tx_div_tm9and10 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.subslotPDSCH-TxDiv-TM9and10");
         if (v.subslot_pdsch_tx_div_tm9and10) |*val| {
-            runtime.ignore(val);
             const _enum_int_1845: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1845, 1);
         }
@@ -310,7 +295,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.spdcch_different_rs_types_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.spdcch-differentRS-types-r15");
         if (v.spdcch_different_rs_types_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1846: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1846, 1);
         }
@@ -318,7 +302,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.srs_dci7_triggering_fs2_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.srs-DCI7-TriggeringFS2-r15");
         if (v.srs_dci7_triggering_fs2_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1847: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1847, 1);
         }
@@ -326,7 +309,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.sps_cyclic_shift_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.sps-cyclicShift-r15");
         if (v.sps_cyclic_shift_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1848: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1848, 1);
         }
@@ -334,7 +316,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.spdcch_reuse_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.spdcch-Reuse-r15");
         if (v.spdcch_reuse_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1849: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1849, 1);
         }
@@ -342,7 +323,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.sps_stti_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.sps-STTI-r15");
         if (v.sps_stti_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1850: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1850, 3);
         }
@@ -350,7 +330,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.tm8_slot_pdsch_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm8-slotPDSCH-r15");
         if (v.tm8_slot_pdsch_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1851: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1851, 1);
         }
@@ -358,7 +337,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.tm9_slot_subslot_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm9-slotSubslot-r15");
         if (v.tm9_slot_subslot_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1852: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1852, 1);
         }
@@ -366,7 +344,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.tm9_slot_subslot_mbsfn_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm9-slotSubslotMBSFN-r15");
         if (v.tm9_slot_subslot_mbsfn_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1853: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1853, 1);
         }
@@ -374,7 +351,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.tm10_slot_subslot_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm10-slotSubslot-r15");
         if (v.tm10_slot_subslot_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1854: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1854, 1);
         }
@@ -382,7 +358,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.tm10_slot_subslot_mbsfn_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm10-slotSubslotMBSFN-r15");
         if (v.tm10_slot_subslot_mbsfn_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1855: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1855, 1);
         }
@@ -390,7 +365,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.tx_div_spucch_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.txDiv-SPUCCH-r15");
         if (v.tx_div_spucch_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1856: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1856, 1);
         }
@@ -398,7 +372,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
     if (v.ul_async_harq_sharing_diff_tti_lengths_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.ul-AsyncHarqSharingDiff-TTI-Lengths-r15");
         if (v.ul_async_harq_sharing_diff_tti_lengths_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1857: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1857, 1);
         }
@@ -654,5 +627,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1530_St
 
 pub fn validateImpl(v: *const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15) runtime.Error!void {
     _ = v;
-    return;
 }

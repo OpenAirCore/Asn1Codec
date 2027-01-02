@@ -9,13 +9,13 @@ const internal = @import("_internal.zig");
 pub const PDU_Session_Resource_To_Modify_Item_ExtIEsValue = union(enum) {
     none: void,
     snssai: *root.SNSSAI,
-    common_network_instance: *root.CommonNetworkInstance,
+    common_network_instance: root.CommonNetworkInstance,
     up_tnl_information: *root.UP_TNL_Information,
-    data_forwardingto_e_utran_information_list: *root.DataForwardingtoE_UTRANInformationList,
+    data_forwardingto_e_utran_information_list: root.DataForwardingtoE_UTRANInformationList,
     security_indication: *root.SecurityIndication,
     data_forwarding_information: *root.Data_Forwarding_Information,
     user_plane_failure_indication: *root.UserPlaneFailureIndication,
-    special_triggering_purpose: *root.SpecialTriggeringPurpose,
+    special_triggering_purpose: root.SpecialTriggeringPurpose,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +42,18 @@ pub const PDU_Session_Resource_To_Modify_Item_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -71,13 +79,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDU_Session_Resource_To_Modify_
             try internal.encode_SNSSAI(b, payload);
         },
         .common_network_instance => |payload| {
-            try internal.encode_CommonNetworkInstance(b, payload);
+            try internal.encode_CommonNetworkInstance(b, &payload);
         },
         .up_tnl_information => |payload| {
             try internal.encode_UP_TNL_Information(b, payload);
         },
         .data_forwardingto_e_utran_information_list => |payload| {
-            try internal.encode_DataForwardingtoE_UTRANInformationList(b, payload);
+            try internal.encode_DataForwardingtoE_UTRANInformationList(b, &payload);
         },
         .security_indication => |payload| {
             try internal.encode_SecurityIndication(b, payload);
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDU_Session_Resource_To_Modify_
             try internal.encode_UserPlaneFailureIndication(b, payload);
         },
         .special_triggering_purpose => |payload| {
-            try internal.encode_SpecialTriggeringPurpose(b, payload);
+            try internal.encode_SpecialTriggeringPurpose(b, &payload);
         },
     }
 }
@@ -101,68 +109,38 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Resource_To_Mod
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SNSSAI = undefined;
-            val_tmp = try internal.decode_SNSSAI(b);
             const ptr = try b.create(root.SNSSAI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNSSAI(b);
             return .{ .snssai = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CommonNetworkInstance = undefined;
-            val_tmp = try internal.decode_CommonNetworkInstance(b);
-            const ptr = try b.create(root.CommonNetworkInstance);
-            ptr.* = val_tmp;
-            return .{ .common_network_instance = ptr };
+            return .{ .common_network_instance = try internal.decode_CommonNetworkInstance(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UP_TNL_Information = undefined;
-            val_tmp = try internal.decode_UP_TNL_Information(b);
             const ptr = try b.create(root.UP_TNL_Information);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UP_TNL_Information(b);
             return .{ .up_tnl_information = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DataForwardingtoE_UTRANInformationList = undefined;
-            val_tmp = try internal.decode_DataForwardingtoE_UTRANInformationList(b);
-            const ptr = try b.create(root.DataForwardingtoE_UTRANInformationList);
-            ptr.* = val_tmp;
-            return .{ .data_forwardingto_e_utran_information_list = ptr };
+            return .{ .data_forwardingto_e_utran_information_list = try internal.decode_DataForwardingtoE_UTRANInformationList(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SecurityIndication = undefined;
-            val_tmp = try internal.decode_SecurityIndication(b);
             const ptr = try b.create(root.SecurityIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecurityIndication(b);
             return .{ .security_indication = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Data_Forwarding_Information = undefined;
-            val_tmp = try internal.decode_Data_Forwarding_Information(b);
             const ptr = try b.create(root.Data_Forwarding_Information);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Data_Forwarding_Information(b);
             return .{ .data_forwarding_information = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UserPlaneFailureIndication = undefined;
-            val_tmp = try internal.decode_UserPlaneFailureIndication(b);
             const ptr = try b.create(root.UserPlaneFailureIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UserPlaneFailureIndication(b);
             return .{ .user_plane_failure_indication = ptr };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SpecialTriggeringPurpose = undefined;
-            val_tmp = try internal.decode_SpecialTriggeringPurpose(b);
-            const ptr = try b.create(root.SpecialTriggeringPurpose);
-            ptr.* = val_tmp;
-            return .{ .special_triggering_purpose = ptr };
+            return .{ .special_triggering_purpose = try internal.decode_SpecialTriggeringPurpose(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -55,10 +55,18 @@ pub const PhysicalConfigDedicatedSTTI_r15_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -88,98 +96,84 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSTTI_r15
     if (v.antenna_info_dedicated_stti_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.antennaInfoDedicatedSTTI-r15");
         if (v.antenna_info_dedicated_stti_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_AntennaInfoDedicatedSTTI_r15(b, &val.*);
         }
     }
     if (v.antenna_info_ul_stti_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.antennaInfoUL-STTI-r15");
         if (v.antenna_info_ul_stti_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_AntennaInfoUL_STTI_r15(b, &val.*);
         }
     }
     if (v.pucch_config_dedicated_v1530 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.pucch-ConfigDedicated-v1530");
         if (v.pucch_config_dedicated_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUCCH_ConfigDedicated_v1530(b, &val.*);
         }
     }
     if (v.scheduling_request_config_v1530 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.schedulingRequestConfig-v1530");
         if (v.scheduling_request_config_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_SchedulingRequestConfig_v1530(b, &val.*);
         }
     }
     if (v.uplink_power_control_dedicated_stti_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.uplinkPowerControlDedicatedSTTI-r15");
         if (v.uplink_power_control_dedicated_stti_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_UplinkPowerControlDedicatedSTTI_r15(b, &val.*);
         }
     }
     if (v.cqi_report_config_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.cqi-ReportConfig-r15");
         if (v.cqi_report_config_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportConfig_r15(b, &val.*);
         }
     }
     if (v.csi_rs_config_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.csi-RS-Config-r15");
         if (v.csi_rs_config_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_RS_Config_r15(b, &val.*);
         }
     }
     if (v.csi_rs_config_nzp_to_release_list_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.csi-RS-ConfigNZPToReleaseList-r15");
         if (v.csi_rs_config_nzp_to_release_list_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_RS_ConfigNZPToReleaseList_r15(b, &val.*);
         }
     }
     if (v.csi_rs_config_nzp_to_add_mod_list_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.csi-RS-ConfigNZPToAddModList-r15");
         if (v.csi_rs_config_nzp_to_add_mod_list_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_RS_ConfigNZPToAddModList_r15(b, &val.*);
         }
     }
     if (v.csi_rs_config_zp_to_release_list_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.csi-RS-ConfigZPToReleaseList-r15");
         if (v.csi_rs_config_zp_to_release_list_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_RS_ConfigZPToReleaseList_r11(b, &val.*);
         }
     }
     if (v.csi_rs_config_zp_to_add_mod_list_r11 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.csi-RS-ConfigZPToAddModList-r11");
         if (v.csi_rs_config_zp_to_add_mod_list_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_RS_ConfigZPToAddModList_r11(b, &val.*);
         }
     }
     if (v.csi_rs_config_zp_ap_list_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.csi-RS-ConfigZP-ApList-r15");
         if (v.csi_rs_config_zp_ap_list_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_RS_ConfigZP_ApList_r14(b, &val.*);
         }
     }
     if (v.eimta_main_config_r12 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.eimta-MainConfig-r12");
         if (v.eimta_main_config_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_EIMTA_MainConfig_r12(b, &val.*);
         }
     }
     if (v.eimta_main_config_serv_cell_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.eimta-MainConfigServCell-r15");
         if (v.eimta_main_config_serv_cell_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_EIMTA_MainConfigServCell_r12(b, &val.*);
         }
     }
@@ -188,28 +182,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSTTI_r15
     if (v.slot_or_subslot_pdsch_config_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.slotOrSubslotPDSCH-Config-r15");
         if (v.slot_or_subslot_pdsch_config_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SlotOrSubslotPDSCH_Config_r15(b, &val.*);
         }
     }
     if (v.slot_or_subslot_pusch_config_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.slotOrSubslotPUSCH-Config-r15");
         if (v.slot_or_subslot_pusch_config_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SlotOrSubslotPUSCH_Config_r15(b, &val.*);
         }
     }
     if (v.spdcch_config_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.spdcch-Config-r15");
         if (v.spdcch_config_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SPDCCH_Config_r15(b, &val.*);
         }
     }
     if (v.spucch_config_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.spucch-Config-r15");
         if (v.spucch_config_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SPUCCH_Config_r15(b, &val.*);
         }
     }
@@ -220,7 +210,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSTTI_r15
     if (v.short_tti_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSTTI_r15_Setup.shortTTI-r15");
         if (v.short_tti_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_ShortTTI_r15(b, &val.*);
         }
     }
@@ -376,5 +365,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSTTI
 
 pub fn validateImpl(v: *const PhysicalConfigDedicatedSTTI_r15_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

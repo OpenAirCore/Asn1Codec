@@ -40,10 +40,18 @@ pub const PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,49 +69,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
     if (v.antenna_info_ul_r10 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.antennaInfoUL-r10");
         if (v.antenna_info_ul_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_AntennaInfoUL_r10(b, &val.*);
         }
     }
     if (v.pusch_config_dedicated_s_cell_r10 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.pusch-ConfigDedicatedSCell-r10");
         if (v.pusch_config_dedicated_s_cell_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUSCH_ConfigDedicatedSCell_r10(b, &val.*);
         }
     }
     if (v.uplink_power_control_dedicated_s_cell_r10 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.uplinkPowerControlDedicatedSCell-r10");
         if (v.uplink_power_control_dedicated_s_cell_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_UplinkPowerControlDedicatedSCell_r10(b, &val.*);
         }
     }
     if (v.cqi_report_config_s_cell_r10 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.cqi-ReportConfigSCell-r10");
         if (v.cqi_report_config_s_cell_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportConfigSCell_r10(b, &val.*);
         }
     }
     if (v.sounding_rs_ul_config_dedicated_r10 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.soundingRS-UL-ConfigDedicated-r10");
         if (v.sounding_rs_ul_config_dedicated_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_SoundingRS_UL_ConfigDedicated(b, &val.*);
         }
     }
     if (v.sounding_rs_ul_config_dedicated_v1020 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.soundingRS-UL-ConfigDedicated-v1020");
         if (v.sounding_rs_ul_config_dedicated_v1020) |*val| {
-            runtime.ignore(val);
             try internal.encode_SoundingRS_UL_ConfigDedicated_v1020(b, &val.*);
         }
     }
     if (v.sounding_rs_ul_config_dedicated_aperiodic_r10 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.soundingRS-UL-ConfigDedicatedAperiodic-r10");
         if (v.sounding_rs_ul_config_dedicated_aperiodic_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_SoundingRS_UL_ConfigDedicatedAperiodic_r10(b, &val.*);
         }
     }
@@ -169,5 +170,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
 
 pub fn validateImpl(v: *const PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10) runtime.Error!void {
     _ = v;
-    return;
 }

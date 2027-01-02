@@ -13,10 +13,10 @@ pub const RRCConnectionRelease_v920_IEs_CellInfoList_r9UnknownExtension = struct
 
 pub const RRCConnectionRelease_v920_IEs_CellInfoList_r9 = union(enum) {
     none: void,
-    geran_r9: *root.CellInfoListGERAN_r9,
-    utra_fdd_r9: *root.CellInfoListUTRA_FDD_r9,
-    utra_tdd_r9: *root.CellInfoListUTRA_TDD_r9,
-    utra_tdd_r10: *root.CellInfoListUTRA_TDD_r10,
+    geran_r9: root.CellInfoListGERAN_r9,
+    utra_fdd_r9: root.CellInfoListUTRA_FDD_r9,
+    utra_tdd_r9: root.CellInfoListUTRA_TDD_r9,
+    utra_tdd_r10: root.CellInfoListUTRA_TDD_r10,
     unknown_extension: RRCConnectionRelease_v920_IEs_CellInfoList_r9UnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -44,25 +44,22 @@ pub const RRCConnectionRelease_v920_IEs_CellInfoList_r9 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RRCConnectionRelease_v920_IEs_CellInfoList_r9VariantIndex(v: *const RRCConnectionRelease_v920_IEs_CellInfoList_r9) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .geran_r9 => 0,
-        .utra_fdd_r9 => 1,
-        .utra_tdd_r9 => 2,
-        .utra_tdd_r10 => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionRelease_v920_IEs_CellInfoList_r9) runtime.Error!void {
     b.setPath("RRCConnectionRelease_v920_IEs_CellInfoList_r9");
@@ -75,38 +72,34 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionRelease_v920_IEs_C
             return;
         },
         .geran_r9 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("RRCConnectionRelease_v920_IEs_CellInfoList_r9.geran-r9");
-            try internal.encode_CellInfoListGERAN_r9(b, &payload.*);
+            try internal.encode_CellInfoListGERAN_r9(b, &payload);
             return;
         },
         .utra_fdd_r9 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("RRCConnectionRelease_v920_IEs_CellInfoList_r9.utra-FDD-r9");
-            try internal.encode_CellInfoListUTRA_FDD_r9(b, &payload.*);
+            try internal.encode_CellInfoListUTRA_FDD_r9(b, &payload);
             return;
         },
         .utra_tdd_r9 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("RRCConnectionRelease_v920_IEs_CellInfoList_r9.utra-TDD-r9");
-            try internal.encode_CellInfoListUTRA_TDD_r9(b, &payload.*);
+            try internal.encode_CellInfoListUTRA_TDD_r9(b, &payload);
             return;
         },
         .utra_tdd_r10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("RRCConnectionRelease_v920_IEs_CellInfoList_r9.utra-TDD-r10");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CellInfoListUTRA_TDD_r10(child, &payload.*);
+            try internal.encode_CellInfoListUTRA_TDD_r10(child, &payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -129,11 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionRelease_v920_I
         switch (ext_idx) {
             0 => {
                 b.setPath("RRCConnectionRelease_v920_IEs_CellInfoList_r9.utra-TDD-r10");
-                var _val: root.CellInfoListUTRA_TDD_r10 = undefined;
-                _val = try internal.decode_CellInfoListUTRA_TDD_r10(payload);
-                const _ptr = try payload.create(root.CellInfoListUTRA_TDD_r10);
-                _ptr.* = _val;
-                return .{ .utra_tdd_r10 = _ptr };
+                return .{ .utra_tdd_r10 = try internal.decode_CellInfoListUTRA_TDD_r10(payload) };
             },
             else => return .{ .unknown_extension = .{ .index = ext_idx, .value = data } },
         }
@@ -142,27 +131,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionRelease_v920_I
     switch (idx) {
         0 => {
             b.setPath("RRCConnectionRelease_v920_IEs_CellInfoList_r9.geran-r9");
-            var _val: root.CellInfoListGERAN_r9 = undefined;
-            _val = try internal.decode_CellInfoListGERAN_r9(b);
-            const _ptr = try b.create(root.CellInfoListGERAN_r9);
-            _ptr.* = _val;
-            return .{ .geran_r9 = _ptr };
+            return .{ .geran_r9 = try internal.decode_CellInfoListGERAN_r9(b) };
         },
         1 => {
             b.setPath("RRCConnectionRelease_v920_IEs_CellInfoList_r9.utra-FDD-r9");
-            var _val: root.CellInfoListUTRA_FDD_r9 = undefined;
-            _val = try internal.decode_CellInfoListUTRA_FDD_r9(b);
-            const _ptr = try b.create(root.CellInfoListUTRA_FDD_r9);
-            _ptr.* = _val;
-            return .{ .utra_fdd_r9 = _ptr };
+            return .{ .utra_fdd_r9 = try internal.decode_CellInfoListUTRA_FDD_r9(b) };
         },
         2 => {
             b.setPath("RRCConnectionRelease_v920_IEs_CellInfoList_r9.utra-TDD-r9");
-            var _val: root.CellInfoListUTRA_TDD_r9 = undefined;
-            _val = try internal.decode_CellInfoListUTRA_TDD_r9(b);
-            const _ptr = try b.create(root.CellInfoListUTRA_TDD_r9);
-            _ptr.* = _val;
-            return .{ .utra_tdd_r9 = _ptr };
+            return .{ .utra_tdd_r9 = try internal.decode_CellInfoListUTRA_TDD_r9(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

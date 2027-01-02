@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PLMN_IdentityInfo_r15_CellReservedForOperatorUse_r15 = enum(i64) { reserved = 0, not_reserved = 1, };
-pub const PLMN_IdentityInfo_r15_CellReservedForOperatorUse_CRS_r15 = enum(i64) { reserved = 0, not_reserved = 1, };
-
 // PLMN_IdentityInfo_r15 is a SEQUENCE type
 pub const PLMN_IdentityInfo_r15 = struct {
+    pub const CellReservedForOperatorUse_r15Enum = enum(i64) { reserved = 0, not_reserved = 1, };
+    pub const CellReservedForOperatorUse_CRS_r15Enum = enum(i64) { reserved = 0, not_reserved = 1, };
     plmn_identity_5_gc_r15: root.PLMN_IdentityInfo_r15_Plmn_Identity_5GC_r15 = .{ .none = {} },
-    cell_reserved_for_operator_use_r15: PLMN_IdentityInfo_r15_CellReservedForOperatorUse_r15 = @as(PLMN_IdentityInfo_r15_CellReservedForOperatorUse_r15, .reserved),
-    cell_reserved_for_operator_use_crs_r15: PLMN_IdentityInfo_r15_CellReservedForOperatorUse_CRS_r15 = @as(PLMN_IdentityInfo_r15_CellReservedForOperatorUse_CRS_r15, .reserved),
+    cell_reserved_for_operator_use_r15: PLMN_IdentityInfo_r15.CellReservedForOperatorUse_r15Enum = .reserved,
+    cell_reserved_for_operator_use_crs_r15: PLMN_IdentityInfo_r15.CellReservedForOperatorUse_CRS_r15Enum = .reserved,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const PLMN_IdentityInfo_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -77,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMN_IdentityInfo_r15 {
 
 pub fn validateImpl(v: *const PLMN_IdentityInfo_r15) runtime.Error!void {
     _ = v;
-    return;
 }

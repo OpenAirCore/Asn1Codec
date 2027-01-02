@@ -37,44 +37,40 @@ pub const TrafficMappingInfo = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn TrafficMappingInfoVariantIndex(v: *const TrafficMappingInfo) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .i_ptolayer2_traffic_mapping_info => 0,
-        .ba_player_bhrl_cchannel_mapping_info => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TrafficMappingInfo) runtime.Error!void {
     b.setPath("TrafficMappingInfo");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .i_ptolayer2_traffic_mapping_info => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("TrafficMappingInfo.iPtolayer2TrafficMappingInfo");
             try internal.encode_IPtolayer2TrafficMappingInfo(b, &payload.*);
             return;
         },
         .ba_player_bhrl_cchannel_mapping_info => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("TrafficMappingInfo.bAPlayerBHRLCchannelMappingInfo");
             try internal.encode_BAPlayerBHRLCchannelMappingInfo(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("TrafficMappingInfo.choice-extension");
             try runtime.encodeList(b, root.TrafficMappingInfo_ExtIEs, payload, 0, -1, false, internal.encode_TrafficMappingInfo_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TrafficMappingInfo {
     switch (idx) {
         0 => {
             b.setPath("TrafficMappingInfo.iPtolayer2TrafficMappingInfo");
-            var _val: root.IPtolayer2TrafficMappingInfo = undefined;
-            _val = try internal.decode_IPtolayer2TrafficMappingInfo(b);
+            const _val = try internal.decode_IPtolayer2TrafficMappingInfo(b);
             const _ptr = try b.create(root.IPtolayer2TrafficMappingInfo);
             _ptr.* = _val;
             return .{ .i_ptolayer2_traffic_mapping_info = _ptr };
         },
         1 => {
             b.setPath("TrafficMappingInfo.bAPlayerBHRLCchannelMappingInfo");
-            var _val: root.BAPlayerBHRLCchannelMappingInfo = undefined;
-            _val = try internal.decode_BAPlayerBHRLCchannelMappingInfo(b);
+            const _val = try internal.decode_BAPlayerBHRLCchannelMappingInfo(b);
             const _ptr = try b.create(root.BAPlayerBHRLCchannelMappingInfo);
             _ptr.* = _val;
             return .{ .ba_player_bhrl_cchannel_mapping_info = _ptr };

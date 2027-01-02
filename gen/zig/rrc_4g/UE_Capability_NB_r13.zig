@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_Capability_NB_r13_Ue_Category_NB_r13 = enum(i64) { nb1 = 0, };
-pub const UE_Capability_NB_r13_MultipleDRB_r13 = enum(i64) { supported = 0, };
-
 // UE_Capability_NB_r13 is a SEQUENCE type
 pub const UE_Capability_NB_r13 = struct {
+    pub const Ue_Category_NB_r13Enum = enum(i64) { nb1 = 0, };
+    pub const MultipleDRB_r13Enum = enum(i64) { supported = 0, };
     access_stratum_release_r13: root.AccessStratumRelease_NB_r13 = @as(root.AccessStratumRelease_NB_r13, .rel13),
-    ue_category_nb_r13: ?UE_Capability_NB_r13_Ue_Category_NB_r13 = null,
-    multiple_drb_r13: ?UE_Capability_NB_r13_MultipleDRB_r13 = null,
+    ue_category_nb_r13: ?UE_Capability_NB_r13.Ue_Category_NB_r13Enum = null,
+    multiple_drb_r13: ?UE_Capability_NB_r13.MultipleDRB_r13Enum = null,
     pdcp_parameters_r13: ?root.PDCP_Parameters_NB_r13 = null,
     phy_layer_parameters_r13: root.PhyLayerParameters_NB_r13 = .{},
     rf_parameters_r13: root.RF_Parameters_NB_r13 = .{},
@@ -43,10 +42,18 @@ pub const UE_Capability_NB_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_Capability_NB_r13) runtime.E
     if (v.ue_category_nb_r13 != null) {
         b.setPath("UE_Capability_NB_r13.ue-Category-NB-r13");
         if (v.ue_category_nb_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1507: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1507, 1);
         }
@@ -71,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_Capability_NB_r13) runtime.E
     if (v.multiple_drb_r13 != null) {
         b.setPath("UE_Capability_NB_r13.multipleDRB-r13");
         if (v.multiple_drb_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1508: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1508, 1);
         }
@@ -79,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_Capability_NB_r13) runtime.E
     if (v.pdcp_parameters_r13 != null) {
         b.setPath("UE_Capability_NB_r13.pdcp-Parameters-r13");
         if (v.pdcp_parameters_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDCP_Parameters_NB_r13(b, &val.*);
         }
     }
@@ -90,7 +94,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_Capability_NB_r13) runtime.E
     if (v.dummy != null) {
         b.setPath("UE_Capability_NB_r13.dummy");
         if (v.dummy) |*val| {
-            runtime.ignore(val);
             _ = val.*;
         }
     }
@@ -141,5 +144,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_Capability_NB_r13 {
 
 pub fn validateImpl(v: *const UE_Capability_NB_r13) runtime.Error!void {
     _ = v;
-    return;
 }

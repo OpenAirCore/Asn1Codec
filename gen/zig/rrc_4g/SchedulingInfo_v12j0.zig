@@ -34,10 +34,18 @@ pub const SchedulingInfo_v12j0 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SchedulingInfo_v12j0) runtime.E
     if (v.sib_mapping_info_v12j0 != null) {
         b.setPath("SchedulingInfo_v12j0.sib-MappingInfo-v12j0");
         if (v.sib_mapping_info_v12j0) |*val| {
-            runtime.ignore(val);
             try internal.encode_SIB_MappingInfo_v12j0(b, &val.*);
         }
     }
@@ -73,5 +80,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SchedulingInfo_v12j0 {
 
 pub fn validateImpl(v: *const SchedulingInfo_v12j0) runtime.Error!void {
     _ = v;
-    return;
 }

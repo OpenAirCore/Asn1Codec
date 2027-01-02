@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // InitialUE_Identity_5GC_NB_r16 is a CHOICE type
 pub const InitialUE_Identity_5GC_NB_r16 = union(enum) {
     none: void,
-    ng_5_g_s_tmsi_r16: *root.NG_5G_S_TMSI_r15,
+    ng_5_g_s_tmsi_r16: root.NG_5G_S_TMSI_r15,
     random_value: runtime.BitString,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,36 +36,34 @@ pub const InitialUE_Identity_5GC_NB_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn InitialUE_Identity_5GC_NB_r16VariantIndex(v: *const InitialUE_Identity_5GC_NB_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ng_5_g_s_tmsi_r16 => 0,
-        .random_value => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUE_Identity_5GC_NB_r16) runtime.Error!void {
     b.setPath("InitialUE_Identity_5GC_NB_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ng_5_g_s_tmsi_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("InitialUE_Identity_5GC_NB_r16.ng-5G-S-TMSI-r16");
-            try internal.encode_NG_5G_S_TMSI_r15(b, &payload.*);
+            try internal.encode_NG_5G_S_TMSI_r15(b, &payload);
             return;
         },
         .random_value => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("InitialUE_Identity_5GC_NB_r16.randomValue");
             try b.encodeBitString((payload).data, 48, 48, 48);
@@ -82,17 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUE_Identity_5GC_NB_r
     switch (idx) {
         0 => {
             b.setPath("InitialUE_Identity_5GC_NB_r16.ng-5G-S-TMSI-r16");
-            var _val: root.NG_5G_S_TMSI_r15 = undefined;
-            _val = try internal.decode_NG_5G_S_TMSI_r15(b);
-            const _ptr = try b.create(root.NG_5G_S_TMSI_r15);
-            _ptr.* = _val;
-            return .{ .ng_5_g_s_tmsi_r16 = _ptr };
+            return .{ .ng_5_g_s_tmsi_r16 = try internal.decode_NG_5G_S_TMSI_r15(b) };
         },
         1 => {
             b.setPath("InitialUE_Identity_5GC_NB_r16.randomValue");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(48, 48);
-            return .{ .random_value = _val };
+            return .{ .random_value = try b.decodeBitString(48, 48) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

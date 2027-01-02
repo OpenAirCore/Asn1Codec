@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // CandidateBeamRS_r16_CandidateBeamConfig_r16 is a CHOICE type
 pub const CandidateBeamRS_r16_CandidateBeamConfig_r16 = union(enum) {
     none: void,
-    ssb_r16: *root.SSB_Index,
-    csi_rs_r16: *root.NZP_CSI_RS_ResourceId,
+    ssb_r16: root.SSB_Index,
+    csi_rs_r16: root.NZP_CSI_RS_ResourceId,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,39 +36,37 @@ pub const CandidateBeamRS_r16_CandidateBeamConfig_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CandidateBeamRS_r16_CandidateBeamConfig_r16VariantIndex(v: *const CandidateBeamRS_r16_CandidateBeamConfig_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ssb_r16 => 0,
-        .csi_rs_r16 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CandidateBeamRS_r16_CandidateBeamConfig_r16) runtime.Error!void {
     b.setPath("CandidateBeamRS_r16_CandidateBeamConfig_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ssb_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("CandidateBeamRS_r16_CandidateBeamConfig_r16.ssb-r16");
-            try internal.encode_SSB_Index(b, &payload.*);
+            try internal.encode_SSB_Index(b, &payload);
             return;
         },
         .csi_rs_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("CandidateBeamRS_r16_CandidateBeamConfig_r16.csi-RS-r16");
-            try internal.encode_NZP_CSI_RS_ResourceId(b, &payload.*);
+            try internal.encode_NZP_CSI_RS_ResourceId(b, &payload);
             return;
         },
     }
@@ -82,19 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CandidateBeamRS_r16_Candida
     switch (idx) {
         0 => {
             b.setPath("CandidateBeamRS_r16_CandidateBeamConfig_r16.ssb-r16");
-            var _val: root.SSB_Index = undefined;
-            _val = try internal.decode_SSB_Index(b);
-            const _ptr = try b.create(root.SSB_Index);
-            _ptr.* = _val;
-            return .{ .ssb_r16 = _ptr };
+            return .{ .ssb_r16 = try internal.decode_SSB_Index(b) };
         },
         1 => {
             b.setPath("CandidateBeamRS_r16_CandidateBeamConfig_r16.csi-RS-r16");
-            var _val: root.NZP_CSI_RS_ResourceId = undefined;
-            _val = try internal.decode_NZP_CSI_RS_ResourceId(b);
-            const _ptr = try b.create(root.NZP_CSI_RS_ResourceId);
-            _ptr.* = _val;
-            return .{ .csi_rs_r16 = _ptr };
+            return .{ .csi_rs_r16 = try internal.decode_NZP_CSI_RS_ResourceId(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -8,24 +8,24 @@ const internal = @import("_internal.zig");
 // CUtoDURRCInformation_ExtIEsValue is a CHOICE type for CUtoDURRCInformation_ExtIEs values
 pub const CUtoDURRCInformation_ExtIEsValue = union(enum) {
     none: void,
-    handover_preparation_information: *root.HandoverPreparationInformation,
-    cell_group_config: *root.CellGroupConfig,
-    measurement_timing_configuration: *root.MeasurementTimingConfiguration,
-    ue_assistance_information: *root.UEAssistanceInformation,
-    cg_config: *root.CG_Config,
-    ue_assistance_information_eutra: *root.UEAssistanceInformationEUTRA,
-    location_measurement_information: *root.LocationMeasurementInformation,
-    musim_gap_config: *root.MUSIM_GapConfig,
-    sdt_mac_phy_cg_config: *root.SDT_MAC_PHY_CG_Config,
-    mbs_interest_indication: *root.MBSInterestIndication,
-    need_for_gaps_info_nr: *root.NeedForGapsInfoNR,
-    need_for_gap_ncsg_info_nr: *root.NeedForGapNCSGInfoNR,
-    need_for_gap_ncsg_info_eutra: *root.NeedForGapNCSGInfoEUTRA,
-    config_restrict_info_daps: *root.ConfigRestrictInfoDAPS,
-    preconfigured_measurement_gap_request: *root.Preconfigured_measurement_GAP_Request,
-    need_for_interruption_info_nr: *root.NeedForInterruptionInfoNR,
-    musim_capability_restriction_indication: *root.MusimCapabilityRestrictionIndication,
-    musim_candidate_band_list: *root.MusimCandidateBandList,
+    handover_preparation_information: root.HandoverPreparationInformation,
+    cell_group_config: root.CellGroupConfig,
+    measurement_timing_configuration: root.MeasurementTimingConfiguration,
+    ue_assistance_information: root.UEAssistanceInformation,
+    cg_config: root.CG_Config,
+    ue_assistance_information_eutra: root.UEAssistanceInformationEUTRA,
+    location_measurement_information: root.LocationMeasurementInformation,
+    musim_gap_config: root.MUSIM_GapConfig,
+    sdt_mac_phy_cg_config: root.SDT_MAC_PHY_CG_Config,
+    mbs_interest_indication: root.MBSInterestIndication,
+    need_for_gaps_info_nr: root.NeedForGapsInfoNR,
+    need_for_gap_ncsg_info_nr: root.NeedForGapNCSGInfoNR,
+    need_for_gap_ncsg_info_eutra: root.NeedForGapNCSGInfoEUTRA,
+    config_restrict_info_daps: root.ConfigRestrictInfoDAPS,
+    preconfigured_measurement_gap_request: root.Preconfigured_measurement_GAP_Request,
+    need_for_interruption_info_nr: root.NeedForInterruptionInfoNR,
+    musim_capability_restriction_indication: root.MusimCapabilityRestrictionIndication,
+    musim_candidate_band_list: root.MusimCandidateBandList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -52,10 +52,18 @@ pub const CUtoDURRCInformation_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -88,58 +96,58 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEsValu
     switch (v.*) {
         .none => {},
         .handover_preparation_information => |payload| {
-            try internal.encode_HandoverPreparationInformation(b, payload);
+            try internal.encode_HandoverPreparationInformation(b, &payload);
         },
         .cell_group_config => |payload| {
-            try internal.encode_CellGroupConfig(b, payload);
+            try internal.encode_CellGroupConfig(b, &payload);
         },
         .measurement_timing_configuration => |payload| {
-            try internal.encode_MeasurementTimingConfiguration(b, payload);
+            try internal.encode_MeasurementTimingConfiguration(b, &payload);
         },
         .ue_assistance_information => |payload| {
-            try internal.encode_UEAssistanceInformation(b, payload);
+            try internal.encode_UEAssistanceInformation(b, &payload);
         },
         .cg_config => |payload| {
-            try internal.encode_CG_Config(b, payload);
+            try internal.encode_CG_Config(b, &payload);
         },
         .ue_assistance_information_eutra => |payload| {
-            try internal.encode_UEAssistanceInformationEUTRA(b, payload);
+            try internal.encode_UEAssistanceInformationEUTRA(b, &payload);
         },
         .location_measurement_information => |payload| {
-            try internal.encode_LocationMeasurementInformation(b, payload);
+            try internal.encode_LocationMeasurementInformation(b, &payload);
         },
         .musim_gap_config => |payload| {
-            try internal.encode_MUSIM_GapConfig(b, payload);
+            try internal.encode_MUSIM_GapConfig(b, &payload);
         },
         .sdt_mac_phy_cg_config => |payload| {
-            try internal.encode_SDT_MAC_PHY_CG_Config(b, payload);
+            try internal.encode_SDT_MAC_PHY_CG_Config(b, &payload);
         },
         .mbs_interest_indication => |payload| {
-            try internal.encode_MBSInterestIndication(b, payload);
+            try internal.encode_MBSInterestIndication(b, &payload);
         },
         .need_for_gaps_info_nr => |payload| {
-            try internal.encode_NeedForGapsInfoNR(b, payload);
+            try internal.encode_NeedForGapsInfoNR(b, &payload);
         },
         .need_for_gap_ncsg_info_nr => |payload| {
-            try internal.encode_NeedForGapNCSGInfoNR(b, payload);
+            try internal.encode_NeedForGapNCSGInfoNR(b, &payload);
         },
         .need_for_gap_ncsg_info_eutra => |payload| {
-            try internal.encode_NeedForGapNCSGInfoEUTRA(b, payload);
+            try internal.encode_NeedForGapNCSGInfoEUTRA(b, &payload);
         },
         .config_restrict_info_daps => |payload| {
-            try internal.encode_ConfigRestrictInfoDAPS(b, payload);
+            try internal.encode_ConfigRestrictInfoDAPS(b, &payload);
         },
         .preconfigured_measurement_gap_request => |payload| {
-            try internal.encode_Preconfigured_measurement_GAP_Request(b, payload);
+            try internal.encode_Preconfigured_measurement_GAP_Request(b, &payload);
         },
         .need_for_interruption_info_nr => |payload| {
-            try internal.encode_NeedForInterruptionInfoNR(b, payload);
+            try internal.encode_NeedForInterruptionInfoNR(b, &payload);
         },
         .musim_capability_restriction_indication => |payload| {
-            try internal.encode_MusimCapabilityRestrictionIndication(b, payload);
+            try internal.encode_MusimCapabilityRestrictionIndication(b, &payload);
         },
         .musim_candidate_band_list => |payload| {
-            try internal.encode_MusimCandidateBandList(b, payload);
+            try internal.encode_MusimCandidateBandList(b, &payload);
         },
     }
 }
@@ -151,148 +159,58 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
     const idx = try b.decodeEnumerated(18);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.HandoverPreparationInformation = undefined;
-            val_tmp = try internal.decode_HandoverPreparationInformation(b);
-            const ptr = try b.create(root.HandoverPreparationInformation);
-            ptr.* = val_tmp;
-            return .{ .handover_preparation_information = ptr };
+            return .{ .handover_preparation_information = try internal.decode_HandoverPreparationInformation(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CellGroupConfig = undefined;
-            val_tmp = try internal.decode_CellGroupConfig(b);
-            const ptr = try b.create(root.CellGroupConfig);
-            ptr.* = val_tmp;
-            return .{ .cell_group_config = ptr };
+            return .{ .cell_group_config = try internal.decode_CellGroupConfig(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasurementTimingConfiguration = undefined;
-            val_tmp = try internal.decode_MeasurementTimingConfiguration(b);
-            const ptr = try b.create(root.MeasurementTimingConfiguration);
-            ptr.* = val_tmp;
-            return .{ .measurement_timing_configuration = ptr };
+            return .{ .measurement_timing_configuration = try internal.decode_MeasurementTimingConfiguration(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEAssistanceInformation = undefined;
-            val_tmp = try internal.decode_UEAssistanceInformation(b);
-            const ptr = try b.create(root.UEAssistanceInformation);
-            ptr.* = val_tmp;
-            return .{ .ue_assistance_information = ptr };
+            return .{ .ue_assistance_information = try internal.decode_UEAssistanceInformation(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CG_Config = undefined;
-            val_tmp = try internal.decode_CG_Config(b);
-            const ptr = try b.create(root.CG_Config);
-            ptr.* = val_tmp;
-            return .{ .cg_config = ptr };
+            return .{ .cg_config = try internal.decode_CG_Config(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEAssistanceInformationEUTRA = undefined;
-            val_tmp = try internal.decode_UEAssistanceInformationEUTRA(b);
-            const ptr = try b.create(root.UEAssistanceInformationEUTRA);
-            ptr.* = val_tmp;
-            return .{ .ue_assistance_information_eutra = ptr };
+            return .{ .ue_assistance_information_eutra = try internal.decode_UEAssistanceInformationEUTRA(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LocationMeasurementInformation = undefined;
-            val_tmp = try internal.decode_LocationMeasurementInformation(b);
-            const ptr = try b.create(root.LocationMeasurementInformation);
-            ptr.* = val_tmp;
-            return .{ .location_measurement_information = ptr };
+            return .{ .location_measurement_information = try internal.decode_LocationMeasurementInformation(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MUSIM_GapConfig = undefined;
-            val_tmp = try internal.decode_MUSIM_GapConfig(b);
-            const ptr = try b.create(root.MUSIM_GapConfig);
-            ptr.* = val_tmp;
-            return .{ .musim_gap_config = ptr };
+            return .{ .musim_gap_config = try internal.decode_MUSIM_GapConfig(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SDT_MAC_PHY_CG_Config = undefined;
-            val_tmp = try internal.decode_SDT_MAC_PHY_CG_Config(b);
-            const ptr = try b.create(root.SDT_MAC_PHY_CG_Config);
-            ptr.* = val_tmp;
-            return .{ .sdt_mac_phy_cg_config = ptr };
+            return .{ .sdt_mac_phy_cg_config = try internal.decode_SDT_MAC_PHY_CG_Config(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBSInterestIndication = undefined;
-            val_tmp = try internal.decode_MBSInterestIndication(b);
-            const ptr = try b.create(root.MBSInterestIndication);
-            ptr.* = val_tmp;
-            return .{ .mbs_interest_indication = ptr };
+            return .{ .mbs_interest_indication = try internal.decode_MBSInterestIndication(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NeedForGapsInfoNR = undefined;
-            val_tmp = try internal.decode_NeedForGapsInfoNR(b);
-            const ptr = try b.create(root.NeedForGapsInfoNR);
-            ptr.* = val_tmp;
-            return .{ .need_for_gaps_info_nr = ptr };
+            return .{ .need_for_gaps_info_nr = try internal.decode_NeedForGapsInfoNR(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NeedForGapNCSGInfoNR = undefined;
-            val_tmp = try internal.decode_NeedForGapNCSGInfoNR(b);
-            const ptr = try b.create(root.NeedForGapNCSGInfoNR);
-            ptr.* = val_tmp;
-            return .{ .need_for_gap_ncsg_info_nr = ptr };
+            return .{ .need_for_gap_ncsg_info_nr = try internal.decode_NeedForGapNCSGInfoNR(b) };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NeedForGapNCSGInfoEUTRA = undefined;
-            val_tmp = try internal.decode_NeedForGapNCSGInfoEUTRA(b);
-            const ptr = try b.create(root.NeedForGapNCSGInfoEUTRA);
-            ptr.* = val_tmp;
-            return .{ .need_for_gap_ncsg_info_eutra = ptr };
+            return .{ .need_for_gap_ncsg_info_eutra = try internal.decode_NeedForGapNCSGInfoEUTRA(b) };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ConfigRestrictInfoDAPS = undefined;
-            val_tmp = try internal.decode_ConfigRestrictInfoDAPS(b);
-            const ptr = try b.create(root.ConfigRestrictInfoDAPS);
-            ptr.* = val_tmp;
-            return .{ .config_restrict_info_daps = ptr };
+            return .{ .config_restrict_info_daps = try internal.decode_ConfigRestrictInfoDAPS(b) };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Preconfigured_measurement_GAP_Request = undefined;
-            val_tmp = try internal.decode_Preconfigured_measurement_GAP_Request(b);
-            const ptr = try b.create(root.Preconfigured_measurement_GAP_Request);
-            ptr.* = val_tmp;
-            return .{ .preconfigured_measurement_gap_request = ptr };
+            return .{ .preconfigured_measurement_gap_request = try internal.decode_Preconfigured_measurement_GAP_Request(b) };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NeedForInterruptionInfoNR = undefined;
-            val_tmp = try internal.decode_NeedForInterruptionInfoNR(b);
-            const ptr = try b.create(root.NeedForInterruptionInfoNR);
-            ptr.* = val_tmp;
-            return .{ .need_for_interruption_info_nr = ptr };
+            return .{ .need_for_interruption_info_nr = try internal.decode_NeedForInterruptionInfoNR(b) };
         },
         16 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MusimCapabilityRestrictionIndication = undefined;
-            val_tmp = try internal.decode_MusimCapabilityRestrictionIndication(b);
-            const ptr = try b.create(root.MusimCapabilityRestrictionIndication);
-            ptr.* = val_tmp;
-            return .{ .musim_capability_restriction_indication = ptr };
+            return .{ .musim_capability_restriction_indication = try internal.decode_MusimCapabilityRestrictionIndication(b) };
         },
         17 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MusimCandidateBandList = undefined;
-            val_tmp = try internal.decode_MusimCandidateBandList(b);
-            const ptr = try b.create(root.MusimCandidateBandList);
-            ptr.* = val_tmp;
-            return .{ .musim_candidate_band_list = ptr };
+            return .{ .musim_candidate_band_list = try internal.decode_MusimCandidateBandList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

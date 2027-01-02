@@ -35,10 +35,18 @@ pub const SlotFormatCombination = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +59,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SlotFormatCombination) runtime.
     b.setPath("SlotFormatCombination.slotFormats");
     try runtime.encodeList(b, i64, v.slot_formats, 1, root.maxNrofSlotFormatsPerCombination, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-            try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 255);
+            try enc.encodeConstrainedInt(item_val.*, 0, 255);
         }
     }.item);
 }
@@ -64,9 +72,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotFormatCombination {
     b.setPath("SlotFormatCombination.slotFormatCombinationId");
     v.slot_format_combination_id = try internal.decode_SlotFormatCombinationId(b);
     b.setPath("SlotFormatCombination.slotFormats");
-    v.slot_formats =  try runtime.decodeList(b, i64, 1, root.maxNrofSlotFormatsPerCombination, false, struct {
+    v.slot_formats = try runtime.decodeList(b, i64, 1, root.maxNrofSlotFormatsPerCombination, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-            return try dec.decodeConstrainedInt(0, 255);
+            return dec.decodeConstrainedInt(0, 255);
         }
     }.item);
     return v;
@@ -75,5 +83,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotFormatCombination {
 
 pub fn validateImpl(v: *const SlotFormatCombination) runtime.Error!void {
     _ = v;
-    return;
 }

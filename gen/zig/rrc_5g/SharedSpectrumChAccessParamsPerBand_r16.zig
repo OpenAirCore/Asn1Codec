@@ -3,94 +3,92 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SharedSpectrumChAccessParamsPerBand_r16_Ul_DynamicChAccess_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Ul_Semi_StaticChAccess_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Ssb_RRM_DynamicChAccess_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Ssb_RRM_Semi_StaticChAccess_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Mib_Acquisition_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Ssb_RLM_DynamicChAccess_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Ssb_RLM_Semi_StaticChAccess_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Sib1_Acquisition_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_ExtRA_ResponseWindow_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Ssb_BFD_CBD_dynamicChannelAccess_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Ssb_BFD_CBD_semi_staticChannelAccess_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Csi_RS_BFD_CBD_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Ul_ChannelBW_SCell_10mhz_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Rssi_ChannelOccupancyReporting_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Srs_StartAnyOFDM_Symbol_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Coreset_RB_Offset_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Cgi_Acquisition_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_ConfiguredUL_Tx_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Prach_Wideband_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Dci_AvailableRB_Set_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Dci_ChOccupancyDuration_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_TypeB_PDSCH_length_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_SearchSpaceSwitchWithDCI_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_SearchSpaceSwitchWithoutDCI_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_SearchSpaceSwitchCapability2_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Non_numericalPDSCH_HARQ_timing_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_EnhancedDynamicHARQ_codebook_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_OneShotHARQ_feedback_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_MultiPUSCH_UL_grant_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Csi_RS_RLM_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Dummy = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_PeriodicAndSemi_PersistentCSI_RS_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Pusch_PRB_interlace_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Pucch_F0_F1_PRB_Interlace_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Occ_PRB_PF2_PF3_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_ExtCP_rangeCG_PUSCH_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_ConfiguredGrantWithReTx_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Ed_Threshold_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Ul_DL_COT_Sharing_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Mux_CG_UCI_HARQ_ACK_r16 = enum(i64) { supported = 0, };
-pub const SharedSpectrumChAccessParamsPerBand_r16_Cg_resourceConfig_r16 = enum(i64) { supported = 0, };
 
 // SharedSpectrumChAccessParamsPerBand_r16 is a SEQUENCE type
 pub const SharedSpectrumChAccessParamsPerBand_r16 = struct {
-    ul_dynamic_ch_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Ul_DynamicChAccess_r16 = null,
-    ul_semi_static_ch_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Ul_Semi_StaticChAccess_r16 = null,
-    ssb_rrm_dynamic_ch_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Ssb_RRM_DynamicChAccess_r16 = null,
-    ssb_rrm_semi_static_ch_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Ssb_RRM_Semi_StaticChAccess_r16 = null,
-    mib_acquisition_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Mib_Acquisition_r16 = null,
-    ssb_rlm_dynamic_ch_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Ssb_RLM_DynamicChAccess_r16 = null,
-    ssb_rlm_semi_static_ch_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Ssb_RLM_Semi_StaticChAccess_r16 = null,
-    sib1_acquisition_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Sib1_Acquisition_r16 = null,
-    ext_ra_response_window_r16: ?SharedSpectrumChAccessParamsPerBand_r16_ExtRA_ResponseWindow_r16 = null,
-    ssb_bfd_cbd_dynamic_channel_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Ssb_BFD_CBD_dynamicChannelAccess_r16 = null,
-    ssb_bfd_cbd_semi_static_channel_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Ssb_BFD_CBD_semi_staticChannelAccess_r16 = null,
-    csi_rs_bfd_cbd_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Csi_RS_BFD_CBD_r16 = null,
-    ul_channel_bw_s_cell_10mhz_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Ul_ChannelBW_SCell_10mhz_r16 = null,
-    rssi_channel_occupancy_reporting_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Rssi_ChannelOccupancyReporting_r16 = null,
-    srs_start_any_ofdm_symbol_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Srs_StartAnyOFDM_Symbol_r16 = null,
+    pub const Ul_DynamicChAccess_r16Enum = enum(i64) { supported = 0, };
+    pub const Ul_Semi_StaticChAccess_r16Enum = enum(i64) { supported = 0, };
+    pub const Ssb_RRM_DynamicChAccess_r16Enum = enum(i64) { supported = 0, };
+    pub const Ssb_RRM_Semi_StaticChAccess_r16Enum = enum(i64) { supported = 0, };
+    pub const Mib_Acquisition_r16Enum = enum(i64) { supported = 0, };
+    pub const Ssb_RLM_DynamicChAccess_r16Enum = enum(i64) { supported = 0, };
+    pub const Ssb_RLM_Semi_StaticChAccess_r16Enum = enum(i64) { supported = 0, };
+    pub const Sib1_Acquisition_r16Enum = enum(i64) { supported = 0, };
+    pub const ExtRA_ResponseWindow_r16Enum = enum(i64) { supported = 0, };
+    pub const Ssb_BFD_CBD_dynamicChannelAccess_r16Enum = enum(i64) { supported = 0, };
+    pub const Ssb_BFD_CBD_semi_staticChannelAccess_r16Enum = enum(i64) { supported = 0, };
+    pub const Csi_RS_BFD_CBD_r16Enum = enum(i64) { supported = 0, };
+    pub const Ul_ChannelBW_SCell_10mhz_r16Enum = enum(i64) { supported = 0, };
+    pub const Rssi_ChannelOccupancyReporting_r16Enum = enum(i64) { supported = 0, };
+    pub const Srs_StartAnyOFDM_Symbol_r16Enum = enum(i64) { supported = 0, };
+    pub const Coreset_RB_Offset_r16Enum = enum(i64) { supported = 0, };
+    pub const Cgi_Acquisition_r16Enum = enum(i64) { supported = 0, };
+    pub const ConfiguredUL_Tx_r16Enum = enum(i64) { supported = 0, };
+    pub const Prach_Wideband_r16Enum = enum(i64) { supported = 0, };
+    pub const Dci_AvailableRB_Set_r16Enum = enum(i64) { supported = 0, };
+    pub const Dci_ChOccupancyDuration_r16Enum = enum(i64) { supported = 0, };
+    pub const TypeB_PDSCH_length_r16Enum = enum(i64) { supported = 0, };
+    pub const SearchSpaceSwitchWithDCI_r16Enum = enum(i64) { supported = 0, };
+    pub const SearchSpaceSwitchWithoutDCI_r16Enum = enum(i64) { supported = 0, };
+    pub const SearchSpaceSwitchCapability2_r16Enum = enum(i64) { supported = 0, };
+    pub const Non_numericalPDSCH_HARQ_timing_r16Enum = enum(i64) { supported = 0, };
+    pub const EnhancedDynamicHARQ_codebook_r16Enum = enum(i64) { supported = 0, };
+    pub const OneShotHARQ_feedback_r16Enum = enum(i64) { supported = 0, };
+    pub const MultiPUSCH_UL_grant_r16Enum = enum(i64) { supported = 0, };
+    pub const Csi_RS_RLM_r16Enum = enum(i64) { supported = 0, };
+    pub const DummyEnum = enum(i64) { supported = 0, };
+    pub const PeriodicAndSemi_PersistentCSI_RS_r16Enum = enum(i64) { supported = 0, };
+    pub const Pusch_PRB_interlace_r16Enum = enum(i64) { supported = 0, };
+    pub const Pucch_F0_F1_PRB_Interlace_r16Enum = enum(i64) { supported = 0, };
+    pub const Occ_PRB_PF2_PF3_r16Enum = enum(i64) { supported = 0, };
+    pub const ExtCP_rangeCG_PUSCH_r16Enum = enum(i64) { supported = 0, };
+    pub const ConfiguredGrantWithReTx_r16Enum = enum(i64) { supported = 0, };
+    pub const Ed_Threshold_r16Enum = enum(i64) { supported = 0, };
+    pub const Ul_DL_COT_Sharing_r16Enum = enum(i64) { supported = 0, };
+    pub const Mux_CG_UCI_HARQ_ACK_r16Enum = enum(i64) { supported = 0, };
+    pub const Cg_resourceConfig_r16Enum = enum(i64) { supported = 0, };
+    ul_dynamic_ch_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Ul_DynamicChAccess_r16Enum = null,
+    ul_semi_static_ch_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Ul_Semi_StaticChAccess_r16Enum = null,
+    ssb_rrm_dynamic_ch_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Ssb_RRM_DynamicChAccess_r16Enum = null,
+    ssb_rrm_semi_static_ch_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Ssb_RRM_Semi_StaticChAccess_r16Enum = null,
+    mib_acquisition_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Mib_Acquisition_r16Enum = null,
+    ssb_rlm_dynamic_ch_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Ssb_RLM_DynamicChAccess_r16Enum = null,
+    ssb_rlm_semi_static_ch_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Ssb_RLM_Semi_StaticChAccess_r16Enum = null,
+    sib1_acquisition_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Sib1_Acquisition_r16Enum = null,
+    ext_ra_response_window_r16: ?SharedSpectrumChAccessParamsPerBand_r16.ExtRA_ResponseWindow_r16Enum = null,
+    ssb_bfd_cbd_dynamic_channel_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Ssb_BFD_CBD_dynamicChannelAccess_r16Enum = null,
+    ssb_bfd_cbd_semi_static_channel_access_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Ssb_BFD_CBD_semi_staticChannelAccess_r16Enum = null,
+    csi_rs_bfd_cbd_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Csi_RS_BFD_CBD_r16Enum = null,
+    ul_channel_bw_s_cell_10mhz_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Ul_ChannelBW_SCell_10mhz_r16Enum = null,
+    rssi_channel_occupancy_reporting_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Rssi_ChannelOccupancyReporting_r16Enum = null,
+    srs_start_any_ofdm_symbol_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Srs_StartAnyOFDM_Symbol_r16Enum = null,
     search_space_freq_monitor_location_r16: ?i64 = null,
-    coreset_rb_offset_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Coreset_RB_Offset_r16 = null,
-    cgi_acquisition_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Cgi_Acquisition_r16 = null,
-    configured_ul_tx_r16: ?SharedSpectrumChAccessParamsPerBand_r16_ConfiguredUL_Tx_r16 = null,
-    prach_wideband_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Prach_Wideband_r16 = null,
-    dci_available_rb_set_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Dci_AvailableRB_Set_r16 = null,
-    dci_ch_occupancy_duration_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Dci_ChOccupancyDuration_r16 = null,
-    type_b_pdsch_length_r16: ?SharedSpectrumChAccessParamsPerBand_r16_TypeB_PDSCH_length_r16 = null,
-    search_space_switch_with_dci_r16: ?SharedSpectrumChAccessParamsPerBand_r16_SearchSpaceSwitchWithDCI_r16 = null,
-    search_space_switch_without_dci_r16: ?SharedSpectrumChAccessParamsPerBand_r16_SearchSpaceSwitchWithoutDCI_r16 = null,
-    search_space_switch_capability2_r16: ?SharedSpectrumChAccessParamsPerBand_r16_SearchSpaceSwitchCapability2_r16 = null,
-    non_numerical_pdsch_harq_timing_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Non_numericalPDSCH_HARQ_timing_r16 = null,
-    enhanced_dynamic_harq_codebook_r16: ?SharedSpectrumChAccessParamsPerBand_r16_EnhancedDynamicHARQ_codebook_r16 = null,
-    one_shot_harq_feedback_r16: ?SharedSpectrumChAccessParamsPerBand_r16_OneShotHARQ_feedback_r16 = null,
-    multi_pusch_ul_grant_r16: ?SharedSpectrumChAccessParamsPerBand_r16_MultiPUSCH_UL_grant_r16 = null,
-    csi_rs_rlm_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Csi_RS_RLM_r16 = null,
-    dummy: ?SharedSpectrumChAccessParamsPerBand_r16_Dummy = null,
-    periodic_and_semi_persistent_csi_rs_r16: ?SharedSpectrumChAccessParamsPerBand_r16_PeriodicAndSemi_PersistentCSI_RS_r16 = null,
-    pusch_prb_interlace_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Pusch_PRB_interlace_r16 = null,
-    pucch_f0_f1_prb_interlace_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Pucch_F0_F1_PRB_Interlace_r16 = null,
-    occ_prb_pf2_pf3_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Occ_PRB_PF2_PF3_r16 = null,
-    ext_cp_range_cg_pusch_r16: ?SharedSpectrumChAccessParamsPerBand_r16_ExtCP_rangeCG_PUSCH_r16 = null,
-    configured_grant_with_re_tx_r16: ?SharedSpectrumChAccessParamsPerBand_r16_ConfiguredGrantWithReTx_r16 = null,
-    ed_threshold_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Ed_Threshold_r16 = null,
-    ul_dl_cot_sharing_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Ul_DL_COT_Sharing_r16 = null,
-    mux_cg_uci_harq_ack_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Mux_CG_UCI_HARQ_ACK_r16 = null,
-    cg_resource_config_r16: ?SharedSpectrumChAccessParamsPerBand_r16_Cg_resourceConfig_r16 = null,
+    coreset_rb_offset_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Coreset_RB_Offset_r16Enum = null,
+    cgi_acquisition_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Cgi_Acquisition_r16Enum = null,
+    configured_ul_tx_r16: ?SharedSpectrumChAccessParamsPerBand_r16.ConfiguredUL_Tx_r16Enum = null,
+    prach_wideband_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Prach_Wideband_r16Enum = null,
+    dci_available_rb_set_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Dci_AvailableRB_Set_r16Enum = null,
+    dci_ch_occupancy_duration_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Dci_ChOccupancyDuration_r16Enum = null,
+    type_b_pdsch_length_r16: ?SharedSpectrumChAccessParamsPerBand_r16.TypeB_PDSCH_length_r16Enum = null,
+    search_space_switch_with_dci_r16: ?SharedSpectrumChAccessParamsPerBand_r16.SearchSpaceSwitchWithDCI_r16Enum = null,
+    search_space_switch_without_dci_r16: ?SharedSpectrumChAccessParamsPerBand_r16.SearchSpaceSwitchWithoutDCI_r16Enum = null,
+    search_space_switch_capability2_r16: ?SharedSpectrumChAccessParamsPerBand_r16.SearchSpaceSwitchCapability2_r16Enum = null,
+    non_numerical_pdsch_harq_timing_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Non_numericalPDSCH_HARQ_timing_r16Enum = null,
+    enhanced_dynamic_harq_codebook_r16: ?SharedSpectrumChAccessParamsPerBand_r16.EnhancedDynamicHARQ_codebook_r16Enum = null,
+    one_shot_harq_feedback_r16: ?SharedSpectrumChAccessParamsPerBand_r16.OneShotHARQ_feedback_r16Enum = null,
+    multi_pusch_ul_grant_r16: ?SharedSpectrumChAccessParamsPerBand_r16.MultiPUSCH_UL_grant_r16Enum = null,
+    csi_rs_rlm_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Csi_RS_RLM_r16Enum = null,
+    dummy: ?SharedSpectrumChAccessParamsPerBand_r16.DummyEnum = null,
+    periodic_and_semi_persistent_csi_rs_r16: ?SharedSpectrumChAccessParamsPerBand_r16.PeriodicAndSemi_PersistentCSI_RS_r16Enum = null,
+    pusch_prb_interlace_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Pusch_PRB_interlace_r16Enum = null,
+    pucch_f0_f1_prb_interlace_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Pucch_F0_F1_PRB_Interlace_r16Enum = null,
+    occ_prb_pf2_pf3_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Occ_PRB_PF2_PF3_r16Enum = null,
+    ext_cp_range_cg_pusch_r16: ?SharedSpectrumChAccessParamsPerBand_r16.ExtCP_rangeCG_PUSCH_r16Enum = null,
+    configured_grant_with_re_tx_r16: ?SharedSpectrumChAccessParamsPerBand_r16.ConfiguredGrantWithReTx_r16Enum = null,
+    ed_threshold_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Ed_Threshold_r16Enum = null,
+    ul_dl_cot_sharing_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Ul_DL_COT_Sharing_r16Enum = null,
+    mux_cg_uci_harq_ack_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Mux_CG_UCI_HARQ_ACK_r16Enum = null,
+    cg_resource_config_r16: ?SharedSpectrumChAccessParamsPerBand_r16.Cg_resourceConfig_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -117,10 +115,18 @@ pub const SharedSpectrumChAccessParamsPerBand_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -173,7 +179,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ul_dynamic_ch_access_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.ul-DynamicChAccess-r16");
         if (v.ul_dynamic_ch_access_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1702: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1702, 1);
         }
@@ -181,7 +186,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ul_semi_static_ch_access_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.ul-Semi-StaticChAccess-r16");
         if (v.ul_semi_static_ch_access_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1703: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1703, 1);
         }
@@ -189,7 +193,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ssb_rrm_dynamic_ch_access_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.ssb-RRM-DynamicChAccess-r16");
         if (v.ssb_rrm_dynamic_ch_access_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1704: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1704, 1);
         }
@@ -197,7 +200,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ssb_rrm_semi_static_ch_access_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.ssb-RRM-Semi-StaticChAccess-r16");
         if (v.ssb_rrm_semi_static_ch_access_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1705: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1705, 1);
         }
@@ -205,7 +207,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.mib_acquisition_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.mib-Acquisition-r16");
         if (v.mib_acquisition_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1706: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1706, 1);
         }
@@ -213,7 +214,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ssb_rlm_dynamic_ch_access_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.ssb-RLM-DynamicChAccess-r16");
         if (v.ssb_rlm_dynamic_ch_access_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1707: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1707, 1);
         }
@@ -221,7 +221,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ssb_rlm_semi_static_ch_access_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.ssb-RLM-Semi-StaticChAccess-r16");
         if (v.ssb_rlm_semi_static_ch_access_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1708: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1708, 1);
         }
@@ -229,7 +228,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.sib1_acquisition_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.sib1-Acquisition-r16");
         if (v.sib1_acquisition_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1709: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1709, 1);
         }
@@ -237,7 +235,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ext_ra_response_window_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.extRA-ResponseWindow-r16");
         if (v.ext_ra_response_window_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1710: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1710, 1);
         }
@@ -245,7 +242,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ssb_bfd_cbd_dynamic_channel_access_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.ssb-BFD-CBD-dynamicChannelAccess-r16");
         if (v.ssb_bfd_cbd_dynamic_channel_access_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1711: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1711, 1);
         }
@@ -253,7 +249,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ssb_bfd_cbd_semi_static_channel_access_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.ssb-BFD-CBD-semi-staticChannelAccess-r16");
         if (v.ssb_bfd_cbd_semi_static_channel_access_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1712: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1712, 1);
         }
@@ -261,7 +256,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.csi_rs_bfd_cbd_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.csi-RS-BFD-CBD-r16");
         if (v.csi_rs_bfd_cbd_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1713: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1713, 1);
         }
@@ -269,7 +263,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ul_channel_bw_s_cell_10mhz_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.ul-ChannelBW-SCell-10mhz-r16");
         if (v.ul_channel_bw_s_cell_10mhz_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1714: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1714, 1);
         }
@@ -277,7 +270,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.rssi_channel_occupancy_reporting_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.rssi-ChannelOccupancyReporting-r16");
         if (v.rssi_channel_occupancy_reporting_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1715: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1715, 1);
         }
@@ -285,7 +277,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.srs_start_any_ofdm_symbol_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.srs-StartAnyOFDM-Symbol-r16");
         if (v.srs_start_any_ofdm_symbol_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1716: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1716, 1);
         }
@@ -293,14 +284,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.search_space_freq_monitor_location_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.searchSpaceFreqMonitorLocation-r16");
         if (v.search_space_freq_monitor_location_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 5);
+            try b.encodeConstrainedInt(val.*, 1, 5);
         }
     }
     if (v.coreset_rb_offset_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.coreset-RB-Offset-r16");
         if (v.coreset_rb_offset_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1717: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1717, 1);
         }
@@ -308,7 +297,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.cgi_acquisition_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.cgi-Acquisition-r16");
         if (v.cgi_acquisition_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1718: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1718, 1);
         }
@@ -316,7 +304,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.configured_ul_tx_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.configuredUL-Tx-r16");
         if (v.configured_ul_tx_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1719: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1719, 1);
         }
@@ -324,7 +311,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.prach_wideband_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.prach-Wideband-r16");
         if (v.prach_wideband_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1720: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1720, 1);
         }
@@ -332,7 +318,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.dci_available_rb_set_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.dci-AvailableRB-Set-r16");
         if (v.dci_available_rb_set_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1721: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1721, 1);
         }
@@ -340,7 +325,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.dci_ch_occupancy_duration_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.dci-ChOccupancyDuration-r16");
         if (v.dci_ch_occupancy_duration_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1722: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1722, 1);
         }
@@ -348,7 +332,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.type_b_pdsch_length_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.typeB-PDSCH-length-r16");
         if (v.type_b_pdsch_length_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1723: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1723, 1);
         }
@@ -356,7 +339,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.search_space_switch_with_dci_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.searchSpaceSwitchWithDCI-r16");
         if (v.search_space_switch_with_dci_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1724: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1724, 1);
         }
@@ -364,7 +346,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.search_space_switch_without_dci_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.searchSpaceSwitchWithoutDCI-r16");
         if (v.search_space_switch_without_dci_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1725: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1725, 1);
         }
@@ -372,7 +353,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.search_space_switch_capability2_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.searchSpaceSwitchCapability2-r16");
         if (v.search_space_switch_capability2_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1726: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1726, 1);
         }
@@ -380,7 +360,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.non_numerical_pdsch_harq_timing_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.non-numericalPDSCH-HARQ-timing-r16");
         if (v.non_numerical_pdsch_harq_timing_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1727: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1727, 1);
         }
@@ -388,7 +367,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.enhanced_dynamic_harq_codebook_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.enhancedDynamicHARQ-codebook-r16");
         if (v.enhanced_dynamic_harq_codebook_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1728: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1728, 1);
         }
@@ -396,7 +374,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.one_shot_harq_feedback_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.oneShotHARQ-feedback-r16");
         if (v.one_shot_harq_feedback_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1729: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1729, 1);
         }
@@ -404,7 +381,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.multi_pusch_ul_grant_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.multiPUSCH-UL-grant-r16");
         if (v.multi_pusch_ul_grant_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1730: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1730, 1);
         }
@@ -412,7 +388,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.csi_rs_rlm_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.csi-RS-RLM-r16");
         if (v.csi_rs_rlm_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1731: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1731, 1);
         }
@@ -420,7 +395,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.dummy != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.dummy");
         if (v.dummy) |*val| {
-            runtime.ignore(val);
             const _enum_int_1732: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1732, 1);
         }
@@ -428,7 +402,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.periodic_and_semi_persistent_csi_rs_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.periodicAndSemi-PersistentCSI-RS-r16");
         if (v.periodic_and_semi_persistent_csi_rs_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1733: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1733, 1);
         }
@@ -436,7 +409,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.pusch_prb_interlace_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.pusch-PRB-interlace-r16");
         if (v.pusch_prb_interlace_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1734: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1734, 1);
         }
@@ -444,7 +416,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.pucch_f0_f1_prb_interlace_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.pucch-F0-F1-PRB-Interlace-r16");
         if (v.pucch_f0_f1_prb_interlace_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1735: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1735, 1);
         }
@@ -452,7 +423,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.occ_prb_pf2_pf3_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.occ-PRB-PF2-PF3-r16");
         if (v.occ_prb_pf2_pf3_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1736: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1736, 1);
         }
@@ -460,7 +430,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ext_cp_range_cg_pusch_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.extCP-rangeCG-PUSCH-r16");
         if (v.ext_cp_range_cg_pusch_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1737: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1737, 1);
         }
@@ -468,7 +437,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.configured_grant_with_re_tx_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.configuredGrantWithReTx-r16");
         if (v.configured_grant_with_re_tx_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1738: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1738, 1);
         }
@@ -476,7 +444,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ed_threshold_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.ed-Threshold-r16");
         if (v.ed_threshold_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1739: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1739, 1);
         }
@@ -484,7 +451,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.ul_dl_cot_sharing_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.ul-DL-COT-Sharing-r16");
         if (v.ul_dl_cot_sharing_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1740: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1740, 1);
         }
@@ -492,7 +458,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.mux_cg_uci_harq_ack_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.mux-CG-UCI-HARQ-ACK-r16");
         if (v.mux_cg_uci_harq_ack_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1741: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1741, 1);
         }
@@ -500,7 +465,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedSpectrumChAccessParamsPer
     if (v.cg_resource_config_r16 != null) {
         b.setPath("SharedSpectrumChAccessParamsPerBand_r16.cg-resourceConfig-r16");
         if (v.cg_resource_config_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1742: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1742, 1);
         }
@@ -812,5 +776,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SharedSpectrumChAccessParam
 
 pub fn validateImpl(v: *const SharedSpectrumChAccessParamsPerBand_r16) runtime.Error!void {
     _ = v;
-    return;
 }

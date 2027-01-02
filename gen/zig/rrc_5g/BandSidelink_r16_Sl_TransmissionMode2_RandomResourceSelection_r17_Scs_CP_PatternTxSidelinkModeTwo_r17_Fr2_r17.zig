@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_Scs_CP_PatternTxSidelinkModeTwo_r17_Fr2_r17 is a SEQUENCE type
 pub const BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_Scs_CP_PatternTxSidelinkModeTwo_r17_Fr2_r17 = struct {
@@ -35,10 +34,18 @@ pub const BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_Scs_
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +58,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16_Sl_Transmissio
     if (v.scs_60k_hz_r17 != null) {
         b.setPath("BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_Scs_CP_PatternTxSidelinkModeTwo_r17_Fr2_r17.scs-60kHz-r17");
         if (v.scs_60k_hz_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 16, 16, 16);
         }
     }
     if (v.scs_120k_hz_r17 != null) {
         b.setPath("BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_Scs_CP_PatternTxSidelinkModeTwo_r17_Fr2_r17.scs-120kHz-r17");
         if (v.scs_120k_hz_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 16, 16, 16);
         }
     }
@@ -89,5 +94,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16_Sl_Transmi
 
 pub fn validateImpl(v: *const BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_Scs_CP_PatternTxSidelinkModeTwo_r17_Fr2_r17) runtime.Error!void {
     _ = v;
-    return;
 }

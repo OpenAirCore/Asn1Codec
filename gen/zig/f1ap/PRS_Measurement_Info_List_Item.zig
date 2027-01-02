@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PRS_Measurement_Info_List_Item_MeasPRSPeriodicity = enum(i64) { ms20 = 0, ms40 = 1, ms80 = 2, ms160 = 3, _, };
-pub const PRS_Measurement_Info_List_Item_MeasurementPRSLength = enum(i64) { ms1dot5 = 0, ms3 = 1, ms3dot5 = 2, ms4 = 3, ms5dot5 = 4, ms6 = 5, ms10 = 6, ms20 = 7, };
-
 // PRS_Measurement_Info_List_Item is a SEQUENCE type
 pub const PRS_Measurement_Info_List_Item = struct {
+    pub const MeasPRSPeriodicityEnum = enum(i64) { ms20 = 0, ms40 = 1, ms80 = 2, ms160 = 3, _, };
+    pub const MeasurementPRSLengthEnum = enum(i64) { ms1dot5 = 0, ms3 = 1, ms3dot5 = 2, ms4 = 3, ms5dot5 = 4, ms6 = 5, ms10 = 6, ms20 = 7, };
     point_a: i64 = 0,
-    meas_prs_periodicity: PRS_Measurement_Info_List_Item_MeasPRSPeriodicity = @as(PRS_Measurement_Info_List_Item_MeasPRSPeriodicity, .ms20),
+    meas_prs_periodicity: PRS_Measurement_Info_List_Item.MeasPRSPeriodicityEnum = .ms20,
     meas_prs_offset: i64 = 0,
-    measurement_prs_length: PRS_Measurement_Info_List_Item_MeasurementPRSLength = @as(PRS_Measurement_Info_List_Item_MeasurementPRSLength, .ms1dot5),
+    measurement_prs_length: PRS_Measurement_Info_List_Item.MeasurementPRSLengthEnum = .ms1dot5,
     ie_extensions: ?[]root.PRS_Measurement_Info_List_Item_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -44,10 +43,18 @@ pub const PRS_Measurement_Info_List_Item = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,7 +66,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Measurement_Info_List_Item)
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("PRS_Measurement_Info_List_Item.pointA");
-    try b.encodeConstrainedInt(@as(i64, v.point_a), 0, 3279165);
+    try b.encodeConstrainedInt(v.point_a, 0, 3279165);
     b.setPath("PRS_Measurement_Info_List_Item.measPRSPeriodicity");
     const _enum_int_130: i64 = @intFromEnum(v.meas_prs_periodicity);
     if (_enum_int_130 < 4) {
@@ -70,14 +77,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Measurement_Info_List_Item)
         try b.encodeNormallySmallLength(_enum_int_130 - 4);
     }
     b.setPath("PRS_Measurement_Info_List_Item.measPRSOffset");
-    try b.encodeExtensibleInt(@as(i64, v.meas_prs_offset), 0, 159);
+    try b.encodeExtensibleInt(v.meas_prs_offset, 0, 159);
     b.setPath("PRS_Measurement_Info_List_Item.measurementPRSLength");
     const _enum_int_131: i64 = @intFromEnum(v.measurement_prs_length);
     try b.encodeEnumerated(_enum_int_131, 8);
     if (v.ie_extensions != null) {
         b.setPath("PRS_Measurement_Info_List_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PRS_Measurement_Info_List_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PRS_Measurement_Info_List_Item_ExtIEs);
         }
     }
@@ -89,12 +95,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Measurement_Info_List_Item)
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -145,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_Measurement_Info_List_I
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -155,7 +156,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_Measurement_Info_List_I
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -167,5 +167,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_Measurement_Info_List_I
 
 pub fn validateImpl(v: *const PRS_Measurement_Info_List_Item) runtime.Error!void {
     _ = v;
-    return;
 }

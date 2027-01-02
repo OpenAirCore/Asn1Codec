@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2 is a CHOICE type
 pub const CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2 = union(enum) {
@@ -42,84 +41,70 @@ pub const CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2 = 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2VariantIndex(v: *const CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .two_two_one_type_i_multi_panel_restriction => 0,
-        .two_four_one_type_i_multi_panel_restriction => 1,
-        .four_two_one_type_i_multi_panel_restriction => 2,
-        .two_two_two_type_i_multi_panel_restriction => 3,
-        .two_eight_one_type_i_multi_panel_restriction => 4,
-        .four_four_one_type_i_multi_panel_restriction => 5,
-        .two_four_two_type_i_multi_panel_restriction => 6,
-        .four_two_two_type_i_multi_panel_restriction => 7,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2) runtime.Error!void {
     b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .two_two_one_type_i_multi_panel_restriction => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 8);
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.two-two-one-TypeI-MultiPanel-Restriction");
             try b.encodeBitString((payload).data, 8, 8, 8);
             return;
         },
         .two_four_one_type_i_multi_panel_restriction => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 8);
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.two-four-one-TypeI-MultiPanel-Restriction");
             try b.encodeBitString((payload).data, 16, 16, 16);
             return;
         },
         .four_two_one_type_i_multi_panel_restriction => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 8);
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.four-two-one-TypeI-MultiPanel-Restriction");
             try b.encodeBitString((payload).data, 8, 8, 8);
             return;
         },
         .two_two_two_type_i_multi_panel_restriction => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 8);
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.two-two-two-TypeI-MultiPanel-Restriction");
             try b.encodeBitString((payload).data, 64, 64, 64);
             return;
         },
         .two_eight_one_type_i_multi_panel_restriction => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 8);
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.two-eight-one-TypeI-MultiPanel-Restriction");
             try b.encodeBitString((payload).data, 32, 32, 32);
             return;
         },
         .four_four_one_type_i_multi_panel_restriction => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 8);
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.four-four-one-TypeI-MultiPanel-Restriction");
             try b.encodeBitString((payload).data, 16, 16, 16);
             return;
         },
         .two_four_two_type_i_multi_panel_restriction => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 8);
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.two-four-two-TypeI-MultiPanel-Restriction");
             try b.encodeBitString((payload).data, 128, 128, 128);
             return;
         },
         .four_two_two_type_i_multi_panel_restriction => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 8);
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.four-two-two-TypeI-MultiPanel-Restriction");
             try b.encodeBitString((payload).data, 64, 64, 64);
@@ -136,51 +121,35 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookConfig_CodebookType
     switch (idx) {
         0 => {
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.two-two-one-TypeI-MultiPanel-Restriction");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .two_two_one_type_i_multi_panel_restriction = _val };
+            return .{ .two_two_one_type_i_multi_panel_restriction = try b.decodeBitString(8, 8) };
         },
         1 => {
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.two-four-one-TypeI-MultiPanel-Restriction");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(16, 16);
-            return .{ .two_four_one_type_i_multi_panel_restriction = _val };
+            return .{ .two_four_one_type_i_multi_panel_restriction = try b.decodeBitString(16, 16) };
         },
         2 => {
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.four-two-one-TypeI-MultiPanel-Restriction");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .four_two_one_type_i_multi_panel_restriction = _val };
+            return .{ .four_two_one_type_i_multi_panel_restriction = try b.decodeBitString(8, 8) };
         },
         3 => {
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.two-two-two-TypeI-MultiPanel-Restriction");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(64, 64);
-            return .{ .two_two_two_type_i_multi_panel_restriction = _val };
+            return .{ .two_two_two_type_i_multi_panel_restriction = try b.decodeBitString(64, 64) };
         },
         4 => {
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.two-eight-one-TypeI-MultiPanel-Restriction");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(32, 32);
-            return .{ .two_eight_one_type_i_multi_panel_restriction = _val };
+            return .{ .two_eight_one_type_i_multi_panel_restriction = try b.decodeBitString(32, 32) };
         },
         5 => {
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.four-four-one-TypeI-MultiPanel-Restriction");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(16, 16);
-            return .{ .four_four_one_type_i_multi_panel_restriction = _val };
+            return .{ .four_four_one_type_i_multi_panel_restriction = try b.decodeBitString(16, 16) };
         },
         6 => {
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.two-four-two-TypeI-MultiPanel-Restriction");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(128, 128);
-            return .{ .two_four_two_type_i_multi_panel_restriction = _val };
+            return .{ .two_four_two_type_i_multi_panel_restriction = try b.decodeBitString(128, 128) };
         },
         7 => {
             b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_MultiPanel_Ng_n1_n2.four-two-two-TypeI-MultiPanel-Restriction");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(64, 64);
-            return .{ .four_two_two_type_i_multi_panel_restriction = _val };
+            return .{ .four_two_two_type_i_multi_panel_restriction = try b.decodeBitString(64, 64) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

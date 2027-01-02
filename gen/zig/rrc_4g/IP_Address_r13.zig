@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // IP_Address_r13 is a CHOICE type
 pub const IP_Address_r13 = union(enum) {
@@ -36,36 +35,34 @@ pub const IP_Address_r13 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn IP_Address_r13VariantIndex(v: *const IP_Address_r13) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ipv4_r13 => 0,
-        .ipv6_r13 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IP_Address_r13) runtime.Error!void {
     b.setPath("IP_Address_r13");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ipv4_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("IP_Address_r13.ipv4-r13");
             try b.encodeBitString((payload).data, 32, 32, 32);
             return;
         },
         .ipv6_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("IP_Address_r13.ipv6-r13");
             try b.encodeBitString((payload).data, 128, 128, 128);
@@ -82,15 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IP_Address_r13 {
     switch (idx) {
         0 => {
             b.setPath("IP_Address_r13.ipv4-r13");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(32, 32);
-            return .{ .ipv4_r13 = _val };
+            return .{ .ipv4_r13 = try b.decodeBitString(32, 32) };
         },
         1 => {
             b.setPath("IP_Address_r13.ipv6-r13");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(128, 128);
-            return .{ .ipv6_r13 = _val };
+            return .{ .ipv6_r13 = try b.decodeBitString(128, 128) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

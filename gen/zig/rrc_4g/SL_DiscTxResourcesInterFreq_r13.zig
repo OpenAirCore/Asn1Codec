@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const SL_DiscTxResourcesInterFreq_r13 = union(enum) {
     none: void,
     acquire_si_from_carrier_r13: void,
-    disc_tx_pool_common_r13: *root.SL_DiscTxPoolList_r12,
+    disc_tx_pool_common_r13: root.SL_DiscTxPoolList_r12,
     request_dedicated_r13: void,
     no_tx_on_carrier_r13: void,
 
@@ -38,24 +38,22 @@ pub const SL_DiscTxResourcesInterFreq_r13 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SL_DiscTxResourcesInterFreq_r13VariantIndex(v: *const SL_DiscTxResourcesInterFreq_r13) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .acquire_si_from_carrier_r13 => 0,
-        .disc_tx_pool_common_r13 => 1,
-        .request_dedicated_r13 => 2,
-        .no_tx_on_carrier_r13 => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscTxResourcesInterFreq_r13) runtime.Error!void {
     b.setPath("SL_DiscTxResourcesInterFreq_r13");
@@ -68,10 +66,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscTxResourcesInterFreq_r13
             return;
         },
         .disc_tx_pool_common_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("SL_DiscTxResourcesInterFreq_r13.discTxPoolCommon-r13");
-            try internal.encode_SL_DiscTxPoolList_r12(b, &payload.*);
+            try internal.encode_SL_DiscTxPoolList_r12(b, &payload);
             return;
         },
         .request_dedicated_r13 => {
@@ -102,11 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DiscTxResourcesInterFreq
         },
         1 => {
             b.setPath("SL_DiscTxResourcesInterFreq_r13.discTxPoolCommon-r13");
-            var _val: root.SL_DiscTxPoolList_r12 = undefined;
-            _val = try internal.decode_SL_DiscTxPoolList_r12(b);
-            const _ptr = try b.create(root.SL_DiscTxPoolList_r12);
-            _ptr.* = _val;
-            return .{ .disc_tx_pool_common_r13 = _ptr };
+            return .{ .disc_tx_pool_common_r13 = try internal.decode_SL_DiscTxPoolList_r12(b) };
         },
         2 => {
             b.setPath("SL_DiscTxResourcesInterFreq_r13.requestDedicated-r13");

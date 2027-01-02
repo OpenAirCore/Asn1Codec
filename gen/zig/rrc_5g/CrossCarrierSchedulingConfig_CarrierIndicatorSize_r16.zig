@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CrossCarrierSchedulingConfig_CarrierIndicatorSize_r16 is a SEQUENCE type
 pub const CrossCarrierSchedulingConfig_CarrierIndicatorSize_r16 = struct {
@@ -35,10 +34,18 @@ pub const CrossCarrierSchedulingConfig_CarrierIndicatorSize_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,9 +54,9 @@ pub const CrossCarrierSchedulingConfig_CarrierIndicatorSize_r16 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CrossCarrierSchedulingConfig_CarrierIndicatorSize_r16) runtime.Error!void {
     b.setPath("CrossCarrierSchedulingConfig_CarrierIndicatorSize_r16");
     b.setPath("CrossCarrierSchedulingConfig_CarrierIndicatorSize_r16.carrierIndicatorSizeDCI-1-2-r16");
-    try b.encodeConstrainedInt(@as(i64, v.carrier_indicator_size_dci_1_2_r16), 0, 3);
+    try b.encodeConstrainedInt(v.carrier_indicator_size_dci_1_2_r16, 0, 3);
     b.setPath("CrossCarrierSchedulingConfig_CarrierIndicatorSize_r16.carrierIndicatorSizeDCI-0-2-r16");
-    try b.encodeConstrainedInt(@as(i64, v.carrier_indicator_size_dci_0_2_r16), 0, 3);
+    try b.encodeConstrainedInt(v.carrier_indicator_size_dci_0_2_r16, 0, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CrossCarrierSchedulingConfig_CarrierIndicatorSize_r16 {
@@ -67,5 +74,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CrossCarrierSchedulingConfi
 
 pub fn validateImpl(v: *const CrossCarrierSchedulingConfig_CarrierIndicatorSize_r16) runtime.Error!void {
     _ = v;
-    return;
 }

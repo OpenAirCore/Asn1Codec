@@ -9,8 +9,8 @@ const internal = @import("_internal.zig");
 pub const ReportConfigInterRAT_TriggerType_Event_EventId_EventB2_B2_Threshold2 = union(enum) {
     none: void,
     b2_threshold2_utra: *root.ThresholdUTRA,
-    b2_threshold2_geran: *root.ThresholdGERAN,
-    b2_threshold2_cdma2000: *root.ThresholdCDMA2000,
+    b2_threshold2_geran: root.ThresholdGERAN,
+    b2_threshold2_cdma2000: root.ThresholdCDMA2000,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,47 +37,43 @@ pub const ReportConfigInterRAT_TriggerType_Event_EventId_EventB2_B2_Threshold2 =
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ReportConfigInterRAT_TriggerType_Event_EventId_EventB2_B2_Threshold2VariantIndex(v: *const ReportConfigInterRAT_TriggerType_Event_EventId_EventB2_B2_Threshold2) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .b2_threshold2_utra => 0,
-        .b2_threshold2_geran => 1,
-        .b2_threshold2_cdma2000 => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT_TriggerType_Event_EventId_EventB2_B2_Threshold2) runtime.Error!void {
     b.setPath("ReportConfigInterRAT_TriggerType_Event_EventId_EventB2_B2_Threshold2");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .b2_threshold2_utra => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("ReportConfigInterRAT_TriggerType_Event_EventId_EventB2_B2_Threshold2.b2-Threshold2UTRA");
             try internal.encode_ThresholdUTRA(b, &payload.*);
             return;
         },
         .b2_threshold2_geran => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("ReportConfigInterRAT_TriggerType_Event_EventId_EventB2_B2_Threshold2.b2-Threshold2GERAN");
-            try internal.encode_ThresholdGERAN(b, &payload.*);
+            try internal.encode_ThresholdGERAN(b, &payload);
             return;
         },
         .b2_threshold2_cdma2000 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("ReportConfigInterRAT_TriggerType_Event_EventId_EventB2_B2_Threshold2.b2-Threshold2CDMA2000");
-            try internal.encode_ThresholdCDMA2000(b, &payload.*);
+            try internal.encode_ThresholdCDMA2000(b, &payload);
             return;
         },
     }
@@ -91,27 +87,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT_Trigge
     switch (idx) {
         0 => {
             b.setPath("ReportConfigInterRAT_TriggerType_Event_EventId_EventB2_B2_Threshold2.b2-Threshold2UTRA");
-            var _val: root.ThresholdUTRA = undefined;
-            _val = try internal.decode_ThresholdUTRA(b);
+            const _val = try internal.decode_ThresholdUTRA(b);
             const _ptr = try b.create(root.ThresholdUTRA);
             _ptr.* = _val;
             return .{ .b2_threshold2_utra = _ptr };
         },
         1 => {
             b.setPath("ReportConfigInterRAT_TriggerType_Event_EventId_EventB2_B2_Threshold2.b2-Threshold2GERAN");
-            var _val: root.ThresholdGERAN = undefined;
-            _val = try internal.decode_ThresholdGERAN(b);
-            const _ptr = try b.create(root.ThresholdGERAN);
-            _ptr.* = _val;
-            return .{ .b2_threshold2_geran = _ptr };
+            return .{ .b2_threshold2_geran = try internal.decode_ThresholdGERAN(b) };
         },
         2 => {
             b.setPath("ReportConfigInterRAT_TriggerType_Event_EventId_EventB2_B2_Threshold2.b2-Threshold2CDMA2000");
-            var _val: root.ThresholdCDMA2000 = undefined;
-            _val = try internal.decode_ThresholdCDMA2000(b);
-            const _ptr = try b.create(root.ThresholdCDMA2000);
-            _ptr.* = _val;
-            return .{ .b2_threshold2_cdma2000 = _ptr };
+            return .{ .b2_threshold2_cdma2000 = try internal.decode_ThresholdCDMA2000(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

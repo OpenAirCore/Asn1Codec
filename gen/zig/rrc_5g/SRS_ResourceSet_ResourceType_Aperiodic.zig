@@ -40,10 +40,18 @@ pub const SRS_ResourceSet_ResourceType_Aperiodic = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,26 +65,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ResourceSet_ResourceType_Ap
     try b.encodeBoolean(v.csi_rs != null);
     try b.encodeBoolean(v.slot_offset != null);
     b.setPath("SRS_ResourceSet_ResourceType_Aperiodic.aperiodicSRS-ResourceTrigger");
-    try b.encodeConstrainedInt(@as(i64, v.aperiodic_srs_resource_trigger), 1, 3);
+    try b.encodeConstrainedInt(v.aperiodic_srs_resource_trigger, 1, 3);
     if (v.csi_rs != null) {
         b.setPath("SRS_ResourceSet_ResourceType_Aperiodic.csi-RS");
         if (v.csi_rs) |*val| {
-            runtime.ignore(val);
             try internal.encode_NZP_CSI_RS_ResourceId(b, &val.*);
         }
     }
     if (v.slot_offset != null) {
         b.setPath("SRS_ResourceSet_ResourceType_Aperiodic.slotOffset");
         if (v.slot_offset) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 32);
+            try b.encodeConstrainedInt(val.*, 1, 32);
         }
     }
     if (has_extensions) {
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -84,8 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ResourceSet_ResourceType_Ap
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -98,10 +104,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ResourceSet_ResourceType_Ap
             if (v.aperiodic_srs_resource_trigger_list != null) {
                 group_payload_0.setPath("SRS_ResourceSet_ResourceType_Aperiodic.aperiodicSRS-ResourceTriggerList");
                 if (v.aperiodic_srs_resource_trigger_list) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_0, i64, val.*, 1, 2, false, struct {
                         fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                            try enc.encodeConstrainedInt(@as(i64, item_val.*), 1, 3);
+                            try enc.encodeConstrainedInt(item_val.*, 1, 3);
                         }
                     }.item);
                 }
@@ -157,7 +162,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_ResourceSet_ResourceTyp
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -174,9 +179,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_ResourceSet_ResourceTyp
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SRS_ResourceSet_ResourceType_Aperiodic.aperiodicSRS-ResourceTriggerList");
-                        v.aperiodic_srs_resource_trigger_list =  try runtime.decodeList(payload, i64, 1, 2, false, struct {
+                        v.aperiodic_srs_resource_trigger_list = try runtime.decodeList(payload, i64, 1, 2, false, struct {
                             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                                return try dec.decodeConstrainedInt(1, 3);
+                                return dec.decodeConstrainedInt(1, 3);
                             }
                         }.item);
                     } else {
@@ -193,5 +198,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_ResourceSet_ResourceTyp
 
 pub fn validateImpl(v: *const SRS_ResourceSet_ResourceType_Aperiodic) runtime.Error!void {
     _ = v;
-    return;
 }

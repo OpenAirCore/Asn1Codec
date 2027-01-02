@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CI_ConfigurationPerServingCell_r16_Ci_PayloadSize_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n5 = 3, n7 = 4, n8 = 5, n10 = 6, n14 = 7, n16 = 8, n20 = 9, n28 = 10, n32 = 11, n35 = 12, n42 = 13, n56 = 14, n112 = 15, };
-pub const CI_ConfigurationPerServingCell_r16_UplinkCancellationPriority_v1610 = enum(i64) { enabled = 0, };
-
 // CI_ConfigurationPerServingCell_r16 is a SEQUENCE type
 pub const CI_ConfigurationPerServingCell_r16 = struct {
+    pub const Ci_PayloadSize_r16Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n5 = 3, n7 = 4, n8 = 5, n10 = 6, n14 = 7, n16 = 8, n20 = 9, n28 = 10, n32 = 11, n35 = 12, n42 = 13, n56 = 14, n112 = 15, };
+    pub const UplinkCancellationPriority_v1610Enum = enum(i64) { enabled = 0, };
     serving_cell_id: root.ServCellIndex = 0,
     position_in_dci_r16: i64 = 0,
     position_in_dci_for_sul_r16: ?i64 = null,
-    ci_payload_size_r16: CI_ConfigurationPerServingCell_r16_Ci_PayloadSize_r16 = @as(CI_ConfigurationPerServingCell_r16_Ci_PayloadSize_r16, .n1),
+    ci_payload_size_r16: CI_ConfigurationPerServingCell_r16.Ci_PayloadSize_r16Enum = .n1,
     time_frequency_region_r16: root.CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16 = .{},
-    uplink_cancellation_priority_v1610: ?CI_ConfigurationPerServingCell_r16_UplinkCancellationPriority_v1610 = null,
+    uplink_cancellation_priority_v1610: ?CI_ConfigurationPerServingCell_r16.UplinkCancellationPriority_v1610Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const CI_ConfigurationPerServingCell_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,12 +65,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CI_ConfigurationPerServingCell_
     b.setPath("CI_ConfigurationPerServingCell_r16.servingCellId");
     try internal.encode_ServCellIndex(b, &v.serving_cell_id);
     b.setPath("CI_ConfigurationPerServingCell_r16.positionInDCI-r16");
-    try b.encodeConstrainedInt(@as(i64, v.position_in_dci_r16), 0, 125);
+    try b.encodeConstrainedInt(v.position_in_dci_r16, 0, 125);
     if (v.position_in_dci_for_sul_r16 != null) {
         b.setPath("CI_ConfigurationPerServingCell_r16.positionInDCI-ForSUL-r16");
         if (v.position_in_dci_for_sul_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 125);
+            try b.encodeConstrainedInt(val.*, 0, 125);
         }
     }
     b.setPath("CI_ConfigurationPerServingCell_r16.ci-PayloadSize-r16");
@@ -74,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CI_ConfigurationPerServingCell_
     if (v.uplink_cancellation_priority_v1610 != null) {
         b.setPath("CI_ConfigurationPerServingCell_r16.uplinkCancellationPriority-v1610");
         if (v.uplink_cancellation_priority_v1610) |*val| {
-            runtime.ignore(val);
             const _enum_int_710: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_710, 1);
         }
@@ -114,5 +119,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CI_ConfigurationPerServingC
 
 pub fn validateImpl(v: *const CI_ConfigurationPerServingCell_r16) runtime.Error!void {
     _ = v;
-    return;
 }

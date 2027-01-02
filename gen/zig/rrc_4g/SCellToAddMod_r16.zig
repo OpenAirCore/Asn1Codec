@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SCellToAddMod_r16_SCellState_r16 = enum(i64) { activated = 0, dormant = 1, };
-
 // SCellToAddMod_r16 is a SEQUENCE type
 pub const SCellToAddMod_r16 = struct {
+    pub const SCellState_r16Enum = enum(i64) { activated = 0, dormant = 1, };
     s_cell_index_r16: root.SCellIndex_r13 = 0,
     cell_identification_r16: ?root.SCellToAddMod_r16_CellIdentification_r16 = null,
     radio_resource_config_common_s_cell_r16: ?root.RadioResourceConfigCommonSCell_r10 = null,
     radio_resource_config_dedicated_s_cell_r16: ?root.RadioResourceConfigDedicatedSCell_r10 = null,
     antenna_info_dedicated_s_cell_r16: ?root.AntennaInfoDedicated_v10i0 = null,
     srs_switch_from_serv_cell_index_r16: ?i64 = null,
-    s_cell_state_r16: ?SCellToAddMod_r16_SCellState_r16 = null,
+    s_cell_state_r16: ?SCellToAddMod_r16.SCellState_r16Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -45,10 +44,18 @@ pub const SCellToAddMod_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,42 +76,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellToAddMod_r16) runtime.Erro
     if (v.cell_identification_r16 != null) {
         b.setPath("SCellToAddMod_r16.cellIdentification-r16");
         if (v.cell_identification_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellToAddMod_r16_CellIdentification_r16(b, &val.*);
         }
     }
     if (v.radio_resource_config_common_s_cell_r16 != null) {
         b.setPath("SCellToAddMod_r16.radioResourceConfigCommonSCell-r16");
         if (v.radio_resource_config_common_s_cell_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RadioResourceConfigCommonSCell_r10(b, &val.*);
         }
     }
     if (v.radio_resource_config_dedicated_s_cell_r16 != null) {
         b.setPath("SCellToAddMod_r16.radioResourceConfigDedicatedSCell-r16");
         if (v.radio_resource_config_dedicated_s_cell_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RadioResourceConfigDedicatedSCell_r10(b, &val.*);
         }
     }
     if (v.antenna_info_dedicated_s_cell_r16 != null) {
         b.setPath("SCellToAddMod_r16.antennaInfoDedicatedSCell-r16");
         if (v.antenna_info_dedicated_s_cell_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_AntennaInfoDedicated_v10i0(b, &val.*);
         }
     }
     if (v.srs_switch_from_serv_cell_index_r16 != null) {
         b.setPath("SCellToAddMod_r16.srs-SwitchFromServCellIndex-r16");
         if (v.srs_switch_from_serv_cell_index_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 31);
+            try b.encodeConstrainedInt(val.*, 0, 31);
         }
     }
     if (v.s_cell_state_r16 != null) {
         b.setPath("SCellToAddMod_r16.sCellState-r16");
         if (v.s_cell_state_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_55: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_55, 2);
         }
@@ -117,12 +118,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellToAddMod_r16) runtime.Erro
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -195,7 +191,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCellToAddMod_r16 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -205,7 +201,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCellToAddMod_r16 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -217,5 +212,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCellToAddMod_r16 {
 
 pub fn validateImpl(v: *const SCellToAddMod_r16) runtime.Error!void {
     _ = v;
-    return;
 }

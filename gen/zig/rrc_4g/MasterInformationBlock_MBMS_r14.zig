@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MasterInformationBlock_MBMS_r14_Dl_Bandwidth_MBMS_r14 = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, };
 
 // MasterInformationBlock_MBMS_r14 is a SEQUENCE type
 pub const MasterInformationBlock_MBMS_r14 = struct {
-    dl_bandwidth_mbms_r14: MasterInformationBlock_MBMS_r14_Dl_Bandwidth_MBMS_r14 = @as(MasterInformationBlock_MBMS_r14_Dl_Bandwidth_MBMS_r14, .n6),
+    pub const Dl_Bandwidth_MBMS_r14Enum = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, };
+    dl_bandwidth_mbms_r14: MasterInformationBlock_MBMS_r14.Dl_Bandwidth_MBMS_r14Enum = .n6,
     system_frame_number_r14: runtime.BitString = .{},
     additional_non_mbsfn_subframes_r14: i64 = 0,
     semi_static_cfi_mbms_r16: i64 = 0,
@@ -40,10 +38,18 @@ pub const MasterInformationBlock_MBMS_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,9 +63,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MasterInformationBlock_MBMS_r14
     b.setPath("MasterInformationBlock_MBMS_r14.systemFrameNumber-r14");
     try b.encodeBitString((v.system_frame_number_r14).data, 6, 6, 6);
     b.setPath("MasterInformationBlock_MBMS_r14.additionalNonMBSFNSubframes-r14");
-    try b.encodeConstrainedInt(@as(i64, v.additional_non_mbsfn_subframes_r14), 0, 3);
+    try b.encodeConstrainedInt(v.additional_non_mbsfn_subframes_r14, 0, 3);
     b.setPath("MasterInformationBlock_MBMS_r14.semiStaticCFI-MBMS-r16");
-    try b.encodeConstrainedInt(@as(i64, v.semi_static_cfi_mbms_r16), 0, 3);
+    try b.encodeConstrainedInt(v.semi_static_cfi_mbms_r16, 0, 3);
     b.setPath("MasterInformationBlock_MBMS_r14.spare");
     try b.encodeBitString((v.spare).data, 11, 11, 11);
 }
@@ -85,5 +91,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MasterInformationBlock_MBMS
 
 pub fn validateImpl(v: *const MasterInformationBlock_MBMS_r14) runtime.Error!void {
     _ = v;
-    return;
 }

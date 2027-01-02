@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SCPTMConfiguration_NB_v1610_MultiTB_Gap_r16 = enum(i64) { sf16 = 0, sf32 = 1, sf64 = 2, sf128 = 3, };
-
 // SCPTMConfiguration_NB_v1610 is a SEQUENCE type
 pub const SCPTMConfiguration_NB_v1610 = struct {
+    pub const MultiTB_Gap_r16Enum = enum(i64) { sf16 = 0, sf32 = 1, sf64 = 2, sf128 = 3, };
     sc_mtch_info_list_multi_tb_r16: root.SC_MTCH_InfoList_NB_r14 = &.{},
-    multi_tb_gap_r16: ?SCPTMConfiguration_NB_v1610_MultiTB_Gap_r16 = null,
+    multi_tb_gap_r16: ?SCPTMConfiguration_NB_v1610.MultiTB_Gap_r16Enum = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
@@ -39,10 +38,18 @@ pub const SCPTMConfiguration_NB_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCPTMConfiguration_NB_v1610) ru
     if (v.multi_tb_gap_r16 != null) {
         b.setPath("SCPTMConfiguration_NB_v1610.multiTB-Gap-r16");
         if (v.multi_tb_gap_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1351: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1351, 4);
         }
@@ -97,5 +103,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCPTMConfiguration_NB_v1610
 
 pub fn validateImpl(v: *const SCPTMConfiguration_NB_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

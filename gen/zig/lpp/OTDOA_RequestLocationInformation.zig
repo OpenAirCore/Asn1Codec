@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const OTDOA_RequestLocationInformation_MultipathRSTD_r14 = enum(i64) { requested = 0, };
-pub const OTDOA_RequestLocationInformation_MotionMeasurements_r15 = enum(i64) { requested = 0, };
 
 // OTDOA_RequestLocationInformation is a SEQUENCE type
 pub const OTDOA_RequestLocationInformation = struct {
+    pub const MultipathRSTD_r14Enum = enum(i64) { requested = 0, };
+    pub const MotionMeasurements_r15Enum = enum(i64) { requested = 0, };
     assistance_availability: bool = false,
-    multipath_rstd_r14: ?OTDOA_RequestLocationInformation_MultipathRSTD_r14 = null,
+    multipath_rstd_r14: ?OTDOA_RequestLocationInformation.MultipathRSTD_r14Enum = null,
     max_no_of_rst_dmeas_r14: ?i64 = null,
-    motion_measurements_r15: ?OTDOA_RequestLocationInformation_MotionMeasurements_r15 = null,
+    motion_measurements_r15: ?OTDOA_RequestLocationInformation.MotionMeasurements_r15Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -43,10 +41,18 @@ pub const OTDOA_RequestLocationInformation = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,7 +71,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_RequestLocationInformatio
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -73,8 +81,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_RequestLocationInformatio
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -88,7 +94,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_RequestLocationInformatio
             if (v.multipath_rstd_r14 != null) {
                 group_payload_0.setPath("OTDOA_RequestLocationInformation.multipathRSTD-r14");
                 if (v.multipath_rstd_r14) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_385: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_385, 1);
                 }
@@ -96,8 +101,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_RequestLocationInformatio
             if (v.max_no_of_rst_dmeas_r14 != null) {
                 group_payload_0.setPath("OTDOA_RequestLocationInformation.maxNoOfRSTDmeas-r14");
                 if (v.max_no_of_rst_dmeas_r14) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 1, 32);
+                    try group_payload_0.encodeConstrainedInt(val.*, 1, 32);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -117,7 +121,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_RequestLocationInformatio
             if (v.motion_measurements_r15 != null) {
                 group_payload_1.setPath("OTDOA_RequestLocationInformation.motionMeasurements-r15");
                 if (v.motion_measurements_r15) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_386: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_386, 1);
                 }
@@ -161,7 +164,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_RequestLocationInform
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -209,5 +212,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_RequestLocationInform
 
 pub fn validateImpl(v: *const OTDOA_RequestLocationInformation) runtime.Error!void {
     _ = v;
-    return;
 }

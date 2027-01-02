@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // DummyH is a SEQUENCE type
 pub const DummyH = struct {
@@ -37,10 +36,18 @@ pub const DummyH = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,13 +56,13 @@ pub const DummyH = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DummyH) runtime.Error!void {
     b.setPath("DummyH");
     b.setPath("DummyH.burstLength");
-    try b.encodeConstrainedInt(@as(i64, v.burst_length), 1, 2);
+    try b.encodeConstrainedInt(v.burst_length, 1, 2);
     b.setPath("DummyH.maxSimultaneousResourceSetsPerCC");
-    try b.encodeConstrainedInt(@as(i64, v.max_simultaneous_resource_sets_per_cc), 1, 8);
+    try b.encodeConstrainedInt(v.max_simultaneous_resource_sets_per_cc, 1, 8);
     b.setPath("DummyH.maxConfiguredResourceSetsPerCC");
-    try b.encodeConstrainedInt(@as(i64, v.max_configured_resource_sets_per_cc), 1, 64);
+    try b.encodeConstrainedInt(v.max_configured_resource_sets_per_cc, 1, 64);
     b.setPath("DummyH.maxConfiguredResourceSetsAllCC");
-    try b.encodeConstrainedInt(@as(i64, v.max_configured_resource_sets_all_cc), 1, 128);
+    try b.encodeConstrainedInt(v.max_configured_resource_sets_all_cc, 1, 128);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DummyH {
@@ -77,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DummyH {
 
 pub fn validateImpl(v: *const DummyH) runtime.Error!void {
     _ = v;
-    return;
 }

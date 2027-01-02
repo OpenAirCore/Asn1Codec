@@ -37,10 +37,18 @@ pub const PDUSessionsToBeModified_SNModRequest_Item_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -76,27 +84,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionsToBeModified_SNM
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.S_NSSAI = undefined;
-            val_tmp = try internal.decode_S_NSSAI(b);
             const ptr = try b.create(root.S_NSSAI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_S_NSSAI(b);
             return .{ .s_nssai = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ExpectedUEActivityBehaviour = undefined;
-            val_tmp = try internal.decode_ExpectedUEActivityBehaviour(b);
             const ptr = try b.create(root.ExpectedUEActivityBehaviour);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ExpectedUEActivityBehaviour(b);
             return .{ .expected_ue_activity_behaviour = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UserPlaneFailureIndication = undefined;
-            val_tmp = try internal.decode_UserPlaneFailureIndication(b);
             const ptr = try b.create(root.UserPlaneFailureIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UserPlaneFailureIndication(b);
             return .{ .user_plane_failure_indication = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

@@ -8,14 +8,14 @@ const internal = @import("_internal.zig");
 // GNBDUConfigurationUpdateAcknowledgeIEsValue is a CHOICE type for GNBDUConfigurationUpdateAcknowledgeIEs values
 pub const GNBDUConfigurationUpdateAcknowledgeIEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
-    cells_to_be_activated_list: *root.Cells_to_be_Activated_List,
+    transaction_id: root.TransactionID,
+    cells_to_be_activated_list: root.Cells_to_be_Activated_List,
     criticality_diagnostics: *root.CriticalityDiagnostics,
-    cells_to_be_deactivated_list: *root.Cells_to_be_Deactivated_List,
+    cells_to_be_deactivated_list: root.Cells_to_be_Deactivated_List,
     transport_layer_address_info: *root.Transport_Layer_Address_Info,
     ul_bh_non_up_traffic_mapping: *root.UL_BH_Non_UP_Traffic_Mapping,
-    bap_address: *root.BAPAddress,
-    cells_for_son_list: *root.CellsForSON_List,
+    bap_address: root.BAPAddress,
+    cells_for_son_list: root.CellsForSON_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +42,18 @@ pub const GNBDUConfigurationUpdateAcknowledgeIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,16 +76,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUConfigurationUpdateAcknowl
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .cells_to_be_activated_list => |payload| {
-            try internal.encode_Cells_to_be_Activated_List(b, payload);
+            try internal.encode_Cells_to_be_Activated_List(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .cells_to_be_deactivated_list => |payload| {
-            try internal.encode_Cells_to_be_Deactivated_List(b, payload);
+            try internal.encode_Cells_to_be_Deactivated_List(b, &payload);
         },
         .transport_layer_address_info => |payload| {
             try internal.encode_Transport_Layer_Address_Info(b, payload);
@@ -86,10 +94,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUConfigurationUpdateAcknowl
             try internal.encode_UL_BH_Non_UP_Traffic_Mapping(b, payload);
         },
         .bap_address => |payload| {
-            try internal.encode_BAPAddress(b, payload);
+            try internal.encode_BAPAddress(b, &payload);
         },
         .cells_for_son_list => |payload| {
-            try internal.encode_CellsForSON_List(b, payload);
+            try internal.encode_CellsForSON_List(b, &payload);
         },
     }
 }
@@ -101,68 +109,34 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateAck
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cells_to_be_Activated_List = undefined;
-            val_tmp = try internal.decode_Cells_to_be_Activated_List(b);
-            const ptr = try b.create(root.Cells_to_be_Activated_List);
-            ptr.* = val_tmp;
-            return .{ .cells_to_be_activated_list = ptr };
+            return .{ .cells_to_be_activated_list = try internal.decode_Cells_to_be_Activated_List(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cells_to_be_Deactivated_List = undefined;
-            val_tmp = try internal.decode_Cells_to_be_Deactivated_List(b);
-            const ptr = try b.create(root.Cells_to_be_Deactivated_List);
-            ptr.* = val_tmp;
-            return .{ .cells_to_be_deactivated_list = ptr };
+            return .{ .cells_to_be_deactivated_list = try internal.decode_Cells_to_be_Deactivated_List(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Transport_Layer_Address_Info = undefined;
-            val_tmp = try internal.decode_Transport_Layer_Address_Info(b);
             const ptr = try b.create(root.Transport_Layer_Address_Info);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Transport_Layer_Address_Info(b);
             return .{ .transport_layer_address_info = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UL_BH_Non_UP_Traffic_Mapping = undefined;
-            val_tmp = try internal.decode_UL_BH_Non_UP_Traffic_Mapping(b);
             const ptr = try b.create(root.UL_BH_Non_UP_Traffic_Mapping);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UL_BH_Non_UP_Traffic_Mapping(b);
             return .{ .ul_bh_non_up_traffic_mapping = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BAPAddress = undefined;
-            val_tmp = try internal.decode_BAPAddress(b);
-            const ptr = try b.create(root.BAPAddress);
-            ptr.* = val_tmp;
-            return .{ .bap_address = ptr };
+            return .{ .bap_address = try internal.decode_BAPAddress(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CellsForSON_List = undefined;
-            val_tmp = try internal.decode_CellsForSON_List(b);
-            const ptr = try b.create(root.CellsForSON_List);
-            ptr.* = val_tmp;
-            return .{ .cells_for_son_list = ptr };
+            return .{ .cells_for_son_list = try internal.decode_CellsForSON_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

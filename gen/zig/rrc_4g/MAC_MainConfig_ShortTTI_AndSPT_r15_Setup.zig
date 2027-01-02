@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MAC_MainConfig_ShortTTI_AndSPT_r15_Setup_PeriodicBSR_Timer_r15 = enum(i64) { sf1 = 0, sf5 = 1, sf10 = 2, sf16 = 3, sf20 = 4, sf32 = 5, sf40 = 6, sf64 = 7, sf80 = 8, sf128 = 9, sf160 = 10, sf320 = 11, sf640 = 12, sf1280 = 13, sf2560 = 14, infinity = 15, };
-pub const MAC_MainConfig_ShortTTI_AndSPT_r15_Setup_Proc_Timeline_r15 = enum(i64) { nplus4set1 = 0, nplus6set1 = 1, nplus6set2 = 2, nplus8set2 = 3, };
-
 // MAC_MainConfig_ShortTTI_AndSPT_r15_Setup is a SEQUENCE type
 pub const MAC_MainConfig_ShortTTI_AndSPT_r15_Setup = struct {
+    pub const PeriodicBSR_Timer_r15Enum = enum(i64) { sf1 = 0, sf5 = 1, sf10 = 2, sf16 = 3, sf20 = 4, sf32 = 5, sf40 = 6, sf64 = 7, sf80 = 8, sf128 = 9, sf160 = 10, sf320 = 11, sf640 = 12, sf1280 = 13, sf2560 = 14, infinity = 15, };
+    pub const Proc_Timeline_r15Enum = enum(i64) { nplus4set1 = 0, nplus6set1 = 1, nplus6set2 = 2, nplus8set2 = 3, };
     drx_config_r15: ?root.DRX_Config_r15 = null,
-    periodic_bsr_timer_r15: ?MAC_MainConfig_ShortTTI_AndSPT_r15_Setup_PeriodicBSR_Timer_r15 = null,
-    proc_timeline_r15: ?MAC_MainConfig_ShortTTI_AndSPT_r15_Setup_Proc_Timeline_r15 = null,
+    periodic_bsr_timer_r15: ?MAC_MainConfig_ShortTTI_AndSPT_r15_Setup.PeriodicBSR_Timer_r15Enum = null,
+    proc_timeline_r15: ?MAC_MainConfig_ShortTTI_AndSPT_r15_Setup.Proc_Timeline_r15Enum = null,
     ssr_prohibit_timer_r15: ?i64 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,10 +39,18 @@ pub const MAC_MainConfig_ShortTTI_AndSPT_r15_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,14 +65,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig_ShortTTI_AndSPT_
     if (v.drx_config_r15 != null) {
         b.setPath("MAC_MainConfig_ShortTTI_AndSPT_r15_Setup.drx-Config-r15");
         if (v.drx_config_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_DRX_Config_r15(b, &val.*);
         }
     }
     if (v.periodic_bsr_timer_r15 != null) {
         b.setPath("MAC_MainConfig_ShortTTI_AndSPT_r15_Setup.periodicBSR-Timer-r15");
         if (v.periodic_bsr_timer_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_2045: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2045, 16);
         }
@@ -73,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig_ShortTTI_AndSPT_
     if (v.proc_timeline_r15 != null) {
         b.setPath("MAC_MainConfig_ShortTTI_AndSPT_r15_Setup.proc-Timeline-r15");
         if (v.proc_timeline_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_2046: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2046, 4);
         }
@@ -81,8 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig_ShortTTI_AndSPT_
     if (v.ssr_prohibit_timer_r15 != null) {
         b.setPath("MAC_MainConfig_ShortTTI_AndSPT_r15_Setup.ssr-ProhibitTimer-r15");
         if (v.ssr_prohibit_timer_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 7);
+            try b.encodeConstrainedInt(val.*, 0, 7);
         }
     }
 }
@@ -126,5 +129,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig_ShortTTI_And
 
 pub fn validateImpl(v: *const MAC_MainConfig_ShortTTI_AndSPT_r15_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

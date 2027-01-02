@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CQI_ReportPeriodicProcExt_r11_Csi_ConfigIndex_r11_Setup is a SEQUENCE type
 pub const CQI_ReportPeriodicProcExt_r11_Csi_ConfigIndex_r11_Setup = struct {
@@ -35,10 +34,18 @@ pub const CQI_ReportPeriodicProcExt_r11_Csi_ConfigIndex_r11_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,12 +55,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportPeriodicProcExt_r11_C
     b.setPath("CQI_ReportPeriodicProcExt_r11_Csi_ConfigIndex_r11_Setup");
     try b.encodeBoolean(v.ri_config_index2_r11 != null);
     b.setPath("CQI_ReportPeriodicProcExt_r11_Csi_ConfigIndex_r11_Setup.cqi-pmi-ConfigIndex2-r11");
-    try b.encodeConstrainedInt(@as(i64, v.cqi_pmi_config_index2_r11), 0, 1023);
+    try b.encodeConstrainedInt(v.cqi_pmi_config_index2_r11, 0, 1023);
     if (v.ri_config_index2_r11 != null) {
         b.setPath("CQI_ReportPeriodicProcExt_r11_Csi_ConfigIndex_r11_Setup.ri-ConfigIndex2-r11");
         if (v.ri_config_index2_r11) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 1023);
+            try b.encodeConstrainedInt(val.*, 0, 1023);
         }
     }
 }
@@ -78,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportPeriodicProcExt_r
 
 pub fn validateImpl(v: *const CQI_ReportPeriodicProcExt_r11_Csi_ConfigIndex_r11_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

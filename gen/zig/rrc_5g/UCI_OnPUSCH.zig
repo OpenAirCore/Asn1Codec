@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UCI_OnPUSCH_Scaling = enum(i64) { f0p5 = 0, f0p65 = 1, f0p8 = 2, f1 = 3, };
-
 // UCI_OnPUSCH is a SEQUENCE type
 pub const UCI_OnPUSCH = struct {
+    pub const ScalingEnum = enum(i64) { f0p5 = 0, f0p65 = 1, f0p8 = 2, f1 = 3, };
     beta_offsets: ?root.UCI_OnPUSCH_BetaOffsets = null,
-    scaling: UCI_OnPUSCH_Scaling = @as(UCI_OnPUSCH_Scaling, .f0p5),
+    scaling: UCI_OnPUSCH.ScalingEnum = .f0p5,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const UCI_OnPUSCH = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,7 +59,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UCI_OnPUSCH) runtime.Error!void
     if (v.beta_offsets != null) {
         b.setPath("UCI_OnPUSCH.betaOffsets");
         if (v.beta_offsets) |*val| {
-            runtime.ignore(val);
             try internal.encode_UCI_OnPUSCH_BetaOffsets(b, &val.*);
         }
     }
@@ -81,5 +87,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UCI_OnPUSCH {
 
 pub fn validateImpl(v: *const UCI_OnPUSCH) runtime.Error!void {
     _ = v;
-    return;
 }

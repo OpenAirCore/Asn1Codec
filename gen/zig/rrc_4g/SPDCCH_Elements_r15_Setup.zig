@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SPDCCH_Elements_r15_Setup_Spdcch_SetReferenceSig_r15 = enum(i64) { crs = 0, dmrs = 1, };
-pub const SPDCCH_Elements_r15_Setup_TransmissionType_r15 = enum(i64) { localised = 0, distributed = 1, };
-pub const SPDCCH_Elements_r15_Setup_SubframeType_r15 = enum(i64) { mbsfn = 0, nonmbsfn = 1, all = 2, };
-pub const SPDCCH_Elements_r15_Setup_RateMatchingMode_r15 = enum(i64) { m1 = 0, m2 = 1, m3 = 2, m4 = 3, };
-
 // SPDCCH_Elements_r15_Setup is a SEQUENCE type
 pub const SPDCCH_Elements_r15_Setup = struct {
+    pub const Spdcch_SetReferenceSig_r15Enum = enum(i64) { crs = 0, dmrs = 1, };
+    pub const TransmissionType_r15Enum = enum(i64) { localised = 0, distributed = 1, };
+    pub const SubframeType_r15Enum = enum(i64) { mbsfn = 0, nonmbsfn = 1, all = 2, };
+    pub const RateMatchingMode_r15Enum = enum(i64) { m1 = 0, m2 = 1, m3 = 2, m4 = 3, };
     spdcch_set_config_id_r15: ?i64 = null,
-    spdcch_set_reference_sig_r15: ?SPDCCH_Elements_r15_Setup_Spdcch_SetReferenceSig_r15 = null,
-    transmission_type_r15: ?SPDCCH_Elements_r15_Setup_TransmissionType_r15 = null,
+    spdcch_set_reference_sig_r15: ?SPDCCH_Elements_r15_Setup.Spdcch_SetReferenceSig_r15Enum = null,
+    transmission_type_r15: ?SPDCCH_Elements_r15_Setup.TransmissionType_r15Enum = null,
     spdcch_no_of_symbols_r15: ?i64 = null,
     dmrs_scrambling_sequence_int_r15: ?i64 = null,
     dci7_candidates_per_al_pdcch_r15: ?[]root.DCI7_Candidates_r15 = null,
@@ -22,8 +21,8 @@ pub const SPDCCH_Elements_r15_Setup = struct {
     resource_block_assignment_r15: ?root.SPDCCH_Elements_r15_Setup_ResourceBlockAssignment_r15 = null,
     subslot_applicability_r15: ?runtime.BitString = null,
     al_starting_point_spdcch_r15: ?[]i64 = null,
-    subframe_type_r15: ?SPDCCH_Elements_r15_Setup_SubframeType_r15 = null,
-    rate_matching_mode_r15: ?SPDCCH_Elements_r15_Setup_RateMatchingMode_r15 = null,
+    subframe_type_r15: ?SPDCCH_Elements_r15_Setup.SubframeType_r15Enum = null,
+    rate_matching_mode_r15: ?SPDCCH_Elements_r15_Setup.RateMatchingMode_r15Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -53,10 +52,18 @@ pub const SPDCCH_Elements_r15_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -81,14 +88,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPDCCH_Elements_r15_Setup) runt
     if (v.spdcch_set_config_id_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.spdcch-SetConfigId-r15");
         if (v.spdcch_set_config_id_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 3);
+            try b.encodeConstrainedInt(val.*, 0, 3);
         }
     }
     if (v.spdcch_set_reference_sig_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.spdcch-SetReferenceSig-r15");
         if (v.spdcch_set_reference_sig_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1786: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1786, 2);
         }
@@ -96,7 +101,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPDCCH_Elements_r15_Setup) runt
     if (v.transmission_type_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.transmissionType-r15");
         if (v.transmission_type_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1787: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1787, 2);
         }
@@ -104,52 +108,45 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPDCCH_Elements_r15_Setup) runt
     if (v.spdcch_no_of_symbols_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.spdcch-NoOfSymbols-r15");
         if (v.spdcch_no_of_symbols_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 2);
+            try b.encodeConstrainedInt(val.*, 1, 2);
         }
     }
     if (v.dmrs_scrambling_sequence_int_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.dmrs-ScramblingSequenceInt-r15");
         if (v.dmrs_scrambling_sequence_int_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 503);
+            try b.encodeConstrainedInt(val.*, 0, 503);
         }
     }
     if (v.dci7_candidates_per_al_pdcch_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.dci7-CandidatesPerAL-PDCCH-r15");
         if (v.dci7_candidates_per_al_pdcch_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.DCI7_Candidates_r15, val.*, 1, 4, false, internal.encode_DCI7_Candidates_r15);
         }
     }
     if (v.dci7_candidate_sets_per_al_spdcch_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.dci7-CandidateSetsPerAL-SPDCCH-r15");
         if (v.dci7_candidate_sets_per_al_spdcch_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.DCI7_CandidatesPerAL_SPDCCH_r15, val.*, 1, 2, false, internal.encode_DCI7_CandidatesPerAL_SPDCCH_r15);
         }
     }
     if (v.resource_block_assignment_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.resourceBlockAssignment-r15");
         if (v.resource_block_assignment_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SPDCCH_Elements_r15_Setup_ResourceBlockAssignment_r15(b, &val.*);
         }
     }
     if (v.subslot_applicability_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.subslotApplicability-r15");
         if (v.subslot_applicability_r15) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 5, 5, 5);
         }
     }
     if (v.al_starting_point_spdcch_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.al-StartingPointSPDCCH-r15");
         if (v.al_starting_point_spdcch_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 4, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 49);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 49);
                 }
             }.item);
         }
@@ -157,7 +154,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPDCCH_Elements_r15_Setup) runt
     if (v.subframe_type_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.subframeType-r15");
         if (v.subframe_type_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1788: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1788, 3);
         }
@@ -165,7 +161,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPDCCH_Elements_r15_Setup) runt
     if (v.rate_matching_mode_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.rateMatchingMode-r15");
         if (v.rate_matching_mode_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1789: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1789, 4);
         }
@@ -178,12 +173,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPDCCH_Elements_r15_Setup) runt
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -269,9 +259,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPDCCH_Elements_r15_Setup {
     }
     if (_p_9) {
         b.setPath("SPDCCH_Elements_r15_Setup.al-StartingPointSPDCCH-r15");
-        v.al_starting_point_spdcch_r15 =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+        v.al_starting_point_spdcch_r15 = try runtime.decodeList(b, i64, 1, 4, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 49);
+                return dec.decodeConstrainedInt(0, 49);
             }
         }.item);
     } else {
@@ -300,7 +290,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPDCCH_Elements_r15_Setup {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -310,7 +300,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPDCCH_Elements_r15_Setup {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -322,5 +311,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPDCCH_Elements_r15_Setup {
 
 pub fn validateImpl(v: *const SPDCCH_Elements_r15_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

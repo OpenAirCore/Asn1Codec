@@ -36,36 +36,34 @@ pub const RRCSystemInfoRequest_CriticalExtensions = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RRCSystemInfoRequest_CriticalExtensionsVariantIndex(v: *const RRCSystemInfoRequest_CriticalExtensions) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rrc_system_info_request => 0,
-        .critical_extensions_future_r16 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCSystemInfoRequest_CriticalExtensions) runtime.Error!void {
     b.setPath("RRCSystemInfoRequest_CriticalExtensions");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rrc_system_info_request => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("RRCSystemInfoRequest_CriticalExtensions.rrcSystemInfoRequest");
             try internal.encode_RRCSystemInfoRequest_IEs(b, &payload.*);
             return;
         },
         .critical_extensions_future_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("RRCSystemInfoRequest_CriticalExtensions.criticalExtensionsFuture-r16");
             try internal.encode_RRCSystemInfoRequest_CriticalExtensions_CriticalExtensionsFuture_r16(b, payload);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCSystemInfoRequest_Critic
     switch (idx) {
         0 => {
             b.setPath("RRCSystemInfoRequest_CriticalExtensions.rrcSystemInfoRequest");
-            var _val: root.RRCSystemInfoRequest_IEs = undefined;
-            _val = try internal.decode_RRCSystemInfoRequest_IEs(b);
+            const _val = try internal.decode_RRCSystemInfoRequest_IEs(b);
             const _ptr = try b.create(root.RRCSystemInfoRequest_IEs);
             _ptr.* = _val;
             return .{ .rrc_system_info_request = _ptr };
         },
         1 => {
             b.setPath("RRCSystemInfoRequest_CriticalExtensions.criticalExtensionsFuture-r16");
-            var _val: root.RRCSystemInfoRequest_CriticalExtensions_CriticalExtensionsFuture_r16 = undefined;
-            _val = try internal.decode_RRCSystemInfoRequest_CriticalExtensions_CriticalExtensionsFuture_r16(b);
+            const _val = try internal.decode_RRCSystemInfoRequest_CriticalExtensions_CriticalExtensionsFuture_r16(b);
             const _ptr = try b.create(root.RRCSystemInfoRequest_CriticalExtensions_CriticalExtensionsFuture_r16);
             _ptr.* = _val;
             return .{ .critical_extensions_future_r16 = _ptr };

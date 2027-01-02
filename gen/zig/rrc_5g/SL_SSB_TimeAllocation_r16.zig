@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SL_SSB_TimeAllocation_r16_Sl_NumSSB_WithinPeriod_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
 
 // SL_SSB_TimeAllocation_r16 is a SEQUENCE type
 pub const SL_SSB_TimeAllocation_r16 = struct {
-    sl_num_ssb_within_period_r16: ?SL_SSB_TimeAllocation_r16_Sl_NumSSB_WithinPeriod_r16 = null,
+    pub const Sl_NumSSB_WithinPeriod_r16Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+    sl_num_ssb_within_period_r16: ?SL_SSB_TimeAllocation_r16.Sl_NumSSB_WithinPeriod_r16Enum = null,
     sl_time_offset_ssb_r16: ?i64 = null,
     sl_time_interval_r16: ?i64 = null,
 
@@ -38,10 +36,18 @@ pub const SL_SSB_TimeAllocation_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,7 +61,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SSB_TimeAllocation_r16) runt
     if (v.sl_num_ssb_within_period_r16 != null) {
         b.setPath("SL_SSB_TimeAllocation_r16.sl-NumSSB-WithinPeriod-r16");
         if (v.sl_num_ssb_within_period_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1878: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1878, 7);
         }
@@ -63,15 +68,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SSB_TimeAllocation_r16) runt
     if (v.sl_time_offset_ssb_r16 != null) {
         b.setPath("SL_SSB_TimeAllocation_r16.sl-TimeOffsetSSB-r16");
         if (v.sl_time_offset_ssb_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 1279);
+            try b.encodeConstrainedInt(val.*, 0, 1279);
         }
     }
     if (v.sl_time_interval_r16 != null) {
         b.setPath("SL_SSB_TimeAllocation_r16.sl-TimeInterval-r16");
         if (v.sl_time_interval_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 639);
+            try b.encodeConstrainedInt(val.*, 0, 639);
         }
     }
 }
@@ -108,5 +111,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_SSB_TimeAllocation_r16 {
 
 pub fn validateImpl(v: *const SL_SSB_TimeAllocation_r16) runtime.Error!void {
     _ = v;
-    return;
 }

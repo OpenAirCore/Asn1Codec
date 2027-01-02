@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SSB_MTC_Duration = enum(i64) { sf1 = 0, sf2 = 1, sf3 = 2, sf4 = 3, sf5 = 4, };
-
 // SSB_MTC is a SEQUENCE type
 pub const SSB_MTC = struct {
+    pub const DurationEnum = enum(i64) { sf1 = 0, sf2 = 1, sf3 = 2, sf4 = 3, sf5 = 4, };
     periodicity_and_offset: root.SSB_MTC_PeriodicityAndOffset = .{ .none = {} },
-    duration: SSB_MTC_Duration = @as(SSB_MTC_Duration, .sf1),
+    duration: SSB_MTC.DurationEnum = .sf1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const SSB_MTC = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,5 +77,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSB_MTC {
 
 pub fn validateImpl(v: *const SSB_MTC) runtime.Error!void {
     _ = v;
-    return;
 }

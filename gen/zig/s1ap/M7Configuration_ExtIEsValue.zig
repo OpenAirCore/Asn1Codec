@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // M7Configuration_ExtIEsValue is a CHOICE type for M7Configuration_ExtIEs values
 pub const M7Configuration_ExtIEsValue = union(enum) {
     none: void,
-    m7_report_amount_mdt: *root.M7ReportAmountMDT,
+    m7_report_amount_mdt: root.M7ReportAmountMDT,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -35,10 +35,18 @@ pub const M7Configuration_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const M7Configuration_ExtIEsValue) ru
     switch (v.*) {
         .none => {},
         .m7_report_amount_mdt => |payload| {
-            try internal.encode_M7ReportAmountMDT(b, payload);
+            try internal.encode_M7ReportAmountMDT(b, &payload);
         },
     }
 }
@@ -66,12 +74,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!M7Configuration_ExtIEsValue
     const idx = try b.decodeEnumerated(1);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.M7ReportAmountMDT = undefined;
-            val_tmp = try internal.decode_M7ReportAmountMDT(b);
-            const ptr = try b.create(root.M7ReportAmountMDT);
-            ptr.* = val_tmp;
-            return .{ .m7_report_amount_mdt = ptr };
+            return .{ .m7_report_amount_mdt = try internal.decode_M7ReportAmountMDT(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

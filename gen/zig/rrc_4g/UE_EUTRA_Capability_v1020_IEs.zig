@@ -42,10 +42,18 @@ pub const UE_EUTRA_Capability_v1020_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,63 +73,54 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1020_IEs) 
     if (v.ue_category_v1020 != null) {
         b.setPath("UE_EUTRA_Capability_v1020_IEs.ue-Category-v1020");
         if (v.ue_category_v1020) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 6, 8);
+            try b.encodeConstrainedInt(val.*, 6, 8);
         }
     }
     if (v.phy_layer_parameters_v1020 != null) {
         b.setPath("UE_EUTRA_Capability_v1020_IEs.phyLayerParameters-v1020");
         if (v.phy_layer_parameters_v1020) |*val| {
-            runtime.ignore(val);
             try internal.encode_PhyLayerParameters_v1020(b, &val.*);
         }
     }
     if (v.rf_parameters_v1020 != null) {
         b.setPath("UE_EUTRA_Capability_v1020_IEs.rf-Parameters-v1020");
         if (v.rf_parameters_v1020) |*val| {
-            runtime.ignore(val);
             try internal.encode_RF_Parameters_v1020(b, &val.*);
         }
     }
     if (v.meas_parameters_v1020 != null) {
         b.setPath("UE_EUTRA_Capability_v1020_IEs.measParameters-v1020");
         if (v.meas_parameters_v1020) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasParameters_v1020(b, &val.*);
         }
     }
     if (v.feature_group_ind_rel10_r10 != null) {
         b.setPath("UE_EUTRA_Capability_v1020_IEs.featureGroupIndRel10-r10");
         if (v.feature_group_ind_rel10_r10) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 32, 32, 32);
         }
     }
     if (v.inter_rat_parameters_cdma2000_v1020 != null) {
         b.setPath("UE_EUTRA_Capability_v1020_IEs.interRAT-ParametersCDMA2000-v1020");
         if (v.inter_rat_parameters_cdma2000_v1020) |*val| {
-            runtime.ignore(val);
             try internal.encode_IRAT_ParametersCDMA2000_1XRTT_v1020(b, &val.*);
         }
     }
     if (v.ue_based_netw_perf_meas_parameters_r10 != null) {
         b.setPath("UE_EUTRA_Capability_v1020_IEs.ue-BasedNetwPerfMeasParameters-r10");
         if (v.ue_based_netw_perf_meas_parameters_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_BasedNetwPerfMeasParameters_r10(b, &val.*);
         }
     }
     if (v.inter_rat_parameters_utra_tdd_v1020 != null) {
         b.setPath("UE_EUTRA_Capability_v1020_IEs.interRAT-ParametersUTRA-TDD-v1020");
         if (v.inter_rat_parameters_utra_tdd_v1020) |*val| {
-            runtime.ignore(val);
             try internal.encode_IRAT_ParametersUTRA_TDD_v1020(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("UE_EUTRA_Capability_v1020_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_EUTRA_Capability_v1060_IEs(b, &val.*);
         }
     }
@@ -201,5 +200,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_Capability_v1020_I
 
 pub fn validateImpl(v: *const UE_EUTRA_Capability_v1020_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

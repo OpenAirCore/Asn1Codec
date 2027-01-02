@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const GWUS_Config_r16_GroupAlternation_r16 = enum(i64) { true = 0, };
-pub const GWUS_Config_r16_CommonSequence_r16 = enum(i64) { g0 = 0, g126 = 1, };
-
 // GWUS_Config_r16 is a SEQUENCE type
 pub const GWUS_Config_r16 = struct {
-    group_alternation_r16: ?GWUS_Config_r16_GroupAlternation_r16 = null,
-    common_sequence_r16: ?GWUS_Config_r16_CommonSequence_r16 = null,
+    pub const GroupAlternation_r16Enum = enum(i64) { true = 0, };
+    pub const CommonSequence_r16Enum = enum(i64) { g0 = 0, g126 = 1, };
+    group_alternation_r16: ?GWUS_Config_r16.GroupAlternation_r16Enum = null,
+    common_sequence_r16: ?GWUS_Config_r16.CommonSequence_r16Enum = null,
     time_parameters_r16: ?root.GWUS_TimeParameters_r16 = null,
     resource_config_drx_r16: root.GWUS_ResourceConfig_r16 = .{},
     resource_config_e_drx_short_r16: ?root.GWUS_ResourceConfig_r16 = null,
@@ -44,10 +43,18 @@ pub const GWUS_Config_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GWUS_Config_r16) runtime.Error!
     if (v.group_alternation_r16 != null) {
         b.setPath("GWUS_Config_r16.groupAlternation-r16");
         if (v.group_alternation_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_336: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_336, 1);
         }
@@ -73,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GWUS_Config_r16) runtime.Error!
     if (v.common_sequence_r16 != null) {
         b.setPath("GWUS_Config_r16.commonSequence-r16");
         if (v.common_sequence_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_337: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_337, 2);
         }
@@ -81,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GWUS_Config_r16) runtime.Error!
     if (v.time_parameters_r16 != null) {
         b.setPath("GWUS_Config_r16.timeParameters-r16");
         if (v.time_parameters_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_GWUS_TimeParameters_r16(b, &val.*);
         }
     }
@@ -90,28 +94,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GWUS_Config_r16) runtime.Error!
     if (v.resource_config_e_drx_short_r16 != null) {
         b.setPath("GWUS_Config_r16.resourceConfig-eDRX-Short-r16");
         if (v.resource_config_e_drx_short_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_GWUS_ResourceConfig_r16(b, &val.*);
         }
     }
     if (v.resource_config_e_drx_long_r16 != null) {
         b.setPath("GWUS_Config_r16.resourceConfig-eDRX-Long-r16");
         if (v.resource_config_e_drx_long_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_GWUS_ResourceConfig_r16(b, &val.*);
         }
     }
     if (v.prob_thresh_list_r16 != null) {
         b.setPath("GWUS_Config_r16.probThreshList-r16");
         if (v.prob_thresh_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_GWUS_ProbThreshList_r16(b, &val.*);
         }
     }
     if (v.group_narrow_band_list_r16 != null) {
         b.setPath("GWUS_Config_r16.groupNarrowBandList-r16");
         if (v.group_narrow_band_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_GWUS_GroupNarrowBandList_r16(b, &val.*);
         }
     }
@@ -179,5 +179,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GWUS_Config_r16 {
 
 pub fn validateImpl(v: *const GWUS_Config_r16) runtime.Error!void {
     _ = v;
-    return;
 }

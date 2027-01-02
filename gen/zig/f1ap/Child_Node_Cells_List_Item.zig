@@ -44,10 +44,18 @@ pub const Child_Node_Cells_List_Item = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,70 +78,60 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Child_Node_Cells_List_Item) run
     if (v.iab_du_cell_resource_configuration_mode_info != null) {
         b.setPath("Child_Node_Cells_List_Item.iAB-DU-Cell-Resource-Configuration-Mode-Info");
         if (v.iab_du_cell_resource_configuration_mode_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_IAB_DU_Cell_Resource_Configuration_Mode_Info(b, &val.*);
         }
     }
     if (v.iab_stc_info != null) {
         b.setPath("Child_Node_Cells_List_Item.iAB-STC-Info");
         if (v.iab_stc_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_IAB_STC_Info(b, &val.*);
         }
     }
     if (v.rach_config_common != null) {
         b.setPath("Child_Node_Cells_List_Item.rACH-Config-Common");
         if (v.rach_config_common) |*val| {
-            runtime.ignore(val);
             try internal.encode_RACH_Config_Common(b, &val.*);
         }
     }
     if (v.rach_config_common_iab != null) {
         b.setPath("Child_Node_Cells_List_Item.rACH-Config-Common-IAB");
         if (v.rach_config_common_iab) |*val| {
-            runtime.ignore(val);
             try internal.encode_RACH_Config_Common_IAB(b, &val.*);
         }
     }
     if (v.csi_rs_configuration != null) {
         b.setPath("Child_Node_Cells_List_Item.cSI-RS-Configuration");
         if (v.csi_rs_configuration) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.sr_configuration != null) {
         b.setPath("Child_Node_Cells_List_Item.sR-Configuration");
         if (v.sr_configuration) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.pdcch_config_sib1 != null) {
         b.setPath("Child_Node_Cells_List_Item.pDCCH-ConfigSIB1");
         if (v.pdcch_config_sib1) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.scs_common != null) {
         b.setPath("Child_Node_Cells_List_Item.sCS-Common");
         if (v.scs_common) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.multiplexing_info != null) {
         b.setPath("Child_Node_Cells_List_Item.multiplexingInfo");
         if (v.multiplexing_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_MultiplexingInfo(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("Child_Node_Cells_List_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.Child_Node_Cells_List_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_Child_Node_Cells_List_Item_ExtIEs);
         }
     }
@@ -222,5 +220,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Child_Node_Cells_List_Item 
 
 pub fn validateImpl(v: *const Child_Node_Cells_List_Item) runtime.Error!void {
     _ = v;
-    return;
 }

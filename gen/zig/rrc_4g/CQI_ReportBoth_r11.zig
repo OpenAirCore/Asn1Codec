@@ -37,10 +37,18 @@ pub const CQI_ReportBoth_r11 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,28 +63,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportBoth_r11) runtime.Err
     if (v.csi_im_config_to_release_list_r11 != null) {
         b.setPath("CQI_ReportBoth_r11.csi-IM-ConfigToReleaseList-r11");
         if (v.csi_im_config_to_release_list_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_IM_ConfigToReleaseList_r11(b, &val.*);
         }
     }
     if (v.csi_im_config_to_add_mod_list_r11 != null) {
         b.setPath("CQI_ReportBoth_r11.csi-IM-ConfigToAddModList-r11");
         if (v.csi_im_config_to_add_mod_list_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_IM_ConfigToAddModList_r11(b, &val.*);
         }
     }
     if (v.csi_process_to_release_list_r11 != null) {
         b.setPath("CQI_ReportBoth_r11.csi-ProcessToReleaseList-r11");
         if (v.csi_process_to_release_list_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_ProcessToReleaseList_r11(b, &val.*);
         }
     }
     if (v.csi_process_to_add_mod_list_r11 != null) {
         b.setPath("CQI_ReportBoth_r11.csi-ProcessToAddModList-r11");
         if (v.csi_process_to_add_mod_list_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_ProcessToAddModList_r11(b, &val.*);
         }
     }
@@ -121,5 +125,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportBoth_r11 {
 
 pub fn validateImpl(v: *const CQI_ReportBoth_r11) runtime.Error!void {
     _ = v;
-    return;
 }

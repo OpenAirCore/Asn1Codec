@@ -9,8 +9,8 @@ const internal = @import("_internal.zig");
 pub const DRB_Information_ItemExtIEsValue = union(enum) {
     none: void,
     ecn_markingor_congestion_information_reporting_request: *root.ECNMarkingorCongestionInformationReportingRequest,
-    ps_ibased_sd_udiscard_ul: *root.PSIbasedSDUdiscardUL,
-    ps_ibased_sd_udiscard_dl: *root.PSIbasedSDUdiscardDL,
+    ps_ibased_sd_udiscard_ul: root.PSIbasedSDUdiscardUL,
+    ps_ibased_sd_udiscard_dl: root.PSIbasedSDUdiscardDL,
     ue_performance_delay_monitoring: *root.UEPerformanceDelayMonitoring,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +38,18 @@ pub const DRB_Information_ItemExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,10 +71,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Information_ItemExtIEsValue
             try internal.encode_ECNMarkingorCongestionInformationReportingRequest(b, payload);
         },
         .ps_ibased_sd_udiscard_ul => |payload| {
-            try internal.encode_PSIbasedSDUdiscardUL(b, payload);
+            try internal.encode_PSIbasedSDUdiscardUL(b, &payload);
         },
         .ps_ibased_sd_udiscard_dl => |payload| {
-            try internal.encode_PSIbasedSDUdiscardDL(b, payload);
+            try internal.encode_PSIbasedSDUdiscardDL(b, &payload);
         },
         .ue_performance_delay_monitoring => |payload| {
             try internal.encode_UEPerformanceDelayMonitoring(b, payload);
@@ -81,35 +89,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Information_ItemExtIEsV
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ECNMarkingorCongestionInformationReportingRequest = undefined;
-            val_tmp = try internal.decode_ECNMarkingorCongestionInformationReportingRequest(b);
             const ptr = try b.create(root.ECNMarkingorCongestionInformationReportingRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ECNMarkingorCongestionInformationReportingRequest(b);
             return .{ .ecn_markingor_congestion_information_reporting_request = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PSIbasedSDUdiscardUL = undefined;
-            val_tmp = try internal.decode_PSIbasedSDUdiscardUL(b);
-            const ptr = try b.create(root.PSIbasedSDUdiscardUL);
-            ptr.* = val_tmp;
-            return .{ .ps_ibased_sd_udiscard_ul = ptr };
+            return .{ .ps_ibased_sd_udiscard_ul = try internal.decode_PSIbasedSDUdiscardUL(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PSIbasedSDUdiscardDL = undefined;
-            val_tmp = try internal.decode_PSIbasedSDUdiscardDL(b);
-            const ptr = try b.create(root.PSIbasedSDUdiscardDL);
-            ptr.* = val_tmp;
-            return .{ .ps_ibased_sd_udiscard_dl = ptr };
+            return .{ .ps_ibased_sd_udiscard_dl = try internal.decode_PSIbasedSDUdiscardDL(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEPerformanceDelayMonitoring = undefined;
-            val_tmp = try internal.decode_UEPerformanceDelayMonitoring(b);
             const ptr = try b.create(root.UEPerformanceDelayMonitoring);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEPerformanceDelayMonitoring(b);
             return .{ .ue_performance_delay_monitoring = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

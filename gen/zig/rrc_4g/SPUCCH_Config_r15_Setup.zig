@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SPUCCH_Config_r15_Setup_TwoAntennaPortActivatedSPUCCH_Format1a1b_r15 = enum(i64) { true = 0, };
-
 // SPUCCH_Config_r15_Setup is a SEQUENCE type
 pub const SPUCCH_Config_r15_Setup = struct {
+    pub const TwoAntennaPortActivatedSPUCCH_Format1a1b_r15Enum = enum(i64) { true = 0, };
     spucch_set_r15: ?root.SPUCCH_Set_r15 = null,
-    two_antenna_port_activated_spucch_format1a1b_r15: ?SPUCCH_Config_r15_Setup_TwoAntennaPortActivatedSPUCCH_Format1a1b_r15 = null,
+    two_antenna_port_activated_spucch_format1a1b_r15: ?SPUCCH_Config_r15_Setup.TwoAntennaPortActivatedSPUCCH_Format1a1b_r15Enum = null,
     dummy: root.SPUCCH_Config_r15_Setup_Dummy = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const SPUCCH_Config_r15_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,14 +61,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPUCCH_Config_r15_Setup) runtim
     if (v.spucch_set_r15 != null) {
         b.setPath("SPUCCH_Config_r15_Setup.spucch-Set-r15");
         if (v.spucch_set_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SPUCCH_Set_r15(b, &val.*);
         }
     }
     if (v.two_antenna_port_activated_spucch_format1a1b_r15 != null) {
         b.setPath("SPUCCH_Config_r15_Setup.twoAntennaPortActivatedSPUCCH-Format1a1b-r15");
         if (v.two_antenna_port_activated_spucch_format1a1b_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1807: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1807, 1);
         }
@@ -97,5 +102,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPUCCH_Config_r15_Setup {
 
 pub fn validateImpl(v: *const SPUCCH_Config_r15_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

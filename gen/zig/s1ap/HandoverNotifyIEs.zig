@@ -37,10 +37,18 @@ pub const HandoverNotifyIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const HandoverNotifyIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverNotifyIEs) runtime.Error!void {
     b.setPath("HandoverNotifyIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverNotifyIEs) runtime.Erro
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MME_UE_S1AP_ID(child, payload);
+            try internal.encode_MME_UE_S1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverNotifyIEs) runtime.Erro
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ENB_UE_S1AP_ID(child, payload);
+            try internal.encode_ENB_UE_S1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverNotifyIEs) runtime.Erro
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_LHN_ID(child, payload);
+            try internal.encode_LHN_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverNotifyIEs) runtime.Erro
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NotifySourceeNB(child, payload);
+            try internal.encode_NotifySourceeNB(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -148,7 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverNotifyIEs {
     var v: HandoverNotifyIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_MME_UE_S1AP_ID => {
             b.setPath("HandoverNotifyIEs.value.MME_UE_S1AP_ID");
@@ -156,11 +164,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverNotifyIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_MME_UE_S1AP_ID(child);
-            const ptr = try b.create(root.MME_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .mme_ue_s1_ap_id = ptr };
+            v.value = .{ .mme_ue_s1_ap_id = try internal.decode_MME_UE_S1AP_ID(child) };
         },
         root.ProtocolIEID_id_eNB_UE_S1AP_ID => {
             b.setPath("HandoverNotifyIEs.value.ENB_UE_S1AP_ID");
@@ -168,11 +172,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverNotifyIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(child);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .enb_ue_s1_ap_id = ptr };
+            v.value = .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(child) };
         },
         root.ProtocolIEID_id_EUTRAN_CGI => {
             b.setPath("HandoverNotifyIEs.value.EUTRAN_CGI");
@@ -180,10 +180,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverNotifyIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.EUTRAN_CGI = undefined;
-            val_tmp = try internal.decode_EUTRAN_CGI(child);
             const ptr = try b.create(root.EUTRAN_CGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EUTRAN_CGI(child);
             v.value = .{ .eutran_cgi = ptr };
         },
         root.ProtocolIEID_id_TAI => {
@@ -192,10 +190,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverNotifyIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TAI = undefined;
-            val_tmp = try internal.decode_TAI(child);
             const ptr = try b.create(root.TAI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TAI(child);
             v.value = .{ .tai = ptr };
         },
         root.ProtocolIEID_id_Tunnel_Information_for_BBF => {
@@ -204,10 +200,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverNotifyIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TunnelInformation = undefined;
-            val_tmp = try internal.decode_TunnelInformation(child);
             const ptr = try b.create(root.TunnelInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TunnelInformation(child);
             v.value = .{ .tunnel_information = ptr };
         },
         root.ProtocolIEID_id_LHN_ID => {
@@ -216,11 +210,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverNotifyIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LHN_ID = undefined;
-            val_tmp = try internal.decode_LHN_ID(child);
-            const ptr = try b.create(root.LHN_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .lhn_id = ptr };
+            v.value = .{ .lhn_id = try internal.decode_LHN_ID(child) };
         },
         root.ProtocolIEID_id_PSCellInformation => {
             b.setPath("HandoverNotifyIEs.value.PSCellInformation");
@@ -228,10 +218,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverNotifyIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PSCellInformation = undefined;
-            val_tmp = try internal.decode_PSCellInformation(child);
             const ptr = try b.create(root.PSCellInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PSCellInformation(child);
             v.value = .{ .ps_cell_information = ptr };
         },
         root.ProtocolIEID_id_NotifySourceeNB => {
@@ -240,11 +228,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverNotifyIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NotifySourceeNB = undefined;
-            val_tmp = try internal.decode_NotifySourceeNB(child);
-            const ptr = try b.create(root.NotifySourceeNB);
-            ptr.* = val_tmp;
-            v.value = .{ .notify_sourcee_nb = ptr };
+            v.value = .{ .notify_sourcee_nb = try internal.decode_NotifySourceeNB(child) };
         },
         root.ProtocolIEID_id_LTE_NTN_TAI_Information => {
             b.setPath("HandoverNotifyIEs.value.LTE_NTN_TAI_Information");
@@ -252,10 +236,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverNotifyIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTE_NTN_TAI_Information = undefined;
-            val_tmp = try internal.decode_LTE_NTN_TAI_Information(child);
             const ptr = try b.create(root.LTE_NTN_TAI_Information);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTE_NTN_TAI_Information(child);
             v.value = .{ .lte_ntn_tai_information = ptr };
         },
         else => {
@@ -270,7 +252,7 @@ pub fn validateImpl(v: *const HandoverNotifyIEs) runtime.Error!void {
         root.ProtocolIEID_id_MME_UE_S1AP_ID => {
             switch (v.value) {
                 .mme_ue_s1_ap_id => |payload| {
-                    internal.validate_MME_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_MME_UE_S1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -280,7 +262,7 @@ pub fn validateImpl(v: *const HandoverNotifyIEs) runtime.Error!void {
         root.ProtocolIEID_id_eNB_UE_S1AP_ID => {
             switch (v.value) {
                 .enb_ue_s1_ap_id => |payload| {
-                    internal.validate_ENB_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_ENB_UE_S1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -320,7 +302,7 @@ pub fn validateImpl(v: *const HandoverNotifyIEs) runtime.Error!void {
         root.ProtocolIEID_id_LHN_ID => {
             switch (v.value) {
                 .lhn_id => |payload| {
-                    internal.validate_LHN_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_LHN_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -340,7 +322,7 @@ pub fn validateImpl(v: *const HandoverNotifyIEs) runtime.Error!void {
         root.ProtocolIEID_id_NotifySourceeNB => {
             switch (v.value) {
                 .notify_sourcee_nb => |payload| {
-                    internal.validate_NotifySourceeNB(payload) catch return error.ConstraintViolation;
+                    internal.validate_NotifySourceeNB(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

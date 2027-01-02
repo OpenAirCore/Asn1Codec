@@ -37,44 +37,40 @@ pub const QosCharacteristics = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn QosCharacteristicsVariantIndex(v: *const QosCharacteristics) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .non_dynamic5_qi => 0,
-        .dynamic5_qi => 1,
-        .choice_extensions => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QosCharacteristics) runtime.Error!void {
     b.setPath("QosCharacteristics");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .non_dynamic5_qi => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("QosCharacteristics.nonDynamic5QI");
             try internal.encode_NonDynamic5QIDescriptor(b, &payload.*);
             return;
         },
         .dynamic5_qi => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("QosCharacteristics.dynamic5QI");
             try internal.encode_Dynamic5QIDescriptor(b, &payload.*);
             return;
         },
         .choice_extensions => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("QosCharacteristics.choice-Extensions");
             try runtime.encodeList(b, root.QosCharacteristics_ExtIEs, payload, 0, -1, false, internal.encode_QosCharacteristics_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QosCharacteristics {
     switch (idx) {
         0 => {
             b.setPath("QosCharacteristics.nonDynamic5QI");
-            var _val: root.NonDynamic5QIDescriptor = undefined;
-            _val = try internal.decode_NonDynamic5QIDescriptor(b);
+            const _val = try internal.decode_NonDynamic5QIDescriptor(b);
             const _ptr = try b.create(root.NonDynamic5QIDescriptor);
             _ptr.* = _val;
             return .{ .non_dynamic5_qi = _ptr };
         },
         1 => {
             b.setPath("QosCharacteristics.dynamic5QI");
-            var _val: root.Dynamic5QIDescriptor = undefined;
-            _val = try internal.decode_Dynamic5QIDescriptor(b);
+            const _val = try internal.decode_Dynamic5QIDescriptor(b);
             const _ptr = try b.create(root.Dynamic5QIDescriptor);
             _ptr.* = _val;
             return .{ .dynamic5_qi = _ptr };

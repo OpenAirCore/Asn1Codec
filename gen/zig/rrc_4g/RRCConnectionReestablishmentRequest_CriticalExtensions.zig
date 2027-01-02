@@ -36,36 +36,34 @@ pub const RRCConnectionReestablishmentRequest_CriticalExtensions = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RRCConnectionReestablishmentRequest_CriticalExtensionsVariantIndex(v: *const RRCConnectionReestablishmentRequest_CriticalExtensions) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rrc_connection_reestablishment_request_r8 => 0,
-        .critical_extensions_future => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionReestablishmentRequest_CriticalExtensions) runtime.Error!void {
     b.setPath("RRCConnectionReestablishmentRequest_CriticalExtensions");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rrc_connection_reestablishment_request_r8 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("RRCConnectionReestablishmentRequest_CriticalExtensions.rrcConnectionReestablishmentRequest-r8");
             try internal.encode_RRCConnectionReestablishmentRequest_r8_IEs(b, &payload.*);
             return;
         },
         .critical_extensions_future => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("RRCConnectionReestablishmentRequest_CriticalExtensions.criticalExtensionsFuture");
             _ = payload.*;
@@ -82,8 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionReestablishmen
     switch (idx) {
         0 => {
             b.setPath("RRCConnectionReestablishmentRequest_CriticalExtensions.rrcConnectionReestablishmentRequest-r8");
-            var _val: root.RRCConnectionReestablishmentRequest_r8_IEs = undefined;
-            _val = try internal.decode_RRCConnectionReestablishmentRequest_r8_IEs(b);
+            const _val = try internal.decode_RRCConnectionReestablishmentRequest_r8_IEs(b);
             const _ptr = try b.create(root.RRCConnectionReestablishmentRequest_r8_IEs);
             _ptr.* = _val;
             return .{ .rrc_connection_reestablishment_request_r8 = _ptr };

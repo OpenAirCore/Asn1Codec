@@ -37,10 +37,18 @@ pub const HandoverRequestAcknowledge_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const HandoverRequestAcknowledge_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEs) runtime.Error!void {
     b.setPath("HandoverRequestAcknowledge_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NG_RANnodeUEXnAPID(child, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSessionResourcesAdmitted_List(child, payload);
+            try internal.encode_PDUSessionResourcesAdmitted_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSessionResourcesNotAdmitted_List(child, payload);
+            try internal.encode_PDUSessionResourcesNotAdmitted_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -94,7 +102,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UEContextKeptIndicator(child, payload);
+            try internal.encode_UEContextKeptIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -112,7 +120,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DRB_List(child, payload);
+            try internal.encode_DRB_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -121,7 +129,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DAPSResponseInfo_List(child, payload);
+            try internal.encode_DAPSResponseInfo_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -139,7 +147,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MBS_SessionInformationResponse_List(child, payload);
+            try internal.encode_MBS_SessionInformationResponse_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -148,7 +156,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RRCConfigIndication(child, payload);
+            try internal.encode_RRCConfigIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -157,7 +165,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSetbasedHandlingIndicator(child, payload);
+            try internal.encode_PDUSetbasedHandlingIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -184,7 +192,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_LTMKeptCandidateCell_List(child, payload);
+            try internal.encode_LTMKeptCandidateCell_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -198,7 +206,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
     var v: HandoverRequestAcknowledge_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_sourceNG_RANnodeUEXnAPID => {
             b.setPath("HandoverRequestAcknowledge_IEs.value.NG_RANnodeUEXnAPID");
@@ -206,11 +214,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_targetNG_RANnodeUEXnAPID => {
             b.setPath("HandoverRequestAcknowledge_IEs.value.NG_RANnodeUEXnAPID");
@@ -218,11 +222,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_PDUSessionResourcesAdmitted_List => {
             b.setPath("HandoverRequestAcknowledge_IEs.value.PDUSessionResourcesAdmitted_List");
@@ -230,11 +230,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionResourcesAdmitted_List = undefined;
-            val_tmp = try internal.decode_PDUSessionResourcesAdmitted_List(child);
-            const ptr = try b.create(root.PDUSessionResourcesAdmitted_List);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_session_resources_admitted_list = ptr };
+            v.value = .{ .pdu_session_resources_admitted_list = try internal.decode_PDUSessionResourcesAdmitted_List(child) };
         },
         root.ProtocolIEID_id_PDUSessionResourcesNotAdmitted_List => {
             b.setPath("HandoverRequestAcknowledge_IEs.value.PDUSessionResourcesNotAdmitted_List");
@@ -242,11 +238,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionResourcesNotAdmitted_List = undefined;
-            val_tmp = try internal.decode_PDUSessionResourcesNotAdmitted_List(child);
-            const ptr = try b.create(root.PDUSessionResourcesNotAdmitted_List);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_session_resources_not_admitted_list = ptr };
+            v.value = .{ .pdu_session_resources_not_admitted_list = try internal.decode_PDUSessionResourcesNotAdmitted_List(child) };
         },
         root.ProtocolIEID_id_Target2SourceNG_RANnodeTranspContainer => {
             b.setPath("HandoverRequestAcknowledge_IEs.value.OctetString");
@@ -259,11 +251,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEContextKeptIndicator = undefined;
-            val_tmp = try internal.decode_UEContextKeptIndicator(child);
-            const ptr = try b.create(root.UEContextKeptIndicator);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_context_kept_indicator = ptr };
+            v.value = .{ .ue_context_kept_indicator = try internal.decode_UEContextKeptIndicator(child) };
         },
         root.ProtocolIEID_id_CriticalityDiagnostics => {
             b.setPath("HandoverRequestAcknowledge_IEs.value.CriticalityDiagnostics");
@@ -271,10 +259,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(child);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(child);
             v.value = .{ .criticality_diagnostics = ptr };
         },
         root.ProtocolIEID_id_DRBs_transferred_to_MN => {
@@ -283,11 +269,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DRB_List = undefined;
-            val_tmp = try internal.decode_DRB_List(child);
-            const ptr = try b.create(root.DRB_List);
-            ptr.* = val_tmp;
-            v.value = .{ .drb_list = ptr };
+            v.value = .{ .drb_list = try internal.decode_DRB_List(child) };
         },
         root.ProtocolIEID_id_DAPSResponseInfo_List => {
             b.setPath("HandoverRequestAcknowledge_IEs.value.DAPSResponseInfo_List");
@@ -295,11 +277,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DAPSResponseInfo_List = undefined;
-            val_tmp = try internal.decode_DAPSResponseInfo_List(child);
-            const ptr = try b.create(root.DAPSResponseInfo_List);
-            ptr.* = val_tmp;
-            v.value = .{ .daps_response_info_list = ptr };
+            v.value = .{ .daps_response_info_list = try internal.decode_DAPSResponseInfo_List(child) };
         },
         root.ProtocolIEID_id_CHOinformation_Ack => {
             b.setPath("HandoverRequestAcknowledge_IEs.value.CHOinformation_Ack");
@@ -307,10 +285,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CHOinformation_Ack = undefined;
-            val_tmp = try internal.decode_CHOinformation_Ack(child);
             const ptr = try b.create(root.CHOinformation_Ack);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CHOinformation_Ack(child);
             v.value = .{ .ch_oinformation_ack = ptr };
         },
         root.ProtocolIEID_id_MBS_SessionInformationResponse_List => {
@@ -319,11 +295,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_SessionInformationResponse_List = undefined;
-            val_tmp = try internal.decode_MBS_SessionInformationResponse_List(child);
-            const ptr = try b.create(root.MBS_SessionInformationResponse_List);
-            ptr.* = val_tmp;
-            v.value = .{ .mbs_session_information_response_list = ptr };
+            v.value = .{ .mbs_session_information_response_list = try internal.decode_MBS_SessionInformationResponse_List(child) };
         },
         root.ProtocolIEID_id_RRCConfigIndication => {
             b.setPath("HandoverRequestAcknowledge_IEs.value.RRCConfigIndication");
@@ -331,11 +303,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RRCConfigIndication = undefined;
-            val_tmp = try internal.decode_RRCConfigIndication(child);
-            const ptr = try b.create(root.RRCConfigIndication);
-            ptr.* = val_tmp;
-            v.value = .{ .rrc_config_indication = ptr };
+            v.value = .{ .rrc_config_indication = try internal.decode_RRCConfigIndication(child) };
         },
         root.ProtocolIEID_id_PDUSetbasedHandlingIndicator => {
             b.setPath("HandoverRequestAcknowledge_IEs.value.PDUSetbasedHandlingIndicator");
@@ -343,11 +311,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSetbasedHandlingIndicator = undefined;
-            val_tmp = try internal.decode_PDUSetbasedHandlingIndicator(child);
-            const ptr = try b.create(root.PDUSetbasedHandlingIndicator);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_setbased_handling_indicator = ptr };
+            v.value = .{ .pdu_setbased_handling_indicator = try internal.decode_PDUSetbasedHandlingIndicator(child) };
         },
         root.ProtocolIEID_id_LTMHandoverInformationRequestAcknowledge => {
             b.setPath("HandoverRequestAcknowledge_IEs.value.LTMHandoverInformationRequestAcknowledge");
@@ -355,10 +319,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTMHandoverInformationRequestAcknowledge = undefined;
-            val_tmp = try internal.decode_LTMHandoverInformationRequestAcknowledge(child);
             const ptr = try b.create(root.LTMHandoverInformationRequestAcknowledge);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMHandoverInformationRequestAcknowledge(child);
             v.value = .{ .ltm_handover_information_request_acknowledge = ptr };
         },
         root.ProtocolIEID_id_EarlySyncInformationResponse => {
@@ -367,10 +329,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.EarlySyncInformation = undefined;
-            val_tmp = try internal.decode_EarlySyncInformation(child);
             const ptr = try b.create(root.EarlySyncInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EarlySyncInformation(child);
             v.value = .{ .early_sync_information = ptr };
         },
         root.ProtocolIEID_id_LTMKeptCandidateCellList => {
@@ -379,11 +339,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTMKeptCandidateCell_List = undefined;
-            val_tmp = try internal.decode_LTMKeptCandidateCell_List(child);
-            const ptr = try b.create(root.LTMKeptCandidateCell_List);
-            ptr.* = val_tmp;
-            v.value = .{ .ltm_kept_candidate_cell_list = ptr };
+            v.value = .{ .ltm_kept_candidate_cell_list = try internal.decode_LTMKeptCandidateCell_List(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -397,7 +353,7 @@ pub fn validateImpl(v: *const HandoverRequestAcknowledge_IEs) runtime.Error!void
         root.ProtocolIEID_id_sourceNG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -407,7 +363,7 @@ pub fn validateImpl(v: *const HandoverRequestAcknowledge_IEs) runtime.Error!void
         root.ProtocolIEID_id_targetNG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -417,7 +373,7 @@ pub fn validateImpl(v: *const HandoverRequestAcknowledge_IEs) runtime.Error!void
         root.ProtocolIEID_id_PDUSessionResourcesAdmitted_List => {
             switch (v.value) {
                 .pdu_session_resources_admitted_list => |payload| {
-                    internal.validate_PDUSessionResourcesAdmitted_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionResourcesAdmitted_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -427,7 +383,7 @@ pub fn validateImpl(v: *const HandoverRequestAcknowledge_IEs) runtime.Error!void
         root.ProtocolIEID_id_PDUSessionResourcesNotAdmitted_List => {
             switch (v.value) {
                 .pdu_session_resources_not_admitted_list => |payload| {
-                    internal.validate_PDUSessionResourcesNotAdmitted_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionResourcesNotAdmitted_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -445,7 +401,7 @@ pub fn validateImpl(v: *const HandoverRequestAcknowledge_IEs) runtime.Error!void
         root.ProtocolIEID_id_UEContextKeptIndicator => {
             switch (v.value) {
                 .ue_context_kept_indicator => |payload| {
-                    internal.validate_UEContextKeptIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_UEContextKeptIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -465,7 +421,7 @@ pub fn validateImpl(v: *const HandoverRequestAcknowledge_IEs) runtime.Error!void
         root.ProtocolIEID_id_DRBs_transferred_to_MN => {
             switch (v.value) {
                 .drb_list => |payload| {
-                    internal.validate_DRB_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_DRB_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -475,7 +431,7 @@ pub fn validateImpl(v: *const HandoverRequestAcknowledge_IEs) runtime.Error!void
         root.ProtocolIEID_id_DAPSResponseInfo_List => {
             switch (v.value) {
                 .daps_response_info_list => |payload| {
-                    internal.validate_DAPSResponseInfo_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_DAPSResponseInfo_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -495,7 +451,7 @@ pub fn validateImpl(v: *const HandoverRequestAcknowledge_IEs) runtime.Error!void
         root.ProtocolIEID_id_MBS_SessionInformationResponse_List => {
             switch (v.value) {
                 .mbs_session_information_response_list => |payload| {
-                    internal.validate_MBS_SessionInformationResponse_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBS_SessionInformationResponse_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -505,7 +461,7 @@ pub fn validateImpl(v: *const HandoverRequestAcknowledge_IEs) runtime.Error!void
         root.ProtocolIEID_id_RRCConfigIndication => {
             switch (v.value) {
                 .rrc_config_indication => |payload| {
-                    internal.validate_RRCConfigIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_RRCConfigIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -515,7 +471,7 @@ pub fn validateImpl(v: *const HandoverRequestAcknowledge_IEs) runtime.Error!void
         root.ProtocolIEID_id_PDUSetbasedHandlingIndicator => {
             switch (v.value) {
                 .pdu_setbased_handling_indicator => |payload| {
-                    internal.validate_PDUSetbasedHandlingIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSetbasedHandlingIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -545,7 +501,7 @@ pub fn validateImpl(v: *const HandoverRequestAcknowledge_IEs) runtime.Error!void
         root.ProtocolIEID_id_LTMKeptCandidateCellList => {
             switch (v.value) {
                 .ltm_kept_candidate_cell_list => |payload| {
-                    internal.validate_LTMKeptCandidateCell_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_LTMKeptCandidateCell_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

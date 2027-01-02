@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CodebookConfig_r17_CodebookType_Type2_TypeII_PortSelection_r17_ValueOfN_r17 = enum(i64) { n2 = 0, n4 = 1, };
 
 // CodebookConfig_r17_CodebookType_Type2_TypeII_PortSelection_r17 is a SEQUENCE type
 pub const CodebookConfig_r17_CodebookType_Type2_TypeII_PortSelection_r17 = struct {
+    pub const ValueOfN_r17Enum = enum(i64) { n2 = 0, n4 = 1, };
     param_combination_r17: i64 = 0,
-    value_of_n_r17: ?CodebookConfig_r17_CodebookType_Type2_TypeII_PortSelection_r17_ValueOfN_r17 = null,
+    value_of_n_r17: ?CodebookConfig_r17_CodebookType_Type2_TypeII_PortSelection_r17.ValueOfN_r17Enum = null,
     number_of_pmi_subbands_per_cqi_subband_r17: ?i64 = null,
     type_ii_port_selection_ri_restriction_r17: runtime.BitString = .{},
 
@@ -39,10 +37,18 @@ pub const CodebookConfig_r17_CodebookType_Type2_TypeII_PortSelection_r17 = struc
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,11 +59,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookConfig_r17_CodebookType
     try b.encodeBoolean(v.value_of_n_r17 != null);
     try b.encodeBoolean(v.number_of_pmi_subbands_per_cqi_subband_r17 != null);
     b.setPath("CodebookConfig_r17_CodebookType_Type2_TypeII_PortSelection_r17.paramCombination-r17");
-    try b.encodeConstrainedInt(@as(i64, v.param_combination_r17), 1, 8);
+    try b.encodeConstrainedInt(v.param_combination_r17, 1, 8);
     if (v.value_of_n_r17 != null) {
         b.setPath("CodebookConfig_r17_CodebookType_Type2_TypeII_PortSelection_r17.valueOfN-r17");
         if (v.value_of_n_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2428: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2428, 2);
         }
@@ -65,8 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookConfig_r17_CodebookType
     if (v.number_of_pmi_subbands_per_cqi_subband_r17 != null) {
         b.setPath("CodebookConfig_r17_CodebookType_Type2_TypeII_PortSelection_r17.numberOfPMI-SubbandsPerCQI-Subband-r17");
         if (v.number_of_pmi_subbands_per_cqi_subband_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 2);
+            try b.encodeConstrainedInt(val.*, 1, 2);
         }
     }
     b.setPath("CodebookConfig_r17_CodebookType_Type2_TypeII_PortSelection_r17.typeII-PortSelectionRI-Restriction-r17");
@@ -102,5 +106,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookConfig_r17_Codebook
 
 pub fn validateImpl(v: *const CodebookConfig_r17_CodebookType_Type2_TypeII_PortSelection_r17) runtime.Error!void {
     _ = v;
-    return;
 }

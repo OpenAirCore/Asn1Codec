@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // S_NSSAI is a CHOICE type
 pub const S_NSSAI = union(enum) {
@@ -36,36 +35,34 @@ pub const S_NSSAI = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn S_NSSAIVariantIndex(v: *const S_NSSAI) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .sst => 0,
-        .sst_sd => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const S_NSSAI) runtime.Error!void {
     b.setPath("S_NSSAI");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .sst => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("S_NSSAI.sst");
             try b.encodeBitString((payload).data, 8, 8, 8);
             return;
         },
         .sst_sd => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("S_NSSAI.sst-SD");
             try b.encodeBitString((payload).data, 32, 32, 32);
@@ -82,15 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S_NSSAI {
     switch (idx) {
         0 => {
             b.setPath("S_NSSAI.sst");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .sst = _val };
+            return .{ .sst = try b.decodeBitString(8, 8) };
         },
         1 => {
             b.setPath("S_NSSAI.sst-SD");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(32, 32);
-            return .{ .sst_sd = _val };
+            return .{ .sst_sd = try b.decodeBitString(32, 32) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

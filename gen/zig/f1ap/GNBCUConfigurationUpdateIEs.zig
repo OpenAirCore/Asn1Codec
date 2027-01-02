@@ -37,10 +37,18 @@ pub const GNBCUConfigurationUpdateIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const GNBCUConfigurationUpdateIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEs) runtime.Error!void {
     b.setPath("GNBCUConfigurationUpdateIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TransactionID(child, payload);
+            try internal.encode_TransactionID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Cells_to_be_Activated_List(child, payload);
+            try internal.encode_Cells_to_be_Activated_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Cells_to_be_Deactivated_List(child, payload);
+            try internal.encode_Cells_to_be_Deactivated_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_TNL_Association_To_Add_List(child, payload);
+            try internal.encode_GNB_CU_TNL_Association_To_Add_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_TNL_Association_To_Remove_List(child, payload);
+            try internal.encode_GNB_CU_TNL_Association_To_Remove_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_TNL_Association_To_Update_List(child, payload);
+            try internal.encode_GNB_CU_TNL_Association_To_Update_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Cells_to_be_Barred_List(child, payload);
+            try internal.encode_Cells_to_be_Barred_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Protected_EUTRA_Resources_List(child, payload);
+            try internal.encode_Protected_EUTRA_Resources_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +142,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Neighbour_Cell_Information_List(child, payload);
+            try internal.encode_Neighbour_Cell_Information_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_BAPAddress(child, payload);
+            try internal.encode_BAPAddress(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -179,7 +187,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CellsForSON_List(child, payload);
+            try internal.encode_CellsForSON_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -206,7 +214,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBCUConfigurationUpdateIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Cells_Allowed_to_be_Deactivated_List(child, payload);
+            try internal.encode_Cells_Allowed_to_be_Deactivated_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -247,7 +255,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
     var v: GNBCUConfigurationUpdateIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             b.setPath("GNBCUConfigurationUpdateIEs.value.TransactionID");
@@ -255,11 +263,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(child);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            v.value = .{ .transaction_id = ptr };
+            v.value = .{ .transaction_id = try internal.decode_TransactionID(child) };
         },
         root.ProtocolIEID_id_Cells_to_be_Activated_List => {
             b.setPath("GNBCUConfigurationUpdateIEs.value.Cells_to_be_Activated_List");
@@ -267,11 +271,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Cells_to_be_Activated_List = undefined;
-            val_tmp = try internal.decode_Cells_to_be_Activated_List(child);
-            const ptr = try b.create(root.Cells_to_be_Activated_List);
-            ptr.* = val_tmp;
-            v.value = .{ .cells_to_be_activated_list = ptr };
+            v.value = .{ .cells_to_be_activated_list = try internal.decode_Cells_to_be_Activated_List(child) };
         },
         root.ProtocolIEID_id_Cells_to_be_Deactivated_List => {
             b.setPath("GNBCUConfigurationUpdateIEs.value.Cells_to_be_Deactivated_List");
@@ -279,11 +279,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Cells_to_be_Deactivated_List = undefined;
-            val_tmp = try internal.decode_Cells_to_be_Deactivated_List(child);
-            const ptr = try b.create(root.Cells_to_be_Deactivated_List);
-            ptr.* = val_tmp;
-            v.value = .{ .cells_to_be_deactivated_list = ptr };
+            v.value = .{ .cells_to_be_deactivated_list = try internal.decode_Cells_to_be_Deactivated_List(child) };
         },
         root.ProtocolIEID_id_GNB_CU_TNL_Association_To_Add_List => {
             b.setPath("GNBCUConfigurationUpdateIEs.value.GNB_CU_TNL_Association_To_Add_List");
@@ -291,11 +287,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_TNL_Association_To_Add_List = undefined;
-            val_tmp = try internal.decode_GNB_CU_TNL_Association_To_Add_List(child);
-            const ptr = try b.create(root.GNB_CU_TNL_Association_To_Add_List);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_tnl_association_to_add_list = ptr };
+            v.value = .{ .gnb_cu_tnl_association_to_add_list = try internal.decode_GNB_CU_TNL_Association_To_Add_List(child) };
         },
         root.ProtocolIEID_id_GNB_CU_TNL_Association_To_Remove_List => {
             b.setPath("GNBCUConfigurationUpdateIEs.value.GNB_CU_TNL_Association_To_Remove_List");
@@ -303,11 +295,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_TNL_Association_To_Remove_List = undefined;
-            val_tmp = try internal.decode_GNB_CU_TNL_Association_To_Remove_List(child);
-            const ptr = try b.create(root.GNB_CU_TNL_Association_To_Remove_List);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_tnl_association_to_remove_list = ptr };
+            v.value = .{ .gnb_cu_tnl_association_to_remove_list = try internal.decode_GNB_CU_TNL_Association_To_Remove_List(child) };
         },
         root.ProtocolIEID_id_GNB_CU_TNL_Association_To_Update_List => {
             b.setPath("GNBCUConfigurationUpdateIEs.value.GNB_CU_TNL_Association_To_Update_List");
@@ -315,11 +303,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_TNL_Association_To_Update_List = undefined;
-            val_tmp = try internal.decode_GNB_CU_TNL_Association_To_Update_List(child);
-            const ptr = try b.create(root.GNB_CU_TNL_Association_To_Update_List);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_tnl_association_to_update_list = ptr };
+            v.value = .{ .gnb_cu_tnl_association_to_update_list = try internal.decode_GNB_CU_TNL_Association_To_Update_List(child) };
         },
         root.ProtocolIEID_id_Cells_to_be_Barred_List => {
             b.setPath("GNBCUConfigurationUpdateIEs.value.Cells_to_be_Barred_List");
@@ -327,11 +311,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Cells_to_be_Barred_List = undefined;
-            val_tmp = try internal.decode_Cells_to_be_Barred_List(child);
-            const ptr = try b.create(root.Cells_to_be_Barred_List);
-            ptr.* = val_tmp;
-            v.value = .{ .cells_to_be_barred_list = ptr };
+            v.value = .{ .cells_to_be_barred_list = try internal.decode_Cells_to_be_Barred_List(child) };
         },
         root.ProtocolIEID_id_Protected_EUTRA_Resources_List => {
             b.setPath("GNBCUConfigurationUpdateIEs.value.Protected_EUTRA_Resources_List");
@@ -339,11 +319,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Protected_EUTRA_Resources_List = undefined;
-            val_tmp = try internal.decode_Protected_EUTRA_Resources_List(child);
-            const ptr = try b.create(root.Protected_EUTRA_Resources_List);
-            ptr.* = val_tmp;
-            v.value = .{ .protected_eutra_resources_list = ptr };
+            v.value = .{ .protected_eutra_resources_list = try internal.decode_Protected_EUTRA_Resources_List(child) };
         },
         root.ProtocolIEID_id_Neighbour_Cell_Information_List => {
             b.setPath("GNBCUConfigurationUpdateIEs.value.Neighbour_Cell_Information_List");
@@ -351,11 +327,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Neighbour_Cell_Information_List = undefined;
-            val_tmp = try internal.decode_Neighbour_Cell_Information_List(child);
-            const ptr = try b.create(root.Neighbour_Cell_Information_List);
-            ptr.* = val_tmp;
-            v.value = .{ .neighbour_cell_information_list = ptr };
+            v.value = .{ .neighbour_cell_information_list = try internal.decode_Neighbour_Cell_Information_List(child) };
         },
         root.ProtocolIEID_id_Transport_Layer_Address_Info => {
             b.setPath("GNBCUConfigurationUpdateIEs.value.Transport_Layer_Address_Info");
@@ -363,10 +335,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Transport_Layer_Address_Info = undefined;
-            val_tmp = try internal.decode_Transport_Layer_Address_Info(child);
             const ptr = try b.create(root.Transport_Layer_Address_Info);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Transport_Layer_Address_Info(child);
             v.value = .{ .transport_layer_address_info = ptr };
         },
         root.ProtocolIEID_id_UL_BH_Non_UP_Traffic_Mapping => {
@@ -375,10 +345,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UL_BH_Non_UP_Traffic_Mapping = undefined;
-            val_tmp = try internal.decode_UL_BH_Non_UP_Traffic_Mapping(child);
             const ptr = try b.create(root.UL_BH_Non_UP_Traffic_Mapping);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UL_BH_Non_UP_Traffic_Mapping(child);
             v.value = .{ .ul_bh_non_up_traffic_mapping = ptr };
         },
         root.ProtocolIEID_id_BAPAddress => {
@@ -387,11 +355,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.BAPAddress = undefined;
-            val_tmp = try internal.decode_BAPAddress(child);
-            const ptr = try b.create(root.BAPAddress);
-            ptr.* = val_tmp;
-            v.value = .{ .bap_address = ptr };
+            v.value = .{ .bap_address = try internal.decode_BAPAddress(child) };
         },
         root.ProtocolIEID_id_CCO_Assistance_Information => {
             b.setPath("GNBCUConfigurationUpdateIEs.value.CCO_Assistance_Information");
@@ -399,10 +363,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CCO_Assistance_Information = undefined;
-            val_tmp = try internal.decode_CCO_Assistance_Information(child);
             const ptr = try b.create(root.CCO_Assistance_Information);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CCO_Assistance_Information(child);
             v.value = .{ .cco_assistance_information = ptr };
         },
         root.ProtocolIEID_id_CellsForSON_List => {
@@ -411,11 +373,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CellsForSON_List = undefined;
-            val_tmp = try internal.decode_CellsForSON_List(child);
-            const ptr = try b.create(root.CellsForSON_List);
-            ptr.* = val_tmp;
-            v.value = .{ .cells_for_son_list = ptr };
+            v.value = .{ .cells_for_son_list = try internal.decode_CellsForSON_List(child) };
         },
         root.ProtocolIEID_id_gNB_CU_Name => {
             b.setPath("GNBCUConfigurationUpdateIEs.value.GNB_CU_Name");
@@ -423,10 +381,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_Name = undefined;
-            val_tmp = try internal.decode_GNB_CU_Name(child);
             const ptr = try b.create(root.GNB_CU_Name);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_Name(child);
             v.value = .{ .gnb_cu_name = ptr };
         },
         root.ProtocolIEID_id_Extended_GNB_CU_Name => {
@@ -435,10 +391,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Extended_GNB_CU_Name = undefined;
-            val_tmp = try internal.decode_Extended_GNB_CU_Name(child);
             const ptr = try b.create(root.Extended_GNB_CU_Name);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Extended_GNB_CU_Name(child);
             v.value = .{ .extended_gnb_cu_name = ptr };
         },
         root.ProtocolIEID_id_Cells_Allowed_to_be_Deactivated_List => {
@@ -447,11 +401,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Cells_Allowed_to_be_Deactivated_List = undefined;
-            val_tmp = try internal.decode_Cells_Allowed_to_be_Deactivated_List(child);
-            const ptr = try b.create(root.Cells_Allowed_to_be_Deactivated_List);
-            ptr.* = val_tmp;
-            v.value = .{ .cells_allowed_to_be_deactivated_list = ptr };
+            v.value = .{ .cells_allowed_to_be_deactivated_list = try internal.decode_Cells_Allowed_to_be_Deactivated_List(child) };
         },
         root.ProtocolIEID_id_OnDemand_SIB1_Cell => {
             b.setPath("GNBCUConfigurationUpdateIEs.value.OnDemand_SIB1_Cell");
@@ -459,10 +409,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.OnDemand_SIB1_Cell = undefined;
-            val_tmp = try internal.decode_OnDemand_SIB1_Cell(child);
             const ptr = try b.create(root.OnDemand_SIB1_Cell);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_OnDemand_SIB1_Cell(child);
             v.value = .{ .on_demand_sib1_cell = ptr };
         },
         root.ProtocolIEID_id_Predicted_CCO_Assistance_Information => {
@@ -471,10 +419,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Predicted_CCO_Assistance_Information = undefined;
-            val_tmp = try internal.decode_Predicted_CCO_Assistance_Information(child);
             const ptr = try b.create(root.Predicted_CCO_Assistance_Information);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Predicted_CCO_Assistance_Information(child);
             v.value = .{ .predicted_cco_assistance_information = ptr };
         },
         root.ProtocolIEID_id_NeighbourFutureCoverageModNotification => {
@@ -483,10 +429,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBCUConfigurationUpdateIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Neighbour_Future_Coverage_Modification_Notification = undefined;
-            val_tmp = try internal.decode_Neighbour_Future_Coverage_Modification_Notification(child);
             const ptr = try b.create(root.Neighbour_Future_Coverage_Modification_Notification);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Neighbour_Future_Coverage_Modification_Notification(child);
             v.value = .{ .neighbour_future_coverage_modification_notification = ptr };
         },
         else => {
@@ -501,7 +445,7 @@ pub fn validateImpl(v: *const GNBCUConfigurationUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_TransactionID => {
             switch (v.value) {
                 .transaction_id => |payload| {
-                    internal.validate_TransactionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransactionID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -511,7 +455,7 @@ pub fn validateImpl(v: *const GNBCUConfigurationUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_Cells_to_be_Activated_List => {
             switch (v.value) {
                 .cells_to_be_activated_list => |payload| {
-                    internal.validate_Cells_to_be_Activated_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Cells_to_be_Activated_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -521,7 +465,7 @@ pub fn validateImpl(v: *const GNBCUConfigurationUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_Cells_to_be_Deactivated_List => {
             switch (v.value) {
                 .cells_to_be_deactivated_list => |payload| {
-                    internal.validate_Cells_to_be_Deactivated_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Cells_to_be_Deactivated_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -531,7 +475,7 @@ pub fn validateImpl(v: *const GNBCUConfigurationUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_GNB_CU_TNL_Association_To_Add_List => {
             switch (v.value) {
                 .gnb_cu_tnl_association_to_add_list => |payload| {
-                    internal.validate_GNB_CU_TNL_Association_To_Add_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_TNL_Association_To_Add_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -541,7 +485,7 @@ pub fn validateImpl(v: *const GNBCUConfigurationUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_GNB_CU_TNL_Association_To_Remove_List => {
             switch (v.value) {
                 .gnb_cu_tnl_association_to_remove_list => |payload| {
-                    internal.validate_GNB_CU_TNL_Association_To_Remove_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_TNL_Association_To_Remove_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -551,7 +495,7 @@ pub fn validateImpl(v: *const GNBCUConfigurationUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_GNB_CU_TNL_Association_To_Update_List => {
             switch (v.value) {
                 .gnb_cu_tnl_association_to_update_list => |payload| {
-                    internal.validate_GNB_CU_TNL_Association_To_Update_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_TNL_Association_To_Update_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -561,7 +505,7 @@ pub fn validateImpl(v: *const GNBCUConfigurationUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_Cells_to_be_Barred_List => {
             switch (v.value) {
                 .cells_to_be_barred_list => |payload| {
-                    internal.validate_Cells_to_be_Barred_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Cells_to_be_Barred_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -571,7 +515,7 @@ pub fn validateImpl(v: *const GNBCUConfigurationUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_Protected_EUTRA_Resources_List => {
             switch (v.value) {
                 .protected_eutra_resources_list => |payload| {
-                    internal.validate_Protected_EUTRA_Resources_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Protected_EUTRA_Resources_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -581,7 +525,7 @@ pub fn validateImpl(v: *const GNBCUConfigurationUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_Neighbour_Cell_Information_List => {
             switch (v.value) {
                 .neighbour_cell_information_list => |payload| {
-                    internal.validate_Neighbour_Cell_Information_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Neighbour_Cell_Information_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -611,7 +555,7 @@ pub fn validateImpl(v: *const GNBCUConfigurationUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_BAPAddress => {
             switch (v.value) {
                 .bap_address => |payload| {
-                    internal.validate_BAPAddress(payload) catch return error.ConstraintViolation;
+                    internal.validate_BAPAddress(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -631,7 +575,7 @@ pub fn validateImpl(v: *const GNBCUConfigurationUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_CellsForSON_List => {
             switch (v.value) {
                 .cells_for_son_list => |payload| {
-                    internal.validate_CellsForSON_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_CellsForSON_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -661,7 +605,7 @@ pub fn validateImpl(v: *const GNBCUConfigurationUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_Cells_Allowed_to_be_Deactivated_List => {
             switch (v.value) {
                 .cells_allowed_to_be_deactivated_list => |payload| {
-                    internal.validate_Cells_Allowed_to_be_Deactivated_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Cells_Allowed_to_be_Deactivated_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

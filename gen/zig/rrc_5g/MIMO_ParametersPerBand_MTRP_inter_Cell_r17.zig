@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MIMO_ParametersPerBand_MTRP_inter_Cell_r17 is a SEQUENCE type
 pub const MIMO_ParametersPerBand_MTRP_inter_Cell_r17 = struct {
@@ -35,10 +34,18 @@ pub const MIMO_ParametersPerBand_MTRP_inter_Cell_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,9 +54,9 @@ pub const MIMO_ParametersPerBand_MTRP_inter_Cell_r17 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_MTRP_inter_Cell_r17) runtime.Error!void {
     b.setPath("MIMO_ParametersPerBand_MTRP_inter_Cell_r17");
     b.setPath("MIMO_ParametersPerBand_MTRP_inter_Cell_r17.maxNumAdditionalPCI-Case1-r17");
-    try b.encodeConstrainedInt(@as(i64, v.max_num_additional_pci_case1_r17), 1, 7);
+    try b.encodeConstrainedInt(v.max_num_additional_pci_case1_r17, 1, 7);
     b.setPath("MIMO_ParametersPerBand_MTRP_inter_Cell_r17.maxNumAdditionalPCI-Case2-r17");
-    try b.encodeConstrainedInt(@as(i64, v.max_num_additional_pci_case2_r17), 0, 7);
+    try b.encodeConstrainedInt(v.max_num_additional_pci_case2_r17, 0, 7);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_MTRP_inter_Cell_r17 {
@@ -67,5 +74,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_MTRP
 
 pub fn validateImpl(v: *const MIMO_ParametersPerBand_MTRP_inter_Cell_r17) runtime.Error!void {
     _ = v;
-    return;
 }

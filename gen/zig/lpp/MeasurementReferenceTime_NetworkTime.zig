@@ -45,26 +45,22 @@ pub const MeasurementReferenceTime_NetworkTime = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MeasurementReferenceTime_NetworkTimeVariantIndex(v: *const MeasurementReferenceTime_NetworkTime) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .eutra => 0,
-        .utra => 1,
-        .gsm => 2,
-        .nb_io_t_r14 => 3,
-        .nr_r15 => 4,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementReferenceTime_NetworkTime) runtime.Error!void {
     b.setPath("MeasurementReferenceTime_NetworkTime");
@@ -77,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementReferenceTime_Networ
             return;
         },
         .eutra => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("MeasurementReferenceTime_NetworkTime.eUTRA");
@@ -85,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementReferenceTime_Networ
             return;
         },
         .utra => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("MeasurementReferenceTime_NetworkTime.uTRA");
@@ -93,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementReferenceTime_Networ
             return;
         },
         .gsm => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("MeasurementReferenceTime_NetworkTime.gSM");
@@ -101,7 +94,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementReferenceTime_Networ
             return;
         },
         .nb_io_t_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("MeasurementReferenceTime_NetworkTime.nbIoT-r14");
@@ -113,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementReferenceTime_Networ
             return;
         },
         .nr_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("MeasurementReferenceTime_NetworkTime.nr-r15");
@@ -143,16 +134,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementReferenceTime_Ne
         switch (ext_idx) {
             0 => {
                 b.setPath("MeasurementReferenceTime_NetworkTime.nbIoT-r14");
-                var _val: root.MeasurementReferenceTime_NetworkTime_NbIoT_r14 = undefined;
-                _val = try internal.decode_MeasurementReferenceTime_NetworkTime_NbIoT_r14(payload);
+                const _val = try internal.decode_MeasurementReferenceTime_NetworkTime_NbIoT_r14(payload);
                 const _ptr = try payload.create(root.MeasurementReferenceTime_NetworkTime_NbIoT_r14);
                 _ptr.* = _val;
                 return .{ .nb_io_t_r14 = _ptr };
             },
             1 => {
                 b.setPath("MeasurementReferenceTime_NetworkTime.nr-r15");
-                var _val: root.MeasurementReferenceTime_NetworkTime_Nr_r15 = undefined;
-                _val = try internal.decode_MeasurementReferenceTime_NetworkTime_Nr_r15(payload);
+                const _val = try internal.decode_MeasurementReferenceTime_NetworkTime_Nr_r15(payload);
                 const _ptr = try payload.create(root.MeasurementReferenceTime_NetworkTime_Nr_r15);
                 _ptr.* = _val;
                 return .{ .nr_r15 = _ptr };
@@ -164,24 +153,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementReferenceTime_Ne
     switch (idx) {
         0 => {
             b.setPath("MeasurementReferenceTime_NetworkTime.eUTRA");
-            var _val: root.MeasurementReferenceTime_NetworkTime_EUTRA = undefined;
-            _val = try internal.decode_MeasurementReferenceTime_NetworkTime_EUTRA(b);
+            const _val = try internal.decode_MeasurementReferenceTime_NetworkTime_EUTRA(b);
             const _ptr = try b.create(root.MeasurementReferenceTime_NetworkTime_EUTRA);
             _ptr.* = _val;
             return .{ .eutra = _ptr };
         },
         1 => {
             b.setPath("MeasurementReferenceTime_NetworkTime.uTRA");
-            var _val: root.MeasurementReferenceTime_NetworkTime_UTRA = undefined;
-            _val = try internal.decode_MeasurementReferenceTime_NetworkTime_UTRA(b);
+            const _val = try internal.decode_MeasurementReferenceTime_NetworkTime_UTRA(b);
             const _ptr = try b.create(root.MeasurementReferenceTime_NetworkTime_UTRA);
             _ptr.* = _val;
             return .{ .utra = _ptr };
         },
         2 => {
             b.setPath("MeasurementReferenceTime_NetworkTime.gSM");
-            var _val: root.MeasurementReferenceTime_NetworkTime_GSM = undefined;
-            _val = try internal.decode_MeasurementReferenceTime_NetworkTime_GSM(b);
+            const _val = try internal.decode_MeasurementReferenceTime_NetworkTime_GSM(b);
             const _ptr = try b.create(root.MeasurementReferenceTime_NetworkTime_GSM);
             _ptr.* = _val;
             return .{ .gsm = _ptr };

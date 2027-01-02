@@ -8,13 +8,13 @@ const internal = @import("_internal.zig");
 // SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEsValue is a CHOICE type for SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEs values
 pub const SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEsValue = union(enum) {
     none: void,
-    sg_nb_ue_x2_ap_id: *root.SgNB_UE_X2AP_ID,
+    sg_nb_ue_x2_ap_id: root.SgNB_UE_X2AP_ID,
     ue_history_information_from_the_ue: *root.UEHistoryInformationFromTheUE,
     source_node_id: *root.SourceNodeID,
-    ran_ue_ngap_id: *root.RAN_UE_NGAP_ID,
-    mbs_active_session_information_sourceto_target_list: *root.MBS_ActiveSessionInformation_SourcetoTargetList,
+    ran_ue_ngap_id: root.RAN_UE_NGAP_ID,
+    mbs_active_session_information_sourceto_target_list: root.MBS_ActiveSessionInformation_SourcetoTargetList,
     qmc_config_info: *root.QMCConfigInfo,
-    ngapie_support_information_request_list: *root.NGAPIESupportInformationRequestList,
+    ngapie_support_information_request_list: root.NGAPIESupportInformationRequestList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +41,18 @@ pub const SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEsValue = u
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +74,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceNGRANNode_ToTargetNGRANNo
     switch (v.*) {
         .none => {},
         .sg_nb_ue_x2_ap_id => |payload| {
-            try internal.encode_SgNB_UE_X2AP_ID(b, payload);
+            try internal.encode_SgNB_UE_X2AP_ID(b, &payload);
         },
         .ue_history_information_from_the_ue => |payload| {
             try internal.encode_UEHistoryInformationFromTheUE(b, payload);
@@ -75,16 +83,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceNGRANNode_ToTargetNGRANNo
             try internal.encode_SourceNodeID(b, payload);
         },
         .ran_ue_ngap_id => |payload| {
-            try internal.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .mbs_active_session_information_sourceto_target_list => |payload| {
-            try internal.encode_MBS_ActiveSessionInformation_SourcetoTargetList(b, payload);
+            try internal.encode_MBS_ActiveSessionInformation_SourcetoTargetList(b, &payload);
         },
         .qmc_config_info => |payload| {
             try internal.encode_QMCConfigInfo(b, payload);
         },
         .ngapie_support_information_request_list => |payload| {
-            try internal.encode_NGAPIESupportInformationRequestList(b, payload);
+            try internal.encode_NGAPIESupportInformationRequestList(b, &payload);
         },
     }
 }
@@ -96,60 +104,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceNGRANNode_ToTargetNGR
     const idx = try b.decodeEnumerated(7);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SgNB_UE_X2AP_ID = undefined;
-            val_tmp = try internal.decode_SgNB_UE_X2AP_ID(b);
-            const ptr = try b.create(root.SgNB_UE_X2AP_ID);
-            ptr.* = val_tmp;
-            return .{ .sg_nb_ue_x2_ap_id = ptr };
+            return .{ .sg_nb_ue_x2_ap_id = try internal.decode_SgNB_UE_X2AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEHistoryInformationFromTheUE = undefined;
-            val_tmp = try internal.decode_UEHistoryInformationFromTheUE(b);
             const ptr = try b.create(root.UEHistoryInformationFromTheUE);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEHistoryInformationFromTheUE(b);
             return .{ .ue_history_information_from_the_ue = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SourceNodeID = undefined;
-            val_tmp = try internal.decode_SourceNodeID(b);
             const ptr = try b.create(root.SourceNodeID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SourceNodeID(b);
             return .{ .source_node_id = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .ran_ue_ngap_id = ptr };
+            return .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_ActiveSessionInformation_SourcetoTargetList = undefined;
-            val_tmp = try internal.decode_MBS_ActiveSessionInformation_SourcetoTargetList(b);
-            const ptr = try b.create(root.MBS_ActiveSessionInformation_SourcetoTargetList);
-            ptr.* = val_tmp;
-            return .{ .mbs_active_session_information_sourceto_target_list = ptr };
+            return .{ .mbs_active_session_information_sourceto_target_list = try internal.decode_MBS_ActiveSessionInformation_SourcetoTargetList(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QMCConfigInfo = undefined;
-            val_tmp = try internal.decode_QMCConfigInfo(b);
             const ptr = try b.create(root.QMCConfigInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_QMCConfigInfo(b);
             return .{ .qmc_config_info = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NGAPIESupportInformationRequestList = undefined;
-            val_tmp = try internal.decode_NGAPIESupportInformationRequestList(b);
-            const ptr = try b.create(root.NGAPIESupportInformationRequestList);
-            ptr.* = val_tmp;
-            return .{ .ngapie_support_information_request_list = ptr };
+            return .{ .ngapie_support_information_request_list = try internal.decode_NGAPIESupportInformationRequestList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

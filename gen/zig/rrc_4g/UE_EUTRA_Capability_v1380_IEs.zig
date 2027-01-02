@@ -38,10 +38,18 @@ pub const UE_EUTRA_Capability_v1380_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1380_IEs) 
     if (v.rf_parameters_v1380 != null) {
         b.setPath("UE_EUTRA_Capability_v1380_IEs.rf-Parameters-v1380");
         if (v.rf_parameters_v1380) |*val| {
-            runtime.ignore(val);
             try internal.encode_RF_Parameters_v1380(b, &val.*);
         }
     }
@@ -67,7 +74,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1380_IEs) 
     if (v.non_critical_extension != null) {
         b.setPath("UE_EUTRA_Capability_v1380_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_EUTRA_Capability_v1390_IEs(b, &val.*);
         }
     }
@@ -104,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_Capability_v1380_I
 
 pub fn validateImpl(v: *const UE_EUTRA_Capability_v1380_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

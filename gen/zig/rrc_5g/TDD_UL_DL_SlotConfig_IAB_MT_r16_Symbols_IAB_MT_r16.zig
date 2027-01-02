@@ -38,24 +38,22 @@ pub const TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16VariantIndex(v: *const TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .all_downlink_r16 => 0,
-        .all_uplink_r16 => 1,
-        .explicit_r16 => 2,
-        .explicit_iab_mt_r16 => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16) runtime.Error!void {
     b.setPath("TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16");
@@ -74,14 +72,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TDD_UL_DL_SlotConfig_IAB_MT_r16
             return;
         },
         .explicit_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16.explicit-r16");
             try internal.encode_TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16_Explicit_r16(b, payload);
             return;
         },
         .explicit_iab_mt_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16.explicit-IAB-MT-r16");
             try internal.encode_TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16_Explicit_IAB_MT_r16(b, payload);
@@ -108,16 +104,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TDD_UL_DL_SlotConfig_IAB_MT
         },
         2 => {
             b.setPath("TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16.explicit-r16");
-            var _val: root.TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16_Explicit_r16 = undefined;
-            _val = try internal.decode_TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16_Explicit_r16(b);
+            const _val = try internal.decode_TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16_Explicit_r16(b);
             const _ptr = try b.create(root.TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16_Explicit_r16);
             _ptr.* = _val;
             return .{ .explicit_r16 = _ptr };
         },
         3 => {
             b.setPath("TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16.explicit-IAB-MT-r16");
-            var _val: root.TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16_Explicit_IAB_MT_r16 = undefined;
-            _val = try internal.decode_TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16_Explicit_IAB_MT_r16(b);
+            const _val = try internal.decode_TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16_Explicit_IAB_MT_r16(b);
             const _ptr = try b.create(root.TDD_UL_DL_SlotConfig_IAB_MT_r16_Symbols_IAB_MT_r16_Explicit_IAB_MT_r16);
             _ptr.* = _val;
             return .{ .explicit_iab_mt_r16 = _ptr };

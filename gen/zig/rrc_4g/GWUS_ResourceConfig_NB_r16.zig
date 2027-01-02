@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const GWUS_ResourceConfig_NB_r16_ResourcePosition_r16 = enum(i64) { primary = 0, secondary = 1, };
-
 // GWUS_ResourceConfig_NB_r16 is a SEQUENCE type
 pub const GWUS_ResourceConfig_NB_r16 = struct {
-    resource_position_r16: GWUS_ResourceConfig_NB_r16_ResourcePosition_r16 = @as(GWUS_ResourceConfig_NB_r16_ResourcePosition_r16, .primary),
+    pub const ResourcePosition_r16Enum = enum(i64) { primary = 0, secondary = 1, };
+    resource_position_r16: GWUS_ResourceConfig_NB_r16.ResourcePosition_r16Enum = .primary,
     num_groups_list_r16: ?root.GWUS_NumGroupsList_NB_r16 = null,
     groups_for_service_list_r16: ?root.GWUS_GroupsForServiceList_NB_r16 = null,
 
@@ -38,10 +37,18 @@ pub const GWUS_ResourceConfig_NB_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,14 +64,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GWUS_ResourceConfig_NB_r16) run
     if (v.num_groups_list_r16 != null) {
         b.setPath("GWUS_ResourceConfig_NB_r16.numGroupsList-r16");
         if (v.num_groups_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_GWUS_NumGroupsList_NB_r16(b, &val.*);
         }
     }
     if (v.groups_for_service_list_r16 != null) {
         b.setPath("GWUS_ResourceConfig_NB_r16.groupsForServiceList-r16");
         if (v.groups_for_service_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_GWUS_GroupsForServiceList_NB_r16(b, &val.*);
         }
     }
@@ -97,5 +102,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GWUS_ResourceConfig_NB_r16 
 
 pub fn validateImpl(v: *const GWUS_ResourceConfig_NB_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PUCCH_ResourceExt_v1610_InterlaceAllocation_r16_Interlace0_r16 is a CHOICE type
 pub const PUCCH_ResourceExt_v1610_InterlaceAllocation_r16_Interlace0_r16 = union(enum) {
@@ -36,39 +35,37 @@ pub const PUCCH_ResourceExt_v1610_InterlaceAllocation_r16_Interlace0_r16 = union
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PUCCH_ResourceExt_v1610_InterlaceAllocation_r16_Interlace0_r16VariantIndex(v: *const PUCCH_ResourceExt_v1610_InterlaceAllocation_r16_Interlace0_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .scs15 => 0,
-        .scs30 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ResourceExt_v1610_InterlaceAllocation_r16_Interlace0_r16) runtime.Error!void {
     b.setPath("PUCCH_ResourceExt_v1610_InterlaceAllocation_r16_Interlace0_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .scs15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("PUCCH_ResourceExt_v1610_InterlaceAllocation_r16_Interlace0_r16.scs15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 9);
+            try b.encodeConstrainedInt(payload, 0, 9);
             return;
         },
         .scs30 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("PUCCH_ResourceExt_v1610_InterlaceAllocation_r16_Interlace0_r16.scs30");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 4);
+            try b.encodeConstrainedInt(payload, 0, 4);
             return;
         },
     }
@@ -82,15 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ResourceExt_v1610_Int
     switch (idx) {
         0 => {
             b.setPath("PUCCH_ResourceExt_v1610_InterlaceAllocation_r16_Interlace0_r16.scs15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 9);
-            return .{ .scs15 = _val };
+            return .{ .scs15 = try b.decodeConstrainedInt(0, 9) };
         },
         1 => {
             b.setPath("PUCCH_ResourceExt_v1610_InterlaceAllocation_r16_Interlace0_r16.scs30");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 4);
-            return .{ .scs30 = _val };
+            return .{ .scs30 = try b.decodeConstrainedInt(0, 4) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

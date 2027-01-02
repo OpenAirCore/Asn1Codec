@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BandCombinationParameters_v1630_InterBandPowerSharingSyncDAPS_r16 = enum(i64) { supported = 0, };
-pub const BandCombinationParameters_v1630_InterBandPowerSharingAsyncDAPS_r16 = enum(i64) { supported = 0, };
-
 // BandCombinationParameters_v1630 is a SEQUENCE type
 pub const BandCombinationParameters_v1630 = struct {
+    pub const InterBandPowerSharingSyncDAPS_r16Enum = enum(i64) { supported = 0, };
+    pub const InterBandPowerSharingAsyncDAPS_r16Enum = enum(i64) { supported = 0, };
     v2x_supported_tx_band_comb_list_per_bc_v1630: ?runtime.BitString = null,
     v2x_supported_rx_band_comb_list_per_bc_v1630: ?runtime.BitString = null,
     scaling_factor_tx_sidelink_r16: ?[]root.ScalingFactorSidelink_r16 = null,
     scaling_factor_rx_sidelink_r16: ?[]root.ScalingFactorSidelink_r16 = null,
-    inter_band_power_sharing_sync_daps_r16: ?BandCombinationParameters_v1630_InterBandPowerSharingSyncDAPS_r16 = null,
-    inter_band_power_sharing_async_daps_r16: ?BandCombinationParameters_v1630_InterBandPowerSharingAsyncDAPS_r16 = null,
+    inter_band_power_sharing_sync_daps_r16: ?BandCombinationParameters_v1630.InterBandPowerSharingSyncDAPS_r16Enum = null,
+    inter_band_power_sharing_async_daps_r16: ?BandCombinationParameters_v1630.InterBandPowerSharingAsyncDAPS_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const BandCombinationParameters_v1630 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,35 +69,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombinationParameters_v1630
     if (v.v2x_supported_tx_band_comb_list_per_bc_v1630 != null) {
         b.setPath("BandCombinationParameters_v1630.v2x-SupportedTxBandCombListPerBC-v1630");
         if (v.v2x_supported_tx_band_comb_list_per_bc_v1630) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 512);
         }
     }
     if (v.v2x_supported_rx_band_comb_list_per_bc_v1630 != null) {
         b.setPath("BandCombinationParameters_v1630.v2x-SupportedRxBandCombListPerBC-v1630");
         if (v.v2x_supported_rx_band_comb_list_per_bc_v1630) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 512);
         }
     }
     if (v.scaling_factor_tx_sidelink_r16 != null) {
         b.setPath("BandCombinationParameters_v1630.scalingFactorTxSidelink-r16");
         if (v.scaling_factor_tx_sidelink_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.ScalingFactorSidelink_r16, val.*, 1, 512, false, internal.encode_ScalingFactorSidelink_r16);
         }
     }
     if (v.scaling_factor_rx_sidelink_r16 != null) {
         b.setPath("BandCombinationParameters_v1630.scalingFactorRxSidelink-r16");
         if (v.scaling_factor_rx_sidelink_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.ScalingFactorSidelink_r16, val.*, 1, 512, false, internal.encode_ScalingFactorSidelink_r16);
         }
     }
     if (v.inter_band_power_sharing_sync_daps_r16 != null) {
         b.setPath("BandCombinationParameters_v1630.interBandPowerSharingSyncDAPS-r16");
         if (v.inter_band_power_sharing_sync_daps_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_879: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_879, 1);
         }
@@ -98,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombinationParameters_v1630
     if (v.inter_band_power_sharing_async_daps_r16 != null) {
         b.setPath("BandCombinationParameters_v1630.interBandPowerSharingAsyncDAPS-r16");
         if (v.inter_band_power_sharing_async_daps_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_880: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_880, 1);
         }
@@ -158,5 +159,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombinationParameters_v
 
 pub fn validateImpl(v: *const BandCombinationParameters_v1630) runtime.Error!void {
     _ = v;
-    return;
 }

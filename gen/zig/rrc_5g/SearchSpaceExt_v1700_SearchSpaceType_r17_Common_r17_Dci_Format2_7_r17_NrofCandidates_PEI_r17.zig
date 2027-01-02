@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17_AggregationLevel4_r17 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, };
-pub const SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17_AggregationLevel8_r17 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, };
-pub const SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17_AggregationLevel16_r17 = enum(i64) { n0 = 0, n1 = 1, };
 
 // SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17 is a SEQUENCE type
 pub const SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17 = struct {
-    aggregation_level4_r17: ?SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17_AggregationLevel4_r17 = null,
-    aggregation_level8_r17: ?SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17_AggregationLevel8_r17 = null,
-    aggregation_level16_r17: ?SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17_AggregationLevel16_r17 = null,
+    pub const AggregationLevel4_r17Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, };
+    pub const AggregationLevel8_r17Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, };
+    pub const AggregationLevel16_r17Enum = enum(i64) { n0 = 0, n1 = 1, };
+    aggregation_level4_r17: ?SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17.AggregationLevel4_r17Enum = null,
+    aggregation_level8_r17: ?SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17.AggregationLevel8_r17Enum = null,
+    aggregation_level16_r17: ?SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17.AggregationLevel16_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpaceExt_v1700_SearchSpac
     if (v.aggregation_level4_r17 != null) {
         b.setPath("SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17.aggregationLevel4-r17");
         if (v.aggregation_level4_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2450: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2450, 5);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpaceExt_v1700_SearchSpac
     if (v.aggregation_level8_r17 != null) {
         b.setPath("SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17.aggregationLevel8-r17");
         if (v.aggregation_level8_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2451: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2451, 3);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpaceExt_v1700_SearchSpac
     if (v.aggregation_level16_r17 != null) {
         b.setPath("SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17.aggregationLevel16-r17");
         if (v.aggregation_level16_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2452: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2452, 2);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpaceExt_v1700_Search
 
 pub fn validateImpl(v: *const SearchSpaceExt_v1700_SearchSpaceType_r17_Common_r17_Dci_Format2_7_r17_NrofCandidates_PEI_r17) runtime.Error!void {
     _ = v;
-    return;
 }

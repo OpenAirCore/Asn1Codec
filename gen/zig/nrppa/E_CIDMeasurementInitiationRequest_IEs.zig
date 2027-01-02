@@ -37,10 +37,18 @@ pub const E_CIDMeasurementInitiationRequest_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const E_CIDMeasurementInitiationRequest_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationRequest_IEs) runtime.Error!void {
     b.setPath("E_CIDMeasurementInitiationRequest_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationReque
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UE_Measurement_ID(child, payload);
+            try internal.encode_UE_Measurement_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationReque
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ReportCharacteristics(child, payload);
+            try internal.encode_ReportCharacteristics(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationReque
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasurementPeriodicity(child, payload);
+            try internal.encode_MeasurementPeriodicity(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationReque
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasurementQuantities(child, payload);
+            try internal.encode_MeasurementQuantities(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationReque
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_OtherRATMeasurementQuantities(child, payload);
+            try internal.encode_OtherRATMeasurementQuantities(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationReque
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_WLANMeasurementQuantities(child, payload);
+            try internal.encode_WLANMeasurementQuantities(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationReque
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasurementPeriodicityNR_AoA(child, payload);
+            try internal.encode_MeasurementPeriodicityNR_AoA(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -130,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
     var v: E_CIDMeasurementInitiationRequest_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_LMF_UE_Measurement_ID => {
             b.setPath("E_CIDMeasurementInitiationRequest_IEs.value.UE_Measurement_ID");
@@ -138,11 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_Measurement_ID = undefined;
-            val_tmp = try internal.decode_UE_Measurement_ID(child);
-            const ptr = try b.create(root.UE_Measurement_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_measurement_id = ptr };
+            v.value = .{ .ue_measurement_id = try internal.decode_UE_Measurement_ID(child) };
         },
         root.ProtocolIEID_id_ReportCharacteristics => {
             b.setPath("E_CIDMeasurementInitiationRequest_IEs.value.ReportCharacteristics");
@@ -150,11 +154,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ReportCharacteristics = undefined;
-            val_tmp = try internal.decode_ReportCharacteristics(child);
-            const ptr = try b.create(root.ReportCharacteristics);
-            ptr.* = val_tmp;
-            v.value = .{ .report_characteristics = ptr };
+            v.value = .{ .report_characteristics = try internal.decode_ReportCharacteristics(child) };
         },
         root.ProtocolIEID_id_MeasurementPeriodicity => {
             b.setPath("E_CIDMeasurementInitiationRequest_IEs.value.MeasurementPeriodicity");
@@ -162,11 +162,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MeasurementPeriodicity = undefined;
-            val_tmp = try internal.decode_MeasurementPeriodicity(child);
-            const ptr = try b.create(root.MeasurementPeriodicity);
-            ptr.* = val_tmp;
-            v.value = .{ .measurement_periodicity = ptr };
+            v.value = .{ .measurement_periodicity = try internal.decode_MeasurementPeriodicity(child) };
         },
         root.ProtocolIEID_id_MeasurementQuantities => {
             b.setPath("E_CIDMeasurementInitiationRequest_IEs.value.MeasurementQuantities");
@@ -174,11 +170,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MeasurementQuantities = undefined;
-            val_tmp = try internal.decode_MeasurementQuantities(child);
-            const ptr = try b.create(root.MeasurementQuantities);
-            ptr.* = val_tmp;
-            v.value = .{ .measurement_quantities = ptr };
+            v.value = .{ .measurement_quantities = try internal.decode_MeasurementQuantities(child) };
         },
         root.ProtocolIEID_id_OtherRATMeasurementQuantities => {
             b.setPath("E_CIDMeasurementInitiationRequest_IEs.value.OtherRATMeasurementQuantities");
@@ -186,11 +178,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.OtherRATMeasurementQuantities = undefined;
-            val_tmp = try internal.decode_OtherRATMeasurementQuantities(child);
-            const ptr = try b.create(root.OtherRATMeasurementQuantities);
-            ptr.* = val_tmp;
-            v.value = .{ .other_rat_measurement_quantities = ptr };
+            v.value = .{ .other_rat_measurement_quantities = try internal.decode_OtherRATMeasurementQuantities(child) };
         },
         root.ProtocolIEID_id_WLANMeasurementQuantities => {
             b.setPath("E_CIDMeasurementInitiationRequest_IEs.value.WLANMeasurementQuantities");
@@ -198,11 +186,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.WLANMeasurementQuantities = undefined;
-            val_tmp = try internal.decode_WLANMeasurementQuantities(child);
-            const ptr = try b.create(root.WLANMeasurementQuantities);
-            ptr.* = val_tmp;
-            v.value = .{ .wlan_measurement_quantities = ptr };
+            v.value = .{ .wlan_measurement_quantities = try internal.decode_WLANMeasurementQuantities(child) };
         },
         root.ProtocolIEID_id_MeasurementPeriodicityNR_AoA => {
             b.setPath("E_CIDMeasurementInitiationRequest_IEs.value.MeasurementPeriodicityNR_AoA");
@@ -210,11 +194,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MeasurementPeriodicityNR_AoA = undefined;
-            val_tmp = try internal.decode_MeasurementPeriodicityNR_AoA(child);
-            const ptr = try b.create(root.MeasurementPeriodicityNR_AoA);
-            ptr.* = val_tmp;
-            v.value = .{ .measurement_periodicity_nr_ao_a = ptr };
+            v.value = .{ .measurement_periodicity_nr_ao_a = try internal.decode_MeasurementPeriodicityNR_AoA(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -228,7 +208,7 @@ pub fn validateImpl(v: *const E_CIDMeasurementInitiationRequest_IEs) runtime.Err
         root.ProtocolIEID_id_LMF_UE_Measurement_ID => {
             switch (v.value) {
                 .ue_measurement_id => |payload| {
-                    internal.validate_UE_Measurement_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_UE_Measurement_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -238,7 +218,7 @@ pub fn validateImpl(v: *const E_CIDMeasurementInitiationRequest_IEs) runtime.Err
         root.ProtocolIEID_id_ReportCharacteristics => {
             switch (v.value) {
                 .report_characteristics => |payload| {
-                    internal.validate_ReportCharacteristics(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportCharacteristics(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -248,7 +228,7 @@ pub fn validateImpl(v: *const E_CIDMeasurementInitiationRequest_IEs) runtime.Err
         root.ProtocolIEID_id_MeasurementPeriodicity => {
             switch (v.value) {
                 .measurement_periodicity => |payload| {
-                    internal.validate_MeasurementPeriodicity(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasurementPeriodicity(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -258,7 +238,7 @@ pub fn validateImpl(v: *const E_CIDMeasurementInitiationRequest_IEs) runtime.Err
         root.ProtocolIEID_id_MeasurementQuantities => {
             switch (v.value) {
                 .measurement_quantities => |payload| {
-                    internal.validate_MeasurementQuantities(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasurementQuantities(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -268,7 +248,7 @@ pub fn validateImpl(v: *const E_CIDMeasurementInitiationRequest_IEs) runtime.Err
         root.ProtocolIEID_id_OtherRATMeasurementQuantities => {
             switch (v.value) {
                 .other_rat_measurement_quantities => |payload| {
-                    internal.validate_OtherRATMeasurementQuantities(payload) catch return error.ConstraintViolation;
+                    internal.validate_OtherRATMeasurementQuantities(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -278,7 +258,7 @@ pub fn validateImpl(v: *const E_CIDMeasurementInitiationRequest_IEs) runtime.Err
         root.ProtocolIEID_id_WLANMeasurementQuantities => {
             switch (v.value) {
                 .wlan_measurement_quantities => |payload| {
-                    internal.validate_WLANMeasurementQuantities(payload) catch return error.ConstraintViolation;
+                    internal.validate_WLANMeasurementQuantities(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -288,7 +268,7 @@ pub fn validateImpl(v: *const E_CIDMeasurementInitiationRequest_IEs) runtime.Err
         root.ProtocolIEID_id_MeasurementPeriodicityNR_AoA => {
             switch (v.value) {
                 .measurement_periodicity_nr_ao_a => |payload| {
-                    internal.validate_MeasurementPeriodicityNR_AoA(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasurementPeriodicityNR_AoA(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -36,29 +36,28 @@ pub const SL_DiscResourcePool_r12_TxParameters_r12_Ue_SelectedResourceConfig_r12
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SL_DiscResourcePool_r12_TxParameters_r12_Ue_SelectedResourceConfig_r12_PoolSelection_r12VariantIndex(v: *const SL_DiscResourcePool_r12_TxParameters_r12_Ue_SelectedResourceConfig_r12_PoolSelection_r12) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rsrp_based_r12 => 0,
-        .random_r12 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscResourcePool_r12_TxParameters_r12_Ue_SelectedResourceConfig_r12_PoolSelection_r12) runtime.Error!void {
     b.setPath("SL_DiscResourcePool_r12_TxParameters_r12_Ue_SelectedResourceConfig_r12_PoolSelection_r12");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rsrp_based_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SL_DiscResourcePool_r12_TxParameters_r12_Ue_SelectedResourceConfig_r12_PoolSelection_r12.rsrpBased-r12");
             try internal.encode_SL_PoolSelectionConfig_r12(b, &payload.*);
@@ -81,8 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DiscResourcePool_r12_TxP
     switch (idx) {
         0 => {
             b.setPath("SL_DiscResourcePool_r12_TxParameters_r12_Ue_SelectedResourceConfig_r12_PoolSelection_r12.rsrpBased-r12");
-            var _val: root.SL_PoolSelectionConfig_r12 = undefined;
-            _val = try internal.decode_SL_PoolSelectionConfig_r12(b);
+            const _val = try internal.decode_SL_PoolSelectionConfig_r12(b);
             const _ptr = try b.create(root.SL_PoolSelectionConfig_r12);
             _ptr.* = _val;
             return .{ .rsrp_based_r12 = _ptr };

@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const UEInformationRequest_v1800_IEs_Rach_ReportReqNR_r18 = enum(i64) { true = 0, };
 
 // UEInformationRequest_v1800_IEs is a SEQUENCE type
 pub const UEInformationRequest_v1800_IEs = struct {
-    rach_report_req_nr_r18: ?UEInformationRequest_v1800_IEs_Rach_ReportReqNR_r18 = null,
+    pub const Rach_ReportReqNR_r18Enum = enum(i64) { true = 0, };
+    rach_report_req_nr_r18: ?UEInformationRequest_v1800_IEs.Rach_ReportReqNR_r18Enum = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
@@ -38,10 +36,18 @@ pub const UEInformationRequest_v1800_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationRequest_v1800_IEs)
     if (v.rach_report_req_nr_r18 != null) {
         b.setPath("UEInformationRequest_v1800_IEs.rach-ReportReqNR-r18");
         if (v.rach_report_req_nr_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_192: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_192, 1);
         }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationRequest_v1800_
 
 pub fn validateImpl(v: *const UEInformationRequest_v1800_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -37,10 +37,18 @@ pub const UplinkPowerControlDedicated_v1250_Set2PowerControlParameter_Setup = st
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,11 +59,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkPowerControlDedicated_v12
     b.setPath("UplinkPowerControlDedicated_v1250_Set2PowerControlParameter_Setup.tpc-SubframeSet-r12");
     try b.encodeBitString((v.tpc_subframe_set_r12).data, 10, 10, 10);
     b.setPath("UplinkPowerControlDedicated_v1250_Set2PowerControlParameter_Setup.p0-NominalPUSCH-SubframeSet2-r12");
-    try b.encodeConstrainedInt(@as(i64, v.p0_nominal_pusch_subframe_set2_r12), -126, 24);
+    try b.encodeConstrainedInt(v.p0_nominal_pusch_subframe_set2_r12, -126, 24);
     b.setPath("UplinkPowerControlDedicated_v1250_Set2PowerControlParameter_Setup.alpha-SubframeSet2-r12");
     try internal.encode_Alpha_r12(b, &v.alpha_subframe_set2_r12);
     b.setPath("UplinkPowerControlDedicated_v1250_Set2PowerControlParameter_Setup.p0-UE-PUSCH-SubframeSet2-r12");
-    try b.encodeConstrainedInt(@as(i64, v.p0_ue_pusch_subframe_set2_r12), -8, 7);
+    try b.encodeConstrainedInt(v.p0_ue_pusch_subframe_set2_r12, -8, 7);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkPowerControlDedicated_v1250_Set2PowerControlParameter_Setup {
@@ -77,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkPowerControlDedicated
 
 pub fn validateImpl(v: *const UplinkPowerControlDedicated_v1250_Set2PowerControlParameter_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -37,10 +37,18 @@ pub const PRSInformationPos = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,20 +59,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSInformationPos) runtime.Erro
     try b.encodeBoolean(v.prs_resource_id_pos != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("PRSInformationPos.pRS-IDPos");
-    try b.encodeConstrainedInt(@as(i64, v.prs_id_pos), 0, 255);
+    try b.encodeConstrainedInt(v.prs_id_pos, 0, 255);
     b.setPath("PRSInformationPos.pRS-Resource-Set-IDPos");
-    try b.encodeConstrainedInt(@as(i64, v.prs_resource_set_id_pos), 0, 7);
+    try b.encodeConstrainedInt(v.prs_resource_set_id_pos, 0, 7);
     if (v.prs_resource_id_pos != null) {
         b.setPath("PRSInformationPos.pRS-Resource-IDPos");
         if (v.prs_resource_id_pos) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 63);
+            try b.encodeConstrainedInt(val.*, 0, 63);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("PRSInformationPos.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PRSInformationPos_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PRSInformationPos_ExtIEs);
         }
     }
@@ -99,5 +105,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSInformationPos {
 
 pub fn validateImpl(v: *const PRSInformationPos) runtime.Error!void {
     _ = v;
-    return;
 }

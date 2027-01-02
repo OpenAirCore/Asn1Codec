@@ -36,36 +36,34 @@ pub const SL_PQI_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SL_PQI_r16VariantIndex(v: *const SL_PQI_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .sl_standardized_pqi_r16 => 0,
-        .sl_non_standardized_pqi_r16 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PQI_r16) runtime.Error!void {
     b.setPath("SL_PQI_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .sl_standardized_pqi_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SL_PQI_r16.sl-StandardizedPQI-r16");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 255);
+            try b.encodeConstrainedInt(payload, 0, 255);
             return;
         },
         .sl_non_standardized_pqi_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SL_PQI_r16.sl-Non-StandardizedPQI-r16");
             try internal.encode_SL_PQI_r16_Sl_Non_StandardizedPQI_r16(b, payload);
@@ -82,14 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PQI_r16 {
     switch (idx) {
         0 => {
             b.setPath("SL_PQI_r16.sl-StandardizedPQI-r16");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 255);
-            return .{ .sl_standardized_pqi_r16 = _val };
+            return .{ .sl_standardized_pqi_r16 = try b.decodeConstrainedInt(0, 255) };
         },
         1 => {
             b.setPath("SL_PQI_r16.sl-Non-StandardizedPQI-r16");
-            var _val: root.SL_PQI_r16_Sl_Non_StandardizedPQI_r16 = undefined;
-            _val = try internal.decode_SL_PQI_r16_Sl_Non_StandardizedPQI_r16(b);
+            const _val = try internal.decode_SL_PQI_r16_Sl_Non_StandardizedPQI_r16(b);
             const _ptr = try b.create(root.SL_PQI_r16_Sl_Non_StandardizedPQI_r16);
             _ptr.* = _val;
             return .{ .sl_non_standardized_pqi_r16 = _ptr };

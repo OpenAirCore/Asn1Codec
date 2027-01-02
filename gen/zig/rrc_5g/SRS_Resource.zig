@@ -5,21 +5,20 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SRS_Resource_NrofSRS_Ports = enum(i64) { port1 = 0, ports2 = 1, ports4 = 2, };
-pub const SRS_Resource_Ptrs_PortIndex = enum(i64) { n0 = 0, n1 = 1, };
-pub const SRS_Resource_GroupOrSequenceHopping = enum(i64) { neither = 0, group_hopping = 1, sequence_hopping = 2, };
-
 // SRS_Resource is a SEQUENCE type
 pub const SRS_Resource = struct {
+    pub const NrofSRS_PortsEnum = enum(i64) { port1 = 0, ports2 = 1, ports4 = 2, };
+    pub const Ptrs_PortIndexEnum = enum(i64) { n0 = 0, n1 = 1, };
+    pub const GroupOrSequenceHoppingEnum = enum(i64) { neither = 0, group_hopping = 1, sequence_hopping = 2, };
     srs_resource_id: root.SRS_ResourceId = 0,
-    nrof_srs_ports: SRS_Resource_NrofSRS_Ports = @as(SRS_Resource_NrofSRS_Ports, .port1),
-    ptrs_port_index: ?SRS_Resource_Ptrs_PortIndex = null,
+    nrof_srs_ports: SRS_Resource.NrofSRS_PortsEnum = .port1,
+    ptrs_port_index: ?SRS_Resource.Ptrs_PortIndexEnum = null,
     transmission_comb: root.SRS_Resource_TransmissionComb = .{ .none = {} },
     resource_mapping: root.SRS_Resource_ResourceMapping = .{},
     freq_domain_position: i64 = 0,
     freq_domain_shift: i64 = 0,
     freq_hopping: root.SRS_Resource_FreqHopping = .{},
-    group_or_sequence_hopping: SRS_Resource_GroupOrSequenceHopping = @as(SRS_Resource_GroupOrSequenceHopping, .neither),
+    group_or_sequence_hopping: SRS_Resource.GroupOrSequenceHoppingEnum = .neither,
     resource_type: root.SRS_Resource_ResourceType = .{ .none = {} },
     sequence_id: i64 = 0,
     spatial_relation_info: ?root.SRS_SpatialRelationInfo = null,
@@ -58,10 +57,18 @@ pub const SRS_Resource = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -87,7 +94,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resource) runtime.Error!voi
     if (v.ptrs_port_index != null) {
         b.setPath("SRS_Resource.ptrs-PortIndex");
         if (v.ptrs_port_index) |*val| {
-            runtime.ignore(val);
             const _enum_int_678: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_678, 2);
         }
@@ -97,9 +103,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resource) runtime.Error!voi
     b.setPath("SRS_Resource.resourceMapping");
     try internal.encode_SRS_Resource_ResourceMapping(b, &v.resource_mapping);
     b.setPath("SRS_Resource.freqDomainPosition");
-    try b.encodeConstrainedInt(@as(i64, v.freq_domain_position), 0, 67);
+    try b.encodeConstrainedInt(v.freq_domain_position, 0, 67);
     b.setPath("SRS_Resource.freqDomainShift");
-    try b.encodeConstrainedInt(@as(i64, v.freq_domain_shift), 0, 268);
+    try b.encodeConstrainedInt(v.freq_domain_shift, 0, 268);
     b.setPath("SRS_Resource.freqHopping");
     try internal.encode_SRS_Resource_FreqHopping(b, &v.freq_hopping);
     b.setPath("SRS_Resource.groupOrSequenceHopping");
@@ -108,11 +114,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resource) runtime.Error!voi
     b.setPath("SRS_Resource.resourceType");
     try internal.encode_SRS_Resource_ResourceType(b, &v.resource_type);
     b.setPath("SRS_Resource.sequenceId");
-    try b.encodeConstrainedInt(@as(i64, v.sequence_id), 0, 1023);
+    try b.encodeConstrainedInt(v.sequence_id, 0, 1023);
     if (v.spatial_relation_info != null) {
         b.setPath("SRS_Resource.spatialRelationInfo");
         if (v.spatial_relation_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_SRS_SpatialRelationInfo(b, &val.*);
         }
     }
@@ -120,7 +125,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resource) runtime.Error!voi
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -128,8 +135,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resource) runtime.Error!voi
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -142,7 +147,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resource) runtime.Error!voi
             if (v.resource_mapping_r16 != null) {
                 group_payload_0.setPath("SRS_Resource.resourceMapping-r16");
                 if (v.resource_mapping_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SRS_Resource_ResourceMapping_r16(group_payload_0, &val.*);
                 }
             }
@@ -167,35 +171,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resource) runtime.Error!voi
             if (v.spatial_relation_info_pdc_r17 != null) {
                 group_payload_1.setPath("SRS_Resource.spatialRelationInfo-PDC-r17");
                 if (v.spatial_relation_info_pdc_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.resource_mapping_r17 != null) {
                 group_payload_1.setPath("SRS_Resource.resourceMapping-r17");
                 if (v.resource_mapping_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SRS_Resource_ResourceMapping_r17(group_payload_1, &val.*);
                 }
             }
             if (v.partial_freq_sounding_r17 != null) {
                 group_payload_1.setPath("SRS_Resource.partialFreqSounding-r17");
                 if (v.partial_freq_sounding_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SRS_Resource_PartialFreqSounding_r17(group_payload_1, &val.*);
                 }
             }
             if (v.transmission_comb_n8_r17 != null) {
                 group_payload_1.setPath("SRS_Resource.transmissionComb-n8-r17");
                 if (v.transmission_comb_n8_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SRS_Resource_TransmissionComb_n8_r17(group_payload_1, &val.*);
                 }
             }
             if (v.srs_tci_state_r17 != null) {
                 group_payload_1.setPath("SRS_Resource.srs-TCIState-r17");
                 if (v.srs_tci_state_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SRS_Resource_Srs_TCIState_r17(group_payload_1, &val.*);
                 }
             }
@@ -273,7 +272,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Resource {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -342,5 +341,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Resource {
 
 pub fn validateImpl(v: *const SRS_Resource) runtime.Error!void {
     _ = v;
-    return;
 }

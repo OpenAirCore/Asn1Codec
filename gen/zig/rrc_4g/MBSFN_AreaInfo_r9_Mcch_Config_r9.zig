@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MBSFN_AreaInfo_r9_Mcch_Config_r9_Mcch_RepetitionPeriod_r9 = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, };
-pub const MBSFN_AreaInfo_r9_Mcch_Config_r9_Mcch_ModificationPeriod_r9 = enum(i64) { rf512 = 0, rf1024 = 1, };
-pub const MBSFN_AreaInfo_r9_Mcch_Config_r9_SignallingMCS_r9 = enum(i64) { n2 = 0, n7 = 1, n13 = 2, n19 = 3, };
 
 // MBSFN_AreaInfo_r9_Mcch_Config_r9 is a SEQUENCE type
 pub const MBSFN_AreaInfo_r9_Mcch_Config_r9 = struct {
-    mcch_repetition_period_r9: MBSFN_AreaInfo_r9_Mcch_Config_r9_Mcch_RepetitionPeriod_r9 = @as(MBSFN_AreaInfo_r9_Mcch_Config_r9_Mcch_RepetitionPeriod_r9, .rf32),
+    pub const Mcch_RepetitionPeriod_r9Enum = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, };
+    pub const Mcch_ModificationPeriod_r9Enum = enum(i64) { rf512 = 0, rf1024 = 1, };
+    pub const SignallingMCS_r9Enum = enum(i64) { n2 = 0, n7 = 1, n13 = 2, n19 = 3, };
+    mcch_repetition_period_r9: MBSFN_AreaInfo_r9_Mcch_Config_r9.Mcch_RepetitionPeriod_r9Enum = .rf32,
     mcch_offset_r9: i64 = 0,
-    mcch_modification_period_r9: MBSFN_AreaInfo_r9_Mcch_Config_r9_Mcch_ModificationPeriod_r9 = @as(MBSFN_AreaInfo_r9_Mcch_Config_r9_Mcch_ModificationPeriod_r9, .rf512),
+    mcch_modification_period_r9: MBSFN_AreaInfo_r9_Mcch_Config_r9.Mcch_ModificationPeriod_r9Enum = .rf512,
     sf_alloc_info_r9: runtime.BitString = .{},
-    signalling_mcs_r9: MBSFN_AreaInfo_r9_Mcch_Config_r9_SignallingMCS_r9 = @as(MBSFN_AreaInfo_r9_Mcch_Config_r9_SignallingMCS_r9, .n2),
+    signalling_mcs_r9: MBSFN_AreaInfo_r9_Mcch_Config_r9.SignallingMCS_r9Enum = .n2,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const MBSFN_AreaInfo_r9_Mcch_Config_r9 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSFN_AreaInfo_r9_Mcch_Config_r
     const _enum_int_1929: i64 = @intFromEnum(v.mcch_repetition_period_r9);
     try b.encodeEnumerated(_enum_int_1929, 4);
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9.mcch-Offset-r9");
-    try b.encodeConstrainedInt(@as(i64, v.mcch_offset_r9), 0, 10);
+    try b.encodeConstrainedInt(v.mcch_offset_r9, 0, 10);
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9.mcch-ModificationPeriod-r9");
     const _enum_int_1930: i64 = @intFromEnum(v.mcch_modification_period_r9);
     try b.encodeEnumerated(_enum_int_1930, 2);
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFN_AreaInfo_r9_Mcch_Conf
 
 pub fn validateImpl(v: *const MBSFN_AreaInfo_r9_Mcch_Config_r9) runtime.Error!void {
     _ = v;
-    return;
 }

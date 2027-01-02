@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const UplinkPowerControlCommon_v1020_DeltaF_PUCCH_Format3_r10 = enum(i64) { delta_f_1 = 0, delta_f0 = 1, delta_f1 = 2, delta_f2 = 3, delta_f3 = 4, delta_f4 = 5, delta_f5 = 6, delta_f6 = 7, };
-pub const UplinkPowerControlCommon_v1020_DeltaF_PUCCH_Format1bCS_r10 = enum(i64) { delta_f1 = 0, delta_f2 = 1, spare2 = 2, spare1 = 3, };
 
 // UplinkPowerControlCommon_v1020 is a SEQUENCE type
 pub const UplinkPowerControlCommon_v1020 = struct {
-    delta_f_pucch_format3_r10: UplinkPowerControlCommon_v1020_DeltaF_PUCCH_Format3_r10 = @as(UplinkPowerControlCommon_v1020_DeltaF_PUCCH_Format3_r10, .delta_f_1),
-    delta_f_pucch_format1b_cs_r10: UplinkPowerControlCommon_v1020_DeltaF_PUCCH_Format1bCS_r10 = @as(UplinkPowerControlCommon_v1020_DeltaF_PUCCH_Format1bCS_r10, .delta_f1),
+    pub const DeltaF_PUCCH_Format3_r10Enum = enum(i64) { delta_f_1 = 0, delta_f0 = 1, delta_f1 = 2, delta_f2 = 3, delta_f3 = 4, delta_f4 = 5, delta_f5 = 6, delta_f6 = 7, };
+    pub const DeltaF_PUCCH_Format1bCS_r10Enum = enum(i64) { delta_f1 = 0, delta_f2 = 1, spare2 = 2, spare1 = 3, };
+    delta_f_pucch_format3_r10: UplinkPowerControlCommon_v1020.DeltaF_PUCCH_Format3_r10Enum = .delta_f_1,
+    delta_f_pucch_format1b_cs_r10: UplinkPowerControlCommon_v1020.DeltaF_PUCCH_Format1bCS_r10Enum = .delta_f1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const UplinkPowerControlCommon_v1020 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,5 +78,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkPowerControlCommon_v1
 
 pub fn validateImpl(v: *const UplinkPowerControlCommon_v1020) runtime.Error!void {
     _ = v;
-    return;
 }

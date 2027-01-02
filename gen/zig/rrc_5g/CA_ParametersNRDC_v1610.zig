@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CA_ParametersNRDC_v1610_IntraFR_NR_DC_PwrSharingMode1_r16 = enum(i64) { supported = 0, };
-pub const CA_ParametersNRDC_v1610_IntraFR_NR_DC_PwrSharingMode2_r16 = enum(i64) { supported = 0, };
-pub const CA_ParametersNRDC_v1610_IntraFR_NR_DC_DynamicPwrSharing_r16 = enum(i64) { short = 0, long = 1, };
-pub const CA_ParametersNRDC_v1610_AsyncNRDC_r16 = enum(i64) { supported = 0, };
 
 // CA_ParametersNRDC_v1610 is a SEQUENCE type
 pub const CA_ParametersNRDC_v1610 = struct {
-    intra_fr_nr_dc_pwr_sharing_mode1_r16: ?CA_ParametersNRDC_v1610_IntraFR_NR_DC_PwrSharingMode1_r16 = null,
-    intra_fr_nr_dc_pwr_sharing_mode2_r16: ?CA_ParametersNRDC_v1610_IntraFR_NR_DC_PwrSharingMode2_r16 = null,
-    intra_fr_nr_dc_dynamic_pwr_sharing_r16: ?CA_ParametersNRDC_v1610_IntraFR_NR_DC_DynamicPwrSharing_r16 = null,
-    async_nrdc_r16: ?CA_ParametersNRDC_v1610_AsyncNRDC_r16 = null,
+    pub const IntraFR_NR_DC_PwrSharingMode1_r16Enum = enum(i64) { supported = 0, };
+    pub const IntraFR_NR_DC_PwrSharingMode2_r16Enum = enum(i64) { supported = 0, };
+    pub const IntraFR_NR_DC_DynamicPwrSharing_r16Enum = enum(i64) { short = 0, long = 1, };
+    pub const AsyncNRDC_r16Enum = enum(i64) { supported = 0, };
+    intra_fr_nr_dc_pwr_sharing_mode1_r16: ?CA_ParametersNRDC_v1610.IntraFR_NR_DC_PwrSharingMode1_r16Enum = null,
+    intra_fr_nr_dc_pwr_sharing_mode2_r16: ?CA_ParametersNRDC_v1610.IntraFR_NR_DC_PwrSharingMode2_r16Enum = null,
+    intra_fr_nr_dc_dynamic_pwr_sharing_r16: ?CA_ParametersNRDC_v1610.IntraFR_NR_DC_DynamicPwrSharing_r16Enum = null,
+    async_nrdc_r16: ?CA_ParametersNRDC_v1610.AsyncNRDC_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const CA_ParametersNRDC_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNRDC_v1610) runtim
     if (v.intra_fr_nr_dc_pwr_sharing_mode1_r16 != null) {
         b.setPath("CA_ParametersNRDC_v1610.intraFR-NR-DC-PwrSharingMode1-r16");
         if (v.intra_fr_nr_dc_pwr_sharing_mode1_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_797: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_797, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNRDC_v1610) runtim
     if (v.intra_fr_nr_dc_pwr_sharing_mode2_r16 != null) {
         b.setPath("CA_ParametersNRDC_v1610.intraFR-NR-DC-PwrSharingMode2-r16");
         if (v.intra_fr_nr_dc_pwr_sharing_mode2_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_798: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_798, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNRDC_v1610) runtim
     if (v.intra_fr_nr_dc_dynamic_pwr_sharing_r16 != null) {
         b.setPath("CA_ParametersNRDC_v1610.intraFR-NR-DC-DynamicPwrSharing-r16");
         if (v.intra_fr_nr_dc_dynamic_pwr_sharing_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_799: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_799, 2);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNRDC_v1610) runtim
     if (v.async_nrdc_r16 != null) {
         b.setPath("CA_ParametersNRDC_v1610.asyncNRDC-r16");
         if (v.async_nrdc_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_800: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_800, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNRDC_v1610 {
 
 pub fn validateImpl(v: *const CA_ParametersNRDC_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

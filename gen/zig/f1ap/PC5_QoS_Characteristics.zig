@@ -37,44 +37,40 @@ pub const PC5_QoS_Characteristics = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PC5_QoS_CharacteristicsVariantIndex(v: *const PC5_QoS_Characteristics) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .non_dynamic_pqi => 0,
-        .dynamic_pqi => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PC5_QoS_Characteristics) runtime.Error!void {
     b.setPath("PC5_QoS_Characteristics");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .non_dynamic_pqi => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("PC5_QoS_Characteristics.non-Dynamic-PQI");
             try internal.encode_NonDynamicPQIDescriptor(b, &payload.*);
             return;
         },
         .dynamic_pqi => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("PC5_QoS_Characteristics.dynamic-PQI");
             try internal.encode_DynamicPQIDescriptor(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("PC5_QoS_Characteristics.choice-extension");
             try runtime.encodeList(b, root.PC5_QoS_Characteristics_ExtIEs, payload, 0, -1, false, internal.encode_PC5_QoS_Characteristics_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PC5_QoS_Characteristics {
     switch (idx) {
         0 => {
             b.setPath("PC5_QoS_Characteristics.non-Dynamic-PQI");
-            var _val: root.NonDynamicPQIDescriptor = undefined;
-            _val = try internal.decode_NonDynamicPQIDescriptor(b);
+            const _val = try internal.decode_NonDynamicPQIDescriptor(b);
             const _ptr = try b.create(root.NonDynamicPQIDescriptor);
             _ptr.* = _val;
             return .{ .non_dynamic_pqi = _ptr };
         },
         1 => {
             b.setPath("PC5_QoS_Characteristics.dynamic-PQI");
-            var _val: root.DynamicPQIDescriptor = undefined;
-            _val = try internal.decode_DynamicPQIDescriptor(b);
+            const _val = try internal.decode_DynamicPQIDescriptor(b);
             const _ptr = try b.create(root.DynamicPQIDescriptor);
             _ptr.* = _val;
             return .{ .dynamic_pqi = _ptr };

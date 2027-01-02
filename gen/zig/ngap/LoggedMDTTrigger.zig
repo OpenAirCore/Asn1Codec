@@ -37,23 +37,22 @@ pub const LoggedMDTTrigger = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn LoggedMDTTriggerVariantIndex(v: *const LoggedMDTTrigger) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .periodical => 0,
-        .event_trigger => 1,
-        .choice_extensions => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LoggedMDTTrigger) runtime.Error!void {
     b.setPath("LoggedMDTTrigger");
@@ -66,14 +65,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LoggedMDTTrigger) runtime.Error
             return;
         },
         .event_trigger => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("LoggedMDTTrigger.eventTrigger");
             try internal.encode_EventTrigger(b, &payload.*);
             return;
         },
         .choice_extensions => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("LoggedMDTTrigger.choice-Extensions");
             try runtime.encodeList(b, root.LoggedMDTTrigger_ExtIEs, payload, 0, -1, false, internal.encode_LoggedMDTTrigger_ExtIEs);
@@ -95,8 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LoggedMDTTrigger {
         },
         1 => {
             b.setPath("LoggedMDTTrigger.eventTrigger");
-            var _val: root.EventTrigger = undefined;
-            _val = try internal.decode_EventTrigger(b);
+            const _val = try internal.decode_EventTrigger(b);
             const _ptr = try b.create(root.EventTrigger);
             _ptr.* = _val;
             return .{ .event_trigger = _ptr };

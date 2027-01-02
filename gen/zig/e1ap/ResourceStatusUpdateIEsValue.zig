@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // ResourceStatusUpdateIEsValue is a CHOICE type for ResourceStatusUpdateIEs values
 pub const ResourceStatusUpdateIEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
-    integer1_4095: *i64,
+    transaction_id: root.TransactionID,
+    integer1_4095: i64,
     tnl_available_capacity_indicator: *root.TNL_AvailableCapacityIndicator,
     hw_capacity_indicator: *root.HW_CapacityIndicator,
 
@@ -38,10 +38,18 @@ pub const ResourceStatusUpdateIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,10 +68,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceStatusUpdateIEsValue) r
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .integer1_4095 => |payload| {
-            try b.encodeExtensibleInt(@as(i64, payload.*), 1, 4095);
+            try b.encodeExtensibleInt(payload, 1, 4095);
         },
         .tnl_available_capacity_indicator => |payload| {
             try internal.encode_TNL_AvailableCapacityIndicator(b, payload);
@@ -81,34 +89,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEsValu
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            var val_tmp: i64 = undefined;
-            val_tmp = try b.decodeExtensibleInt(1, 4095);
-            const ptr = try b.create(i64);
-            ptr.* = val_tmp;
-            return .{ .integer1_4095 = ptr };
+            return .{ .integer1_4095 = try b.decodeExtensibleInt(1, 4095) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TNL_AvailableCapacityIndicator = undefined;
-            val_tmp = try internal.decode_TNL_AvailableCapacityIndicator(b);
             const ptr = try b.create(root.TNL_AvailableCapacityIndicator);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TNL_AvailableCapacityIndicator(b);
             return .{ .tnl_available_capacity_indicator = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.HW_CapacityIndicator = undefined;
-            val_tmp = try internal.decode_HW_CapacityIndicator(b);
             const ptr = try b.create(root.HW_CapacityIndicator);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_HW_CapacityIndicator(b);
             return .{ .hw_capacity_indicator = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

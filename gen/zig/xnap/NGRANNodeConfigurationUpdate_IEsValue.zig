@@ -8,20 +8,20 @@ const internal = @import("_internal.zig");
 // NGRANNodeConfigurationUpdate_IEsValue is a CHOICE type for NGRANNodeConfigurationUpdate_IEs values
 pub const NGRANNodeConfigurationUpdate_IEsValue = union(enum) {
     none: void,
-    tai_support_list: *root.TAISupport_List,
+    tai_support_list: root.TAISupport_List,
     configuration_update_initiating_node_choice: *root.ConfigurationUpdateInitiatingNodeChoice,
-    tnla_to_add_list: *root.TNLA_To_Add_List,
-    tnla_to_remove_list: *root.TNLA_To_Remove_List,
-    tnla_to_update_list: *root.TNLA_To_Update_List,
+    tnla_to_add_list: root.TNLA_To_Add_List,
+    tnla_to_remove_list: root.TNLA_To_Remove_List,
+    tnla_to_update_list: root.TNLA_To_Update_List,
     global_ng_ran_node_id: *root.GlobalNG_RANNode_ID,
-    amf_region_information: *root.AMF_Region_Information,
-    interface_instance_indication: *root.InterfaceInstanceIndication,
+    amf_region_information: root.AMF_Region_Information,
+    interface_instance_indication: root.InterfaceInstanceIndication,
     tnl_configuration_info: *root.TNLConfigurationInfo,
-    coverage_modification_list: *root.Coverage_Modification_List,
+    coverage_modification_list: root.Coverage_Modification_List,
     local_ng_ran_node_identifier: *root.Local_NG_RAN_Node_Identifier,
-    neighbour_ng_ran_node_list: *root.Neighbour_NG_RAN_Node_List,
+    neighbour_ng_ran_node_list: root.Neighbour_NG_RAN_Node_List,
     wab_mt_id: *root.WAB_MT_ID,
-    future_coverage_modification_list: *root.Future_Coverage_Modification_List,
+    future_coverage_modification_list: root.Future_Coverage_Modification_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -48,10 +48,18 @@ pub const NGRANNodeConfigurationUpdate_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -80,46 +88,46 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdate_IE
     switch (v.*) {
         .none => {},
         .tai_support_list => |payload| {
-            try internal.encode_TAISupport_List(b, payload);
+            try internal.encode_TAISupport_List(b, &payload);
         },
         .configuration_update_initiating_node_choice => |payload| {
             try internal.encode_ConfigurationUpdateInitiatingNodeChoice(b, payload);
         },
         .tnla_to_add_list => |payload| {
-            try internal.encode_TNLA_To_Add_List(b, payload);
+            try internal.encode_TNLA_To_Add_List(b, &payload);
         },
         .tnla_to_remove_list => |payload| {
-            try internal.encode_TNLA_To_Remove_List(b, payload);
+            try internal.encode_TNLA_To_Remove_List(b, &payload);
         },
         .tnla_to_update_list => |payload| {
-            try internal.encode_TNLA_To_Update_List(b, payload);
+            try internal.encode_TNLA_To_Update_List(b, &payload);
         },
         .global_ng_ran_node_id => |payload| {
             try internal.encode_GlobalNG_RANNode_ID(b, payload);
         },
         .amf_region_information => |payload| {
-            try internal.encode_AMF_Region_Information(b, payload);
+            try internal.encode_AMF_Region_Information(b, &payload);
         },
         .interface_instance_indication => |payload| {
-            try internal.encode_InterfaceInstanceIndication(b, payload);
+            try internal.encode_InterfaceInstanceIndication(b, &payload);
         },
         .tnl_configuration_info => |payload| {
             try internal.encode_TNLConfigurationInfo(b, payload);
         },
         .coverage_modification_list => |payload| {
-            try internal.encode_Coverage_Modification_List(b, payload);
+            try internal.encode_Coverage_Modification_List(b, &payload);
         },
         .local_ng_ran_node_identifier => |payload| {
             try internal.encode_Local_NG_RAN_Node_Identifier(b, payload);
         },
         .neighbour_ng_ran_node_list => |payload| {
-            try internal.encode_Neighbour_NG_RAN_Node_List(b, payload);
+            try internal.encode_Neighbour_NG_RAN_Node_List(b, &payload);
         },
         .wab_mt_id => |payload| {
             try internal.encode_WAB_MT_ID(b, payload);
         },
         .future_coverage_modification_list => |payload| {
-            try internal.encode_Future_Coverage_Modification_List(b, payload);
+            try internal.encode_Future_Coverage_Modification_List(b, &payload);
         },
     }
 }
@@ -131,116 +139,56 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
     const idx = try b.decodeEnumerated(14);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TAISupport_List = undefined;
-            val_tmp = try internal.decode_TAISupport_List(b);
-            const ptr = try b.create(root.TAISupport_List);
-            ptr.* = val_tmp;
-            return .{ .tai_support_list = ptr };
+            return .{ .tai_support_list = try internal.decode_TAISupport_List(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ConfigurationUpdateInitiatingNodeChoice = undefined;
-            val_tmp = try internal.decode_ConfigurationUpdateInitiatingNodeChoice(b);
             const ptr = try b.create(root.ConfigurationUpdateInitiatingNodeChoice);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ConfigurationUpdateInitiatingNodeChoice(b);
             return .{ .configuration_update_initiating_node_choice = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TNLA_To_Add_List = undefined;
-            val_tmp = try internal.decode_TNLA_To_Add_List(b);
-            const ptr = try b.create(root.TNLA_To_Add_List);
-            ptr.* = val_tmp;
-            return .{ .tnla_to_add_list = ptr };
+            return .{ .tnla_to_add_list = try internal.decode_TNLA_To_Add_List(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TNLA_To_Remove_List = undefined;
-            val_tmp = try internal.decode_TNLA_To_Remove_List(b);
-            const ptr = try b.create(root.TNLA_To_Remove_List);
-            ptr.* = val_tmp;
-            return .{ .tnla_to_remove_list = ptr };
+            return .{ .tnla_to_remove_list = try internal.decode_TNLA_To_Remove_List(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TNLA_To_Update_List = undefined;
-            val_tmp = try internal.decode_TNLA_To_Update_List(b);
-            const ptr = try b.create(root.TNLA_To_Update_List);
-            ptr.* = val_tmp;
-            return .{ .tnla_to_update_list = ptr };
+            return .{ .tnla_to_update_list = try internal.decode_TNLA_To_Update_List(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GlobalNG_RANNode_ID = undefined;
-            val_tmp = try internal.decode_GlobalNG_RANNode_ID(b);
             const ptr = try b.create(root.GlobalNG_RANNode_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalNG_RANNode_ID(b);
             return .{ .global_ng_ran_node_id = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMF_Region_Information = undefined;
-            val_tmp = try internal.decode_AMF_Region_Information(b);
-            const ptr = try b.create(root.AMF_Region_Information);
-            ptr.* = val_tmp;
-            return .{ .amf_region_information = ptr };
+            return .{ .amf_region_information = try internal.decode_AMF_Region_Information(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.InterfaceInstanceIndication = undefined;
-            val_tmp = try internal.decode_InterfaceInstanceIndication(b);
-            const ptr = try b.create(root.InterfaceInstanceIndication);
-            ptr.* = val_tmp;
-            return .{ .interface_instance_indication = ptr };
+            return .{ .interface_instance_indication = try internal.decode_InterfaceInstanceIndication(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TNLConfigurationInfo = undefined;
-            val_tmp = try internal.decode_TNLConfigurationInfo(b);
             const ptr = try b.create(root.TNLConfigurationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TNLConfigurationInfo(b);
             return .{ .tnl_configuration_info = ptr };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Coverage_Modification_List = undefined;
-            val_tmp = try internal.decode_Coverage_Modification_List(b);
-            const ptr = try b.create(root.Coverage_Modification_List);
-            ptr.* = val_tmp;
-            return .{ .coverage_modification_list = ptr };
+            return .{ .coverage_modification_list = try internal.decode_Coverage_Modification_List(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Local_NG_RAN_Node_Identifier = undefined;
-            val_tmp = try internal.decode_Local_NG_RAN_Node_Identifier(b);
             const ptr = try b.create(root.Local_NG_RAN_Node_Identifier);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Local_NG_RAN_Node_Identifier(b);
             return .{ .local_ng_ran_node_identifier = ptr };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Neighbour_NG_RAN_Node_List = undefined;
-            val_tmp = try internal.decode_Neighbour_NG_RAN_Node_List(b);
-            const ptr = try b.create(root.Neighbour_NG_RAN_Node_List);
-            ptr.* = val_tmp;
-            return .{ .neighbour_ng_ran_node_list = ptr };
+            return .{ .neighbour_ng_ran_node_list = try internal.decode_Neighbour_NG_RAN_Node_List(b) };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.WAB_MT_ID = undefined;
-            val_tmp = try internal.decode_WAB_MT_ID(b);
             const ptr = try b.create(root.WAB_MT_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_WAB_MT_ID(b);
             return .{ .wab_mt_id = ptr };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Future_Coverage_Modification_List = undefined;
-            val_tmp = try internal.decode_Future_Coverage_Modification_List(b);
-            const ptr = try b.create(root.Future_Coverage_Modification_List);
-            ptr.* = val_tmp;
-            return .{ .future_coverage_modification_list = ptr };
+            return .{ .future_coverage_modification_list = try internal.decode_Future_Coverage_Modification_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

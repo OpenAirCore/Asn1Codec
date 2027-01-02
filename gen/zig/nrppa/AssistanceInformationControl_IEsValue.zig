@@ -9,8 +9,8 @@ const internal = @import("_internal.zig");
 pub const AssistanceInformationControl_IEsValue = union(enum) {
     none: void,
     assistance_information: *root.Assistance_Information,
-    broadcast: *root.Broadcast,
-    positioning_broadcast_cells: *root.PositioningBroadcastCells,
+    broadcast: root.Broadcast,
+    positioning_broadcast_cells: root.PositioningBroadcastCells,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const AssistanceInformationControl_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,10 +69,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AssistanceInformationControl_IE
             try internal.encode_Assistance_Information(b, payload);
         },
         .broadcast => |payload| {
-            try internal.encode_Broadcast(b, payload);
+            try internal.encode_Broadcast(b, &payload);
         },
         .positioning_broadcast_cells => |payload| {
-            try internal.encode_PositioningBroadcastCells(b, payload);
+            try internal.encode_PositioningBroadcastCells(b, &payload);
         },
     }
 }
@@ -76,28 +84,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AssistanceInformationContro
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Assistance_Information = undefined;
-            val_tmp = try internal.decode_Assistance_Information(b);
             const ptr = try b.create(root.Assistance_Information);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Assistance_Information(b);
             return .{ .assistance_information = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Broadcast = undefined;
-            val_tmp = try internal.decode_Broadcast(b);
-            const ptr = try b.create(root.Broadcast);
-            ptr.* = val_tmp;
-            return .{ .broadcast = ptr };
+            return .{ .broadcast = try internal.decode_Broadcast(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PositioningBroadcastCells = undefined;
-            val_tmp = try internal.decode_PositioningBroadcastCells(b);
-            const ptr = try b.create(root.PositioningBroadcastCells);
-            ptr.* = val_tmp;
-            return .{ .positioning_broadcast_cells = ptr };
+            return .{ .positioning_broadcast_cells = try internal.decode_PositioningBroadcastCells(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

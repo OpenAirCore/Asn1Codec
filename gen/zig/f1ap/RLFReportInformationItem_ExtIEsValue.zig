@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // RLFReportInformationItem_ExtIEsValue is a CHOICE type for RLFReportInformationItem_ExtIEs values
 pub const RLFReportInformationItem_ExtIEsValue = union(enum) {
     none: void,
-    c_rnti: *root.C_RNTI,
-    rlf_report_failure_type: *root.RLFReportFailureType,
+    c_rnti: root.C_RNTI,
+    rlf_report_failure_type: root.RLFReportFailureType,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const RLFReportInformationItem_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,10 +64,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLFReportInformationItem_ExtIEs
     switch (v.*) {
         .none => {},
         .c_rnti => |payload| {
-            try internal.encode_C_RNTI(b, payload);
+            try internal.encode_C_RNTI(b, &payload);
         },
         .rlf_report_failure_type => |payload| {
-            try internal.encode_RLFReportFailureType(b, payload);
+            try internal.encode_RLFReportFailureType(b, &payload);
         },
     }
 }
@@ -71,20 +79,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLFReportInformationItem_Ex
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.C_RNTI = undefined;
-            val_tmp = try internal.decode_C_RNTI(b);
-            const ptr = try b.create(root.C_RNTI);
-            ptr.* = val_tmp;
-            return .{ .c_rnti = ptr };
+            return .{ .c_rnti = try internal.decode_C_RNTI(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RLFReportFailureType = undefined;
-            val_tmp = try internal.decode_RLFReportFailureType(b);
-            const ptr = try b.create(root.RLFReportFailureType);
-            ptr.* = val_tmp;
-            return .{ .rlf_report_failure_type = ptr };
+            return .{ .rlf_report_failure_type = try internal.decode_RLFReportFailureType(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const EllipsoidPointWithAltitudeAndUncertaintyEllipsoid_LatitudeSign = enum(i64) { north = 0, south = 1, };
-pub const EllipsoidPointWithAltitudeAndUncertaintyEllipsoid_AltitudeDirection = enum(i64) { height = 0, depth = 1, };
 
 // EllipsoidPointWithAltitudeAndUncertaintyEllipsoid is a SEQUENCE type
 pub const EllipsoidPointWithAltitudeAndUncertaintyEllipsoid = struct {
-    latitude_sign: EllipsoidPointWithAltitudeAndUncertaintyEllipsoid_LatitudeSign = @as(EllipsoidPointWithAltitudeAndUncertaintyEllipsoid_LatitudeSign, .north),
+    pub const LatitudeSignEnum = enum(i64) { north = 0, south = 1, };
+    pub const AltitudeDirectionEnum = enum(i64) { height = 0, depth = 1, };
+    latitude_sign: EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.LatitudeSignEnum = .north,
     degrees_latitude: i64 = 0,
     degrees_longitude: i64 = 0,
-    altitude_direction: EllipsoidPointWithAltitudeAndUncertaintyEllipsoid_AltitudeDirection = @as(EllipsoidPointWithAltitudeAndUncertaintyEllipsoid_AltitudeDirection, .height),
+    altitude_direction: EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.AltitudeDirectionEnum = .height,
     altitude: i64 = 0,
     uncertainty_semi_major: i64 = 0,
     uncertainty_semi_minor: i64 = 0,
@@ -46,10 +44,18 @@ pub const EllipsoidPointWithAltitudeAndUncertaintyEllipsoid = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,24 +67,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EllipsoidPointWithAltitudeAndUn
     const _enum_int_6: i64 = @intFromEnum(v.latitude_sign);
     try b.encodeEnumerated(_enum_int_6, 2);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.degreesLatitude");
-    try b.encodeConstrainedInt(@as(i64, v.degrees_latitude), 0, 8388607);
+    try b.encodeConstrainedInt(v.degrees_latitude, 0, 8388607);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.degreesLongitude");
-    try b.encodeConstrainedInt(@as(i64, v.degrees_longitude), -8388608, 8388607);
+    try b.encodeConstrainedInt(v.degrees_longitude, -8388608, 8388607);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.altitudeDirection");
     const _enum_int_7: i64 = @intFromEnum(v.altitude_direction);
     try b.encodeEnumerated(_enum_int_7, 2);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.altitude");
-    try b.encodeConstrainedInt(@as(i64, v.altitude), 0, 32767);
+    try b.encodeConstrainedInt(v.altitude, 0, 32767);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.uncertaintySemiMajor");
-    try b.encodeConstrainedInt(@as(i64, v.uncertainty_semi_major), 0, 127);
+    try b.encodeConstrainedInt(v.uncertainty_semi_major, 0, 127);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.uncertaintySemiMinor");
-    try b.encodeConstrainedInt(@as(i64, v.uncertainty_semi_minor), 0, 127);
+    try b.encodeConstrainedInt(v.uncertainty_semi_minor, 0, 127);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.orientationMajorAxis");
-    try b.encodeConstrainedInt(@as(i64, v.orientation_major_axis), 0, 179);
+    try b.encodeConstrainedInt(v.orientation_major_axis, 0, 179);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.uncertaintyAltitude");
-    try b.encodeConstrainedInt(@as(i64, v.uncertainty_altitude), 0, 127);
+    try b.encodeConstrainedInt(v.uncertainty_altitude, 0, 127);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.confidence");
-    try b.encodeConstrainedInt(@as(i64, v.confidence), 0, 100);
+    try b.encodeConstrainedInt(v.confidence, 0, 100);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EllipsoidPointWithAltitudeAndUncertaintyEllipsoid {
@@ -112,5 +118,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EllipsoidPointWithAltitudeA
 
 pub fn validateImpl(v: *const EllipsoidPointWithAltitudeAndUncertaintyEllipsoid) runtime.Error!void {
     _ = v;
-    return;
 }

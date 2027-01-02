@@ -49,30 +49,22 @@ pub const GNSS_OrbitModel = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn GNSS_OrbitModelVariantIndex(v: *const GNSS_OrbitModel) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .keplerian_set => 0,
-        .nav_keplerian_set => 1,
-        .cnav_keplerian_set => 2,
-        .glonass_ecef => 3,
-        .sbas_ecef => 4,
-        .bds_keplerian_set_r12 => 5,
-        .bds_keplerian_set2_r16 => 6,
-        .navic_keplerian_set_r16 => 7,
-        .navic_keplerian_set2_r19 => 8,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_OrbitModel) runtime.Error!void {
     b.setPath("GNSS_OrbitModel");
@@ -85,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_OrbitModel) runtime.Error!
             return;
         },
         .keplerian_set => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 5);
             b.setPath("GNSS_OrbitModel.keplerianSet");
@@ -93,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_OrbitModel) runtime.Error!
             return;
         },
         .nav_keplerian_set => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 5);
             b.setPath("GNSS_OrbitModel.nav-KeplerianSet");
@@ -101,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_OrbitModel) runtime.Error!
             return;
         },
         .cnav_keplerian_set => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 5);
             b.setPath("GNSS_OrbitModel.cnav-KeplerianSet");
@@ -109,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_OrbitModel) runtime.Error!
             return;
         },
         .glonass_ecef => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 5);
             b.setPath("GNSS_OrbitModel.glonass-ECEF");
@@ -117,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_OrbitModel) runtime.Error!
             return;
         },
         .sbas_ecef => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(4, 5);
             b.setPath("GNSS_OrbitModel.sbas-ECEF");
@@ -125,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_OrbitModel) runtime.Error!
             return;
         },
         .bds_keplerian_set_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("GNSS_OrbitModel.bds-KeplerianSet-r12");
@@ -137,7 +123,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_OrbitModel) runtime.Error!
             return;
         },
         .bds_keplerian_set2_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("GNSS_OrbitModel.bds-KeplerianSet2-r16");
@@ -149,7 +134,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_OrbitModel) runtime.Error!
             return;
         },
         .navic_keplerian_set_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("GNSS_OrbitModel.navic-KeplerianSet-r16");
@@ -161,7 +145,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_OrbitModel) runtime.Error!
             return;
         },
         .navic_keplerian_set2_r19 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(3);
             b.setPath("GNSS_OrbitModel.navic-KeplerianSet2-r19");
@@ -191,32 +174,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_OrbitModel {
         switch (ext_idx) {
             0 => {
                 b.setPath("GNSS_OrbitModel.bds-KeplerianSet-r12");
-                var _val: root.NavModel_BDS_KeplerianSet_r12 = undefined;
-                _val = try internal.decode_NavModel_BDS_KeplerianSet_r12(payload);
+                const _val = try internal.decode_NavModel_BDS_KeplerianSet_r12(payload);
                 const _ptr = try payload.create(root.NavModel_BDS_KeplerianSet_r12);
                 _ptr.* = _val;
                 return .{ .bds_keplerian_set_r12 = _ptr };
             },
             1 => {
                 b.setPath("GNSS_OrbitModel.bds-KeplerianSet2-r16");
-                var _val: root.NavModel_BDS_KeplerianSet2_r16 = undefined;
-                _val = try internal.decode_NavModel_BDS_KeplerianSet2_r16(payload);
+                const _val = try internal.decode_NavModel_BDS_KeplerianSet2_r16(payload);
                 const _ptr = try payload.create(root.NavModel_BDS_KeplerianSet2_r16);
                 _ptr.* = _val;
                 return .{ .bds_keplerian_set2_r16 = _ptr };
             },
             2 => {
                 b.setPath("GNSS_OrbitModel.navic-KeplerianSet-r16");
-                var _val: root.NavModel_NavIC_KeplerianSet_r16 = undefined;
-                _val = try internal.decode_NavModel_NavIC_KeplerianSet_r16(payload);
+                const _val = try internal.decode_NavModel_NavIC_KeplerianSet_r16(payload);
                 const _ptr = try payload.create(root.NavModel_NavIC_KeplerianSet_r16);
                 _ptr.* = _val;
                 return .{ .navic_keplerian_set_r16 = _ptr };
             },
             3 => {
                 b.setPath("GNSS_OrbitModel.navic-KeplerianSet2-r19");
-                var _val: root.NavModel_NavIC_KeplerianSet2_r19 = undefined;
-                _val = try internal.decode_NavModel_NavIC_KeplerianSet2_r19(payload);
+                const _val = try internal.decode_NavModel_NavIC_KeplerianSet2_r19(payload);
                 const _ptr = try payload.create(root.NavModel_NavIC_KeplerianSet2_r19);
                 _ptr.* = _val;
                 return .{ .navic_keplerian_set2_r19 = _ptr };
@@ -228,40 +207,35 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_OrbitModel {
     switch (idx) {
         0 => {
             b.setPath("GNSS_OrbitModel.keplerianSet");
-            var _val: root.NavModelKeplerianSet = undefined;
-            _val = try internal.decode_NavModelKeplerianSet(b);
+            const _val = try internal.decode_NavModelKeplerianSet(b);
             const _ptr = try b.create(root.NavModelKeplerianSet);
             _ptr.* = _val;
             return .{ .keplerian_set = _ptr };
         },
         1 => {
             b.setPath("GNSS_OrbitModel.nav-KeplerianSet");
-            var _val: root.NavModelNAV_KeplerianSet = undefined;
-            _val = try internal.decode_NavModelNAV_KeplerianSet(b);
+            const _val = try internal.decode_NavModelNAV_KeplerianSet(b);
             const _ptr = try b.create(root.NavModelNAV_KeplerianSet);
             _ptr.* = _val;
             return .{ .nav_keplerian_set = _ptr };
         },
         2 => {
             b.setPath("GNSS_OrbitModel.cnav-KeplerianSet");
-            var _val: root.NavModelCNAV_KeplerianSet = undefined;
-            _val = try internal.decode_NavModelCNAV_KeplerianSet(b);
+            const _val = try internal.decode_NavModelCNAV_KeplerianSet(b);
             const _ptr = try b.create(root.NavModelCNAV_KeplerianSet);
             _ptr.* = _val;
             return .{ .cnav_keplerian_set = _ptr };
         },
         3 => {
             b.setPath("GNSS_OrbitModel.glonass-ECEF");
-            var _val: root.NavModel_GLONASS_ECEF = undefined;
-            _val = try internal.decode_NavModel_GLONASS_ECEF(b);
+            const _val = try internal.decode_NavModel_GLONASS_ECEF(b);
             const _ptr = try b.create(root.NavModel_GLONASS_ECEF);
             _ptr.* = _val;
             return .{ .glonass_ecef = _ptr };
         },
         4 => {
             b.setPath("GNSS_OrbitModel.sbas-ECEF");
-            var _val: root.NavModel_SBAS_ECEF = undefined;
-            _val = try internal.decode_NavModel_SBAS_ECEF(b);
+            const _val = try internal.decode_NavModel_SBAS_ECEF(b);
             const _ptr = try b.create(root.NavModel_SBAS_ECEF);
             _ptr.* = _val;
             return .{ .sbas_ecef = _ptr };

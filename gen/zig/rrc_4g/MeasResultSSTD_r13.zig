@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MeasResultSSTD_r13 is a SEQUENCE type
 pub const MeasResultSSTD_r13 = struct {
@@ -36,10 +35,18 @@ pub const MeasResultSSTD_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,11 +55,11 @@ pub const MeasResultSSTD_r13 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultSSTD_r13) runtime.Error!void {
     b.setPath("MeasResultSSTD_r13");
     b.setPath("MeasResultSSTD_r13.sfn-OffsetResult-r13");
-    try b.encodeConstrainedInt(@as(i64, v.sfn_offset_result_r13), 0, 1023);
+    try b.encodeConstrainedInt(v.sfn_offset_result_r13, 0, 1023);
     b.setPath("MeasResultSSTD_r13.frameBoundaryOffsetResult-r13");
-    try b.encodeConstrainedInt(@as(i64, v.frame_boundary_offset_result_r13), -5, 4);
+    try b.encodeConstrainedInt(v.frame_boundary_offset_result_r13, -5, 4);
     b.setPath("MeasResultSSTD_r13.subframeBoundaryOffsetResult-r13");
-    try b.encodeConstrainedInt(@as(i64, v.subframe_boundary_offset_result_r13), 0, 127);
+    try b.encodeConstrainedInt(v.subframe_boundary_offset_result_r13, 0, 127);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultSSTD_r13 {
@@ -72,5 +79,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultSSTD_r13 {
 
 pub fn validateImpl(v: *const MeasResultSSTD_r13) runtime.Error!void {
     _ = v;
-    return;
 }

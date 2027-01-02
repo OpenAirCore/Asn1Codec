@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NeighSatelliteInfoNR_r19_EpochTime_r19 is a SEQUENCE type
 pub const NeighSatelliteInfoNR_r19_EpochTime_r19 = struct {
@@ -35,10 +34,18 @@ pub const NeighSatelliteInfoNR_r19_EpochTime_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,9 +54,9 @@ pub const NeighSatelliteInfoNR_r19_EpochTime_r19 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NeighSatelliteInfoNR_r19_EpochTime_r19) runtime.Error!void {
     b.setPath("NeighSatelliteInfoNR_r19_EpochTime_r19");
     b.setPath("NeighSatelliteInfoNR_r19_EpochTime_r19.startSFN-r19");
-    try b.encodeConstrainedInt(@as(i64, v.start_sfn_r19), 0, 1023);
+    try b.encodeConstrainedInt(v.start_sfn_r19, 0, 1023);
     b.setPath("NeighSatelliteInfoNR_r19_EpochTime_r19.startSubFrame-r19");
-    try b.encodeConstrainedInt(@as(i64, v.start_sub_frame_r19), 0, 9);
+    try b.encodeConstrainedInt(v.start_sub_frame_r19, 0, 9);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeighSatelliteInfoNR_r19_EpochTime_r19 {
@@ -67,5 +74,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeighSatelliteInfoNR_r19_Ep
 
 pub fn validateImpl(v: *const NeighSatelliteInfoNR_r19_EpochTime_r19) runtime.Error!void {
     _ = v;
-    return;
 }

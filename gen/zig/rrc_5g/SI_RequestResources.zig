@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SI_RequestResources is a SEQUENCE type
 pub const SI_RequestResources = struct {
@@ -36,10 +35,18 @@ pub const SI_RequestResources = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,19 +57,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SI_RequestResources) runtime.Er
     try b.encodeBoolean(v.ra_association_period_index != null);
     try b.encodeBoolean(v.ra_ssb_occasion_mask_index != null);
     b.setPath("SI_RequestResources.ra-PreambleStartIndex");
-    try b.encodeConstrainedInt(@as(i64, v.ra_preamble_start_index), 0, 63);
+    try b.encodeConstrainedInt(v.ra_preamble_start_index, 0, 63);
     if (v.ra_association_period_index != null) {
         b.setPath("SI_RequestResources.ra-AssociationPeriodIndex");
         if (v.ra_association_period_index) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
     if (v.ra_ssb_occasion_mask_index != null) {
         b.setPath("SI_RequestResources.ra-ssb-OccasionMaskIndex");
         if (v.ra_ssb_occasion_mask_index) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
 }
@@ -94,5 +99,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SI_RequestResources {
 
 pub fn validateImpl(v: *const SI_RequestResources) runtime.Error!void {
     _ = v;
-    return;
 }

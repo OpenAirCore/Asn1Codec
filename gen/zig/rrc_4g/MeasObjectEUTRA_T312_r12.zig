@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MeasObjectEUTRA_T312_r12_Setup = enum(i64) { ms0 = 0, ms50 = 1, ms100 = 2, ms200 = 3, ms300 = 4, ms400 = 5, ms500 = 6, ms1000 = 7, };
 
 // MeasObjectEUTRA_T312_r12 is a CHOICE type
 pub const MeasObjectEUTRA_T312_r12 = union(enum) {
+    pub const SetupEnum = enum(i64) { ms0 = 0, ms50 = 1, ms100 = 2, ms200 = 3, ms300 = 4, ms400 = 5, ms500 = 6, ms1000 = 7, };
     none: void,
     release: void,
-    setup: MeasObjectEUTRA_T312_r12_Setup,
+    setup: MeasObjectEUTRA_T312_r12.SetupEnum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,22 +36,22 @@ pub const MeasObjectEUTRA_T312_r12 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MeasObjectEUTRA_T312_r12VariantIndex(v: *const MeasObjectEUTRA_T312_r12) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .release => 0,
-        .setup => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA_T312_r12) runtime.Error!void {
     b.setPath("MeasObjectEUTRA_T312_r12");
@@ -66,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectEUTRA_T312_r12) runti
             return;
         },
         .setup => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("MeasObjectEUTRA_T312_r12.setup");
             const _enum_int_1820: i64 = @intFromEnum(payload);
@@ -89,9 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectEUTRA_T312_r12 {
         },
         1 => {
             b.setPath("MeasObjectEUTRA_T312_r12.setup");
-            var _val: MeasObjectEUTRA_T312_r12_Setup = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(8));
-            return .{ .setup = _val };
+            return .{ .setup = @enumFromInt(try b.decodeEnumerated(8)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

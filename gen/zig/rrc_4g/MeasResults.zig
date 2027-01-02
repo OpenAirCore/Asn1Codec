@@ -64,10 +64,18 @@ pub const MeasResults = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -110,7 +118,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults) runtime.Error!void
     if (v.meas_result_neigh_cells != null) {
         b.setPath("MeasResults.measResultNeighCells");
         if (v.meas_result_neigh_cells) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasResults_MeasResultNeighCells(b, &val.*);
         }
     }
@@ -118,7 +125,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults) runtime.Error!void
         var ext_count: usize = 10;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -126,8 +135,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults) runtime.Error!void
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -140,7 +147,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults) runtime.Error!void
             if (v.meas_result_for_ecid_r9 != null) {
                 group_payload_0.setPath("MeasResults.measResultForECID-r9");
                 if (v.meas_result_for_ecid_r9) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultForECID_r9(group_payload_0, &val.*);
                 }
             }
@@ -162,14 +168,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults) runtime.Error!void
             if (v.location_info_r10 != null) {
                 group_payload_1.setPath("MeasResults.locationInfo-r10");
                 if (v.location_info_r10) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_LocationInfo_r10(group_payload_1, &val.*);
                 }
             }
             if (v.meas_result_serv_freq_list_r10 != null) {
                 group_payload_1.setPath("MeasResults.measResultServFreqList-r10");
                 if (v.meas_result_serv_freq_list_r10) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultServFreqList_r10(group_payload_1, &val.*);
                 }
             }
@@ -192,21 +196,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults) runtime.Error!void
             if (v.meas_id_v1250 != null) {
                 group_payload_2.setPath("MeasResults.measId-v1250");
                 if (v.meas_id_v1250) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasId_v1250(group_payload_2, &val.*);
                 }
             }
             if (v.meas_result_p_cell_v1250 != null) {
                 group_payload_2.setPath("MeasResults.measResultPCell-v1250");
                 if (v.meas_result_p_cell_v1250) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RSRQ_Range_v1250(group_payload_2, &val.*);
                 }
             }
             if (v.meas_result_csi_rs_list_r12 != null) {
                 group_payload_2.setPath("MeasResults.measResultCSI-RS-List-r12");
                 if (v.meas_result_csi_rs_list_r12) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultCSI_RS_List_r12(group_payload_2, &val.*);
                 }
             }
@@ -232,42 +233,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults) runtime.Error!void
             if (v.meas_result_for_rssi_r13 != null) {
                 group_payload_3.setPath("MeasResults.measResultForRSSI-r13");
                 if (v.meas_result_for_rssi_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultForRSSI_r13(group_payload_3, &val.*);
                 }
             }
             if (v.meas_result_serv_freq_list_ext_r13 != null) {
                 group_payload_3.setPath("MeasResults.measResultServFreqListExt-r13");
                 if (v.meas_result_serv_freq_list_ext_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultServFreqListExt_r13(group_payload_3, &val.*);
                 }
             }
             if (v.meas_result_sstd_r13 != null) {
                 group_payload_3.setPath("MeasResults.measResultSSTD-r13");
                 if (v.meas_result_sstd_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultSSTD_r13(group_payload_3, &val.*);
                 }
             }
             if (v.meas_result_p_cell_v1310 != null) {
                 group_payload_3.setPath("MeasResults.measResultPCell-v1310");
                 if (v.meas_result_p_cell_v1310) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResults_MeasResultPCell_v1310(group_payload_3, &val.*);
                 }
             }
             if (v.ul_pdcp_delay_result_list_r13 != null) {
                 group_payload_3.setPath("MeasResults.ul-PDCP-DelayResultList-r13");
                 if (v.ul_pdcp_delay_result_list_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_UL_PDCP_DelayResultList_r13(group_payload_3, &val.*);
                 }
             }
             if (v.meas_result_list_wlan_r13 != null) {
                 group_payload_3.setPath("MeasResults.measResultListWLAN-r13");
                 if (v.meas_result_list_wlan_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultListWLAN_r13(group_payload_3, &val.*);
                 }
             }
@@ -288,7 +283,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults) runtime.Error!void
             if (v.meas_result_p_cell_v1360 != null) {
                 group_payload_4.setPath("MeasResults.measResultPCell-v1360");
                 if (v.meas_result_p_cell_v1360) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RSRP_Range_v1360(group_payload_4, &val.*);
                 }
             }
@@ -310,14 +304,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults) runtime.Error!void
             if (v.meas_result_list_cbr_r14 != null) {
                 group_payload_5.setPath("MeasResults.measResultListCBR-r14");
                 if (v.meas_result_list_cbr_r14) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultListCBR_r14(group_payload_5, &val.*);
                 }
             }
             if (v.meas_result_list_wlan_r14 != null) {
                 group_payload_5.setPath("MeasResults.measResultListWLAN-r14");
                 if (v.meas_result_list_wlan_r14) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultListWLAN_r14(group_payload_5, &val.*);
                 }
             }
@@ -339,14 +331,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults) runtime.Error!void
             if (v.meas_result_serv_freq_list_nr_r15 != null) {
                 group_payload_6.setPath("MeasResults.measResultServFreqListNR-r15");
                 if (v.meas_result_serv_freq_list_nr_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultServFreqListNR_r15(group_payload_6, &val.*);
                 }
             }
             if (v.meas_result_cell_list_sftd_r15 != null) {
                 group_payload_6.setPath("MeasResults.measResultCellListSFTD-r15");
                 if (v.meas_result_cell_list_sftd_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultCellListSFTD_r15(group_payload_6, &val.*);
                 }
             }
@@ -370,29 +360,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults) runtime.Error!void
             if (v.log_meas_result_list_bt_r15 != null) {
                 group_payload_7.setPath("MeasResults.logMeasResultListBT-r15");
                 if (v.log_meas_result_list_bt_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_LogMeasResultListBT_r15(group_payload_7, &val.*);
                 }
             }
             if (v.log_meas_result_list_wlan_r15 != null) {
                 group_payload_7.setPath("MeasResults.logMeasResultListWLAN-r15");
                 if (v.log_meas_result_list_wlan_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_LogMeasResultListWLAN_r15(group_payload_7, &val.*);
                 }
             }
             if (v.meas_result_sensing_r15 != null) {
                 group_payload_7.setPath("MeasResults.measResultSensing-r15");
                 if (v.meas_result_sensing_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultSensing_r15(group_payload_7, &val.*);
                 }
             }
             if (v.height_ue_r15 != null) {
                 group_payload_7.setPath("MeasResults.heightUE-r15");
                 if (v.height_ue_r15) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_7.encodeConstrainedInt(@as(i64, val.*), -400, 8880);
+                    try group_payload_7.encodeConstrainedInt(val.*, -400, 8880);
                 }
             }
             const _group_bytes = group_payload_7.bytes();
@@ -413,14 +399,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults) runtime.Error!void
             if (v.ul_pdcp_delay_value_result_list_r16 != null) {
                 group_payload_8.setPath("MeasResults.ul-PDCP-DelayValueResultList-r16");
                 if (v.ul_pdcp_delay_value_result_list_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_UL_PDCP_DelayValueResultList_r16(group_payload_8, &val.*);
                 }
             }
             if (v.meas_result_for_rssi_nr_r16 != null) {
                 group_payload_8.setPath("MeasResults.measResultForRSSI-NR-r16");
                 if (v.meas_result_for_rssi_nr_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultForRSSI_NR_r16(group_payload_8, &val.*);
                 }
             }
@@ -442,14 +426,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults) runtime.Error!void
             if (v.uncom_bar_pre_meas_result_r17 != null) {
                 group_payload_9.setPath("MeasResults.uncomBarPreMeasResult-r17");
                 if (v.uncom_bar_pre_meas_result_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_9.encodeOctetString(val.*, 0, -1);
                 }
             }
             if (v.coarse_location_info_r17 != null) {
                 group_payload_9.setPath("MeasResults.coarseLocationInfo-r17");
                 if (v.coarse_location_info_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_9.encodeOctetString(val.*, 0, -1);
                 }
             }
@@ -523,7 +505,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResults {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -741,5 +723,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResults {
 
 pub fn validateImpl(v: *const MeasResults) runtime.Error!void {
     _ = v;
-    return;
 }

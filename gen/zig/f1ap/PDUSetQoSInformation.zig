@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PDUSetQoSInformation_PduSetIntegratedHandlingInformation = enum(i64) { true = 0, false = 1, _, };
-
 // PDUSetQoSInformation is a SEQUENCE type
 pub const PDUSetQoSInformation = struct {
+    pub const PduSetIntegratedHandlingInformationEnum = enum(i64) { true = 0, false = 1, _, };
     pdu_set_delay_budget: ?root.ExtendedPacketDelayBudget = null,
     pdu_set_error_rate: ?root.PacketErrorRate = null,
-    pdu_set_integrated_handling_information: ?PDUSetQoSInformation_PduSetIntegratedHandlingInformation = null,
+    pdu_set_integrated_handling_information: ?PDUSetQoSInformation.PduSetIntegratedHandlingInformationEnum = null,
     ie_extensions: ?[]root.PDUSetQoSInformation_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +38,18 @@ pub const PDUSetQoSInformation = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,21 +64,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSetQoSInformation) runtime.E
     if (v.pdu_set_delay_budget != null) {
         b.setPath("PDUSetQoSInformation.pduSetDelayBudget");
         if (v.pdu_set_delay_budget) |*val| {
-            runtime.ignore(val);
             try internal.encode_ExtendedPacketDelayBudget(b, &val.*);
         }
     }
     if (v.pdu_set_error_rate != null) {
         b.setPath("PDUSetQoSInformation.pduSetErrorRate");
         if (v.pdu_set_error_rate) |*val| {
-            runtime.ignore(val);
             try internal.encode_PacketErrorRate(b, &val.*);
         }
     }
     if (v.pdu_set_integrated_handling_information != null) {
         b.setPath("PDUSetQoSInformation.pduSetIntegratedHandlingInformation");
         if (v.pdu_set_integrated_handling_information) |*val| {
-            runtime.ignore(val);
             const _enum_int_183: i64 = @intFromEnum(val.*);
             if (_enum_int_183 < 2) {
                 try b.encodeBoolean(false);
@@ -85,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSetQoSInformation) runtime.E
     if (v.ie_extensions != null) {
         b.setPath("PDUSetQoSInformation.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PDUSetQoSInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PDUSetQoSInformation_ExtIEs);
         }
     }
@@ -137,5 +140,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSetQoSInformation {
 
 pub fn validateImpl(v: *const PDUSetQoSInformation) runtime.Error!void {
     _ = v;
-    return;
 }

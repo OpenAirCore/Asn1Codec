@@ -39,10 +39,18 @@ pub const CarrierFreqsInfoGERAN_CommonInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,19 +63,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqsInfoGERAN_CommonInf
     if (v.cell_reselection_priority != null) {
         b.setPath("CarrierFreqsInfoGERAN_CommonInfo.cellReselectionPriority");
         if (v.cell_reselection_priority) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellReselectionPriority(b, &val.*);
         }
     }
     b.setPath("CarrierFreqsInfoGERAN_CommonInfo.ncc-Permitted");
     try b.encodeBitString((v.ncc_permitted).data, 8, 8, 8);
     b.setPath("CarrierFreqsInfoGERAN_CommonInfo.q-RxLevMin");
-    try b.encodeConstrainedInt(@as(i64, v.q_rx_lev_min), 0, 45);
+    try b.encodeConstrainedInt(v.q_rx_lev_min, 0, 45);
     if (v.p_max_geran != null) {
         b.setPath("CarrierFreqsInfoGERAN_CommonInfo.p-MaxGERAN");
         if (v.p_max_geran) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 39);
+            try b.encodeConstrainedInt(val.*, 0, 39);
         }
     }
     b.setPath("CarrierFreqsInfoGERAN_CommonInfo.threshX-High");
@@ -109,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqsInfoGERAN_Commo
 
 pub fn validateImpl(v: *const CarrierFreqsInfoGERAN_CommonInfo) runtime.Error!void {
     _ = v;
-    return;
 }

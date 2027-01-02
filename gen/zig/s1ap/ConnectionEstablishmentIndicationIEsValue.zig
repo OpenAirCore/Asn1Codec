@@ -8,18 +8,18 @@ const internal = @import("_internal.zig");
 // ConnectionEstablishmentIndicationIEsValue is a CHOICE type for ConnectionEstablishmentIndicationIEs values
 pub const ConnectionEstablishmentIndicationIEsValue = union(enum) {
     none: void,
-    mme_ue_s1_ap_id: *root.MME_UE_S1AP_ID,
-    enb_ue_s1_ap_id: *root.ENB_UE_S1AP_ID,
-    ue_radio_capability: *root.UERadioCapability,
-    enhanced_coverage_restricted: *root.EnhancedCoverageRestricted,
+    mme_ue_s1_ap_id: root.MME_UE_S1AP_ID,
+    enb_ue_s1_ap_id: root.ENB_UE_S1AP_ID,
+    ue_radio_capability: root.UERadioCapability,
+    enhanced_coverage_restricted: root.EnhancedCoverageRestricted,
     dl_cp_security_information: *root.DL_CP_SecurityInformation,
-    ce_mode_b_restricted: *root.CE_ModeBRestricted,
-    end_indication: *root.EndIndication,
+    ce_mode_b_restricted: root.CE_ModeBRestricted,
+    end_indication: root.EndIndication,
     subscription_based_ue_differentiation_info: *root.Subscription_Based_UE_DifferentiationInfo,
     e_rab_level_qo_s_parameters: *root.E_RABLevelQoSParameters,
-    ue_radio_capability_id: *root.UERadioCapabilityID,
-    masked_imeisv: *root.Masked_IMEISV,
-    coarse_ue_location: *root.CoarseUELocation,
+    ue_radio_capability_id: root.UERadioCapabilityID,
+    masked_imeisv: root.Masked_IMEISV,
+    coarse_ue_location: root.CoarseUELocation,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -46,10 +46,18 @@ pub const ConnectionEstablishmentIndicationIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -76,25 +84,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
     switch (v.*) {
         .none => {},
         .mme_ue_s1_ap_id => |payload| {
-            try internal.encode_MME_UE_S1AP_ID(b, payload);
+            try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
-            try internal.encode_ENB_UE_S1AP_ID(b, payload);
+            try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .ue_radio_capability => |payload| {
-            try internal.encode_UERadioCapability(b, payload);
+            try internal.encode_UERadioCapability(b, &payload);
         },
         .enhanced_coverage_restricted => |payload| {
-            try internal.encode_EnhancedCoverageRestricted(b, payload);
+            try internal.encode_EnhancedCoverageRestricted(b, &payload);
         },
         .dl_cp_security_information => |payload| {
             try internal.encode_DL_CP_SecurityInformation(b, payload);
         },
         .ce_mode_b_restricted => |payload| {
-            try internal.encode_CE_ModeBRestricted(b, payload);
+            try internal.encode_CE_ModeBRestricted(b, &payload);
         },
         .end_indication => |payload| {
-            try internal.encode_EndIndication(b, payload);
+            try internal.encode_EndIndication(b, &payload);
         },
         .subscription_based_ue_differentiation_info => |payload| {
             try internal.encode_Subscription_Based_UE_DifferentiationInfo(b, payload);
@@ -103,13 +111,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             try internal.encode_E_RABLevelQoSParameters(b, payload);
         },
         .ue_radio_capability_id => |payload| {
-            try internal.encode_UERadioCapabilityID(b, payload);
+            try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .masked_imeisv => |payload| {
-            try internal.encode_Masked_IMEISV(b, payload);
+            try internal.encode_Masked_IMEISV(b, &payload);
         },
         .coarse_ue_location => |payload| {
-            try internal.encode_CoarseUELocation(b, payload);
+            try internal.encode_CoarseUELocation(b, &payload);
         },
     }
 }
@@ -121,100 +129,46 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
     const idx = try b.decodeEnumerated(12);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_MME_UE_S1AP_ID(b);
-            const ptr = try b.create(root.MME_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .mme_ue_s1_ap_id = ptr };
+            return .{ .mme_ue_s1_ap_id = try internal.decode_MME_UE_S1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(b);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .enb_ue_s1_ap_id = ptr };
+            return .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UERadioCapability = undefined;
-            val_tmp = try internal.decode_UERadioCapability(b);
-            const ptr = try b.create(root.UERadioCapability);
-            ptr.* = val_tmp;
-            return .{ .ue_radio_capability = ptr };
+            return .{ .ue_radio_capability = try internal.decode_UERadioCapability(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EnhancedCoverageRestricted = undefined;
-            val_tmp = try internal.decode_EnhancedCoverageRestricted(b);
-            const ptr = try b.create(root.EnhancedCoverageRestricted);
-            ptr.* = val_tmp;
-            return .{ .enhanced_coverage_restricted = ptr };
+            return .{ .enhanced_coverage_restricted = try internal.decode_EnhancedCoverageRestricted(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DL_CP_SecurityInformation = undefined;
-            val_tmp = try internal.decode_DL_CP_SecurityInformation(b);
             const ptr = try b.create(root.DL_CP_SecurityInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DL_CP_SecurityInformation(b);
             return .{ .dl_cp_security_information = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CE_ModeBRestricted = undefined;
-            val_tmp = try internal.decode_CE_ModeBRestricted(b);
-            const ptr = try b.create(root.CE_ModeBRestricted);
-            ptr.* = val_tmp;
-            return .{ .ce_mode_b_restricted = ptr };
+            return .{ .ce_mode_b_restricted = try internal.decode_CE_ModeBRestricted(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EndIndication = undefined;
-            val_tmp = try internal.decode_EndIndication(b);
-            const ptr = try b.create(root.EndIndication);
-            ptr.* = val_tmp;
-            return .{ .end_indication = ptr };
+            return .{ .end_indication = try internal.decode_EndIndication(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Subscription_Based_UE_DifferentiationInfo = undefined;
-            val_tmp = try internal.decode_Subscription_Based_UE_DifferentiationInfo(b);
             const ptr = try b.create(root.Subscription_Based_UE_DifferentiationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Subscription_Based_UE_DifferentiationInfo(b);
             return .{ .subscription_based_ue_differentiation_info = ptr };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_RABLevelQoSParameters = undefined;
-            val_tmp = try internal.decode_E_RABLevelQoSParameters(b);
             const ptr = try b.create(root.E_RABLevelQoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_E_RABLevelQoSParameters(b);
             return .{ .e_rab_level_qo_s_parameters = ptr };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try internal.decode_UERadioCapabilityID(b);
-            const ptr = try b.create(root.UERadioCapabilityID);
-            ptr.* = val_tmp;
-            return .{ .ue_radio_capability_id = ptr };
+            return .{ .ue_radio_capability_id = try internal.decode_UERadioCapabilityID(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Masked_IMEISV = undefined;
-            val_tmp = try internal.decode_Masked_IMEISV(b);
-            const ptr = try b.create(root.Masked_IMEISV);
-            ptr.* = val_tmp;
-            return .{ .masked_imeisv = ptr };
+            return .{ .masked_imeisv = try internal.decode_Masked_IMEISV(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CoarseUELocation = undefined;
-            val_tmp = try internal.decode_CoarseUELocation(b);
-            const ptr = try b.create(root.CoarseUELocation);
-            ptr.* = val_tmp;
-            return .{ .coarse_ue_location = ptr };
+            return .{ .coarse_ue_location = try internal.decode_CoarseUELocation(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

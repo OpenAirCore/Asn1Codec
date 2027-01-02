@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // InitialContextSetupFailureIEsValue is a CHOICE type for InitialContextSetupFailureIEs values
 pub const InitialContextSetupFailureIEsValue = union(enum) {
     none: void,
-    amf_ue_ngap_id: *root.AMF_UE_NGAP_ID,
-    ran_ue_ngap_id: *root.RAN_UE_NGAP_ID,
-    pdu_session_resource_failed_to_setup_list_cxt_fail: *root.PDUSessionResourceFailedToSetupListCxtFail,
+    amf_ue_ngap_id: root.AMF_UE_NGAP_ID,
+    ran_ue_ngap_id: root.RAN_UE_NGAP_ID,
+    pdu_session_resource_failed_to_setup_list_cxt_fail: root.PDUSessionResourceFailedToSetupListCxtFail,
     cause: *root.Cause,
     criticality_diagnostics: *root.CriticalityDiagnostics,
 
@@ -39,10 +39,18 @@ pub const InitialContextSetupFailureIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,13 +70,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialContextSetupFailureIEsVa
     switch (v.*) {
         .none => {},
         .amf_ue_ngap_id => |payload| {
-            try internal.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
-            try internal.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .pdu_session_resource_failed_to_setup_list_cxt_fail => |payload| {
-            try internal.encode_PDUSessionResourceFailedToSetupListCxtFail(b, payload);
+            try internal.encode_PDUSessionResourceFailedToSetupListCxtFail(b, &payload);
         },
         .cause => |payload| {
             try internal.encode_Cause(b, payload);
@@ -86,43 +94,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialContextSetupFailureI
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .amf_ue_ngap_id = ptr };
+            return .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .ran_ue_ngap_id = ptr };
+            return .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionResourceFailedToSetupListCxtFail = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceFailedToSetupListCxtFail(b);
-            const ptr = try b.create(root.PDUSessionResourceFailedToSetupListCxtFail);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resource_failed_to_setup_list_cxt_fail = ptr };
+            return .{ .pdu_session_resource_failed_to_setup_list_cxt_fail = try internal.decode_PDUSessionResourceFailedToSetupListCxtFail(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(b);
             return .{ .cause = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

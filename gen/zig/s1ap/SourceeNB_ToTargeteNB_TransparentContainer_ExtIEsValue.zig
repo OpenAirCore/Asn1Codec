@@ -8,17 +8,17 @@ const internal = @import("_internal.zig");
 // SourceeNB_ToTargeteNB_TransparentContainer_ExtIEsValue is a CHOICE type for SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs values
 pub const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEsValue = union(enum) {
     none: void,
-    mobility_information: *root.MobilityInformation,
-    ue_history_information_from_the_ue: *root.UE_HistoryInformationFromTheUE,
-    im_svoice_ep_sfallbackfrom5_g: *root.IMSvoiceEPSfallbackfrom5G,
-    additional_rrm_priority_index: *root.AdditionalRRMPriorityIndex,
+    mobility_information: root.MobilityInformation,
+    ue_history_information_from_the_ue: root.UE_HistoryInformationFromTheUE,
+    im_svoice_ep_sfallbackfrom5_g: root.IMSvoiceEPSfallbackfrom5G,
+    additional_rrm_priority_index: root.AdditionalRRMPriorityIndex,
     contextat_source: *root.ContextatSource,
     intersystem_measurement_configuration: *root.IntersystemMeasurementConfiguration,
     source_node_id: *root.SourceNodeID,
-    emergency_indicator: *root.EmergencyIndicator,
-    enb_ue_s1_ap_id: *root.ENB_UE_S1AP_ID,
+    emergency_indicator: root.EmergencyIndicator,
+    enb_ue_s1_ap_id: root.ENB_UE_S1AP_ID,
     global_ran_node_id: *root.Global_RAN_NODE_ID,
-    direct_forwarding_path_availability: *root.Direct_Forwarding_Path_Availability,
+    direct_forwarding_path_availability: root.Direct_Forwarding_Path_Availability,
     time_based_handover_information: *root.TimeBasedHandoverInformation,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -46,10 +46,18 @@ pub const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -76,16 +84,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceeNB_ToTargeteNB_Transpare
     switch (v.*) {
         .none => {},
         .mobility_information => |payload| {
-            try internal.encode_MobilityInformation(b, payload);
+            try internal.encode_MobilityInformation(b, &payload);
         },
         .ue_history_information_from_the_ue => |payload| {
-            try internal.encode_UE_HistoryInformationFromTheUE(b, payload);
+            try internal.encode_UE_HistoryInformationFromTheUE(b, &payload);
         },
         .im_svoice_ep_sfallbackfrom5_g => |payload| {
-            try internal.encode_IMSvoiceEPSfallbackfrom5G(b, payload);
+            try internal.encode_IMSvoiceEPSfallbackfrom5G(b, &payload);
         },
         .additional_rrm_priority_index => |payload| {
-            try internal.encode_AdditionalRRMPriorityIndex(b, payload);
+            try internal.encode_AdditionalRRMPriorityIndex(b, &payload);
         },
         .contextat_source => |payload| {
             try internal.encode_ContextatSource(b, payload);
@@ -97,16 +105,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceeNB_ToTargeteNB_Transpare
             try internal.encode_SourceNodeID(b, payload);
         },
         .emergency_indicator => |payload| {
-            try internal.encode_EmergencyIndicator(b, payload);
+            try internal.encode_EmergencyIndicator(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
-            try internal.encode_ENB_UE_S1AP_ID(b, payload);
+            try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .global_ran_node_id => |payload| {
             try internal.encode_Global_RAN_NODE_ID(b, payload);
         },
         .direct_forwarding_path_availability => |payload| {
-            try internal.encode_Direct_Forwarding_Path_Availability(b, payload);
+            try internal.encode_Direct_Forwarding_Path_Availability(b, &payload);
         },
         .time_based_handover_information => |payload| {
             try internal.encode_TimeBasedHandoverInformation(b, payload);
@@ -121,99 +129,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
     const idx = try b.decodeEnumerated(12);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MobilityInformation = undefined;
-            val_tmp = try internal.decode_MobilityInformation(b);
-            const ptr = try b.create(root.MobilityInformation);
-            ptr.* = val_tmp;
-            return .{ .mobility_information = ptr };
+            return .{ .mobility_information = try internal.decode_MobilityInformation(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_HistoryInformationFromTheUE = undefined;
-            val_tmp = try internal.decode_UE_HistoryInformationFromTheUE(b);
-            const ptr = try b.create(root.UE_HistoryInformationFromTheUE);
-            ptr.* = val_tmp;
-            return .{ .ue_history_information_from_the_ue = ptr };
+            return .{ .ue_history_information_from_the_ue = try internal.decode_UE_HistoryInformationFromTheUE(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IMSvoiceEPSfallbackfrom5G = undefined;
-            val_tmp = try internal.decode_IMSvoiceEPSfallbackfrom5G(b);
-            const ptr = try b.create(root.IMSvoiceEPSfallbackfrom5G);
-            ptr.* = val_tmp;
-            return .{ .im_svoice_ep_sfallbackfrom5_g = ptr };
+            return .{ .im_svoice_ep_sfallbackfrom5_g = try internal.decode_IMSvoiceEPSfallbackfrom5G(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AdditionalRRMPriorityIndex = undefined;
-            val_tmp = try internal.decode_AdditionalRRMPriorityIndex(b);
-            const ptr = try b.create(root.AdditionalRRMPriorityIndex);
-            ptr.* = val_tmp;
-            return .{ .additional_rrm_priority_index = ptr };
+            return .{ .additional_rrm_priority_index = try internal.decode_AdditionalRRMPriorityIndex(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ContextatSource = undefined;
-            val_tmp = try internal.decode_ContextatSource(b);
             const ptr = try b.create(root.ContextatSource);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ContextatSource(b);
             return .{ .contextat_source = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IntersystemMeasurementConfiguration = undefined;
-            val_tmp = try internal.decode_IntersystemMeasurementConfiguration(b);
             const ptr = try b.create(root.IntersystemMeasurementConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IntersystemMeasurementConfiguration(b);
             return .{ .intersystem_measurement_configuration = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SourceNodeID = undefined;
-            val_tmp = try internal.decode_SourceNodeID(b);
             const ptr = try b.create(root.SourceNodeID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SourceNodeID(b);
             return .{ .source_node_id = ptr };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EmergencyIndicator = undefined;
-            val_tmp = try internal.decode_EmergencyIndicator(b);
-            const ptr = try b.create(root.EmergencyIndicator);
-            ptr.* = val_tmp;
-            return .{ .emergency_indicator = ptr };
+            return .{ .emergency_indicator = try internal.decode_EmergencyIndicator(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(b);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .enb_ue_s1_ap_id = ptr };
+            return .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Global_RAN_NODE_ID = undefined;
-            val_tmp = try internal.decode_Global_RAN_NODE_ID(b);
             const ptr = try b.create(root.Global_RAN_NODE_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Global_RAN_NODE_ID(b);
             return .{ .global_ran_node_id = ptr };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Direct_Forwarding_Path_Availability = undefined;
-            val_tmp = try internal.decode_Direct_Forwarding_Path_Availability(b);
-            const ptr = try b.create(root.Direct_Forwarding_Path_Availability);
-            ptr.* = val_tmp;
-            return .{ .direct_forwarding_path_availability = ptr };
+            return .{ .direct_forwarding_path_availability = try internal.decode_Direct_Forwarding_Path_Availability(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TimeBasedHandoverInformation = undefined;
-            val_tmp = try internal.decode_TimeBasedHandoverInformation(b);
             const ptr = try b.create(root.TimeBasedHandoverInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TimeBasedHandoverInformation(b);
             return .{ .time_based_handover_information = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

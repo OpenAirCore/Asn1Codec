@@ -43,24 +43,22 @@ pub const ReferencePoint_r16_ReferencePointGeographicLocation_r16 = union(enum) 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ReferencePoint_r16_ReferencePointGeographicLocation_r16VariantIndex(v: *const ReferencePoint_r16_ReferencePointGeographicLocation_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .location3_d_r16 => 0,
-        .ha_location3_d_r16 => 1,
-        .local_origin_v1800 => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferencePoint_r16_ReferencePointGeographicLocation_r16) runtime.Error!void {
     b.setPath("ReferencePoint_r16_ReferencePointGeographicLocation_r16");
@@ -73,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferencePoint_r16_ReferencePoi
             return;
         },
         .location3_d_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("ReferencePoint_r16_ReferencePointGeographicLocation_r16.location3D-r16");
@@ -81,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferencePoint_r16_ReferencePoi
             return;
         },
         .ha_location3_d_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("ReferencePoint_r16_ReferencePointGeographicLocation_r16.ha-location3D-r16");
@@ -89,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferencePoint_r16_ReferencePoi
             return;
         },
         .local_origin_v1800 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("ReferencePoint_r16_ReferencePointGeographicLocation_r16.localOrigin-v1800");
@@ -119,8 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReferencePoint_r16_Referenc
         switch (ext_idx) {
             0 => {
                 b.setPath("ReferencePoint_r16_ReferencePointGeographicLocation_r16.localOrigin-v1800");
-                var _val: root.LocalOrigin_r18 = undefined;
-                _val = try internal.decode_LocalOrigin_r18(payload);
+                const _val = try internal.decode_LocalOrigin_r18(payload);
                 const _ptr = try payload.create(root.LocalOrigin_r18);
                 _ptr.* = _val;
                 return .{ .local_origin_v1800 = _ptr };
@@ -132,16 +126,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReferencePoint_r16_Referenc
     switch (idx) {
         0 => {
             b.setPath("ReferencePoint_r16_ReferencePointGeographicLocation_r16.location3D-r16");
-            var _val: root.EllipsoidPointWithAltitudeAndUncertaintyEllipsoid = undefined;
-            _val = try internal.decode_EllipsoidPointWithAltitudeAndUncertaintyEllipsoid(b);
+            const _val = try internal.decode_EllipsoidPointWithAltitudeAndUncertaintyEllipsoid(b);
             const _ptr = try b.create(root.EllipsoidPointWithAltitudeAndUncertaintyEllipsoid);
             _ptr.* = _val;
             return .{ .location3_d_r16 = _ptr };
         },
         1 => {
             b.setPath("ReferencePoint_r16_ReferencePointGeographicLocation_r16.ha-location3D-r16");
-            var _val: root.HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15 = undefined;
-            _val = try internal.decode_HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15(b);
+            const _val = try internal.decode_HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15(b);
             const _ptr = try b.create(root.HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15);
             _ptr.* = _val;
             return .{ .ha_location3_d_r16 = _ptr };

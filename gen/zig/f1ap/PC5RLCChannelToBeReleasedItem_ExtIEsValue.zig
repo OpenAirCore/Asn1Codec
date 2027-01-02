@@ -3,12 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PC5RLCChannelToBeReleasedItem_ExtIEsValue is a CHOICE type for PC5RLCChannelToBeReleasedItem_ExtIEs values
 pub const PC5RLCChannelToBeReleasedItem_ExtIEsValue = union(enum) {
     none: void,
-    bit_string_size24: *runtime.BitString,
+    bit_string_size24: runtime.BitString,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -35,10 +34,18 @@ pub const PC5RLCChannelToBeReleasedItem_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +61,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PC5RLCChannelToBeReleasedItem_E
     switch (v.*) {
         .none => {},
         .bit_string_size24 => |payload| {
-            try b.encodeBitString((payload.*).data, @intCast((payload.*).bit_len), 24, 24);
+            try b.encodeBitString(payload.data, @intCast(payload.bit_len), 24, 24);
         },
     }
 }
@@ -66,11 +73,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PC5RLCChannelToBeReleasedIt
     const idx = try b.decodeEnumerated(1);
     switch (idx) {
         0 => {
-            var val_tmp: runtime.BitString = undefined;
-            val_tmp = try b.decodeBitString(24, 24);
-            const ptr = try b.create(runtime.BitString);
-            ptr.* = val_tmp;
-            return .{ .bit_string_size24 = ptr };
+            return .{ .bit_string_size24 = try b.decodeBitString(24, 24) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

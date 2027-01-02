@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const LWIP_Parameters_v1430_Lwip_Aggregation_DL_r14 = enum(i64) { supported = 0, };
-pub const LWIP_Parameters_v1430_Lwip_Aggregation_UL_r14 = enum(i64) { supported = 0, };
 
 // LWIP_Parameters_v1430 is a SEQUENCE type
 pub const LWIP_Parameters_v1430 = struct {
-    lwip_aggregation_dl_r14: ?LWIP_Parameters_v1430_Lwip_Aggregation_DL_r14 = null,
-    lwip_aggregation_ul_r14: ?LWIP_Parameters_v1430_Lwip_Aggregation_UL_r14 = null,
+    pub const Lwip_Aggregation_DL_r14Enum = enum(i64) { supported = 0, };
+    pub const Lwip_Aggregation_UL_r14Enum = enum(i64) { supported = 0, };
+    lwip_aggregation_dl_r14: ?LWIP_Parameters_v1430.Lwip_Aggregation_DL_r14Enum = null,
+    lwip_aggregation_ul_r14: ?LWIP_Parameters_v1430.Lwip_Aggregation_UL_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const LWIP_Parameters_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LWIP_Parameters_v1430) runtime.
     if (v.lwip_aggregation_dl_r14 != null) {
         b.setPath("LWIP_Parameters_v1430.lwip-Aggregation-DL-r14");
         if (v.lwip_aggregation_dl_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1191: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1191, 1);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LWIP_Parameters_v1430) runtime.
     if (v.lwip_aggregation_ul_r14 != null) {
         b.setPath("LWIP_Parameters_v1430.lwip-Aggregation-UL-r14");
         if (v.lwip_aggregation_ul_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1192: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1192, 1);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LWIP_Parameters_v1430 {
 
 pub fn validateImpl(v: *const LWIP_Parameters_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

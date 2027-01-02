@@ -8,11 +8,11 @@ const internal = @import("_internal.zig");
 // NG_RAN_BearerContextModificationResponseValue is a CHOICE type for NG_RAN_BearerContextModificationResponse values
 pub const NG_RAN_BearerContextModificationResponseValue = union(enum) {
     none: void,
-    pdu_session_resource_setup_mod_list: *root.PDU_Session_Resource_Setup_Mod_List,
-    pdu_session_resource_failed_mod_list: *root.PDU_Session_Resource_Failed_Mod_List,
-    pdu_session_resource_modified_list: *root.PDU_Session_Resource_Modified_List,
-    pdu_session_resource_failed_to_modify_list: *root.PDU_Session_Resource_Failed_To_Modify_List,
-    retainability_measurements_info: *root.RetainabilityMeasurementsInfo,
+    pdu_session_resource_setup_mod_list: root.PDU_Session_Resource_Setup_Mod_List,
+    pdu_session_resource_failed_mod_list: root.PDU_Session_Resource_Failed_Mod_List,
+    pdu_session_resource_modified_list: root.PDU_Session_Resource_Modified_List,
+    pdu_session_resource_failed_to_modify_list: root.PDU_Session_Resource_Failed_To_Modify_List,
+    retainability_measurements_info: root.RetainabilityMeasurementsInfo,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +39,18 @@ pub const NG_RAN_BearerContextModificationResponseValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,19 +70,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NG_RAN_BearerContextModificatio
     switch (v.*) {
         .none => {},
         .pdu_session_resource_setup_mod_list => |payload| {
-            try internal.encode_PDU_Session_Resource_Setup_Mod_List(b, payload);
+            try internal.encode_PDU_Session_Resource_Setup_Mod_List(b, &payload);
         },
         .pdu_session_resource_failed_mod_list => |payload| {
-            try internal.encode_PDU_Session_Resource_Failed_Mod_List(b, payload);
+            try internal.encode_PDU_Session_Resource_Failed_Mod_List(b, &payload);
         },
         .pdu_session_resource_modified_list => |payload| {
-            try internal.encode_PDU_Session_Resource_Modified_List(b, payload);
+            try internal.encode_PDU_Session_Resource_Modified_List(b, &payload);
         },
         .pdu_session_resource_failed_to_modify_list => |payload| {
-            try internal.encode_PDU_Session_Resource_Failed_To_Modify_List(b, payload);
+            try internal.encode_PDU_Session_Resource_Failed_To_Modify_List(b, &payload);
         },
         .retainability_measurements_info => |payload| {
-            try internal.encode_RetainabilityMeasurementsInfo(b, payload);
+            try internal.encode_RetainabilityMeasurementsInfo(b, &payload);
         },
     }
 }
@@ -86,44 +94,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NG_RAN_BearerContextModific
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDU_Session_Resource_Setup_Mod_List = undefined;
-            val_tmp = try internal.decode_PDU_Session_Resource_Setup_Mod_List(b);
-            const ptr = try b.create(root.PDU_Session_Resource_Setup_Mod_List);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resource_setup_mod_list = ptr };
+            return .{ .pdu_session_resource_setup_mod_list = try internal.decode_PDU_Session_Resource_Setup_Mod_List(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDU_Session_Resource_Failed_Mod_List = undefined;
-            val_tmp = try internal.decode_PDU_Session_Resource_Failed_Mod_List(b);
-            const ptr = try b.create(root.PDU_Session_Resource_Failed_Mod_List);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resource_failed_mod_list = ptr };
+            return .{ .pdu_session_resource_failed_mod_list = try internal.decode_PDU_Session_Resource_Failed_Mod_List(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDU_Session_Resource_Modified_List = undefined;
-            val_tmp = try internal.decode_PDU_Session_Resource_Modified_List(b);
-            const ptr = try b.create(root.PDU_Session_Resource_Modified_List);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resource_modified_list = ptr };
+            return .{ .pdu_session_resource_modified_list = try internal.decode_PDU_Session_Resource_Modified_List(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDU_Session_Resource_Failed_To_Modify_List = undefined;
-            val_tmp = try internal.decode_PDU_Session_Resource_Failed_To_Modify_List(b);
-            const ptr = try b.create(root.PDU_Session_Resource_Failed_To_Modify_List);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resource_failed_to_modify_list = ptr };
+            return .{ .pdu_session_resource_failed_to_modify_list = try internal.decode_PDU_Session_Resource_Failed_To_Modify_List(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RetainabilityMeasurementsInfo = undefined;
-            val_tmp = try internal.decode_RetainabilityMeasurementsInfo(b);
-            const ptr = try b.create(root.RetainabilityMeasurementsInfo);
-            ptr.* = val_tmp;
-            return .{ .retainability_measurements_info = ptr };
+            return .{ .retainability_measurements_info = try internal.decode_RetainabilityMeasurementsInfo(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -37,10 +37,18 @@ pub const X2TNLConfigurationInfo_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const X2TNLConfigurationInfo_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const X2TNLConfigurationInfo_ExtIEs) runtime.Error!void {
     b.setPath("X2TNLConfigurationInfo_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const X2TNLConfigurationInfo_ExtIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ENBX2ExtTLAs(child, payload);
+            try internal.encode_ENBX2ExtTLAs(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const X2TNLConfigurationInfo_ExtIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ENBIndirectX2TransportLayerAddresses(child, payload);
+            try internal.encode_ENBIndirectX2TransportLayerAddresses(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!X2TNLConfigurationInfo_ExtI
     var v: X2TNLConfigurationInfo_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_eNBX2ExtendedTransportLayerAddresses => {
             b.setPath("X2TNLConfigurationInfo_ExtIEs.extension.ENBX2ExtTLAs");
@@ -93,11 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!X2TNLConfigurationInfo_ExtI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ENBX2ExtTLAs = undefined;
-            val_tmp = try internal.decode_ENBX2ExtTLAs(child);
-            const ptr = try b.create(root.ENBX2ExtTLAs);
-            ptr.* = val_tmp;
-            v.extension = .{ .enbx2_ext_tl_as = ptr };
+            v.extension = .{ .enbx2_ext_tl_as = try internal.decode_ENBX2ExtTLAs(child) };
         },
         root.ProtocolIEID_id_eNBIndirectX2TransportLayerAddresses => {
             b.setPath("X2TNLConfigurationInfo_ExtIEs.extension.ENBIndirectX2TransportLayerAddresses");
@@ -105,11 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!X2TNLConfigurationInfo_ExtI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ENBIndirectX2TransportLayerAddresses = undefined;
-            val_tmp = try internal.decode_ENBIndirectX2TransportLayerAddresses(child);
-            const ptr = try b.create(root.ENBIndirectX2TransportLayerAddresses);
-            ptr.* = val_tmp;
-            v.extension = .{ .enb_indirect_x2_transport_layer_addresses = ptr };
+            v.extension = .{ .enb_indirect_x2_transport_layer_addresses = try internal.decode_ENBIndirectX2TransportLayerAddresses(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -123,7 +123,7 @@ pub fn validateImpl(v: *const X2TNLConfigurationInfo_ExtIEs) runtime.Error!void 
         root.ProtocolIEID_id_eNBX2ExtendedTransportLayerAddresses => {
             switch (v.extension) {
                 .enbx2_ext_tl_as => |payload| {
-                    internal.validate_ENBX2ExtTLAs(payload) catch return error.ConstraintViolation;
+                    internal.validate_ENBX2ExtTLAs(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -133,7 +133,7 @@ pub fn validateImpl(v: *const X2TNLConfigurationInfo_ExtIEs) runtime.Error!void 
         root.ProtocolIEID_id_eNBIndirectX2TransportLayerAddresses => {
             switch (v.extension) {
                 .enb_indirect_x2_transport_layer_addresses => |payload| {
-                    internal.validate_ENBIndirectX2TransportLayerAddresses(payload) catch return error.ConstraintViolation;
+                    internal.validate_ENBIndirectX2TransportLayerAddresses(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -43,10 +43,18 @@ pub const MasterInformationBlock_NB = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,9 +67,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MasterInformationBlock_NB) runt
     b.setPath("MasterInformationBlock_NB.hyperSFN-LSB-r13");
     try b.encodeBitString((v.hyper_sfn_lsb_r13).data, 2, 2, 2);
     b.setPath("MasterInformationBlock_NB.schedulingInfoSIB1-r13");
-    try b.encodeConstrainedInt(@as(i64, v.scheduling_info_sib1_r13), 0, 15);
+    try b.encodeConstrainedInt(v.scheduling_info_sib1_r13, 0, 15);
     b.setPath("MasterInformationBlock_NB.systemInfoValueTag-r13");
-    try b.encodeConstrainedInt(@as(i64, v.system_info_value_tag_r13), 0, 31);
+    try b.encodeConstrainedInt(v.system_info_value_tag_r13, 0, 31);
     b.setPath("MasterInformationBlock_NB.ab-Enabled-r13");
     try b.encodeBoolean(v.ab_enabled_r13);
     b.setPath("MasterInformationBlock_NB.operationModeInfo-r13");
@@ -107,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MasterInformationBlock_NB {
 
 pub fn validateImpl(v: *const MasterInformationBlock_NB) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -37,10 +37,18 @@ pub const MCBearerContextToSetup_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const MCBearerContextToSetup_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MCBearerContextToSetup_ExtIEs) runtime.Error!void {
     b.setPath("MCBearerContextToSetup_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MCBearerContextToSetup_ExtIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MBSAreaSessionID(child, payload);
+            try internal.encode_MBSAreaSessionID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MCBearerContextToSetup_ExtIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Inactivity_Timer(child, payload);
+            try internal.encode_Inactivity_Timer(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MCBearerContextToSetup_ExtIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MCBearerContextStatusChange(child, payload);
+            try internal.encode_MCBearerContextStatusChange(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextToSetup_ExtI
     var v: MCBearerContextToSetup_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_MBSSessionAssociatedInfoNonSupportToSupport => {
             b.setPath("MCBearerContextToSetup_ExtIEs.extension.MBSSessionAssociatedInfoNonSupportToSupport");
@@ -111,10 +119,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextToSetup_ExtI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBSSessionAssociatedInfoNonSupportToSupport = undefined;
-            val_tmp = try internal.decode_MBSSessionAssociatedInfoNonSupportToSupport(child);
             const ptr = try b.create(root.MBSSessionAssociatedInfoNonSupportToSupport);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBSSessionAssociatedInfoNonSupportToSupport(child);
             v.extension = .{ .mbs_session_associated_info_non_support_to_support = ptr };
         },
         root.ProtocolIEID_id_MBSAreaSessionID => {
@@ -123,11 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextToSetup_ExtI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBSAreaSessionID = undefined;
-            val_tmp = try internal.decode_MBSAreaSessionID(child);
-            const ptr = try b.create(root.MBSAreaSessionID);
-            ptr.* = val_tmp;
-            v.extension = .{ .mbs_area_session_id = ptr };
+            v.extension = .{ .mbs_area_session_id = try internal.decode_MBSAreaSessionID(child) };
         },
         root.ProtocolIEID_id_MCBearerContextInactivityTimer => {
             b.setPath("MCBearerContextToSetup_ExtIEs.extension.Inactivity_Timer");
@@ -135,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextToSetup_ExtI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Inactivity_Timer = undefined;
-            val_tmp = try internal.decode_Inactivity_Timer(child);
-            const ptr = try b.create(root.Inactivity_Timer);
-            ptr.* = val_tmp;
-            v.extension = .{ .inactivity_timer = ptr };
+            v.extension = .{ .inactivity_timer = try internal.decode_Inactivity_Timer(child) };
         },
         root.ProtocolIEID_id_MCBearerContextStatusChange => {
             b.setPath("MCBearerContextToSetup_ExtIEs.extension.MCBearerContextStatusChange");
@@ -147,11 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextToSetup_ExtI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MCBearerContextStatusChange = undefined;
-            val_tmp = try internal.decode_MCBearerContextStatusChange(child);
-            const ptr = try b.create(root.MCBearerContextStatusChange);
-            ptr.* = val_tmp;
-            v.extension = .{ .mc_bearer_context_status_change = ptr };
+            v.extension = .{ .mc_bearer_context_status_change = try internal.decode_MCBearerContextStatusChange(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -175,7 +169,7 @@ pub fn validateImpl(v: *const MCBearerContextToSetup_ExtIEs) runtime.Error!void 
         root.ProtocolIEID_id_MBSAreaSessionID => {
             switch (v.extension) {
                 .mbs_area_session_id => |payload| {
-                    internal.validate_MBSAreaSessionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBSAreaSessionID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -185,7 +179,7 @@ pub fn validateImpl(v: *const MCBearerContextToSetup_ExtIEs) runtime.Error!void 
         root.ProtocolIEID_id_MCBearerContextInactivityTimer => {
             switch (v.extension) {
                 .inactivity_timer => |payload| {
-                    internal.validate_Inactivity_Timer(payload) catch return error.ConstraintViolation;
+                    internal.validate_Inactivity_Timer(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -195,7 +189,7 @@ pub fn validateImpl(v: *const MCBearerContextToSetup_ExtIEs) runtime.Error!void 
         root.ProtocolIEID_id_MCBearerContextStatusChange => {
             switch (v.extension) {
                 .mc_bearer_context_status_change => |payload| {
-                    internal.validate_MCBearerContextStatusChange(payload) catch return error.ConstraintViolation;
+                    internal.validate_MCBearerContextStatusChange(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

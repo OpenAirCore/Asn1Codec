@@ -5,31 +5,30 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const IRAT_ParametersNR_v1540_Eutra_5GC_HO_ToNR_FDD_FR1_r15 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersNR_v1540_Eutra_5GC_HO_ToNR_TDD_FR1_r15 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersNR_v1540_Eutra_5GC_HO_ToNR_FDD_FR2_r15 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersNR_v1540_Eutra_5GC_HO_ToNR_TDD_FR2_r15 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersNR_v1540_Eutra_EPC_HO_ToNR_FDD_FR1_r15 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersNR_v1540_Eutra_EPC_HO_ToNR_TDD_FR1_r15 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersNR_v1540_Eutra_EPC_HO_ToNR_FDD_FR2_r15 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersNR_v1540_Eutra_EPC_HO_ToNR_TDD_FR2_r15 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersNR_v1540_Ims_VoiceOverNR_FR1_r15 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersNR_v1540_Ims_VoiceOverNR_FR2_r15 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersNR_v1540_Sa_NR_r15 = enum(i64) { supported = 0, };
-
 // IRAT_ParametersNR_v1540 is a SEQUENCE type
 pub const IRAT_ParametersNR_v1540 = struct {
-    eutra_5_gc_ho_to_nr_fdd_fr1_r15: ?IRAT_ParametersNR_v1540_Eutra_5GC_HO_ToNR_FDD_FR1_r15 = null,
-    eutra_5_gc_ho_to_nr_tdd_fr1_r15: ?IRAT_ParametersNR_v1540_Eutra_5GC_HO_ToNR_TDD_FR1_r15 = null,
-    eutra_5_gc_ho_to_nr_fdd_fr2_r15: ?IRAT_ParametersNR_v1540_Eutra_5GC_HO_ToNR_FDD_FR2_r15 = null,
-    eutra_5_gc_ho_to_nr_tdd_fr2_r15: ?IRAT_ParametersNR_v1540_Eutra_5GC_HO_ToNR_TDD_FR2_r15 = null,
-    eutra_epc_ho_to_nr_fdd_fr1_r15: ?IRAT_ParametersNR_v1540_Eutra_EPC_HO_ToNR_FDD_FR1_r15 = null,
-    eutra_epc_ho_to_nr_tdd_fr1_r15: ?IRAT_ParametersNR_v1540_Eutra_EPC_HO_ToNR_TDD_FR1_r15 = null,
-    eutra_epc_ho_to_nr_fdd_fr2_r15: ?IRAT_ParametersNR_v1540_Eutra_EPC_HO_ToNR_FDD_FR2_r15 = null,
-    eutra_epc_ho_to_nr_tdd_fr2_r15: ?IRAT_ParametersNR_v1540_Eutra_EPC_HO_ToNR_TDD_FR2_r15 = null,
-    ims_voice_over_nr_fr1_r15: ?IRAT_ParametersNR_v1540_Ims_VoiceOverNR_FR1_r15 = null,
-    ims_voice_over_nr_fr2_r15: ?IRAT_ParametersNR_v1540_Ims_VoiceOverNR_FR2_r15 = null,
-    sa_nr_r15: ?IRAT_ParametersNR_v1540_Sa_NR_r15 = null,
+    pub const Eutra_5GC_HO_ToNR_FDD_FR1_r15Enum = enum(i64) { supported = 0, };
+    pub const Eutra_5GC_HO_ToNR_TDD_FR1_r15Enum = enum(i64) { supported = 0, };
+    pub const Eutra_5GC_HO_ToNR_FDD_FR2_r15Enum = enum(i64) { supported = 0, };
+    pub const Eutra_5GC_HO_ToNR_TDD_FR2_r15Enum = enum(i64) { supported = 0, };
+    pub const Eutra_EPC_HO_ToNR_FDD_FR1_r15Enum = enum(i64) { supported = 0, };
+    pub const Eutra_EPC_HO_ToNR_TDD_FR1_r15Enum = enum(i64) { supported = 0, };
+    pub const Eutra_EPC_HO_ToNR_FDD_FR2_r15Enum = enum(i64) { supported = 0, };
+    pub const Eutra_EPC_HO_ToNR_TDD_FR2_r15Enum = enum(i64) { supported = 0, };
+    pub const Ims_VoiceOverNR_FR1_r15Enum = enum(i64) { supported = 0, };
+    pub const Ims_VoiceOverNR_FR2_r15Enum = enum(i64) { supported = 0, };
+    pub const Sa_NR_r15Enum = enum(i64) { supported = 0, };
+    eutra_5_gc_ho_to_nr_fdd_fr1_r15: ?IRAT_ParametersNR_v1540.Eutra_5GC_HO_ToNR_FDD_FR1_r15Enum = null,
+    eutra_5_gc_ho_to_nr_tdd_fr1_r15: ?IRAT_ParametersNR_v1540.Eutra_5GC_HO_ToNR_TDD_FR1_r15Enum = null,
+    eutra_5_gc_ho_to_nr_fdd_fr2_r15: ?IRAT_ParametersNR_v1540.Eutra_5GC_HO_ToNR_FDD_FR2_r15Enum = null,
+    eutra_5_gc_ho_to_nr_tdd_fr2_r15: ?IRAT_ParametersNR_v1540.Eutra_5GC_HO_ToNR_TDD_FR2_r15Enum = null,
+    eutra_epc_ho_to_nr_fdd_fr1_r15: ?IRAT_ParametersNR_v1540.Eutra_EPC_HO_ToNR_FDD_FR1_r15Enum = null,
+    eutra_epc_ho_to_nr_tdd_fr1_r15: ?IRAT_ParametersNR_v1540.Eutra_EPC_HO_ToNR_TDD_FR1_r15Enum = null,
+    eutra_epc_ho_to_nr_fdd_fr2_r15: ?IRAT_ParametersNR_v1540.Eutra_EPC_HO_ToNR_FDD_FR2_r15Enum = null,
+    eutra_epc_ho_to_nr_tdd_fr2_r15: ?IRAT_ParametersNR_v1540.Eutra_EPC_HO_ToNR_TDD_FR2_r15Enum = null,
+    ims_voice_over_nr_fr1_r15: ?IRAT_ParametersNR_v1540.Ims_VoiceOverNR_FR1_r15Enum = null,
+    ims_voice_over_nr_fr2_r15: ?IRAT_ParametersNR_v1540.Ims_VoiceOverNR_FR2_r15Enum = null,
+    sa_nr_r15: ?IRAT_ParametersNR_v1540.Sa_NR_r15Enum = null,
     supported_band_list_nr_sa_r15: ?root.SupportedBandListNR_r15 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -57,10 +56,18 @@ pub const IRAT_ParametersNR_v1540 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -83,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_v1540) runtim
     if (v.eutra_5_gc_ho_to_nr_fdd_fr1_r15 != null) {
         b.setPath("IRAT_ParametersNR_v1540.eutra-5GC-HO-ToNR-FDD-FR1-r15");
         if (v.eutra_5_gc_ho_to_nr_fdd_fr1_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_963: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_963, 1);
         }
@@ -91,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_v1540) runtim
     if (v.eutra_5_gc_ho_to_nr_tdd_fr1_r15 != null) {
         b.setPath("IRAT_ParametersNR_v1540.eutra-5GC-HO-ToNR-TDD-FR1-r15");
         if (v.eutra_5_gc_ho_to_nr_tdd_fr1_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_964: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_964, 1);
         }
@@ -99,7 +104,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_v1540) runtim
     if (v.eutra_5_gc_ho_to_nr_fdd_fr2_r15 != null) {
         b.setPath("IRAT_ParametersNR_v1540.eutra-5GC-HO-ToNR-FDD-FR2-r15");
         if (v.eutra_5_gc_ho_to_nr_fdd_fr2_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_965: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_965, 1);
         }
@@ -107,7 +111,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_v1540) runtim
     if (v.eutra_5_gc_ho_to_nr_tdd_fr2_r15 != null) {
         b.setPath("IRAT_ParametersNR_v1540.eutra-5GC-HO-ToNR-TDD-FR2-r15");
         if (v.eutra_5_gc_ho_to_nr_tdd_fr2_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_966: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_966, 1);
         }
@@ -115,7 +118,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_v1540) runtim
     if (v.eutra_epc_ho_to_nr_fdd_fr1_r15 != null) {
         b.setPath("IRAT_ParametersNR_v1540.eutra-EPC-HO-ToNR-FDD-FR1-r15");
         if (v.eutra_epc_ho_to_nr_fdd_fr1_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_967: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_967, 1);
         }
@@ -123,7 +125,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_v1540) runtim
     if (v.eutra_epc_ho_to_nr_tdd_fr1_r15 != null) {
         b.setPath("IRAT_ParametersNR_v1540.eutra-EPC-HO-ToNR-TDD-FR1-r15");
         if (v.eutra_epc_ho_to_nr_tdd_fr1_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_968: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_968, 1);
         }
@@ -131,7 +132,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_v1540) runtim
     if (v.eutra_epc_ho_to_nr_fdd_fr2_r15 != null) {
         b.setPath("IRAT_ParametersNR_v1540.eutra-EPC-HO-ToNR-FDD-FR2-r15");
         if (v.eutra_epc_ho_to_nr_fdd_fr2_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_969: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_969, 1);
         }
@@ -139,7 +139,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_v1540) runtim
     if (v.eutra_epc_ho_to_nr_tdd_fr2_r15 != null) {
         b.setPath("IRAT_ParametersNR_v1540.eutra-EPC-HO-ToNR-TDD-FR2-r15");
         if (v.eutra_epc_ho_to_nr_tdd_fr2_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_970: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_970, 1);
         }
@@ -147,7 +146,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_v1540) runtim
     if (v.ims_voice_over_nr_fr1_r15 != null) {
         b.setPath("IRAT_ParametersNR_v1540.ims-VoiceOverNR-FR1-r15");
         if (v.ims_voice_over_nr_fr1_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_971: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_971, 1);
         }
@@ -155,7 +153,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_v1540) runtim
     if (v.ims_voice_over_nr_fr2_r15 != null) {
         b.setPath("IRAT_ParametersNR_v1540.ims-VoiceOverNR-FR2-r15");
         if (v.ims_voice_over_nr_fr2_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_972: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_972, 1);
         }
@@ -163,7 +160,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_v1540) runtim
     if (v.sa_nr_r15 != null) {
         b.setPath("IRAT_ParametersNR_v1540.sa-NR-r15");
         if (v.sa_nr_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_973: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_973, 1);
         }
@@ -171,7 +167,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_v1540) runtim
     if (v.supported_band_list_nr_sa_r15 != null) {
         b.setPath("IRAT_ParametersNR_v1540.supportedBandListNR-SA-r15");
         if (v.supported_band_list_nr_sa_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SupportedBandListNR_r15(b, &val.*);
         }
     }
@@ -272,5 +267,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IRAT_ParametersNR_v1540 {
 
 pub fn validateImpl(v: *const IRAT_ParametersNR_v1540) runtime.Error!void {
     _ = v;
-    return;
 }

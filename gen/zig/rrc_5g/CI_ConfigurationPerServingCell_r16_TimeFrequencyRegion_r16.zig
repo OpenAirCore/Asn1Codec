@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16_TimeDurationForCI_r16 = enum(i64) { n2 = 0, n4 = 1, n7 = 2, n14 = 3, };
-pub const CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16_TimeGranularityForCI_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n7 = 3, n14 = 4, n28 = 5, };
 
 // CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16 is a SEQUENCE type
 pub const CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16 = struct {
-    time_duration_for_ci_r16: ?CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16_TimeDurationForCI_r16 = null,
-    time_granularity_for_ci_r16: CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16_TimeGranularityForCI_r16 = @as(CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16_TimeGranularityForCI_r16, .n1),
+    pub const TimeDurationForCI_r16Enum = enum(i64) { n2 = 0, n4 = 1, n7 = 2, n14 = 3, };
+    pub const TimeGranularityForCI_r16Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n7 = 3, n14 = 4, n28 = 5, };
+    time_duration_for_ci_r16: ?CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16.TimeDurationForCI_r16Enum = null,
+    time_granularity_for_ci_r16: CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16.TimeGranularityForCI_r16Enum = .n1,
     frequency_region_for_ci_r16: i64 = 0,
     delta_offset_r16: i64 = 0,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -43,10 +41,18 @@ pub const CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CI_ConfigurationPerServingCell_
     if (v.time_duration_for_ci_r16 != null) {
         b.setPath("CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16.timeDurationForCI-r16");
         if (v.time_duration_for_ci_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2052: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2052, 4);
         }
@@ -69,9 +74,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CI_ConfigurationPerServingCell_
     const _enum_int_2053: i64 = @intFromEnum(v.time_granularity_for_ci_r16);
     try b.encodeEnumerated(_enum_int_2053, 6);
     b.setPath("CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16.frequencyRegionForCI-r16");
-    try b.encodeConstrainedInt(@as(i64, v.frequency_region_for_ci_r16), 0, 37949);
+    try b.encodeConstrainedInt(v.frequency_region_for_ci_r16, 0, 37949);
     b.setPath("CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16.deltaOffset-r16");
-    try b.encodeConstrainedInt(@as(i64, v.delta_offset_r16), 0, 2);
+    try b.encodeConstrainedInt(v.delta_offset_r16, 0, 2);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -80,12 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CI_ConfigurationPerServingCell_
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -127,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CI_ConfigurationPerServingC
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -137,7 +137,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CI_ConfigurationPerServingC
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -149,5 +148,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CI_ConfigurationPerServingC
 
 pub fn validateImpl(v: *const CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -38,10 +38,18 @@ pub const TimeReferenceInformation = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,21 +67,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TimeReferenceInformation) runti
     if (v.uncertainty != null) {
         b.setPath("TimeReferenceInformation.uncertainty");
         if (v.uncertainty) |*val| {
-            runtime.ignore(val);
             try internal.encode_Uncertainty(b, &val.*);
         }
     }
     if (v.time_information_type != null) {
         b.setPath("TimeReferenceInformation.timeInformationType");
         if (v.time_information_type) |*val| {
-            runtime.ignore(val);
             try internal.encode_TimeInformationType(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("TimeReferenceInformation.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.TimeReferenceInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_TimeReferenceInformation_ExtIEs);
         }
     }
@@ -115,5 +120,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeReferenceInformation {
 
 pub fn validateImpl(v: *const TimeReferenceInformation) runtime.Error!void {
     _ = v;
-    return;
 }

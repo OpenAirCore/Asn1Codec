@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PUSCH_ConfigCommon_Pusch_ConfigBasic_HoppingMode = enum(i64) { inter_sub_frame = 0, intra_and_inter_sub_frame = 1, };
 
 // PUSCH_ConfigCommon_Pusch_ConfigBasic is a SEQUENCE type
 pub const PUSCH_ConfigCommon_Pusch_ConfigBasic = struct {
+    pub const HoppingModeEnum = enum(i64) { inter_sub_frame = 0, intra_and_inter_sub_frame = 1, };
     n_sb: i64 = 0,
-    hopping_mode: PUSCH_ConfigCommon_Pusch_ConfigBasic_HoppingMode = @as(PUSCH_ConfigCommon_Pusch_ConfigBasic_HoppingMode, .inter_sub_frame),
+    hopping_mode: PUSCH_ConfigCommon_Pusch_ConfigBasic.HoppingModeEnum = .inter_sub_frame,
     pusch_hopping_offset: i64 = 0,
     enable64_qam: bool = false,
 
@@ -39,10 +37,18 @@ pub const PUSCH_ConfigCommon_Pusch_ConfigBasic = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,12 +57,12 @@ pub const PUSCH_ConfigCommon_Pusch_ConfigBasic = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigCommon_Pusch_ConfigBasic) runtime.Error!void {
     b.setPath("PUSCH_ConfigCommon_Pusch_ConfigBasic");
     b.setPath("PUSCH_ConfigCommon_Pusch_ConfigBasic.n-SB");
-    try b.encodeConstrainedInt(@as(i64, v.n_sb), 1, 4);
+    try b.encodeConstrainedInt(v.n_sb, 1, 4);
     b.setPath("PUSCH_ConfigCommon_Pusch_ConfigBasic.hoppingMode");
     const _enum_int_1726: i64 = @intFromEnum(v.hopping_mode);
     try b.encodeEnumerated(_enum_int_1726, 2);
     b.setPath("PUSCH_ConfigCommon_Pusch_ConfigBasic.pusch-HoppingOffset");
-    try b.encodeConstrainedInt(@as(i64, v.pusch_hopping_offset), 0, 98);
+    try b.encodeConstrainedInt(v.pusch_hopping_offset, 0, 98);
     b.setPath("PUSCH_ConfigCommon_Pusch_ConfigBasic.enable64QAM");
     try b.encodeBoolean(v.enable64_qam);
 }
@@ -80,5 +86,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ConfigCommon_Pusch_Co
 
 pub fn validateImpl(v: *const PUSCH_ConfigCommon_Pusch_ConfigBasic) runtime.Error!void {
     _ = v;
-    return;
 }

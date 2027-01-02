@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MeasTriggerQuantityOffset is a CHOICE type
 pub const MeasTriggerQuantityOffset = union(enum) {
@@ -37,47 +36,43 @@ pub const MeasTriggerQuantityOffset = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MeasTriggerQuantityOffsetVariantIndex(v: *const MeasTriggerQuantityOffset) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rsrp => 0,
-        .rsrq => 1,
-        .sinr => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasTriggerQuantityOffset) runtime.Error!void {
     b.setPath("MeasTriggerQuantityOffset");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rsrp => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("MeasTriggerQuantityOffset.rsrp");
-            try b.encodeConstrainedInt(@as(i64, payload), -30, 30);
+            try b.encodeConstrainedInt(payload, -30, 30);
             return;
         },
         .rsrq => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("MeasTriggerQuantityOffset.rsrq");
-            try b.encodeConstrainedInt(@as(i64, payload), -30, 30);
+            try b.encodeConstrainedInt(payload, -30, 30);
             return;
         },
         .sinr => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("MeasTriggerQuantityOffset.sinr");
-            try b.encodeConstrainedInt(@as(i64, payload), -30, 30);
+            try b.encodeConstrainedInt(payload, -30, 30);
             return;
         },
     }
@@ -91,21 +86,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasTriggerQuantityOffset {
     switch (idx) {
         0 => {
             b.setPath("MeasTriggerQuantityOffset.rsrp");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(-30, 30);
-            return .{ .rsrp = _val };
+            return .{ .rsrp = try b.decodeConstrainedInt(-30, 30) };
         },
         1 => {
             b.setPath("MeasTriggerQuantityOffset.rsrq");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(-30, 30);
-            return .{ .rsrq = _val };
+            return .{ .rsrq = try b.decodeConstrainedInt(-30, 30) };
         },
         2 => {
             b.setPath("MeasTriggerQuantityOffset.sinr");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(-30, 30);
-            return .{ .sinr = _val };
+            return .{ .sinr = try b.decodeConstrainedInt(-30, 30) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

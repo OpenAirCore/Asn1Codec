@@ -8,14 +8,14 @@ const internal = @import("_internal.zig");
 // PathSwitchRequestIEsValue is a CHOICE type for PathSwitchRequestIEs values
 pub const PathSwitchRequestIEsValue = union(enum) {
     none: void,
-    ran_ue_ngap_id: *root.RAN_UE_NGAP_ID,
-    amf_ue_ngap_id: *root.AMF_UE_NGAP_ID,
+    ran_ue_ngap_id: root.RAN_UE_NGAP_ID,
+    amf_ue_ngap_id: root.AMF_UE_NGAP_ID,
     user_location_information: *root.UserLocationInformation,
     ue_security_capabilities: *root.UESecurityCapabilities,
-    pdu_session_resource_to_be_switched_dl_list: *root.PDUSessionResourceToBeSwitchedDLList,
-    pdu_session_resource_failed_to_setup_list_ps_req: *root.PDUSessionResourceFailedToSetupListPSReq,
-    rrc_establishment_cause: *root.RRCEstablishmentCause,
-    red_cap_indication: *root.RedCapIndication,
+    pdu_session_resource_to_be_switched_dl_list: root.PDUSessionResourceToBeSwitchedDLList,
+    pdu_session_resource_failed_to_setup_list_ps_req: root.PDUSessionResourceFailedToSetupListPSReq,
+    rrc_establishment_cause: root.RRCEstablishmentCause,
+    red_cap_indication: root.RedCapIndication,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +42,18 @@ pub const PathSwitchRequestIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,10 +76,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestIEsValue) runt
     switch (v.*) {
         .none => {},
         .ran_ue_ngap_id => |payload| {
-            try internal.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .amf_ue_ngap_id => |payload| {
-            try internal.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .user_location_information => |payload| {
             try internal.encode_UserLocationInformation(b, payload);
@@ -80,16 +88,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestIEsValue) runt
             try internal.encode_UESecurityCapabilities(b, payload);
         },
         .pdu_session_resource_to_be_switched_dl_list => |payload| {
-            try internal.encode_PDUSessionResourceToBeSwitchedDLList(b, payload);
+            try internal.encode_PDUSessionResourceToBeSwitchedDLList(b, &payload);
         },
         .pdu_session_resource_failed_to_setup_list_ps_req => |payload| {
-            try internal.encode_PDUSessionResourceFailedToSetupListPSReq(b, payload);
+            try internal.encode_PDUSessionResourceFailedToSetupListPSReq(b, &payload);
         },
         .rrc_establishment_cause => |payload| {
-            try internal.encode_RRCEstablishmentCause(b, payload);
+            try internal.encode_RRCEstablishmentCause(b, &payload);
         },
         .red_cap_indication => |payload| {
-            try internal.encode_RedCapIndication(b, payload);
+            try internal.encode_RedCapIndication(b, &payload);
         },
     }
 }
@@ -101,68 +109,32 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestIEsValue {
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .ran_ue_ngap_id = ptr };
+            return .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .amf_ue_ngap_id = ptr };
+            return .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UserLocationInformation = undefined;
-            val_tmp = try internal.decode_UserLocationInformation(b);
             const ptr = try b.create(root.UserLocationInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UserLocationInformation(b);
             return .{ .user_location_information = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UESecurityCapabilities = undefined;
-            val_tmp = try internal.decode_UESecurityCapabilities(b);
             const ptr = try b.create(root.UESecurityCapabilities);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UESecurityCapabilities(b);
             return .{ .ue_security_capabilities = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionResourceToBeSwitchedDLList = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceToBeSwitchedDLList(b);
-            const ptr = try b.create(root.PDUSessionResourceToBeSwitchedDLList);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resource_to_be_switched_dl_list = ptr };
+            return .{ .pdu_session_resource_to_be_switched_dl_list = try internal.decode_PDUSessionResourceToBeSwitchedDLList(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionResourceFailedToSetupListPSReq = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceFailedToSetupListPSReq(b);
-            const ptr = try b.create(root.PDUSessionResourceFailedToSetupListPSReq);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resource_failed_to_setup_list_ps_req = ptr };
+            return .{ .pdu_session_resource_failed_to_setup_list_ps_req = try internal.decode_PDUSessionResourceFailedToSetupListPSReq(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRCEstablishmentCause = undefined;
-            val_tmp = try internal.decode_RRCEstablishmentCause(b);
-            const ptr = try b.create(root.RRCEstablishmentCause);
-            ptr.* = val_tmp;
-            return .{ .rrc_establishment_cause = ptr };
+            return .{ .rrc_establishment_cause = try internal.decode_RRCEstablishmentCause(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RedCapIndication = undefined;
-            val_tmp = try internal.decode_RedCapIndication(b);
-            const ptr = try b.create(root.RedCapIndication);
-            ptr.* = val_tmp;
-            return .{ .red_cap_indication = ptr };
+            return .{ .red_cap_indication = try internal.decode_RedCapIndication(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19_WindowPeriodicity_r19 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, n128 = 7, n192 = 8, n256 = 9, n320 = 10, n384 = 11, n512 = 12, n640 = 13, n768 = 14, n896 = 15, };
 
 // CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19 is a SEQUENCE type
 pub const CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19 = struct {
+    pub const WindowPeriodicity_r19Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, n128 = 7, n192 = 8, n256 = 9, n320 = 10, n384 = 11, n512 = 12, n640 = 13, n768 = 14, n896 = 15, };
     window_size_r19: i64 = 0,
-    window_periodicity_r19: CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19_WindowPeriodicity_r19 = @as(CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19_WindowPeriodicity_r19, .n1),
+    window_periodicity_r19: CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19.WindowPeriodicity_r19Enum = .n1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +35,18 @@ pub const CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +55,7 @@ pub const CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19) runtime.Error!void {
     b.setPath("CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19");
     b.setPath("CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19.windowSize-r19");
-    try b.encodeConstrainedInt(@as(i64, v.window_size_r19), 3, 34);
+    try b.encodeConstrainedInt(v.window_size_r19, 3, 34);
     b.setPath("CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19.windowPeriodicity-r19");
     const _enum_int_1686: i64 = @intFromEnum(v.window_periodicity_r19);
     try b.encodeEnumerated(_enum_int_1686, 16);
@@ -70,5 +76,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CB_Msg3_Config_r19_Cb_Msg3_
 
 pub fn validateImpl(v: *const CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19) runtime.Error!void {
     _ = v;
-    return;
 }

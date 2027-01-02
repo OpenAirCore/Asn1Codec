@@ -5,9 +5,6 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16_Fr1_Only_r16 = enum(i64) { n6 = 0, n24 = 1, n64 = 2, n128 = 3, n192 = 4, n256 = 5, n512 = 6, n1024 = 7, n2048 = 8, };
-pub const DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16_Fr2_Only_r16 = enum(i64) { n24 = 0, n64 = 1, n96 = 2, n128 = 3, n192 = 4, n256 = 5, n512 = 6, n1024 = 7, n2048 = 8, };
-
 // DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16 is a CHOICE type
 pub const DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16UnknownExtension = struct {
     index: i64 = 0,
@@ -15,9 +12,11 @@ pub const DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL
 };
 
 pub const DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16 = union(enum) {
+    pub const Fr1_Only_r16Enum = enum(i64) { n6 = 0, n24 = 1, n64 = 2, n128 = 3, n192 = 4, n256 = 5, n512 = 6, n1024 = 7, n2048 = 8, };
+    pub const Fr2_Only_r16Enum = enum(i64) { n24 = 0, n64 = 1, n96 = 2, n128 = 3, n192 = 4, n256 = 5, n512 = 6, n1024 = 7, n2048 = 8, };
     none: void,
-    fr1_only_r16: DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16_Fr1_Only_r16,
-    fr2_only_r16: DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16_Fr2_Only_r16,
+    fr1_only_r16: DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16.Fr1_Only_r16Enum,
+    fr2_only_r16: DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16.Fr2_Only_r16Enum,
     fr1_fr2_mix_r16: *root.DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16_Fr1_FR2Mix_r16,
     unknown_extension: DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16UnknownExtension,
 
@@ -46,24 +45,22 @@ pub const DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16VariantIndex(v: *const DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .fr1_only_r16 => 0,
-        .fr2_only_r16 => 1,
-        .fr1_fr2_mix_r16 => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16) runtime.Error!void {
     b.setPath("DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16");
@@ -76,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRS_ResourcesBandCombination
             return;
         },
         .fr1_only_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16.fr1-Only-r16");
@@ -85,7 +81,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRS_ResourcesBandCombination
             return;
         },
         .fr2_only_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16.fr2-Only-r16");
@@ -94,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRS_ResourcesBandCombination
             return;
         },
         .fr1_fr2_mix_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16.fr1-FR2Mix-r16");
@@ -118,20 +112,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_PRS_ResourcesBandCombina
     switch (idx) {
         0 => {
             b.setPath("DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16.fr1-Only-r16");
-            var _val: DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16_Fr1_Only_r16 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(9));
-            return .{ .fr1_only_r16 = _val };
+            return .{ .fr1_only_r16 = @enumFromInt(try b.decodeEnumerated(9)) };
         },
         1 => {
             b.setPath("DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16.fr2-Only-r16");
-            var _val: DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16_Fr2_Only_r16 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(9));
-            return .{ .fr2_only_r16 = _val };
+            return .{ .fr2_only_r16 = @enumFromInt(try b.decodeEnumerated(9)) };
         },
         2 => {
             b.setPath("DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16.fr1-FR2Mix-r16");
-            var _val: root.DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16_Fr1_FR2Mix_r16 = undefined;
-            _val = try internal.decode_DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16_Fr1_FR2Mix_r16(b);
+            const _val = try internal.decode_DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16_Fr1_FR2Mix_r16(b);
             const _ptr = try b.create(root.DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16_Fr1_FR2Mix_r16);
             _ptr.* = _val;
             return .{ .fr1_fr2_mix_r16 = _ptr };

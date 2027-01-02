@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const DL_PPW_PreConfig_r17_Type_r17 = enum(i64) { type1_a = 0, type1_b = 1, type2 = 2, };
-pub const DL_PPW_PreConfig_r17_Priority_r17 = enum(i64) { st1 = 0, st2 = 1, st3 = 2, };
-
 // DL_PPW_PreConfig_r17 is a SEQUENCE type
 pub const DL_PPW_PreConfig_r17 = struct {
+    pub const Type_r17Enum = enum(i64) { type1_a = 0, type1_b = 1, type2 = 2, };
+    pub const Priority_r17Enum = enum(i64) { st1 = 0, st2 = 1, st3 = 2, };
     dl_ppw_id_r17: root.DL_PPW_ID_r17 = 0,
     dl_ppw_periodicity_and_start_slot_r17: root.DL_PPW_Periodicity_and_StartSlot_r17 = .{ .none = {} },
     length_r17: i64 = 0,
-    type_r17: ?DL_PPW_PreConfig_r17_Type_r17 = null,
-    priority_r17: ?DL_PPW_PreConfig_r17_Priority_r17 = null,
+    type_r17: ?DL_PPW_PreConfig_r17.Type_r17Enum = null,
+    priority_r17: ?DL_PPW_PreConfig_r17.Priority_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +40,18 @@ pub const DL_PPW_PreConfig_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,11 +66,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PPW_PreConfig_r17) runtime.E
     b.setPath("DL_PPW_PreConfig_r17.dl-PPW-Periodicity-and-StartSlot-r17");
     try internal.encode_DL_PPW_Periodicity_and_StartSlot_r17(b, &v.dl_ppw_periodicity_and_start_slot_r17);
     b.setPath("DL_PPW_PreConfig_r17.length-r17");
-    try b.encodeConstrainedInt(@as(i64, v.length_r17), 1, 160);
+    try b.encodeConstrainedInt(v.length_r17, 1, 160);
     if (v.type_r17 != null) {
         b.setPath("DL_PPW_PreConfig_r17.type-r17");
         if (v.type_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_247: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_247, 3);
         }
@@ -71,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PPW_PreConfig_r17) runtime.E
     if (v.priority_r17 != null) {
         b.setPath("DL_PPW_PreConfig_r17.priority-r17");
         if (v.priority_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_248: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_248, 3);
         }
@@ -109,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_PPW_PreConfig_r17 {
 
 pub fn validateImpl(v: *const DL_PPW_PreConfig_r17) runtime.Error!void {
     _ = v;
-    return;
 }

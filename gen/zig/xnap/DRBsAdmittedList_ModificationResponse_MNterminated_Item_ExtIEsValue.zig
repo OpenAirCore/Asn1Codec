@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // DRBsAdmittedList_ModificationResponse_MNterminated_Item_ExtIEsValue is a CHOICE type for DRBsAdmittedList_ModificationResponse_MNterminated_Item_ExtIEs values
 pub const DRBsAdmittedList_ModificationResponse_MNterminated_Item_ExtIEsValue = union(enum) {
     none: void,
-    additional_pdcp_duplication_tnl_list: *root.Additional_PDCP_Duplication_TNL_List,
-    qo_s_flows_mappedto_drb_setup_response_m_nterminated: *root.QoSFlowsMappedtoDRB_SetupResponse_MNterminated,
-    ecn_markingor_congestion_information_reporting_status: *root.ECNMarkingorCongestionInformationReportingStatus,
+    additional_pdcp_duplication_tnl_list: root.Additional_PDCP_Duplication_TNL_List,
+    qo_s_flows_mappedto_drb_setup_response_m_nterminated: root.QoSFlowsMappedtoDRB_SetupResponse_MNterminated,
+    ecn_markingor_congestion_information_reporting_status: root.ECNMarkingorCongestionInformationReportingStatus,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const DRBsAdmittedList_ModificationResponse_MNterminated_Item_ExtIEsValue = 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,13 +66,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsAdmittedList_ModificationRe
     switch (v.*) {
         .none => {},
         .additional_pdcp_duplication_tnl_list => |payload| {
-            try internal.encode_Additional_PDCP_Duplication_TNL_List(b, payload);
+            try internal.encode_Additional_PDCP_Duplication_TNL_List(b, &payload);
         },
         .qo_s_flows_mappedto_drb_setup_response_m_nterminated => |payload| {
-            try internal.encode_QoSFlowsMappedtoDRB_SetupResponse_MNterminated(b, payload);
+            try internal.encode_QoSFlowsMappedtoDRB_SetupResponse_MNterminated(b, &payload);
         },
         .ecn_markingor_congestion_information_reporting_status => |payload| {
-            try internal.encode_ECNMarkingorCongestionInformationReportingStatus(b, payload);
+            try internal.encode_ECNMarkingorCongestionInformationReportingStatus(b, &payload);
         },
     }
 }
@@ -76,28 +84,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsAdmittedList_Modificati
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Additional_PDCP_Duplication_TNL_List = undefined;
-            val_tmp = try internal.decode_Additional_PDCP_Duplication_TNL_List(b);
-            const ptr = try b.create(root.Additional_PDCP_Duplication_TNL_List);
-            ptr.* = val_tmp;
-            return .{ .additional_pdcp_duplication_tnl_list = ptr };
+            return .{ .additional_pdcp_duplication_tnl_list = try internal.decode_Additional_PDCP_Duplication_TNL_List(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QoSFlowsMappedtoDRB_SetupResponse_MNterminated = undefined;
-            val_tmp = try internal.decode_QoSFlowsMappedtoDRB_SetupResponse_MNterminated(b);
-            const ptr = try b.create(root.QoSFlowsMappedtoDRB_SetupResponse_MNterminated);
-            ptr.* = val_tmp;
-            return .{ .qo_s_flows_mappedto_drb_setup_response_m_nterminated = ptr };
+            return .{ .qo_s_flows_mappedto_drb_setup_response_m_nterminated = try internal.decode_QoSFlowsMappedtoDRB_SetupResponse_MNterminated(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ECNMarkingorCongestionInformationReportingStatus = undefined;
-            val_tmp = try internal.decode_ECNMarkingorCongestionInformationReportingStatus(b);
-            const ptr = try b.create(root.ECNMarkingorCongestionInformationReportingStatus);
-            ptr.* = val_tmp;
-            return .{ .ecn_markingor_congestion_information_reporting_status = ptr };
+            return .{ .ecn_markingor_congestion_information_reporting_status = try internal.decode_ECNMarkingorCongestionInformationReportingStatus(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

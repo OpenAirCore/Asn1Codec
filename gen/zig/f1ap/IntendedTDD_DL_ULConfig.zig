@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const IntendedTDD_DL_ULConfig_NRSCS = enum(i64) { scs15 = 0, scs30 = 1, scs60 = 2, scs120 = 3, scs480 = 4, scs960 = 5, _, };
-pub const IntendedTDD_DL_ULConfig_NRCP = enum(i64) { normal = 0, extended = 1, _, };
-pub const IntendedTDD_DL_ULConfig_NRDLULTxPeriodicity = enum(i64) { ms0p5 = 0, ms0p625 = 1, ms1 = 2, ms1p25 = 3, ms2 = 4, ms2p5 = 5, ms3 = 6, ms4 = 7, ms5 = 8, ms10 = 9, ms20 = 10, ms40 = 11, ms60 = 12, ms80 = 13, ms100 = 14, ms120 = 15, ms140 = 16, ms160 = 17, _, };
-
 // IntendedTDD_DL_ULConfig is a SEQUENCE type
 pub const IntendedTDD_DL_ULConfig = struct {
-    nrscs: IntendedTDD_DL_ULConfig_NRSCS = @as(IntendedTDD_DL_ULConfig_NRSCS, .scs15),
-    nrcp: IntendedTDD_DL_ULConfig_NRCP = @as(IntendedTDD_DL_ULConfig_NRCP, .normal),
-    nrdlul_tx_periodicity: IntendedTDD_DL_ULConfig_NRDLULTxPeriodicity = @as(IntendedTDD_DL_ULConfig_NRDLULTxPeriodicity, .ms0p5),
+    pub const NRSCSEnum = enum(i64) { scs15 = 0, scs30 = 1, scs60 = 2, scs120 = 3, scs480 = 4, scs960 = 5, _, };
+    pub const NRCPEnum = enum(i64) { normal = 0, extended = 1, _, };
+    pub const NRDLULTxPeriodicityEnum = enum(i64) { ms0p5 = 0, ms0p625 = 1, ms1 = 2, ms1p25 = 3, ms2 = 4, ms2p5 = 5, ms3 = 6, ms4 = 7, ms5 = 8, ms10 = 9, ms20 = 10, ms40 = 11, ms60 = 12, ms80 = 13, ms100 = 14, ms120 = 15, ms140 = 16, ms160 = 17, _, };
+    nrscs: IntendedTDD_DL_ULConfig.NRSCSEnum = .scs15,
+    nrcp: IntendedTDD_DL_ULConfig.NRCPEnum = .normal,
+    nrdlul_tx_periodicity: IntendedTDD_DL_ULConfig.NRDLULTxPeriodicityEnum = .ms0p5,
     slot_configuration_list: root.Slot_Configuration_List = &.{},
     ie_extensions: ?[]root.IntendedTDD_DL_ULConfig_ExtIEs = null,
 
@@ -42,10 +41,18 @@ pub const IntendedTDD_DL_ULConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -86,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IntendedTDD_DL_ULConfig) runtim
     if (v.ie_extensions != null) {
         b.setPath("IntendedTDD_DL_ULConfig.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.IntendedTDD_DL_ULConfig_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_IntendedTDD_DL_ULConfig_ExtIEs);
         }
     }
@@ -139,5 +145,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntendedTDD_DL_ULConfig {
 
 pub fn validateImpl(v: *const IntendedTDD_DL_ULConfig) runtime.Error!void {
     _ = v;
-    return;
 }

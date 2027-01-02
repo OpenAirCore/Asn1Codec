@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CSI_RS_Config_r10_Csi_RS_r10_Setup_AntennaPortsCount_r10 = enum(i64) { an1 = 0, an2 = 1, an4 = 2, an8 = 3, };
 
 // CSI_RS_Config_r10_Csi_RS_r10_Setup is a SEQUENCE type
 pub const CSI_RS_Config_r10_Csi_RS_r10_Setup = struct {
-    antenna_ports_count_r10: CSI_RS_Config_r10_Csi_RS_r10_Setup_AntennaPortsCount_r10 = @as(CSI_RS_Config_r10_Csi_RS_r10_Setup_AntennaPortsCount_r10, .an1),
+    pub const AntennaPortsCount_r10Enum = enum(i64) { an1 = 0, an2 = 1, an4 = 2, an8 = 3, };
+    antenna_ports_count_r10: CSI_RS_Config_r10_Csi_RS_r10_Setup.AntennaPortsCount_r10Enum = .an1,
     resource_config_r10: i64 = 0,
     subframe_config_r10: i64 = 0,
     p_c_r10: i64 = 0,
@@ -39,10 +37,18 @@ pub const CSI_RS_Config_r10_Csi_RS_r10_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,11 +60,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_Config_r10_Csi_RS_r10_Se
     const _enum_int_2034: i64 = @intFromEnum(v.antenna_ports_count_r10);
     try b.encodeEnumerated(_enum_int_2034, 4);
     b.setPath("CSI_RS_Config_r10_Csi_RS_r10_Setup.resourceConfig-r10");
-    try b.encodeConstrainedInt(@as(i64, v.resource_config_r10), 0, 31);
+    try b.encodeConstrainedInt(v.resource_config_r10, 0, 31);
     b.setPath("CSI_RS_Config_r10_Csi_RS_r10_Setup.subframeConfig-r10");
-    try b.encodeConstrainedInt(@as(i64, v.subframe_config_r10), 0, 154);
+    try b.encodeConstrainedInt(v.subframe_config_r10, 0, 154);
     b.setPath("CSI_RS_Config_r10_Csi_RS_r10_Setup.p-C-r10");
-    try b.encodeConstrainedInt(@as(i64, v.p_c_r10), -8, 15);
+    try b.encodeConstrainedInt(v.p_c_r10, -8, 15);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_Config_r10_Csi_RS_r10_Setup {
@@ -80,5 +86,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_Config_r10_Csi_RS_r1
 
 pub fn validateImpl(v: *const CSI_RS_Config_r10_Csi_RS_r10_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

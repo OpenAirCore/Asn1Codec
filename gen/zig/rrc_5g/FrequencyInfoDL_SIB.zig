@@ -36,10 +36,18 @@ pub const FrequencyInfoDL_SIB = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FrequencyInfoDL_SIB) runtime.Er
     b.setPath("FrequencyInfoDL_SIB.frequencyBandList");
     try internal.encode_MultiFrequencyBandListNR_SIB(b, &v.frequency_band_list);
     b.setPath("FrequencyInfoDL_SIB.offsetToPointA");
-    try b.encodeConstrainedInt(@as(i64, v.offset_to_point_a), 0, 2199);
+    try b.encodeConstrainedInt(v.offset_to_point_a, 0, 2199);
     b.setPath("FrequencyInfoDL_SIB.scs-SpecificCarrierList");
     try runtime.encodeList(b, root.SCS_SpecificCarrier, v.scs_specific_carrier_list, 1, root.maxSCSs, false, internal.encode_SCS_SpecificCarrier);
 }
@@ -72,5 +80,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FrequencyInfoDL_SIB {
 
 pub fn validateImpl(v: *const FrequencyInfoDL_SIB) runtime.Error!void {
     _ = v;
-    return;
 }

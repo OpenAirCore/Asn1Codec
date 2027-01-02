@@ -5,25 +5,24 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUCCH_ConfigDedicated_r13_Tdd_AckNackFeedbackMode_r13 = enum(i64) { bundling = 0, multiplexing = 1, };
-pub const PUCCH_ConfigDedicated_r13_TwoAntennaPortActivatedPUCCH_Format1a1b_r13 = enum(i64) { true = 0, };
-pub const PUCCH_ConfigDedicated_r13_SimultaneousPUCCH_PUSCH_r13 = enum(i64) { true = 0, };
-pub const PUCCH_ConfigDedicated_r13_CodebooksizeDetermination_r13 = enum(i64) { dai = 0, cc = 1, };
-
 // PUCCH_ConfigDedicated_r13 is a SEQUENCE type
 pub const PUCCH_ConfigDedicated_r13 = struct {
+    pub const Tdd_AckNackFeedbackMode_r13Enum = enum(i64) { bundling = 0, multiplexing = 1, };
+    pub const TwoAntennaPortActivatedPUCCH_Format1a1b_r13Enum = enum(i64) { true = 0, };
+    pub const SimultaneousPUCCH_PUSCH_r13Enum = enum(i64) { true = 0, };
+    pub const CodebooksizeDetermination_r13Enum = enum(i64) { dai = 0, cc = 1, };
     ack_nack_repetition_r13: root.PUCCH_ConfigDedicated_r13_AckNackRepetition_r13 = .{ .none = {} },
-    tdd_ack_nack_feedback_mode_r13: ?PUCCH_ConfigDedicated_r13_Tdd_AckNackFeedbackMode_r13 = null,
+    tdd_ack_nack_feedback_mode_r13: ?PUCCH_ConfigDedicated_r13.Tdd_AckNackFeedbackMode_r13Enum = null,
     pucch_format_r13: ?root.PUCCH_ConfigDedicated_r13_Pucch_Format_r13 = null,
-    two_antenna_port_activated_pucch_format1a1b_r13: ?PUCCH_ConfigDedicated_r13_TwoAntennaPortActivatedPUCCH_Format1a1b_r13 = null,
-    simultaneous_pucch_pusch_r13: ?PUCCH_ConfigDedicated_r13_SimultaneousPUCCH_PUSCH_r13 = null,
+    two_antenna_port_activated_pucch_format1a1b_r13: ?PUCCH_ConfigDedicated_r13.TwoAntennaPortActivatedPUCCH_Format1a1b_r13Enum = null,
+    simultaneous_pucch_pusch_r13: ?PUCCH_ConfigDedicated_r13.SimultaneousPUCCH_PUSCH_r13Enum = null,
     n1_pucch_an_rep_p1_r13: ?i64 = null,
     npucch_param_r13: ?root.PUCCH_ConfigDedicated_r13_NPUCCH_Param_r13 = null,
     nka_pucch_param_r13: ?root.PUCCH_ConfigDedicated_r13_NkaPUCCH_Param_r13 = null,
     spatial_bundling_pucch_r13: bool = false,
     spatial_bundling_pusch_r13: bool = false,
     harq_timing_tdd_r13: bool = false,
-    codebooksize_determination_r13: ?PUCCH_ConfigDedicated_r13_CodebooksizeDetermination_r13 = null,
+    codebooksize_determination_r13: ?PUCCH_ConfigDedicated_r13.CodebooksizeDetermination_r13Enum = null,
     maximum_payload_coderate_r13: ?i64 = null,
     pucch_num_repetition_ce_r13: ?root.PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13 = null,
 
@@ -52,10 +51,18 @@ pub const PUCCH_ConfigDedicated_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -78,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigDedicated_r13) runt
     if (v.tdd_ack_nack_feedback_mode_r13 != null) {
         b.setPath("PUCCH_ConfigDedicated_r13.tdd-AckNackFeedbackMode-r13");
         if (v.tdd_ack_nack_feedback_mode_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_414: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_414, 2);
         }
@@ -86,14 +92,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigDedicated_r13) runt
     if (v.pucch_format_r13 != null) {
         b.setPath("PUCCH_ConfigDedicated_r13.pucch-Format-r13");
         if (v.pucch_format_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13(b, &val.*);
         }
     }
     if (v.two_antenna_port_activated_pucch_format1a1b_r13 != null) {
         b.setPath("PUCCH_ConfigDedicated_r13.twoAntennaPortActivatedPUCCH-Format1a1b-r13");
         if (v.two_antenna_port_activated_pucch_format1a1b_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_415: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_415, 1);
         }
@@ -101,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigDedicated_r13) runt
     if (v.simultaneous_pucch_pusch_r13 != null) {
         b.setPath("PUCCH_ConfigDedicated_r13.simultaneousPUCCH-PUSCH-r13");
         if (v.simultaneous_pucch_pusch_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_416: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_416, 1);
         }
@@ -109,21 +112,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigDedicated_r13) runt
     if (v.n1_pucch_an_rep_p1_r13 != null) {
         b.setPath("PUCCH_ConfigDedicated_r13.n1PUCCH-AN-RepP1-r13");
         if (v.n1_pucch_an_rep_p1_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 2047);
+            try b.encodeConstrainedInt(val.*, 0, 2047);
         }
     }
     if (v.npucch_param_r13 != null) {
         b.setPath("PUCCH_ConfigDedicated_r13.nPUCCH-Param-r13");
         if (v.npucch_param_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUCCH_ConfigDedicated_r13_NPUCCH_Param_r13(b, &val.*);
         }
     }
     if (v.nka_pucch_param_r13 != null) {
         b.setPath("PUCCH_ConfigDedicated_r13.nkaPUCCH-Param-r13");
         if (v.nka_pucch_param_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUCCH_ConfigDedicated_r13_NkaPUCCH_Param_r13(b, &val.*);
         }
     }
@@ -136,7 +136,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigDedicated_r13) runt
     if (v.codebooksize_determination_r13 != null) {
         b.setPath("PUCCH_ConfigDedicated_r13.codebooksizeDetermination-r13");
         if (v.codebooksize_determination_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_417: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_417, 2);
         }
@@ -144,14 +143,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigDedicated_r13) runt
     if (v.maximum_payload_coderate_r13 != null) {
         b.setPath("PUCCH_ConfigDedicated_r13.maximumPayloadCoderate-r13");
         if (v.maximum_payload_coderate_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 7);
+            try b.encodeConstrainedInt(val.*, 0, 7);
         }
     }
     if (v.pucch_num_repetition_ce_r13 != null) {
         b.setPath("PUCCH_ConfigDedicated_r13.pucch-NumRepetitionCE-r13");
         if (v.pucch_num_repetition_ce_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUCCH_ConfigDedicated_r13_Pucch_NumRepetitionCE_r13(b, &val.*);
         }
     }
@@ -246,5 +243,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigDedicated_r13 {
 
 pub fn validateImpl(v: *const PUCCH_ConfigDedicated_r13) runtime.Error!void {
     _ = v;
-    return;
 }

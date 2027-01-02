@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CSI_RS_IM_ReceptionForFeedback_MaxConfigNumberCSI_IM_PerCC = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, };
 
 // CSI_RS_IM_ReceptionForFeedback is a SEQUENCE type
 pub const CSI_RS_IM_ReceptionForFeedback = struct {
+    pub const MaxConfigNumberCSI_IM_PerCCEnum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, };
     max_config_number_nzp_csi_rs_per_cc: i64 = 0,
     max_config_number_ports_across_nzp_csi_rs_per_cc: i64 = 0,
-    max_config_number_csi_im_per_cc: CSI_RS_IM_ReceptionForFeedback_MaxConfigNumberCSI_IM_PerCC = @as(CSI_RS_IM_ReceptionForFeedback_MaxConfigNumberCSI_IM_PerCC, .n1),
+    max_config_number_csi_im_per_cc: CSI_RS_IM_ReceptionForFeedback.MaxConfigNumberCSI_IM_PerCCEnum = .n1,
     max_number_simultaneous_nzp_csi_rs_per_cc: i64 = 0,
     total_number_ports_simultaneous_nzp_csi_rs_per_cc: i64 = 0,
 
@@ -40,10 +38,18 @@ pub const CSI_RS_IM_ReceptionForFeedback = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,16 +58,16 @@ pub const CSI_RS_IM_ReceptionForFeedback = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_IM_ReceptionForFeedback) runtime.Error!void {
     b.setPath("CSI_RS_IM_ReceptionForFeedback");
     b.setPath("CSI_RS_IM_ReceptionForFeedback.maxConfigNumberNZP-CSI-RS-PerCC");
-    try b.encodeConstrainedInt(@as(i64, v.max_config_number_nzp_csi_rs_per_cc), 1, 64);
+    try b.encodeConstrainedInt(v.max_config_number_nzp_csi_rs_per_cc, 1, 64);
     b.setPath("CSI_RS_IM_ReceptionForFeedback.maxConfigNumberPortsAcrossNZP-CSI-RS-PerCC");
-    try b.encodeConstrainedInt(@as(i64, v.max_config_number_ports_across_nzp_csi_rs_per_cc), 2, 256);
+    try b.encodeConstrainedInt(v.max_config_number_ports_across_nzp_csi_rs_per_cc, 2, 256);
     b.setPath("CSI_RS_IM_ReceptionForFeedback.maxConfigNumberCSI-IM-PerCC");
     const _enum_int_1217: i64 = @intFromEnum(v.max_config_number_csi_im_per_cc);
     try b.encodeEnumerated(_enum_int_1217, 6);
     b.setPath("CSI_RS_IM_ReceptionForFeedback.maxNumberSimultaneousNZP-CSI-RS-PerCC");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_simultaneous_nzp_csi_rs_per_cc), 1, 64);
+    try b.encodeConstrainedInt(v.max_number_simultaneous_nzp_csi_rs_per_cc, 1, 64);
     b.setPath("CSI_RS_IM_ReceptionForFeedback.totalNumberPortsSimultaneousNZP-CSI-RS-PerCC");
-    try b.encodeConstrainedInt(@as(i64, v.total_number_ports_simultaneous_nzp_csi_rs_per_cc), 2, 256);
+    try b.encodeConstrainedInt(v.total_number_ports_simultaneous_nzp_csi_rs_per_cc, 2, 256);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_IM_ReceptionForFeedback {
@@ -85,5 +91,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_IM_ReceptionForFeedb
 
 pub fn validateImpl(v: *const CSI_RS_IM_ReceptionForFeedback) runtime.Error!void {
     _ = v;
-    return;
 }

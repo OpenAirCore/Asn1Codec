@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CSI_RS_ProcFrameworkForSRS is a SEQUENCE type
 pub const CSI_RS_ProcFrameworkForSRS = struct {
@@ -37,10 +36,18 @@ pub const CSI_RS_ProcFrameworkForSRS = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,13 +56,13 @@ pub const CSI_RS_ProcFrameworkForSRS = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ProcFrameworkForSRS) runtime.Error!void {
     b.setPath("CSI_RS_ProcFrameworkForSRS");
     b.setPath("CSI_RS_ProcFrameworkForSRS.maxNumberPeriodicSRS-AssocCSI-RS-PerBWP");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_periodic_srs_assoc_csi_rs_per_bwp), 1, 4);
+    try b.encodeConstrainedInt(v.max_number_periodic_srs_assoc_csi_rs_per_bwp, 1, 4);
     b.setPath("CSI_RS_ProcFrameworkForSRS.maxNumberAperiodicSRS-AssocCSI-RS-PerBWP");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_aperiodic_srs_assoc_csi_rs_per_bwp), 1, 4);
+    try b.encodeConstrainedInt(v.max_number_aperiodic_srs_assoc_csi_rs_per_bwp, 1, 4);
     b.setPath("CSI_RS_ProcFrameworkForSRS.maxNumberSP-SRS-AssocCSI-RS-PerBWP");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_sp_srs_assoc_csi_rs_per_bwp), 0, 4);
+    try b.encodeConstrainedInt(v.max_number_sp_srs_assoc_csi_rs_per_bwp, 0, 4);
     b.setPath("CSI_RS_ProcFrameworkForSRS.simultaneousSRS-AssocCSI-RS-PerCC");
-    try b.encodeConstrainedInt(@as(i64, v.simultaneous_srs_assoc_csi_rs_per_cc), 1, 8);
+    try b.encodeConstrainedInt(v.simultaneous_srs_assoc_csi_rs_per_cc, 1, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ProcFrameworkForSRS {
@@ -77,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ProcFrameworkForSRS 
 
 pub fn validateImpl(v: *const CSI_RS_ProcFrameworkForSRS) runtime.Error!void {
     _ = v;
-    return;
 }

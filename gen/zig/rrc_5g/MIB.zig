@@ -5,20 +5,19 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MIB_SubCarrierSpacingCommon = enum(i64) { scs15or60 = 0, scs30or120 = 1, };
-pub const MIB_Dmrs_TypeA_Position = enum(i64) { pos2 = 0, pos3 = 1, };
-pub const MIB_CellBarred = enum(i64) { barred = 0, not_barred = 1, };
-pub const MIB_IntraFreqReselection = enum(i64) { allowed = 0, not_allowed = 1, };
-
 // MIB is a SEQUENCE type
 pub const MIB = struct {
+    pub const SubCarrierSpacingCommonEnum = enum(i64) { scs15or60 = 0, scs30or120 = 1, };
+    pub const Dmrs_TypeA_PositionEnum = enum(i64) { pos2 = 0, pos3 = 1, };
+    pub const CellBarredEnum = enum(i64) { barred = 0, not_barred = 1, };
+    pub const IntraFreqReselectionEnum = enum(i64) { allowed = 0, not_allowed = 1, };
     system_frame_number: runtime.BitString = .{},
-    sub_carrier_spacing_common: MIB_SubCarrierSpacingCommon = @as(MIB_SubCarrierSpacingCommon, .scs15or60),
+    sub_carrier_spacing_common: MIB.SubCarrierSpacingCommonEnum = .scs15or60,
     ssb_subcarrier_offset: i64 = 0,
-    dmrs_type_a_position: MIB_Dmrs_TypeA_Position = @as(MIB_Dmrs_TypeA_Position, .pos2),
+    dmrs_type_a_position: MIB.Dmrs_TypeA_PositionEnum = .pos2,
     pdcch_config_sib1: root.PDCCH_ConfigSIB1 = .{},
-    cell_barred: MIB_CellBarred = @as(MIB_CellBarred, .barred),
-    intra_freq_reselection: MIB_IntraFreqReselection = @as(MIB_IntraFreqReselection, .allowed),
+    cell_barred: MIB.CellBarredEnum = .barred,
+    intra_freq_reselection: MIB.IntraFreqReselectionEnum = .allowed,
     spare: runtime.BitString = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -46,10 +45,18 @@ pub const MIB = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIB) runtime.Error!void {
     const _enum_int_19: i64 = @intFromEnum(v.sub_carrier_spacing_common);
     try b.encodeEnumerated(_enum_int_19, 2);
     b.setPath("MIB.ssb-SubcarrierOffset");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_subcarrier_offset), 0, 15);
+    try b.encodeConstrainedInt(v.ssb_subcarrier_offset, 0, 15);
     b.setPath("MIB.dmrs-TypeA-Position");
     const _enum_int_20: i64 = @intFromEnum(v.dmrs_type_a_position);
     try b.encodeEnumerated(_enum_int_20, 2);
@@ -106,5 +113,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIB {
 
 pub fn validateImpl(v: *const MIB) runtime.Error!void {
     _ = v;
-    return;
 }

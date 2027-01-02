@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // SI_OrPSI_GERAN is a CHOICE type
 pub const SI_OrPSI_GERAN = union(enum) {
     none: void,
-    si: *root.SystemInfoListGERAN,
-    psi: *root.SystemInfoListGERAN,
+    si: root.SystemInfoListGERAN,
+    psi: root.SystemInfoListGERAN,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,39 +36,37 @@ pub const SI_OrPSI_GERAN = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SI_OrPSI_GERANVariantIndex(v: *const SI_OrPSI_GERAN) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .si => 0,
-        .psi => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SI_OrPSI_GERAN) runtime.Error!void {
     b.setPath("SI_OrPSI_GERAN");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .si => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SI_OrPSI_GERAN.si");
-            try internal.encode_SystemInfoListGERAN(b, &payload.*);
+            try internal.encode_SystemInfoListGERAN(b, &payload);
             return;
         },
         .psi => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SI_OrPSI_GERAN.psi");
-            try internal.encode_SystemInfoListGERAN(b, &payload.*);
+            try internal.encode_SystemInfoListGERAN(b, &payload);
             return;
         },
     }
@@ -82,19 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SI_OrPSI_GERAN {
     switch (idx) {
         0 => {
             b.setPath("SI_OrPSI_GERAN.si");
-            var _val: root.SystemInfoListGERAN = undefined;
-            _val = try internal.decode_SystemInfoListGERAN(b);
-            const _ptr = try b.create(root.SystemInfoListGERAN);
-            _ptr.* = _val;
-            return .{ .si = _ptr };
+            return .{ .si = try internal.decode_SystemInfoListGERAN(b) };
         },
         1 => {
             b.setPath("SI_OrPSI_GERAN.psi");
-            var _val: root.SystemInfoListGERAN = undefined;
-            _val = try internal.decode_SystemInfoListGERAN(b);
-            const _ptr = try b.create(root.SystemInfoListGERAN);
-            _ptr.* = _val;
-            return .{ .psi = _ptr };
+            return .{ .psi = try internal.decode_SystemInfoListGERAN(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

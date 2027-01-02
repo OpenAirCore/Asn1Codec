@@ -37,10 +37,18 @@ pub const PathSwitchRequestAcknowledgeIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PathSwitchRequestAcknowledgeIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!void {
     b.setPath("PathSwitchRequestAcknowledgeIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AMF_UE_NGAP_ID(child, payload);
+            try internal.encode_AMF_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RAN_UE_NGAP_ID(child, payload);
+            try internal.encode_RAN_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NewSecurityContextInd(child, payload);
+            try internal.encode_NewSecurityContextInd(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSessionResourceSwitchedList(child, payload);
+            try internal.encode_PDUSessionResourceSwitchedList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSessionResourceReleasedListPSAck(child, payload);
+            try internal.encode_PDUSessionResourceReleasedListPSAck(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AllowedNSSAI(child, payload);
+            try internal.encode_AllowedNSSAI(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RRCInactiveTransitionReportRequest(child, payload);
+            try internal.encode_RRCInactiveTransitionReportRequest(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RedirectionVoiceFallback(child, payload);
+            try internal.encode_RedirectionVoiceFallback(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -179,7 +187,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SRVCCOperationPossible(child, payload);
+            try internal.encode_SRVCCOperationPossible(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -188,7 +196,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Enhanced_CoverageRestriction(child, payload);
+            try internal.encode_Enhanced_CoverageRestriction(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -197,7 +205,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Extended_ConnectedTime(child, payload);
+            try internal.encode_Extended_ConnectedTime(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -260,7 +268,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CEmodeBrestricted(child, payload);
+            try internal.encode_CEmodeBrestricted(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -269,7 +277,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UE_UP_CIoT_Support(child, payload);
+            try internal.encode_UE_UP_CIoT_Support(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -278,7 +286,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UERadioCapabilityID(child, payload);
+            try internal.encode_UERadioCapabilityID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -287,7 +295,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MDTPLMNList(child, payload);
+            try internal.encode_MDTPLMNList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -328,7 +336,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
     var v: PathSwitchRequestAcknowledgeIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.AMF_UE_NGAP_ID");
@@ -336,11 +344,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(child);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .amf_ue_ngap_id = ptr };
+            v.value = .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.RAN_UE_NGAP_ID");
@@ -348,11 +352,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(child);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .ran_ue_ngap_id = ptr };
+            v.value = .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_UESecurityCapabilities => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.UESecurityCapabilities");
@@ -360,10 +360,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UESecurityCapabilities = undefined;
-            val_tmp = try internal.decode_UESecurityCapabilities(child);
             const ptr = try b.create(root.UESecurityCapabilities);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UESecurityCapabilities(child);
             v.value = .{ .ue_security_capabilities = ptr };
         },
         root.ProtocolIEID_id_SecurityContext => {
@@ -372,10 +370,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SecurityContext = undefined;
-            val_tmp = try internal.decode_SecurityContext(child);
             const ptr = try b.create(root.SecurityContext);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecurityContext(child);
             v.value = .{ .security_context = ptr };
         },
         root.ProtocolIEID_id_NewSecurityContextInd => {
@@ -384,11 +380,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NewSecurityContextInd = undefined;
-            val_tmp = try internal.decode_NewSecurityContextInd(child);
-            const ptr = try b.create(root.NewSecurityContextInd);
-            ptr.* = val_tmp;
-            v.value = .{ .new_security_context_ind = ptr };
+            v.value = .{ .new_security_context_ind = try internal.decode_NewSecurityContextInd(child) };
         },
         root.ProtocolIEID_id_PDUSessionResourceSwitchedList => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.PDUSessionResourceSwitchedList");
@@ -396,11 +388,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionResourceSwitchedList = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceSwitchedList(child);
-            const ptr = try b.create(root.PDUSessionResourceSwitchedList);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_session_resource_switched_list = ptr };
+            v.value = .{ .pdu_session_resource_switched_list = try internal.decode_PDUSessionResourceSwitchedList(child) };
         },
         root.ProtocolIEID_id_PDUSessionResourceReleasedListPSAck => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.PDUSessionResourceReleasedListPSAck");
@@ -408,11 +396,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionResourceReleasedListPSAck = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceReleasedListPSAck(child);
-            const ptr = try b.create(root.PDUSessionResourceReleasedListPSAck);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_session_resource_released_list_ps_ack = ptr };
+            v.value = .{ .pdu_session_resource_released_list_ps_ack = try internal.decode_PDUSessionResourceReleasedListPSAck(child) };
         },
         root.ProtocolIEID_id_AllowedNSSAI => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.AllowedNSSAI");
@@ -420,11 +404,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AllowedNSSAI = undefined;
-            val_tmp = try internal.decode_AllowedNSSAI(child);
-            const ptr = try b.create(root.AllowedNSSAI);
-            ptr.* = val_tmp;
-            v.value = .{ .allowed_nssai = ptr };
+            v.value = .{ .allowed_nssai = try internal.decode_AllowedNSSAI(child) };
         },
         root.ProtocolIEID_id_CoreNetworkAssistanceInformationForInactive => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.CoreNetworkAssistanceInformationForInactive");
@@ -432,10 +412,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CoreNetworkAssistanceInformationForInactive = undefined;
-            val_tmp = try internal.decode_CoreNetworkAssistanceInformationForInactive(child);
             const ptr = try b.create(root.CoreNetworkAssistanceInformationForInactive);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CoreNetworkAssistanceInformationForInactive(child);
             v.value = .{ .core_network_assistance_information_for_inactive = ptr };
         },
         root.ProtocolIEID_id_RRCInactiveTransitionReportRequest => {
@@ -444,11 +422,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RRCInactiveTransitionReportRequest = undefined;
-            val_tmp = try internal.decode_RRCInactiveTransitionReportRequest(child);
-            const ptr = try b.create(root.RRCInactiveTransitionReportRequest);
-            ptr.* = val_tmp;
-            v.value = .{ .rrc_inactive_transition_report_request = ptr };
+            v.value = .{ .rrc_inactive_transition_report_request = try internal.decode_RRCInactiveTransitionReportRequest(child) };
         },
         root.ProtocolIEID_id_CriticalityDiagnostics => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.CriticalityDiagnostics");
@@ -456,10 +430,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(child);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(child);
             v.value = .{ .criticality_diagnostics = ptr };
         },
         root.ProtocolIEID_id_RedirectionVoiceFallback => {
@@ -468,11 +440,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RedirectionVoiceFallback = undefined;
-            val_tmp = try internal.decode_RedirectionVoiceFallback(child);
-            const ptr = try b.create(root.RedirectionVoiceFallback);
-            ptr.* = val_tmp;
-            v.value = .{ .redirection_voice_fallback = ptr };
+            v.value = .{ .redirection_voice_fallback = try internal.decode_RedirectionVoiceFallback(child) };
         },
         root.ProtocolIEID_id_CNAssistedRANTuning => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.CNAssistedRANTuning");
@@ -480,10 +448,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CNAssistedRANTuning = undefined;
-            val_tmp = try internal.decode_CNAssistedRANTuning(child);
             const ptr = try b.create(root.CNAssistedRANTuning);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CNAssistedRANTuning(child);
             v.value = .{ .cn_assisted_ran_tuning = ptr };
         },
         root.ProtocolIEID_id_SRVCCOperationPossible => {
@@ -492,11 +458,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRVCCOperationPossible = undefined;
-            val_tmp = try internal.decode_SRVCCOperationPossible(child);
-            const ptr = try b.create(root.SRVCCOperationPossible);
-            ptr.* = val_tmp;
-            v.value = .{ .srvcc_operation_possible = ptr };
+            v.value = .{ .srvcc_operation_possible = try internal.decode_SRVCCOperationPossible(child) };
         },
         root.ProtocolIEID_id_Enhanced_CoverageRestriction => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.Enhanced_CoverageRestriction");
@@ -504,11 +466,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Enhanced_CoverageRestriction = undefined;
-            val_tmp = try internal.decode_Enhanced_CoverageRestriction(child);
-            const ptr = try b.create(root.Enhanced_CoverageRestriction);
-            ptr.* = val_tmp;
-            v.value = .{ .enhanced_coverage_restriction = ptr };
+            v.value = .{ .enhanced_coverage_restriction = try internal.decode_Enhanced_CoverageRestriction(child) };
         },
         root.ProtocolIEID_id_Extended_ConnectedTime => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.Extended_ConnectedTime");
@@ -516,11 +474,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Extended_ConnectedTime = undefined;
-            val_tmp = try internal.decode_Extended_ConnectedTime(child);
-            const ptr = try b.create(root.Extended_ConnectedTime);
-            ptr.* = val_tmp;
-            v.value = .{ .extended_connected_time = ptr };
+            v.value = .{ .extended_connected_time = try internal.decode_Extended_ConnectedTime(child) };
         },
         root.ProtocolIEID_id_UE_DifferentiationInfo => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.UE_DifferentiationInfo");
@@ -528,10 +482,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_DifferentiationInfo = undefined;
-            val_tmp = try internal.decode_UE_DifferentiationInfo(child);
             const ptr = try b.create(root.UE_DifferentiationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UE_DifferentiationInfo(child);
             v.value = .{ .ue_differentiation_info = ptr };
         },
         root.ProtocolIEID_id_NRV2XServicesAuthorized => {
@@ -540,10 +492,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NRV2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_NRV2XServicesAuthorized(child);
             const ptr = try b.create(root.NRV2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRV2XServicesAuthorized(child);
             v.value = .{ .nrv2_x_services_authorized = ptr };
         },
         root.ProtocolIEID_id_LTEV2XServicesAuthorized => {
@@ -552,10 +502,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTEV2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_LTEV2XServicesAuthorized(child);
             const ptr = try b.create(root.LTEV2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTEV2XServicesAuthorized(child);
             v.value = .{ .ltev2_x_services_authorized = ptr };
         },
         root.ProtocolIEID_id_NRUESidelinkAggregateMaximumBitrate => {
@@ -564,10 +512,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NRUESidelinkAggregateMaximumBitrate = undefined;
-            val_tmp = try internal.decode_NRUESidelinkAggregateMaximumBitrate(child);
             const ptr = try b.create(root.NRUESidelinkAggregateMaximumBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRUESidelinkAggregateMaximumBitrate(child);
             v.value = .{ .nrue_sidelink_aggregate_maximum_bitrate = ptr };
         },
         root.ProtocolIEID_id_LTEUESidelinkAggregateMaximumBitrate => {
@@ -576,10 +522,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTEUESidelinkAggregateMaximumBitrate = undefined;
-            val_tmp = try internal.decode_LTEUESidelinkAggregateMaximumBitrate(child);
             const ptr = try b.create(root.LTEUESidelinkAggregateMaximumBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTEUESidelinkAggregateMaximumBitrate(child);
             v.value = .{ .lteue_sidelink_aggregate_maximum_bitrate = ptr };
         },
         root.ProtocolIEID_id_PC5QoSParameters => {
@@ -588,10 +532,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PC5QoSParameters = undefined;
-            val_tmp = try internal.decode_PC5QoSParameters(child);
             const ptr = try b.create(root.PC5QoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PC5QoSParameters(child);
             v.value = .{ .pc5_qo_s_parameters = ptr };
         },
         root.ProtocolIEID_id_CEmodeBrestricted => {
@@ -600,11 +542,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CEmodeBrestricted = undefined;
-            val_tmp = try internal.decode_CEmodeBrestricted(child);
-            const ptr = try b.create(root.CEmodeBrestricted);
-            ptr.* = val_tmp;
-            v.value = .{ .c_emode_brestricted = ptr };
+            v.value = .{ .c_emode_brestricted = try internal.decode_CEmodeBrestricted(child) };
         },
         root.ProtocolIEID_id_UE_UP_CIoT_Support => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.UE_UP_CIoT_Support");
@@ -612,11 +550,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_UP_CIoT_Support = undefined;
-            val_tmp = try internal.decode_UE_UP_CIoT_Support(child);
-            const ptr = try b.create(root.UE_UP_CIoT_Support);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_up_c_io_t_support = ptr };
+            v.value = .{ .ue_up_c_io_t_support = try internal.decode_UE_UP_CIoT_Support(child) };
         },
         root.ProtocolIEID_id_UERadioCapabilityID => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.UERadioCapabilityID");
@@ -624,11 +558,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try internal.decode_UERadioCapabilityID(child);
-            const ptr = try b.create(root.UERadioCapabilityID);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_radio_capability_id = ptr };
+            v.value = .{ .ue_radio_capability_id = try internal.decode_UERadioCapabilityID(child) };
         },
         root.ProtocolIEID_id_ManagementBasedMDTPLMNList => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.MDTPLMNList");
@@ -636,11 +566,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MDTPLMNList = undefined;
-            val_tmp = try internal.decode_MDTPLMNList(child);
-            const ptr = try b.create(root.MDTPLMNList);
-            ptr.* = val_tmp;
-            v.value = .{ .mdtplmn_list = ptr };
+            v.value = .{ .mdtplmn_list = try internal.decode_MDTPLMNList(child) };
         },
         root.ProtocolIEID_id_TimeSyncAssistanceInfo => {
             b.setPath("PathSwitchRequestAcknowledgeIEs.value.TimeSyncAssistanceInfo");
@@ -648,10 +574,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TimeSyncAssistanceInfo = undefined;
-            val_tmp = try internal.decode_TimeSyncAssistanceInfo(child);
             const ptr = try b.create(root.TimeSyncAssistanceInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TimeSyncAssistanceInfo(child);
             v.value = .{ .time_sync_assistance_info = ptr };
         },
         root.ProtocolIEID_id_FiveG_ProSeAuthorized => {
@@ -660,10 +584,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.FiveG_ProSeAuthorized = undefined;
-            val_tmp = try internal.decode_FiveG_ProSeAuthorized(child);
             const ptr = try b.create(root.FiveG_ProSeAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_FiveG_ProSeAuthorized(child);
             v.value = .{ .five_g_pro_se_authorized = ptr };
         },
         root.ProtocolIEID_id_FiveG_ProSeUEPC5AggregateMaximumBitRate => {
@@ -672,10 +594,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NRUESidelinkAggregateMaximumBitrate = undefined;
-            val_tmp = try internal.decode_NRUESidelinkAggregateMaximumBitrate(child);
             const ptr = try b.create(root.NRUESidelinkAggregateMaximumBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRUESidelinkAggregateMaximumBitrate(child);
             v.value = .{ .nrue_sidelink_aggregate_maximum_bitrate = ptr };
         },
         root.ProtocolIEID_id_FiveG_ProSePC5QoSParameters => {
@@ -684,10 +604,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.FiveG_ProSePC5QoSParameters = undefined;
-            val_tmp = try internal.decode_FiveG_ProSePC5QoSParameters(child);
             const ptr = try b.create(root.FiveG_ProSePC5QoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_FiveG_ProSePC5QoSParameters(child);
             v.value = .{ .five_g_pro_se_pc5_qo_s_parameters = ptr };
         },
         else => {
@@ -702,7 +620,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             switch (v.value) {
                 .amf_ue_ngap_id => |payload| {
-                    internal.validate_AMF_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_AMF_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -712,7 +630,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             switch (v.value) {
                 .ran_ue_ngap_id => |payload| {
-                    internal.validate_RAN_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAN_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -742,7 +660,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_NewSecurityContextInd => {
             switch (v.value) {
                 .new_security_context_ind => |payload| {
-                    internal.validate_NewSecurityContextInd(payload) catch return error.ConstraintViolation;
+                    internal.validate_NewSecurityContextInd(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -752,7 +670,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_PDUSessionResourceSwitchedList => {
             switch (v.value) {
                 .pdu_session_resource_switched_list => |payload| {
-                    internal.validate_PDUSessionResourceSwitchedList(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionResourceSwitchedList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -762,7 +680,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_PDUSessionResourceReleasedListPSAck => {
             switch (v.value) {
                 .pdu_session_resource_released_list_ps_ack => |payload| {
-                    internal.validate_PDUSessionResourceReleasedListPSAck(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionResourceReleasedListPSAck(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -772,7 +690,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_AllowedNSSAI => {
             switch (v.value) {
                 .allowed_nssai => |payload| {
-                    internal.validate_AllowedNSSAI(payload) catch return error.ConstraintViolation;
+                    internal.validate_AllowedNSSAI(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -792,7 +710,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_RRCInactiveTransitionReportRequest => {
             switch (v.value) {
                 .rrc_inactive_transition_report_request => |payload| {
-                    internal.validate_RRCInactiveTransitionReportRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_RRCInactiveTransitionReportRequest(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -812,7 +730,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_RedirectionVoiceFallback => {
             switch (v.value) {
                 .redirection_voice_fallback => |payload| {
-                    internal.validate_RedirectionVoiceFallback(payload) catch return error.ConstraintViolation;
+                    internal.validate_RedirectionVoiceFallback(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -832,7 +750,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_SRVCCOperationPossible => {
             switch (v.value) {
                 .srvcc_operation_possible => |payload| {
-                    internal.validate_SRVCCOperationPossible(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRVCCOperationPossible(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -842,7 +760,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_Enhanced_CoverageRestriction => {
             switch (v.value) {
                 .enhanced_coverage_restriction => |payload| {
-                    internal.validate_Enhanced_CoverageRestriction(payload) catch return error.ConstraintViolation;
+                    internal.validate_Enhanced_CoverageRestriction(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -852,7 +770,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_Extended_ConnectedTime => {
             switch (v.value) {
                 .extended_connected_time => |payload| {
-                    internal.validate_Extended_ConnectedTime(payload) catch return error.ConstraintViolation;
+                    internal.validate_Extended_ConnectedTime(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -922,7 +840,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_CEmodeBrestricted => {
             switch (v.value) {
                 .c_emode_brestricted => |payload| {
-                    internal.validate_CEmodeBrestricted(payload) catch return error.ConstraintViolation;
+                    internal.validate_CEmodeBrestricted(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -932,7 +850,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_UE_UP_CIoT_Support => {
             switch (v.value) {
                 .ue_up_c_io_t_support => |payload| {
-                    internal.validate_UE_UP_CIoT_Support(payload) catch return error.ConstraintViolation;
+                    internal.validate_UE_UP_CIoT_Support(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -942,7 +860,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_UERadioCapabilityID => {
             switch (v.value) {
                 .ue_radio_capability_id => |payload| {
-                    internal.validate_UERadioCapabilityID(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERadioCapabilityID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -952,7 +870,7 @@ pub fn validateImpl(v: *const PathSwitchRequestAcknowledgeIEs) runtime.Error!voi
         root.ProtocolIEID_id_ManagementBasedMDTPLMNList => {
             switch (v.value) {
                 .mdtplmn_list => |payload| {
-                    internal.validate_MDTPLMNList(payload) catch return error.ConstraintViolation;
+                    internal.validate_MDTPLMNList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

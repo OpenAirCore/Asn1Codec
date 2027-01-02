@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PUCCH_Group_Config_r17_Fr1_FR1_NonSharedTDD_r17 = enum(i64) { supported = 0, };
-pub const PUCCH_Group_Config_r17_Fr2_FR2_NonSharedTDD_r17 = enum(i64) { supported = 0, };
-pub const PUCCH_Group_Config_r17_Fr1_FR2_NonSharedTDD_r17 = enum(i64) { supported = 0, };
 
 // PUCCH_Group_Config_r17 is a SEQUENCE type
 pub const PUCCH_Group_Config_r17 = struct {
-    fr1_fr1_non_shared_tdd_r17: ?PUCCH_Group_Config_r17_Fr1_FR1_NonSharedTDD_r17 = null,
-    fr2_fr2_non_shared_tdd_r17: ?PUCCH_Group_Config_r17_Fr2_FR2_NonSharedTDD_r17 = null,
-    fr1_fr2_non_shared_tdd_r17: ?PUCCH_Group_Config_r17_Fr1_FR2_NonSharedTDD_r17 = null,
+    pub const Fr1_FR1_NonSharedTDD_r17Enum = enum(i64) { supported = 0, };
+    pub const Fr2_FR2_NonSharedTDD_r17Enum = enum(i64) { supported = 0, };
+    pub const Fr1_FR2_NonSharedTDD_r17Enum = enum(i64) { supported = 0, };
+    fr1_fr1_non_shared_tdd_r17: ?PUCCH_Group_Config_r17.Fr1_FR1_NonSharedTDD_r17Enum = null,
+    fr2_fr2_non_shared_tdd_r17: ?PUCCH_Group_Config_r17.Fr2_FR2_NonSharedTDD_r17Enum = null,
+    fr1_fr2_non_shared_tdd_r17: ?PUCCH_Group_Config_r17.Fr1_FR2_NonSharedTDD_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const PUCCH_Group_Config_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Group_Config_r17) runtime
     if (v.fr1_fr1_non_shared_tdd_r17 != null) {
         b.setPath("PUCCH_Group_Config_r17.fr1-FR1-NonSharedTDD-r17");
         if (v.fr1_fr1_non_shared_tdd_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_794: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_794, 1);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Group_Config_r17) runtime
     if (v.fr2_fr2_non_shared_tdd_r17 != null) {
         b.setPath("PUCCH_Group_Config_r17.fr2-FR2-NonSharedTDD-r17");
         if (v.fr2_fr2_non_shared_tdd_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_795: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_795, 1);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Group_Config_r17) runtime
     if (v.fr1_fr2_non_shared_tdd_r17 != null) {
         b.setPath("PUCCH_Group_Config_r17.fr1-FR2-NonSharedTDD-r17");
         if (v.fr1_fr2_non_shared_tdd_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_796: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_796, 1);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_Group_Config_r17 {
 
 pub fn validateImpl(v: *const PUCCH_Group_Config_r17) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const NTN_Parameters_v1900_Ntn_MO_CB_Msg3_EDT_UP_r19 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_v1900_Ntn_SF_Mode_r19 = enum(i64) { supported = 0, };
 
 // NTN_Parameters_v1900 is a SEQUENCE type
 pub const NTN_Parameters_v1900 = struct {
-    ntn_mo_cb_msg3_edt_up_r19: ?NTN_Parameters_v1900_Ntn_MO_CB_Msg3_EDT_UP_r19 = null,
-    ntn_sf_mode_r19: ?NTN_Parameters_v1900_Ntn_SF_Mode_r19 = null,
+    pub const Ntn_MO_CB_Msg3_EDT_UP_r19Enum = enum(i64) { supported = 0, };
+    pub const Ntn_SF_Mode_r19Enum = enum(i64) { supported = 0, };
+    ntn_mo_cb_msg3_edt_up_r19: ?NTN_Parameters_v1900.Ntn_MO_CB_Msg3_EDT_UP_r19Enum = null,
+    ntn_sf_mode_r19: ?NTN_Parameters_v1900.Ntn_SF_Mode_r19Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const NTN_Parameters_v1900 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_v1900) runtime.E
     if (v.ntn_mo_cb_msg3_edt_up_r19 != null) {
         b.setPath("NTN_Parameters_v1900.ntn-MO-CB-Msg3-EDT-UP-r19");
         if (v.ntn_mo_cb_msg3_edt_up_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_729: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_729, 1);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_v1900) runtime.E
     if (v.ntn_sf_mode_r19 != null) {
         b.setPath("NTN_Parameters_v1900.ntn-SF-Mode-r19");
         if (v.ntn_sf_mode_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_730: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_730, 1);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NTN_Parameters_v1900 {
 
 pub fn validateImpl(v: *const NTN_Parameters_v1900) runtime.Error!void {
     _ = v;
-    return;
 }

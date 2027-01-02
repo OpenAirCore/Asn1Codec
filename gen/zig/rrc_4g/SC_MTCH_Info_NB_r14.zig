@@ -5,22 +5,21 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SC_MTCH_Info_NB_r14_Npdcch_NPDSCH_MaxTBS_SC_MTCH_r14 = enum(i64) { n680 = 0, n2536 = 1, };
-pub const SC_MTCH_Info_NB_r14_Npdcch_NumRepetitions_SC_MTCH_r14 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, r512 = 9, r1024 = 10, r2048 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-pub const SC_MTCH_Info_NB_r14_Npdcch_StartSF_SC_MTCH_r14 = enum(i64) { v1dot5 = 0, v2 = 1, v4 = 2, v8 = 3, v16 = 4, v32 = 5, v48 = 6, v64 = 7, };
-pub const SC_MTCH_Info_NB_r14_Npdcch_Offset_SC_MTCH_r14 = enum(i64) { zero = 0, one_eighth = 1, one_quarter = 2, three_eighth = 3, one_half = 4, five_eighth = 5, three_quarter = 6, seven_eighth = 7, };
-
 // SC_MTCH_Info_NB_r14 is a SEQUENCE type
 pub const SC_MTCH_Info_NB_r14 = struct {
+    pub const Npdcch_NPDSCH_MaxTBS_SC_MTCH_r14Enum = enum(i64) { n680 = 0, n2536 = 1, };
+    pub const Npdcch_NumRepetitions_SC_MTCH_r14Enum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, r512 = 9, r1024 = 10, r2048 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    pub const Npdcch_StartSF_SC_MTCH_r14Enum = enum(i64) { v1dot5 = 0, v2 = 1, v4 = 2, v8 = 3, v16 = 4, v32 = 5, v48 = 6, v64 = 7, };
+    pub const Npdcch_Offset_SC_MTCH_r14Enum = enum(i64) { zero = 0, one_eighth = 1, one_quarter = 2, three_eighth = 3, one_half = 4, five_eighth = 5, three_quarter = 6, seven_eighth = 7, };
     sc_mtch_carrier_config_r14: root.SC_MTCH_Info_NB_r14_Sc_mtch_CarrierConfig_r14 = .{ .none = {} },
     mbms_session_info_r14: root.MBMSSessionInfo_r13 = .{},
     g_rnti_r14: runtime.BitString = .{},
     sc_mtch_scheduling_info_r14: ?root.SC_MTCH_SchedulingInfo_NB_r14 = null,
     sc_mtch_neighbour_cell_r14: ?runtime.BitString = null,
-    npdcch_npdsch_max_tbs_sc_mtch_r14: SC_MTCH_Info_NB_r14_Npdcch_NPDSCH_MaxTBS_SC_MTCH_r14 = @as(SC_MTCH_Info_NB_r14_Npdcch_NPDSCH_MaxTBS_SC_MTCH_r14, .n680),
-    npdcch_num_repetitions_sc_mtch_r14: SC_MTCH_Info_NB_r14_Npdcch_NumRepetitions_SC_MTCH_r14 = @as(SC_MTCH_Info_NB_r14_Npdcch_NumRepetitions_SC_MTCH_r14, .r1),
-    npdcch_start_sf_sc_mtch_r14: SC_MTCH_Info_NB_r14_Npdcch_StartSF_SC_MTCH_r14 = @as(SC_MTCH_Info_NB_r14_Npdcch_StartSF_SC_MTCH_r14, .v1dot5),
-    npdcch_offset_sc_mtch_r14: SC_MTCH_Info_NB_r14_Npdcch_Offset_SC_MTCH_r14 = @as(SC_MTCH_Info_NB_r14_Npdcch_Offset_SC_MTCH_r14, .zero),
+    npdcch_npdsch_max_tbs_sc_mtch_r14: SC_MTCH_Info_NB_r14.Npdcch_NPDSCH_MaxTBS_SC_MTCH_r14Enum = .n680,
+    npdcch_num_repetitions_sc_mtch_r14: SC_MTCH_Info_NB_r14.Npdcch_NumRepetitions_SC_MTCH_r14Enum = .r1,
+    npdcch_start_sf_sc_mtch_r14: SC_MTCH_Info_NB_r14.Npdcch_StartSF_SC_MTCH_r14Enum = .v1dot5,
+    npdcch_offset_sc_mtch_r14: SC_MTCH_Info_NB_r14.Npdcch_Offset_SC_MTCH_r14Enum = .zero,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -50,10 +49,18 @@ pub const SC_MTCH_Info_NB_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -74,14 +81,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SC_MTCH_Info_NB_r14) runtime.Er
     if (v.sc_mtch_scheduling_info_r14 != null) {
         b.setPath("SC_MTCH_Info_NB_r14.sc-mtch-SchedulingInfo-r14");
         if (v.sc_mtch_scheduling_info_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SC_MTCH_SchedulingInfo_NB_r14(b, &val.*);
         }
     }
     if (v.sc_mtch_neighbour_cell_r14 != null) {
         b.setPath("SC_MTCH_Info_NB_r14.sc-mtch-NeighbourCell-r14");
         if (v.sc_mtch_neighbour_cell_r14) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 8, 8, 8);
         }
     }
@@ -105,12 +110,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SC_MTCH_Info_NB_r14) runtime.Er
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -167,7 +167,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SC_MTCH_Info_NB_r14 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -177,7 +177,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SC_MTCH_Info_NB_r14 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -189,5 +188,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SC_MTCH_Info_NB_r14 {
 
 pub fn validateImpl(v: *const SC_MTCH_Info_NB_r14) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_PrsProcessingType_r19 = enum(i64) { type1_a = 0, type1_b = 1, type2 = 2, };
-pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_Ppw_dl_PRS_BufferType_r19 = enum(i64) { type1 = 0, type2 = 1, _, };
-
 // PRS_ProcessingCapabilityOutsideMGinPPWperType_r19 is a SEQUENCE type
 pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r19 = struct {
-    prs_processing_type_r19: PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_PrsProcessingType_r19 = @as(PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_PrsProcessingType_r19, .type1_a),
-    ppw_dl_prs_buffer_type_r19: PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_Ppw_dl_PRS_BufferType_r19 = @as(PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_Ppw_dl_PRS_BufferType_r19, .type1),
+    pub const PrsProcessingType_r19Enum = enum(i64) { type1_a = 0, type1_b = 1, type2 = 2, };
+    pub const Ppw_dl_PRS_BufferType_r19Enum = enum(i64) { type1 = 0, type2 = 1, _, };
+    prs_processing_type_r19: PRS_ProcessingCapabilityOutsideMGinPPWperType_r19.PrsProcessingType_r19Enum = .type1_a,
+    ppw_dl_prs_buffer_type_r19: PRS_ProcessingCapabilityOutsideMGinPPWperType_r19.Ppw_dl_PRS_BufferType_r19Enum = .type1,
     ppw_duration_of_prs_processing1_r19: ?root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_Ppw_durationOfPRS_Processing1_r19 = null,
     ppw_duration_of_prs_processing2_r19: ?root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_Ppw_durationOfPRS_Processing2_r19 = null,
     ppw_max_num_of_dl_prs_res_processed_per_slot_r19: root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_Ppw_maxNumOfDL_PRS_ResProcessedPerSlot_r19 = .{},
@@ -45,10 +44,18 @@ pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -76,14 +83,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityOutside
     if (v.ppw_duration_of_prs_processing1_r19 != null) {
         b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r19.ppw-durationOfPRS-Processing1-r19");
         if (v.ppw_duration_of_prs_processing1_r19) |*val| {
-            runtime.ignore(val);
             try internal.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_Ppw_durationOfPRS_Processing1_r19(b, &val.*);
         }
     }
     if (v.ppw_duration_of_prs_processing2_r19 != null) {
         b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r19.ppw-durationOfPRS-Processing2-r19");
         if (v.ppw_duration_of_prs_processing2_r19) |*val| {
-            runtime.ignore(val);
             try internal.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_Ppw_durationOfPRS_Processing2_r19(b, &val.*);
         }
     }
@@ -92,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityOutside
     if (v.ppw_max_num_of_dl_bandwidth_r19 != null) {
         b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r19.ppw-maxNumOfDL-Bandwidth-r19");
         if (v.ppw_max_num_of_dl_bandwidth_r19) |*val| {
-            runtime.ignore(val);
             try internal.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r19_Ppw_maxNumOfDL_Bandwidth_r19(b, &val.*);
         }
     }
@@ -104,12 +108,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityOutside
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -172,7 +171,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityOut
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -182,7 +181,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityOut
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -194,5 +192,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityOut
 
 pub fn validateImpl(v: *const PRS_ProcessingCapabilityOutsideMGinPPWperType_r19) runtime.Error!void {
     _ = v;
-    return;
 }

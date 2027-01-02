@@ -3,21 +3,19 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SoundingRS_UL_ConfigDedicated_Setup_Srs_Bandwidth = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
-pub const SoundingRS_UL_ConfigDedicated_Setup_Srs_HoppingBandwidth = enum(i64) { hbw0 = 0, hbw1 = 1, hbw2 = 2, hbw3 = 3, };
-pub const SoundingRS_UL_ConfigDedicated_Setup_CyclicShift = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, };
 
 // SoundingRS_UL_ConfigDedicated_Setup is a SEQUENCE type
 pub const SoundingRS_UL_ConfigDedicated_Setup = struct {
-    srs_bandwidth: SoundingRS_UL_ConfigDedicated_Setup_Srs_Bandwidth = @as(SoundingRS_UL_ConfigDedicated_Setup_Srs_Bandwidth, .bw0),
-    srs_hopping_bandwidth: SoundingRS_UL_ConfigDedicated_Setup_Srs_HoppingBandwidth = @as(SoundingRS_UL_ConfigDedicated_Setup_Srs_HoppingBandwidth, .hbw0),
+    pub const Srs_BandwidthEnum = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
+    pub const Srs_HoppingBandwidthEnum = enum(i64) { hbw0 = 0, hbw1 = 1, hbw2 = 2, hbw3 = 3, };
+    pub const CyclicShiftEnum = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, };
+    srs_bandwidth: SoundingRS_UL_ConfigDedicated_Setup.Srs_BandwidthEnum = .bw0,
+    srs_hopping_bandwidth: SoundingRS_UL_ConfigDedicated_Setup.Srs_HoppingBandwidthEnum = .hbw0,
     freq_domain_position: i64 = 0,
     duration: bool = false,
     srs_config_index: i64 = 0,
     transmission_comb: i64 = 0,
-    cyclic_shift: SoundingRS_UL_ConfigDedicated_Setup_CyclicShift = @as(SoundingRS_UL_ConfigDedicated_Setup_CyclicShift, .cs0),
+    cyclic_shift: SoundingRS_UL_ConfigDedicated_Setup.CyclicShiftEnum = .cs0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +42,18 @@ pub const SoundingRS_UL_ConfigDedicated_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,13 +68,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SoundingRS_UL_ConfigDedicated_S
     const _enum_int_1775: i64 = @intFromEnum(v.srs_hopping_bandwidth);
     try b.encodeEnumerated(_enum_int_1775, 4);
     b.setPath("SoundingRS_UL_ConfigDedicated_Setup.freqDomainPosition");
-    try b.encodeConstrainedInt(@as(i64, v.freq_domain_position), 0, 23);
+    try b.encodeConstrainedInt(v.freq_domain_position, 0, 23);
     b.setPath("SoundingRS_UL_ConfigDedicated_Setup.duration");
     try b.encodeBoolean(v.duration);
     b.setPath("SoundingRS_UL_ConfigDedicated_Setup.srs-ConfigIndex");
-    try b.encodeConstrainedInt(@as(i64, v.srs_config_index), 0, 1023);
+    try b.encodeConstrainedInt(v.srs_config_index, 0, 1023);
     b.setPath("SoundingRS_UL_ConfigDedicated_Setup.transmissionComb");
-    try b.encodeConstrainedInt(@as(i64, v.transmission_comb), 0, 1);
+    try b.encodeConstrainedInt(v.transmission_comb, 0, 1);
     b.setPath("SoundingRS_UL_ConfigDedicated_Setup.cyclicShift");
     const _enum_int_1776: i64 = @intFromEnum(v.cyclic_shift);
     try b.encodeEnumerated(_enum_int_1776, 8);
@@ -99,5 +105,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SoundingRS_UL_ConfigDedicat
 
 pub fn validateImpl(v: *const SoundingRS_UL_ConfigDedicated_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

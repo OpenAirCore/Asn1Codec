@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ActiveULBWP_SubcarrierSpacing = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, k_hz480 = 4, k_hz960 = 5, _, };
-pub const ActiveULBWP_CyclicPrefix = enum(i64) { normal = 0, extended = 1, };
-pub const ActiveULBWP_Shift7dot5kHz = enum(i64) { true = 0, _, };
-
 // ActiveULBWP is a SEQUENCE type
 pub const ActiveULBWP = struct {
+    pub const SubcarrierSpacingEnum = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, k_hz480 = 4, k_hz960 = 5, _, };
+    pub const CyclicPrefixEnum = enum(i64) { normal = 0, extended = 1, };
+    pub const Shift7dot5kHzEnum = enum(i64) { true = 0, _, };
     location_and_bandwidth: i64 = 0,
-    subcarrier_spacing: ActiveULBWP_SubcarrierSpacing = @as(ActiveULBWP_SubcarrierSpacing, .k_hz15),
-    cyclic_prefix: ActiveULBWP_CyclicPrefix = @as(ActiveULBWP_CyclicPrefix, .normal),
+    subcarrier_spacing: ActiveULBWP.SubcarrierSpacingEnum = .k_hz15,
+    cyclic_prefix: ActiveULBWP.CyclicPrefixEnum = .normal,
     tx_direct_current_location: i64 = 0,
-    shift7dot5k_hz: ?ActiveULBWP_Shift7dot5kHz = null,
+    shift7dot5k_hz: ?ActiveULBWP.Shift7dot5kHzEnum = null,
     srs_config: root.SRSConfig = .{},
     ie_extensions: ?[]root.ActiveULBWP_ExtIEs = null,
 
@@ -44,10 +43,18 @@ pub const ActiveULBWP = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,7 +65,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ActiveULBWP) runtime.Error!void
     try b.encodeBoolean(v.shift7dot5k_hz != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("ActiveULBWP.locationAndBandwidth");
-    try b.encodeExtensibleInt(@as(i64, v.location_and_bandwidth), 0, 37949);
+    try b.encodeExtensibleInt(v.location_and_bandwidth, 0, 37949);
     b.setPath("ActiveULBWP.subcarrierSpacing");
     const _enum_int_7: i64 = @intFromEnum(v.subcarrier_spacing);
     if (_enum_int_7 < 4) {
@@ -72,11 +79,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ActiveULBWP) runtime.Error!void
     const _enum_int_8: i64 = @intFromEnum(v.cyclic_prefix);
     try b.encodeEnumerated(_enum_int_8, 2);
     b.setPath("ActiveULBWP.txDirectCurrentLocation");
-    try b.encodeExtensibleInt(@as(i64, v.tx_direct_current_location), 0, 3301);
+    try b.encodeExtensibleInt(v.tx_direct_current_location, 0, 3301);
     if (v.shift7dot5k_hz != null) {
         b.setPath("ActiveULBWP.shift7dot5kHz");
         if (v.shift7dot5k_hz) |*val| {
-            runtime.ignore(val);
             const _enum_int_9: i64 = @intFromEnum(val.*);
             if (_enum_int_9 < 1) {
                 try b.encodeBoolean(false);
@@ -92,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ActiveULBWP) runtime.Error!void
     if (v.ie_extensions != null) {
         b.setPath("ActiveULBWP.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.ActiveULBWP_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ActiveULBWP_ExtIEs);
         }
     }
@@ -147,5 +152,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ActiveULBWP {
 
 pub fn validateImpl(v: *const ActiveULBWP) runtime.Error!void {
     _ = v;
-    return;
 }

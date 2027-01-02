@@ -38,10 +38,18 @@ pub const TNLCapacityIndicator = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,17 +59,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TNLCapacityIndicator) runtime.E
     b.setPath("TNLCapacityIndicator");
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("TNLCapacityIndicator.dLTNLOfferedCapacity");
-    try b.encodeExtensibleInt(@as(i64, v.dltnl_offered_capacity), 1, 16777216);
+    try b.encodeExtensibleInt(v.dltnl_offered_capacity, 1, 16777216);
     b.setPath("TNLCapacityIndicator.dLTNLAvailableCapacity");
-    try b.encodeExtensibleInt(@as(i64, v.dltnl_available_capacity), 0, 100);
+    try b.encodeExtensibleInt(v.dltnl_available_capacity, 0, 100);
     b.setPath("TNLCapacityIndicator.uLTNLOfferedCapacity");
-    try b.encodeExtensibleInt(@as(i64, v.ultnl_offered_capacity), 1, 16777216);
+    try b.encodeExtensibleInt(v.ultnl_offered_capacity, 1, 16777216);
     b.setPath("TNLCapacityIndicator.uLTNLAvailableCapacity");
-    try b.encodeExtensibleInt(@as(i64, v.ultnl_available_capacity), 0, 100);
+    try b.encodeExtensibleInt(v.ultnl_available_capacity, 0, 100);
     if (v.ie_extensions != null) {
         b.setPath("TNLCapacityIndicator.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.TNLCapacityIndicator_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_TNLCapacityIndicator_ExtIEs);
         }
     }
@@ -93,5 +100,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TNLCapacityIndicator {
 
 pub fn validateImpl(v: *const TNLCapacityIndicator) runtime.Error!void {
     _ = v;
-    return;
 }

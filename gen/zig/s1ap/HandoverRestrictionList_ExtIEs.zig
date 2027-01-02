@@ -37,10 +37,18 @@ pub const HandoverRestrictionList_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const HandoverRestrictionList_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRestrictionList_ExtIEs) runtime.Error!void {
     b.setPath("HandoverRestrictionList_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRestrictionList_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NRrestrictioninEPSasSecondaryRAT(child, payload);
+            try internal.encode_NRrestrictioninEPSasSecondaryRAT(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRestrictionList_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UnlicensedSpectrumRestriction(child, payload);
+            try internal.encode_UnlicensedSpectrumRestriction(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRestrictionList_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CNTypeRestrictions(child, payload);
+            try internal.encode_CNTypeRestrictions(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRestrictionList_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NRrestrictionin5GS(child, payload);
+            try internal.encode_NRrestrictionin5GS(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRestrictionList_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PLMNidentity(child, payload);
+            try internal.encode_PLMNidentity(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRestrictionList_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RAT_Restrictions(child, payload);
+            try internal.encode_RAT_Restrictions(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -121,7 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
     var v: HandoverRestrictionList_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_NRrestrictioninEPSasSecondaryRAT => {
             b.setPath("HandoverRestrictionList_ExtIEs.extension.NRrestrictioninEPSasSecondaryRAT");
@@ -129,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NRrestrictioninEPSasSecondaryRAT = undefined;
-            val_tmp = try internal.decode_NRrestrictioninEPSasSecondaryRAT(child);
-            const ptr = try b.create(root.NRrestrictioninEPSasSecondaryRAT);
-            ptr.* = val_tmp;
-            v.extension = .{ .n_rrestrictionin_ep_sas_secondary_rat = ptr };
+            v.extension = .{ .n_rrestrictionin_ep_sas_secondary_rat = try internal.decode_NRrestrictioninEPSasSecondaryRAT(child) };
         },
         root.ProtocolIEID_id_UnlicensedSpectrumRestriction => {
             b.setPath("HandoverRestrictionList_ExtIEs.extension.UnlicensedSpectrumRestriction");
@@ -141,11 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UnlicensedSpectrumRestriction = undefined;
-            val_tmp = try internal.decode_UnlicensedSpectrumRestriction(child);
-            const ptr = try b.create(root.UnlicensedSpectrumRestriction);
-            ptr.* = val_tmp;
-            v.extension = .{ .unlicensed_spectrum_restriction = ptr };
+            v.extension = .{ .unlicensed_spectrum_restriction = try internal.decode_UnlicensedSpectrumRestriction(child) };
         },
         root.ProtocolIEID_id_CNTypeRestrictions => {
             b.setPath("HandoverRestrictionList_ExtIEs.extension.CNTypeRestrictions");
@@ -153,11 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CNTypeRestrictions = undefined;
-            val_tmp = try internal.decode_CNTypeRestrictions(child);
-            const ptr = try b.create(root.CNTypeRestrictions);
-            ptr.* = val_tmp;
-            v.extension = .{ .cn_type_restrictions = ptr };
+            v.extension = .{ .cn_type_restrictions = try internal.decode_CNTypeRestrictions(child) };
         },
         root.ProtocolIEID_id_NRrestrictionin5GS => {
             b.setPath("HandoverRestrictionList_ExtIEs.extension.NRrestrictionin5GS");
@@ -165,11 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NRrestrictionin5GS = undefined;
-            val_tmp = try internal.decode_NRrestrictionin5GS(child);
-            const ptr = try b.create(root.NRrestrictionin5GS);
-            ptr.* = val_tmp;
-            v.extension = .{ .n_rrestrictionin5_gs = ptr };
+            v.extension = .{ .n_rrestrictionin5_gs = try internal.decode_NRrestrictionin5GS(child) };
         },
         root.ProtocolIEID_id_LastNG_RANPLMNIdentity => {
             b.setPath("HandoverRestrictionList_ExtIEs.extension.PLMNidentity");
@@ -177,11 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PLMNidentity = undefined;
-            val_tmp = try internal.decode_PLMNidentity(child);
-            const ptr = try b.create(root.PLMNidentity);
-            ptr.* = val_tmp;
-            v.extension = .{ .plm_nidentity = ptr };
+            v.extension = .{ .plm_nidentity = try internal.decode_PLMNidentity(child) };
         },
         root.ProtocolIEID_id_RAT_Restrictions => {
             b.setPath("HandoverRestrictionList_ExtIEs.extension.RAT_Restrictions");
@@ -189,11 +177,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RAT_Restrictions = undefined;
-            val_tmp = try internal.decode_RAT_Restrictions(child);
-            const ptr = try b.create(root.RAT_Restrictions);
-            ptr.* = val_tmp;
-            v.extension = .{ .rat_restrictions = ptr };
+            v.extension = .{ .rat_restrictions = try internal.decode_RAT_Restrictions(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -207,7 +191,7 @@ pub fn validateImpl(v: *const HandoverRestrictionList_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_NRrestrictioninEPSasSecondaryRAT => {
             switch (v.extension) {
                 .n_rrestrictionin_ep_sas_secondary_rat => |payload| {
-                    internal.validate_NRrestrictioninEPSasSecondaryRAT(payload) catch return error.ConstraintViolation;
+                    internal.validate_NRrestrictioninEPSasSecondaryRAT(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -217,7 +201,7 @@ pub fn validateImpl(v: *const HandoverRestrictionList_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_UnlicensedSpectrumRestriction => {
             switch (v.extension) {
                 .unlicensed_spectrum_restriction => |payload| {
-                    internal.validate_UnlicensedSpectrumRestriction(payload) catch return error.ConstraintViolation;
+                    internal.validate_UnlicensedSpectrumRestriction(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -227,7 +211,7 @@ pub fn validateImpl(v: *const HandoverRestrictionList_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_CNTypeRestrictions => {
             switch (v.extension) {
                 .cn_type_restrictions => |payload| {
-                    internal.validate_CNTypeRestrictions(payload) catch return error.ConstraintViolation;
+                    internal.validate_CNTypeRestrictions(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -237,7 +221,7 @@ pub fn validateImpl(v: *const HandoverRestrictionList_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_NRrestrictionin5GS => {
             switch (v.extension) {
                 .n_rrestrictionin5_gs => |payload| {
-                    internal.validate_NRrestrictionin5GS(payload) catch return error.ConstraintViolation;
+                    internal.validate_NRrestrictionin5GS(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -247,7 +231,7 @@ pub fn validateImpl(v: *const HandoverRestrictionList_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_LastNG_RANPLMNIdentity => {
             switch (v.extension) {
                 .plm_nidentity => |payload| {
-                    internal.validate_PLMNidentity(payload) catch return error.ConstraintViolation;
+                    internal.validate_PLMNidentity(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -257,7 +241,7 @@ pub fn validateImpl(v: *const HandoverRestrictionList_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_RAT_Restrictions => {
             switch (v.extension) {
                 .rat_restrictions => |payload| {
-                    internal.validate_RAT_Restrictions(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAT_Restrictions(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

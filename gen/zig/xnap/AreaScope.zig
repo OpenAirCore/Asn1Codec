@@ -44,25 +44,22 @@ pub const AreaScope = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn AreaScopeVariantIndex(v: *const AreaScope) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .tai => 0,
-        .ran_node => 1,
-        .global_ng_ran_cell_id => 2,
-        .choice_extension => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScope) runtime.Error!void {
     b.setPath("AreaScope");
@@ -75,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScope) runtime.Error!void {
             return;
         },
         .tai => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("AreaScope.tai");
@@ -83,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScope) runtime.Error!void {
             return;
         },
         .ran_node => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("AreaScope.ran-node");
@@ -91,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScope) runtime.Error!void {
             return;
         },
         .global_ng_ran_cell_id => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("AreaScope.globalNG-RANCell-ID");
@@ -99,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScope) runtime.Error!void {
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("AreaScope.choice-extension");
@@ -140,24 +133,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaScope {
     switch (idx) {
         0 => {
             b.setPath("AreaScope.tai");
-            var _val: root.TAIinAreaScope = undefined;
-            _val = try internal.decode_TAIinAreaScope(b);
+            const _val = try internal.decode_TAIinAreaScope(b);
             const _ptr = try b.create(root.TAIinAreaScope);
             _ptr.* = _val;
             return .{ .tai = _ptr };
         },
         1 => {
             b.setPath("AreaScope.ran-node");
-            var _val: root.GlobalNG_RANNode_ID = undefined;
-            _val = try internal.decode_GlobalNG_RANNode_ID(b);
+            const _val = try internal.decode_GlobalNG_RANNode_ID(b);
             const _ptr = try b.create(root.GlobalNG_RANNode_ID);
             _ptr.* = _val;
             return .{ .ran_node = _ptr };
         },
         2 => {
             b.setPath("AreaScope.globalNG-RANCell-ID");
-            var _val: root.GlobalNG_RANCell_ID = undefined;
-            _val = try internal.decode_GlobalNG_RANCell_ID(b);
+            const _val = try internal.decode_GlobalNG_RANCell_ID(b);
             const _ptr = try b.create(root.GlobalNG_RANCell_ID);
             _ptr.* = _val;
             return .{ .global_ng_ran_cell_id = _ptr };

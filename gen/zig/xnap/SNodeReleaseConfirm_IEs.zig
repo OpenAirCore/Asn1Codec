@@ -37,10 +37,18 @@ pub const SNodeReleaseConfirm_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const SNodeReleaseConfirm_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeReleaseConfirm_IEs) runtime.Error!void {
     b.setPath("SNodeReleaseConfirm_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeReleaseConfirm_IEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NG_RANnodeUEXnAPID(child, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeReleaseConfirm_IEs {
     var v: SNodeReleaseConfirm_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_M_NG_RANnodeUEXnAPID => {
             b.setPath("SNodeReleaseConfirm_IEs.value.NG_RANnodeUEXnAPID");
@@ -111,11 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeReleaseConfirm_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_S_NG_RANnodeUEXnAPID => {
             b.setPath("SNodeReleaseConfirm_IEs.value.NG_RANnodeUEXnAPID");
@@ -123,11 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeReleaseConfirm_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_PDUSessionReleasedList_RelConf => {
             b.setPath("SNodeReleaseConfirm_IEs.value.PDUSessionReleasedList_RelConf");
@@ -135,10 +135,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeReleaseConfirm_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionReleasedList_RelConf = undefined;
-            val_tmp = try internal.decode_PDUSessionReleasedList_RelConf(child);
             const ptr = try b.create(root.PDUSessionReleasedList_RelConf);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PDUSessionReleasedList_RelConf(child);
             v.value = .{ .pdu_session_released_list_rel_conf = ptr };
         },
         root.ProtocolIEID_id_CriticalityDiagnostics => {
@@ -147,10 +145,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeReleaseConfirm_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(child);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(child);
             v.value = .{ .criticality_diagnostics = ptr };
         },
         root.ProtocolIEID_id_SCGUEHistoryInformation => {
@@ -159,10 +155,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeReleaseConfirm_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SCGUEHistoryInformation = undefined;
-            val_tmp = try internal.decode_SCGUEHistoryInformation(child);
             const ptr = try b.create(root.SCGUEHistoryInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SCGUEHistoryInformation(child);
             v.value = .{ .scgue_history_information = ptr };
         },
         else => {
@@ -177,7 +171,7 @@ pub fn validateImpl(v: *const SNodeReleaseConfirm_IEs) runtime.Error!void {
         root.ProtocolIEID_id_M_NG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -187,7 +181,7 @@ pub fn validateImpl(v: *const SNodeReleaseConfirm_IEs) runtime.Error!void {
         root.ProtocolIEID_id_S_NG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

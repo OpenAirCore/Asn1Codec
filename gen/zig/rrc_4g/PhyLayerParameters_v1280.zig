@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PhyLayerParameters_v1280_AlternativeTBS_Indices_r12 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_v1280 is a SEQUENCE type
 pub const PhyLayerParameters_v1280 = struct {
-    alternative_tbs_indices_r12: ?PhyLayerParameters_v1280_AlternativeTBS_Indices_r12 = null,
+    pub const AlternativeTBS_Indices_r12Enum = enum(i64) { supported = 0, };
+    alternative_tbs_indices_r12: ?PhyLayerParameters_v1280.AlternativeTBS_Indices_r12Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const PhyLayerParameters_v1280 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1280) runti
     if (v.alternative_tbs_indices_r12 != null) {
         b.setPath("PhyLayerParameters_v1280.alternativeTBS-Indices-r12");
         if (v.alternative_tbs_indices_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_775: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_775, 1);
         }
@@ -76,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1280 {
 
 pub fn validateImpl(v: *const PhyLayerParameters_v1280) runtime.Error!void {
     _ = v;
-    return;
 }

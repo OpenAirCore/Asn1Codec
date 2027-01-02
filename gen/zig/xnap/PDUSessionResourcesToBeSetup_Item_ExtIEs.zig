@@ -37,10 +37,18 @@ pub const PDUSessionResourcesToBeSetup_Item_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PDUSessionResourcesToBeSetup_Item_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourcesToBeSetup_Item_ExtIEs) runtime.Error!void {
     b.setPath("PDUSessionResourcesToBeSetup_Item_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourcesToBeSetup_It
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Additional_UL_NG_U_TNLatUPF_List(child, payload);
+            try internal.encode_Additional_UL_NG_U_TNLatUPF_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourcesToBeSetup_It
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSessionCommonNetworkInstance(child, payload);
+            try internal.encode_PDUSessionCommonNetworkInstance(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourcesToBeSetup_It
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MBS_SessionAssociatedInformation(child, payload);
+            try internal.encode_MBS_SessionAssociatedInformation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -112,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourcesToBeSetu
     var v: PDUSessionResourcesToBeSetup_Item_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_Additional_UL_NG_U_TNLatUPF_List => {
             b.setPath("PDUSessionResourcesToBeSetup_Item_ExtIEs.extension.Additional_UL_NG_U_TNLatUPF_List");
@@ -120,11 +128,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourcesToBeSetu
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Additional_UL_NG_U_TNLatUPF_List = undefined;
-            val_tmp = try internal.decode_Additional_UL_NG_U_TNLatUPF_List(child);
-            const ptr = try b.create(root.Additional_UL_NG_U_TNLatUPF_List);
-            ptr.* = val_tmp;
-            v.extension = .{ .additional_ul_ng_u_tn_lat_upf_list = ptr };
+            v.extension = .{ .additional_ul_ng_u_tn_lat_upf_list = try internal.decode_Additional_UL_NG_U_TNLatUPF_List(child) };
         },
         root.ProtocolIEID_id_PDUSessionCommonNetworkInstance => {
             b.setPath("PDUSessionResourcesToBeSetup_Item_ExtIEs.extension.PDUSessionCommonNetworkInstance");
@@ -132,11 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourcesToBeSetu
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionCommonNetworkInstance = undefined;
-            val_tmp = try internal.decode_PDUSessionCommonNetworkInstance(child);
-            const ptr = try b.create(root.PDUSessionCommonNetworkInstance);
-            ptr.* = val_tmp;
-            v.extension = .{ .pdu_session_common_network_instance = ptr };
+            v.extension = .{ .pdu_session_common_network_instance = try internal.decode_PDUSessionCommonNetworkInstance(child) };
         },
         root.ProtocolIEID_id_Redundant_UL_NG_U_TNLatUPF => {
             b.setPath("PDUSessionResourcesToBeSetup_Item_ExtIEs.extension.UPTransportLayerInformation");
@@ -144,10 +144,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourcesToBeSetu
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UPTransportLayerInformation = undefined;
-            val_tmp = try internal.decode_UPTransportLayerInformation(child);
             const ptr = try b.create(root.UPTransportLayerInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UPTransportLayerInformation(child);
             v.extension = .{ .up_transport_layer_information = ptr };
         },
         root.ProtocolIEID_id_Additional_Redundant_UL_NG_U_TNLatUPF_List => {
@@ -156,11 +154,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourcesToBeSetu
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Additional_UL_NG_U_TNLatUPF_List = undefined;
-            val_tmp = try internal.decode_Additional_UL_NG_U_TNLatUPF_List(child);
-            const ptr = try b.create(root.Additional_UL_NG_U_TNLatUPF_List);
-            ptr.* = val_tmp;
-            v.extension = .{ .additional_ul_ng_u_tn_lat_upf_list = ptr };
+            v.extension = .{ .additional_ul_ng_u_tn_lat_upf_list = try internal.decode_Additional_UL_NG_U_TNLatUPF_List(child) };
         },
         root.ProtocolIEID_id_RedundantCommonNetworkInstance => {
             b.setPath("PDUSessionResourcesToBeSetup_Item_ExtIEs.extension.PDUSessionCommonNetworkInstance");
@@ -168,11 +162,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourcesToBeSetu
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionCommonNetworkInstance = undefined;
-            val_tmp = try internal.decode_PDUSessionCommonNetworkInstance(child);
-            const ptr = try b.create(root.PDUSessionCommonNetworkInstance);
-            ptr.* = val_tmp;
-            v.extension = .{ .pdu_session_common_network_instance = ptr };
+            v.extension = .{ .pdu_session_common_network_instance = try internal.decode_PDUSessionCommonNetworkInstance(child) };
         },
         root.ProtocolIEID_id_RedundantPDUSessionInformation => {
             b.setPath("PDUSessionResourcesToBeSetup_Item_ExtIEs.extension.RedundantPDUSessionInformation");
@@ -180,10 +170,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourcesToBeSetu
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RedundantPDUSessionInformation = undefined;
-            val_tmp = try internal.decode_RedundantPDUSessionInformation(child);
             const ptr = try b.create(root.RedundantPDUSessionInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RedundantPDUSessionInformation(child);
             v.extension = .{ .redundant_pdu_session_information = ptr };
         },
         root.ProtocolIEID_id_MBS_SessionAssociatedInformation => {
@@ -192,11 +180,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourcesToBeSetu
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_SessionAssociatedInformation = undefined;
-            val_tmp = try internal.decode_MBS_SessionAssociatedInformation(child);
-            const ptr = try b.create(root.MBS_SessionAssociatedInformation);
-            ptr.* = val_tmp;
-            v.extension = .{ .mbs_session_associated_information = ptr };
+            v.extension = .{ .mbs_session_associated_information = try internal.decode_MBS_SessionAssociatedInformation(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -210,7 +194,7 @@ pub fn validateImpl(v: *const PDUSessionResourcesToBeSetup_Item_ExtIEs) runtime.
         root.ProtocolIEID_id_Additional_UL_NG_U_TNLatUPF_List => {
             switch (v.extension) {
                 .additional_ul_ng_u_tn_lat_upf_list => |payload| {
-                    internal.validate_Additional_UL_NG_U_TNLatUPF_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Additional_UL_NG_U_TNLatUPF_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -220,7 +204,7 @@ pub fn validateImpl(v: *const PDUSessionResourcesToBeSetup_Item_ExtIEs) runtime.
         root.ProtocolIEID_id_PDUSessionCommonNetworkInstance => {
             switch (v.extension) {
                 .pdu_session_common_network_instance => |payload| {
-                    internal.validate_PDUSessionCommonNetworkInstance(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionCommonNetworkInstance(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -240,7 +224,7 @@ pub fn validateImpl(v: *const PDUSessionResourcesToBeSetup_Item_ExtIEs) runtime.
         root.ProtocolIEID_id_Additional_Redundant_UL_NG_U_TNLatUPF_List => {
             switch (v.extension) {
                 .additional_ul_ng_u_tn_lat_upf_list => |payload| {
-                    internal.validate_Additional_UL_NG_U_TNLatUPF_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Additional_UL_NG_U_TNLatUPF_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -250,7 +234,7 @@ pub fn validateImpl(v: *const PDUSessionResourcesToBeSetup_Item_ExtIEs) runtime.
         root.ProtocolIEID_id_RedundantCommonNetworkInstance => {
             switch (v.extension) {
                 .pdu_session_common_network_instance => |payload| {
-                    internal.validate_PDUSessionCommonNetworkInstance(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionCommonNetworkInstance(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -270,7 +254,7 @@ pub fn validateImpl(v: *const PDUSessionResourcesToBeSetup_Item_ExtIEs) runtime.
         root.ProtocolIEID_id_MBS_SessionAssociatedInformation => {
             switch (v.extension) {
                 .mbs_session_associated_information => |payload| {
-                    internal.validate_MBS_SessionAssociatedInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBS_SessionAssociatedInformation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

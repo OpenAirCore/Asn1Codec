@@ -38,10 +38,18 @@ pub const Phy_Parameters = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,35 +65,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_Parameters) runtime.Error!v
     if (v.phy_parameters_common != null) {
         b.setPath("Phy_Parameters.phy-ParametersCommon");
         if (v.phy_parameters_common) |*val| {
-            runtime.ignore(val);
             try internal.encode_Phy_ParametersCommon(b, &val.*);
         }
     }
     if (v.phy_parameters_xdd_diff != null) {
         b.setPath("Phy_Parameters.phy-ParametersXDD-Diff");
         if (v.phy_parameters_xdd_diff) |*val| {
-            runtime.ignore(val);
             try internal.encode_Phy_ParametersXDD_Diff(b, &val.*);
         }
     }
     if (v.phy_parameters_frx_diff != null) {
         b.setPath("Phy_Parameters.phy-ParametersFRX-Diff");
         if (v.phy_parameters_frx_diff) |*val| {
-            runtime.ignore(val);
             try internal.encode_Phy_ParametersFRX_Diff(b, &val.*);
         }
     }
     if (v.phy_parameters_fr1 != null) {
         b.setPath("Phy_Parameters.phy-ParametersFR1");
         if (v.phy_parameters_fr1) |*val| {
-            runtime.ignore(val);
             try internal.encode_Phy_ParametersFR1(b, &val.*);
         }
     }
     if (v.phy_parameters_fr2 != null) {
         b.setPath("Phy_Parameters.phy-ParametersFR2");
         if (v.phy_parameters_fr2) |*val| {
-            runtime.ignore(val);
             try internal.encode_Phy_ParametersFR2(b, &val.*);
         }
     }
@@ -137,5 +140,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_Parameters {
 
 pub fn validateImpl(v: *const Phy_Parameters) runtime.Error!void {
     _ = v;
-    return;
 }

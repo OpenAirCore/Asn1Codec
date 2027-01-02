@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // EUTRAN_BearerContextSetupRequestValue is a CHOICE type for EUTRAN_BearerContextSetupRequest values
 pub const EUTRAN_BearerContextSetupRequestValue = union(enum) {
     none: void,
-    drb_to_setup_list_eutran: *root.DRB_To_Setup_List_EUTRAN,
-    subscriber_profile_i_dfor_rfp: *root.SubscriberProfileIDforRFP,
-    additional_rrm_priority_index: *root.AdditionalRRMPriorityIndex,
+    drb_to_setup_list_eutran: root.DRB_To_Setup_List_EUTRAN,
+    subscriber_profile_i_dfor_rfp: root.SubscriberProfileIDforRFP,
+    additional_rrm_priority_index: root.AdditionalRRMPriorityIndex,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const EUTRAN_BearerContextSetupRequestValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,13 +66,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextSetupReques
     switch (v.*) {
         .none => {},
         .drb_to_setup_list_eutran => |payload| {
-            try internal.encode_DRB_To_Setup_List_EUTRAN(b, payload);
+            try internal.encode_DRB_To_Setup_List_EUTRAN(b, &payload);
         },
         .subscriber_profile_i_dfor_rfp => |payload| {
-            try internal.encode_SubscriberProfileIDforRFP(b, payload);
+            try internal.encode_SubscriberProfileIDforRFP(b, &payload);
         },
         .additional_rrm_priority_index => |payload| {
-            try internal.encode_AdditionalRRMPriorityIndex(b, payload);
+            try internal.encode_AdditionalRRMPriorityIndex(b, &payload);
         },
     }
 }
@@ -76,28 +84,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_BearerContextSetupRe
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRB_To_Setup_List_EUTRAN = undefined;
-            val_tmp = try internal.decode_DRB_To_Setup_List_EUTRAN(b);
-            const ptr = try b.create(root.DRB_To_Setup_List_EUTRAN);
-            ptr.* = val_tmp;
-            return .{ .drb_to_setup_list_eutran = ptr };
+            return .{ .drb_to_setup_list_eutran = try internal.decode_DRB_To_Setup_List_EUTRAN(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SubscriberProfileIDforRFP = undefined;
-            val_tmp = try internal.decode_SubscriberProfileIDforRFP(b);
-            const ptr = try b.create(root.SubscriberProfileIDforRFP);
-            ptr.* = val_tmp;
-            return .{ .subscriber_profile_i_dfor_rfp = ptr };
+            return .{ .subscriber_profile_i_dfor_rfp = try internal.decode_SubscriberProfileIDforRFP(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AdditionalRRMPriorityIndex = undefined;
-            val_tmp = try internal.decode_AdditionalRRMPriorityIndex(b);
-            const ptr = try b.create(root.AdditionalRRMPriorityIndex);
-            ptr.* = val_tmp;
-            return .{ .additional_rrm_priority_index = ptr };
+            return .{ .additional_rrm_priority_index = try internal.decode_AdditionalRRMPriorityIndex(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

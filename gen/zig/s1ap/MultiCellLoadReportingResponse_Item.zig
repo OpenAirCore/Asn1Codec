@@ -44,25 +44,22 @@ pub const MultiCellLoadReportingResponse_Item = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MultiCellLoadReportingResponse_ItemVariantIndex(v: *const MultiCellLoadReportingResponse_Item) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .eutran_response => 0,
-        .utran_response => 1,
-        .geran_response => 2,
-        .ehrpd => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MultiCellLoadReportingResponse_Item) runtime.Error!void {
     b.setPath("MultiCellLoadReportingResponse_Item");
@@ -75,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MultiCellLoadReportingResponse_
             return;
         },
         .eutran_response => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("MultiCellLoadReportingResponse_Item.eUTRANResponse");
@@ -83,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MultiCellLoadReportingResponse_
             return;
         },
         .utran_response => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("MultiCellLoadReportingResponse_Item.uTRANResponse");
@@ -91,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MultiCellLoadReportingResponse_
             return;
         },
         .geran_response => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("MultiCellLoadReportingResponse_Item.gERANResponse");
@@ -99,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MultiCellLoadReportingResponse_
             return;
         },
         .ehrpd => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("MultiCellLoadReportingResponse_Item.eHRPD");
@@ -129,8 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MultiCellLoadReportingRespo
         switch (ext_idx) {
             0 => {
                 b.setPath("MultiCellLoadReportingResponse_Item.eHRPD");
-                var _val: root.EHRPDMultiSectorLoadReportingResponseItem = undefined;
-                _val = try internal.decode_EHRPDMultiSectorLoadReportingResponseItem(payload);
+                const _val = try internal.decode_EHRPDMultiSectorLoadReportingResponseItem(payload);
                 const _ptr = try payload.create(root.EHRPDMultiSectorLoadReportingResponseItem);
                 _ptr.* = _val;
                 return .{ .ehrpd = _ptr };
@@ -142,23 +134,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MultiCellLoadReportingRespo
     switch (idx) {
         0 => {
             b.setPath("MultiCellLoadReportingResponse_Item.eUTRANResponse");
-            var _val: root.EUTRANResponse = undefined;
-            _val = try internal.decode_EUTRANResponse(b);
+            const _val = try internal.decode_EUTRANResponse(b);
             const _ptr = try b.create(root.EUTRANResponse);
             _ptr.* = _val;
             return .{ .eutran_response = _ptr };
         },
         1 => {
             b.setPath("MultiCellLoadReportingResponse_Item.uTRANResponse");
-            var _val: []u8 = undefined;
-            _val = try b.decodeOctetString(0, -1);
-            return .{ .utran_response = _val };
+            return .{ .utran_response = try b.decodeOctetString(0, -1) };
         },
         2 => {
             b.setPath("MultiCellLoadReportingResponse_Item.gERANResponse");
-            var _val: []u8 = undefined;
-            _val = try b.decodeOctetString(0, -1);
-            return .{ .geran_response = _val };
+            return .{ .geran_response = try b.decodeOctetString(0, -1) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

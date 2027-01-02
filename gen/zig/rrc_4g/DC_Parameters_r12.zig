@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const DC_Parameters_r12_Drb_TypeSplit_r12 = enum(i64) { supported = 0, };
-pub const DC_Parameters_r12_Drb_TypeSCG_r12 = enum(i64) { supported = 0, };
 
 // DC_Parameters_r12 is a SEQUENCE type
 pub const DC_Parameters_r12 = struct {
-    drb_type_split_r12: ?DC_Parameters_r12_Drb_TypeSplit_r12 = null,
-    drb_type_scg_r12: ?DC_Parameters_r12_Drb_TypeSCG_r12 = null,
+    pub const Drb_TypeSplit_r12Enum = enum(i64) { supported = 0, };
+    pub const Drb_TypeSCG_r12Enum = enum(i64) { supported = 0, };
+    drb_type_split_r12: ?DC_Parameters_r12.Drb_TypeSplit_r12Enum = null,
+    drb_type_scg_r12: ?DC_Parameters_r12.Drb_TypeSCG_r12Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const DC_Parameters_r12 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DC_Parameters_r12) runtime.Erro
     if (v.drb_type_split_r12 != null) {
         b.setPath("DC_Parameters_r12.drb-TypeSplit-r12");
         if (v.drb_type_split_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_669: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_669, 1);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DC_Parameters_r12) runtime.Erro
     if (v.drb_type_scg_r12 != null) {
         b.setPath("DC_Parameters_r12.drb-TypeSCG-r12");
         if (v.drb_type_scg_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_670: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_670, 1);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DC_Parameters_r12 {
 
 pub fn validateImpl(v: *const DC_Parameters_r12) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CGI_InfoEUTRA_FreqBandIndicatorPriority = enum(i64) { true = 0, };
-
 // CGI_InfoEUTRA is a SEQUENCE type
 pub const CGI_InfoEUTRA = struct {
+    pub const FreqBandIndicatorPriorityEnum = enum(i64) { true = 0, };
     cgi_info_epc: ?root.CGI_InfoEUTRA_Cgi_info_EPC = null,
     cgi_info_5_gc: ?[]root.CellAccessRelatedInfo_EUTRA_5GC = null,
     freq_band_indicator: root.FreqBandIndicatorEUTRA = 0,
     multi_band_info_list: ?root.MultiBandInfoListEUTRA = null,
-    freq_band_indicator_priority: ?CGI_InfoEUTRA_FreqBandIndicatorPriority = null,
+    freq_band_indicator_priority: ?CGI_InfoEUTRA.FreqBandIndicatorPriorityEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +39,18 @@ pub const CGI_InfoEUTRA = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,14 +65,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CGI_InfoEUTRA) runtime.Error!vo
     if (v.cgi_info_epc != null) {
         b.setPath("CGI_InfoEUTRA.cgi-info-EPC");
         if (v.cgi_info_epc) |*val| {
-            runtime.ignore(val);
             try internal.encode_CGI_InfoEUTRA_Cgi_info_EPC(b, &val.*);
         }
     }
     if (v.cgi_info_5_gc != null) {
         b.setPath("CGI_InfoEUTRA.cgi-info-5GC");
         if (v.cgi_info_5_gc) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.CellAccessRelatedInfo_EUTRA_5GC, val.*, 1, root.maxPLMN, false, internal.encode_CellAccessRelatedInfo_EUTRA_5GC);
         }
     }
@@ -74,14 +79,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CGI_InfoEUTRA) runtime.Error!vo
     if (v.multi_band_info_list != null) {
         b.setPath("CGI_InfoEUTRA.multiBandInfoList");
         if (v.multi_band_info_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_MultiBandInfoListEUTRA(b, &val.*);
         }
     }
     if (v.freq_band_indicator_priority != null) {
         b.setPath("CGI_InfoEUTRA.freqBandIndicatorPriority");
         if (v.freq_band_indicator_priority) |*val| {
-            runtime.ignore(val);
             const _enum_int_202: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_202, 1);
         }
@@ -129,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CGI_InfoEUTRA {
 
 pub fn validateImpl(v: *const CGI_InfoEUTRA) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PUCCH_ConfigCommon_DeltaPUCCH_Shift = enum(i64) { ds1 = 0, ds2 = 1, ds3 = 2, };
 
 // PUCCH_ConfigCommon is a SEQUENCE type
 pub const PUCCH_ConfigCommon = struct {
-    delta_pucch_shift: PUCCH_ConfigCommon_DeltaPUCCH_Shift = @as(PUCCH_ConfigCommon_DeltaPUCCH_Shift, .ds1),
+    pub const DeltaPUCCH_ShiftEnum = enum(i64) { ds1 = 0, ds2 = 1, ds3 = 2, };
+    delta_pucch_shift: PUCCH_ConfigCommon.DeltaPUCCH_ShiftEnum = .ds1,
     nrb_cqi: i64 = 0,
     ncs_an: i64 = 0,
     n1_pucch_an: i64 = 0,
@@ -39,10 +37,18 @@ pub const PUCCH_ConfigCommon = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,11 +60,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigCommon) runtime.Err
     const _enum_int_405: i64 = @intFromEnum(v.delta_pucch_shift);
     try b.encodeEnumerated(_enum_int_405, 3);
     b.setPath("PUCCH_ConfigCommon.nRB-CQI");
-    try b.encodeConstrainedInt(@as(i64, v.nrb_cqi), 0, 98);
+    try b.encodeConstrainedInt(v.nrb_cqi, 0, 98);
     b.setPath("PUCCH_ConfigCommon.nCS-AN");
-    try b.encodeConstrainedInt(@as(i64, v.ncs_an), 0, 7);
+    try b.encodeConstrainedInt(v.ncs_an, 0, 7);
     b.setPath("PUCCH_ConfigCommon.n1PUCCH-AN");
-    try b.encodeConstrainedInt(@as(i64, v.n1_pucch_an), 0, 2047);
+    try b.encodeConstrainedInt(v.n1_pucch_an, 0, 2047);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigCommon {
@@ -80,5 +86,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigCommon {
 
 pub fn validateImpl(v: *const PUCCH_ConfigCommon) runtime.Error!void {
     _ = v;
-    return;
 }

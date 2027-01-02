@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // QosFlowParametersItem_ExtIEsValue is a CHOICE type for QosFlowParametersItem_ExtIEs values
 pub const QosFlowParametersItem_ExtIEsValue = union(enum) {
     none: void,
-    extended_packet_delay_budget: *root.ExtendedPacketDelayBudget,
-    burst_arrival_time: *root.BurstArrivalTime,
+    extended_packet_delay_budget: root.ExtendedPacketDelayBudget,
+    burst_arrival_time: root.BurstArrivalTime,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const QosFlowParametersItem_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,10 +64,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QosFlowParametersItem_ExtIEsVal
     switch (v.*) {
         .none => {},
         .extended_packet_delay_budget => |payload| {
-            try internal.encode_ExtendedPacketDelayBudget(b, payload);
+            try internal.encode_ExtendedPacketDelayBudget(b, &payload);
         },
         .burst_arrival_time => |payload| {
-            try internal.encode_BurstArrivalTime(b, payload);
+            try internal.encode_BurstArrivalTime(b, &payload);
         },
     }
 }
@@ -71,20 +79,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QosFlowParametersItem_ExtIE
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ExtendedPacketDelayBudget = undefined;
-            val_tmp = try internal.decode_ExtendedPacketDelayBudget(b);
-            const ptr = try b.create(root.ExtendedPacketDelayBudget);
-            ptr.* = val_tmp;
-            return .{ .extended_packet_delay_budget = ptr };
+            return .{ .extended_packet_delay_budget = try internal.decode_ExtendedPacketDelayBudget(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BurstArrivalTime = undefined;
-            val_tmp = try internal.decode_BurstArrivalTime(b);
-            const ptr = try b.create(root.BurstArrivalTime);
-            ptr.* = val_tmp;
-            return .{ .burst_arrival_time = ptr };
+            return .{ .burst_arrival_time = try internal.decode_BurstArrivalTime(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

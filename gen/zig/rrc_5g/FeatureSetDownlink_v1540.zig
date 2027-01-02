@@ -5,24 +5,23 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FeatureSetDownlink_v1540_OneFL_DMRS_TwoAdditionalDMRS_DL = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1540_AdditionalDMRS_DL_Alt = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1540_TwoFL_DMRS_TwoAdditionalDMRS_DL = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1540_OneFL_DMRS_ThreeAdditionalDMRS_DL = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1540_Pdsch_SeparationWithGap = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1540_Dl_MCS_TableAlt_DynamicIndication = enum(i64) { supported = 0, };
-
 // FeatureSetDownlink_v1540 is a SEQUENCE type
 pub const FeatureSetDownlink_v1540 = struct {
-    one_fl_dmrs_two_additional_dmrs_dl: ?FeatureSetDownlink_v1540_OneFL_DMRS_TwoAdditionalDMRS_DL = null,
-    additional_dmrs_dl_alt: ?FeatureSetDownlink_v1540_AdditionalDMRS_DL_Alt = null,
-    two_fl_dmrs_two_additional_dmrs_dl: ?FeatureSetDownlink_v1540_TwoFL_DMRS_TwoAdditionalDMRS_DL = null,
-    one_fl_dmrs_three_additional_dmrs_dl: ?FeatureSetDownlink_v1540_OneFL_DMRS_ThreeAdditionalDMRS_DL = null,
+    pub const OneFL_DMRS_TwoAdditionalDMRS_DLEnum = enum(i64) { supported = 0, };
+    pub const AdditionalDMRS_DL_AltEnum = enum(i64) { supported = 0, };
+    pub const TwoFL_DMRS_TwoAdditionalDMRS_DLEnum = enum(i64) { supported = 0, };
+    pub const OneFL_DMRS_ThreeAdditionalDMRS_DLEnum = enum(i64) { supported = 0, };
+    pub const Pdsch_SeparationWithGapEnum = enum(i64) { supported = 0, };
+    pub const Dl_MCS_TableAlt_DynamicIndicationEnum = enum(i64) { supported = 0, };
+    one_fl_dmrs_two_additional_dmrs_dl: ?FeatureSetDownlink_v1540.OneFL_DMRS_TwoAdditionalDMRS_DLEnum = null,
+    additional_dmrs_dl_alt: ?FeatureSetDownlink_v1540.AdditionalDMRS_DL_AltEnum = null,
+    two_fl_dmrs_two_additional_dmrs_dl: ?FeatureSetDownlink_v1540.TwoFL_DMRS_TwoAdditionalDMRS_DLEnum = null,
+    one_fl_dmrs_three_additional_dmrs_dl: ?FeatureSetDownlink_v1540.OneFL_DMRS_ThreeAdditionalDMRS_DLEnum = null,
     pdcch_monitoring_any_occasions_with_span_gap: ?root.FeatureSetDownlink_v1540_Pdcch_MonitoringAnyOccasionsWithSpanGap = null,
-    pdsch_separation_with_gap: ?FeatureSetDownlink_v1540_Pdsch_SeparationWithGap = null,
+    pdsch_separation_with_gap: ?FeatureSetDownlink_v1540.Pdsch_SeparationWithGapEnum = null,
     pdsch_processing_type2: ?root.FeatureSetDownlink_v1540_Pdsch_ProcessingType2 = null,
     pdsch_processing_type2_limited: ?root.FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited = null,
-    dl_mcs_table_alt_dynamic_indication: ?FeatureSetDownlink_v1540_Dl_MCS_TableAlt_DynamicIndication = null,
+    dl_mcs_table_alt_dynamic_indication: ?FeatureSetDownlink_v1540.Dl_MCS_TableAlt_DynamicIndicationEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -49,10 +48,18 @@ pub const FeatureSetDownlink_v1540 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1540) runti
     if (v.one_fl_dmrs_two_additional_dmrs_dl != null) {
         b.setPath("FeatureSetDownlink_v1540.oneFL-DMRS-TwoAdditionalDMRS-DL");
         if (v.one_fl_dmrs_two_additional_dmrs_dl) |*val| {
-            runtime.ignore(val);
             const _enum_int_827: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_827, 1);
         }
@@ -80,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1540) runti
     if (v.additional_dmrs_dl_alt != null) {
         b.setPath("FeatureSetDownlink_v1540.additionalDMRS-DL-Alt");
         if (v.additional_dmrs_dl_alt) |*val| {
-            runtime.ignore(val);
             const _enum_int_828: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_828, 1);
         }
@@ -88,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1540) runti
     if (v.two_fl_dmrs_two_additional_dmrs_dl != null) {
         b.setPath("FeatureSetDownlink_v1540.twoFL-DMRS-TwoAdditionalDMRS-DL");
         if (v.two_fl_dmrs_two_additional_dmrs_dl) |*val| {
-            runtime.ignore(val);
             const _enum_int_829: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_829, 1);
         }
@@ -96,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1540) runti
     if (v.one_fl_dmrs_three_additional_dmrs_dl != null) {
         b.setPath("FeatureSetDownlink_v1540.oneFL-DMRS-ThreeAdditionalDMRS-DL");
         if (v.one_fl_dmrs_three_additional_dmrs_dl) |*val| {
-            runtime.ignore(val);
             const _enum_int_830: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_830, 1);
         }
@@ -104,14 +107,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1540) runti
     if (v.pdcch_monitoring_any_occasions_with_span_gap != null) {
         b.setPath("FeatureSetDownlink_v1540.pdcch-MonitoringAnyOccasionsWithSpanGap");
         if (v.pdcch_monitoring_any_occasions_with_span_gap) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeatureSetDownlink_v1540_Pdcch_MonitoringAnyOccasionsWithSpanGap(b, &val.*);
         }
     }
     if (v.pdsch_separation_with_gap != null) {
         b.setPath("FeatureSetDownlink_v1540.pdsch-SeparationWithGap");
         if (v.pdsch_separation_with_gap) |*val| {
-            runtime.ignore(val);
             const _enum_int_831: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_831, 1);
         }
@@ -119,21 +120,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1540) runti
     if (v.pdsch_processing_type2 != null) {
         b.setPath("FeatureSetDownlink_v1540.pdsch-ProcessingType2");
         if (v.pdsch_processing_type2) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeatureSetDownlink_v1540_Pdsch_ProcessingType2(b, &val.*);
         }
     }
     if (v.pdsch_processing_type2_limited != null) {
         b.setPath("FeatureSetDownlink_v1540.pdsch-ProcessingType2-Limited");
         if (v.pdsch_processing_type2_limited) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited(b, &val.*);
         }
     }
     if (v.dl_mcs_table_alt_dynamic_indication != null) {
         b.setPath("FeatureSetDownlink_v1540.dl-MCS-TableAlt-DynamicIndication");
         if (v.dl_mcs_table_alt_dynamic_indication) |*val| {
-            runtime.ignore(val);
             const _enum_int_832: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_832, 1);
         }
@@ -214,5 +212,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDownlink_v1540 {
 
 pub fn validateImpl(v: *const FeatureSetDownlink_v1540) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CodebookParametersAddition_r16_Etype2_PS_r16_Rank3_4_r16 = enum(i64) { supported = 0, };
-
 // CodebookParametersAddition_r16_Etype2_PS_r16 is a SEQUENCE type
 pub const CodebookParametersAddition_r16_Etype2_PS_r16 = struct {
+    pub const Rank3_4_r16Enum = enum(i64) { supported = 0, };
     etype2_r1_port_selection_r16: root.CodebookParametersAddition_r16_Etype2_PS_r16_Etype2R1_PortSelection_r16 = .{},
     etype2_r2_port_selection_r16: ?root.CodebookParametersAddition_r16_Etype2_PS_r16_Etype2R2_PortSelection_r16 = null,
-    rank3_4_r16: ?CodebookParametersAddition_r16_Etype2_PS_r16_Rank3_4_r16 = null,
+    rank3_4_r16: ?CodebookParametersAddition_r16_Etype2_PS_r16.Rank3_4_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +37,18 @@ pub const CodebookParametersAddition_r16_Etype2_PS_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,14 +63,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookParametersAddition_r16_
     if (v.etype2_r2_port_selection_r16 != null) {
         b.setPath("CodebookParametersAddition_r16_Etype2_PS_r16.etype2R2-PortSelection-r16");
         if (v.etype2_r2_port_selection_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_CodebookParametersAddition_r16_Etype2_PS_r16_Etype2R2_PortSelection_r16(b, &val.*);
         }
     }
     if (v.rank3_4_r16 != null) {
         b.setPath("CodebookParametersAddition_r16_Etype2_PS_r16.rank3-4-r16");
         if (v.rank3_4_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2089: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2089, 1);
         }
@@ -97,5 +102,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookParametersAddition_
 
 pub fn validateImpl(v: *const CodebookParametersAddition_r16_Etype2_PS_r16) runtime.Error!void {
     _ = v;
-    return;
 }

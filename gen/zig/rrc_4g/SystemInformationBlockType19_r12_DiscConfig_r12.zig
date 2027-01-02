@@ -37,10 +37,18 @@ pub const SystemInformationBlockType19_r12_DiscConfig_r12 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,21 +64,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType19_r1
     if (v.disc_tx_pool_common_r12 != null) {
         b.setPath("SystemInformationBlockType19_r12_DiscConfig_r12.discTxPoolCommon-r12");
         if (v.disc_tx_pool_common_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_DiscTxPoolList_r12(b, &val.*);
         }
     }
     if (v.disc_tx_power_info_r12 != null) {
         b.setPath("SystemInformationBlockType19_r12_DiscConfig_r12.discTxPowerInfo-r12");
         if (v.disc_tx_power_info_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_DiscTxPowerInfoList_r12(b, &val.*);
         }
     }
     if (v.disc_sync_config_r12 != null) {
         b.setPath("SystemInformationBlockType19_r12_DiscConfig_r12.discSyncConfig-r12");
         if (v.disc_sync_config_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_SyncConfigList_r12(b, &val.*);
         }
     }
@@ -110,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType19_r12_DiscConfig_r12) runtime.Error!void {
     _ = v;
-    return;
 }

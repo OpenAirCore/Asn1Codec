@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MobilityParameters_v1610_Cho_r16 = enum(i64) { supported = 0, };
-pub const MobilityParameters_v1610_Cho_FDD_TDD_r16 = enum(i64) { supported = 0, };
-pub const MobilityParameters_v1610_Cho_Failure_r16 = enum(i64) { supported = 0, };
-pub const MobilityParameters_v1610_Cho_TwoTriggerEvents_r16 = enum(i64) { supported = 0, };
 
 // MobilityParameters_v1610 is a SEQUENCE type
 pub const MobilityParameters_v1610 = struct {
-    cho_r16: ?MobilityParameters_v1610_Cho_r16 = null,
-    cho_fdd_tdd_r16: ?MobilityParameters_v1610_Cho_FDD_TDD_r16 = null,
-    cho_failure_r16: ?MobilityParameters_v1610_Cho_Failure_r16 = null,
-    cho_two_trigger_events_r16: ?MobilityParameters_v1610_Cho_TwoTriggerEvents_r16 = null,
+    pub const Cho_r16Enum = enum(i64) { supported = 0, };
+    pub const Cho_FDD_TDD_r16Enum = enum(i64) { supported = 0, };
+    pub const Cho_Failure_r16Enum = enum(i64) { supported = 0, };
+    pub const Cho_TwoTriggerEvents_r16Enum = enum(i64) { supported = 0, };
+    cho_r16: ?MobilityParameters_v1610.Cho_r16Enum = null,
+    cho_fdd_tdd_r16: ?MobilityParameters_v1610.Cho_FDD_TDD_r16Enum = null,
+    cho_failure_r16: ?MobilityParameters_v1610.Cho_Failure_r16Enum = null,
+    cho_two_trigger_events_r16: ?MobilityParameters_v1610.Cho_TwoTriggerEvents_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const MobilityParameters_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityParameters_v1610) runti
     if (v.cho_r16 != null) {
         b.setPath("MobilityParameters_v1610.cho-r16");
         if (v.cho_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_665: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_665, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityParameters_v1610) runti
     if (v.cho_fdd_tdd_r16 != null) {
         b.setPath("MobilityParameters_v1610.cho-FDD-TDD-r16");
         if (v.cho_fdd_tdd_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_666: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_666, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityParameters_v1610) runti
     if (v.cho_failure_r16 != null) {
         b.setPath("MobilityParameters_v1610.cho-Failure-r16");
         if (v.cho_failure_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_667: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_667, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityParameters_v1610) runti
     if (v.cho_two_trigger_events_r16 != null) {
         b.setPath("MobilityParameters_v1610.cho-TwoTriggerEvents-r16");
         if (v.cho_two_trigger_events_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_668: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_668, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityParameters_v1610 {
 
 pub fn validateImpl(v: *const MobilityParameters_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

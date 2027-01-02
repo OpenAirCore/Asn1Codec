@@ -3,29 +3,27 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CarrierAggregationVariant_Fr1fdd_FR1TDD_CA_SpCellOnFR1FDD = enum(i64) { supported = 0, };
-pub const CarrierAggregationVariant_Fr1fdd_FR1TDD_CA_SpCellOnFR1TDD = enum(i64) { supported = 0, };
-pub const CarrierAggregationVariant_Fr1fdd_FR2TDD_CA_SpCellOnFR1FDD = enum(i64) { supported = 0, };
-pub const CarrierAggregationVariant_Fr1fdd_FR2TDD_CA_SpCellOnFR2TDD = enum(i64) { supported = 0, };
-pub const CarrierAggregationVariant_Fr1tdd_FR2TDD_CA_SpCellOnFR1TDD = enum(i64) { supported = 0, };
-pub const CarrierAggregationVariant_Fr1tdd_FR2TDD_CA_SpCellOnFR2TDD = enum(i64) { supported = 0, };
-pub const CarrierAggregationVariant_Fr1fdd_FR1TDD_FR2TDD_CA_SpCellOnFR1FDD = enum(i64) { supported = 0, };
-pub const CarrierAggregationVariant_Fr1fdd_FR1TDD_FR2TDD_CA_SpCellOnFR1TDD = enum(i64) { supported = 0, };
-pub const CarrierAggregationVariant_Fr1fdd_FR1TDD_FR2TDD_CA_SpCellOnFR2TDD = enum(i64) { supported = 0, };
 
 // CarrierAggregationVariant is a SEQUENCE type
 pub const CarrierAggregationVariant = struct {
-    fr1fdd_fr1_tdd_ca_sp_cell_on_fr1_fdd: ?CarrierAggregationVariant_Fr1fdd_FR1TDD_CA_SpCellOnFR1FDD = null,
-    fr1fdd_fr1_tdd_ca_sp_cell_on_fr1_tdd: ?CarrierAggregationVariant_Fr1fdd_FR1TDD_CA_SpCellOnFR1TDD = null,
-    fr1fdd_fr2_tdd_ca_sp_cell_on_fr1_fdd: ?CarrierAggregationVariant_Fr1fdd_FR2TDD_CA_SpCellOnFR1FDD = null,
-    fr1fdd_fr2_tdd_ca_sp_cell_on_fr2_tdd: ?CarrierAggregationVariant_Fr1fdd_FR2TDD_CA_SpCellOnFR2TDD = null,
-    fr1tdd_fr2_tdd_ca_sp_cell_on_fr1_tdd: ?CarrierAggregationVariant_Fr1tdd_FR2TDD_CA_SpCellOnFR1TDD = null,
-    fr1tdd_fr2_tdd_ca_sp_cell_on_fr2_tdd: ?CarrierAggregationVariant_Fr1tdd_FR2TDD_CA_SpCellOnFR2TDD = null,
-    fr1fdd_fr1_tdd_fr2_tdd_ca_sp_cell_on_fr1_fdd: ?CarrierAggregationVariant_Fr1fdd_FR1TDD_FR2TDD_CA_SpCellOnFR1FDD = null,
-    fr1fdd_fr1_tdd_fr2_tdd_ca_sp_cell_on_fr1_tdd: ?CarrierAggregationVariant_Fr1fdd_FR1TDD_FR2TDD_CA_SpCellOnFR1TDD = null,
-    fr1fdd_fr1_tdd_fr2_tdd_ca_sp_cell_on_fr2_tdd: ?CarrierAggregationVariant_Fr1fdd_FR1TDD_FR2TDD_CA_SpCellOnFR2TDD = null,
+    pub const Fr1fdd_FR1TDD_CA_SpCellOnFR1FDDEnum = enum(i64) { supported = 0, };
+    pub const Fr1fdd_FR1TDD_CA_SpCellOnFR1TDDEnum = enum(i64) { supported = 0, };
+    pub const Fr1fdd_FR2TDD_CA_SpCellOnFR1FDDEnum = enum(i64) { supported = 0, };
+    pub const Fr1fdd_FR2TDD_CA_SpCellOnFR2TDDEnum = enum(i64) { supported = 0, };
+    pub const Fr1tdd_FR2TDD_CA_SpCellOnFR1TDDEnum = enum(i64) { supported = 0, };
+    pub const Fr1tdd_FR2TDD_CA_SpCellOnFR2TDDEnum = enum(i64) { supported = 0, };
+    pub const Fr1fdd_FR1TDD_FR2TDD_CA_SpCellOnFR1FDDEnum = enum(i64) { supported = 0, };
+    pub const Fr1fdd_FR1TDD_FR2TDD_CA_SpCellOnFR1TDDEnum = enum(i64) { supported = 0, };
+    pub const Fr1fdd_FR1TDD_FR2TDD_CA_SpCellOnFR2TDDEnum = enum(i64) { supported = 0, };
+    fr1fdd_fr1_tdd_ca_sp_cell_on_fr1_fdd: ?CarrierAggregationVariant.Fr1fdd_FR1TDD_CA_SpCellOnFR1FDDEnum = null,
+    fr1fdd_fr1_tdd_ca_sp_cell_on_fr1_tdd: ?CarrierAggregationVariant.Fr1fdd_FR1TDD_CA_SpCellOnFR1TDDEnum = null,
+    fr1fdd_fr2_tdd_ca_sp_cell_on_fr1_fdd: ?CarrierAggregationVariant.Fr1fdd_FR2TDD_CA_SpCellOnFR1FDDEnum = null,
+    fr1fdd_fr2_tdd_ca_sp_cell_on_fr2_tdd: ?CarrierAggregationVariant.Fr1fdd_FR2TDD_CA_SpCellOnFR2TDDEnum = null,
+    fr1tdd_fr2_tdd_ca_sp_cell_on_fr1_tdd: ?CarrierAggregationVariant.Fr1tdd_FR2TDD_CA_SpCellOnFR1TDDEnum = null,
+    fr1tdd_fr2_tdd_ca_sp_cell_on_fr2_tdd: ?CarrierAggregationVariant.Fr1tdd_FR2TDD_CA_SpCellOnFR2TDDEnum = null,
+    fr1fdd_fr1_tdd_fr2_tdd_ca_sp_cell_on_fr1_fdd: ?CarrierAggregationVariant.Fr1fdd_FR1TDD_FR2TDD_CA_SpCellOnFR1FDDEnum = null,
+    fr1fdd_fr1_tdd_fr2_tdd_ca_sp_cell_on_fr1_tdd: ?CarrierAggregationVariant.Fr1fdd_FR1TDD_FR2TDD_CA_SpCellOnFR1TDDEnum = null,
+    fr1fdd_fr1_tdd_fr2_tdd_ca_sp_cell_on_fr2_tdd: ?CarrierAggregationVariant.Fr1fdd_FR1TDD_FR2TDD_CA_SpCellOnFR2TDDEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -52,10 +50,18 @@ pub const CarrierAggregationVariant = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -75,7 +81,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierAggregationVariant) runt
     if (v.fr1fdd_fr1_tdd_ca_sp_cell_on_fr1_fdd != null) {
         b.setPath("CarrierAggregationVariant.fr1fdd-FR1TDD-CA-SpCellOnFR1FDD");
         if (v.fr1fdd_fr1_tdd_ca_sp_cell_on_fr1_fdd) |*val| {
-            runtime.ignore(val);
             const _enum_int_806: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_806, 1);
         }
@@ -83,7 +88,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierAggregationVariant) runt
     if (v.fr1fdd_fr1_tdd_ca_sp_cell_on_fr1_tdd != null) {
         b.setPath("CarrierAggregationVariant.fr1fdd-FR1TDD-CA-SpCellOnFR1TDD");
         if (v.fr1fdd_fr1_tdd_ca_sp_cell_on_fr1_tdd) |*val| {
-            runtime.ignore(val);
             const _enum_int_807: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_807, 1);
         }
@@ -91,7 +95,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierAggregationVariant) runt
     if (v.fr1fdd_fr2_tdd_ca_sp_cell_on_fr1_fdd != null) {
         b.setPath("CarrierAggregationVariant.fr1fdd-FR2TDD-CA-SpCellOnFR1FDD");
         if (v.fr1fdd_fr2_tdd_ca_sp_cell_on_fr1_fdd) |*val| {
-            runtime.ignore(val);
             const _enum_int_808: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_808, 1);
         }
@@ -99,7 +102,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierAggregationVariant) runt
     if (v.fr1fdd_fr2_tdd_ca_sp_cell_on_fr2_tdd != null) {
         b.setPath("CarrierAggregationVariant.fr1fdd-FR2TDD-CA-SpCellOnFR2TDD");
         if (v.fr1fdd_fr2_tdd_ca_sp_cell_on_fr2_tdd) |*val| {
-            runtime.ignore(val);
             const _enum_int_809: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_809, 1);
         }
@@ -107,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierAggregationVariant) runt
     if (v.fr1tdd_fr2_tdd_ca_sp_cell_on_fr1_tdd != null) {
         b.setPath("CarrierAggregationVariant.fr1tdd-FR2TDD-CA-SpCellOnFR1TDD");
         if (v.fr1tdd_fr2_tdd_ca_sp_cell_on_fr1_tdd) |*val| {
-            runtime.ignore(val);
             const _enum_int_810: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_810, 1);
         }
@@ -115,7 +116,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierAggregationVariant) runt
     if (v.fr1tdd_fr2_tdd_ca_sp_cell_on_fr2_tdd != null) {
         b.setPath("CarrierAggregationVariant.fr1tdd-FR2TDD-CA-SpCellOnFR2TDD");
         if (v.fr1tdd_fr2_tdd_ca_sp_cell_on_fr2_tdd) |*val| {
-            runtime.ignore(val);
             const _enum_int_811: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_811, 1);
         }
@@ -123,7 +123,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierAggregationVariant) runt
     if (v.fr1fdd_fr1_tdd_fr2_tdd_ca_sp_cell_on_fr1_fdd != null) {
         b.setPath("CarrierAggregationVariant.fr1fdd-FR1TDD-FR2TDD-CA-SpCellOnFR1FDD");
         if (v.fr1fdd_fr1_tdd_fr2_tdd_ca_sp_cell_on_fr1_fdd) |*val| {
-            runtime.ignore(val);
             const _enum_int_812: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_812, 1);
         }
@@ -131,7 +130,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierAggregationVariant) runt
     if (v.fr1fdd_fr1_tdd_fr2_tdd_ca_sp_cell_on_fr1_tdd != null) {
         b.setPath("CarrierAggregationVariant.fr1fdd-FR1TDD-FR2TDD-CA-SpCellOnFR1TDD");
         if (v.fr1fdd_fr1_tdd_fr2_tdd_ca_sp_cell_on_fr1_tdd) |*val| {
-            runtime.ignore(val);
             const _enum_int_813: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_813, 1);
         }
@@ -139,7 +137,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierAggregationVariant) runt
     if (v.fr1fdd_fr1_tdd_fr2_tdd_ca_sp_cell_on_fr2_tdd != null) {
         b.setPath("CarrierAggregationVariant.fr1fdd-FR1TDD-FR2TDD-CA-SpCellOnFR2TDD");
         if (v.fr1fdd_fr1_tdd_fr2_tdd_ca_sp_cell_on_fr2_tdd) |*val| {
-            runtime.ignore(val);
             const _enum_int_814: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_814, 1);
         }
@@ -220,5 +217,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierAggregationVariant {
 
 pub fn validateImpl(v: *const CarrierAggregationVariant) runtime.Error!void {
     _ = v;
-    return;
 }

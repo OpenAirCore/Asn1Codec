@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CarrierFreqInfoUTRA_v1250_ReducedMeasPerformance_r12 = enum(i64) { true = 0, };
 
 // CarrierFreqInfoUTRA_v1250 is a SEQUENCE type
 pub const CarrierFreqInfoUTRA_v1250 = struct {
-    reduced_meas_performance_r12: ?CarrierFreqInfoUTRA_v1250_ReducedMeasPerformance_r12 = null,
+    pub const ReducedMeasPerformance_r12Enum = enum(i64) { true = 0, };
+    reduced_meas_performance_r12: ?CarrierFreqInfoUTRA_v1250.ReducedMeasPerformance_r12Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const CarrierFreqInfoUTRA_v1250 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqInfoUTRA_v1250) runt
     if (v.reduced_meas_performance_r12 != null) {
         b.setPath("CarrierFreqInfoUTRA_v1250.reducedMeasPerformance-r12");
         if (v.reduced_meas_performance_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_245: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_245, 1);
         }
@@ -76,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqInfoUTRA_v1250 {
 
 pub fn validateImpl(v: *const CarrierFreqInfoUTRA_v1250) runtime.Error!void {
     _ = v;
-    return;
 }

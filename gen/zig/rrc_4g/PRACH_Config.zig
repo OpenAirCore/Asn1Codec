@@ -35,10 +35,18 @@ pub const PRACH_Config = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,11 +56,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRACH_Config) runtime.Error!voi
     b.setPath("PRACH_Config");
     try b.encodeBoolean(v.prach_config_info != null);
     b.setPath("PRACH_Config.rootSequenceIndex");
-    try b.encodeConstrainedInt(@as(i64, v.root_sequence_index), 0, 837);
+    try b.encodeConstrainedInt(v.root_sequence_index, 0, 837);
     if (v.prach_config_info != null) {
         b.setPath("PRACH_Config.prach-ConfigInfo");
         if (v.prach_config_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_PRACH_ConfigInfo(b, &val.*);
         }
     }
@@ -78,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRACH_Config {
 
 pub fn validateImpl(v: *const PRACH_Config) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -37,10 +37,18 @@ pub const DLRRCMessageTransferIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const DLRRCMessageTransferIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEs) runtime.Error!void {
     b.setPath("DLRRCMessageTransferIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_UE_F1AP_ID(child, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_DU_UE_F1AP_ID(child, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SRBID(child, payload);
+            try internal.encode_SRBID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ExecuteDuplication(child, payload);
+            try internal.encode_ExecuteDuplication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RRCContainer(child, payload);
+            try internal.encode_RRCContainer(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RRCDeliveryStatusRequest(child, payload);
+            try internal.encode_RRCDeliveryStatusRequest(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UEContextNotRetrievable(child, payload);
+            try internal.encode_UEContextNotRetrievable(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -139,7 +147,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PLMN_Identity(child, payload);
+            try internal.encode_PLMN_Identity(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -148,7 +156,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AdditionalRRMPriorityIndex(child, payload);
+            try internal.encode_AdditionalRRMPriorityIndex(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -157,7 +165,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UuRLCChannelID(child, payload);
+            try internal.encode_UuRLCChannelID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -166,7 +174,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PLMNIndexNR(child, payload);
+            try internal.encode_PLMNIndexNR(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -189,7 +197,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
     var v: DLRRCMessageTransferIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_gNB_CU_UE_F1AP_ID => {
             b.setPath("DLRRCMessageTransferIEs.value.GNB_CU_UE_F1AP_ID");
@@ -197,11 +205,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_ue_f1_ap_id = ptr };
+            v.value = .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_gNB_DU_UE_F1AP_ID => {
             b.setPath("DLRRCMessageTransferIEs.value.GNB_DU_UE_F1AP_ID");
@@ -209,11 +213,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_du_ue_f1_ap_id = ptr };
+            v.value = .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_oldgNB_DU_UE_F1AP_ID => {
             b.setPath("DLRRCMessageTransferIEs.value.GNB_DU_UE_F1AP_ID");
@@ -221,11 +221,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_du_ue_f1_ap_id = ptr };
+            v.value = .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_SRBID => {
             b.setPath("DLRRCMessageTransferIEs.value.SRBID");
@@ -233,11 +229,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRBID = undefined;
-            val_tmp = try internal.decode_SRBID(child);
-            const ptr = try b.create(root.SRBID);
-            ptr.* = val_tmp;
-            v.value = .{ .srbid = ptr };
+            v.value = .{ .srbid = try internal.decode_SRBID(child) };
         },
         root.ProtocolIEID_id_ExecuteDuplication => {
             b.setPath("DLRRCMessageTransferIEs.value.ExecuteDuplication");
@@ -245,11 +237,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ExecuteDuplication = undefined;
-            val_tmp = try internal.decode_ExecuteDuplication(child);
-            const ptr = try b.create(root.ExecuteDuplication);
-            ptr.* = val_tmp;
-            v.value = .{ .execute_duplication = ptr };
+            v.value = .{ .execute_duplication = try internal.decode_ExecuteDuplication(child) };
         },
         root.ProtocolIEID_id_RRCContainer => {
             b.setPath("DLRRCMessageTransferIEs.value.RRCContainer");
@@ -257,11 +245,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RRCContainer = undefined;
-            val_tmp = try internal.decode_RRCContainer(child);
-            const ptr = try b.create(root.RRCContainer);
-            ptr.* = val_tmp;
-            v.value = .{ .rrc_container = ptr };
+            v.value = .{ .rrc_container = try internal.decode_RRCContainer(child) };
         },
         root.ProtocolIEID_id_RAT_FrequencyPriorityInformation => {
             b.setPath("DLRRCMessageTransferIEs.value.RAT_FrequencyPriorityInformation");
@@ -269,10 +253,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RAT_FrequencyPriorityInformation = undefined;
-            val_tmp = try internal.decode_RAT_FrequencyPriorityInformation(child);
             const ptr = try b.create(root.RAT_FrequencyPriorityInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RAT_FrequencyPriorityInformation(child);
             v.value = .{ .rat_frequency_priority_information = ptr };
         },
         root.ProtocolIEID_id_RRCDeliveryStatusRequest => {
@@ -281,11 +263,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RRCDeliveryStatusRequest = undefined;
-            val_tmp = try internal.decode_RRCDeliveryStatusRequest(child);
-            const ptr = try b.create(root.RRCDeliveryStatusRequest);
-            ptr.* = val_tmp;
-            v.value = .{ .rrc_delivery_status_request = ptr };
+            v.value = .{ .rrc_delivery_status_request = try internal.decode_RRCDeliveryStatusRequest(child) };
         },
         root.ProtocolIEID_id_UEContextNotRetrievable => {
             b.setPath("DLRRCMessageTransferIEs.value.UEContextNotRetrievable");
@@ -293,11 +271,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEContextNotRetrievable = undefined;
-            val_tmp = try internal.decode_UEContextNotRetrievable(child);
-            const ptr = try b.create(root.UEContextNotRetrievable);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_context_not_retrievable = ptr };
+            v.value = .{ .ue_context_not_retrievable = try internal.decode_UEContextNotRetrievable(child) };
         },
         root.ProtocolIEID_id_RedirectedRRCmessage => {
             b.setPath("DLRRCMessageTransferIEs.value.OctetString");
@@ -310,11 +284,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PLMN_Identity = undefined;
-            val_tmp = try internal.decode_PLMN_Identity(child);
-            const ptr = try b.create(root.PLMN_Identity);
-            ptr.* = val_tmp;
-            v.value = .{ .plmn_identity = ptr };
+            v.value = .{ .plmn_identity = try internal.decode_PLMN_Identity(child) };
         },
         root.ProtocolIEID_id_new_gNB_CU_UE_F1AP_ID => {
             b.setPath("DLRRCMessageTransferIEs.value.GNB_CU_UE_F1AP_ID");
@@ -322,11 +292,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_ue_f1_ap_id = ptr };
+            v.value = .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_AdditionalRRMPriorityIndex => {
             b.setPath("DLRRCMessageTransferIEs.value.AdditionalRRMPriorityIndex");
@@ -334,11 +300,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AdditionalRRMPriorityIndex = undefined;
-            val_tmp = try internal.decode_AdditionalRRMPriorityIndex(child);
-            const ptr = try b.create(root.AdditionalRRMPriorityIndex);
-            ptr.* = val_tmp;
-            v.value = .{ .additional_rrm_priority_index = ptr };
+            v.value = .{ .additional_rrm_priority_index = try internal.decode_AdditionalRRMPriorityIndex(child) };
         },
         root.ProtocolIEID_id_SRBMappingInfo => {
             b.setPath("DLRRCMessageTransferIEs.value.UuRLCChannelID");
@@ -346,11 +308,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UuRLCChannelID = undefined;
-            val_tmp = try internal.decode_UuRLCChannelID(child);
-            const ptr = try b.create(root.UuRLCChannelID);
-            ptr.* = val_tmp;
-            v.value = .{ .uu_rlc_channel_id = ptr };
+            v.value = .{ .uu_rlc_channel_id = try internal.decode_UuRLCChannelID(child) };
         },
         root.ProtocolIEID_id_PLMNIndexNRAssistanceInfoForNetShar => {
             b.setPath("DLRRCMessageTransferIEs.value.PLMNIndexNR");
@@ -358,11 +316,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PLMNIndexNR = undefined;
-            val_tmp = try internal.decode_PLMNIndexNR(child);
-            const ptr = try b.create(root.PLMNIndexNR);
-            ptr.* = val_tmp;
-            v.value = .{ .plmn_index_nr = ptr };
+            v.value = .{ .plmn_index_nr = try internal.decode_PLMNIndexNR(child) };
         },
         root.ProtocolIEID_id_AreaSpecificSemiPersistentSRSPosInfo => {
             b.setPath("DLRRCMessageTransferIEs.value.AreaSpecificSemiPersistentSRSPosInfo");
@@ -370,10 +324,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AreaSpecificSemiPersistentSRSPosInfo = undefined;
-            val_tmp = try internal.decode_AreaSpecificSemiPersistentSRSPosInfo(child);
             const ptr = try b.create(root.AreaSpecificSemiPersistentSRSPosInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_AreaSpecificSemiPersistentSRSPosInfo(child);
             v.value = .{ .area_specific_semi_persistent_srs_pos_info = ptr };
         },
         else => {
@@ -388,7 +340,7 @@ pub fn validateImpl(v: *const DLRRCMessageTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_gNB_CU_UE_F1AP_ID => {
             switch (v.value) {
                 .gnb_cu_ue_f1_ap_id => |payload| {
-                    internal.validate_GNB_CU_UE_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_UE_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -398,7 +350,7 @@ pub fn validateImpl(v: *const DLRRCMessageTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_gNB_DU_UE_F1AP_ID => {
             switch (v.value) {
                 .gnb_du_ue_f1_ap_id => |payload| {
-                    internal.validate_GNB_DU_UE_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_DU_UE_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -408,7 +360,7 @@ pub fn validateImpl(v: *const DLRRCMessageTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_oldgNB_DU_UE_F1AP_ID => {
             switch (v.value) {
                 .gnb_du_ue_f1_ap_id => |payload| {
-                    internal.validate_GNB_DU_UE_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_DU_UE_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -418,7 +370,7 @@ pub fn validateImpl(v: *const DLRRCMessageTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_SRBID => {
             switch (v.value) {
                 .srbid => |payload| {
-                    internal.validate_SRBID(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRBID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -428,7 +380,7 @@ pub fn validateImpl(v: *const DLRRCMessageTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_ExecuteDuplication => {
             switch (v.value) {
                 .execute_duplication => |payload| {
-                    internal.validate_ExecuteDuplication(payload) catch return error.ConstraintViolation;
+                    internal.validate_ExecuteDuplication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -438,7 +390,7 @@ pub fn validateImpl(v: *const DLRRCMessageTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_RRCContainer => {
             switch (v.value) {
                 .rrc_container => |payload| {
-                    internal.validate_RRCContainer(payload) catch return error.ConstraintViolation;
+                    internal.validate_RRCContainer(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -458,7 +410,7 @@ pub fn validateImpl(v: *const DLRRCMessageTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_RRCDeliveryStatusRequest => {
             switch (v.value) {
                 .rrc_delivery_status_request => |payload| {
-                    internal.validate_RRCDeliveryStatusRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_RRCDeliveryStatusRequest(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -468,7 +420,7 @@ pub fn validateImpl(v: *const DLRRCMessageTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_UEContextNotRetrievable => {
             switch (v.value) {
                 .ue_context_not_retrievable => |payload| {
-                    internal.validate_UEContextNotRetrievable(payload) catch return error.ConstraintViolation;
+                    internal.validate_UEContextNotRetrievable(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -486,7 +438,7 @@ pub fn validateImpl(v: *const DLRRCMessageTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_PLMNAssistanceInfoForNetShar => {
             switch (v.value) {
                 .plmn_identity => |payload| {
-                    internal.validate_PLMN_Identity(payload) catch return error.ConstraintViolation;
+                    internal.validate_PLMN_Identity(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -496,7 +448,7 @@ pub fn validateImpl(v: *const DLRRCMessageTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_new_gNB_CU_UE_F1AP_ID => {
             switch (v.value) {
                 .gnb_cu_ue_f1_ap_id => |payload| {
-                    internal.validate_GNB_CU_UE_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_UE_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -506,7 +458,7 @@ pub fn validateImpl(v: *const DLRRCMessageTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_AdditionalRRMPriorityIndex => {
             switch (v.value) {
                 .additional_rrm_priority_index => |payload| {
-                    internal.validate_AdditionalRRMPriorityIndex(payload) catch return error.ConstraintViolation;
+                    internal.validate_AdditionalRRMPriorityIndex(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -516,7 +468,7 @@ pub fn validateImpl(v: *const DLRRCMessageTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_SRBMappingInfo => {
             switch (v.value) {
                 .uu_rlc_channel_id => |payload| {
-                    internal.validate_UuRLCChannelID(payload) catch return error.ConstraintViolation;
+                    internal.validate_UuRLCChannelID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -526,7 +478,7 @@ pub fn validateImpl(v: *const DLRRCMessageTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_PLMNIndexNRAssistanceInfoForNetShar => {
             switch (v.value) {
                 .plmn_index_nr => |payload| {
-                    internal.validate_PLMNIndexNR(payload) catch return error.ConstraintViolation;
+                    internal.validate_PLMNIndexNR(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

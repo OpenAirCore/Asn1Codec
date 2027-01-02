@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // PosMeasurementQuantities_ItemExtIEsValue is a CHOICE type for PosMeasurementQuantities_ItemExtIEs values
 pub const PosMeasurementQuantities_ItemExtIEsValue = union(enum) {
     none: void,
-    timing_reporting_granularity_factor_extended: *root.TimingReportingGranularityFactorExtended,
+    timing_reporting_granularity_factor_extended: root.TimingReportingGranularityFactorExtended,
     channel_response_information: *root.ChannelResponseInformation,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,10 +36,18 @@ pub const PosMeasurementQuantities_ItemExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +64,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementQuantities_ItemEx
     switch (v.*) {
         .none => {},
         .timing_reporting_granularity_factor_extended => |payload| {
-            try internal.encode_TimingReportingGranularityFactorExtended(b, payload);
+            try internal.encode_TimingReportingGranularityFactorExtended(b, &payload);
         },
         .channel_response_information => |payload| {
             try internal.encode_ChannelResponseInformation(b, payload);
@@ -71,19 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementQuantities_It
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TimingReportingGranularityFactorExtended = undefined;
-            val_tmp = try internal.decode_TimingReportingGranularityFactorExtended(b);
-            const ptr = try b.create(root.TimingReportingGranularityFactorExtended);
-            ptr.* = val_tmp;
-            return .{ .timing_reporting_granularity_factor_extended = ptr };
+            return .{ .timing_reporting_granularity_factor_extended = try internal.decode_TimingReportingGranularityFactorExtended(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ChannelResponseInformation = undefined;
-            val_tmp = try internal.decode_ChannelResponseInformation(b);
             const ptr = try b.create(root.ChannelResponseInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ChannelResponseInformation(b);
             return .{ .channel_response_information = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

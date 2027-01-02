@@ -35,10 +35,18 @@ pub const SL_TxPoolDedicated_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_TxPoolDedicated_r16) runtime
     if (v.sl_pool_to_release_list_r16 != null) {
         b.setPath("SL_TxPoolDedicated_r16.sl-PoolToReleaseList-r16");
         if (v.sl_pool_to_release_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_ResourcePoolID_r16, val.*, 1, 8, false, internal.encode_SL_ResourcePoolID_r16);
         }
     }
     if (v.sl_pool_to_add_mod_list_r16 != null) {
         b.setPath("SL_TxPoolDedicated_r16.sl-PoolToAddModList-r16");
         if (v.sl_pool_to_add_mod_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_ResourcePoolConfig_r16, val.*, 1, 8, false, internal.encode_SL_ResourcePoolConfig_r16);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_TxPoolDedicated_r16 {
 
 pub fn validateImpl(v: *const SL_TxPoolDedicated_r16) runtime.Error!void {
     _ = v;
-    return;
 }

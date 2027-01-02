@@ -42,28 +42,22 @@ pub const CSI_ReportConfig_ReportQuantity = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CSI_ReportConfig_ReportQuantityVariantIndex(v: *const CSI_ReportConfig_ReportQuantity) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .none_0 => 0,
-        .cri_ri_pmi_cqi => 1,
-        .cri_ri_i1 => 2,
-        .cri_ri_i1_cqi => 3,
-        .cri_ri_cqi => 4,
-        .cri_rsrp => 5,
-        .ssb_index_rsrp => 6,
-        .cri_ri_li_pmi_cqi => 7,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportQuantity) runtime.Error!void {
     b.setPath("CSI_ReportConfig_ReportQuantity");
@@ -88,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportQuantity
             return;
         },
         .cri_ri_i1_cqi => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 8);
             b.setPath("CSI_ReportConfig_ReportQuantity.cri-RI-i1-CQI");
             try internal.encode_CSI_ReportConfig_ReportQuantity_Cri_RI_i1_CQI(b, payload);
@@ -144,8 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig_ReportQuan
         },
         3 => {
             b.setPath("CSI_ReportConfig_ReportQuantity.cri-RI-i1-CQI");
-            var _val: root.CSI_ReportConfig_ReportQuantity_Cri_RI_i1_CQI = undefined;
-            _val = try internal.decode_CSI_ReportConfig_ReportQuantity_Cri_RI_i1_CQI(b);
+            const _val = try internal.decode_CSI_ReportConfig_ReportQuantity_Cri_RI_i1_CQI(b);
             const _ptr = try b.create(root.CSI_ReportConfig_ReportQuantity_Cri_RI_i1_CQI);
             _ptr.* = _val;
             return .{ .cri_ri_i1_cqi = _ptr };

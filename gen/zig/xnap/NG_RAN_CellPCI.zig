@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // NG_RAN_CellPCI is a CHOICE type
 pub const NG_RAN_CellPCI = union(enum) {
     none: void,
-    nr: *root.NRPCI,
-    e_utra: *root.E_UTRAPCI,
+    nr: root.NRPCI,
+    e_utra: root.E_UTRAPCI,
     choice_extension: []root.NG_RAN_CellPCI_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,44 +37,40 @@ pub const NG_RAN_CellPCI = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NG_RAN_CellPCIVariantIndex(v: *const NG_RAN_CellPCI) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .nr => 0,
-        .e_utra => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NG_RAN_CellPCI) runtime.Error!void {
     b.setPath("NG_RAN_CellPCI");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .nr => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("NG_RAN_CellPCI.nr");
-            try internal.encode_NRPCI(b, &payload.*);
+            try internal.encode_NRPCI(b, &payload);
             return;
         },
         .e_utra => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("NG_RAN_CellPCI.e-utra");
-            try internal.encode_E_UTRAPCI(b, &payload.*);
+            try internal.encode_E_UTRAPCI(b, &payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("NG_RAN_CellPCI.choice-extension");
             try runtime.encodeList(b, root.NG_RAN_CellPCI_ExtIEs, payload, 0, -1, false, internal.encode_NG_RAN_CellPCI_ExtIEs);
@@ -91,19 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NG_RAN_CellPCI {
     switch (idx) {
         0 => {
             b.setPath("NG_RAN_CellPCI.nr");
-            var _val: root.NRPCI = undefined;
-            _val = try internal.decode_NRPCI(b);
-            const _ptr = try b.create(root.NRPCI);
-            _ptr.* = _val;
-            return .{ .nr = _ptr };
+            return .{ .nr = try internal.decode_NRPCI(b) };
         },
         1 => {
             b.setPath("NG_RAN_CellPCI.e-utra");
-            var _val: root.E_UTRAPCI = undefined;
-            _val = try internal.decode_E_UTRAPCI(b);
-            const _ptr = try b.create(root.E_UTRAPCI);
-            _ptr.* = _val;
-            return .{ .e_utra = _ptr };
+            return .{ .e_utra = try internal.decode_E_UTRAPCI(b) };
         },
         2 => {
             b.setPath("NG_RAN_CellPCI.choice-extension");

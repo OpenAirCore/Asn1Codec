@@ -8,12 +8,12 @@ const internal = @import("_internal.zig");
 // UEContextResumeRequestIEsValue is a CHOICE type for UEContextResumeRequestIEs values
 pub const UEContextResumeRequestIEsValue = union(enum) {
     none: void,
-    amf_ue_ngap_id: *root.AMF_UE_NGAP_ID,
-    ran_ue_ngap_id: *root.RAN_UE_NGAP_ID,
-    rrc_establishment_cause: *root.RRCEstablishmentCause,
-    pdu_session_resource_resume_list_res_req: *root.PDUSessionResourceResumeListRESReq,
-    pdu_session_resource_failed_to_resume_list_res_req: *root.PDUSessionResourceFailedToResumeListRESReq,
-    suspend_request_indication: *root.Suspend_Request_Indication,
+    amf_ue_ngap_id: root.AMF_UE_NGAP_ID,
+    ran_ue_ngap_id: root.RAN_UE_NGAP_ID,
+    rrc_establishment_cause: root.RRCEstablishmentCause,
+    pdu_session_resource_resume_list_res_req: root.PDUSessionResourceResumeListRESReq,
+    pdu_session_resource_failed_to_resume_list_res_req: root.PDUSessionResourceFailedToResumeListRESReq,
+    suspend_request_indication: root.Suspend_Request_Indication,
     info_on_recommended_cells_and_ran_nodes_for_paging: *root.InfoOnRecommendedCellsAndRANNodesForPaging,
     paging_assis_datafor_c_ecapab_ue: *root.PagingAssisDataforCEcapabUE,
 
@@ -42,10 +42,18 @@ pub const UEContextResumeRequestIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,22 +76,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeRequestIEsValue)
     switch (v.*) {
         .none => {},
         .amf_ue_ngap_id => |payload| {
-            try internal.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
-            try internal.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .rrc_establishment_cause => |payload| {
-            try internal.encode_RRCEstablishmentCause(b, payload);
+            try internal.encode_RRCEstablishmentCause(b, &payload);
         },
         .pdu_session_resource_resume_list_res_req => |payload| {
-            try internal.encode_PDUSessionResourceResumeListRESReq(b, payload);
+            try internal.encode_PDUSessionResourceResumeListRESReq(b, &payload);
         },
         .pdu_session_resource_failed_to_resume_list_res_req => |payload| {
-            try internal.encode_PDUSessionResourceFailedToResumeListRESReq(b, payload);
+            try internal.encode_PDUSessionResourceFailedToResumeListRESReq(b, &payload);
         },
         .suspend_request_indication => |payload| {
-            try internal.encode_Suspend_Request_Indication(b, payload);
+            try internal.encode_Suspend_Request_Indication(b, &payload);
         },
         .info_on_recommended_cells_and_ran_nodes_for_paging => |payload| {
             try internal.encode_InfoOnRecommendedCellsAndRANNodesForPaging(b, payload);
@@ -101,67 +109,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeRequestIEsVa
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .amf_ue_ngap_id = ptr };
+            return .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .ran_ue_ngap_id = ptr };
+            return .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRCEstablishmentCause = undefined;
-            val_tmp = try internal.decode_RRCEstablishmentCause(b);
-            const ptr = try b.create(root.RRCEstablishmentCause);
-            ptr.* = val_tmp;
-            return .{ .rrc_establishment_cause = ptr };
+            return .{ .rrc_establishment_cause = try internal.decode_RRCEstablishmentCause(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionResourceResumeListRESReq = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceResumeListRESReq(b);
-            const ptr = try b.create(root.PDUSessionResourceResumeListRESReq);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resource_resume_list_res_req = ptr };
+            return .{ .pdu_session_resource_resume_list_res_req = try internal.decode_PDUSessionResourceResumeListRESReq(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionResourceFailedToResumeListRESReq = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceFailedToResumeListRESReq(b);
-            const ptr = try b.create(root.PDUSessionResourceFailedToResumeListRESReq);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resource_failed_to_resume_list_res_req = ptr };
+            return .{ .pdu_session_resource_failed_to_resume_list_res_req = try internal.decode_PDUSessionResourceFailedToResumeListRESReq(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Suspend_Request_Indication = undefined;
-            val_tmp = try internal.decode_Suspend_Request_Indication(b);
-            const ptr = try b.create(root.Suspend_Request_Indication);
-            ptr.* = val_tmp;
-            return .{ .suspend_request_indication = ptr };
+            return .{ .suspend_request_indication = try internal.decode_Suspend_Request_Indication(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.InfoOnRecommendedCellsAndRANNodesForPaging = undefined;
-            val_tmp = try internal.decode_InfoOnRecommendedCellsAndRANNodesForPaging(b);
             const ptr = try b.create(root.InfoOnRecommendedCellsAndRANNodesForPaging);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_InfoOnRecommendedCellsAndRANNodesForPaging(b);
             return .{ .info_on_recommended_cells_and_ran_nodes_for_paging = ptr };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PagingAssisDataforCEcapabUE = undefined;
-            val_tmp = try internal.decode_PagingAssisDataforCEcapabUE(b);
             const ptr = try b.create(root.PagingAssisDataforCEcapabUE);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PagingAssisDataforCEcapabUE(b);
             return .{ .paging_assis_datafor_c_ecapab_ue = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

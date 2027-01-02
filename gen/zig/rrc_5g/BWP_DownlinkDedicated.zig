@@ -54,10 +54,18 @@ pub const BWP_DownlinkDedicated = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -88,28 +96,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BWP_DownlinkDedicated) runtime.
     if (v.pdcch_config != null) {
         b.setPath("BWP_DownlinkDedicated.pdcch-Config");
         if (v.pdcch_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.pdsch_config != null) {
         b.setPath("BWP_DownlinkDedicated.pdsch-Config");
         if (v.pdsch_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sps_config != null) {
         b.setPath("BWP_DownlinkDedicated.sps-Config");
         if (v.sps_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.radio_link_monitoring_config != null) {
         b.setPath("BWP_DownlinkDedicated.radioLinkMonitoringConfig");
         if (v.radio_link_monitoring_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
@@ -117,7 +121,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BWP_DownlinkDedicated) runtime.
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -125,8 +131,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BWP_DownlinkDedicated) runtime.
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -144,42 +148,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BWP_DownlinkDedicated) runtime.
             if (v.sps_config_to_add_mod_list_r16 != null) {
                 group_payload_0.setPath("BWP_DownlinkDedicated.sps-ConfigToAddModList-r16");
                 if (v.sps_config_to_add_mod_list_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SPS_ConfigToAddModList_r16(group_payload_0, &val.*);
                 }
             }
             if (v.sps_config_to_release_list_r16 != null) {
                 group_payload_0.setPath("BWP_DownlinkDedicated.sps-ConfigToReleaseList-r16");
                 if (v.sps_config_to_release_list_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SPS_ConfigToReleaseList_r16(group_payload_0, &val.*);
                 }
             }
             if (v.sps_config_deactivation_state_list_r16 != null) {
                 group_payload_0.setPath("BWP_DownlinkDedicated.sps-ConfigDeactivationStateList-r16");
                 if (v.sps_config_deactivation_state_list_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SPS_ConfigDeactivationStateList_r16(group_payload_0, &val.*);
                 }
             }
             if (v.beam_failure_recovery_s_cell_config_r16 != null) {
                 group_payload_0.setPath("BWP_DownlinkDedicated.beamFailureRecoverySCellConfig-r16");
                 if (v.beam_failure_recovery_s_cell_config_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.sl_pdcch_config_r16 != null) {
                 group_payload_0.setPath("BWP_DownlinkDedicated.sl-PDCCH-Config-r16");
                 if (v.sl_pdcch_config_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.sl_v2_x_pdcch_config_r16 != null) {
                 group_payload_0.setPath("BWP_DownlinkDedicated.sl-V2X-PDCCH-Config-r16");
                 if (v.sl_v2_x_pdcch_config_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
@@ -207,56 +205,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BWP_DownlinkDedicated) runtime.
             if (v.pre_conf_gap_status_r17 != null) {
                 group_payload_1.setPath("BWP_DownlinkDedicated.preConfGapStatus-r17");
                 if (v.pre_conf_gap_status_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_1.encodeBitString((val.*).data, 8, 8, 8);
                 }
             }
             if (v.beam_failure_recovery_sp_cell_config_r17 != null) {
                 group_payload_1.setPath("BWP_DownlinkDedicated.beamFailureRecoverySpCellConfig-r17");
                 if (v.beam_failure_recovery_sp_cell_config_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.harq_feedback_enablingfor_sp_sactive_r17 != null) {
                 group_payload_1.setPath("BWP_DownlinkDedicated.harq-FeedbackEnablingforSPSactive-r17");
                 if (v.harq_feedback_enablingfor_sp_sactive_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_1.encodeBoolean(val.*);
                 }
             }
             if (v.cfr_config_multicast_r17 != null) {
                 group_payload_1.setPath("BWP_DownlinkDedicated.cfr-ConfigMulticast-r17");
                 if (v.cfr_config_multicast_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.dl_ppw_pre_config_to_add_mod_list_r17 != null) {
                 group_payload_1.setPath("BWP_DownlinkDedicated.dl-PPW-PreConfigToAddModList-r17");
                 if (v.dl_ppw_pre_config_to_add_mod_list_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_DL_PPW_PreConfigToAddModList_r17(group_payload_1, &val.*);
                 }
             }
             if (v.dl_ppw_pre_config_to_release_list_r17 != null) {
                 group_payload_1.setPath("BWP_DownlinkDedicated.dl-PPW-PreConfigToReleaseList-r17");
                 if (v.dl_ppw_pre_config_to_release_list_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_DL_PPW_PreConfigToReleaseList_r17(group_payload_1, &val.*);
                 }
             }
             if (v.non_cell_defining_ssb_r17 != null) {
                 group_payload_1.setPath("BWP_DownlinkDedicated.nonCellDefiningSSB-r17");
                 if (v.non_cell_defining_ssb_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NonCellDefiningSSB_r17(group_payload_1, &val.*);
                 }
             }
             if (v.serving_cell_mo_r17 != null) {
                 group_payload_1.setPath("BWP_DownlinkDedicated.servingCellMO-r17");
                 if (v.serving_cell_mo_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasObjectId(group_payload_1, &val.*);
                 }
             }
@@ -336,7 +326,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BWP_DownlinkDedicated {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -461,5 +451,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BWP_DownlinkDedicated {
 
 pub fn validateImpl(v: *const BWP_DownlinkDedicated) runtime.Error!void {
     _ = v;
-    return;
 }

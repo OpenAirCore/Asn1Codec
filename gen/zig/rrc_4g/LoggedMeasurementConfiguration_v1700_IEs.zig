@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const LoggedMeasurementConfiguration_v1700_IEs_MeasUncomBarPre_r17 = enum(i64) { true = 0, };
-
 // LoggedMeasurementConfiguration_v1700_IEs is a SEQUENCE type
 pub const LoggedMeasurementConfiguration_v1700_IEs = struct {
+    pub const MeasUncomBarPre_r17Enum = enum(i64) { true = 0, };
     logged_event_trigger_config_r17: ?root.LoggedEventTriggerConfig_r17 = null,
-    meas_uncom_bar_pre_r17: ?LoggedMeasurementConfiguration_v1700_IEs_MeasUncomBarPre_r17 = null,
+    meas_uncom_bar_pre_r17: ?LoggedMeasurementConfiguration_v1700_IEs.MeasUncomBarPre_r17Enum = null,
     non_critical_extension: ?root.LoggedMeasurementConfiguration_v1800_IEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const LoggedMeasurementConfiguration_v1700_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LoggedMeasurementConfiguration_
     if (v.logged_event_trigger_config_r17 != null) {
         b.setPath("LoggedMeasurementConfiguration_v1700_IEs.loggedEventTriggerConfig-r17");
         if (v.logged_event_trigger_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_LoggedEventTriggerConfig_r17(b, &val.*);
         }
     }
     if (v.meas_uncom_bar_pre_r17 != null) {
         b.setPath("LoggedMeasurementConfiguration_v1700_IEs.measUncomBarPre-r17");
         if (v.meas_uncom_bar_pre_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_16: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_16, 1);
         }
@@ -70,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LoggedMeasurementConfiguration_
     if (v.non_critical_extension != null) {
         b.setPath("LoggedMeasurementConfiguration_v1700_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_LoggedMeasurementConfiguration_v1800_IEs(b, &val.*);
         }
     }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LoggedMeasurementConfigurat
 
 pub fn validateImpl(v: *const LoggedMeasurementConfiguration_v1700_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

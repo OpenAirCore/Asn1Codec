@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PhysicalConfigDedicatedSCell_r10_Must_Config_r14_Setup_K_max_r14 = enum(i64) { l1 = 0, l3 = 1, };
-pub const PhysicalConfigDedicatedSCell_r10_Must_Config_r14_Setup_P_a_must_r14 = enum(i64) { db_6 = 0, db_4dot77 = 1, db_3 = 2, db_1dot77 = 3, db0 = 4, db1 = 5, db2 = 6, db3 = 7, };
 
 // PhysicalConfigDedicatedSCell_r10_Must_Config_r14_Setup is a SEQUENCE type
 pub const PhysicalConfigDedicatedSCell_r10_Must_Config_r14_Setup = struct {
-    k_max_r14: PhysicalConfigDedicatedSCell_r10_Must_Config_r14_Setup_K_max_r14 = @as(PhysicalConfigDedicatedSCell_r10_Must_Config_r14_Setup_K_max_r14, .l1),
-    p_a_must_r14: ?PhysicalConfigDedicatedSCell_r10_Must_Config_r14_Setup_P_a_must_r14 = null,
+    pub const K_max_r14Enum = enum(i64) { l1 = 0, l3 = 1, };
+    pub const P_a_must_r14Enum = enum(i64) { db_6 = 0, db_4dot77 = 1, db_3 = 2, db_1dot77 = 3, db0 = 4, db1 = 5, db2 = 6, db3 = 7, };
+    k_max_r14: PhysicalConfigDedicatedSCell_r10_Must_Config_r14_Setup.K_max_r14Enum = .l1,
+    p_a_must_r14: ?PhysicalConfigDedicatedSCell_r10_Must_Config_r14_Setup.P_a_must_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const PhysicalConfigDedicatedSCell_r10_Must_Config_r14_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
     if (v.p_a_must_r14 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Must_Config_r14_Setup.p-a-must-r14");
         if (v.p_a_must_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_2067: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2067, 8);
         }
@@ -83,5 +88,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
 
 pub fn validateImpl(v: *const PhysicalConfigDedicatedSCell_r10_Must_Config_r14_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

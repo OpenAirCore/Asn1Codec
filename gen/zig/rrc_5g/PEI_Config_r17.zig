@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PEI_Config_r17_Po_NumPerPEI_r17 = enum(i64) { po1 = 0, po2 = 1, po4 = 2, po8 = 3, };
-pub const PEI_Config_r17_LastUsedCellOnly_r17 = enum(i64) { true = 0, };
-
 // PEI_Config_r17 is a SEQUENCE type
 pub const PEI_Config_r17 = struct {
-    po_num_per_pei_r17: PEI_Config_r17_Po_NumPerPEI_r17 = @as(PEI_Config_r17_Po_NumPerPEI_r17, .po1),
+    pub const Po_NumPerPEI_r17Enum = enum(i64) { po1 = 0, po2 = 1, po4 = 2, po8 = 3, };
+    pub const LastUsedCellOnly_r17Enum = enum(i64) { true = 0, };
+    po_num_per_pei_r17: PEI_Config_r17.Po_NumPerPEI_r17Enum = .po1,
     payload_size_dci_2_7_r17: i64 = 0,
     pei_frame_offset_r17: i64 = 0,
     subgroup_config_r17: root.SubgroupConfig_r17 = .{},
-    last_used_cell_only_r17: ?PEI_Config_r17_LastUsedCellOnly_r17 = null,
+    last_used_cell_only_r17: ?PEI_Config_r17.LastUsedCellOnly_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -44,10 +43,18 @@ pub const PEI_Config_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,15 +69,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PEI_Config_r17) runtime.Error!v
     const _enum_int_265: i64 = @intFromEnum(v.po_num_per_pei_r17);
     try b.encodeEnumerated(_enum_int_265, 4);
     b.setPath("PEI_Config_r17.payloadSizeDCI-2-7-r17");
-    try b.encodeConstrainedInt(@as(i64, v.payload_size_dci_2_7_r17), 1, 43);
+    try b.encodeConstrainedInt(v.payload_size_dci_2_7_r17, 1, 43);
     b.setPath("PEI_Config_r17.pei-FrameOffset-r17");
-    try b.encodeConstrainedInt(@as(i64, v.pei_frame_offset_r17), 0, 16);
+    try b.encodeConstrainedInt(v.pei_frame_offset_r17, 0, 16);
     b.setPath("PEI_Config_r17.subgroupConfig-r17");
     try internal.encode_SubgroupConfig_r17(b, &v.subgroup_config_r17);
     if (v.last_used_cell_only_r17 != null) {
         b.setPath("PEI_Config_r17.lastUsedCellOnly-r17");
         if (v.last_used_cell_only_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_266: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_266, 1);
         }
@@ -83,12 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PEI_Config_r17) runtime.Error!v
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -132,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PEI_Config_r17 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -142,7 +143,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PEI_Config_r17 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -154,5 +154,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PEI_Config_r17 {
 
 pub fn validateImpl(v: *const PEI_Config_r17) runtime.Error!void {
     _ = v;
-    return;
 }

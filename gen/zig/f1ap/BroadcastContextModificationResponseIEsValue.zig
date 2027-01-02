@@ -8,12 +8,12 @@ const internal = @import("_internal.zig");
 // BroadcastContextModificationResponseIEsValue is a CHOICE type for BroadcastContextModificationResponseIEs values
 pub const BroadcastContextModificationResponseIEsValue = union(enum) {
     none: void,
-    gnb_cu_mbs_f1_ap_id: *root.GNB_CU_MBS_F1AP_ID,
-    gnb_du_mbs_f1_ap_id: *root.GNB_DU_MBS_F1AP_ID,
-    broadcast_mr_bs_setup_mod_list: *root.BroadcastMRBs_SetupMod_List,
-    broadcast_mr_bs_failed_to_be_setup_mod_list: *root.BroadcastMRBs_FailedToBeSetupMod_List,
-    broadcast_mr_bs_modified_list: *root.BroadcastMRBs_Modified_List,
-    broadcast_mr_bs_failed_to_be_modified_list: *root.BroadcastMRBs_FailedToBeModified_List,
+    gnb_cu_mbs_f1_ap_id: root.GNB_CU_MBS_F1AP_ID,
+    gnb_du_mbs_f1_ap_id: root.GNB_DU_MBS_F1AP_ID,
+    broadcast_mr_bs_setup_mod_list: root.BroadcastMRBs_SetupMod_List,
+    broadcast_mr_bs_failed_to_be_setup_mod_list: root.BroadcastMRBs_FailedToBeSetupMod_List,
+    broadcast_mr_bs_modified_list: root.BroadcastMRBs_Modified_List,
+    broadcast_mr_bs_failed_to_be_modified_list: root.BroadcastMRBs_FailedToBeModified_List,
     criticality_diagnostics: *root.CriticalityDiagnostics,
     broadcast_area_scope: *root.BroadcastAreaScope,
 
@@ -42,10 +42,18 @@ pub const BroadcastContextModificationResponseIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,22 +76,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextModificationRes
     switch (v.*) {
         .none => {},
         .gnb_cu_mbs_f1_ap_id => |payload| {
-            try internal.encode_GNB_CU_MBS_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_MBS_F1AP_ID(b, &payload);
         },
         .gnb_du_mbs_f1_ap_id => |payload| {
-            try internal.encode_GNB_DU_MBS_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_MBS_F1AP_ID(b, &payload);
         },
         .broadcast_mr_bs_setup_mod_list => |payload| {
-            try internal.encode_BroadcastMRBs_SetupMod_List(b, payload);
+            try internal.encode_BroadcastMRBs_SetupMod_List(b, &payload);
         },
         .broadcast_mr_bs_failed_to_be_setup_mod_list => |payload| {
-            try internal.encode_BroadcastMRBs_FailedToBeSetupMod_List(b, payload);
+            try internal.encode_BroadcastMRBs_FailedToBeSetupMod_List(b, &payload);
         },
         .broadcast_mr_bs_modified_list => |payload| {
-            try internal.encode_BroadcastMRBs_Modified_List(b, payload);
+            try internal.encode_BroadcastMRBs_Modified_List(b, &payload);
         },
         .broadcast_mr_bs_failed_to_be_modified_list => |payload| {
-            try internal.encode_BroadcastMRBs_FailedToBeModified_List(b, payload);
+            try internal.encode_BroadcastMRBs_FailedToBeModified_List(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
@@ -101,67 +109,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_MBS_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_MBS_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_MBS_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_mbs_f1_ap_id = ptr };
+            return .{ .gnb_cu_mbs_f1_ap_id = try internal.decode_GNB_CU_MBS_F1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_MBS_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_MBS_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_DU_MBS_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_mbs_f1_ap_id = ptr };
+            return .{ .gnb_du_mbs_f1_ap_id = try internal.decode_GNB_DU_MBS_F1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BroadcastMRBs_SetupMod_List = undefined;
-            val_tmp = try internal.decode_BroadcastMRBs_SetupMod_List(b);
-            const ptr = try b.create(root.BroadcastMRBs_SetupMod_List);
-            ptr.* = val_tmp;
-            return .{ .broadcast_mr_bs_setup_mod_list = ptr };
+            return .{ .broadcast_mr_bs_setup_mod_list = try internal.decode_BroadcastMRBs_SetupMod_List(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BroadcastMRBs_FailedToBeSetupMod_List = undefined;
-            val_tmp = try internal.decode_BroadcastMRBs_FailedToBeSetupMod_List(b);
-            const ptr = try b.create(root.BroadcastMRBs_FailedToBeSetupMod_List);
-            ptr.* = val_tmp;
-            return .{ .broadcast_mr_bs_failed_to_be_setup_mod_list = ptr };
+            return .{ .broadcast_mr_bs_failed_to_be_setup_mod_list = try internal.decode_BroadcastMRBs_FailedToBeSetupMod_List(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BroadcastMRBs_Modified_List = undefined;
-            val_tmp = try internal.decode_BroadcastMRBs_Modified_List(b);
-            const ptr = try b.create(root.BroadcastMRBs_Modified_List);
-            ptr.* = val_tmp;
-            return .{ .broadcast_mr_bs_modified_list = ptr };
+            return .{ .broadcast_mr_bs_modified_list = try internal.decode_BroadcastMRBs_Modified_List(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BroadcastMRBs_FailedToBeModified_List = undefined;
-            val_tmp = try internal.decode_BroadcastMRBs_FailedToBeModified_List(b);
-            const ptr = try b.create(root.BroadcastMRBs_FailedToBeModified_List);
-            ptr.* = val_tmp;
-            return .{ .broadcast_mr_bs_failed_to_be_modified_list = ptr };
+            return .{ .broadcast_mr_bs_failed_to_be_modified_list = try internal.decode_BroadcastMRBs_FailedToBeModified_List(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BroadcastAreaScope = undefined;
-            val_tmp = try internal.decode_BroadcastAreaScope(b);
             const ptr = try b.create(root.BroadcastAreaScope);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BroadcastAreaScope(b);
             return .{ .broadcast_area_scope = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

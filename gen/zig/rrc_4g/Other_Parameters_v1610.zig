@@ -3,23 +3,21 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const Other_Parameters_v1610_ResumeWithStoredMCG_SCells_r16 = enum(i64) { supported = 0, };
-pub const Other_Parameters_v1610_ResumeWithMCG_SCellConfig_r16 = enum(i64) { supported = 0, };
-pub const Other_Parameters_v1610_ResumeWithStoredSCG_r16 = enum(i64) { supported = 0, };
-pub const Other_Parameters_v1610_ResumeWithSCG_Config_r16 = enum(i64) { supported = 0, };
-pub const Other_Parameters_v1610_McgRLF_RecoveryViaSCG_r16 = enum(i64) { supported = 0, };
-pub const Other_Parameters_v1610_OverheatingIndForSCG_r16 = enum(i64) { supported = 0, };
 
 // Other_Parameters_v1610 is a SEQUENCE type
 pub const Other_Parameters_v1610 = struct {
-    resume_with_stored_mcg_s_cells_r16: ?Other_Parameters_v1610_ResumeWithStoredMCG_SCells_r16 = null,
-    resume_with_mcg_s_cell_config_r16: ?Other_Parameters_v1610_ResumeWithMCG_SCellConfig_r16 = null,
-    resume_with_stored_scg_r16: ?Other_Parameters_v1610_ResumeWithStoredSCG_r16 = null,
-    resume_with_scg_config_r16: ?Other_Parameters_v1610_ResumeWithSCG_Config_r16 = null,
-    mcg_rlf_recovery_via_scg_r16: ?Other_Parameters_v1610_McgRLF_RecoveryViaSCG_r16 = null,
-    overheating_ind_for_scg_r16: ?Other_Parameters_v1610_OverheatingIndForSCG_r16 = null,
+    pub const ResumeWithStoredMCG_SCells_r16Enum = enum(i64) { supported = 0, };
+    pub const ResumeWithMCG_SCellConfig_r16Enum = enum(i64) { supported = 0, };
+    pub const ResumeWithStoredSCG_r16Enum = enum(i64) { supported = 0, };
+    pub const ResumeWithSCG_Config_r16Enum = enum(i64) { supported = 0, };
+    pub const McgRLF_RecoveryViaSCG_r16Enum = enum(i64) { supported = 0, };
+    pub const OverheatingIndForSCG_r16Enum = enum(i64) { supported = 0, };
+    resume_with_stored_mcg_s_cells_r16: ?Other_Parameters_v1610.ResumeWithStoredMCG_SCells_r16Enum = null,
+    resume_with_mcg_s_cell_config_r16: ?Other_Parameters_v1610.ResumeWithMCG_SCellConfig_r16Enum = null,
+    resume_with_stored_scg_r16: ?Other_Parameters_v1610.ResumeWithStoredSCG_r16Enum = null,
+    resume_with_scg_config_r16: ?Other_Parameters_v1610.ResumeWithSCG_Config_r16Enum = null,
+    mcg_rlf_recovery_via_scg_r16: ?Other_Parameters_v1610.McgRLF_RecoveryViaSCG_r16Enum = null,
+    overheating_ind_for_scg_r16: ?Other_Parameters_v1610.OverheatingIndForSCG_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -46,10 +44,18 @@ pub const Other_Parameters_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Other_Parameters_v1610) runtime
     if (v.resume_with_stored_mcg_s_cells_r16 != null) {
         b.setPath("Other_Parameters_v1610.resumeWithStoredMCG-SCells-r16");
         if (v.resume_with_stored_mcg_s_cells_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1096: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1096, 1);
         }
@@ -74,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Other_Parameters_v1610) runtime
     if (v.resume_with_mcg_s_cell_config_r16 != null) {
         b.setPath("Other_Parameters_v1610.resumeWithMCG-SCellConfig-r16");
         if (v.resume_with_mcg_s_cell_config_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1097: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1097, 1);
         }
@@ -82,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Other_Parameters_v1610) runtime
     if (v.resume_with_stored_scg_r16 != null) {
         b.setPath("Other_Parameters_v1610.resumeWithStoredSCG-r16");
         if (v.resume_with_stored_scg_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1098: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1098, 1);
         }
@@ -90,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Other_Parameters_v1610) runtime
     if (v.resume_with_scg_config_r16 != null) {
         b.setPath("Other_Parameters_v1610.resumeWithSCG-Config-r16");
         if (v.resume_with_scg_config_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1099: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1099, 1);
         }
@@ -98,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Other_Parameters_v1610) runtime
     if (v.mcg_rlf_recovery_via_scg_r16 != null) {
         b.setPath("Other_Parameters_v1610.mcgRLF-RecoveryViaSCG-r16");
         if (v.mcg_rlf_recovery_via_scg_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1100: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1100, 1);
         }
@@ -106,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Other_Parameters_v1610) runtime
     if (v.overheating_ind_for_scg_r16 != null) {
         b.setPath("Other_Parameters_v1610.overheatingIndForSCG-r16");
         if (v.overheating_ind_for_scg_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1101: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1101, 1);
         }
@@ -166,5 +166,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Other_Parameters_v1610 {
 
 pub fn validateImpl(v: *const Other_Parameters_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

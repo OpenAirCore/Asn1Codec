@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // DataUsageReportIEsValue is a CHOICE type for DataUsageReportIEs values
 pub const DataUsageReportIEsValue = union(enum) {
     none: void,
-    gnb_cu_cp_ue_e1_ap_id: *root.GNB_CU_CP_UE_E1AP_ID,
-    gnb_cu_up_ue_e1_ap_id: *root.GNB_CU_UP_UE_E1AP_ID,
-    data_usage_report_list: *root.Data_Usage_Report_List,
+    gnb_cu_cp_ue_e1_ap_id: root.GNB_CU_CP_UE_E1AP_ID,
+    gnb_cu_up_ue_e1_ap_id: root.GNB_CU_UP_UE_E1AP_ID,
+    data_usage_report_list: root.Data_Usage_Report_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const DataUsageReportIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,13 +66,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataUsageReportIEsValue) runtim
     switch (v.*) {
         .none => {},
         .gnb_cu_cp_ue_e1_ap_id => |payload| {
-            try internal.encode_GNB_CU_CP_UE_E1AP_ID(b, payload);
+            try internal.encode_GNB_CU_CP_UE_E1AP_ID(b, &payload);
         },
         .gnb_cu_up_ue_e1_ap_id => |payload| {
-            try internal.encode_GNB_CU_UP_UE_E1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UP_UE_E1AP_ID(b, &payload);
         },
         .data_usage_report_list => |payload| {
-            try internal.encode_Data_Usage_Report_List(b, payload);
+            try internal.encode_Data_Usage_Report_List(b, &payload);
         },
     }
 }
@@ -76,28 +84,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataUsageReportIEsValue {
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_CP_UE_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_CP_UE_E1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_CP_UE_E1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_cp_ue_e1_ap_id = ptr };
+            return .{ .gnb_cu_cp_ue_e1_ap_id = try internal.decode_GNB_CU_CP_UE_E1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_UP_UE_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UP_UE_E1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_UP_UE_E1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_up_ue_e1_ap_id = ptr };
+            return .{ .gnb_cu_up_ue_e1_ap_id = try internal.decode_GNB_CU_UP_UE_E1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Data_Usage_Report_List = undefined;
-            val_tmp = try internal.decode_Data_Usage_Report_List(b);
-            const ptr = try b.create(root.Data_Usage_Report_List);
-            ptr.* = val_tmp;
-            return .{ .data_usage_report_list = ptr };
+            return .{ .data_usage_report_list = try internal.decode_Data_Usage_Report_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

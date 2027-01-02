@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SCG_DeactivationPreferenceConfig_r17_Scg_DeactivationPreferenceProhibitTimer_r17 = enum(i64) { s0 = 0, s1 = 1, s2 = 2, s4 = 3, s8 = 4, s10 = 5, s20 = 6, s30 = 7, s60 = 8, s120 = 9, s180 = 10, s240 = 11, s300 = 12, s600 = 13, s900 = 14, s1800 = 15, };
 
 // SCG_DeactivationPreferenceConfig_r17 is a SEQUENCE type
 pub const SCG_DeactivationPreferenceConfig_r17 = struct {
-    scg_deactivation_preference_prohibit_timer_r17: SCG_DeactivationPreferenceConfig_r17_Scg_DeactivationPreferenceProhibitTimer_r17 = @as(SCG_DeactivationPreferenceConfig_r17_Scg_DeactivationPreferenceProhibitTimer_r17, .s0),
+    pub const Scg_DeactivationPreferenceProhibitTimer_r17Enum = enum(i64) { s0 = 0, s1 = 1, s2 = 2, s4 = 3, s8 = 4, s10 = 5, s20 = 6, s30 = 7, s60 = 8, s120 = 9, s180 = 10, s240 = 11, s300 = 12, s600 = 13, s900 = 14, s1800 = 15, };
+    scg_deactivation_preference_prohibit_timer_r17: SCG_DeactivationPreferenceConfig_r17.Scg_DeactivationPreferenceProhibitTimer_r17Enum = .s0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const SCG_DeactivationPreferenceConfig_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,5 +71,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_DeactivationPreferenceC
 
 pub fn validateImpl(v: *const SCG_DeactivationPreferenceConfig_r17) runtime.Error!void {
     _ = v;
-    return;
 }

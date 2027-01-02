@@ -36,10 +36,18 @@ pub const VarMeasReportSL_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,12 +61,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarMeasReportSL_r16) runtime.Er
     if (v.sl_frequency_triggered_list_r16 != null) {
         b.setPath("VarMeasReportSL_r16.sl-FrequencyTriggeredList-r16");
         if (v.sl_frequency_triggered_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.ARFCN_ValueNR, val.*, 1, 8, false, internal.encode_ARFCN_ValueNR);
         }
     }
     b.setPath("VarMeasReportSL_r16.sl-NumberOfReportsSent-r16");
-    try b.encodeUnconstrainedInt(@as(i64, v.sl_number_of_reports_sent_r16));
+    try b.encodeUnconstrainedInt(v.sl_number_of_reports_sent_r16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarMeasReportSL_r16 {
@@ -83,5 +90,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarMeasReportSL_r16 {
 
 pub fn validateImpl(v: *const VarMeasReportSL_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16_ComputationTimeForA_CSI_r16 = enum(i64) { same_as_no_cross = 0, relaxed = 1, };
-pub const CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16_Sp_CSI_ReportingOnPUCCH_r16 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16_Sp_CSI_ReportingOnPUSCH_r16 = enum(i64) { supported = 0, };
-
 // CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16 is a SEQUENCE type
 pub const CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16 = struct {
-    computation_time_for_a_csi_r16: CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16_ComputationTimeForA_CSI_r16 = @as(CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16_ComputationTimeForA_CSI_r16, .same_as_no_cross),
+    pub const ComputationTimeForA_CSI_r16Enum = enum(i64) { same_as_no_cross = 0, relaxed = 1, };
+    pub const Sp_CSI_ReportingOnPUCCH_r16Enum = enum(i64) { supported = 0, };
+    pub const Sp_CSI_ReportingOnPUSCH_r16Enum = enum(i64) { supported = 0, };
+    computation_time_for_a_csi_r16: CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16.ComputationTimeForA_CSI_r16Enum = .same_as_no_cross,
     additional_symbols_r16: ?root.CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16_AdditionalSymbols_r16 = null,
-    sp_csi_reporting_on_pucch_r16: ?CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16_Sp_CSI_ReportingOnPUCCH_r16 = null,
-    sp_csi_reporting_on_pusch_r16: ?CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16_Sp_CSI_ReportingOnPUSCH_r16 = null,
+    sp_csi_reporting_on_pucch_r16: ?CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16.Sp_CSI_ReportingOnPUCCH_r16Enum = null,
+    sp_csi_reporting_on_pusch_r16: ?CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16.Sp_CSI_ReportingOnPUSCH_r16Enum = null,
     carrier_type_pair_list_r16: []root.CarrierTypePair_r16 = &.{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -42,10 +41,18 @@ pub const CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,14 +69,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1690_Csi_Repor
     if (v.additional_symbols_r16 != null) {
         b.setPath("CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16.additionalSymbols-r16");
         if (v.additional_symbols_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16_AdditionalSymbols_r16(b, &val.*);
         }
     }
     if (v.sp_csi_reporting_on_pucch_r16 != null) {
         b.setPath("CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16.sp-CSI-ReportingOnPUCCH-r16");
         if (v.sp_csi_reporting_on_pucch_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2073: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2073, 1);
         }
@@ -77,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1690_Csi_Repor
     if (v.sp_csi_reporting_on_pusch_r16 != null) {
         b.setPath("CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16.sp-CSI-ReportingOnPUSCH-r16");
         if (v.sp_csi_reporting_on_pusch_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2074: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2074, 1);
         }
@@ -122,5 +126,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR_v1690_Csi_R
 
 pub fn validateImpl(v: *const CA_ParametersNR_v1690_Csi_ReportingCrossPUCCH_Grp_r16) runtime.Error!void {
     _ = v;
-    return;
 }

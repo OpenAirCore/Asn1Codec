@@ -3,27 +3,25 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MeasAndMobParametersXDD_Diff_IntraAndInterF_MeasAndReport = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersXDD_Diff_EventA_MeasAndReport = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersXDD_Diff_HandoverInterF = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersXDD_Diff_HandoverLTE_EPC = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersXDD_Diff_HandoverLTE_5GC = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersXDD_Diff_Sftd_MeasNR_Neigh = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersXDD_Diff_Sftd_MeasNR_Neigh_DRX = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersXDD_Diff_Dummy = enum(i64) { supported = 0, };
 
 // MeasAndMobParametersXDD_Diff is a SEQUENCE type
 pub const MeasAndMobParametersXDD_Diff = struct {
-    intra_and_inter_f_meas_and_report: ?MeasAndMobParametersXDD_Diff_IntraAndInterF_MeasAndReport = null,
-    event_a_meas_and_report: ?MeasAndMobParametersXDD_Diff_EventA_MeasAndReport = null,
-    handover_inter_f: ?MeasAndMobParametersXDD_Diff_HandoverInterF = null,
-    handover_lte_epc: ?MeasAndMobParametersXDD_Diff_HandoverLTE_EPC = null,
-    handover_lte_5_gc: ?MeasAndMobParametersXDD_Diff_HandoverLTE_5GC = null,
-    sftd_meas_nr_neigh: ?MeasAndMobParametersXDD_Diff_Sftd_MeasNR_Neigh = null,
-    sftd_meas_nr_neigh_drx: ?MeasAndMobParametersXDD_Diff_Sftd_MeasNR_Neigh_DRX = null,
-    dummy: ?MeasAndMobParametersXDD_Diff_Dummy = null,
+    pub const IntraAndInterF_MeasAndReportEnum = enum(i64) { supported = 0, };
+    pub const EventA_MeasAndReportEnum = enum(i64) { supported = 0, };
+    pub const HandoverInterFEnum = enum(i64) { supported = 0, };
+    pub const HandoverLTE_EPCEnum = enum(i64) { supported = 0, };
+    pub const HandoverLTE_5GCEnum = enum(i64) { supported = 0, };
+    pub const Sftd_MeasNR_NeighEnum = enum(i64) { supported = 0, };
+    pub const Sftd_MeasNR_Neigh_DRXEnum = enum(i64) { supported = 0, };
+    pub const DummyEnum = enum(i64) { supported = 0, };
+    intra_and_inter_f_meas_and_report: ?MeasAndMobParametersXDD_Diff.IntraAndInterF_MeasAndReportEnum = null,
+    event_a_meas_and_report: ?MeasAndMobParametersXDD_Diff.EventA_MeasAndReportEnum = null,
+    handover_inter_f: ?MeasAndMobParametersXDD_Diff.HandoverInterFEnum = null,
+    handover_lte_epc: ?MeasAndMobParametersXDD_Diff.HandoverLTE_EPCEnum = null,
+    handover_lte_5_gc: ?MeasAndMobParametersXDD_Diff.HandoverLTE_5GCEnum = null,
+    sftd_meas_nr_neigh: ?MeasAndMobParametersXDD_Diff.Sftd_MeasNR_NeighEnum = null,
+    sftd_meas_nr_neigh_drx: ?MeasAndMobParametersXDD_Diff.Sftd_MeasNR_Neigh_DRXEnum = null,
+    dummy: ?MeasAndMobParametersXDD_Diff.DummyEnum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -53,10 +51,18 @@ pub const MeasAndMobParametersXDD_Diff = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -77,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersXDD_Diff) r
     if (v.intra_and_inter_f_meas_and_report != null) {
         b.setPath("MeasAndMobParametersXDD_Diff.intraAndInterF-MeasAndReport");
         if (v.intra_and_inter_f_meas_and_report) |*val| {
-            runtime.ignore(val);
             const _enum_int_1090: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1090, 1);
         }
@@ -85,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersXDD_Diff) r
     if (v.event_a_meas_and_report != null) {
         b.setPath("MeasAndMobParametersXDD_Diff.eventA-MeasAndReport");
         if (v.event_a_meas_and_report) |*val| {
-            runtime.ignore(val);
             const _enum_int_1091: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1091, 1);
         }
@@ -94,7 +98,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersXDD_Diff) r
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -102,8 +108,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersXDD_Diff) r
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -118,7 +122,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersXDD_Diff) r
             if (v.handover_inter_f != null) {
                 group_payload_0.setPath("MeasAndMobParametersXDD_Diff.handoverInterF");
                 if (v.handover_inter_f) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1092: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1092, 1);
                 }
@@ -126,7 +129,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersXDD_Diff) r
             if (v.handover_lte_epc != null) {
                 group_payload_0.setPath("MeasAndMobParametersXDD_Diff.handoverLTE-EPC");
                 if (v.handover_lte_epc) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1093: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1093, 1);
                 }
@@ -134,7 +136,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersXDD_Diff) r
             if (v.handover_lte_5_gc != null) {
                 group_payload_0.setPath("MeasAndMobParametersXDD_Diff.handoverLTE-5GC");
                 if (v.handover_lte_5_gc) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1094: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1094, 1);
                 }
@@ -157,7 +158,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersXDD_Diff) r
             if (v.sftd_meas_nr_neigh != null) {
                 group_payload_1.setPath("MeasAndMobParametersXDD_Diff.sftd-MeasNR-Neigh");
                 if (v.sftd_meas_nr_neigh) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1095: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1095, 1);
                 }
@@ -165,7 +165,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersXDD_Diff) r
             if (v.sftd_meas_nr_neigh_drx != null) {
                 group_payload_1.setPath("MeasAndMobParametersXDD_Diff.sftd-MeasNR-Neigh-DRX");
                 if (v.sftd_meas_nr_neigh_drx) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1096: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1096, 1);
                 }
@@ -187,7 +186,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersXDD_Diff) r
             if (v.dummy != null) {
                 group_payload_2.setPath("MeasAndMobParametersXDD_Diff.dummy");
                 if (v.dummy) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1097: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1097, 1);
                 }
@@ -246,7 +244,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersXDD_Dif
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -317,5 +315,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersXDD_Dif
 
 pub fn validateImpl(v: *const MeasAndMobParametersXDD_Diff) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // IABUPConfigurationUpdateResponseIEsValue is a CHOICE type for IABUPConfigurationUpdateResponseIEs values
 pub const IABUPConfigurationUpdateResponseIEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
+    transaction_id: root.TransactionID,
     criticality_diagnostics: *root.CriticalityDiagnostics,
-    dl_up_tnl_address_to_update_list: *root.DL_UP_TNL_Address_to_Update_List,
+    dl_up_tnl_address_to_update_list: root.DL_UP_TNL_Address_to_Update_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const IABUPConfigurationUpdateResponseIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,13 +66,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABUPConfigurationUpdateRespons
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .dl_up_tnl_address_to_update_list => |payload| {
-            try internal.encode_DL_UP_TNL_Address_to_Update_List(b, payload);
+            try internal.encode_DL_UP_TNL_Address_to_Update_List(b, &payload);
         },
     }
 }
@@ -76,28 +84,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABUPConfigurationUpdateRes
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DL_UP_TNL_Address_to_Update_List = undefined;
-            val_tmp = try internal.decode_DL_UP_TNL_Address_to_Update_List(b);
-            const ptr = try b.create(root.DL_UP_TNL_Address_to_Update_List);
-            ptr.* = val_tmp;
-            return .{ .dl_up_tnl_address_to_update_list = ptr };
+            return .{ .dl_up_tnl_address_to_update_list = try internal.decode_DL_UP_TNL_Address_to_Update_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -8,14 +8,14 @@ const internal = @import("_internal.zig");
 // DRB_To_Modify_Item_NG_RAN_ExtIEsValue is a CHOICE type for DRB_To_Modify_Item_NG_RAN_ExtIEs values
 pub const DRB_To_Modify_Item_NG_RAN_ExtIEsValue = union(enum) {
     none: void,
-    qo_s_flow_list: *root.QoS_Flow_List,
+    qo_s_flow_list: root.QoS_Flow_List,
     qo_s_flow_level_qo_s_parameters: *root.QoSFlowLevelQoSParameters,
-    early_forwarding_count_req: *root.EarlyForwardingCOUNTReq,
+    early_forwarding_count_req: root.EarlyForwardingCOUNTReq,
     early_forwarding_count_info: *root.EarlyForwardingCOUNTInfo,
     daps_request_info: *root.DAPSRequestInfo,
-    early_data_forwarding_indicator: *root.EarlyDataForwardingIndicator,
-    sd_tindicator_mod: *root.SDTindicatorMod,
-    pdcp_count_reset: *root.PDCP_COUNT_Reset,
+    early_data_forwarding_indicator: root.EarlyDataForwardingIndicator,
+    sd_tindicator_mod: root.SDTindicatorMod,
+    pdcp_count_reset: root.PDCP_COUNT_Reset,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +42,18 @@ pub const DRB_To_Modify_Item_NG_RAN_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,13 +76,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_To_Modify_Item_NG_RAN_ExtIE
     switch (v.*) {
         .none => {},
         .qo_s_flow_list => |payload| {
-            try internal.encode_QoS_Flow_List(b, payload);
+            try internal.encode_QoS_Flow_List(b, &payload);
         },
         .qo_s_flow_level_qo_s_parameters => |payload| {
             try internal.encode_QoSFlowLevelQoSParameters(b, payload);
         },
         .early_forwarding_count_req => |payload| {
-            try internal.encode_EarlyForwardingCOUNTReq(b, payload);
+            try internal.encode_EarlyForwardingCOUNTReq(b, &payload);
         },
         .early_forwarding_count_info => |payload| {
             try internal.encode_EarlyForwardingCOUNTInfo(b, payload);
@@ -83,13 +91,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_To_Modify_Item_NG_RAN_ExtIE
             try internal.encode_DAPSRequestInfo(b, payload);
         },
         .early_data_forwarding_indicator => |payload| {
-            try internal.encode_EarlyDataForwardingIndicator(b, payload);
+            try internal.encode_EarlyDataForwardingIndicator(b, &payload);
         },
         .sd_tindicator_mod => |payload| {
-            try internal.encode_SDTindicatorMod(b, payload);
+            try internal.encode_SDTindicatorMod(b, &payload);
         },
         .pdcp_count_reset => |payload| {
-            try internal.encode_PDCP_COUNT_Reset(b, payload);
+            try internal.encode_PDCP_COUNT_Reset(b, &payload);
         },
     }
 }
@@ -101,68 +109,34 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Modify_Item_NG_RAN_E
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QoS_Flow_List = undefined;
-            val_tmp = try internal.decode_QoS_Flow_List(b);
-            const ptr = try b.create(root.QoS_Flow_List);
-            ptr.* = val_tmp;
-            return .{ .qo_s_flow_list = ptr };
+            return .{ .qo_s_flow_list = try internal.decode_QoS_Flow_List(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QoSFlowLevelQoSParameters = undefined;
-            val_tmp = try internal.decode_QoSFlowLevelQoSParameters(b);
             const ptr = try b.create(root.QoSFlowLevelQoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_QoSFlowLevelQoSParameters(b);
             return .{ .qo_s_flow_level_qo_s_parameters = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EarlyForwardingCOUNTReq = undefined;
-            val_tmp = try internal.decode_EarlyForwardingCOUNTReq(b);
-            const ptr = try b.create(root.EarlyForwardingCOUNTReq);
-            ptr.* = val_tmp;
-            return .{ .early_forwarding_count_req = ptr };
+            return .{ .early_forwarding_count_req = try internal.decode_EarlyForwardingCOUNTReq(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EarlyForwardingCOUNTInfo = undefined;
-            val_tmp = try internal.decode_EarlyForwardingCOUNTInfo(b);
             const ptr = try b.create(root.EarlyForwardingCOUNTInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EarlyForwardingCOUNTInfo(b);
             return .{ .early_forwarding_count_info = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DAPSRequestInfo = undefined;
-            val_tmp = try internal.decode_DAPSRequestInfo(b);
             const ptr = try b.create(root.DAPSRequestInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DAPSRequestInfo(b);
             return .{ .daps_request_info = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EarlyDataForwardingIndicator = undefined;
-            val_tmp = try internal.decode_EarlyDataForwardingIndicator(b);
-            const ptr = try b.create(root.EarlyDataForwardingIndicator);
-            ptr.* = val_tmp;
-            return .{ .early_data_forwarding_indicator = ptr };
+            return .{ .early_data_forwarding_indicator = try internal.decode_EarlyDataForwardingIndicator(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SDTindicatorMod = undefined;
-            val_tmp = try internal.decode_SDTindicatorMod(b);
-            const ptr = try b.create(root.SDTindicatorMod);
-            ptr.* = val_tmp;
-            return .{ .sd_tindicator_mod = ptr };
+            return .{ .sd_tindicator_mod = try internal.decode_SDTindicatorMod(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDCP_COUNT_Reset = undefined;
-            val_tmp = try internal.decode_PDCP_COUNT_Reset(b);
-            const ptr = try b.create(root.PDCP_COUNT_Reset);
-            ptr.* = val_tmp;
-            return .{ .pdcp_count_reset = ptr };
+            return .{ .pdcp_count_reset = try internal.decode_PDCP_COUNT_Reset(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

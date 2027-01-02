@@ -36,10 +36,18 @@ pub const InitiatingMessage = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,13 +55,13 @@ pub const InitiatingMessage = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Error!void {
     b.setPath("InitiatingMessage");
-    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, @intFromEnum(v.criticality)));
+    b.setProcedureContext(v.procedure_code, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProcedureCode(b, &v.procedure_code);
     try internal.encode_Criticality(b, &v.criticality);
     if (b.encoding == .aper) b.alignToByte();
     var payload = b.newChild();
     defer payload.deinit();
-    switch (@as(i64, v.procedure_code)) {
+    switch (v.procedure_code) {
         root.ProcedureCode_id_BCBearerContextModification => {
             b.setPath("InitiatingMessage.Value.BCBearerContextModificationRequest");
             switch (v.value) {
@@ -444,387 +452,303 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitiatingMessage {
     var v: InitiatingMessage = .{};
     v.procedure_code = try internal.decode_ProcedureCode(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, @intFromEnum(v.criticality)));
+    b.setProcedureContext(v.procedure_code, @as(i64, @intFromEnum(v.criticality)));
     if (b.encoding == .aper) b.alignToByte();
     const data = try b.decodeOctetString(0, -1);
     var payload = b.child(data);
-    switch (@as(i64, v.procedure_code)) {
+    switch (v.procedure_code) {
         root.ProcedureCode_id_BCBearerContextModification => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.BCBearerContextModificationRequest");
-            var val_tmp: root.BCBearerContextModificationRequest = undefined;
-            val_tmp = try internal.decode_BCBearerContextModificationRequest(&payload);
             const ptr = try b.create(root.BCBearerContextModificationRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BCBearerContextModificationRequest(&payload);
             v.value = .{ .bc_bearer_context_modification_request = ptr };
         },
         root.ProcedureCode_id_BCBearerContextModificationRequired => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.BCBearerContextModificationRequired");
-            var val_tmp: root.BCBearerContextModificationRequired = undefined;
-            val_tmp = try internal.decode_BCBearerContextModificationRequired(&payload);
             const ptr = try b.create(root.BCBearerContextModificationRequired);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BCBearerContextModificationRequired(&payload);
             v.value = .{ .bc_bearer_context_modification_required = ptr };
         },
         root.ProcedureCode_id_BCBearerContextRelease => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.BCBearerContextReleaseCommand");
-            var val_tmp: root.BCBearerContextReleaseCommand = undefined;
-            val_tmp = try internal.decode_BCBearerContextReleaseCommand(&payload);
             const ptr = try b.create(root.BCBearerContextReleaseCommand);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BCBearerContextReleaseCommand(&payload);
             v.value = .{ .bc_bearer_context_release_command = ptr };
         },
         root.ProcedureCode_id_BCBearerContextReleaseRequest => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.BCBearerContextReleaseRequest");
-            var val_tmp: root.BCBearerContextReleaseRequest = undefined;
-            val_tmp = try internal.decode_BCBearerContextReleaseRequest(&payload);
             const ptr = try b.create(root.BCBearerContextReleaseRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BCBearerContextReleaseRequest(&payload);
             v.value = .{ .bc_bearer_context_release_request = ptr };
         },
         root.ProcedureCode_id_BCBearerContextSetup => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.BCBearerContextSetupRequest");
-            var val_tmp: root.BCBearerContextSetupRequest = undefined;
-            val_tmp = try internal.decode_BCBearerContextSetupRequest(&payload);
             const ptr = try b.create(root.BCBearerContextSetupRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BCBearerContextSetupRequest(&payload);
             v.value = .{ .bc_bearer_context_setup_request = ptr };
         },
         root.ProcedureCode_id_CellTrafficTrace => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.CellTrafficTrace");
-            var val_tmp: root.CellTrafficTrace = undefined;
-            val_tmp = try internal.decode_CellTrafficTrace(&payload);
             const ptr = try b.create(root.CellTrafficTrace);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CellTrafficTrace(&payload);
             v.value = .{ .cell_traffic_trace = ptr };
         },
         root.ProcedureCode_id_DeactivateTrace => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.DeactivateTrace");
-            var val_tmp: root.DeactivateTrace = undefined;
-            val_tmp = try internal.decode_DeactivateTrace(&payload);
             const ptr = try b.create(root.DeactivateTrace);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DeactivateTrace(&payload);
             v.value = .{ .deactivate_trace = ptr };
         },
         root.ProcedureCode_id_MCBearerContextModification => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.MCBearerContextModificationRequest");
-            var val_tmp: root.MCBearerContextModificationRequest = undefined;
-            val_tmp = try internal.decode_MCBearerContextModificationRequest(&payload);
             const ptr = try b.create(root.MCBearerContextModificationRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MCBearerContextModificationRequest(&payload);
             v.value = .{ .mc_bearer_context_modification_request = ptr };
         },
         root.ProcedureCode_id_MCBearerContextModificationRequired => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.MCBearerContextModificationRequired");
-            var val_tmp: root.MCBearerContextModificationRequired = undefined;
-            val_tmp = try internal.decode_MCBearerContextModificationRequired(&payload);
             const ptr = try b.create(root.MCBearerContextModificationRequired);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MCBearerContextModificationRequired(&payload);
             v.value = .{ .mc_bearer_context_modification_required = ptr };
         },
         root.ProcedureCode_id_MCBearerContextRelease => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.MCBearerContextReleaseCommand");
-            var val_tmp: root.MCBearerContextReleaseCommand = undefined;
-            val_tmp = try internal.decode_MCBearerContextReleaseCommand(&payload);
             const ptr = try b.create(root.MCBearerContextReleaseCommand);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MCBearerContextReleaseCommand(&payload);
             v.value = .{ .mc_bearer_context_release_command = ptr };
         },
         root.ProcedureCode_id_MCBearerContextReleaseRequest => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.MCBearerContextReleaseRequest");
-            var val_tmp: root.MCBearerContextReleaseRequest = undefined;
-            val_tmp = try internal.decode_MCBearerContextReleaseRequest(&payload);
             const ptr = try b.create(root.MCBearerContextReleaseRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MCBearerContextReleaseRequest(&payload);
             v.value = .{ .mc_bearer_context_release_request = ptr };
         },
         root.ProcedureCode_id_MCBearerContextSetup => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.MCBearerContextSetupRequest");
-            var val_tmp: root.MCBearerContextSetupRequest = undefined;
-            val_tmp = try internal.decode_MCBearerContextSetupRequest(&payload);
             const ptr = try b.create(root.MCBearerContextSetupRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MCBearerContextSetupRequest(&payload);
             v.value = .{ .mc_bearer_context_setup_request = ptr };
         },
         root.ProcedureCode_id_MCBearerNotification => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.MCBearerNotification");
-            var val_tmp: root.MCBearerNotification = undefined;
-            val_tmp = try internal.decode_MCBearerNotification(&payload);
             const ptr = try b.create(root.MCBearerNotification);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MCBearerNotification(&payload);
             v.value = .{ .mc_bearer_notification = ptr };
         },
         root.ProcedureCode_id_TraceStart => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.TraceStart");
-            var val_tmp: root.TraceStart = undefined;
-            val_tmp = try internal.decode_TraceStart(&payload);
             const ptr = try b.create(root.TraceStart);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TraceStart(&payload);
             v.value = .{ .trace_start = ptr };
         },
         root.ProcedureCode_id_bearerContextInactivityNotification => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.BearerContextInactivityNotification");
-            var val_tmp: root.BearerContextInactivityNotification = undefined;
-            val_tmp = try internal.decode_BearerContextInactivityNotification(&payload);
             const ptr = try b.create(root.BearerContextInactivityNotification);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BearerContextInactivityNotification(&payload);
             v.value = .{ .bearer_context_inactivity_notification = ptr };
         },
         root.ProcedureCode_id_bearerContextModification => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.BearerContextModificationRequest");
-            var val_tmp: root.BearerContextModificationRequest = undefined;
-            val_tmp = try internal.decode_BearerContextModificationRequest(&payload);
             const ptr = try b.create(root.BearerContextModificationRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BearerContextModificationRequest(&payload);
             v.value = .{ .bearer_context_modification_request = ptr };
         },
         root.ProcedureCode_id_bearerContextModificationRequired => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.BearerContextModificationRequired");
-            var val_tmp: root.BearerContextModificationRequired = undefined;
-            val_tmp = try internal.decode_BearerContextModificationRequired(&payload);
             const ptr = try b.create(root.BearerContextModificationRequired);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BearerContextModificationRequired(&payload);
             v.value = .{ .bearer_context_modification_required = ptr };
         },
         root.ProcedureCode_id_bearerContextRelease => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.BearerContextReleaseCommand");
-            var val_tmp: root.BearerContextReleaseCommand = undefined;
-            val_tmp = try internal.decode_BearerContextReleaseCommand(&payload);
             const ptr = try b.create(root.BearerContextReleaseCommand);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BearerContextReleaseCommand(&payload);
             v.value = .{ .bearer_context_release_command = ptr };
         },
         root.ProcedureCode_id_bearerContextReleaseRequest => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.BearerContextReleaseRequest");
-            var val_tmp: root.BearerContextReleaseRequest = undefined;
-            val_tmp = try internal.decode_BearerContextReleaseRequest(&payload);
             const ptr = try b.create(root.BearerContextReleaseRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BearerContextReleaseRequest(&payload);
             v.value = .{ .bearer_context_release_request = ptr };
         },
         root.ProcedureCode_id_bearerContextSetup => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.BearerContextSetupRequest");
-            var val_tmp: root.BearerContextSetupRequest = undefined;
-            val_tmp = try internal.decode_BearerContextSetupRequest(&payload);
             const ptr = try b.create(root.BearerContextSetupRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BearerContextSetupRequest(&payload);
             v.value = .{ .bearer_context_setup_request = ptr };
         },
         root.ProcedureCode_id_dLDataNotification => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.DLDataNotification");
-            var val_tmp: root.DLDataNotification = undefined;
-            val_tmp = try internal.decode_DLDataNotification(&payload);
             const ptr = try b.create(root.DLDataNotification);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DLDataNotification(&payload);
             v.value = .{ .dl_data_notification = ptr };
         },
         root.ProcedureCode_id_dataCollectionReporting => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.DataCollectionUpdate");
-            var val_tmp: root.DataCollectionUpdate = undefined;
-            val_tmp = try internal.decode_DataCollectionUpdate(&payload);
             const ptr = try b.create(root.DataCollectionUpdate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DataCollectionUpdate(&payload);
             v.value = .{ .data_collection_update = ptr };
         },
         root.ProcedureCode_id_dataCollectionReportingInitiation => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.DataCollectionRequest");
-            var val_tmp: root.DataCollectionRequest = undefined;
-            val_tmp = try internal.decode_DataCollectionRequest(&payload);
             const ptr = try b.create(root.DataCollectionRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DataCollectionRequest(&payload);
             v.value = .{ .data_collection_request = ptr };
         },
         root.ProcedureCode_id_dataUsageReport => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.DataUsageReport");
-            var val_tmp: root.DataUsageReport = undefined;
-            val_tmp = try internal.decode_DataUsageReport(&payload);
             const ptr = try b.create(root.DataUsageReport);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DataUsageReport(&payload);
             v.value = .{ .data_usage_report = ptr };
         },
         root.ProcedureCode_id_e1Release => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.E1ReleaseRequest");
-            var val_tmp: root.E1ReleaseRequest = undefined;
-            val_tmp = try internal.decode_E1ReleaseRequest(&payload);
             const ptr = try b.create(root.E1ReleaseRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_E1ReleaseRequest(&payload);
             v.value = .{ .e1_release_request = ptr };
         },
         root.ProcedureCode_id_earlyForwardingSNTransfer => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.EarlyForwardingSNTransfer");
-            var val_tmp: root.EarlyForwardingSNTransfer = undefined;
-            val_tmp = try internal.decode_EarlyForwardingSNTransfer(&payload);
             const ptr = try b.create(root.EarlyForwardingSNTransfer);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EarlyForwardingSNTransfer(&payload);
             v.value = .{ .early_forwarding_sn_transfer = ptr };
         },
         root.ProcedureCode_id_errorIndication => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.ErrorIndication");
-            var val_tmp: root.ErrorIndication = undefined;
-            val_tmp = try internal.decode_ErrorIndication(&payload);
             const ptr = try b.create(root.ErrorIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ErrorIndication(&payload);
             v.value = .{ .error_indication = ptr };
         },
         root.ProcedureCode_id_gNB_CU_CPMeasurementResultsInformation => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.GNB_CU_CPMeasurementResultsInformation");
-            var val_tmp: root.GNB_CU_CPMeasurementResultsInformation = undefined;
-            val_tmp = try internal.decode_GNB_CU_CPMeasurementResultsInformation(&payload);
             const ptr = try b.create(root.GNB_CU_CPMeasurementResultsInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_CPMeasurementResultsInformation(&payload);
             v.value = .{ .gnb_cu_cp_measurement_results_information = ptr };
         },
         root.ProcedureCode_id_gNB_CU_CP_ConfigurationUpdate => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.GNB_CU_CP_ConfigurationUpdate");
-            var val_tmp: root.GNB_CU_CP_ConfigurationUpdate = undefined;
-            val_tmp = try internal.decode_GNB_CU_CP_ConfigurationUpdate(&payload);
             const ptr = try b.create(root.GNB_CU_CP_ConfigurationUpdate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_CP_ConfigurationUpdate(&payload);
             v.value = .{ .gnb_cu_cp_configuration_update = ptr };
         },
         root.ProcedureCode_id_gNB_CU_CP_E1Setup => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.GNB_CU_CP_E1SetupRequest");
-            var val_tmp: root.GNB_CU_CP_E1SetupRequest = undefined;
-            val_tmp = try internal.decode_GNB_CU_CP_E1SetupRequest(&payload);
             const ptr = try b.create(root.GNB_CU_CP_E1SetupRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_CP_E1SetupRequest(&payload);
             v.value = .{ .gnb_cu_cp_e1_setup_request = ptr };
         },
         root.ProcedureCode_id_gNB_CU_UP_ConfigurationUpdate => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.GNB_CU_UP_ConfigurationUpdate");
-            var val_tmp: root.GNB_CU_UP_ConfigurationUpdate = undefined;
-            val_tmp = try internal.decode_GNB_CU_UP_ConfigurationUpdate(&payload);
             const ptr = try b.create(root.GNB_CU_UP_ConfigurationUpdate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_UP_ConfigurationUpdate(&payload);
             v.value = .{ .gnb_cu_up_configuration_update = ptr };
         },
         root.ProcedureCode_id_gNB_CU_UP_CounterCheck => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.GNB_CU_UP_CounterCheckRequest");
-            var val_tmp: root.GNB_CU_UP_CounterCheckRequest = undefined;
-            val_tmp = try internal.decode_GNB_CU_UP_CounterCheckRequest(&payload);
             const ptr = try b.create(root.GNB_CU_UP_CounterCheckRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_UP_CounterCheckRequest(&payload);
             v.value = .{ .gnb_cu_up_counter_check_request = ptr };
         },
         root.ProcedureCode_id_gNB_CU_UP_E1Setup => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.GNB_CU_UP_E1SetupRequest");
-            var val_tmp: root.GNB_CU_UP_E1SetupRequest = undefined;
-            val_tmp = try internal.decode_GNB_CU_UP_E1SetupRequest(&payload);
             const ptr = try b.create(root.GNB_CU_UP_E1SetupRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_UP_E1SetupRequest(&payload);
             v.value = .{ .gnb_cu_up_e1_setup_request = ptr };
         },
         root.ProcedureCode_id_gNB_CU_UP_StatusIndication => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.GNB_CU_UP_StatusIndication");
-            var val_tmp: root.GNB_CU_UP_StatusIndication = undefined;
-            val_tmp = try internal.decode_GNB_CU_UP_StatusIndication(&payload);
             const ptr = try b.create(root.GNB_CU_UP_StatusIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_UP_StatusIndication(&payload);
             v.value = .{ .gnb_cu_up_status_indication = ptr };
         },
         root.ProcedureCode_id_iABPSKNotification => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.IABPSKNotification");
-            var val_tmp: root.IABPSKNotification = undefined;
-            val_tmp = try internal.decode_IABPSKNotification(&payload);
             const ptr = try b.create(root.IABPSKNotification);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IABPSKNotification(&payload);
             v.value = .{ .iabpsk_notification = ptr };
         },
         root.ProcedureCode_id_iAB_UPTNLAddressUpdate => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.IAB_UPTNLAddressUpdate");
-            var val_tmp: root.IAB_UPTNLAddressUpdate = undefined;
-            val_tmp = try internal.decode_IAB_UPTNLAddressUpdate(&payload);
             const ptr = try b.create(root.IAB_UPTNLAddressUpdate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IAB_UPTNLAddressUpdate(&payload);
             v.value = .{ .iab_uptnl_address_update = ptr };
         },
         root.ProcedureCode_id_mRDC_DataUsageReport => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.MRDC_DataUsageReport");
-            var val_tmp: root.MRDC_DataUsageReport = undefined;
-            val_tmp = try internal.decode_MRDC_DataUsageReport(&payload);
             const ptr = try b.create(root.MRDC_DataUsageReport);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MRDC_DataUsageReport(&payload);
             v.value = .{ .mrdc_data_usage_report = ptr };
         },
         root.ProcedureCode_id_privateMessage => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.PrivateMessage");
-            var val_tmp: root.PrivateMessage = undefined;
-            val_tmp = try internal.decode_PrivateMessage(&payload);
             const ptr = try b.create(root.PrivateMessage);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PrivateMessage(&payload);
             v.value = .{ .private_message = ptr };
         },
         root.ProcedureCode_id_reset => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.Reset");
-            var val_tmp: root.Reset = undefined;
-            val_tmp = try internal.decode_Reset(&payload);
             const ptr = try b.create(root.Reset);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Reset(&payload);
             v.value = .{ .reset = ptr };
         },
         root.ProcedureCode_id_resourceStatusReporting => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.ResourceStatusUpdate");
-            var val_tmp: root.ResourceStatusUpdate = undefined;
-            val_tmp = try internal.decode_ResourceStatusUpdate(&payload);
             const ptr = try b.create(root.ResourceStatusUpdate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ResourceStatusUpdate(&payload);
             v.value = .{ .resource_status_update = ptr };
         },
         root.ProcedureCode_id_resourceStatusReportingInitiation => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.ResourceStatusRequest");
-            var val_tmp: root.ResourceStatusRequest = undefined;
-            val_tmp = try internal.decode_ResourceStatusRequest(&payload);
             const ptr = try b.create(root.ResourceStatusRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ResourceStatusRequest(&payload);
             v.value = .{ .resource_status_request = ptr };
         },
         root.ProcedureCode_id_uLDataNotification => {
             if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.ULDataNotification");
-            var val_tmp: root.ULDataNotification = undefined;
-            val_tmp = try internal.decode_ULDataNotification(&payload);
             const ptr = try b.create(root.ULDataNotification);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ULDataNotification(&payload);
             v.value = .{ .ul_data_notification = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PUR_PeriodicityAndOffset_r16 is a CHOICE type
 pub const PUR_PeriodicityAndOffset_r16 = union(enum) {
@@ -45,111 +44,91 @@ pub const PUR_PeriodicityAndOffset_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PUR_PeriodicityAndOffset_r16VariantIndex(v: *const PUR_PeriodicityAndOffset_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .periodicity8 => 0,
-        .periodicity16 => 1,
-        .periodicity32 => 2,
-        .periodicity64 => 3,
-        .periodicity128 => 4,
-        .periodicity256 => 5,
-        .periodicity512 => 6,
-        .periodicity1024 => 7,
-        .periodicity2048 => 8,
-        .periodicity4096 => 9,
-        .periodicity8192 => 10,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_PeriodicityAndOffset_r16) runtime.Error!void {
     b.setPath("PUR_PeriodicityAndOffset_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .periodicity8 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 11);
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity8");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 7);
+            try b.encodeConstrainedInt(payload, 1, 7);
             return;
         },
         .periodicity16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 11);
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity16");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 15);
+            try b.encodeConstrainedInt(payload, 1, 15);
             return;
         },
         .periodicity32 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 11);
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity32");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 31);
+            try b.encodeConstrainedInt(payload, 1, 31);
             return;
         },
         .periodicity64 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 11);
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity64");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 63);
+            try b.encodeConstrainedInt(payload, 1, 63);
             return;
         },
         .periodicity128 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 11);
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity128");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 127);
+            try b.encodeConstrainedInt(payload, 1, 127);
             return;
         },
         .periodicity256 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 11);
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity256");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 255);
+            try b.encodeConstrainedInt(payload, 1, 255);
             return;
         },
         .periodicity512 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 11);
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity512");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 511);
+            try b.encodeConstrainedInt(payload, 1, 511);
             return;
         },
         .periodicity1024 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 11);
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity1024");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 1023);
+            try b.encodeConstrainedInt(payload, 1, 1023);
             return;
         },
         .periodicity2048 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 11);
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity2048");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 2047);
+            try b.encodeConstrainedInt(payload, 1, 2047);
             return;
         },
         .periodicity4096 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(9, 11);
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity4096");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 4095);
+            try b.encodeConstrainedInt(payload, 1, 4095);
             return;
         },
         .periodicity8192 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(10, 11);
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity8192");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 8191);
+            try b.encodeConstrainedInt(payload, 1, 8191);
             return;
         },
     }
@@ -163,69 +142,47 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_PeriodicityAndOffset_r1
     switch (idx) {
         0 => {
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity8");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 7);
-            return .{ .periodicity8 = _val };
+            return .{ .periodicity8 = try b.decodeConstrainedInt(1, 7) };
         },
         1 => {
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity16");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 15);
-            return .{ .periodicity16 = _val };
+            return .{ .periodicity16 = try b.decodeConstrainedInt(1, 15) };
         },
         2 => {
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity32");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 31);
-            return .{ .periodicity32 = _val };
+            return .{ .periodicity32 = try b.decodeConstrainedInt(1, 31) };
         },
         3 => {
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity64");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 63);
-            return .{ .periodicity64 = _val };
+            return .{ .periodicity64 = try b.decodeConstrainedInt(1, 63) };
         },
         4 => {
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity128");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 127);
-            return .{ .periodicity128 = _val };
+            return .{ .periodicity128 = try b.decodeConstrainedInt(1, 127) };
         },
         5 => {
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity256");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 255);
-            return .{ .periodicity256 = _val };
+            return .{ .periodicity256 = try b.decodeConstrainedInt(1, 255) };
         },
         6 => {
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity512");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 511);
-            return .{ .periodicity512 = _val };
+            return .{ .periodicity512 = try b.decodeConstrainedInt(1, 511) };
         },
         7 => {
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity1024");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 1023);
-            return .{ .periodicity1024 = _val };
+            return .{ .periodicity1024 = try b.decodeConstrainedInt(1, 1023) };
         },
         8 => {
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity2048");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 2047);
-            return .{ .periodicity2048 = _val };
+            return .{ .periodicity2048 = try b.decodeConstrainedInt(1, 2047) };
         },
         9 => {
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity4096");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 4095);
-            return .{ .periodicity4096 = _val };
+            return .{ .periodicity4096 = try b.decodeConstrainedInt(1, 4095) };
         },
         10 => {
             b.setPath("PUR_PeriodicityAndOffset_r16.periodicity8192");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 8191);
-            return .{ .periodicity8192 = _val };
+            return .{ .periodicity8192 = try b.decodeConstrainedInt(1, 8191) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

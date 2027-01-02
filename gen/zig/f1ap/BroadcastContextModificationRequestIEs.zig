@@ -37,10 +37,18 @@ pub const BroadcastContextModificationRequestIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const BroadcastContextModificationRequestIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextModificationRequestIEs) runtime.Error!void {
     b.setPath("BroadcastContextModificationRequestIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextModificationReq
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_MBS_F1AP_ID(child, payload);
+            try internal.encode_GNB_CU_MBS_F1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextModificationReq
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_DU_MBS_F1AP_ID(child, payload);
+            try internal.encode_GNB_DU_MBS_F1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextModificationReq
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_BroadcastMRBs_ToBeSetupMod_List(child, payload);
+            try internal.encode_BroadcastMRBs_ToBeSetupMod_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextModificationReq
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_BroadcastMRBs_ToBeModified_List(child, payload);
+            try internal.encode_BroadcastMRBs_ToBeModified_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextModificationReq
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_BroadcastMRBs_ToBeReleased_List(child, payload);
+            try internal.encode_BroadcastMRBs_ToBeReleased_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextModificationReq
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SupportedUETypeList(child, payload);
+            try internal.encode_SupportedUETypeList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -139,7 +147,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
     var v: BroadcastContextModificationRequestIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_gNB_CU_MBS_F1AP_ID => {
             b.setPath("BroadcastContextModificationRequestIEs.value.GNB_CU_MBS_F1AP_ID");
@@ -147,11 +155,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_MBS_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_MBS_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_CU_MBS_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_mbs_f1_ap_id = ptr };
+            v.value = .{ .gnb_cu_mbs_f1_ap_id = try internal.decode_GNB_CU_MBS_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_gNB_DU_MBS_F1AP_ID => {
             b.setPath("BroadcastContextModificationRequestIEs.value.GNB_DU_MBS_F1AP_ID");
@@ -159,11 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_DU_MBS_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_MBS_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_DU_MBS_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_du_mbs_f1_ap_id = ptr };
+            v.value = .{ .gnb_du_mbs_f1_ap_id = try internal.decode_GNB_DU_MBS_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_MBS_ServiceArea => {
             b.setPath("BroadcastContextModificationRequestIEs.value.MBS_ServiceArea");
@@ -171,10 +171,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_ServiceArea = undefined;
-            val_tmp = try internal.decode_MBS_ServiceArea(child);
             const ptr = try b.create(root.MBS_ServiceArea);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBS_ServiceArea(child);
             v.value = .{ .mbs_service_area = ptr };
         },
         root.ProtocolIEID_id_MBS_CUtoDURRCInformation => {
@@ -183,10 +181,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_CUtoDURRCInformation = undefined;
-            val_tmp = try internal.decode_MBS_CUtoDURRCInformation(child);
             const ptr = try b.create(root.MBS_CUtoDURRCInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBS_CUtoDURRCInformation(child);
             v.value = .{ .mbs_c_uto_durrc_information = ptr };
         },
         root.ProtocolIEID_id_BroadcastMRBs_ToBeSetupMod_List => {
@@ -195,11 +191,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.BroadcastMRBs_ToBeSetupMod_List = undefined;
-            val_tmp = try internal.decode_BroadcastMRBs_ToBeSetupMod_List(child);
-            const ptr = try b.create(root.BroadcastMRBs_ToBeSetupMod_List);
-            ptr.* = val_tmp;
-            v.value = .{ .broadcast_mr_bs_to_be_setup_mod_list = ptr };
+            v.value = .{ .broadcast_mr_bs_to_be_setup_mod_list = try internal.decode_BroadcastMRBs_ToBeSetupMod_List(child) };
         },
         root.ProtocolIEID_id_BroadcastMRBs_ToBeModified_List => {
             b.setPath("BroadcastContextModificationRequestIEs.value.BroadcastMRBs_ToBeModified_List");
@@ -207,11 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.BroadcastMRBs_ToBeModified_List = undefined;
-            val_tmp = try internal.decode_BroadcastMRBs_ToBeModified_List(child);
-            const ptr = try b.create(root.BroadcastMRBs_ToBeModified_List);
-            ptr.* = val_tmp;
-            v.value = .{ .broadcast_mr_bs_to_be_modified_list = ptr };
+            v.value = .{ .broadcast_mr_bs_to_be_modified_list = try internal.decode_BroadcastMRBs_ToBeModified_List(child) };
         },
         root.ProtocolIEID_id_BroadcastMRBs_ToBeReleased_List => {
             b.setPath("BroadcastContextModificationRequestIEs.value.BroadcastMRBs_ToBeReleased_List");
@@ -219,11 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.BroadcastMRBs_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_BroadcastMRBs_ToBeReleased_List(child);
-            const ptr = try b.create(root.BroadcastMRBs_ToBeReleased_List);
-            ptr.* = val_tmp;
-            v.value = .{ .broadcast_mr_bs_to_be_released_list = ptr };
+            v.value = .{ .broadcast_mr_bs_to_be_released_list = try internal.decode_BroadcastMRBs_ToBeReleased_List(child) };
         },
         root.ProtocolIEID_id_SupportedUETypeList => {
             b.setPath("BroadcastContextModificationRequestIEs.value.SupportedUETypeList");
@@ -231,11 +215,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SupportedUETypeList = undefined;
-            val_tmp = try internal.decode_SupportedUETypeList(child);
-            const ptr = try b.create(root.SupportedUETypeList);
-            ptr.* = val_tmp;
-            v.value = .{ .supported_ue_type_list = ptr };
+            v.value = .{ .supported_ue_type_list = try internal.decode_SupportedUETypeList(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -249,7 +229,7 @@ pub fn validateImpl(v: *const BroadcastContextModificationRequestIEs) runtime.Er
         root.ProtocolIEID_id_gNB_CU_MBS_F1AP_ID => {
             switch (v.value) {
                 .gnb_cu_mbs_f1_ap_id => |payload| {
-                    internal.validate_GNB_CU_MBS_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_MBS_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -259,7 +239,7 @@ pub fn validateImpl(v: *const BroadcastContextModificationRequestIEs) runtime.Er
         root.ProtocolIEID_id_gNB_DU_MBS_F1AP_ID => {
             switch (v.value) {
                 .gnb_du_mbs_f1_ap_id => |payload| {
-                    internal.validate_GNB_DU_MBS_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_DU_MBS_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -289,7 +269,7 @@ pub fn validateImpl(v: *const BroadcastContextModificationRequestIEs) runtime.Er
         root.ProtocolIEID_id_BroadcastMRBs_ToBeSetupMod_List => {
             switch (v.value) {
                 .broadcast_mr_bs_to_be_setup_mod_list => |payload| {
-                    internal.validate_BroadcastMRBs_ToBeSetupMod_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_BroadcastMRBs_ToBeSetupMod_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -299,7 +279,7 @@ pub fn validateImpl(v: *const BroadcastContextModificationRequestIEs) runtime.Er
         root.ProtocolIEID_id_BroadcastMRBs_ToBeModified_List => {
             switch (v.value) {
                 .broadcast_mr_bs_to_be_modified_list => |payload| {
-                    internal.validate_BroadcastMRBs_ToBeModified_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_BroadcastMRBs_ToBeModified_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -309,7 +289,7 @@ pub fn validateImpl(v: *const BroadcastContextModificationRequestIEs) runtime.Er
         root.ProtocolIEID_id_BroadcastMRBs_ToBeReleased_List => {
             switch (v.value) {
                 .broadcast_mr_bs_to_be_released_list => |payload| {
-                    internal.validate_BroadcastMRBs_ToBeReleased_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_BroadcastMRBs_ToBeReleased_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -319,7 +299,7 @@ pub fn validateImpl(v: *const BroadcastContextModificationRequestIEs) runtime.Er
         root.ProtocolIEID_id_SupportedUETypeList => {
             switch (v.value) {
                 .supported_ue_type_list => |payload| {
-                    internal.validate_SupportedUETypeList(payload) catch return error.ConstraintViolation;
+                    internal.validate_SupportedUETypeList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

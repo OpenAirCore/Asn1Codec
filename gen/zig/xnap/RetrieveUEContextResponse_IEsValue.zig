@@ -8,32 +8,32 @@ const internal = @import("_internal.zig");
 // RetrieveUEContextResponse_IEsValue is a CHOICE type for RetrieveUEContextResponse_IEs values
 pub const RetrieveUEContextResponse_IEsValue = union(enum) {
     none: void,
-    ng_ra_nnode_ue_xn_apid: *root.NG_RANnodeUEXnAPID,
+    ng_ra_nnode_ue_xn_apid: root.NG_RANnodeUEXnAPID,
     guami: *root.GUAMI,
     ue_context_info_retr_ue_ctxt_resp: *root.UEContextInfoRetrUECtxtResp,
     trace_activation: *root.TraceActivation,
-    masked_imeisv: *root.MaskedIMEISV,
+    masked_imeisv: root.MaskedIMEISV,
     location_reporting_information: *root.LocationReportingInformation,
     criticality_diagnostics: *root.CriticalityDiagnostics,
     nrv2_x_services_authorized: *root.NRV2XServicesAuthorized,
     ltev2_x_services_authorized: *root.LTEV2XServicesAuthorized,
     pc5_qo_s_parameters: *root.PC5QoSParameters,
-    ue_history_information: *root.UEHistoryInformation,
+    ue_history_information: root.UEHistoryInformation,
     ue_history_information_from_the_ue: *root.UEHistoryInformationFromTheUE,
-    mdtplmn_list: *root.MDTPLMNList,
-    iab_node_indication: *root.IABNodeIndication,
+    mdtplmn_list: root.MDTPLMNList,
+    iab_node_indication: root.IABNodeIndication,
     ue_context_ref_at_sn_ho_request: *root.UEContextRefAtSN_HORequest,
     time_synchronization_assistance_information: *root.TimeSynchronizationAssistanceInformation,
     qmc_config_info: *root.QMCConfigInfo,
     five_g_pro_se_authorized: *root.FiveGProSeAuthorized,
     five_g_pro_se_pc5_qo_s_parameters: *root.FiveGProSePC5QoSParameters,
-    aerial_ue_subscription_information: *root.AerialUESubscriptionInformation,
+    aerial_ue_subscription_information: root.AerialUESubscriptionInformation,
     nra2_x_services_authorized: *root.NRA2XServicesAuthorized,
     ltea2_x_services_authorized: *root.LTEA2XServicesAuthorized,
     a2_xpc5_qo_s_parameters: *root.A2XPC5QoSParameters,
-    mobile_iab_authorization_status: *root.MobileIAB_AuthorizationStatus,
+    mobile_iab_authorization_status: root.MobileIAB_AuthorizationStatus,
     sl_positioning_ranging_services_info: *root.SLPositioning_Ranging_Services_Info,
-    ng_ran_trace_id: *root.NG_RANTraceID,
+    ng_ran_trace_id: root.NG_RANTraceID,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -60,10 +60,18 @@ pub const RetrieveUEContextResponse_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -104,7 +112,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextResponse_IEsVa
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .guami => |payload| {
             try internal.encode_GUAMI(b, payload);
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextResponse_IEsVa
             try internal.encode_TraceActivation(b, payload);
         },
         .masked_imeisv => |payload| {
-            try internal.encode_MaskedIMEISV(b, payload);
+            try internal.encode_MaskedIMEISV(b, &payload);
         },
         .location_reporting_information => |payload| {
             try internal.encode_LocationReportingInformation(b, payload);
@@ -134,16 +142,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextResponse_IEsVa
             try internal.encode_PC5QoSParameters(b, payload);
         },
         .ue_history_information => |payload| {
-            try internal.encode_UEHistoryInformation(b, payload);
+            try internal.encode_UEHistoryInformation(b, &payload);
         },
         .ue_history_information_from_the_ue => |payload| {
             try internal.encode_UEHistoryInformationFromTheUE(b, payload);
         },
         .mdtplmn_list => |payload| {
-            try internal.encode_MDTPLMNList(b, payload);
+            try internal.encode_MDTPLMNList(b, &payload);
         },
         .iab_node_indication => |payload| {
-            try internal.encode_IABNodeIndication(b, payload);
+            try internal.encode_IABNodeIndication(b, &payload);
         },
         .ue_context_ref_at_sn_ho_request => |payload| {
             try internal.encode_UEContextRefAtSN_HORequest(b, payload);
@@ -161,7 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextResponse_IEsVa
             try internal.encode_FiveGProSePC5QoSParameters(b, payload);
         },
         .aerial_ue_subscription_information => |payload| {
-            try internal.encode_AerialUESubscriptionInformation(b, payload);
+            try internal.encode_AerialUESubscriptionInformation(b, &payload);
         },
         .nra2_x_services_authorized => |payload| {
             try internal.encode_NRA2XServicesAuthorized(b, payload);
@@ -173,13 +181,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextResponse_IEsVa
             try internal.encode_A2XPC5QoSParameters(b, payload);
         },
         .mobile_iab_authorization_status => |payload| {
-            try internal.encode_MobileIAB_AuthorizationStatus(b, payload);
+            try internal.encode_MobileIAB_AuthorizationStatus(b, &payload);
         },
         .sl_positioning_ranging_services_info => |payload| {
             try internal.encode_SLPositioning_Ranging_Services_Info(b, payload);
         },
         .ng_ran_trace_id => |payload| {
-            try internal.encode_NG_RANTraceID(b, payload);
+            try internal.encode_NG_RANTraceID(b, &payload);
         },
     }
 }
@@ -191,212 +199,118 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextResponse_I
     const idx = try b.decodeEnumerated(26);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            return .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            return .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GUAMI = undefined;
-            val_tmp = try internal.decode_GUAMI(b);
             const ptr = try b.create(root.GUAMI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GUAMI(b);
             return .{ .guami = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEContextInfoRetrUECtxtResp = undefined;
-            val_tmp = try internal.decode_UEContextInfoRetrUECtxtResp(b);
             const ptr = try b.create(root.UEContextInfoRetrUECtxtResp);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEContextInfoRetrUECtxtResp(b);
             return .{ .ue_context_info_retr_ue_ctxt_resp = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TraceActivation = undefined;
-            val_tmp = try internal.decode_TraceActivation(b);
             const ptr = try b.create(root.TraceActivation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TraceActivation(b);
             return .{ .trace_activation = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MaskedIMEISV = undefined;
-            val_tmp = try internal.decode_MaskedIMEISV(b);
-            const ptr = try b.create(root.MaskedIMEISV);
-            ptr.* = val_tmp;
-            return .{ .masked_imeisv = ptr };
+            return .{ .masked_imeisv = try internal.decode_MaskedIMEISV(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LocationReportingInformation = undefined;
-            val_tmp = try internal.decode_LocationReportingInformation(b);
             const ptr = try b.create(root.LocationReportingInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LocationReportingInformation(b);
             return .{ .location_reporting_information = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRV2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_NRV2XServicesAuthorized(b);
             const ptr = try b.create(root.NRV2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRV2XServicesAuthorized(b);
             return .{ .nrv2_x_services_authorized = ptr };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTEV2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_LTEV2XServicesAuthorized(b);
             const ptr = try b.create(root.LTEV2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTEV2XServicesAuthorized(b);
             return .{ .ltev2_x_services_authorized = ptr };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PC5QoSParameters = undefined;
-            val_tmp = try internal.decode_PC5QoSParameters(b);
             const ptr = try b.create(root.PC5QoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PC5QoSParameters(b);
             return .{ .pc5_qo_s_parameters = ptr };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEHistoryInformation = undefined;
-            val_tmp = try internal.decode_UEHistoryInformation(b);
-            const ptr = try b.create(root.UEHistoryInformation);
-            ptr.* = val_tmp;
-            return .{ .ue_history_information = ptr };
+            return .{ .ue_history_information = try internal.decode_UEHistoryInformation(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEHistoryInformationFromTheUE = undefined;
-            val_tmp = try internal.decode_UEHistoryInformationFromTheUE(b);
             const ptr = try b.create(root.UEHistoryInformationFromTheUE);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEHistoryInformationFromTheUE(b);
             return .{ .ue_history_information_from_the_ue = ptr };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MDTPLMNList = undefined;
-            val_tmp = try internal.decode_MDTPLMNList(b);
-            const ptr = try b.create(root.MDTPLMNList);
-            ptr.* = val_tmp;
-            return .{ .mdtplmn_list = ptr };
+            return .{ .mdtplmn_list = try internal.decode_MDTPLMNList(b) };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IABNodeIndication = undefined;
-            val_tmp = try internal.decode_IABNodeIndication(b);
-            const ptr = try b.create(root.IABNodeIndication);
-            ptr.* = val_tmp;
-            return .{ .iab_node_indication = ptr };
+            return .{ .iab_node_indication = try internal.decode_IABNodeIndication(b) };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEContextRefAtSN_HORequest = undefined;
-            val_tmp = try internal.decode_UEContextRefAtSN_HORequest(b);
             const ptr = try b.create(root.UEContextRefAtSN_HORequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEContextRefAtSN_HORequest(b);
             return .{ .ue_context_ref_at_sn_ho_request = ptr };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TimeSynchronizationAssistanceInformation = undefined;
-            val_tmp = try internal.decode_TimeSynchronizationAssistanceInformation(b);
             const ptr = try b.create(root.TimeSynchronizationAssistanceInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TimeSynchronizationAssistanceInformation(b);
             return .{ .time_synchronization_assistance_information = ptr };
         },
         16 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QMCConfigInfo = undefined;
-            val_tmp = try internal.decode_QMCConfigInfo(b);
             const ptr = try b.create(root.QMCConfigInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_QMCConfigInfo(b);
             return .{ .qmc_config_info = ptr };
         },
         17 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.FiveGProSeAuthorized = undefined;
-            val_tmp = try internal.decode_FiveGProSeAuthorized(b);
             const ptr = try b.create(root.FiveGProSeAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_FiveGProSeAuthorized(b);
             return .{ .five_g_pro_se_authorized = ptr };
         },
         18 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.FiveGProSePC5QoSParameters = undefined;
-            val_tmp = try internal.decode_FiveGProSePC5QoSParameters(b);
             const ptr = try b.create(root.FiveGProSePC5QoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_FiveGProSePC5QoSParameters(b);
             return .{ .five_g_pro_se_pc5_qo_s_parameters = ptr };
         },
         19 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AerialUESubscriptionInformation = undefined;
-            val_tmp = try internal.decode_AerialUESubscriptionInformation(b);
-            const ptr = try b.create(root.AerialUESubscriptionInformation);
-            ptr.* = val_tmp;
-            return .{ .aerial_ue_subscription_information = ptr };
+            return .{ .aerial_ue_subscription_information = try internal.decode_AerialUESubscriptionInformation(b) };
         },
         20 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRA2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_NRA2XServicesAuthorized(b);
             const ptr = try b.create(root.NRA2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRA2XServicesAuthorized(b);
             return .{ .nra2_x_services_authorized = ptr };
         },
         21 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTEA2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_LTEA2XServicesAuthorized(b);
             const ptr = try b.create(root.LTEA2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTEA2XServicesAuthorized(b);
             return .{ .ltea2_x_services_authorized = ptr };
         },
         22 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.A2XPC5QoSParameters = undefined;
-            val_tmp = try internal.decode_A2XPC5QoSParameters(b);
             const ptr = try b.create(root.A2XPC5QoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_A2XPC5QoSParameters(b);
             return .{ .a2_xpc5_qo_s_parameters = ptr };
         },
         23 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MobileIAB_AuthorizationStatus = undefined;
-            val_tmp = try internal.decode_MobileIAB_AuthorizationStatus(b);
-            const ptr = try b.create(root.MobileIAB_AuthorizationStatus);
-            ptr.* = val_tmp;
-            return .{ .mobile_iab_authorization_status = ptr };
+            return .{ .mobile_iab_authorization_status = try internal.decode_MobileIAB_AuthorizationStatus(b) };
         },
         24 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SLPositioning_Ranging_Services_Info = undefined;
-            val_tmp = try internal.decode_SLPositioning_Ranging_Services_Info(b);
             const ptr = try b.create(root.SLPositioning_Ranging_Services_Info);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SLPositioning_Ranging_Services_Info(b);
             return .{ .sl_positioning_ranging_services_info = ptr };
         },
         25 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANTraceID = undefined;
-            val_tmp = try internal.decode_NG_RANTraceID(b);
-            const ptr = try b.create(root.NG_RANTraceID);
-            ptr.* = val_tmp;
-            return .{ .ng_ran_trace_id = ptr };
+            return .{ .ng_ran_trace_id = try internal.decode_NG_RANTraceID(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

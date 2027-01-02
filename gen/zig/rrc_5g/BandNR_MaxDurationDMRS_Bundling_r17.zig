@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const BandNR_MaxDurationDMRS_Bundling_r17_Fdd_r17 = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, };
-pub const BandNR_MaxDurationDMRS_Bundling_r17_Tdd_r17 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n16 = 3, };
 
 // BandNR_MaxDurationDMRS_Bundling_r17 is a SEQUENCE type
 pub const BandNR_MaxDurationDMRS_Bundling_r17 = struct {
-    fdd_r17: ?BandNR_MaxDurationDMRS_Bundling_r17_Fdd_r17 = null,
-    tdd_r17: ?BandNR_MaxDurationDMRS_Bundling_r17_Tdd_r17 = null,
+    pub const Fdd_r17Enum = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, };
+    pub const Tdd_r17Enum = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n16 = 3, };
+    fdd_r17: ?BandNR_MaxDurationDMRS_Bundling_r17.Fdd_r17Enum = null,
+    tdd_r17: ?BandNR_MaxDurationDMRS_Bundling_r17.Tdd_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const BandNR_MaxDurationDMRS_Bundling_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR_MaxDurationDMRS_Bundling
     if (v.fdd_r17 != null) {
         b.setPath("BandNR_MaxDurationDMRS_Bundling_r17.fdd-r17");
         if (v.fdd_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2291: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2291, 4);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR_MaxDurationDMRS_Bundling
     if (v.tdd_r17 != null) {
         b.setPath("BandNR_MaxDurationDMRS_Bundling_r17.tdd-r17");
         if (v.tdd_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2292: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2292, 4);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandNR_MaxDurationDMRS_Bund
 
 pub fn validateImpl(v: *const BandNR_MaxDurationDMRS_Bundling_r17) runtime.Error!void {
     _ = v;
-    return;
 }

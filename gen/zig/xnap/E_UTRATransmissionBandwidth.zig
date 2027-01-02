@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // E_UTRATransmissionBandwidth is an ENUMERATED type
 pub const E_UTRATransmissionBandwidth = enum(i64) {
@@ -39,16 +37,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_UTRATransmissionBandwidth
         const _raw = std.math.add(i64, 6, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 5);
-    return switch (_raw) {
-        0 => .bw6,
-        1 => .bw15,
-        2 => .bw25,
-        3 => .bw50,
-        4 => .bw75,
-        5 => .bw100,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 5));
 }
 
 pub fn validateImpl(v: *const E_UTRATransmissionBandwidth) runtime.Error!void { _ = v; }

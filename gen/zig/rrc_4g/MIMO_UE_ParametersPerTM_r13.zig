@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MIMO_UE_ParametersPerTM_r13_ChannelMeasRestriction_r13 = enum(i64) { supported = 0, };
-pub const MIMO_UE_ParametersPerTM_r13_Dmrs_Enhancements_r13 = enum(i64) { supported = 0, };
-pub const MIMO_UE_ParametersPerTM_r13_Csi_RS_EnhancementsTDD_r13 = enum(i64) { supported = 0, };
-
 // MIMO_UE_ParametersPerTM_r13 is a SEQUENCE type
 pub const MIMO_UE_ParametersPerTM_r13 = struct {
+    pub const ChannelMeasRestriction_r13Enum = enum(i64) { supported = 0, };
+    pub const Dmrs_Enhancements_r13Enum = enum(i64) { supported = 0, };
+    pub const Csi_RS_EnhancementsTDD_r13Enum = enum(i64) { supported = 0, };
     non_precoded_r13: ?root.MIMO_NonPrecodedCapabilities_r13 = null,
     beamformed_r13: ?root.MIMO_UE_BeamformedCapabilities_r13 = null,
-    channel_meas_restriction_r13: ?MIMO_UE_ParametersPerTM_r13_ChannelMeasRestriction_r13 = null,
-    dmrs_enhancements_r13: ?MIMO_UE_ParametersPerTM_r13_Dmrs_Enhancements_r13 = null,
-    csi_rs_enhancements_tdd_r13: ?MIMO_UE_ParametersPerTM_r13_Csi_RS_EnhancementsTDD_r13 = null,
+    channel_meas_restriction_r13: ?MIMO_UE_ParametersPerTM_r13.ChannelMeasRestriction_r13Enum = null,
+    dmrs_enhancements_r13: ?MIMO_UE_ParametersPerTM_r13.Dmrs_Enhancements_r13Enum = null,
+    csi_rs_enhancements_tdd_r13: ?MIMO_UE_ParametersPerTM_r13.Csi_RS_EnhancementsTDD_r13Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const MIMO_UE_ParametersPerTM_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,21 +68,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_ParametersPerTM_r13) ru
     if (v.non_precoded_r13 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_r13.nonPrecoded-r13");
         if (v.non_precoded_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_NonPrecodedCapabilities_r13(b, &val.*);
         }
     }
     if (v.beamformed_r13 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_r13.beamformed-r13");
         if (v.beamformed_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_UE_BeamformedCapabilities_r13(b, &val.*);
         }
     }
     if (v.channel_meas_restriction_r13 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_r13.channelMeasRestriction-r13");
         if (v.channel_meas_restriction_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_822: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_822, 1);
         }
@@ -83,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_ParametersPerTM_r13) ru
     if (v.dmrs_enhancements_r13 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_r13.dmrs-Enhancements-r13");
         if (v.dmrs_enhancements_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_823: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_823, 1);
         }
@@ -91,7 +94,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_ParametersPerTM_r13) ru
     if (v.csi_rs_enhancements_tdd_r13 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_r13.csi-RS-EnhancementsTDD-r13");
         if (v.csi_rs_enhancements_tdd_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_824: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_824, 1);
         }
@@ -144,5 +146,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_UE_ParametersPerTM_r13
 
 pub fn validateImpl(v: *const MIMO_UE_ParametersPerTM_r13) runtime.Error!void {
     _ = v;
-    return;
 }

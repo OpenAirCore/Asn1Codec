@@ -37,10 +37,18 @@ pub const LastVisitedEUTRANCellInformation_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const LastVisitedEUTRANCellInformation_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LastVisitedEUTRANCellInformation_ExtIEs) runtime.Error!void {
     b.setPath("LastVisitedEUTRANCellInformation_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LastVisitedEUTRANCellInformatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Time_UE_StayedInCell_EnhancedGranularity(child, payload);
+            try internal.encode_Time_UE_StayedInCell_EnhancedGranularity(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LastVisitedEUTRANCellInformatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_LastVisitedPSCellList(child, payload);
+            try internal.encode_LastVisitedPSCellList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -94,7 +102,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LastVisitedEUTRANCellInform
     var v: LastVisitedEUTRANCellInformation_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_Time_UE_StayedInCell_EnhancedGranularity => {
             b.setPath("LastVisitedEUTRANCellInformation_ExtIEs.extension.Time_UE_StayedInCell_EnhancedGranularity");
@@ -102,11 +110,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LastVisitedEUTRANCellInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Time_UE_StayedInCell_EnhancedGranularity = undefined;
-            val_tmp = try internal.decode_Time_UE_StayedInCell_EnhancedGranularity(child);
-            const ptr = try b.create(root.Time_UE_StayedInCell_EnhancedGranularity);
-            ptr.* = val_tmp;
-            v.extension = .{ .time_ue_stayed_in_cell_enhanced_granularity = ptr };
+            v.extension = .{ .time_ue_stayed_in_cell_enhanced_granularity = try internal.decode_Time_UE_StayedInCell_EnhancedGranularity(child) };
         },
         root.ProtocolIEID_id_HO_Cause => {
             b.setPath("LastVisitedEUTRANCellInformation_ExtIEs.extension.Cause");
@@ -114,10 +118,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LastVisitedEUTRANCellInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(child);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(child);
             v.extension = .{ .cause = ptr };
         },
         root.ProtocolIEID_id_lastVisitedPSCellList => {
@@ -126,11 +128,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LastVisitedEUTRANCellInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LastVisitedPSCellList = undefined;
-            val_tmp = try internal.decode_LastVisitedPSCellList(child);
-            const ptr = try b.create(root.LastVisitedPSCellList);
-            ptr.* = val_tmp;
-            v.extension = .{ .last_visited_ps_cell_list = ptr };
+            v.extension = .{ .last_visited_ps_cell_list = try internal.decode_LastVisitedPSCellList(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -144,7 +142,7 @@ pub fn validateImpl(v: *const LastVisitedEUTRANCellInformation_ExtIEs) runtime.E
         root.ProtocolIEID_id_Time_UE_StayedInCell_EnhancedGranularity => {
             switch (v.extension) {
                 .time_ue_stayed_in_cell_enhanced_granularity => |payload| {
-                    internal.validate_Time_UE_StayedInCell_EnhancedGranularity(payload) catch return error.ConstraintViolation;
+                    internal.validate_Time_UE_StayedInCell_EnhancedGranularity(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -164,7 +162,7 @@ pub fn validateImpl(v: *const LastVisitedEUTRANCellInformation_ExtIEs) runtime.E
         root.ProtocolIEID_id_lastVisitedPSCellList => {
             switch (v.extension) {
                 .last_visited_ps_cell_list => |payload| {
-                    internal.validate_LastVisitedPSCellList(payload) catch return error.ConstraintViolation;
+                    internal.validate_LastVisitedPSCellList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const BandSidelinkEUTRA_r16_Gnb_ScheduledMode3SidelinkEUTRA_r16_Gnb_ScheduledMode3DelaySidelinkEUTRA_r16 = enum(i64) { ms0 = 0, ms0dot25 = 1, ms0dot5 = 2, ms0dot625 = 3, ms0dot75 = 4, ms1 = 5, ms1dot25 = 6, ms1dot5 = 7, ms1dot75 = 8, ms2 = 9, ms2dot5 = 10, ms3 = 11, ms4 = 12, ms5 = 13, ms6 = 14, ms8 = 15, ms10 = 16, ms20 = 17, };
 
 // BandSidelinkEUTRA_r16_Gnb_ScheduledMode3SidelinkEUTRA_r16 is a SEQUENCE type
 pub const BandSidelinkEUTRA_r16_Gnb_ScheduledMode3SidelinkEUTRA_r16 = struct {
-    gnb_scheduled_mode3_delay_sidelink_eutra_r16: BandSidelinkEUTRA_r16_Gnb_ScheduledMode3SidelinkEUTRA_r16_Gnb_ScheduledMode3DelaySidelinkEUTRA_r16 = @as(BandSidelinkEUTRA_r16_Gnb_ScheduledMode3SidelinkEUTRA_r16_Gnb_ScheduledMode3DelaySidelinkEUTRA_r16, .ms0),
+    pub const Gnb_ScheduledMode3DelaySidelinkEUTRA_r16Enum = enum(i64) { ms0 = 0, ms0dot25 = 1, ms0dot5 = 2, ms0dot625 = 3, ms0dot75 = 4, ms1 = 5, ms1dot25 = 6, ms1dot5 = 7, ms1dot75 = 8, ms2 = 9, ms2dot5 = 10, ms3 = 11, ms4 = 12, ms5 = 13, ms6 = 14, ms8 = 15, ms10 = 16, ms20 = 17, };
+    gnb_scheduled_mode3_delay_sidelink_eutra_r16: BandSidelinkEUTRA_r16_Gnb_ScheduledMode3SidelinkEUTRA_r16.Gnb_ScheduledMode3DelaySidelinkEUTRA_r16Enum = .ms0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const BandSidelinkEUTRA_r16_Gnb_ScheduledMode3SidelinkEUTRA_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,5 +71,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelinkEUTRA_r16_Gnb_S
 
 pub fn validateImpl(v: *const BandSidelinkEUTRA_r16_Gnb_ScheduledMode3SidelinkEUTRA_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -37,44 +37,40 @@ pub const TransmissionComb = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn TransmissionCombVariantIndex(v: *const TransmissionComb) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .n2 => 0,
-        .n4 => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TransmissionComb) runtime.Error!void {
     b.setPath("TransmissionComb");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .n2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("TransmissionComb.n2");
             try internal.encode_TransmissionComb_N2(b, payload);
             return;
         },
         .n4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("TransmissionComb.n4");
             try internal.encode_TransmissionComb_N4(b, payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("TransmissionComb.choice-extension");
             try runtime.encodeList(b, root.TransmissionComb_ExtIEs, payload, 0, -1, false, internal.encode_TransmissionComb_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TransmissionComb {
     switch (idx) {
         0 => {
             b.setPath("TransmissionComb.n2");
-            var _val: root.TransmissionComb_N2 = undefined;
-            _val = try internal.decode_TransmissionComb_N2(b);
+            const _val = try internal.decode_TransmissionComb_N2(b);
             const _ptr = try b.create(root.TransmissionComb_N2);
             _ptr.* = _val;
             return .{ .n2 = _ptr };
         },
         1 => {
             b.setPath("TransmissionComb.n4");
-            var _val: root.TransmissionComb_N4 = undefined;
-            _val = try internal.decode_TransmissionComb_N4(b);
+            const _val = try internal.decode_TransmissionComb_N4(b);
             const _ptr = try b.create(root.TransmissionComb_N4);
             _ptr.* = _val;
             return .{ .n4 = _ptr };

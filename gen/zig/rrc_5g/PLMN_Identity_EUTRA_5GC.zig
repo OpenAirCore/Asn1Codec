@@ -36,39 +36,37 @@ pub const PLMN_Identity_EUTRA_5GC = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PLMN_Identity_EUTRA_5GCVariantIndex(v: *const PLMN_Identity_EUTRA_5GC) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .plmn_identity_eutra_5_gc => 0,
-        .plmn_index => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PLMN_Identity_EUTRA_5GC) runtime.Error!void {
     b.setPath("PLMN_Identity_EUTRA_5GC");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .plmn_identity_eutra_5_gc => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("PLMN_Identity_EUTRA_5GC.plmn-Identity-EUTRA-5GC");
             try internal.encode_PLMN_Identity(b, &payload.*);
             return;
         },
         .plmn_index => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("PLMN_Identity_EUTRA_5GC.plmn-index");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, root.maxPLMN);
+            try b.encodeConstrainedInt(payload, 1, root.maxPLMN);
             return;
         },
     }
@@ -82,17 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMN_Identity_EUTRA_5GC {
     switch (idx) {
         0 => {
             b.setPath("PLMN_Identity_EUTRA_5GC.plmn-Identity-EUTRA-5GC");
-            var _val: root.PLMN_Identity = undefined;
-            _val = try internal.decode_PLMN_Identity(b);
+            const _val = try internal.decode_PLMN_Identity(b);
             const _ptr = try b.create(root.PLMN_Identity);
             _ptr.* = _val;
             return .{ .plmn_identity_eutra_5_gc = _ptr };
         },
         1 => {
             b.setPath("PLMN_Identity_EUTRA_5GC.plmn-index");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, root.maxPLMN);
-            return .{ .plmn_index = _val };
+            return .{ .plmn_index = try b.decodeConstrainedInt(1, root.maxPLMN) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

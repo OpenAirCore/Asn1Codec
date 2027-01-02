@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // CellsTriggeredList_Item is a CHOICE type
 pub const CellsTriggeredList_Item = union(enum) {
     none: void,
-    phys_cell_id_eutra: *root.PhysCellId,
+    phys_cell_id_eutra: root.PhysCellId,
     phys_cell_id_utra: *root.CellsTriggeredList_Item_PhysCellIdUTRA,
     phys_cell_id_geran: *root.CellsTriggeredList_Item_PhysCellIdGERAN,
-    phys_cell_id_cdma2000: *root.PhysCellIdCDMA2000,
+    phys_cell_id_cdma2000: root.PhysCellIdCDMA2000,
     wlan_identifiers_r13: *root.WLAN_Identifiers_r12,
     phys_cell_id_nr_r15: *root.CellsTriggeredList_Item_PhysCellIdNR_r15,
 
@@ -40,68 +40,58 @@ pub const CellsTriggeredList_Item = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CellsTriggeredList_ItemVariantIndex(v: *const CellsTriggeredList_Item) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .phys_cell_id_eutra => 0,
-        .phys_cell_id_utra => 1,
-        .phys_cell_id_geran => 2,
-        .phys_cell_id_cdma2000 => 3,
-        .wlan_identifiers_r13 => 4,
-        .phys_cell_id_nr_r15 => 5,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellsTriggeredList_Item) runtime.Error!void {
     b.setPath("CellsTriggeredList_Item");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .phys_cell_id_eutra => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 6);
             b.setPath("CellsTriggeredList_Item.physCellIdEUTRA");
-            try internal.encode_PhysCellId(b, &payload.*);
+            try internal.encode_PhysCellId(b, &payload);
             return;
         },
         .phys_cell_id_utra => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 6);
             b.setPath("CellsTriggeredList_Item.physCellIdUTRA");
             try internal.encode_CellsTriggeredList_Item_PhysCellIdUTRA(b, payload);
             return;
         },
         .phys_cell_id_geran => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 6);
             b.setPath("CellsTriggeredList_Item.physCellIdGERAN");
             try internal.encode_CellsTriggeredList_Item_PhysCellIdGERAN(b, payload);
             return;
         },
         .phys_cell_id_cdma2000 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 6);
             b.setPath("CellsTriggeredList_Item.physCellIdCDMA2000");
-            try internal.encode_PhysCellIdCDMA2000(b, &payload.*);
+            try internal.encode_PhysCellIdCDMA2000(b, &payload);
             return;
         },
         .wlan_identifiers_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 6);
             b.setPath("CellsTriggeredList_Item.wlan-Identifiers-r13");
             try internal.encode_WLAN_Identifiers_r12(b, &payload.*);
             return;
         },
         .phys_cell_id_nr_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 6);
             b.setPath("CellsTriggeredList_Item.physCellIdNR-r15");
             try internal.encode_CellsTriggeredList_Item_PhysCellIdNR_r15(b, payload);
@@ -118,48 +108,36 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellsTriggeredList_Item {
     switch (idx) {
         0 => {
             b.setPath("CellsTriggeredList_Item.physCellIdEUTRA");
-            var _val: root.PhysCellId = undefined;
-            _val = try internal.decode_PhysCellId(b);
-            const _ptr = try b.create(root.PhysCellId);
-            _ptr.* = _val;
-            return .{ .phys_cell_id_eutra = _ptr };
+            return .{ .phys_cell_id_eutra = try internal.decode_PhysCellId(b) };
         },
         1 => {
             b.setPath("CellsTriggeredList_Item.physCellIdUTRA");
-            var _val: root.CellsTriggeredList_Item_PhysCellIdUTRA = undefined;
-            _val = try internal.decode_CellsTriggeredList_Item_PhysCellIdUTRA(b);
+            const _val = try internal.decode_CellsTriggeredList_Item_PhysCellIdUTRA(b);
             const _ptr = try b.create(root.CellsTriggeredList_Item_PhysCellIdUTRA);
             _ptr.* = _val;
             return .{ .phys_cell_id_utra = _ptr };
         },
         2 => {
             b.setPath("CellsTriggeredList_Item.physCellIdGERAN");
-            var _val: root.CellsTriggeredList_Item_PhysCellIdGERAN = undefined;
-            _val = try internal.decode_CellsTriggeredList_Item_PhysCellIdGERAN(b);
+            const _val = try internal.decode_CellsTriggeredList_Item_PhysCellIdGERAN(b);
             const _ptr = try b.create(root.CellsTriggeredList_Item_PhysCellIdGERAN);
             _ptr.* = _val;
             return .{ .phys_cell_id_geran = _ptr };
         },
         3 => {
             b.setPath("CellsTriggeredList_Item.physCellIdCDMA2000");
-            var _val: root.PhysCellIdCDMA2000 = undefined;
-            _val = try internal.decode_PhysCellIdCDMA2000(b);
-            const _ptr = try b.create(root.PhysCellIdCDMA2000);
-            _ptr.* = _val;
-            return .{ .phys_cell_id_cdma2000 = _ptr };
+            return .{ .phys_cell_id_cdma2000 = try internal.decode_PhysCellIdCDMA2000(b) };
         },
         4 => {
             b.setPath("CellsTriggeredList_Item.wlan-Identifiers-r13");
-            var _val: root.WLAN_Identifiers_r12 = undefined;
-            _val = try internal.decode_WLAN_Identifiers_r12(b);
+            const _val = try internal.decode_WLAN_Identifiers_r12(b);
             const _ptr = try b.create(root.WLAN_Identifiers_r12);
             _ptr.* = _val;
             return .{ .wlan_identifiers_r13 = _ptr };
         },
         5 => {
             b.setPath("CellsTriggeredList_Item.physCellIdNR-r15");
-            var _val: root.CellsTriggeredList_Item_PhysCellIdNR_r15 = undefined;
-            _val = try internal.decode_CellsTriggeredList_Item_PhysCellIdNR_r15(b);
+            const _val = try internal.decode_CellsTriggeredList_Item_PhysCellIdNR_r15(b);
             const _ptr = try b.create(root.CellsTriggeredList_Item_PhysCellIdNR_r15);
             _ptr.* = _val;
             return .{ .phys_cell_id_nr_r15 = _ptr };

@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // DataCollectionUpdate_IEsValue is a CHOICE type for DataCollectionUpdate_IEs values
 pub const DataCollectionUpdate_IEsValue = union(enum) {
     none: void,
-    measurement_id: *root.Measurement_ID,
-    cell_measurement_result_for_data_collection_list: *root.CellMeasurementResultForDataCollection_List,
-    ue_associated_info_result_list: *root.UEAssociatedInfoResult_List,
+    measurement_id: root.Measurement_ID,
+    cell_measurement_result_for_data_collection_list: root.CellMeasurementResultForDataCollection_List,
+    ue_associated_info_result_list: root.UEAssociatedInfoResult_List,
     node_associated_info_result: *root.NodeAssociatedInfoResult,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +38,18 @@ pub const DataCollectionUpdate_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,13 +68,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataCollectionUpdate_IEsValue) 
     switch (v.*) {
         .none => {},
         .measurement_id => |payload| {
-            try internal.encode_Measurement_ID(b, payload);
+            try internal.encode_Measurement_ID(b, &payload);
         },
         .cell_measurement_result_for_data_collection_list => |payload| {
-            try internal.encode_CellMeasurementResultForDataCollection_List(b, payload);
+            try internal.encode_CellMeasurementResultForDataCollection_List(b, &payload);
         },
         .ue_associated_info_result_list => |payload| {
-            try internal.encode_UEAssociatedInfoResult_List(b, payload);
+            try internal.encode_UEAssociatedInfoResult_List(b, &payload);
         },
         .node_associated_info_result => |payload| {
             try internal.encode_NodeAssociatedInfoResult(b, payload);
@@ -81,35 +89,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionUpdate_IEsVal
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Measurement_ID = undefined;
-            val_tmp = try internal.decode_Measurement_ID(b);
-            const ptr = try b.create(root.Measurement_ID);
-            ptr.* = val_tmp;
-            return .{ .measurement_id = ptr };
+            return .{ .measurement_id = try internal.decode_Measurement_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CellMeasurementResultForDataCollection_List = undefined;
-            val_tmp = try internal.decode_CellMeasurementResultForDataCollection_List(b);
-            const ptr = try b.create(root.CellMeasurementResultForDataCollection_List);
-            ptr.* = val_tmp;
-            return .{ .cell_measurement_result_for_data_collection_list = ptr };
+            return .{ .cell_measurement_result_for_data_collection_list = try internal.decode_CellMeasurementResultForDataCollection_List(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEAssociatedInfoResult_List = undefined;
-            val_tmp = try internal.decode_UEAssociatedInfoResult_List(b);
-            const ptr = try b.create(root.UEAssociatedInfoResult_List);
-            ptr.* = val_tmp;
-            return .{ .ue_associated_info_result_list = ptr };
+            return .{ .ue_associated_info_result_list = try internal.decode_UEAssociatedInfoResult_List(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NodeAssociatedInfoResult = undefined;
-            val_tmp = try internal.decode_NodeAssociatedInfoResult(b);
             const ptr = try b.create(root.NodeAssociatedInfoResult);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NodeAssociatedInfoResult(b);
             return .{ .node_associated_info_result = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

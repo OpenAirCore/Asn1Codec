@@ -37,10 +37,18 @@ pub const BearerContextModificationRequestIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const BearerContextModificationRequestIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationRequestIEs) runtime.Error!void {
     b.setPath("BearerContextModificationRequestIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_CP_UE_E1AP_ID(child, payload);
+            try internal.encode_GNB_CU_CP_UE_E1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_UP_UE_E1AP_ID(child, payload);
+            try internal.encode_GNB_CU_UP_UE_E1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_BitRate(child, payload);
+            try internal.encode_BitRate(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_BearerContextStatusChange(child, payload);
+            try internal.encode_BearerContextStatusChange(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_New_UL_TNL_Information_Required(child, payload);
+            try internal.encode_New_UL_TNL_Information_Required(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Inactivity_Timer(child, payload);
+            try internal.encode_Inactivity_Timer(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DataDiscardRequired(child, payload);
+            try internal.encode_DataDiscardRequired(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RANUEID(child, payload);
+            try internal.encode_RANUEID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -152,7 +160,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_DU_ID(child, payload);
+            try internal.encode_GNB_DU_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ActivityNotificationLevel(child, payload);
+            try internal.encode_ActivityNotificationLevel(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -170,7 +178,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MDTPollutedMeasurementIndicator(child, payload);
+            try internal.encode_MDTPollutedMeasurementIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -179,7 +187,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UESliceMaximumBitRateList(child, payload);
+            try internal.encode_UESliceMaximumBitRateList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -188,7 +196,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SCGActivationStatus(child, payload);
+            try internal.encode_SCGActivationStatus(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -197,7 +205,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SDTContinueROHC(child, payload);
+            try internal.encode_SDTContinueROHC(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -206,7 +214,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MDTPLMNModificationList(child, payload);
+            try internal.encode_MDTPLMNModificationList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -215,7 +223,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_InactivityInformationRequest(child, payload);
+            try internal.encode_InactivityInformationRequest(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -224,7 +232,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MT_SDT_Information_Request(child, payload);
+            try internal.encode_MT_SDT_Information_Request(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -233,7 +241,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SDT_data_size_threshold(child, payload);
+            try internal.encode_SDT_data_size_threshold(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -256,7 +264,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
     var v: BearerContextModificationRequestIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_gNB_CU_CP_UE_E1AP_ID => {
             b.setPath("BearerContextModificationRequestIEs.value.GNB_CU_CP_UE_E1AP_ID");
@@ -264,11 +272,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_CP_UE_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_CP_UE_E1AP_ID(child);
-            const ptr = try b.create(root.GNB_CU_CP_UE_E1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_cp_ue_e1_ap_id = ptr };
+            v.value = .{ .gnb_cu_cp_ue_e1_ap_id = try internal.decode_GNB_CU_CP_UE_E1AP_ID(child) };
         },
         root.ProtocolIEID_id_gNB_CU_UP_UE_E1AP_ID => {
             b.setPath("BearerContextModificationRequestIEs.value.GNB_CU_UP_UE_E1AP_ID");
@@ -276,11 +280,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_UP_UE_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UP_UE_E1AP_ID(child);
-            const ptr = try b.create(root.GNB_CU_UP_UE_E1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_up_ue_e1_ap_id = ptr };
+            v.value = .{ .gnb_cu_up_ue_e1_ap_id = try internal.decode_GNB_CU_UP_UE_E1AP_ID(child) };
         },
         root.ProtocolIEID_id_SecurityInformation => {
             b.setPath("BearerContextModificationRequestIEs.value.SecurityInformation");
@@ -288,10 +288,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SecurityInformation = undefined;
-            val_tmp = try internal.decode_SecurityInformation(child);
             const ptr = try b.create(root.SecurityInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecurityInformation(child);
             v.value = .{ .security_information = ptr };
         },
         root.ProtocolIEID_id_UEDLAggregateMaximumBitRate => {
@@ -300,11 +298,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.BitRate = undefined;
-            val_tmp = try internal.decode_BitRate(child);
-            const ptr = try b.create(root.BitRate);
-            ptr.* = val_tmp;
-            v.value = .{ .bit_rate = ptr };
+            v.value = .{ .bit_rate = try internal.decode_BitRate(child) };
         },
         root.ProtocolIEID_id_UEDLMaximumIntegrityProtectedDataRate => {
             b.setPath("BearerContextModificationRequestIEs.value.BitRate");
@@ -312,11 +306,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.BitRate = undefined;
-            val_tmp = try internal.decode_BitRate(child);
-            const ptr = try b.create(root.BitRate);
-            ptr.* = val_tmp;
-            v.value = .{ .bit_rate = ptr };
+            v.value = .{ .bit_rate = try internal.decode_BitRate(child) };
         },
         root.ProtocolIEID_id_BearerContextStatusChange => {
             b.setPath("BearerContextModificationRequestIEs.value.BearerContextStatusChange");
@@ -324,11 +314,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.BearerContextStatusChange = undefined;
-            val_tmp = try internal.decode_BearerContextStatusChange(child);
-            const ptr = try b.create(root.BearerContextStatusChange);
-            ptr.* = val_tmp;
-            v.value = .{ .bearer_context_status_change = ptr };
+            v.value = .{ .bearer_context_status_change = try internal.decode_BearerContextStatusChange(child) };
         },
         root.ProtocolIEID_id_New_UL_TNL_Information_Required => {
             b.setPath("BearerContextModificationRequestIEs.value.New_UL_TNL_Information_Required");
@@ -336,11 +322,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.New_UL_TNL_Information_Required = undefined;
-            val_tmp = try internal.decode_New_UL_TNL_Information_Required(child);
-            const ptr = try b.create(root.New_UL_TNL_Information_Required);
-            ptr.* = val_tmp;
-            v.value = .{ .new_ul_tnl_information_required = ptr };
+            v.value = .{ .new_ul_tnl_information_required = try internal.decode_New_UL_TNL_Information_Required(child) };
         },
         root.ProtocolIEID_id_UE_Inactivity_Timer => {
             b.setPath("BearerContextModificationRequestIEs.value.Inactivity_Timer");
@@ -348,11 +330,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Inactivity_Timer = undefined;
-            val_tmp = try internal.decode_Inactivity_Timer(child);
-            const ptr = try b.create(root.Inactivity_Timer);
-            ptr.* = val_tmp;
-            v.value = .{ .inactivity_timer = ptr };
+            v.value = .{ .inactivity_timer = try internal.decode_Inactivity_Timer(child) };
         },
         root.ProtocolIEID_id_DataDiscardRequired => {
             b.setPath("BearerContextModificationRequestIEs.value.DataDiscardRequired");
@@ -360,11 +338,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DataDiscardRequired = undefined;
-            val_tmp = try internal.decode_DataDiscardRequired(child);
-            const ptr = try b.create(root.DataDiscardRequired);
-            ptr.* = val_tmp;
-            v.value = .{ .data_discard_required = ptr };
+            v.value = .{ .data_discard_required = try internal.decode_DataDiscardRequired(child) };
         },
         root.ProtocolIEID_id_System_BearerContextModificationRequest => {
             b.setPath("BearerContextModificationRequestIEs.value.System_BearerContextModificationRequest");
@@ -372,10 +346,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.System_BearerContextModificationRequest = undefined;
-            val_tmp = try internal.decode_System_BearerContextModificationRequest(child);
             const ptr = try b.create(root.System_BearerContextModificationRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_System_BearerContextModificationRequest(child);
             v.value = .{ .system_bearer_context_modification_request = ptr };
         },
         root.ProtocolIEID_id_RANUEID => {
@@ -384,11 +356,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RANUEID = undefined;
-            val_tmp = try internal.decode_RANUEID(child);
-            const ptr = try b.create(root.RANUEID);
-            ptr.* = val_tmp;
-            v.value = .{ .ranueid = ptr };
+            v.value = .{ .ranueid = try internal.decode_RANUEID(child) };
         },
         root.ProtocolIEID_id_GNB_DU_ID => {
             b.setPath("BearerContextModificationRequestIEs.value.GNB_DU_ID");
@@ -396,11 +364,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_DU_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_ID(child);
-            const ptr = try b.create(root.GNB_DU_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_du_id = ptr };
+            v.value = .{ .gnb_du_id = try internal.decode_GNB_DU_ID(child) };
         },
         root.ProtocolIEID_id_ActivityNotificationLevel => {
             b.setPath("BearerContextModificationRequestIEs.value.ActivityNotificationLevel");
@@ -408,11 +372,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ActivityNotificationLevel = undefined;
-            val_tmp = try internal.decode_ActivityNotificationLevel(child);
-            const ptr = try b.create(root.ActivityNotificationLevel);
-            ptr.* = val_tmp;
-            v.value = .{ .activity_notification_level = ptr };
+            v.value = .{ .activity_notification_level = try internal.decode_ActivityNotificationLevel(child) };
         },
         root.ProtocolIEID_id_MDTPollutedMeasurementIndicator => {
             b.setPath("BearerContextModificationRequestIEs.value.MDTPollutedMeasurementIndicator");
@@ -420,11 +380,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MDTPollutedMeasurementIndicator = undefined;
-            val_tmp = try internal.decode_MDTPollutedMeasurementIndicator(child);
-            const ptr = try b.create(root.MDTPollutedMeasurementIndicator);
-            ptr.* = val_tmp;
-            v.value = .{ .mdt_polluted_measurement_indicator = ptr };
+            v.value = .{ .mdt_polluted_measurement_indicator = try internal.decode_MDTPollutedMeasurementIndicator(child) };
         },
         root.ProtocolIEID_id_UESliceMaximumBitRateList => {
             b.setPath("BearerContextModificationRequestIEs.value.UESliceMaximumBitRateList");
@@ -432,11 +388,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UESliceMaximumBitRateList = undefined;
-            val_tmp = try internal.decode_UESliceMaximumBitRateList(child);
-            const ptr = try b.create(root.UESliceMaximumBitRateList);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_slice_maximum_bit_rate_list = ptr };
+            v.value = .{ .ue_slice_maximum_bit_rate_list = try internal.decode_UESliceMaximumBitRateList(child) };
         },
         root.ProtocolIEID_id_SCGActivationStatus => {
             b.setPath("BearerContextModificationRequestIEs.value.SCGActivationStatus");
@@ -444,11 +396,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SCGActivationStatus = undefined;
-            val_tmp = try internal.decode_SCGActivationStatus(child);
-            const ptr = try b.create(root.SCGActivationStatus);
-            ptr.* = val_tmp;
-            v.value = .{ .scg_activation_status = ptr };
+            v.value = .{ .scg_activation_status = try internal.decode_SCGActivationStatus(child) };
         },
         root.ProtocolIEID_id_SDTContinueROHC => {
             b.setPath("BearerContextModificationRequestIEs.value.SDTContinueROHC");
@@ -456,11 +404,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SDTContinueROHC = undefined;
-            val_tmp = try internal.decode_SDTContinueROHC(child);
-            const ptr = try b.create(root.SDTContinueROHC);
-            ptr.* = val_tmp;
-            v.value = .{ .sdt_continue_rohc = ptr };
+            v.value = .{ .sdt_continue_rohc = try internal.decode_SDTContinueROHC(child) };
         },
         root.ProtocolIEID_id_ManagementBasedMDTPLMNModificationList => {
             b.setPath("BearerContextModificationRequestIEs.value.MDTPLMNModificationList");
@@ -468,11 +412,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MDTPLMNModificationList = undefined;
-            val_tmp = try internal.decode_MDTPLMNModificationList(child);
-            const ptr = try b.create(root.MDTPLMNModificationList);
-            ptr.* = val_tmp;
-            v.value = .{ .mdtplmn_modification_list = ptr };
+            v.value = .{ .mdtplmn_modification_list = try internal.decode_MDTPLMNModificationList(child) };
         },
         root.ProtocolIEID_id_InactivityInformationRequest => {
             b.setPath("BearerContextModificationRequestIEs.value.InactivityInformationRequest");
@@ -480,11 +420,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.InactivityInformationRequest = undefined;
-            val_tmp = try internal.decode_InactivityInformationRequest(child);
-            const ptr = try b.create(root.InactivityInformationRequest);
-            ptr.* = val_tmp;
-            v.value = .{ .inactivity_information_request = ptr };
+            v.value = .{ .inactivity_information_request = try internal.decode_InactivityInformationRequest(child) };
         },
         root.ProtocolIEID_id_MT_SDT_Information_Request => {
             b.setPath("BearerContextModificationRequestIEs.value.MT_SDT_Information_Request");
@@ -492,11 +428,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MT_SDT_Information_Request = undefined;
-            val_tmp = try internal.decode_MT_SDT_Information_Request(child);
-            const ptr = try b.create(root.MT_SDT_Information_Request);
-            ptr.* = val_tmp;
-            v.value = .{ .mt_sdt_information_request = ptr };
+            v.value = .{ .mt_sdt_information_request = try internal.decode_MT_SDT_Information_Request(child) };
         },
         root.ProtocolIEID_id_SDT_data_size_threshold => {
             b.setPath("BearerContextModificationRequestIEs.value.SDT_data_size_threshold");
@@ -504,11 +436,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SDT_data_size_threshold = undefined;
-            val_tmp = try internal.decode_SDT_data_size_threshold(child);
-            const ptr = try b.create(root.SDT_data_size_threshold);
-            ptr.* = val_tmp;
-            v.value = .{ .sdt_data_size_threshold = ptr };
+            v.value = .{ .sdt_data_size_threshold = try internal.decode_SDT_data_size_threshold(child) };
         },
         root.ProtocolIEID_id_DataCollectionID => {
             b.setPath("BearerContextModificationRequestIEs.value.DataCollectionID");
@@ -516,10 +444,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DataCollectionID = undefined;
-            val_tmp = try internal.decode_DataCollectionID(child);
             const ptr = try b.create(root.DataCollectionID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DataCollectionID(child);
             v.value = .{ .data_collection_id = ptr };
         },
         else => {
@@ -534,7 +460,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_gNB_CU_CP_UE_E1AP_ID => {
             switch (v.value) {
                 .gnb_cu_cp_ue_e1_ap_id => |payload| {
-                    internal.validate_GNB_CU_CP_UE_E1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_CP_UE_E1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -544,7 +470,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_gNB_CU_UP_UE_E1AP_ID => {
             switch (v.value) {
                 .gnb_cu_up_ue_e1_ap_id => |payload| {
-                    internal.validate_GNB_CU_UP_UE_E1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_UP_UE_E1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -564,7 +490,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_UEDLAggregateMaximumBitRate => {
             switch (v.value) {
                 .bit_rate => |payload| {
-                    internal.validate_BitRate(payload) catch return error.ConstraintViolation;
+                    internal.validate_BitRate(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -574,7 +500,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_UEDLMaximumIntegrityProtectedDataRate => {
             switch (v.value) {
                 .bit_rate => |payload| {
-                    internal.validate_BitRate(payload) catch return error.ConstraintViolation;
+                    internal.validate_BitRate(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -584,7 +510,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_BearerContextStatusChange => {
             switch (v.value) {
                 .bearer_context_status_change => |payload| {
-                    internal.validate_BearerContextStatusChange(payload) catch return error.ConstraintViolation;
+                    internal.validate_BearerContextStatusChange(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -594,7 +520,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_New_UL_TNL_Information_Required => {
             switch (v.value) {
                 .new_ul_tnl_information_required => |payload| {
-                    internal.validate_New_UL_TNL_Information_Required(payload) catch return error.ConstraintViolation;
+                    internal.validate_New_UL_TNL_Information_Required(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -604,7 +530,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_UE_Inactivity_Timer => {
             switch (v.value) {
                 .inactivity_timer => |payload| {
-                    internal.validate_Inactivity_Timer(payload) catch return error.ConstraintViolation;
+                    internal.validate_Inactivity_Timer(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -614,7 +540,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_DataDiscardRequired => {
             switch (v.value) {
                 .data_discard_required => |payload| {
-                    internal.validate_DataDiscardRequired(payload) catch return error.ConstraintViolation;
+                    internal.validate_DataDiscardRequired(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -634,7 +560,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_RANUEID => {
             switch (v.value) {
                 .ranueid => |payload| {
-                    internal.validate_RANUEID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RANUEID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -644,7 +570,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_GNB_DU_ID => {
             switch (v.value) {
                 .gnb_du_id => |payload| {
-                    internal.validate_GNB_DU_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_DU_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -654,7 +580,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_ActivityNotificationLevel => {
             switch (v.value) {
                 .activity_notification_level => |payload| {
-                    internal.validate_ActivityNotificationLevel(payload) catch return error.ConstraintViolation;
+                    internal.validate_ActivityNotificationLevel(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -664,7 +590,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_MDTPollutedMeasurementIndicator => {
             switch (v.value) {
                 .mdt_polluted_measurement_indicator => |payload| {
-                    internal.validate_MDTPollutedMeasurementIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_MDTPollutedMeasurementIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -674,7 +600,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_UESliceMaximumBitRateList => {
             switch (v.value) {
                 .ue_slice_maximum_bit_rate_list => |payload| {
-                    internal.validate_UESliceMaximumBitRateList(payload) catch return error.ConstraintViolation;
+                    internal.validate_UESliceMaximumBitRateList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -684,7 +610,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_SCGActivationStatus => {
             switch (v.value) {
                 .scg_activation_status => |payload| {
-                    internal.validate_SCGActivationStatus(payload) catch return error.ConstraintViolation;
+                    internal.validate_SCGActivationStatus(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -694,7 +620,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_SDTContinueROHC => {
             switch (v.value) {
                 .sdt_continue_rohc => |payload| {
-                    internal.validate_SDTContinueROHC(payload) catch return error.ConstraintViolation;
+                    internal.validate_SDTContinueROHC(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -704,7 +630,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_ManagementBasedMDTPLMNModificationList => {
             switch (v.value) {
                 .mdtplmn_modification_list => |payload| {
-                    internal.validate_MDTPLMNModificationList(payload) catch return error.ConstraintViolation;
+                    internal.validate_MDTPLMNModificationList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -714,7 +640,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_InactivityInformationRequest => {
             switch (v.value) {
                 .inactivity_information_request => |payload| {
-                    internal.validate_InactivityInformationRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_InactivityInformationRequest(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -724,7 +650,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_MT_SDT_Information_Request => {
             switch (v.value) {
                 .mt_sdt_information_request => |payload| {
-                    internal.validate_MT_SDT_Information_Request(payload) catch return error.ConstraintViolation;
+                    internal.validate_MT_SDT_Information_Request(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -734,7 +660,7 @@ pub fn validateImpl(v: *const BearerContextModificationRequestIEs) runtime.Error
         root.ProtocolIEID_id_SDT_data_size_threshold => {
             switch (v.value) {
                 .sdt_data_size_threshold => |payload| {
-                    internal.validate_SDT_data_size_threshold(payload) catch return error.ConstraintViolation;
+                    internal.validate_SDT_data_size_threshold(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

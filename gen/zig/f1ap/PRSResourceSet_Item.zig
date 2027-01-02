@@ -5,28 +5,27 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PRSResourceSet_Item_SubcarrierSpacing = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, _, };
-pub const PRSResourceSet_Item_CombSize = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, _, };
-pub const PRSResourceSet_Item_CPType = enum(i64) { normal = 0, extended = 1, _, };
-pub const PRSResourceSet_Item_ResourceSetPeriodicity = enum(i64) { n4 = 0, n5 = 1, n8 = 2, n10 = 3, n16 = 4, n20 = 5, n32 = 6, n40 = 7, n64 = 8, n80 = 9, n160 = 10, n320 = 11, n640 = 12, n1280 = 13, n2560 = 14, n5120 = 15, n10240 = 16, n20480 = 17, n40960 = 18, n81920 = 19, n128 = 20, n256 = 21, n512 = 22, _, };
-pub const PRSResourceSet_Item_ResourceRepetitionFactor = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf6 = 3, rf8 = 4, rf16 = 5, rf32 = 6, _, };
-pub const PRSResourceSet_Item_ResourceTimeGap = enum(i64) { tg1 = 0, tg2 = 1, tg4 = 2, tg8 = 3, tg16 = 4, tg32 = 5, _, };
-pub const PRSResourceSet_Item_ResourceNumberofSymbols = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, n1 = 4, _, };
-
 // PRSResourceSet_Item is a SEQUENCE type
 pub const PRSResourceSet_Item = struct {
+    pub const SubcarrierSpacingEnum = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, _, };
+    pub const CombSizeEnum = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, _, };
+    pub const CPTypeEnum = enum(i64) { normal = 0, extended = 1, _, };
+    pub const ResourceSetPeriodicityEnum = enum(i64) { n4 = 0, n5 = 1, n8 = 2, n10 = 3, n16 = 4, n20 = 5, n32 = 6, n40 = 7, n64 = 8, n80 = 9, n160 = 10, n320 = 11, n640 = 12, n1280 = 13, n2560 = 14, n5120 = 15, n10240 = 16, n20480 = 17, n40960 = 18, n81920 = 19, n128 = 20, n256 = 21, n512 = 22, _, };
+    pub const ResourceRepetitionFactorEnum = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf6 = 3, rf8 = 4, rf16 = 5, rf32 = 6, _, };
+    pub const ResourceTimeGapEnum = enum(i64) { tg1 = 0, tg2 = 1, tg4 = 2, tg8 = 3, tg16 = 4, tg32 = 5, _, };
+    pub const ResourceNumberofSymbolsEnum = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, n1 = 4, _, };
     prs_resource_set_id: root.PRS_Resource_Set_ID = 0,
-    subcarrier_spacing: PRSResourceSet_Item_SubcarrierSpacing = @as(PRSResourceSet_Item_SubcarrierSpacing, .k_hz15),
+    subcarrier_spacing: PRSResourceSet_Item.SubcarrierSpacingEnum = .k_hz15,
     pr_sbandwidth: i64 = 0,
     start_prb: i64 = 0,
     point_a: i64 = 0,
-    comb_size: PRSResourceSet_Item_CombSize = @as(PRSResourceSet_Item_CombSize, .n2),
-    cp_type: PRSResourceSet_Item_CPType = @as(PRSResourceSet_Item_CPType, .normal),
-    resource_set_periodicity: PRSResourceSet_Item_ResourceSetPeriodicity = @as(PRSResourceSet_Item_ResourceSetPeriodicity, .n4),
+    comb_size: PRSResourceSet_Item.CombSizeEnum = .n2,
+    cp_type: PRSResourceSet_Item.CPTypeEnum = .normal,
+    resource_set_periodicity: PRSResourceSet_Item.ResourceSetPeriodicityEnum = .n4,
     resource_set_slot_offset: i64 = 0,
-    resource_repetition_factor: PRSResourceSet_Item_ResourceRepetitionFactor = @as(PRSResourceSet_Item_ResourceRepetitionFactor, .rf1),
-    resource_time_gap: PRSResourceSet_Item_ResourceTimeGap = @as(PRSResourceSet_Item_ResourceTimeGap, .tg1),
-    resource_numberof_symbols: PRSResourceSet_Item_ResourceNumberofSymbols = @as(PRSResourceSet_Item_ResourceNumberofSymbols, .n2),
+    resource_repetition_factor: PRSResourceSet_Item.ResourceRepetitionFactorEnum = .rf1,
+    resource_time_gap: PRSResourceSet_Item.ResourceTimeGapEnum = .tg1,
+    resource_numberof_symbols: PRSResourceSet_Item.ResourceNumberofSymbolsEnum = .n2,
     prs_muting: ?root.PRSMuting = null,
     prs_resource_transmit_power: i64 = 0,
     prs_resource_list: root.PRSResource_List = &.{},
@@ -57,10 +56,18 @@ pub const PRSResourceSet_Item = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -82,11 +89,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSResourceSet_Item) runtime.Er
         try b.encodeNormallySmallLength(_enum_int_139 - 4);
     }
     b.setPath("PRSResourceSet_Item.pRSbandwidth");
-    try b.encodeConstrainedInt(@as(i64, v.pr_sbandwidth), 1, 63);
+    try b.encodeConstrainedInt(v.pr_sbandwidth, 1, 63);
     b.setPath("PRSResourceSet_Item.startPRB");
-    try b.encodeConstrainedInt(@as(i64, v.start_prb), 0, 2176);
+    try b.encodeConstrainedInt(v.start_prb, 0, 2176);
     b.setPath("PRSResourceSet_Item.pointA");
-    try b.encodeConstrainedInt(@as(i64, v.point_a), 0, 3279165);
+    try b.encodeConstrainedInt(v.point_a, 0, 3279165);
     b.setPath("PRSResourceSet_Item.combSize");
     const _enum_int_140: i64 = @intFromEnum(v.comb_size);
     if (_enum_int_140 < 4) {
@@ -115,7 +122,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSResourceSet_Item) runtime.Er
         try b.encodeNormallySmallLength(_enum_int_142 - 20);
     }
     b.setPath("PRSResourceSet_Item.resourceSetSlotOffset");
-    try b.encodeExtensibleInt(@as(i64, v.resource_set_slot_offset), 0, 81919);
+    try b.encodeExtensibleInt(v.resource_set_slot_offset, 0, 81919);
     b.setPath("PRSResourceSet_Item.resourceRepetitionFactor");
     const _enum_int_143: i64 = @intFromEnum(v.resource_repetition_factor);
     if (_enum_int_143 < 7) {
@@ -146,18 +153,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSResourceSet_Item) runtime.Er
     if (v.prs_muting != null) {
         b.setPath("PRSResourceSet_Item.pRSMuting");
         if (v.prs_muting) |*val| {
-            runtime.ignore(val);
             try internal.encode_PRSMuting(b, &val.*);
         }
     }
     b.setPath("PRSResourceSet_Item.pRSResourceTransmitPower");
-    try b.encodeConstrainedInt(@as(i64, v.prs_resource_transmit_power), -60, 50);
+    try b.encodeConstrainedInt(v.prs_resource_transmit_power, -60, 50);
     b.setPath("PRSResourceSet_Item.pRSResource-List");
     try internal.encode_PRSResource_List(b, &v.prs_resource_list);
     if (v.ie_extensions != null) {
         b.setPath("PRSResourceSet_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PRSResourceSet_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PRSResourceSet_Item_ExtIEs);
         }
     }
@@ -265,5 +270,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSResourceSet_Item {
 
 pub fn validateImpl(v: *const PRSResourceSet_Item) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -38,52 +38,46 @@ pub const NgENB_ID = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NgENB_IDVariantIndex(v: *const NgENB_ID) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .macro_ng_enb_id => 0,
-        .short_macro_ng_enb_id => 1,
-        .long_macro_ng_enb_id => 2,
-        .choice_extensions => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NgENB_ID) runtime.Error!void {
     b.setPath("NgENB_ID");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .macro_ng_enb_id => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("NgENB_ID.macroNgENB-ID");
             try b.encodeBitString((payload).data, 20, 20, 20);
             return;
         },
         .short_macro_ng_enb_id => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("NgENB_ID.shortMacroNgENB-ID");
             try b.encodeBitString((payload).data, 18, 18, 18);
             return;
         },
         .long_macro_ng_enb_id => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("NgENB_ID.longMacroNgENB-ID");
             try b.encodeBitString((payload).data, 21, 21, 21);
             return;
         },
         .choice_extensions => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("NgENB_ID.choice-Extensions");
             try runtime.encodeList(b, root.NgENB_ID_ExtIEs, payload, 0, -1, false, internal.encode_NgENB_ID_ExtIEs);
@@ -100,21 +94,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NgENB_ID {
     switch (idx) {
         0 => {
             b.setPath("NgENB_ID.macroNgENB-ID");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(20, 20);
-            return .{ .macro_ng_enb_id = _val };
+            return .{ .macro_ng_enb_id = try b.decodeBitString(20, 20) };
         },
         1 => {
             b.setPath("NgENB_ID.shortMacroNgENB-ID");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(18, 18);
-            return .{ .short_macro_ng_enb_id = _val };
+            return .{ .short_macro_ng_enb_id = try b.decodeBitString(18, 18) };
         },
         2 => {
             b.setPath("NgENB_ID.longMacroNgENB-ID");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(21, 21);
-            return .{ .long_macro_ng_enb_id = _val };
+            return .{ .long_macro_ng_enb_id = try b.decodeBitString(21, 21) };
         },
         3 => {
             b.setPath("NgENB_ID.choice-Extensions");

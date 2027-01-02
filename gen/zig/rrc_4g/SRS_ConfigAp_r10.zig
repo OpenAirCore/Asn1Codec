@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SRS_ConfigAp_r10_Srs_BandwidthAp_r10 = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
-pub const SRS_ConfigAp_r10_CyclicShiftAp_r10 = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, };
-
 // SRS_ConfigAp_r10 is a SEQUENCE type
 pub const SRS_ConfigAp_r10 = struct {
+    pub const Srs_BandwidthAp_r10Enum = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
+    pub const CyclicShiftAp_r10Enum = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, };
     srs_antenna_port_ap_r10: root.SRS_AntennaPort = @as(root.SRS_AntennaPort, .an1),
-    srs_bandwidth_ap_r10: SRS_ConfigAp_r10_Srs_BandwidthAp_r10 = @as(SRS_ConfigAp_r10_Srs_BandwidthAp_r10, .bw0),
+    srs_bandwidth_ap_r10: SRS_ConfigAp_r10.Srs_BandwidthAp_r10Enum = .bw0,
     freq_domain_position_ap_r10: i64 = 0,
     transmission_comb_ap_r10: i64 = 0,
-    cyclic_shift_ap_r10: SRS_ConfigAp_r10_CyclicShiftAp_r10 = @as(SRS_ConfigAp_r10_CyclicShiftAp_r10, .cs0),
+    cyclic_shift_ap_r10: SRS_ConfigAp_r10.CyclicShiftAp_r10Enum = .cs0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +40,18 @@ pub const SRS_ConfigAp_r10 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,9 +65,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ConfigAp_r10) runtime.Error
     const _enum_int_487: i64 = @intFromEnum(v.srs_bandwidth_ap_r10);
     try b.encodeEnumerated(_enum_int_487, 4);
     b.setPath("SRS_ConfigAp_r10.freqDomainPositionAp-r10");
-    try b.encodeConstrainedInt(@as(i64, v.freq_domain_position_ap_r10), 0, 23);
+    try b.encodeConstrainedInt(v.freq_domain_position_ap_r10, 0, 23);
     b.setPath("SRS_ConfigAp_r10.transmissionCombAp-r10");
-    try b.encodeConstrainedInt(@as(i64, v.transmission_comb_ap_r10), 0, 1);
+    try b.encodeConstrainedInt(v.transmission_comb_ap_r10, 0, 1);
     b.setPath("SRS_ConfigAp_r10.cyclicShiftAp-r10");
     const _enum_int_488: i64 = @intFromEnum(v.cyclic_shift_ap_r10);
     try b.encodeEnumerated(_enum_int_488, 8);
@@ -87,5 +94,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_ConfigAp_r10 {
 
 pub fn validateImpl(v: *const SRS_ConfigAp_r10) runtime.Error!void {
     _ = v;
-    return;
 }

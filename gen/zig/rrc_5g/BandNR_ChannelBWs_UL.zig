@@ -36,36 +36,34 @@ pub const BandNR_ChannelBWs_UL = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn BandNR_ChannelBWs_ULVariantIndex(v: *const BandNR_ChannelBWs_UL) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .fr1 => 0,
-        .fr2 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR_ChannelBWs_UL) runtime.Error!void {
     b.setPath("BandNR_ChannelBWs_UL");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .fr1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("BandNR_ChannelBWs_UL.fr1");
             try internal.encode_BandNR_ChannelBWs_UL_Fr1(b, payload);
             return;
         },
         .fr2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("BandNR_ChannelBWs_UL.fr2");
             try internal.encode_BandNR_ChannelBWs_UL_Fr2(b, payload);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandNR_ChannelBWs_UL {
     switch (idx) {
         0 => {
             b.setPath("BandNR_ChannelBWs_UL.fr1");
-            var _val: root.BandNR_ChannelBWs_UL_Fr1 = undefined;
-            _val = try internal.decode_BandNR_ChannelBWs_UL_Fr1(b);
+            const _val = try internal.decode_BandNR_ChannelBWs_UL_Fr1(b);
             const _ptr = try b.create(root.BandNR_ChannelBWs_UL_Fr1);
             _ptr.* = _val;
             return .{ .fr1 = _ptr };
         },
         1 => {
             b.setPath("BandNR_ChannelBWs_UL.fr2");
-            var _val: root.BandNR_ChannelBWs_UL_Fr2 = undefined;
-            _val = try internal.decode_BandNR_ChannelBWs_UL_Fr2(b);
+            const _val = try internal.decode_BandNR_ChannelBWs_UL_Fr2(b);
             const _ptr = try b.create(root.BandNR_ChannelBWs_UL_Fr2);
             _ptr.* = _val;
             return .{ .fr2 = _ptr };

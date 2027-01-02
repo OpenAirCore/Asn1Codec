@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // BandCombinationParameters_r13_Dc_Support_r13_SupportedCellGrouping_r13 is a CHOICE type
 pub const BandCombinationParameters_r13_Dc_Support_r13_SupportedCellGrouping_r13 = union(enum) {
@@ -37,44 +36,40 @@ pub const BandCombinationParameters_r13_Dc_Support_r13_SupportedCellGrouping_r13
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn BandCombinationParameters_r13_Dc_Support_r13_SupportedCellGrouping_r13VariantIndex(v: *const BandCombinationParameters_r13_Dc_Support_r13_SupportedCellGrouping_r13) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .three_entries_r13 => 0,
-        .four_entries_r13 => 1,
-        .five_entries_r13 => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombinationParameters_r13_Dc_Support_r13_SupportedCellGrouping_r13) runtime.Error!void {
     b.setPath("BandCombinationParameters_r13_Dc_Support_r13_SupportedCellGrouping_r13");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .three_entries_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("BandCombinationParameters_r13_Dc_Support_r13_SupportedCellGrouping_r13.threeEntries-r13");
             try b.encodeBitString((payload).data, 3, 3, 3);
             return;
         },
         .four_entries_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("BandCombinationParameters_r13_Dc_Support_r13_SupportedCellGrouping_r13.fourEntries-r13");
             try b.encodeBitString((payload).data, 7, 7, 7);
             return;
         },
         .five_entries_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("BandCombinationParameters_r13_Dc_Support_r13_SupportedCellGrouping_r13.fiveEntries-r13");
             try b.encodeBitString((payload).data, 15, 15, 15);
@@ -91,21 +86,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombinationParameters_r
     switch (idx) {
         0 => {
             b.setPath("BandCombinationParameters_r13_Dc_Support_r13_SupportedCellGrouping_r13.threeEntries-r13");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(3, 3);
-            return .{ .three_entries_r13 = _val };
+            return .{ .three_entries_r13 = try b.decodeBitString(3, 3) };
         },
         1 => {
             b.setPath("BandCombinationParameters_r13_Dc_Support_r13_SupportedCellGrouping_r13.fourEntries-r13");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(7, 7);
-            return .{ .four_entries_r13 = _val };
+            return .{ .four_entries_r13 = try b.decodeBitString(7, 7) };
         },
         2 => {
             b.setPath("BandCombinationParameters_r13_Dc_Support_r13_SupportedCellGrouping_r13.fiveEntries-r13");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(15, 15);
-            return .{ .five_entries_r13 = _val };
+            return .{ .five_entries_r13 = try b.decodeBitString(15, 15) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

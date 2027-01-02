@@ -37,10 +37,18 @@ pub const Paging = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Paging) runtime.Error!void {
     if (v.paging_record_list != null) {
         b.setPath("Paging.pagingRecordList");
         if (v.paging_record_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_PagingRecordList(b, &val.*);
         }
     }
     if (v.late_non_critical_extension != null) {
         b.setPath("Paging.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -105,5 +111,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Paging {
 
 pub fn validateImpl(v: *const Paging) runtime.Error!void {
     _ = v;
-    return;
 }

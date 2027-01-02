@@ -36,36 +36,34 @@ pub const PRACH_ResourceDedicatedBFR = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PRACH_ResourceDedicatedBFRVariantIndex(v: *const PRACH_ResourceDedicatedBFR) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ssb => 0,
-        .csi_rs => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PRACH_ResourceDedicatedBFR) runtime.Error!void {
     b.setPath("PRACH_ResourceDedicatedBFR");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ssb => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("PRACH_ResourceDedicatedBFR.ssb");
             try internal.encode_BFR_SSB_Resource(b, &payload.*);
             return;
         },
         .csi_rs => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("PRACH_ResourceDedicatedBFR.csi-RS");
             try internal.encode_BFR_CSIRS_Resource(b, &payload.*);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRACH_ResourceDedicatedBFR 
     switch (idx) {
         0 => {
             b.setPath("PRACH_ResourceDedicatedBFR.ssb");
-            var _val: root.BFR_SSB_Resource = undefined;
-            _val = try internal.decode_BFR_SSB_Resource(b);
+            const _val = try internal.decode_BFR_SSB_Resource(b);
             const _ptr = try b.create(root.BFR_SSB_Resource);
             _ptr.* = _val;
             return .{ .ssb = _ptr };
         },
         1 => {
             b.setPath("PRACH_ResourceDedicatedBFR.csi-RS");
-            var _val: root.BFR_CSIRS_Resource = undefined;
-            _val = try internal.decode_BFR_CSIRS_Resource(b);
+            const _val = try internal.decode_BFR_CSIRS_Resource(b);
             const _ptr = try b.create(root.BFR_CSIRS_Resource);
             _ptr.* = _val;
             return .{ .csi_rs = _ptr };

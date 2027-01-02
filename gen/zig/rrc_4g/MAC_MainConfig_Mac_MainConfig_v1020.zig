@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MAC_MainConfig_Mac_MainConfig_v1020_SCellDeactivationTimer_r10 = enum(i64) { rf2 = 0, rf4 = 1, rf8 = 2, rf16 = 3, rf32 = 4, rf64 = 5, rf128 = 6, spare = 7, };
-pub const MAC_MainConfig_Mac_MainConfig_v1020_ExtendedBSR_Sizes_r10 = enum(i64) { setup = 0, };
-pub const MAC_MainConfig_Mac_MainConfig_v1020_ExtendedPHR_r10 = enum(i64) { setup = 0, };
 
 // MAC_MainConfig_Mac_MainConfig_v1020 is a SEQUENCE type
 pub const MAC_MainConfig_Mac_MainConfig_v1020 = struct {
-    s_cell_deactivation_timer_r10: ?MAC_MainConfig_Mac_MainConfig_v1020_SCellDeactivationTimer_r10 = null,
-    extended_bsr_sizes_r10: ?MAC_MainConfig_Mac_MainConfig_v1020_ExtendedBSR_Sizes_r10 = null,
-    extended_phr_r10: ?MAC_MainConfig_Mac_MainConfig_v1020_ExtendedPHR_r10 = null,
+    pub const SCellDeactivationTimer_r10Enum = enum(i64) { rf2 = 0, rf4 = 1, rf8 = 2, rf16 = 3, rf32 = 4, rf64 = 5, rf128 = 6, spare = 7, };
+    pub const ExtendedBSR_Sizes_r10Enum = enum(i64) { setup = 0, };
+    pub const ExtendedPHR_r10Enum = enum(i64) { setup = 0, };
+    s_cell_deactivation_timer_r10: ?MAC_MainConfig_Mac_MainConfig_v1020.SCellDeactivationTimer_r10Enum = null,
+    extended_bsr_sizes_r10: ?MAC_MainConfig_Mac_MainConfig_v1020.ExtendedBSR_Sizes_r10Enum = null,
+    extended_phr_r10: ?MAC_MainConfig_Mac_MainConfig_v1020.ExtendedPHR_r10Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const MAC_MainConfig_Mac_MainConfig_v1020 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig_Mac_MainConfig_v
     if (v.s_cell_deactivation_timer_r10 != null) {
         b.setPath("MAC_MainConfig_Mac_MainConfig_v1020.sCellDeactivationTimer-r10");
         if (v.s_cell_deactivation_timer_r10) |*val| {
-            runtime.ignore(val);
             const _enum_int_1702: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1702, 8);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig_Mac_MainConfig_v
     if (v.extended_bsr_sizes_r10 != null) {
         b.setPath("MAC_MainConfig_Mac_MainConfig_v1020.extendedBSR-Sizes-r10");
         if (v.extended_bsr_sizes_r10) |*val| {
-            runtime.ignore(val);
             const _enum_int_1703: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1703, 1);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig_Mac_MainConfig_v
     if (v.extended_phr_r10 != null) {
         b.setPath("MAC_MainConfig_Mac_MainConfig_v1020.extendedPHR-r10");
         if (v.extended_phr_r10) |*val| {
-            runtime.ignore(val);
             const _enum_int_1704: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1704, 1);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig_Mac_MainConf
 
 pub fn validateImpl(v: *const MAC_MainConfig_Mac_MainConfig_v1020) runtime.Error!void {
     _ = v;
-    return;
 }

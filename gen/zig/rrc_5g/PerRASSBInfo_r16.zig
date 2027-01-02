@@ -36,10 +36,18 @@ pub const PerRASSBInfo_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PerRASSBInfo_r16) runtime.Error
     b.setPath("PerRASSBInfo_r16.ssb-Index-r16");
     try internal.encode_SSB_Index(b, &v.ssb_index_r16);
     b.setPath("PerRASSBInfo_r16.numberOfPreamblesSentOnSSB-r16");
-    try b.encodeConstrainedInt(@as(i64, v.number_of_preambles_sent_on_ssb_r16), 1, 200);
+    try b.encodeConstrainedInt(v.number_of_preambles_sent_on_ssb_r16, 1, 200);
     b.setPath("PerRASSBInfo_r16.perRAAttemptInfoList-r16");
     try internal.encode_PerRAAttemptInfoList_r16(b, &v.per_ra_attempt_info_list_r16);
 }
@@ -72,5 +80,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PerRASSBInfo_r16 {
 
 pub fn validateImpl(v: *const PerRASSBInfo_r16) runtime.Error!void {
     _ = v;
-    return;
 }

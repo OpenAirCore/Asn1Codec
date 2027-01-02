@@ -36,36 +36,34 @@ pub const UP_TNL_Information = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UP_TNL_InformationVariantIndex(v: *const UP_TNL_Information) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .gtp_tunnel => 0,
-        .choice_extension => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UP_TNL_Information) runtime.Error!void {
     b.setPath("UP_TNL_Information");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .gtp_tunnel => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("UP_TNL_Information.gTPTunnel");
             try internal.encode_GTPTunnel(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("UP_TNL_Information.choice-extension");
             try runtime.encodeList(b, root.UP_TNL_Information_ExtIEs, payload, 0, -1, false, internal.encode_UP_TNL_Information_ExtIEs);
@@ -82,8 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UP_TNL_Information {
     switch (idx) {
         0 => {
             b.setPath("UP_TNL_Information.gTPTunnel");
-            var _val: root.GTPTunnel = undefined;
-            _val = try internal.decode_GTPTunnel(b);
+            const _val = try internal.decode_GTPTunnel(b);
             const _ptr = try b.create(root.GTPTunnel);
             _ptr.* = _val;
             return .{ .gtp_tunnel = _ptr };

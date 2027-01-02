@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NonCellDefiningSSB_r17_Ssb_Periodicity_r17 = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, spare2 = 6, spare1 = 7, };
-pub const NonCellDefiningSSB_r17_Ssb_TimeOffset_r17 = enum(i64) { ms5 = 0, ms10 = 1, ms15 = 2, ms20 = 3, ms40 = 4, ms80 = 5, spare2 = 6, spare1 = 7, };
-
 // NonCellDefiningSSB_r17 is a SEQUENCE type
 pub const NonCellDefiningSSB_r17 = struct {
+    pub const Ssb_Periodicity_r17Enum = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, spare2 = 6, spare1 = 7, };
+    pub const Ssb_TimeOffset_r17Enum = enum(i64) { ms5 = 0, ms10 = 1, ms15 = 2, ms20 = 3, ms40 = 4, ms80 = 5, spare2 = 6, spare1 = 7, };
     absolute_frequency_ssb_r17: root.ARFCN_ValueNR = 0,
-    ssb_periodicity_r17: ?NonCellDefiningSSB_r17_Ssb_Periodicity_r17 = null,
-    ssb_time_offset_r17: ?NonCellDefiningSSB_r17_Ssb_TimeOffset_r17 = null,
+    ssb_periodicity_r17: ?NonCellDefiningSSB_r17.Ssb_Periodicity_r17Enum = null,
+    ssb_time_offset_r17: ?NonCellDefiningSSB_r17.Ssb_TimeOffset_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -42,10 +41,18 @@ pub const NonCellDefiningSSB_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NonCellDefiningSSB_r17) runtime
     if (v.ssb_periodicity_r17 != null) {
         b.setPath("NonCellDefiningSSB_r17.ssb-Periodicity-r17");
         if (v.ssb_periodicity_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_356: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_356, 8);
         }
@@ -70,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NonCellDefiningSSB_r17) runtime
     if (v.ssb_time_offset_r17 != null) {
         b.setPath("NonCellDefiningSSB_r17.ssb-TimeOffset-r17");
         if (v.ssb_time_offset_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_357: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_357, 8);
         }
@@ -83,12 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NonCellDefiningSSB_r17) runtime
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -133,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NonCellDefiningSSB_r17 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -143,7 +143,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NonCellDefiningSSB_r17 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -155,5 +154,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NonCellDefiningSSB_r17 {
 
 pub fn validateImpl(v: *const NonCellDefiningSSB_r17) runtime.Error!void {
     _ = v;
-    return;
 }

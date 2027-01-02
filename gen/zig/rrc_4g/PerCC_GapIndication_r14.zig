@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PerCC_GapIndication_r14_GapIndication_r14 = enum(i64) { gap = 0, ncsg = 1, nogap_no_ncsg = 2, };
-
 // PerCC_GapIndication_r14 is a SEQUENCE type
 pub const PerCC_GapIndication_r14 = struct {
+    pub const GapIndication_r14Enum = enum(i64) { gap = 0, ncsg = 1, nogap_no_ncsg = 2, };
     serv_cell_id_r14: root.ServCellIndex_r13 = 0,
-    gap_indication_r14: PerCC_GapIndication_r14_GapIndication_r14 = @as(PerCC_GapIndication_r14_GapIndication_r14, .gap),
+    gap_indication_r14: PerCC_GapIndication_r14.GapIndication_r14Enum = .gap,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const PerCC_GapIndication_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,5 +77,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PerCC_GapIndication_r14 {
 
 pub fn validateImpl(v: *const PerCC_GapIndication_r14) runtime.Error!void {
     _ = v;
-    return;
 }

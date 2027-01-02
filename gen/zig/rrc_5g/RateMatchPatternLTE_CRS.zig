@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RateMatchPatternLTE_CRS_CarrierBandwidthDL = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, spare2 = 6, spare1 = 7, };
-pub const RateMatchPatternLTE_CRS_NrofCRS_Ports = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
-pub const RateMatchPatternLTE_CRS_V_Shift = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, };
-
 // RateMatchPatternLTE_CRS is a SEQUENCE type
 pub const RateMatchPatternLTE_CRS = struct {
+    pub const CarrierBandwidthDLEnum = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, spare2 = 6, spare1 = 7, };
+    pub const NrofCRS_PortsEnum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+    pub const V_ShiftEnum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, };
     carrier_freq_dl: i64 = 0,
-    carrier_bandwidth_dl: RateMatchPatternLTE_CRS_CarrierBandwidthDL = @as(RateMatchPatternLTE_CRS_CarrierBandwidthDL, .n6),
+    carrier_bandwidth_dl: RateMatchPatternLTE_CRS.CarrierBandwidthDLEnum = .n6,
     mbsfn_subframe_config_list: ?root.EUTRA_MBSFN_SubframeConfigList = null,
-    nrof_crs_ports: RateMatchPatternLTE_CRS_NrofCRS_Ports = @as(RateMatchPatternLTE_CRS_NrofCRS_Ports, .n1),
-    v_shift: RateMatchPatternLTE_CRS_V_Shift = @as(RateMatchPatternLTE_CRS_V_Shift, .n0),
+    nrof_crs_ports: RateMatchPatternLTE_CRS.NrofCRS_PortsEnum = .n1,
+    v_shift: RateMatchPatternLTE_CRS.V_ShiftEnum = .n0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const RateMatchPatternLTE_CRS = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,14 +62,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RateMatchPatternLTE_CRS) runtim
     b.setPath("RateMatchPatternLTE_CRS");
     try b.encodeBoolean(v.mbsfn_subframe_config_list != null);
     b.setPath("RateMatchPatternLTE_CRS.carrierFreqDL");
-    try b.encodeConstrainedInt(@as(i64, v.carrier_freq_dl), 0, 16383);
+    try b.encodeConstrainedInt(v.carrier_freq_dl, 0, 16383);
     b.setPath("RateMatchPatternLTE_CRS.carrierBandwidthDL");
     const _enum_int_568: i64 = @intFromEnum(v.carrier_bandwidth_dl);
     try b.encodeEnumerated(_enum_int_568, 8);
     if (v.mbsfn_subframe_config_list != null) {
         b.setPath("RateMatchPatternLTE_CRS.mbsfn-SubframeConfigList");
         if (v.mbsfn_subframe_config_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_EUTRA_MBSFN_SubframeConfigList(b, &val.*);
         }
     }
@@ -100,5 +106,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RateMatchPatternLTE_CRS {
 
 pub fn validateImpl(v: *const RateMatchPatternLTE_CRS) runtime.Error!void {
     _ = v;
-    return;
 }

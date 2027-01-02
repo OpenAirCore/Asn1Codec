@@ -37,10 +37,18 @@ pub const AreaScopeOfMDT_NR_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const AreaScopeOfMDT_NR_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScopeOfMDT_NR_ExtIEs) runtime.Error!void {
     b.setPath("AreaScopeOfMDT_NR_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -112,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaScopeOfMDT_NR_ExtIEs {
     var v: AreaScopeOfMDT_NR_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_PNI_NPNBasedMDT => {
             b.setPath("AreaScopeOfMDT_NR_ExtIEs.value.PNI_NPNBasedMDT");
@@ -120,10 +128,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaScopeOfMDT_NR_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PNI_NPNBasedMDT = undefined;
-            val_tmp = try internal.decode_PNI_NPNBasedMDT(child);
             const ptr = try b.create(root.PNI_NPNBasedMDT);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PNI_NPNBasedMDT(child);
             v.value = .{ .pni_npn_based_mdt = ptr };
         },
         root.ProtocolIEID_id_SNPN_CellBasedMDT => {
@@ -132,10 +138,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaScopeOfMDT_NR_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SNPN_CellBasedMDT = undefined;
-            val_tmp = try internal.decode_SNPN_CellBasedMDT(child);
             const ptr = try b.create(root.SNPN_CellBasedMDT);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNPN_CellBasedMDT(child);
             v.value = .{ .snpn_cell_based_mdt = ptr };
         },
         root.ProtocolIEID_id_SNPN_TAIBasedMDT => {
@@ -144,10 +148,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaScopeOfMDT_NR_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SNPN_TAIBasedMDT = undefined;
-            val_tmp = try internal.decode_SNPN_TAIBasedMDT(child);
             const ptr = try b.create(root.SNPN_TAIBasedMDT);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNPN_TAIBasedMDT(child);
             v.value = .{ .snpn_tai_based_mdt = ptr };
         },
         root.ProtocolIEID_id_SNPN_BasedMDT => {
@@ -156,10 +158,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaScopeOfMDT_NR_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SNPN_BasedMDT = undefined;
-            val_tmp = try internal.decode_SNPN_BasedMDT(child);
             const ptr = try b.create(root.SNPN_BasedMDT);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNPN_BasedMDT(child);
             v.value = .{ .snpn_based_mdt = ptr };
         },
         root.ProtocolIEID_id_GeographyBasedMDT => {
@@ -168,10 +168,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaScopeOfMDT_NR_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GeographyBasedMDT = undefined;
-            val_tmp = try internal.decode_GeographyBasedMDT(child);
             const ptr = try b.create(root.GeographyBasedMDT);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GeographyBasedMDT(child);
             v.value = .{ .geography_based_mdt = ptr };
         },
         else => {

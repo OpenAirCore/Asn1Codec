@@ -37,10 +37,18 @@ pub const OTDOACell_Information_Item_ExtensionIE = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const OTDOACell_Information_Item_ExtensionIE = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOACell_Information_Item_ExtensionIE) runtime.Error!void {
     b.setPath("OTDOACell_Information_Item_ExtensionIE");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOACell_Information_Item_Exte
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SFNInitialisationTime_EUTRA(child, payload);
+            try internal.encode_SFNInitialisationTime_EUTRA(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -94,7 +102,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item_
     var v: OTDOACell_Information_Item_ExtensionIE = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_TDD_Config_EUTRA_Item => {
             b.setPath("OTDOACell_Information_Item_ExtensionIE.value.TDD_Config_EUTRA_Item");
@@ -102,10 +110,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TDD_Config_EUTRA_Item = undefined;
-            val_tmp = try internal.decode_TDD_Config_EUTRA_Item(child);
             const ptr = try b.create(root.TDD_Config_EUTRA_Item);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TDD_Config_EUTRA_Item(child);
             v.value = .{ .tdd_config_eutra_item = ptr };
         },
         root.ProtocolIEID_id_CGI_NR => {
@@ -114,10 +120,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CGI_NR = undefined;
-            val_tmp = try internal.decode_CGI_NR(child);
             const ptr = try b.create(root.CGI_NR);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CGI_NR(child);
             v.value = .{ .cgi_nr = ptr };
         },
         root.ProtocolIEID_id_SFNInitialisationTime_NR => {
@@ -126,11 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SFNInitialisationTime_EUTRA = undefined;
-            val_tmp = try internal.decode_SFNInitialisationTime_EUTRA(child);
-            const ptr = try b.create(root.SFNInitialisationTime_EUTRA);
-            ptr.* = val_tmp;
-            v.value = .{ .sfn_initialisation_time_eutra = ptr };
+            v.value = .{ .sfn_initialisation_time_eutra = try internal.decode_SFNInitialisationTime_EUTRA(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -164,7 +164,7 @@ pub fn validateImpl(v: *const OTDOACell_Information_Item_ExtensionIE) runtime.Er
         root.ProtocolIEID_id_SFNInitialisationTime_NR => {
             switch (v.value) {
                 .sfn_initialisation_time_eutra => |payload| {
-                    internal.validate_SFNInitialisationTime_EUTRA(payload) catch return error.ConstraintViolation;
+                    internal.validate_SFNInitialisationTime_EUTRA(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

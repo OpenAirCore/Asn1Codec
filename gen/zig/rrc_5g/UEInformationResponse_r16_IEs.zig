@@ -43,10 +43,18 @@ pub const UEInformationResponse_r16_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,56 +74,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationResponse_r16_IEs) 
     if (v.meas_result_idle_eutra_r16 != null) {
         b.setPath("UEInformationResponse_r16_IEs.measResultIdleEUTRA-r16");
         if (v.meas_result_idle_eutra_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasResultIdleEUTRA_r16(b, &val.*);
         }
     }
     if (v.meas_result_idle_nr_r16 != null) {
         b.setPath("UEInformationResponse_r16_IEs.measResultIdleNR-r16");
         if (v.meas_result_idle_nr_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasResultIdleNR_r16(b, &val.*);
         }
     }
     if (v.log_meas_report_r16 != null) {
         b.setPath("UEInformationResponse_r16_IEs.logMeasReport-r16");
         if (v.log_meas_report_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_LogMeasReport_r16(b, &val.*);
         }
     }
     if (v.conn_est_fail_report_r16 != null) {
         b.setPath("UEInformationResponse_r16_IEs.connEstFailReport-r16");
         if (v.conn_est_fail_report_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_ConnEstFailReport_r16(b, &val.*);
         }
     }
     if (v.ra_report_list_r16 != null) {
         b.setPath("UEInformationResponse_r16_IEs.ra-ReportList-r16");
         if (v.ra_report_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RA_ReportList_r16(b, &val.*);
         }
     }
     if (v.rlf_report_r16 != null) {
         b.setPath("UEInformationResponse_r16_IEs.rlf-Report-r16");
         if (v.rlf_report_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RLF_Report_r16(b, &val.*);
         }
     }
     if (v.mobility_history_report_r16 != null) {
         b.setPath("UEInformationResponse_r16_IEs.mobilityHistoryReport-r16");
         if (v.mobility_history_report_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_MobilityHistoryReport_r16(b, &val.*);
         }
     }
     if (v.late_non_critical_extension != null) {
         b.setPath("UEInformationResponse_r16_IEs.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -201,5 +201,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationResponse_r16_I
 
 pub fn validateImpl(v: *const UEInformationResponse_r16_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

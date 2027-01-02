@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MSD_Information_r18_Msd_Type_r18 = enum(i64) { harmonic = 0, harmonic_mixing = 1, cross_band_isolation = 2, imd2 = 3, imd3 = 4, imd4 = 5, imd5 = 6, all = 7, spare8 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-pub const MSD_Information_r18_Msd_PowerClass_r18 = enum(i64) { pc1dot5 = 0, pc2 = 1, pc3 = 2, };
-pub const MSD_Information_r18_Msd_Class_r18 = enum(i64) { class_i = 0, class_ii = 1, class_iii = 2, class_iv = 3, class_v = 4, class_vi = 5, class_vii = 6, class_viii = 7, };
 
 // MSD_Information_r18 is a SEQUENCE type
 pub const MSD_Information_r18 = struct {
-    msd_type_r18: MSD_Information_r18_Msd_Type_r18 = @as(MSD_Information_r18_Msd_Type_r18, .harmonic),
-    msd_power_class_r18: MSD_Information_r18_Msd_PowerClass_r18 = @as(MSD_Information_r18_Msd_PowerClass_r18, .pc1dot5),
-    msd_class_r18: MSD_Information_r18_Msd_Class_r18 = @as(MSD_Information_r18_Msd_Class_r18, .class_i),
+    pub const Msd_Type_r18Enum = enum(i64) { harmonic = 0, harmonic_mixing = 1, cross_band_isolation = 2, imd2 = 3, imd3 = 4, imd4 = 5, imd5 = 6, all = 7, spare8 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    pub const Msd_PowerClass_r18Enum = enum(i64) { pc1dot5 = 0, pc2 = 1, pc3 = 2, };
+    pub const Msd_Class_r18Enum = enum(i64) { class_i = 0, class_ii = 1, class_iii = 2, class_iv = 3, class_v = 4, class_vi = 5, class_vii = 6, class_viii = 7, };
+    msd_type_r18: MSD_Information_r18.Msd_Type_r18Enum = .harmonic,
+    msd_power_class_r18: MSD_Information_r18.Msd_PowerClass_r18Enum = .pc1dot5,
+    msd_class_r18: MSD_Information_r18.Msd_Class_r18Enum = .class_i,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const MSD_Information_r18 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -79,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MSD_Information_r18 {
 
 pub fn validateImpl(v: *const MSD_Information_r18) runtime.Error!void {
     _ = v;
-    return;
 }

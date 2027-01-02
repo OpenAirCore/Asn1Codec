@@ -37,44 +37,40 @@ pub const StartRBIndex = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn StartRBIndexVariantIndex(v: *const StartRBIndex) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .freq_scaling_factor2 => 0,
-        .freq_scaling_factor4 => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const StartRBIndex) runtime.Error!void {
     b.setPath("StartRBIndex");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .freq_scaling_factor2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("StartRBIndex.freqScalingFactor2");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1);
+            try b.encodeConstrainedInt(payload, 0, 1);
             return;
         },
         .freq_scaling_factor4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("StartRBIndex.freqScalingFactor4");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 3);
+            try b.encodeConstrainedInt(payload, 0, 3);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("StartRBIndex.choice-extension");
             try runtime.encodeList(b, root.StartRBIndex_ExtIEs, payload, 0, -1, false, internal.encode_StartRBIndex_ExtIEs);
@@ -91,15 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!StartRBIndex {
     switch (idx) {
         0 => {
             b.setPath("StartRBIndex.freqScalingFactor2");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1);
-            return .{ .freq_scaling_factor2 = _val };
+            return .{ .freq_scaling_factor2 = try b.decodeConstrainedInt(0, 1) };
         },
         1 => {
             b.setPath("StartRBIndex.freqScalingFactor4");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 3);
-            return .{ .freq_scaling_factor4 = _val };
+            return .{ .freq_scaling_factor4 = try b.decodeConstrainedInt(0, 3) };
         },
         2 => {
             b.setPath("StartRBIndex.choice-extension");

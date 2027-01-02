@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const EllipsoidPointWithAltitude_LatitudeSign = enum(i64) { north = 0, south = 1, };
-pub const EllipsoidPointWithAltitude_AltitudeDirection = enum(i64) { height = 0, depth = 1, };
 
 // EllipsoidPointWithAltitude is a SEQUENCE type
 pub const EllipsoidPointWithAltitude = struct {
-    latitude_sign: EllipsoidPointWithAltitude_LatitudeSign = @as(EllipsoidPointWithAltitude_LatitudeSign, .north),
+    pub const LatitudeSignEnum = enum(i64) { north = 0, south = 1, };
+    pub const AltitudeDirectionEnum = enum(i64) { height = 0, depth = 1, };
+    latitude_sign: EllipsoidPointWithAltitude.LatitudeSignEnum = .north,
     degrees_latitude: i64 = 0,
     degrees_longitude: i64 = 0,
-    altitude_direction: EllipsoidPointWithAltitude_AltitudeDirection = @as(EllipsoidPointWithAltitude_AltitudeDirection, .height),
+    altitude_direction: EllipsoidPointWithAltitude.AltitudeDirectionEnum = .height,
     altitude: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -41,10 +39,18 @@ pub const EllipsoidPointWithAltitude = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,14 +62,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EllipsoidPointWithAltitude) run
     const _enum_int_4: i64 = @intFromEnum(v.latitude_sign);
     try b.encodeEnumerated(_enum_int_4, 2);
     b.setPath("EllipsoidPointWithAltitude.degreesLatitude");
-    try b.encodeConstrainedInt(@as(i64, v.degrees_latitude), 0, 8388607);
+    try b.encodeConstrainedInt(v.degrees_latitude, 0, 8388607);
     b.setPath("EllipsoidPointWithAltitude.degreesLongitude");
-    try b.encodeConstrainedInt(@as(i64, v.degrees_longitude), -8388608, 8388607);
+    try b.encodeConstrainedInt(v.degrees_longitude, -8388608, 8388607);
     b.setPath("EllipsoidPointWithAltitude.altitudeDirection");
     const _enum_int_5: i64 = @intFromEnum(v.altitude_direction);
     try b.encodeEnumerated(_enum_int_5, 2);
     b.setPath("EllipsoidPointWithAltitude.altitude");
-    try b.encodeConstrainedInt(@as(i64, v.altitude), 0, 32767);
+    try b.encodeConstrainedInt(v.altitude, 0, 32767);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EllipsoidPointWithAltitude {
@@ -87,5 +93,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EllipsoidPointWithAltitude 
 
 pub fn validateImpl(v: *const EllipsoidPointWithAltitude) runtime.Error!void {
     _ = v;
-    return;
 }

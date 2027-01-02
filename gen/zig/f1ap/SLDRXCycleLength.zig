@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SLDRXCycleLength is an ENUMERATED type
 pub const SLDRXCycleLength = enum(i64) {
@@ -52,30 +50,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SLDRXCycleLength {
         const _raw = std.math.add(i64, 20, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 19);
-    return switch (_raw) {
-        0 => .ms10,
-        1 => .ms20,
-        2 => .ms32,
-        3 => .ms40,
-        4 => .ms60,
-        5 => .ms64,
-        6 => .ms70,
-        7 => .ms80,
-        8 => .ms128,
-        9 => .ms160,
-        10 => .ms256,
-        11 => .ms320,
-        12 => .ms512,
-        13 => .ms640,
-        14 => .ms1024,
-        15 => .ms1280,
-        16 => .ms2048,
-        17 => .ms2560,
-        18 => .ms5120,
-        19 => .ms10240,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 19));
 }
 
 pub fn validateImpl(v: *const SLDRXCycleLength) runtime.Error!void { _ = v; }

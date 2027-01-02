@@ -3,23 +3,21 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const LAA_Parameters_v1430_CrossCarrierSchedulingLAA_UL_r14 = enum(i64) { supported = 0, };
-pub const LAA_Parameters_v1430_UplinkLAA_r14 = enum(i64) { supported = 0, };
-pub const LAA_Parameters_v1430_TwoStepSchedulingTimingInfo_r14 = enum(i64) { n_plus1 = 0, n_plus2 = 1, n_plus3 = 2, };
-pub const LAA_Parameters_v1430_Uss_BlindDecodingAdjustment_r14 = enum(i64) { supported = 0, };
-pub const LAA_Parameters_v1430_Uss_BlindDecodingReduction_r14 = enum(i64) { supported = 0, };
-pub const LAA_Parameters_v1430_OutOfSequenceGrantHandling_r14 = enum(i64) { supported = 0, };
 
 // LAA_Parameters_v1430 is a SEQUENCE type
 pub const LAA_Parameters_v1430 = struct {
-    cross_carrier_scheduling_laa_ul_r14: ?LAA_Parameters_v1430_CrossCarrierSchedulingLAA_UL_r14 = null,
-    uplink_laa_r14: ?LAA_Parameters_v1430_UplinkLAA_r14 = null,
-    two_step_scheduling_timing_info_r14: ?LAA_Parameters_v1430_TwoStepSchedulingTimingInfo_r14 = null,
-    uss_blind_decoding_adjustment_r14: ?LAA_Parameters_v1430_Uss_BlindDecodingAdjustment_r14 = null,
-    uss_blind_decoding_reduction_r14: ?LAA_Parameters_v1430_Uss_BlindDecodingReduction_r14 = null,
-    out_of_sequence_grant_handling_r14: ?LAA_Parameters_v1430_OutOfSequenceGrantHandling_r14 = null,
+    pub const CrossCarrierSchedulingLAA_UL_r14Enum = enum(i64) { supported = 0, };
+    pub const UplinkLAA_r14Enum = enum(i64) { supported = 0, };
+    pub const TwoStepSchedulingTimingInfo_r14Enum = enum(i64) { n_plus1 = 0, n_plus2 = 1, n_plus3 = 2, };
+    pub const Uss_BlindDecodingAdjustment_r14Enum = enum(i64) { supported = 0, };
+    pub const Uss_BlindDecodingReduction_r14Enum = enum(i64) { supported = 0, };
+    pub const OutOfSequenceGrantHandling_r14Enum = enum(i64) { supported = 0, };
+    cross_carrier_scheduling_laa_ul_r14: ?LAA_Parameters_v1430.CrossCarrierSchedulingLAA_UL_r14Enum = null,
+    uplink_laa_r14: ?LAA_Parameters_v1430.UplinkLAA_r14Enum = null,
+    two_step_scheduling_timing_info_r14: ?LAA_Parameters_v1430.TwoStepSchedulingTimingInfo_r14Enum = null,
+    uss_blind_decoding_adjustment_r14: ?LAA_Parameters_v1430.Uss_BlindDecodingAdjustment_r14Enum = null,
+    uss_blind_decoding_reduction_r14: ?LAA_Parameters_v1430.Uss_BlindDecodingReduction_r14Enum = null,
+    out_of_sequence_grant_handling_r14: ?LAA_Parameters_v1430.OutOfSequenceGrantHandling_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -46,10 +44,18 @@ pub const LAA_Parameters_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_v1430) runtime.E
     if (v.cross_carrier_scheduling_laa_ul_r14 != null) {
         b.setPath("LAA_Parameters_v1430.crossCarrierSchedulingLAA-UL-r14");
         if (v.cross_carrier_scheduling_laa_ul_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1169: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1169, 1);
         }
@@ -74,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_v1430) runtime.E
     if (v.uplink_laa_r14 != null) {
         b.setPath("LAA_Parameters_v1430.uplinkLAA-r14");
         if (v.uplink_laa_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1170: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1170, 1);
         }
@@ -82,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_v1430) runtime.E
     if (v.two_step_scheduling_timing_info_r14 != null) {
         b.setPath("LAA_Parameters_v1430.twoStepSchedulingTimingInfo-r14");
         if (v.two_step_scheduling_timing_info_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1171: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1171, 3);
         }
@@ -90,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_v1430) runtime.E
     if (v.uss_blind_decoding_adjustment_r14 != null) {
         b.setPath("LAA_Parameters_v1430.uss-BlindDecodingAdjustment-r14");
         if (v.uss_blind_decoding_adjustment_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1172: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1172, 1);
         }
@@ -98,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_v1430) runtime.E
     if (v.uss_blind_decoding_reduction_r14 != null) {
         b.setPath("LAA_Parameters_v1430.uss-BlindDecodingReduction-r14");
         if (v.uss_blind_decoding_reduction_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1173: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1173, 1);
         }
@@ -106,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_v1430) runtime.E
     if (v.out_of_sequence_grant_handling_r14 != null) {
         b.setPath("LAA_Parameters_v1430.outOfSequenceGrantHandling-r14");
         if (v.out_of_sequence_grant_handling_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1174: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1174, 1);
         }
@@ -166,5 +166,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LAA_Parameters_v1430 {
 
 pub fn validateImpl(v: *const LAA_Parameters_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

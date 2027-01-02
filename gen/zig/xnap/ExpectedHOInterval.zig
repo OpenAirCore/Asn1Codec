@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // ExpectedHOInterval is an ENUMERATED type
 pub const ExpectedHOInterval = enum(i64) {
@@ -39,17 +37,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ExpectedHOInterval {
         const _raw = std.math.add(i64, 7, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 6);
-    return switch (_raw) {
-        0 => .sec15,
-        1 => .sec30,
-        2 => .sec60,
-        3 => .sec90,
-        4 => .sec120,
-        5 => .sec180,
-        6 => .long_time,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 6));
 }
 
 pub fn validateImpl(v: *const ExpectedHOInterval) runtime.Error!void { _ = v; }

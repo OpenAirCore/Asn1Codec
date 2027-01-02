@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RRCConnectionReject_NB_r13_IEs_Rrc_SuspendIndication_r13 = enum(i64) { true = 0, };
 
 // RRCConnectionReject_NB_r13_IEs is a SEQUENCE type
 pub const RRCConnectionReject_NB_r13_IEs = struct {
+    pub const Rrc_SuspendIndication_r13Enum = enum(i64) { true = 0, };
     extended_wait_time_r13: i64 = 0,
-    rrc_suspend_indication_r13: ?RRCConnectionReject_NB_r13_IEs_Rrc_SuspendIndication_r13 = null,
+    rrc_suspend_indication_r13: ?RRCConnectionReject_NB_r13_IEs.Rrc_SuspendIndication_r13Enum = null,
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
@@ -40,10 +38,18 @@ pub const RRCConnectionReject_NB_r13_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,11 +61,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionReject_NB_r13_IEs)
     try b.encodeBoolean(v.late_non_critical_extension != null);
     try b.encodeBoolean(v.non_critical_extension_trailing_raw != null);
     b.setPath("RRCConnectionReject_NB_r13_IEs.extendedWaitTime-r13");
-    try b.encodeConstrainedInt(@as(i64, v.extended_wait_time_r13), 1, 1800);
+    try b.encodeConstrainedInt(v.extended_wait_time_r13, 1, 1800);
     if (v.rrc_suspend_indication_r13 != null) {
         b.setPath("RRCConnectionReject_NB_r13_IEs.rrc-SuspendIndication-r13");
         if (v.rrc_suspend_indication_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1327: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1327, 1);
         }
@@ -67,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionReject_NB_r13_IEs)
     if (v.late_non_critical_extension != null) {
         b.setPath("RRCConnectionReject_NB_r13_IEs.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -113,5 +117,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionReject_NB_r13_
 
 pub fn validateImpl(v: *const RRCConnectionReject_NB_r13_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

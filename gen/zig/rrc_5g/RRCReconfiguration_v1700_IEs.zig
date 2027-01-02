@@ -5,10 +5,9 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCReconfiguration_v1700_IEs_Scg_State_r17 = enum(i64) { deactivated = 0, };
-
 // RRCReconfiguration_v1700_IEs is a SEQUENCE type
 pub const RRCReconfiguration_v1700_IEs = struct {
+    pub const Scg_State_r17Enum = enum(i64) { deactivated = 0, };
     other_config_v1700: ?root.OtherConfig_v1700 = null,
     sl_l2_relay_ue_config_r17: ?root.SetupRelease = null,
     sl_l2_remote_ue_config_r17: ?root.SetupRelease = null,
@@ -19,7 +18,7 @@ pub const RRCReconfiguration_v1700_IEs = struct {
     need_for_gap_ncsg_config_eutra_r17: ?root.SetupRelease = null,
     musim_gap_config_r17: ?root.SetupRelease = null,
     ul_gap_fr2_config_r17: ?root.SetupRelease = null,
-    scg_state_r17: ?RRCReconfiguration_v1700_IEs_Scg_State_r17 = null,
+    scg_state_r17: ?RRCReconfiguration_v1700_IEs.Scg_State_r17Enum = null,
     app_layer_meas_config_r17: ?root.AppLayerMeasConfig_r17 = null,
     ue_tx_teg_request_ul_tdoa_config_r17: ?root.SetupRelease = null,
     non_critical_extension: ?void = null,
@@ -56,10 +55,18 @@ pub const RRCReconfiguration_v1700_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -82,21 +89,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1700_IEs) r
     if (v.other_config_v1700 != null) {
         b.setPath("RRCReconfiguration_v1700_IEs.otherConfig-v1700");
         if (v.other_config_v1700) |*val| {
-            runtime.ignore(val);
             try internal.encode_OtherConfig_v1700(b, &val.*);
         }
     }
     if (v.sl_l2_relay_ue_config_r17 != null) {
         b.setPath("RRCReconfiguration_v1700_IEs.sl-L2RelayUE-Config-r17");
         if (v.sl_l2_relay_ue_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sl_l2_remote_ue_config_r17 != null) {
         b.setPath("RRCReconfiguration_v1700_IEs.sl-L2RemoteUE-Config-r17");
         if (v.sl_l2_remote_ue_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
@@ -116,35 +120,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1700_IEs) r
     if (v.need_for_gap_ncsg_config_nr_r17 != null) {
         b.setPath("RRCReconfiguration_v1700_IEs.needForGapNCSG-ConfigNR-r17");
         if (v.need_for_gap_ncsg_config_nr_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.need_for_gap_ncsg_config_eutra_r17 != null) {
         b.setPath("RRCReconfiguration_v1700_IEs.needForGapNCSG-ConfigEUTRA-r17");
         if (v.need_for_gap_ncsg_config_eutra_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.musim_gap_config_r17 != null) {
         b.setPath("RRCReconfiguration_v1700_IEs.musim-GapConfig-r17");
         if (v.musim_gap_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.ul_gap_fr2_config_r17 != null) {
         b.setPath("RRCReconfiguration_v1700_IEs.ul-GapFR2-Config-r17");
         if (v.ul_gap_fr2_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.scg_state_r17 != null) {
         b.setPath("RRCReconfiguration_v1700_IEs.scg-State-r17");
         if (v.scg_state_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_32: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_32, 1);
         }
@@ -152,14 +151,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1700_IEs) r
     if (v.app_layer_meas_config_r17 != null) {
         b.setPath("RRCReconfiguration_v1700_IEs.appLayerMeasConfig-r17");
         if (v.app_layer_meas_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_AppLayerMeasConfig_r17(b, &val.*);
         }
     }
     if (v.ue_tx_teg_request_ul_tdoa_config_r17 != null) {
         b.setPath("RRCReconfiguration_v1700_IEs.ue-TxTEG-RequestUL-TDOA-Config-r17");
         if (v.ue_tx_teg_request_ul_tdoa_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
@@ -283,5 +280,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfiguration_v1700_IE
 
 pub fn validateImpl(v: *const RRCReconfiguration_v1700_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -37,10 +37,18 @@ pub const XnUAddressIndication_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const XnUAddressIndication_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressIndication_IEs) runtime.Error!void {
     b.setPath("XnUAddressIndication_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressIndication_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NG_RANnodeUEXnAPID(child, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressIndication_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_XnUAddressInfoperPDUSession_List(child, payload);
+            try internal.encode_XnUAddressInfoperPDUSession_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressIndication_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CHO_MRDC_Indicator(child, payload);
+            try internal.encode_CHO_MRDC_Indicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressIndication_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CHO_MRDC_EarlyDataForwarding(child, payload);
+            try internal.encode_CHO_MRDC_EarlyDataForwarding(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressIndication_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CPC_DataForwarding_Indicator(child, payload);
+            try internal.encode_CPC_DataForwarding_Indicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressIndication_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MBS_DataForwarding_Indicator(child, payload);
+            try internal.encode_MBS_DataForwarding_Indicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressIndication_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MBS_SessionInformationResponse_List(child, payload);
+            try internal.encode_MBS_SessionInformationResponse_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressIndication_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSetbasedHandlingIndicator(child, payload);
+            try internal.encode_PDUSetbasedHandlingIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +142,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressIndication_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_LTM_DC_DataForwarding_Indicator(child, payload);
+            try internal.encode_LTM_DC_DataForwarding_Indicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -148,7 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEs {
     var v: XnUAddressIndication_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_newNG_RANnodeUEXnAPID => {
             b.setPath("XnUAddressIndication_IEs.value.NG_RANnodeUEXnAPID");
@@ -156,11 +164,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_oldNG_RANnodeUEXnAPID => {
             b.setPath("XnUAddressIndication_IEs.value.NG_RANnodeUEXnAPID");
@@ -168,11 +172,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_XnUAddressInfoperPDUSession_List => {
             b.setPath("XnUAddressIndication_IEs.value.XnUAddressInfoperPDUSession_List");
@@ -180,11 +180,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.XnUAddressInfoperPDUSession_List = undefined;
-            val_tmp = try internal.decode_XnUAddressInfoperPDUSession_List(child);
-            const ptr = try b.create(root.XnUAddressInfoperPDUSession_List);
-            ptr.* = val_tmp;
-            v.value = .{ .xn_u_address_infoper_pdu_session_list = ptr };
+            v.value = .{ .xn_u_address_infoper_pdu_session_list = try internal.decode_XnUAddressInfoperPDUSession_List(child) };
         },
         root.ProtocolIEID_id_CHO_MRDC_Indicator => {
             b.setPath("XnUAddressIndication_IEs.value.CHO_MRDC_Indicator");
@@ -192,11 +188,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CHO_MRDC_Indicator = undefined;
-            val_tmp = try internal.decode_CHO_MRDC_Indicator(child);
-            const ptr = try b.create(root.CHO_MRDC_Indicator);
-            ptr.* = val_tmp;
-            v.value = .{ .cho_mrdc_indicator = ptr };
+            v.value = .{ .cho_mrdc_indicator = try internal.decode_CHO_MRDC_Indicator(child) };
         },
         root.ProtocolIEID_id_CHO_MRDC_EarlyDataForwarding => {
             b.setPath("XnUAddressIndication_IEs.value.CHO_MRDC_EarlyDataForwarding");
@@ -204,11 +196,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CHO_MRDC_EarlyDataForwarding = undefined;
-            val_tmp = try internal.decode_CHO_MRDC_EarlyDataForwarding(child);
-            const ptr = try b.create(root.CHO_MRDC_EarlyDataForwarding);
-            ptr.* = val_tmp;
-            v.value = .{ .cho_mrdc_early_data_forwarding = ptr };
+            v.value = .{ .cho_mrdc_early_data_forwarding = try internal.decode_CHO_MRDC_EarlyDataForwarding(child) };
         },
         root.ProtocolIEID_id_CPC_DataForwarding_Indicator => {
             b.setPath("XnUAddressIndication_IEs.value.CPC_DataForwarding_Indicator");
@@ -216,11 +204,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CPC_DataForwarding_Indicator = undefined;
-            val_tmp = try internal.decode_CPC_DataForwarding_Indicator(child);
-            const ptr = try b.create(root.CPC_DataForwarding_Indicator);
-            ptr.* = val_tmp;
-            v.value = .{ .cpc_data_forwarding_indicator = ptr };
+            v.value = .{ .cpc_data_forwarding_indicator = try internal.decode_CPC_DataForwarding_Indicator(child) };
         },
         root.ProtocolIEID_id_MBS_DataForwarding_Indicator => {
             b.setPath("XnUAddressIndication_IEs.value.MBS_DataForwarding_Indicator");
@@ -228,11 +212,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_DataForwarding_Indicator = undefined;
-            val_tmp = try internal.decode_MBS_DataForwarding_Indicator(child);
-            const ptr = try b.create(root.MBS_DataForwarding_Indicator);
-            ptr.* = val_tmp;
-            v.value = .{ .mbs_data_forwarding_indicator = ptr };
+            v.value = .{ .mbs_data_forwarding_indicator = try internal.decode_MBS_DataForwarding_Indicator(child) };
         },
         root.ProtocolIEID_id_MBS_SessionInformationResponse_List => {
             b.setPath("XnUAddressIndication_IEs.value.MBS_SessionInformationResponse_List");
@@ -240,11 +220,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_SessionInformationResponse_List = undefined;
-            val_tmp = try internal.decode_MBS_SessionInformationResponse_List(child);
-            const ptr = try b.create(root.MBS_SessionInformationResponse_List);
-            ptr.* = val_tmp;
-            v.value = .{ .mbs_session_information_response_list = ptr };
+            v.value = .{ .mbs_session_information_response_list = try internal.decode_MBS_SessionInformationResponse_List(child) };
         },
         root.ProtocolIEID_id_PDUSetbasedHandlingIndicator => {
             b.setPath("XnUAddressIndication_IEs.value.PDUSetbasedHandlingIndicator");
@@ -252,11 +228,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSetbasedHandlingIndicator = undefined;
-            val_tmp = try internal.decode_PDUSetbasedHandlingIndicator(child);
-            const ptr = try b.create(root.PDUSetbasedHandlingIndicator);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_setbased_handling_indicator = ptr };
+            v.value = .{ .pdu_setbased_handling_indicator = try internal.decode_PDUSetbasedHandlingIndicator(child) };
         },
         root.ProtocolIEID_id_LTM_DC_DataForwarding_Indicator => {
             b.setPath("XnUAddressIndication_IEs.value.LTM_DC_DataForwarding_Indicator");
@@ -264,11 +236,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTM_DC_DataForwarding_Indicator = undefined;
-            val_tmp = try internal.decode_LTM_DC_DataForwarding_Indicator(child);
-            const ptr = try b.create(root.LTM_DC_DataForwarding_Indicator);
-            ptr.* = val_tmp;
-            v.value = .{ .ltm_dc_data_forwarding_indicator = ptr };
+            v.value = .{ .ltm_dc_data_forwarding_indicator = try internal.decode_LTM_DC_DataForwarding_Indicator(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -282,7 +250,7 @@ pub fn validateImpl(v: *const XnUAddressIndication_IEs) runtime.Error!void {
         root.ProtocolIEID_id_newNG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -292,7 +260,7 @@ pub fn validateImpl(v: *const XnUAddressIndication_IEs) runtime.Error!void {
         root.ProtocolIEID_id_oldNG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -302,7 +270,7 @@ pub fn validateImpl(v: *const XnUAddressIndication_IEs) runtime.Error!void {
         root.ProtocolIEID_id_XnUAddressInfoperPDUSession_List => {
             switch (v.value) {
                 .xn_u_address_infoper_pdu_session_list => |payload| {
-                    internal.validate_XnUAddressInfoperPDUSession_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_XnUAddressInfoperPDUSession_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -312,7 +280,7 @@ pub fn validateImpl(v: *const XnUAddressIndication_IEs) runtime.Error!void {
         root.ProtocolIEID_id_CHO_MRDC_Indicator => {
             switch (v.value) {
                 .cho_mrdc_indicator => |payload| {
-                    internal.validate_CHO_MRDC_Indicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_CHO_MRDC_Indicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -322,7 +290,7 @@ pub fn validateImpl(v: *const XnUAddressIndication_IEs) runtime.Error!void {
         root.ProtocolIEID_id_CHO_MRDC_EarlyDataForwarding => {
             switch (v.value) {
                 .cho_mrdc_early_data_forwarding => |payload| {
-                    internal.validate_CHO_MRDC_EarlyDataForwarding(payload) catch return error.ConstraintViolation;
+                    internal.validate_CHO_MRDC_EarlyDataForwarding(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -332,7 +300,7 @@ pub fn validateImpl(v: *const XnUAddressIndication_IEs) runtime.Error!void {
         root.ProtocolIEID_id_CPC_DataForwarding_Indicator => {
             switch (v.value) {
                 .cpc_data_forwarding_indicator => |payload| {
-                    internal.validate_CPC_DataForwarding_Indicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_CPC_DataForwarding_Indicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -342,7 +310,7 @@ pub fn validateImpl(v: *const XnUAddressIndication_IEs) runtime.Error!void {
         root.ProtocolIEID_id_MBS_DataForwarding_Indicator => {
             switch (v.value) {
                 .mbs_data_forwarding_indicator => |payload| {
-                    internal.validate_MBS_DataForwarding_Indicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBS_DataForwarding_Indicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -352,7 +320,7 @@ pub fn validateImpl(v: *const XnUAddressIndication_IEs) runtime.Error!void {
         root.ProtocolIEID_id_MBS_SessionInformationResponse_List => {
             switch (v.value) {
                 .mbs_session_information_response_list => |payload| {
-                    internal.validate_MBS_SessionInformationResponse_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBS_SessionInformationResponse_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -362,7 +330,7 @@ pub fn validateImpl(v: *const XnUAddressIndication_IEs) runtime.Error!void {
         root.ProtocolIEID_id_PDUSetbasedHandlingIndicator => {
             switch (v.value) {
                 .pdu_setbased_handling_indicator => |payload| {
-                    internal.validate_PDUSetbasedHandlingIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSetbasedHandlingIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -372,7 +340,7 @@ pub fn validateImpl(v: *const XnUAddressIndication_IEs) runtime.Error!void {
         root.ProtocolIEID_id_LTM_DC_DataForwarding_Indicator => {
             switch (v.value) {
                 .ltm_dc_data_forwarding_indicator => |payload| {
-                    internal.validate_LTM_DC_DataForwarding_Indicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_LTM_DC_DataForwarding_Indicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

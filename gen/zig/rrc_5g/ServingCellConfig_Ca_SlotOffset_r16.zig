@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // ServingCellConfig_Ca_SlotOffset_r16 is a CHOICE type
 pub const ServingCellConfig_Ca_SlotOffset_r16 = union(enum) {
@@ -38,55 +37,49 @@ pub const ServingCellConfig_Ca_SlotOffset_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ServingCellConfig_Ca_SlotOffset_r16VariantIndex(v: *const ServingCellConfig_Ca_SlotOffset_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ref_scs15k_hz => 0,
-        .ref_scs30_k_hz => 1,
-        .ref_scs60_k_hz => 2,
-        .ref_scs120_k_hz => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfig_Ca_SlotOffset_r16) runtime.Error!void {
     b.setPath("ServingCellConfig_Ca_SlotOffset_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ref_scs15k_hz => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("ServingCellConfig_Ca_SlotOffset_r16.refSCS15kHz");
-            try b.encodeConstrainedInt(@as(i64, payload), -2, 2);
+            try b.encodeConstrainedInt(payload, -2, 2);
             return;
         },
         .ref_scs30_k_hz => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("ServingCellConfig_Ca_SlotOffset_r16.refSCS30KHz");
-            try b.encodeConstrainedInt(@as(i64, payload), -5, 5);
+            try b.encodeConstrainedInt(payload, -5, 5);
             return;
         },
         .ref_scs60_k_hz => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("ServingCellConfig_Ca_SlotOffset_r16.refSCS60KHz");
-            try b.encodeConstrainedInt(@as(i64, payload), -10, 10);
+            try b.encodeConstrainedInt(payload, -10, 10);
             return;
         },
         .ref_scs120_k_hz => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("ServingCellConfig_Ca_SlotOffset_r16.refSCS120KHz");
-            try b.encodeConstrainedInt(@as(i64, payload), -20, 20);
+            try b.encodeConstrainedInt(payload, -20, 20);
             return;
         },
     }
@@ -100,27 +93,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServingCellConfig_Ca_SlotOf
     switch (idx) {
         0 => {
             b.setPath("ServingCellConfig_Ca_SlotOffset_r16.refSCS15kHz");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(-2, 2);
-            return .{ .ref_scs15k_hz = _val };
+            return .{ .ref_scs15k_hz = try b.decodeConstrainedInt(-2, 2) };
         },
         1 => {
             b.setPath("ServingCellConfig_Ca_SlotOffset_r16.refSCS30KHz");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(-5, 5);
-            return .{ .ref_scs30_k_hz = _val };
+            return .{ .ref_scs30_k_hz = try b.decodeConstrainedInt(-5, 5) };
         },
         2 => {
             b.setPath("ServingCellConfig_Ca_SlotOffset_r16.refSCS60KHz");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(-10, 10);
-            return .{ .ref_scs60_k_hz = _val };
+            return .{ .ref_scs60_k_hz = try b.decodeConstrainedInt(-10, 10) };
         },
         3 => {
             b.setPath("ServingCellConfig_Ca_SlotOffset_r16.refSCS120KHz");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(-20, 20);
-            return .{ .ref_scs120_k_hz = _val };
+            return .{ .ref_scs120_k_hz = try b.decodeConstrainedInt(-20, 20) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MBMS_Parameters_r11_Mbms_SCell_r11 = enum(i64) { supported = 0, };
-pub const MBMS_Parameters_r11_Mbms_NonServingCell_r11 = enum(i64) { supported = 0, };
 
 // MBMS_Parameters_r11 is a SEQUENCE type
 pub const MBMS_Parameters_r11 = struct {
-    mbms_s_cell_r11: ?MBMS_Parameters_r11_Mbms_SCell_r11 = null,
-    mbms_non_serving_cell_r11: ?MBMS_Parameters_r11_Mbms_NonServingCell_r11 = null,
+    pub const Mbms_SCell_r11Enum = enum(i64) { supported = 0, };
+    pub const Mbms_NonServingCell_r11Enum = enum(i64) { supported = 0, };
+    mbms_s_cell_r11: ?MBMS_Parameters_r11.Mbms_SCell_r11Enum = null,
+    mbms_non_serving_cell_r11: ?MBMS_Parameters_r11.Mbms_NonServingCell_r11Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const MBMS_Parameters_r11 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_Parameters_r11) runtime.Er
     if (v.mbms_s_cell_r11 != null) {
         b.setPath("MBMS_Parameters_r11.mbms-SCell-r11");
         if (v.mbms_s_cell_r11) |*val| {
-            runtime.ignore(val);
             const _enum_int_1106: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1106, 1);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_Parameters_r11) runtime.Er
     if (v.mbms_non_serving_cell_r11 != null) {
         b.setPath("MBMS_Parameters_r11.mbms-NonServingCell-r11");
         if (v.mbms_non_serving_cell_r11) |*val| {
-            runtime.ignore(val);
             const _enum_int_1107: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1107, 1);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_Parameters_r11 {
 
 pub fn validateImpl(v: *const MBMS_Parameters_r11) runtime.Error!void {
     _ = v;
-    return;
 }

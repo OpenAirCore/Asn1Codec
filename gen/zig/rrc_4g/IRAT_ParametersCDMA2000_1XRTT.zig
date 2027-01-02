@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const IRAT_ParametersCDMA2000_1XRTT_Tx_Config1XRTT = enum(i64) { single = 0, dual = 1, };
-pub const IRAT_ParametersCDMA2000_1XRTT_Rx_Config1XRTT = enum(i64) { single = 0, dual = 1, };
-
 // IRAT_ParametersCDMA2000_1XRTT is a SEQUENCE type
 pub const IRAT_ParametersCDMA2000_1XRTT = struct {
+    pub const Tx_Config1XRTTEnum = enum(i64) { single = 0, dual = 1, };
+    pub const Rx_Config1XRTTEnum = enum(i64) { single = 0, dual = 1, };
     supported_band_list1_xrtt: root.SupportedBandList1XRTT = &.{},
-    tx_config1_xrtt: IRAT_ParametersCDMA2000_1XRTT_Tx_Config1XRTT = @as(IRAT_ParametersCDMA2000_1XRTT_Tx_Config1XRTT, .single),
-    rx_config1_xrtt: IRAT_ParametersCDMA2000_1XRTT_Rx_Config1XRTT = @as(IRAT_ParametersCDMA2000_1XRTT_Rx_Config1XRTT, .single),
+    tx_config1_xrtt: IRAT_ParametersCDMA2000_1XRTT.Tx_Config1XRTTEnum = .single,
+    rx_config1_xrtt: IRAT_ParametersCDMA2000_1XRTT.Rx_Config1XRTTEnum = .single,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const IRAT_ParametersCDMA2000_1XRTT = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -77,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IRAT_ParametersCDMA2000_1XR
 
 pub fn validateImpl(v: *const IRAT_ParametersCDMA2000_1XRTT) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,11 +8,11 @@ const internal = @import("_internal.zig");
 // PDUSessionResourceSetupResponseInfo_SNterminated_ExtIEsValue is a CHOICE type for PDUSessionResourceSetupResponseInfo_SNterminated_ExtIEs values
 pub const PDUSessionResourceSetupResponseInfo_SNterminated_ExtIEsValue = union(enum) {
     none: void,
-    drb_list: *root.DRB_List,
+    drb_list: root.DRB_List,
     up_transport_layer_information: *root.UPTransportLayerInformation,
     redundant_pdu_session_information: *root.RedundantPDUSessionInformation,
     dataforwardingand_offloading_infofrom_source: *root.DataforwardingandOffloadingInfofromSource,
-    additional_drb_setup_info_list: *root.AdditionalDRBSetupInfoList,
+    additional_drb_setup_info_list: root.AdditionalDRBSetupInfoList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +39,18 @@ pub const PDUSessionResourceSetupResponseInfo_SNterminated_ExtIEsValue = union(e
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponse
     switch (v.*) {
         .none => {},
         .drb_list => |payload| {
-            try internal.encode_DRB_List(b, payload);
+            try internal.encode_DRB_List(b, &payload);
         },
         .up_transport_layer_information => |payload| {
             try internal.encode_UPTransportLayerInformation(b, payload);
@@ -74,7 +82,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupResponse
             try internal.encode_DataforwardingandOffloadingInfofromSource(b, payload);
         },
         .additional_drb_setup_info_list => |payload| {
-            try internal.encode_AdditionalDRBSetupInfoList(b, payload);
+            try internal.encode_AdditionalDRBSetupInfoList(b, &payload);
         },
     }
 }
@@ -86,44 +94,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupResp
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRB_List = undefined;
-            val_tmp = try internal.decode_DRB_List(b);
-            const ptr = try b.create(root.DRB_List);
-            ptr.* = val_tmp;
-            return .{ .drb_list = ptr };
+            return .{ .drb_list = try internal.decode_DRB_List(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UPTransportLayerInformation = undefined;
-            val_tmp = try internal.decode_UPTransportLayerInformation(b);
             const ptr = try b.create(root.UPTransportLayerInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UPTransportLayerInformation(b);
             return .{ .up_transport_layer_information = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RedundantPDUSessionInformation = undefined;
-            val_tmp = try internal.decode_RedundantPDUSessionInformation(b);
             const ptr = try b.create(root.RedundantPDUSessionInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RedundantPDUSessionInformation(b);
             return .{ .redundant_pdu_session_information = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DataforwardingandOffloadingInfofromSource = undefined;
-            val_tmp = try internal.decode_DataforwardingandOffloadingInfofromSource(b);
             const ptr = try b.create(root.DataforwardingandOffloadingInfofromSource);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DataforwardingandOffloadingInfofromSource(b);
             return .{ .dataforwardingand_offloading_infofrom_source = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AdditionalDRBSetupInfoList = undefined;
-            val_tmp = try internal.decode_AdditionalDRBSetupInfoList(b);
-            const ptr = try b.create(root.AdditionalDRBSetupInfoList);
-            ptr.* = val_tmp;
-            return .{ .additional_drb_setup_info_list = ptr };
+            return .{ .additional_drb_setup_info_list = try internal.decode_AdditionalDRBSetupInfoList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

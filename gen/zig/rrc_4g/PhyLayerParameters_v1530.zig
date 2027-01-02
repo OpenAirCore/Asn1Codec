@@ -5,22 +5,21 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PhyLayerParameters_v1530_ShortCQI_ForSCellActivation_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Mimo_CBSR_AdvancedCSI_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Crs_IntfMitig_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_Ul_PowerControlEnhancements_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1530_AltMCS_Table_r15 = enum(i64) { supported = 0, };
-
 // PhyLayerParameters_v1530 is a SEQUENCE type
 pub const PhyLayerParameters_v1530 = struct {
+    pub const ShortCQI_ForSCellActivation_r15Enum = enum(i64) { supported = 0, };
+    pub const Mimo_CBSR_AdvancedCSI_r15Enum = enum(i64) { supported = 0, };
+    pub const Crs_IntfMitig_r15Enum = enum(i64) { supported = 0, };
+    pub const Ul_PowerControlEnhancements_r15Enum = enum(i64) { supported = 0, };
+    pub const AltMCS_Table_r15Enum = enum(i64) { supported = 0, };
     stti_spt_capabilities_r15: ?root.PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15 = null,
     ce_capabilities_r15: ?root.PhyLayerParameters_v1530_Ce_Capabilities_r15 = null,
-    short_cqi_for_s_cell_activation_r15: ?PhyLayerParameters_v1530_ShortCQI_ForSCellActivation_r15 = null,
-    mimo_cbsr_advanced_csi_r15: ?PhyLayerParameters_v1530_Mimo_CBSR_AdvancedCSI_r15 = null,
-    crs_intf_mitig_r15: ?PhyLayerParameters_v1530_Crs_IntfMitig_r15 = null,
-    ul_power_control_enhancements_r15: ?PhyLayerParameters_v1530_Ul_PowerControlEnhancements_r15 = null,
+    short_cqi_for_s_cell_activation_r15: ?PhyLayerParameters_v1530.ShortCQI_ForSCellActivation_r15Enum = null,
+    mimo_cbsr_advanced_csi_r15: ?PhyLayerParameters_v1530.Mimo_CBSR_AdvancedCSI_r15Enum = null,
+    crs_intf_mitig_r15: ?PhyLayerParameters_v1530.Crs_IntfMitig_r15Enum = null,
+    ul_power_control_enhancements_r15: ?PhyLayerParameters_v1530.Ul_PowerControlEnhancements_r15Enum = null,
     urllc_capabilities_r15: ?root.PhyLayerParameters_v1530_Urllc_Capabilities_r15 = null,
-    alt_mcs_table_r15: ?PhyLayerParameters_v1530_AltMCS_Table_r15 = null,
+    alt_mcs_table_r15: ?PhyLayerParameters_v1530.AltMCS_Table_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -47,10 +46,18 @@ pub const PhyLayerParameters_v1530 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,21 +76,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530) runti
     if (v.stti_spt_capabilities_r15 != null) {
         b.setPath("PhyLayerParameters_v1530.stti-SPT-Capabilities-r15");
         if (v.stti_spt_capabilities_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15(b, &val.*);
         }
     }
     if (v.ce_capabilities_r15 != null) {
         b.setPath("PhyLayerParameters_v1530.ce-Capabilities-r15");
         if (v.ce_capabilities_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_PhyLayerParameters_v1530_Ce_Capabilities_r15(b, &val.*);
         }
     }
     if (v.short_cqi_for_s_cell_activation_r15 != null) {
         b.setPath("PhyLayerParameters_v1530.shortCQI-ForSCellActivation-r15");
         if (v.short_cqi_for_s_cell_activation_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_805: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_805, 1);
         }
@@ -91,7 +95,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530) runti
     if (v.mimo_cbsr_advanced_csi_r15 != null) {
         b.setPath("PhyLayerParameters_v1530.mimo-CBSR-AdvancedCSI-r15");
         if (v.mimo_cbsr_advanced_csi_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_806: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_806, 1);
         }
@@ -99,7 +102,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530) runti
     if (v.crs_intf_mitig_r15 != null) {
         b.setPath("PhyLayerParameters_v1530.crs-IntfMitig-r15");
         if (v.crs_intf_mitig_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_807: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_807, 1);
         }
@@ -107,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530) runti
     if (v.ul_power_control_enhancements_r15 != null) {
         b.setPath("PhyLayerParameters_v1530.ul-PowerControlEnhancements-r15");
         if (v.ul_power_control_enhancements_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_808: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_808, 1);
         }
@@ -115,14 +116,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530) runti
     if (v.urllc_capabilities_r15 != null) {
         b.setPath("PhyLayerParameters_v1530.urllc-Capabilities-r15");
         if (v.urllc_capabilities_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_PhyLayerParameters_v1530_Urllc_Capabilities_r15(b, &val.*);
         }
     }
     if (v.alt_mcs_table_r15 != null) {
         b.setPath("PhyLayerParameters_v1530.altMCS-Table-r15");
         if (v.alt_mcs_table_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_809: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_809, 1);
         }
@@ -196,5 +195,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1530 {
 
 pub fn validateImpl(v: *const PhyLayerParameters_v1530) runtime.Error!void {
     _ = v;
-    return;
 }

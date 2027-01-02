@@ -8,26 +8,26 @@ const internal = @import("_internal.zig");
 // DownlinkNASTransport_IEsValue is a CHOICE type for DownlinkNASTransport_IEs values
 pub const DownlinkNASTransport_IEsValue = union(enum) {
     none: void,
-    amf_ue_ngap_id: *root.AMF_UE_NGAP_ID,
-    ran_ue_ngap_id: *root.RAN_UE_NGAP_ID,
+    amf_ue_ngap_id: root.AMF_UE_NGAP_ID,
+    ran_ue_ngap_id: root.RAN_UE_NGAP_ID,
     amf_name: *root.AMFName,
-    ran_paging_priority: *root.RANPagingPriority,
-    nas_pdu: *root.NAS_PDU,
+    ran_paging_priority: root.RANPagingPriority,
+    nas_pdu: root.NAS_PDU,
     mobility_restriction_list: *root.MobilityRestrictionList,
-    index_to_rfsp: *root.IndexToRFSP,
+    index_to_rfsp: root.IndexToRFSP,
     ue_aggregate_maximum_bit_rate: *root.UEAggregateMaximumBitRate,
-    allowed_nssai: *root.AllowedNSSAI,
-    srvcc_operation_possible: *root.SRVCCOperationPossible,
-    enhanced_coverage_restriction: *root.Enhanced_CoverageRestriction,
-    extended_connected_time: *root.Extended_ConnectedTime,
+    allowed_nssai: root.AllowedNSSAI,
+    srvcc_operation_possible: root.SRVCCOperationPossible,
+    enhanced_coverage_restriction: root.Enhanced_CoverageRestriction,
+    extended_connected_time: root.Extended_ConnectedTime,
     ue_differentiation_info: *root.UE_DifferentiationInfo,
-    c_emode_brestricted: *root.CEmodeBrestricted,
-    ue_radio_capability: *root.UERadioCapability,
-    ue_capability_info_request: *root.UECapabilityInfoRequest,
-    end_indication: *root.EndIndication,
-    ue_radio_capability_id: *root.UERadioCapabilityID,
+    c_emode_brestricted: root.CEmodeBrestricted,
+    ue_radio_capability: root.UERadioCapability,
+    ue_capability_info_request: root.UECapabilityInfoRequest,
+    end_indication: root.EndIndication,
+    ue_radio_capability_id: root.UERadioCapabilityID,
     target_nssai_information: *root.TargetNSSAIInformation,
-    masked_imeisv: *root.MaskedIMEISV,
+    masked_imeisv: root.MaskedIMEISV,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -54,10 +54,18 @@ pub const DownlinkNASTransport_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -92,64 +100,64 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNASTransport_IEsValue) 
     switch (v.*) {
         .none => {},
         .amf_ue_ngap_id => |payload| {
-            try internal.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
-            try internal.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .amf_name => |payload| {
             try internal.encode_AMFName(b, payload);
         },
         .ran_paging_priority => |payload| {
-            try internal.encode_RANPagingPriority(b, payload);
+            try internal.encode_RANPagingPriority(b, &payload);
         },
         .nas_pdu => |payload| {
-            try internal.encode_NAS_PDU(b, payload);
+            try internal.encode_NAS_PDU(b, &payload);
         },
         .mobility_restriction_list => |payload| {
             try internal.encode_MobilityRestrictionList(b, payload);
         },
         .index_to_rfsp => |payload| {
-            try internal.encode_IndexToRFSP(b, payload);
+            try internal.encode_IndexToRFSP(b, &payload);
         },
         .ue_aggregate_maximum_bit_rate => |payload| {
             try internal.encode_UEAggregateMaximumBitRate(b, payload);
         },
         .allowed_nssai => |payload| {
-            try internal.encode_AllowedNSSAI(b, payload);
+            try internal.encode_AllowedNSSAI(b, &payload);
         },
         .srvcc_operation_possible => |payload| {
-            try internal.encode_SRVCCOperationPossible(b, payload);
+            try internal.encode_SRVCCOperationPossible(b, &payload);
         },
         .enhanced_coverage_restriction => |payload| {
-            try internal.encode_Enhanced_CoverageRestriction(b, payload);
+            try internal.encode_Enhanced_CoverageRestriction(b, &payload);
         },
         .extended_connected_time => |payload| {
-            try internal.encode_Extended_ConnectedTime(b, payload);
+            try internal.encode_Extended_ConnectedTime(b, &payload);
         },
         .ue_differentiation_info => |payload| {
             try internal.encode_UE_DifferentiationInfo(b, payload);
         },
         .c_emode_brestricted => |payload| {
-            try internal.encode_CEmodeBrestricted(b, payload);
+            try internal.encode_CEmodeBrestricted(b, &payload);
         },
         .ue_radio_capability => |payload| {
-            try internal.encode_UERadioCapability(b, payload);
+            try internal.encode_UERadioCapability(b, &payload);
         },
         .ue_capability_info_request => |payload| {
-            try internal.encode_UECapabilityInfoRequest(b, payload);
+            try internal.encode_UECapabilityInfoRequest(b, &payload);
         },
         .end_indication => |payload| {
-            try internal.encode_EndIndication(b, payload);
+            try internal.encode_EndIndication(b, &payload);
         },
         .ue_radio_capability_id => |payload| {
-            try internal.encode_UERadioCapabilityID(b, payload);
+            try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .target_nssai_information => |payload| {
             try internal.encode_TargetNSSAIInformation(b, payload);
         },
         .masked_imeisv => |payload| {
-            try internal.encode_MaskedIMEISV(b, payload);
+            try internal.encode_MaskedIMEISV(b, &payload);
         },
     }
 }
@@ -161,164 +169,74 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNASTransport_IEsVal
     const idx = try b.decodeEnumerated(20);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .amf_ue_ngap_id = ptr };
+            return .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .ran_ue_ngap_id = ptr };
+            return .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMFName = undefined;
-            val_tmp = try internal.decode_AMFName(b);
             const ptr = try b.create(root.AMFName);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_AMFName(b);
             return .{ .amf_name = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RANPagingPriority = undefined;
-            val_tmp = try internal.decode_RANPagingPriority(b);
-            const ptr = try b.create(root.RANPagingPriority);
-            ptr.* = val_tmp;
-            return .{ .ran_paging_priority = ptr };
+            return .{ .ran_paging_priority = try internal.decode_RANPagingPriority(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NAS_PDU = undefined;
-            val_tmp = try internal.decode_NAS_PDU(b);
-            const ptr = try b.create(root.NAS_PDU);
-            ptr.* = val_tmp;
-            return .{ .nas_pdu = ptr };
+            return .{ .nas_pdu = try internal.decode_NAS_PDU(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MobilityRestrictionList = undefined;
-            val_tmp = try internal.decode_MobilityRestrictionList(b);
             const ptr = try b.create(root.MobilityRestrictionList);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MobilityRestrictionList(b);
             return .{ .mobility_restriction_list = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IndexToRFSP = undefined;
-            val_tmp = try internal.decode_IndexToRFSP(b);
-            const ptr = try b.create(root.IndexToRFSP);
-            ptr.* = val_tmp;
-            return .{ .index_to_rfsp = ptr };
+            return .{ .index_to_rfsp = try internal.decode_IndexToRFSP(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEAggregateMaximumBitRate = undefined;
-            val_tmp = try internal.decode_UEAggregateMaximumBitRate(b);
             const ptr = try b.create(root.UEAggregateMaximumBitRate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEAggregateMaximumBitRate(b);
             return .{ .ue_aggregate_maximum_bit_rate = ptr };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AllowedNSSAI = undefined;
-            val_tmp = try internal.decode_AllowedNSSAI(b);
-            const ptr = try b.create(root.AllowedNSSAI);
-            ptr.* = val_tmp;
-            return .{ .allowed_nssai = ptr };
+            return .{ .allowed_nssai = try internal.decode_AllowedNSSAI(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRVCCOperationPossible = undefined;
-            val_tmp = try internal.decode_SRVCCOperationPossible(b);
-            const ptr = try b.create(root.SRVCCOperationPossible);
-            ptr.* = val_tmp;
-            return .{ .srvcc_operation_possible = ptr };
+            return .{ .srvcc_operation_possible = try internal.decode_SRVCCOperationPossible(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Enhanced_CoverageRestriction = undefined;
-            val_tmp = try internal.decode_Enhanced_CoverageRestriction(b);
-            const ptr = try b.create(root.Enhanced_CoverageRestriction);
-            ptr.* = val_tmp;
-            return .{ .enhanced_coverage_restriction = ptr };
+            return .{ .enhanced_coverage_restriction = try internal.decode_Enhanced_CoverageRestriction(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Extended_ConnectedTime = undefined;
-            val_tmp = try internal.decode_Extended_ConnectedTime(b);
-            const ptr = try b.create(root.Extended_ConnectedTime);
-            ptr.* = val_tmp;
-            return .{ .extended_connected_time = ptr };
+            return .{ .extended_connected_time = try internal.decode_Extended_ConnectedTime(b) };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_DifferentiationInfo = undefined;
-            val_tmp = try internal.decode_UE_DifferentiationInfo(b);
             const ptr = try b.create(root.UE_DifferentiationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UE_DifferentiationInfo(b);
             return .{ .ue_differentiation_info = ptr };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CEmodeBrestricted = undefined;
-            val_tmp = try internal.decode_CEmodeBrestricted(b);
-            const ptr = try b.create(root.CEmodeBrestricted);
-            ptr.* = val_tmp;
-            return .{ .c_emode_brestricted = ptr };
+            return .{ .c_emode_brestricted = try internal.decode_CEmodeBrestricted(b) };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UERadioCapability = undefined;
-            val_tmp = try internal.decode_UERadioCapability(b);
-            const ptr = try b.create(root.UERadioCapability);
-            ptr.* = val_tmp;
-            return .{ .ue_radio_capability = ptr };
+            return .{ .ue_radio_capability = try internal.decode_UERadioCapability(b) };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UECapabilityInfoRequest = undefined;
-            val_tmp = try internal.decode_UECapabilityInfoRequest(b);
-            const ptr = try b.create(root.UECapabilityInfoRequest);
-            ptr.* = val_tmp;
-            return .{ .ue_capability_info_request = ptr };
+            return .{ .ue_capability_info_request = try internal.decode_UECapabilityInfoRequest(b) };
         },
         16 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EndIndication = undefined;
-            val_tmp = try internal.decode_EndIndication(b);
-            const ptr = try b.create(root.EndIndication);
-            ptr.* = val_tmp;
-            return .{ .end_indication = ptr };
+            return .{ .end_indication = try internal.decode_EndIndication(b) };
         },
         17 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try internal.decode_UERadioCapabilityID(b);
-            const ptr = try b.create(root.UERadioCapabilityID);
-            ptr.* = val_tmp;
-            return .{ .ue_radio_capability_id = ptr };
+            return .{ .ue_radio_capability_id = try internal.decode_UERadioCapabilityID(b) };
         },
         18 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TargetNSSAIInformation = undefined;
-            val_tmp = try internal.decode_TargetNSSAIInformation(b);
             const ptr = try b.create(root.TargetNSSAIInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TargetNSSAIInformation(b);
             return .{ .target_nssai_information = ptr };
         },
         19 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MaskedIMEISV = undefined;
-            val_tmp = try internal.decode_MaskedIMEISV(b);
-            const ptr = try b.create(root.MaskedIMEISV);
-            ptr.* = val_tmp;
-            return .{ .masked_imeisv = ptr };
+            return .{ .masked_imeisv = try internal.decode_MaskedIMEISV(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

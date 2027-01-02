@@ -8,12 +8,12 @@ const internal = @import("_internal.zig");
 // HandoverRestrictionList_ExtIEsValue is a CHOICE type for HandoverRestrictionList_ExtIEs values
 pub const HandoverRestrictionList_ExtIEsValue = union(enum) {
     none: void,
-    n_rrestrictionin_ep_sas_secondary_rat: *root.NRrestrictioninEPSasSecondaryRAT,
-    unlicensed_spectrum_restriction: *root.UnlicensedSpectrumRestriction,
-    cn_type_restrictions: *root.CNTypeRestrictions,
-    n_rrestrictionin5_gs: *root.NRrestrictionin5GS,
-    plm_nidentity: *root.PLMNidentity,
-    rat_restrictions: *root.RAT_Restrictions,
+    n_rrestrictionin_ep_sas_secondary_rat: root.NRrestrictioninEPSasSecondaryRAT,
+    unlicensed_spectrum_restriction: root.UnlicensedSpectrumRestriction,
+    cn_type_restrictions: root.CNTypeRestrictions,
+    n_rrestrictionin5_gs: root.NRrestrictionin5GS,
+    plm_nidentity: root.PLMNidentity,
+    rat_restrictions: root.RAT_Restrictions,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +40,18 @@ pub const HandoverRestrictionList_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,22 +72,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRestrictionList_ExtIEsV
     switch (v.*) {
         .none => {},
         .n_rrestrictionin_ep_sas_secondary_rat => |payload| {
-            try internal.encode_NRrestrictioninEPSasSecondaryRAT(b, payload);
+            try internal.encode_NRrestrictioninEPSasSecondaryRAT(b, &payload);
         },
         .unlicensed_spectrum_restriction => |payload| {
-            try internal.encode_UnlicensedSpectrumRestriction(b, payload);
+            try internal.encode_UnlicensedSpectrumRestriction(b, &payload);
         },
         .cn_type_restrictions => |payload| {
-            try internal.encode_CNTypeRestrictions(b, payload);
+            try internal.encode_CNTypeRestrictions(b, &payload);
         },
         .n_rrestrictionin5_gs => |payload| {
-            try internal.encode_NRrestrictionin5GS(b, payload);
+            try internal.encode_NRrestrictionin5GS(b, &payload);
         },
         .plm_nidentity => |payload| {
-            try internal.encode_PLMNidentity(b, payload);
+            try internal.encode_PLMNidentity(b, &payload);
         },
         .rat_restrictions => |payload| {
-            try internal.encode_RAT_Restrictions(b, payload);
+            try internal.encode_RAT_Restrictions(b, &payload);
         },
     }
 }
@@ -91,52 +99,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRrestrictioninEPSasSecondaryRAT = undefined;
-            val_tmp = try internal.decode_NRrestrictioninEPSasSecondaryRAT(b);
-            const ptr = try b.create(root.NRrestrictioninEPSasSecondaryRAT);
-            ptr.* = val_tmp;
-            return .{ .n_rrestrictionin_ep_sas_secondary_rat = ptr };
+            return .{ .n_rrestrictionin_ep_sas_secondary_rat = try internal.decode_NRrestrictioninEPSasSecondaryRAT(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UnlicensedSpectrumRestriction = undefined;
-            val_tmp = try internal.decode_UnlicensedSpectrumRestriction(b);
-            const ptr = try b.create(root.UnlicensedSpectrumRestriction);
-            ptr.* = val_tmp;
-            return .{ .unlicensed_spectrum_restriction = ptr };
+            return .{ .unlicensed_spectrum_restriction = try internal.decode_UnlicensedSpectrumRestriction(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CNTypeRestrictions = undefined;
-            val_tmp = try internal.decode_CNTypeRestrictions(b);
-            const ptr = try b.create(root.CNTypeRestrictions);
-            ptr.* = val_tmp;
-            return .{ .cn_type_restrictions = ptr };
+            return .{ .cn_type_restrictions = try internal.decode_CNTypeRestrictions(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRrestrictionin5GS = undefined;
-            val_tmp = try internal.decode_NRrestrictionin5GS(b);
-            const ptr = try b.create(root.NRrestrictionin5GS);
-            ptr.* = val_tmp;
-            return .{ .n_rrestrictionin5_gs = ptr };
+            return .{ .n_rrestrictionin5_gs = try internal.decode_NRrestrictionin5GS(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PLMNidentity = undefined;
-            val_tmp = try internal.decode_PLMNidentity(b);
-            const ptr = try b.create(root.PLMNidentity);
-            ptr.* = val_tmp;
-            return .{ .plm_nidentity = ptr };
+            return .{ .plm_nidentity = try internal.decode_PLMNidentity(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAT_Restrictions = undefined;
-            val_tmp = try internal.decode_RAT_Restrictions(b);
-            const ptr = try b.create(root.RAT_Restrictions);
-            ptr.* = val_tmp;
-            return .{ .rat_restrictions = ptr };
+            return .{ .rat_restrictions = try internal.decode_RAT_Restrictions(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

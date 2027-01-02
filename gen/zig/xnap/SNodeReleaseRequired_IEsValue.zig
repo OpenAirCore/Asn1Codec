@@ -8,12 +8,12 @@ const internal = @import("_internal.zig");
 // SNodeReleaseRequired_IEsValue is a CHOICE type for SNodeReleaseRequired_IEs values
 pub const SNodeReleaseRequired_IEsValue = union(enum) {
     none: void,
-    ng_ra_nnode_ue_xn_apid: *root.NG_RANnodeUEXnAPID,
+    ng_ra_nnode_ue_xn_apid: root.NG_RANnodeUEXnAPID,
     pdu_session_to_be_released_list_rel_rqd: *root.PDUSessionToBeReleasedList_RelRqd,
     cause: *root.Cause,
     octet_string: []u8,
     scgue_history_information: *root.SCGUEHistoryInformation,
-    pdu_sessions_list_to_be_released_up_error: *root.PDUSessionsListToBeReleased_UPError,
+    pdu_sessions_list_to_be_released_up_error: root.PDUSessionsListToBeReleased_UPError,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +40,18 @@ pub const SNodeReleaseRequired_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,7 +72,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeReleaseRequired_IEsValue) 
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_to_be_released_list_rel_rqd => |payload| {
             try internal.encode_PDUSessionToBeReleasedList_RelRqd(b, payload);
@@ -79,7 +87,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeReleaseRequired_IEsValue) 
             try internal.encode_SCGUEHistoryInformation(b, payload);
         },
         .pdu_sessions_list_to_be_released_up_error => |payload| {
-            try internal.encode_PDUSessionsListToBeReleased_UPError(b, payload);
+            try internal.encode_PDUSessionsListToBeReleased_UPError(b, &payload);
         },
     }
 }
@@ -91,47 +99,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeReleaseRequired_IEsVal
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            return .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            return .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionToBeReleasedList_RelRqd = undefined;
-            val_tmp = try internal.decode_PDUSessionToBeReleasedList_RelRqd(b);
             const ptr = try b.create(root.PDUSessionToBeReleasedList_RelRqd);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PDUSessionToBeReleasedList_RelRqd(b);
             return .{ .pdu_session_to_be_released_list_rel_rqd = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(b);
             return .{ .cause = ptr };
         },
         3 => {
             return .{ .octet_string = try b.decodeOctetString(0, -1) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SCGUEHistoryInformation = undefined;
-            val_tmp = try internal.decode_SCGUEHistoryInformation(b);
             const ptr = try b.create(root.SCGUEHistoryInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SCGUEHistoryInformation(b);
             return .{ .scgue_history_information = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionsListToBeReleased_UPError = undefined;
-            val_tmp = try internal.decode_PDUSessionsListToBeReleased_UPError(b);
-            const ptr = try b.create(root.PDUSessionsListToBeReleased_UPError);
-            ptr.* = val_tmp;
-            return .{ .pdu_sessions_list_to_be_released_up_error = ptr };
+            return .{ .pdu_sessions_list_to_be_released_up_error = try internal.decode_PDUSessionsListToBeReleased_UPError(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

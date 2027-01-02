@@ -3,29 +3,27 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_BandwidthAcrossAllHopsFR1_r19 = enum(i64) { mhz40 = 0, mhz50 = 1, mhz80 = 2, mhz100 = 3, };
-pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_BandwidthAcrossAllHopsFR2_r19 = enum(i64) { mhz100 = 0, mhz200 = 1, mhz400 = 2, };
-pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumTxFH_Hops_r19 = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n5 = 3, n6 = 4, };
-pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_Rf_TxRetuneTimeFR1_r19 = enum(i64) { n0 = 0, n70 = 1, n140 = 2, n210 = 3, };
-pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_Rf_TxRetuneTimeFR2_r19 = enum(i64) { n0 = 0, n35 = 1, n70 = 2, n140 = 3, };
-pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_SwitchTimeBetweenActiveBWP_FrequencyHop_r19 = enum(i64) { n0 = 0, n100 = 1, n140 = 2, n200 = 3, n300 = 4, n500 = 5, };
-pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_NumOfOverlappingPRB_r19 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, };
-pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_ResourcePeriodic_r19 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
-pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_ResourceSemipersistent_r19 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, n8 = 4, n16 = 5, n32 = 6, n64 = 7, };
 
 // PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19 is a SEQUENCE type
 pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19 = struct {
-    maximum_srs_bandwidth_across_all_hops_fr1_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_BandwidthAcrossAllHopsFR1_r19 = null,
-    maximum_srs_bandwidth_across_all_hops_fr2_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_BandwidthAcrossAllHopsFR2_r19 = null,
-    maximum_tx_fh_hops_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumTxFH_Hops_r19 = null,
-    rf_tx_retune_time_fr1_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_Rf_TxRetuneTimeFR1_r19 = null,
-    rf_tx_retune_time_fr2_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_Rf_TxRetuneTimeFR2_r19 = null,
-    switch_time_between_active_bwp_frequency_hop_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_SwitchTimeBetweenActiveBWP_FrequencyHop_r19 = null,
-    num_of_overlapping_prb_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_NumOfOverlappingPRB_r19 = null,
-    maximum_srs_resource_periodic_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_ResourcePeriodic_r19 = null,
-    maximum_srs_resource_semipersistent_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_ResourceSemipersistent_r19 = null,
+    pub const MaximumSRS_BandwidthAcrossAllHopsFR1_r19Enum = enum(i64) { mhz40 = 0, mhz50 = 1, mhz80 = 2, mhz100 = 3, };
+    pub const MaximumSRS_BandwidthAcrossAllHopsFR2_r19Enum = enum(i64) { mhz100 = 0, mhz200 = 1, mhz400 = 2, };
+    pub const MaximumTxFH_Hops_r19Enum = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n5 = 3, n6 = 4, };
+    pub const Rf_TxRetuneTimeFR1_r19Enum = enum(i64) { n0 = 0, n70 = 1, n140 = 2, n210 = 3, };
+    pub const Rf_TxRetuneTimeFR2_r19Enum = enum(i64) { n0 = 0, n35 = 1, n70 = 2, n140 = 3, };
+    pub const SwitchTimeBetweenActiveBWP_FrequencyHop_r19Enum = enum(i64) { n0 = 0, n100 = 1, n140 = 2, n200 = 3, n300 = 4, n500 = 5, };
+    pub const NumOfOverlappingPRB_r19Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, };
+    pub const MaximumSRS_ResourcePeriodic_r19Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+    pub const MaximumSRS_ResourceSemipersistent_r19Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, n8 = 4, n16 = 5, n32 = 6, n64 = 7, };
+    maximum_srs_bandwidth_across_all_hops_fr1_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.MaximumSRS_BandwidthAcrossAllHopsFR1_r19Enum = null,
+    maximum_srs_bandwidth_across_all_hops_fr2_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.MaximumSRS_BandwidthAcrossAllHopsFR2_r19Enum = null,
+    maximum_tx_fh_hops_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.MaximumTxFH_Hops_r19Enum = null,
+    rf_tx_retune_time_fr1_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.Rf_TxRetuneTimeFR1_r19Enum = null,
+    rf_tx_retune_time_fr2_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.Rf_TxRetuneTimeFR2_r19Enum = null,
+    switch_time_between_active_bwp_frequency_hop_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.SwitchTimeBetweenActiveBWP_FrequencyHop_r19Enum = null,
+    num_of_overlapping_prb_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.NumOfOverlappingPRB_r19Enum = null,
+    maximum_srs_resource_periodic_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.MaximumSRS_ResourcePeriodic_r19Enum = null,
+    maximum_srs_resource_semipersistent_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.MaximumSRS_ResourceSemipersistent_r19Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -55,10 +53,18 @@ pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -80,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_TxFrequencyHoppingRRC_In
     if (v.maximum_srs_bandwidth_across_all_hops_fr1_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumSRS-BandwidthAcrossAllHopsFR1-r19");
         if (v.maximum_srs_bandwidth_across_all_hops_fr1_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_308: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_308, 4);
         }
@@ -88,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_TxFrequencyHoppingRRC_In
     if (v.maximum_srs_bandwidth_across_all_hops_fr2_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumSRS-BandwidthAcrossAllHopsFR2-r19");
         if (v.maximum_srs_bandwidth_across_all_hops_fr2_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_309: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_309, 3);
         }
@@ -96,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_TxFrequencyHoppingRRC_In
     if (v.maximum_tx_fh_hops_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumTxFH-Hops-r19");
         if (v.maximum_tx_fh_hops_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_310: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_310, 5);
         }
@@ -104,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_TxFrequencyHoppingRRC_In
     if (v.rf_tx_retune_time_fr1_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.rf-TxRetuneTimeFR1-r19");
         if (v.rf_tx_retune_time_fr1_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_311: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_311, 4);
         }
@@ -112,7 +114,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_TxFrequencyHoppingRRC_In
     if (v.rf_tx_retune_time_fr2_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.rf-TxRetuneTimeFR2-r19");
         if (v.rf_tx_retune_time_fr2_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_312: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_312, 4);
         }
@@ -120,7 +121,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_TxFrequencyHoppingRRC_In
     if (v.switch_time_between_active_bwp_frequency_hop_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.switchTimeBetweenActiveBWP-FrequencyHop-r19");
         if (v.switch_time_between_active_bwp_frequency_hop_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_313: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_313, 6);
         }
@@ -128,7 +128,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_TxFrequencyHoppingRRC_In
     if (v.num_of_overlapping_prb_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.numOfOverlappingPRB-r19");
         if (v.num_of_overlapping_prb_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_314: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_314, 4);
         }
@@ -136,7 +135,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_TxFrequencyHoppingRRC_In
     if (v.maximum_srs_resource_periodic_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumSRS-ResourcePeriodic-r19");
         if (v.maximum_srs_resource_periodic_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_315: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_315, 7);
         }
@@ -144,7 +142,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_TxFrequencyHoppingRRC_In
     if (v.maximum_srs_resource_semipersistent_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumSRS-ResourceSemipersistent-r19");
         if (v.maximum_srs_resource_semipersistent_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_316: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_316, 8);
         }
@@ -157,12 +154,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_TxFrequencyHoppingRRC_In
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -254,7 +246,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRS_TxFrequencyHoppingRR
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -264,7 +256,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRS_TxFrequencyHoppingRR
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -276,5 +267,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRS_TxFrequencyHoppingRR
 
 pub fn validateImpl(v: *const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19) runtime.Error!void {
     _ = v;
-    return;
 }

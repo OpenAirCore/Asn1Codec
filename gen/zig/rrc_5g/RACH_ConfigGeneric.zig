@@ -3,32 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RACH_ConfigGeneric_Msg1_FDM = enum(i64) { one = 0, two = 1, four = 2, eight = 3, };
-pub const RACH_ConfigGeneric_PreambleTransMax = enum(i64) { n3 = 0, n4 = 1, n5 = 2, n6 = 3, n7 = 4, n8 = 5, n10 = 6, n20 = 7, n50 = 8, n100 = 9, n200 = 10, };
-pub const RACH_ConfigGeneric_PowerRampingStep = enum(i64) { db0 = 0, db2 = 1, db4 = 2, db6 = 3, };
-pub const RACH_ConfigGeneric_Ra_ResponseWindow = enum(i64) { sl1 = 0, sl2 = 1, sl4 = 2, sl8 = 3, sl10 = 4, sl20 = 5, sl40 = 6, sl80 = 7, };
-pub const RACH_ConfigGeneric_Prach_ConfigurationPeriodScaling_IAB_r16 = enum(i64) { scf1 = 0, scf2 = 1, scf4 = 2, scf8 = 3, scf16 = 4, scf32 = 5, scf64 = 6, };
-pub const RACH_ConfigGeneric_Ra_ResponseWindow_v1610 = enum(i64) { sl60 = 0, sl160 = 1, };
-pub const RACH_ConfigGeneric_Ra_ResponseWindow_v1700 = enum(i64) { sl240 = 0, sl320 = 1, sl640 = 2, sl960 = 3, sl1280 = 4, sl1920 = 5, sl2560 = 6, };
 
 // RACH_ConfigGeneric is a SEQUENCE type
 pub const RACH_ConfigGeneric = struct {
+    pub const Msg1_FDMEnum = enum(i64) { one = 0, two = 1, four = 2, eight = 3, };
+    pub const PreambleTransMaxEnum = enum(i64) { n3 = 0, n4 = 1, n5 = 2, n6 = 3, n7 = 4, n8 = 5, n10 = 6, n20 = 7, n50 = 8, n100 = 9, n200 = 10, };
+    pub const PowerRampingStepEnum = enum(i64) { db0 = 0, db2 = 1, db4 = 2, db6 = 3, };
+    pub const Ra_ResponseWindowEnum = enum(i64) { sl1 = 0, sl2 = 1, sl4 = 2, sl8 = 3, sl10 = 4, sl20 = 5, sl40 = 6, sl80 = 7, };
+    pub const Prach_ConfigurationPeriodScaling_IAB_r16Enum = enum(i64) { scf1 = 0, scf2 = 1, scf4 = 2, scf8 = 3, scf16 = 4, scf32 = 5, scf64 = 6, };
+    pub const Ra_ResponseWindow_v1610Enum = enum(i64) { sl60 = 0, sl160 = 1, };
+    pub const Ra_ResponseWindow_v1700Enum = enum(i64) { sl240 = 0, sl320 = 1, sl640 = 2, sl960 = 3, sl1280 = 4, sl1920 = 5, sl2560 = 6, };
     prach_configuration_index: i64 = 0,
-    msg1_fdm: RACH_ConfigGeneric_Msg1_FDM = @as(RACH_ConfigGeneric_Msg1_FDM, .one),
+    msg1_fdm: RACH_ConfigGeneric.Msg1_FDMEnum = .one,
     msg1_frequency_start: i64 = 0,
     zero_correlation_zone_config: i64 = 0,
     preamble_received_target_power: i64 = 0,
-    preamble_trans_max: RACH_ConfigGeneric_PreambleTransMax = @as(RACH_ConfigGeneric_PreambleTransMax, .n3),
-    power_ramping_step: RACH_ConfigGeneric_PowerRampingStep = @as(RACH_ConfigGeneric_PowerRampingStep, .db0),
-    ra_response_window: RACH_ConfigGeneric_Ra_ResponseWindow = @as(RACH_ConfigGeneric_Ra_ResponseWindow, .sl1),
-    prach_configuration_period_scaling_iab_r16: ?RACH_ConfigGeneric_Prach_ConfigurationPeriodScaling_IAB_r16 = null,
+    preamble_trans_max: RACH_ConfigGeneric.PreambleTransMaxEnum = .n3,
+    power_ramping_step: RACH_ConfigGeneric.PowerRampingStepEnum = .db0,
+    ra_response_window: RACH_ConfigGeneric.Ra_ResponseWindowEnum = .sl1,
+    prach_configuration_period_scaling_iab_r16: ?RACH_ConfigGeneric.Prach_ConfigurationPeriodScaling_IAB_r16Enum = null,
     prach_configuration_frame_offset_iab_r16: ?i64 = null,
     prach_configuration_s_offset_iab_r16: ?i64 = null,
-    ra_response_window_v1610: ?RACH_ConfigGeneric_Ra_ResponseWindow_v1610 = null,
+    ra_response_window_v1610: ?RACH_ConfigGeneric.Ra_ResponseWindow_v1610Enum = null,
     prach_configuration_index_v1610: ?i64 = null,
-    ra_response_window_v1700: ?RACH_ConfigGeneric_Ra_ResponseWindow_v1700 = null,
+    ra_response_window_v1700: ?RACH_ConfigGeneric.Ra_ResponseWindow_v1700Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -58,10 +56,18 @@ pub const RACH_ConfigGeneric = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -78,16 +84,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigGeneric) runtime.Err
     if (!has_extensions) has_extensions = v.ra_response_window_v1700 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("RACH_ConfigGeneric.prach-ConfigurationIndex");
-    try b.encodeConstrainedInt(@as(i64, v.prach_configuration_index), 0, 255);
+    try b.encodeConstrainedInt(v.prach_configuration_index, 0, 255);
     b.setPath("RACH_ConfigGeneric.msg1-FDM");
     const _enum_int_538: i64 = @intFromEnum(v.msg1_fdm);
     try b.encodeEnumerated(_enum_int_538, 4);
     b.setPath("RACH_ConfigGeneric.msg1-FrequencyStart");
-    try b.encodeConstrainedInt(@as(i64, v.msg1_frequency_start), 0, 274);
+    try b.encodeConstrainedInt(v.msg1_frequency_start, 0, 274);
     b.setPath("RACH_ConfigGeneric.zeroCorrelationZoneConfig");
-    try b.encodeConstrainedInt(@as(i64, v.zero_correlation_zone_config), 0, 15);
+    try b.encodeConstrainedInt(v.zero_correlation_zone_config, 0, 15);
     b.setPath("RACH_ConfigGeneric.preambleReceivedTargetPower");
-    try b.encodeConstrainedInt(@as(i64, v.preamble_received_target_power), -202, -60);
+    try b.encodeConstrainedInt(v.preamble_received_target_power, -202, -60);
     b.setPath("RACH_ConfigGeneric.preambleTransMax");
     const _enum_int_539: i64 = @intFromEnum(v.preamble_trans_max);
     try b.encodeEnumerated(_enum_int_539, 11);
@@ -101,7 +107,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigGeneric) runtime.Err
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -109,8 +117,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigGeneric) runtime.Err
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -127,7 +133,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigGeneric) runtime.Err
             if (v.prach_configuration_period_scaling_iab_r16 != null) {
                 group_payload_0.setPath("RACH_ConfigGeneric.prach-ConfigurationPeriodScaling-IAB-r16");
                 if (v.prach_configuration_period_scaling_iab_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_542: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_542, 7);
                 }
@@ -135,21 +140,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigGeneric) runtime.Err
             if (v.prach_configuration_frame_offset_iab_r16 != null) {
                 group_payload_0.setPath("RACH_ConfigGeneric.prach-ConfigurationFrameOffset-IAB-r16");
                 if (v.prach_configuration_frame_offset_iab_r16) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 63);
+                    try group_payload_0.encodeConstrainedInt(val.*, 0, 63);
                 }
             }
             if (v.prach_configuration_s_offset_iab_r16 != null) {
                 group_payload_0.setPath("RACH_ConfigGeneric.prach-ConfigurationSOffset-IAB-r16");
                 if (v.prach_configuration_s_offset_iab_r16) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 39);
+                    try group_payload_0.encodeConstrainedInt(val.*, 0, 39);
                 }
             }
             if (v.ra_response_window_v1610 != null) {
                 group_payload_0.setPath("RACH_ConfigGeneric.ra-ResponseWindow-v1610");
                 if (v.ra_response_window_v1610) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_543: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_543, 2);
                 }
@@ -157,8 +159,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigGeneric) runtime.Err
             if (v.prach_configuration_index_v1610 != null) {
                 group_payload_0.setPath("RACH_ConfigGeneric.prach-ConfigurationIndex-v1610");
                 if (v.prach_configuration_index_v1610) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 256, 262);
+                    try group_payload_0.encodeConstrainedInt(val.*, 256, 262);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -178,7 +179,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigGeneric) runtime.Err
             if (v.ra_response_window_v1700 != null) {
                 group_payload_1.setPath("RACH_ConfigGeneric.ra-ResponseWindow-v1700");
                 if (v.ra_response_window_v1700) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_544: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_544, 7);
                 }
@@ -239,7 +239,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigGeneric {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -308,5 +308,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigGeneric {
 
 pub fn validateImpl(v: *const RACH_ConfigGeneric) runtime.Error!void {
     _ = v;
-    return;
 }

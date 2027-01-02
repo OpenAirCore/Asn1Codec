@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const DRB_Modified_Item_NG_RAN_ExtIEsValue = union(enum) {
     none: void,
     early_forwarding_count_info: *root.EarlyForwardingCOUNTInfo,
-    qo_s_flow_list: *root.QoS_Flow_List,
+    qo_s_flow_list: root.QoS_Flow_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const DRB_Modified_Item_NG_RAN_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,7 +67,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Modified_Item_NG_RAN_ExtIEs
             try internal.encode_EarlyForwardingCOUNTInfo(b, payload);
         },
         .qo_s_flow_list => |payload| {
-            try internal.encode_QoS_Flow_List(b, payload);
+            try internal.encode_QoS_Flow_List(b, &payload);
         },
     }
 }
@@ -71,20 +79,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Modified_Item_NG_RAN_Ex
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EarlyForwardingCOUNTInfo = undefined;
-            val_tmp = try internal.decode_EarlyForwardingCOUNTInfo(b);
             const ptr = try b.create(root.EarlyForwardingCOUNTInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EarlyForwardingCOUNTInfo(b);
             return .{ .early_forwarding_count_info = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QoS_Flow_List = undefined;
-            val_tmp = try internal.decode_QoS_Flow_List(b);
-            const ptr = try b.create(root.QoS_Flow_List);
-            ptr.* = val_tmp;
-            return .{ .qo_s_flow_list = ptr };
+            return .{ .qo_s_flow_list = try internal.decode_QoS_Flow_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

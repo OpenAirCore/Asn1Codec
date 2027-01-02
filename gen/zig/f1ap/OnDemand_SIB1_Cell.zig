@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const OnDemand_SIB1_Cell_On_demandSIBIndindicator = enum(i64) { start = 0, stop = 1, _, };
-
 // OnDemand_SIB1_Cell is a SEQUENCE type
 pub const OnDemand_SIB1_Cell = struct {
+    pub const On_demandSIBIndindicatorEnum = enum(i64) { start = 0, stop = 1, _, };
     nrcgi: root.NRCGI = .{},
-    on_demand_sib_indindicator: OnDemand_SIB1_Cell_On_demandSIBIndindicator = @as(OnDemand_SIB1_Cell_On_demandSIBIndindicator, .start),
+    on_demand_sib_indindicator: OnDemand_SIB1_Cell.On_demandSIBIndindicatorEnum = .start,
     ie_extensions: ?[]root.OnDemand_SIB1_Cell_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const OnDemand_SIB1_Cell = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OnDemand_SIB1_Cell) runtime.Err
     if (v.ie_extensions != null) {
         b.setPath("OnDemand_SIB1_Cell.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.OnDemand_SIB1_Cell_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_OnDemand_SIB1_Cell_ExtIEs);
         }
     }
@@ -99,5 +105,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OnDemand_SIB1_Cell {
 
 pub fn validateImpl(v: *const OnDemand_SIB1_Cell) runtime.Error!void {
     _ = v;
-    return;
 }

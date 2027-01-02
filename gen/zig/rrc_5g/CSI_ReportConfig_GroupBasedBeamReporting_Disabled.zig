@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CSI_ReportConfig_GroupBasedBeamReporting_Disabled_NrofReportedRS = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
 
 // CSI_ReportConfig_GroupBasedBeamReporting_Disabled is a SEQUENCE type
 pub const CSI_ReportConfig_GroupBasedBeamReporting_Disabled = struct {
-    nrof_reported_rs: ?CSI_ReportConfig_GroupBasedBeamReporting_Disabled_NrofReportedRS = null,
+    pub const NrofReportedRSEnum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
+    nrof_reported_rs: ?CSI_ReportConfig_GroupBasedBeamReporting_Disabled.NrofReportedRSEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const CSI_ReportConfig_GroupBasedBeamReporting_Disabled = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_GroupBasedBeam
     if (v.nrof_reported_rs != null) {
         b.setPath("CSI_ReportConfig_GroupBasedBeamReporting_Disabled.nrofReportedRS");
         if (v.nrof_reported_rs) |*val| {
-            runtime.ignore(val);
             const _enum_int_2371: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2371, 4);
         }
@@ -76,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig_GroupBased
 
 pub fn validateImpl(v: *const CSI_ReportConfig_GroupBasedBeamReporting_Disabled) runtime.Error!void {
     _ = v;
-    return;
 }

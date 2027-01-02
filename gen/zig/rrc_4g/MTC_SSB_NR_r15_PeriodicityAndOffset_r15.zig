@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MTC_SSB_NR_r15_PeriodicityAndOffset_r15 is a CHOICE type
 pub const MTC_SSB_NR_r15_PeriodicityAndOffset_r15 = union(enum) {
@@ -40,71 +39,61 @@ pub const MTC_SSB_NR_r15_PeriodicityAndOffset_r15 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MTC_SSB_NR_r15_PeriodicityAndOffset_r15VariantIndex(v: *const MTC_SSB_NR_r15_PeriodicityAndOffset_r15) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .sf5_r15 => 0,
-        .sf10_r15 => 1,
-        .sf20_r15 => 2,
-        .sf40_r15 => 3,
-        .sf80_r15 => 4,
-        .sf160_r15 => 5,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MTC_SSB_NR_r15_PeriodicityAndOffset_r15) runtime.Error!void {
     b.setPath("MTC_SSB_NR_r15_PeriodicityAndOffset_r15");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .sf5_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 6);
             b.setPath("MTC_SSB_NR_r15_PeriodicityAndOffset_r15.sf5-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 4);
+            try b.encodeConstrainedInt(payload, 0, 4);
             return;
         },
         .sf10_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 6);
             b.setPath("MTC_SSB_NR_r15_PeriodicityAndOffset_r15.sf10-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 9);
+            try b.encodeConstrainedInt(payload, 0, 9);
             return;
         },
         .sf20_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 6);
             b.setPath("MTC_SSB_NR_r15_PeriodicityAndOffset_r15.sf20-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try b.encodeConstrainedInt(payload, 0, 19);
             return;
         },
         .sf40_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 6);
             b.setPath("MTC_SSB_NR_r15_PeriodicityAndOffset_r15.sf40-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try b.encodeConstrainedInt(payload, 0, 39);
             return;
         },
         .sf80_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 6);
             b.setPath("MTC_SSB_NR_r15_PeriodicityAndOffset_r15.sf80-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try b.encodeConstrainedInt(payload, 0, 79);
             return;
         },
         .sf160_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 6);
             b.setPath("MTC_SSB_NR_r15_PeriodicityAndOffset_r15.sf160-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try b.encodeConstrainedInt(payload, 0, 159);
             return;
         },
     }
@@ -118,39 +107,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MTC_SSB_NR_r15_PeriodicityA
     switch (idx) {
         0 => {
             b.setPath("MTC_SSB_NR_r15_PeriodicityAndOffset_r15.sf5-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 4);
-            return .{ .sf5_r15 = _val };
+            return .{ .sf5_r15 = try b.decodeConstrainedInt(0, 4) };
         },
         1 => {
             b.setPath("MTC_SSB_NR_r15_PeriodicityAndOffset_r15.sf10-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 9);
-            return .{ .sf10_r15 = _val };
+            return .{ .sf10_r15 = try b.decodeConstrainedInt(0, 9) };
         },
         2 => {
             b.setPath("MTC_SSB_NR_r15_PeriodicityAndOffset_r15.sf20-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 19);
-            return .{ .sf20_r15 = _val };
+            return .{ .sf20_r15 = try b.decodeConstrainedInt(0, 19) };
         },
         3 => {
             b.setPath("MTC_SSB_NR_r15_PeriodicityAndOffset_r15.sf40-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 39);
-            return .{ .sf40_r15 = _val };
+            return .{ .sf40_r15 = try b.decodeConstrainedInt(0, 39) };
         },
         4 => {
             b.setPath("MTC_SSB_NR_r15_PeriodicityAndOffset_r15.sf80-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 79);
-            return .{ .sf80_r15 = _val };
+            return .{ .sf80_r15 = try b.decodeConstrainedInt(0, 79) };
         },
         5 => {
             b.setPath("MTC_SSB_NR_r15_PeriodicityAndOffset_r15.sf160-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 159);
-            return .{ .sf160_r15 = _val };
+            return .{ .sf160_r15 = try b.decodeConstrainedInt(0, 159) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

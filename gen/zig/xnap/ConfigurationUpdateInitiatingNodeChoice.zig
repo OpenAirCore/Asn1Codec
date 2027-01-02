@@ -37,44 +37,40 @@ pub const ConfigurationUpdateInitiatingNodeChoice = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ConfigurationUpdateInitiatingNodeChoiceVariantIndex(v: *const ConfigurationUpdateInitiatingNodeChoice) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .gnb => 0,
-        .ng_e_nb => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigurationUpdateInitiatingNodeChoice) runtime.Error!void {
     b.setPath("ConfigurationUpdateInitiatingNodeChoice");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .gnb => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("ConfigurationUpdateInitiatingNodeChoice.gNB");
             try runtime.encodeList(b, root.ConfigurationUpdate_gNB, payload, 0, root.maxProtocolIEs, false, internal.encode_ConfigurationUpdate_gNB);
             return;
         },
         .ng_e_nb => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("ConfigurationUpdateInitiatingNodeChoice.ng-eNB");
             try runtime.encodeList(b, root.ConfigurationUpdate_ng_eNB, payload, 0, root.maxProtocolIEs, false, internal.encode_ConfigurationUpdate_ng_eNB);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("ConfigurationUpdateInitiatingNodeChoice.choice-extension");
             try runtime.encodeList(b, root.ServedCellsToUpdateInitiatingNodeChoice_ExtIEs, payload, 0, -1, false, internal.encode_ServedCellsToUpdateInitiatingNodeChoice_ExtIEs);

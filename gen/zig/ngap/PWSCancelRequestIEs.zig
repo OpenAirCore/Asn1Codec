@@ -37,10 +37,18 @@ pub const PWSCancelRequestIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PWSCancelRequestIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSCancelRequestIEs) runtime.Error!void {
     b.setPath("PWSCancelRequestIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSCancelRequestIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MessageIdentifier(child, payload);
+            try internal.encode_MessageIdentifier(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSCancelRequestIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SerialNumber(child, payload);
+            try internal.encode_SerialNumber(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSCancelRequestIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CancelAllWarningMessages(child, payload);
+            try internal.encode_CancelAllWarningMessages(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEs {
     var v: PWSCancelRequestIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_MessageIdentifier => {
             b.setPath("PWSCancelRequestIEs.value.MessageIdentifier");
@@ -111,11 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MessageIdentifier = undefined;
-            val_tmp = try internal.decode_MessageIdentifier(child);
-            const ptr = try b.create(root.MessageIdentifier);
-            ptr.* = val_tmp;
-            v.value = .{ .message_identifier = ptr };
+            v.value = .{ .message_identifier = try internal.decode_MessageIdentifier(child) };
         },
         root.ProtocolIEID_id_SerialNumber => {
             b.setPath("PWSCancelRequestIEs.value.SerialNumber");
@@ -123,11 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SerialNumber = undefined;
-            val_tmp = try internal.decode_SerialNumber(child);
-            const ptr = try b.create(root.SerialNumber);
-            ptr.* = val_tmp;
-            v.value = .{ .serial_number = ptr };
+            v.value = .{ .serial_number = try internal.decode_SerialNumber(child) };
         },
         root.ProtocolIEID_id_WarningAreaList => {
             b.setPath("PWSCancelRequestIEs.value.WarningAreaList");
@@ -135,10 +135,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.WarningAreaList = undefined;
-            val_tmp = try internal.decode_WarningAreaList(child);
             const ptr = try b.create(root.WarningAreaList);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_WarningAreaList(child);
             v.value = .{ .warning_area_list = ptr };
         },
         root.ProtocolIEID_id_CancelAllWarningMessages => {
@@ -147,11 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CancelAllWarningMessages = undefined;
-            val_tmp = try internal.decode_CancelAllWarningMessages(child);
-            const ptr = try b.create(root.CancelAllWarningMessages);
-            ptr.* = val_tmp;
-            v.value = .{ .cancel_all_warning_messages = ptr };
+            v.value = .{ .cancel_all_warning_messages = try internal.decode_CancelAllWarningMessages(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -165,7 +159,7 @@ pub fn validateImpl(v: *const PWSCancelRequestIEs) runtime.Error!void {
         root.ProtocolIEID_id_MessageIdentifier => {
             switch (v.value) {
                 .message_identifier => |payload| {
-                    internal.validate_MessageIdentifier(payload) catch return error.ConstraintViolation;
+                    internal.validate_MessageIdentifier(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -175,7 +169,7 @@ pub fn validateImpl(v: *const PWSCancelRequestIEs) runtime.Error!void {
         root.ProtocolIEID_id_SerialNumber => {
             switch (v.value) {
                 .serial_number => |payload| {
-                    internal.validate_SerialNumber(payload) catch return error.ConstraintViolation;
+                    internal.validate_SerialNumber(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -195,7 +189,7 @@ pub fn validateImpl(v: *const PWSCancelRequestIEs) runtime.Error!void {
         root.ProtocolIEID_id_CancelAllWarningMessages => {
             switch (v.value) {
                 .cancel_all_warning_messages => |payload| {
-                    internal.validate_CancelAllWarningMessages(payload) catch return error.ConstraintViolation;
+                    internal.validate_CancelAllWarningMessages(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

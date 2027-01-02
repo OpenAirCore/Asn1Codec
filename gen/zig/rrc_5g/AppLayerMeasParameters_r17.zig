@@ -3,23 +3,21 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const AppLayerMeasParameters_r17_Qoe_Streaming_MeasReport_r17 = enum(i64) { supported = 0, };
-pub const AppLayerMeasParameters_r17_Qoe_MTSI_MeasReport_r17 = enum(i64) { supported = 0, };
-pub const AppLayerMeasParameters_r17_Qoe_VR_MeasReport_r17 = enum(i64) { supported = 0, };
-pub const AppLayerMeasParameters_r17_Ran_VisibleQoE_Streaming_MeasReport_r17 = enum(i64) { supported = 0, };
-pub const AppLayerMeasParameters_r17_Ran_VisibleQoE_VR_MeasReport_r17 = enum(i64) { supported = 0, };
-pub const AppLayerMeasParameters_r17_Ul_MeasurementReportAppLayer_Seg_r17 = enum(i64) { supported = 0, };
 
 // AppLayerMeasParameters_r17 is a SEQUENCE type
 pub const AppLayerMeasParameters_r17 = struct {
-    qoe_streaming_meas_report_r17: ?AppLayerMeasParameters_r17_Qoe_Streaming_MeasReport_r17 = null,
-    qoe_mtsi_meas_report_r17: ?AppLayerMeasParameters_r17_Qoe_MTSI_MeasReport_r17 = null,
-    qoe_vr_meas_report_r17: ?AppLayerMeasParameters_r17_Qoe_VR_MeasReport_r17 = null,
-    ran_visible_qo_e_streaming_meas_report_r17: ?AppLayerMeasParameters_r17_Ran_VisibleQoE_Streaming_MeasReport_r17 = null,
-    ran_visible_qo_e_vr_meas_report_r17: ?AppLayerMeasParameters_r17_Ran_VisibleQoE_VR_MeasReport_r17 = null,
-    ul_measurement_report_app_layer_seg_r17: ?AppLayerMeasParameters_r17_Ul_MeasurementReportAppLayer_Seg_r17 = null,
+    pub const Qoe_Streaming_MeasReport_r17Enum = enum(i64) { supported = 0, };
+    pub const Qoe_MTSI_MeasReport_r17Enum = enum(i64) { supported = 0, };
+    pub const Qoe_VR_MeasReport_r17Enum = enum(i64) { supported = 0, };
+    pub const Ran_VisibleQoE_Streaming_MeasReport_r17Enum = enum(i64) { supported = 0, };
+    pub const Ran_VisibleQoE_VR_MeasReport_r17Enum = enum(i64) { supported = 0, };
+    pub const Ul_MeasurementReportAppLayer_Seg_r17Enum = enum(i64) { supported = 0, };
+    qoe_streaming_meas_report_r17: ?AppLayerMeasParameters_r17.Qoe_Streaming_MeasReport_r17Enum = null,
+    qoe_mtsi_meas_report_r17: ?AppLayerMeasParameters_r17.Qoe_MTSI_MeasReport_r17Enum = null,
+    qoe_vr_meas_report_r17: ?AppLayerMeasParameters_r17.Qoe_VR_MeasReport_r17Enum = null,
+    ran_visible_qo_e_streaming_meas_report_r17: ?AppLayerMeasParameters_r17.Ran_VisibleQoE_Streaming_MeasReport_r17Enum = null,
+    ran_visible_qo_e_vr_meas_report_r17: ?AppLayerMeasParameters_r17.Ran_VisibleQoE_VR_MeasReport_r17Enum = null,
+    ul_measurement_report_app_layer_seg_r17: ?AppLayerMeasParameters_r17.Ul_MeasurementReportAppLayer_Seg_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -49,10 +47,18 @@ pub const AppLayerMeasParameters_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -71,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AppLayerMeasParameters_r17) run
     if (v.qoe_streaming_meas_report_r17 != null) {
         b.setPath("AppLayerMeasParameters_r17.qoe-Streaming-MeasReport-r17");
         if (v.qoe_streaming_meas_report_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_713: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_713, 1);
         }
@@ -79,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AppLayerMeasParameters_r17) run
     if (v.qoe_mtsi_meas_report_r17 != null) {
         b.setPath("AppLayerMeasParameters_r17.qoe-MTSI-MeasReport-r17");
         if (v.qoe_mtsi_meas_report_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_714: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_714, 1);
         }
@@ -87,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AppLayerMeasParameters_r17) run
     if (v.qoe_vr_meas_report_r17 != null) {
         b.setPath("AppLayerMeasParameters_r17.qoe-VR-MeasReport-r17");
         if (v.qoe_vr_meas_report_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_715: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_715, 1);
         }
@@ -95,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AppLayerMeasParameters_r17) run
     if (v.ran_visible_qo_e_streaming_meas_report_r17 != null) {
         b.setPath("AppLayerMeasParameters_r17.ran-VisibleQoE-Streaming-MeasReport-r17");
         if (v.ran_visible_qo_e_streaming_meas_report_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_716: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_716, 1);
         }
@@ -103,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AppLayerMeasParameters_r17) run
     if (v.ran_visible_qo_e_vr_meas_report_r17 != null) {
         b.setPath("AppLayerMeasParameters_r17.ran-VisibleQoE-VR-MeasReport-r17");
         if (v.ran_visible_qo_e_vr_meas_report_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_717: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_717, 1);
         }
@@ -111,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AppLayerMeasParameters_r17) run
     if (v.ul_measurement_report_app_layer_seg_r17 != null) {
         b.setPath("AppLayerMeasParameters_r17.ul-MeasurementReportAppLayer-Seg-r17");
         if (v.ul_measurement_report_app_layer_seg_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_718: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_718, 1);
         }
@@ -124,12 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AppLayerMeasParameters_r17) run
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -200,7 +195,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AppLayerMeasParameters_r17 
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -210,7 +205,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AppLayerMeasParameters_r17 
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -222,5 +216,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AppLayerMeasParameters_r17 
 
 pub fn validateImpl(v: *const AppLayerMeasParameters_r17) runtime.Error!void {
     _ = v;
-    return;
 }

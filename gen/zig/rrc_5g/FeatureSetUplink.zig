@@ -5,25 +5,24 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FeatureSetUplink_ScalingFactor = enum(i64) { f0p4 = 0, f0p75 = 1, f0p8 = 2, };
-pub const FeatureSetUplink_Dummy3 = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_SearchSpaceSharingCA_UL = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_TwoPUCCH_Group = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_DynamicSwitchSUL = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_SimultaneousTxSUL_NonSUL = enum(i64) { supported = 0, };
-
 // FeatureSetUplink is a SEQUENCE type
 pub const FeatureSetUplink = struct {
+    pub const ScalingFactorEnum = enum(i64) { f0p4 = 0, f0p75 = 1, f0p8 = 2, };
+    pub const Dummy3Enum = enum(i64) { supported = 0, };
+    pub const SearchSpaceSharingCA_ULEnum = enum(i64) { supported = 0, };
+    pub const TwoPUCCH_GroupEnum = enum(i64) { supported = 0, };
+    pub const DynamicSwitchSULEnum = enum(i64) { supported = 0, };
+    pub const SimultaneousTxSUL_NonSULEnum = enum(i64) { supported = 0, };
     feature_set_list_per_uplink_cc: []root.FeatureSetUplinkPerCC_Id = &.{},
-    scaling_factor: ?FeatureSetUplink_ScalingFactor = null,
-    dummy3: ?FeatureSetUplink_Dummy3 = null,
+    scaling_factor: ?FeatureSetUplink.ScalingFactorEnum = null,
+    dummy3: ?FeatureSetUplink.Dummy3Enum = null,
     intra_band_freq_separation_ul: ?root.FreqSeparationClass = null,
-    search_space_sharing_ca_ul: ?FeatureSetUplink_SearchSpaceSharingCA_UL = null,
+    search_space_sharing_ca_ul: ?FeatureSetUplink.SearchSpaceSharingCA_ULEnum = null,
     dummy1: ?root.DummyI = null,
     supported_srs_resources: ?root.SRS_Resources = null,
-    two_pucch_group: ?FeatureSetUplink_TwoPUCCH_Group = null,
-    dynamic_switch_sul: ?FeatureSetUplink_DynamicSwitchSUL = null,
-    simultaneous_tx_sul_non_sul: ?FeatureSetUplink_SimultaneousTxSUL_NonSUL = null,
+    two_pucch_group: ?FeatureSetUplink.TwoPUCCH_GroupEnum = null,
+    dynamic_switch_sul: ?FeatureSetUplink.DynamicSwitchSULEnum = null,
+    simultaneous_tx_sul_non_sul: ?FeatureSetUplink.SimultaneousTxSUL_NonSULEnum = null,
     pusch_processing_type1_different_tb_per_slot: ?root.FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot = null,
     dummy2: ?root.DummyF = null,
 
@@ -52,10 +51,18 @@ pub const FeatureSetUplink = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -79,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink) runtime.Error
     if (v.scaling_factor != null) {
         b.setPath("FeatureSetUplink.scalingFactor");
         if (v.scaling_factor) |*val| {
-            runtime.ignore(val);
             const _enum_int_882: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_882, 3);
         }
@@ -87,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink) runtime.Error
     if (v.dummy3 != null) {
         b.setPath("FeatureSetUplink.dummy3");
         if (v.dummy3) |*val| {
-            runtime.ignore(val);
             const _enum_int_883: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_883, 1);
         }
@@ -95,14 +100,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink) runtime.Error
     if (v.intra_band_freq_separation_ul != null) {
         b.setPath("FeatureSetUplink.intraBandFreqSeparationUL");
         if (v.intra_band_freq_separation_ul) |*val| {
-            runtime.ignore(val);
             try internal.encode_FreqSeparationClass(b, &val.*);
         }
     }
     if (v.search_space_sharing_ca_ul != null) {
         b.setPath("FeatureSetUplink.searchSpaceSharingCA-UL");
         if (v.search_space_sharing_ca_ul) |*val| {
-            runtime.ignore(val);
             const _enum_int_884: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_884, 1);
         }
@@ -110,21 +113,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink) runtime.Error
     if (v.dummy1 != null) {
         b.setPath("FeatureSetUplink.dummy1");
         if (v.dummy1) |*val| {
-            runtime.ignore(val);
             try internal.encode_DummyI(b, &val.*);
         }
     }
     if (v.supported_srs_resources != null) {
         b.setPath("FeatureSetUplink.supportedSRS-Resources");
         if (v.supported_srs_resources) |*val| {
-            runtime.ignore(val);
             try internal.encode_SRS_Resources(b, &val.*);
         }
     }
     if (v.two_pucch_group != null) {
         b.setPath("FeatureSetUplink.twoPUCCH-Group");
         if (v.two_pucch_group) |*val| {
-            runtime.ignore(val);
             const _enum_int_885: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_885, 1);
         }
@@ -132,7 +132,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink) runtime.Error
     if (v.dynamic_switch_sul != null) {
         b.setPath("FeatureSetUplink.dynamicSwitchSUL");
         if (v.dynamic_switch_sul) |*val| {
-            runtime.ignore(val);
             const _enum_int_886: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_886, 1);
         }
@@ -140,7 +139,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink) runtime.Error
     if (v.simultaneous_tx_sul_non_sul != null) {
         b.setPath("FeatureSetUplink.simultaneousTxSUL-NonSUL");
         if (v.simultaneous_tx_sul_non_sul) |*val| {
-            runtime.ignore(val);
             const _enum_int_887: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_887, 1);
         }
@@ -148,14 +146,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink) runtime.Error
     if (v.pusch_processing_type1_different_tb_per_slot != null) {
         b.setPath("FeatureSetUplink.pusch-ProcessingType1-DifferentTB-PerSlot");
         if (v.pusch_processing_type1_different_tb_per_slot) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot(b, &val.*);
         }
     }
     if (v.dummy2 != null) {
         b.setPath("FeatureSetUplink.dummy2");
         if (v.dummy2) |*val| {
-            runtime.ignore(val);
             try internal.encode_DummyF(b, &val.*);
         }
     }
@@ -251,5 +247,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink {
 
 pub fn validateImpl(v: *const FeatureSetUplink) runtime.Error!void {
     _ = v;
-    return;
 }

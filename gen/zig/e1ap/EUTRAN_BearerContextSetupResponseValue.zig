@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // EUTRAN_BearerContextSetupResponseValue is a CHOICE type for EUTRAN_BearerContextSetupResponse values
 pub const EUTRAN_BearerContextSetupResponseValue = union(enum) {
     none: void,
-    drb_setup_list_eutran: *root.DRB_Setup_List_EUTRAN,
-    drb_failed_list_eutran: *root.DRB_Failed_List_EUTRAN,
+    drb_setup_list_eutran: root.DRB_Setup_List_EUTRAN,
+    drb_failed_list_eutran: root.DRB_Failed_List_EUTRAN,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const EUTRAN_BearerContextSetupResponseValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,10 +64,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextSetupRespon
     switch (v.*) {
         .none => {},
         .drb_setup_list_eutran => |payload| {
-            try internal.encode_DRB_Setup_List_EUTRAN(b, payload);
+            try internal.encode_DRB_Setup_List_EUTRAN(b, &payload);
         },
         .drb_failed_list_eutran => |payload| {
-            try internal.encode_DRB_Failed_List_EUTRAN(b, payload);
+            try internal.encode_DRB_Failed_List_EUTRAN(b, &payload);
         },
     }
 }
@@ -71,20 +79,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_BearerContextSetupRe
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRB_Setup_List_EUTRAN = undefined;
-            val_tmp = try internal.decode_DRB_Setup_List_EUTRAN(b);
-            const ptr = try b.create(root.DRB_Setup_List_EUTRAN);
-            ptr.* = val_tmp;
-            return .{ .drb_setup_list_eutran = ptr };
+            return .{ .drb_setup_list_eutran = try internal.decode_DRB_Setup_List_EUTRAN(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRB_Failed_List_EUTRAN = undefined;
-            val_tmp = try internal.decode_DRB_Failed_List_EUTRAN(b);
-            const ptr = try b.create(root.DRB_Failed_List_EUTRAN);
-            ptr.* = val_tmp;
-            return .{ .drb_failed_list_eutran = ptr };
+            return .{ .drb_failed_list_eutran = try internal.decode_DRB_Failed_List_EUTRAN(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

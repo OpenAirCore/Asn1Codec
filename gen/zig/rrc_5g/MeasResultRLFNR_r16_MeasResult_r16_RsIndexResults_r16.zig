@@ -37,10 +37,18 @@ pub const MeasResultRLFNR_r16_MeasResult_r16_RsIndexResults_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,28 +63,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultRLFNR_r16_MeasResult_
     if (v.results_ssb_indexes_r16 != null) {
         b.setPath("MeasResultRLFNR_r16_MeasResult_r16_RsIndexResults_r16.resultsSSB-Indexes-r16");
         if (v.results_ssb_indexes_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_ResultsPerSSB_IndexList(b, &val.*);
         }
     }
     if (v.ssb_rlm_config_bitmap_r16 != null) {
         b.setPath("MeasResultRLFNR_r16_MeasResult_r16_RsIndexResults_r16.ssbRLMConfigBitmap-r16");
         if (v.ssb_rlm_config_bitmap_r16) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 64, 64, 64);
         }
     }
     if (v.results_csi_rs_indexes_r16 != null) {
         b.setPath("MeasResultRLFNR_r16_MeasResult_r16_RsIndexResults_r16.resultsCSI-RS-Indexes-r16");
         if (v.results_csi_rs_indexes_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_ResultsPerCSI_RS_IndexList(b, &val.*);
         }
     }
     if (v.csi_rs_rlm_config_bitmap_r16 != null) {
         b.setPath("MeasResultRLFNR_r16_MeasResult_r16_RsIndexResults_r16.csi-rsRLMConfigBitmap-r16");
         if (v.csi_rs_rlm_config_bitmap_r16) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 96, 96, 96);
         }
     }
@@ -121,5 +125,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultRLFNR_r16_MeasRes
 
 pub fn validateImpl(v: *const MeasResultRLFNR_r16_MeasResult_r16_RsIndexResults_r16) runtime.Error!void {
     _ = v;
-    return;
 }

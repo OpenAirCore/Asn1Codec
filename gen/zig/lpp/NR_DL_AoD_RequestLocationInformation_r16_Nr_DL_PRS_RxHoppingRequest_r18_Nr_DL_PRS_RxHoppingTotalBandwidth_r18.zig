@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18_Fr1 = enum(i64) { mhz40 = 0, mhz50 = 1, mhz80 = 2, mhz100 = 3, };
-pub const NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18_Fr2 = enum(i64) { mhz100 = 0, mhz200 = 1, mhz400 = 2, };
 
 // NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18 is a CHOICE type
 pub const NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18 = union(enum) {
+    pub const Fr1Enum = enum(i64) { mhz40 = 0, mhz50 = 1, mhz80 = 2, mhz100 = 3, };
+    pub const Fr2Enum = enum(i64) { mhz100 = 0, mhz200 = 1, mhz400 = 2, };
     none: void,
-    fr1: NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18_Fr1,
-    fr2: NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18_Fr2,
+    fr1: NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18.Fr1Enum,
+    fr2: NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18.Fr2Enum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,29 +37,28 @@ pub const NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r1
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18VariantIndex(v: *const NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .fr1 => 0,
-        .fr2 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18) runtime.Error!void {
     b.setPath("NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .fr1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18.fr1");
             const _enum_int_913: i64 = @intFromEnum(payload);
@@ -69,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AoD_RequestLocationInform
             return;
         },
         .fr2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18.fr2");
             const _enum_int_914: i64 = @intFromEnum(payload);
@@ -87,15 +83,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AoD_RequestLocationIn
     switch (idx) {
         0 => {
             b.setPath("NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18.fr1");
-            var _val: NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18_Fr1 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(4));
-            return .{ .fr1 = _val };
+            return .{ .fr1 = @enumFromInt(try b.decodeEnumerated(4)) };
         },
         1 => {
             b.setPath("NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18.fr2");
-            var _val: NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18_Nr_DL_PRS_RxHoppingTotalBandwidth_r18_Fr2 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(3));
-            return .{ .fr2 = _val };
+            return .{ .fr2 = @enumFromInt(try b.decodeEnumerated(3)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

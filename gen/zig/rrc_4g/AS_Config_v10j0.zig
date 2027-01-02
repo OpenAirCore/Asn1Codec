@@ -34,10 +34,18 @@ pub const AS_Config_v10j0 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config_v10j0) runtime.Error!
     if (v.antenna_info_dedicated_p_cell_v10i0 != null) {
         b.setPath("AS_Config_v10j0.antennaInfoDedicatedPCell-v10i0");
         if (v.antenna_info_dedicated_p_cell_v10i0) |*val| {
-            runtime.ignore(val);
             try internal.encode_AntennaInfoDedicated_v10i0(b, &val.*);
         }
     }
@@ -73,5 +80,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config_v10j0 {
 
 pub fn validateImpl(v: *const AS_Config_v10j0) runtime.Error!void {
     _ = v;
-    return;
 }

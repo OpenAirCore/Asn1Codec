@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RSSI_PeriodicityAndOffset_r16 is a CHOICE type
 pub const RSSI_PeriodicityAndOffset_r16UnknownExtension = struct {
@@ -47,28 +46,22 @@ pub const RSSI_PeriodicityAndOffset_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RSSI_PeriodicityAndOffset_r16VariantIndex(v: *const RSSI_PeriodicityAndOffset_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .sl10 => 0,
-        .sl20 => 1,
-        .sl40 => 2,
-        .sl80 => 3,
-        .sl160 => 4,
-        .sl320 => 5,
-        .s1640 => 6,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RSSI_PeriodicityAndOffset_r16) runtime.Error!void {
     b.setPath("RSSI_PeriodicityAndOffset_r16");
@@ -81,59 +74,52 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RSSI_PeriodicityAndOffset_r16) 
             return;
         },
         .sl10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 7);
             b.setPath("RSSI_PeriodicityAndOffset_r16.sl10");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 9);
+            try b.encodeConstrainedInt(payload, 0, 9);
             return;
         },
         .sl20 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 7);
             b.setPath("RSSI_PeriodicityAndOffset_r16.sl20");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try b.encodeConstrainedInt(payload, 0, 19);
             return;
         },
         .sl40 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 7);
             b.setPath("RSSI_PeriodicityAndOffset_r16.sl40");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try b.encodeConstrainedInt(payload, 0, 39);
             return;
         },
         .sl80 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 7);
             b.setPath("RSSI_PeriodicityAndOffset_r16.sl80");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try b.encodeConstrainedInt(payload, 0, 79);
             return;
         },
         .sl160 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(4, 7);
             b.setPath("RSSI_PeriodicityAndOffset_r16.sl160");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try b.encodeConstrainedInt(payload, 0, 159);
             return;
         },
         .sl320 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(5, 7);
             b.setPath("RSSI_PeriodicityAndOffset_r16.sl320");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 319);
+            try b.encodeConstrainedInt(payload, 0, 319);
             return;
         },
         .s1640 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(6, 7);
             b.setPath("RSSI_PeriodicityAndOffset_r16.s1640");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
     }
@@ -153,45 +139,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RSSI_PeriodicityAndOffset_r
     switch (idx) {
         0 => {
             b.setPath("RSSI_PeriodicityAndOffset_r16.sl10");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 9);
-            return .{ .sl10 = _val };
+            return .{ .sl10 = try b.decodeConstrainedInt(0, 9) };
         },
         1 => {
             b.setPath("RSSI_PeriodicityAndOffset_r16.sl20");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 19);
-            return .{ .sl20 = _val };
+            return .{ .sl20 = try b.decodeConstrainedInt(0, 19) };
         },
         2 => {
             b.setPath("RSSI_PeriodicityAndOffset_r16.sl40");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 39);
-            return .{ .sl40 = _val };
+            return .{ .sl40 = try b.decodeConstrainedInt(0, 39) };
         },
         3 => {
             b.setPath("RSSI_PeriodicityAndOffset_r16.sl80");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 79);
-            return .{ .sl80 = _val };
+            return .{ .sl80 = try b.decodeConstrainedInt(0, 79) };
         },
         4 => {
             b.setPath("RSSI_PeriodicityAndOffset_r16.sl160");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 159);
-            return .{ .sl160 = _val };
+            return .{ .sl160 = try b.decodeConstrainedInt(0, 159) };
         },
         5 => {
             b.setPath("RSSI_PeriodicityAndOffset_r16.sl320");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 319);
-            return .{ .sl320 = _val };
+            return .{ .sl320 = try b.decodeConstrainedInt(0, 319) };
         },
         6 => {
             b.setPath("RSSI_PeriodicityAndOffset_r16.s1640");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .s1640 = _val };
+            return .{ .s1640 = try b.decodeConstrainedInt(0, 639) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCConnectionReconfiguration_v1430_IEs_PerCC_GapIndicationRequest_r14 = enum(i64) { true = 0, };
-
 // RRCConnectionReconfiguration_v1430_IEs is a SEQUENCE type
 pub const RRCConnectionReconfiguration_v1430_IEs = struct {
+    pub const PerCC_GapIndicationRequest_r14Enum = enum(i64) { true = 0, };
     sl_v2_x_config_dedicated_r14: ?root.SL_V2X_ConfigDedicated_r14 = null,
     s_cell_to_add_mod_list_ext_v1430: ?root.SCellToAddModListExt_v1430 = null,
-    per_cc_gap_indication_request_r14: ?RRCConnectionReconfiguration_v1430_IEs_PerCC_GapIndicationRequest_r14 = null,
+    per_cc_gap_indication_request_r14: ?RRCConnectionReconfiguration_v1430_IEs.PerCC_GapIndicationRequest_r14Enum = null,
     system_information_block_type2_dedicated_r14: ?*root.SystemInformationBlockType2 = null,
     system_information_block_type2_dedicated_r14_raw: ?[]const u8 = null,
     system_information_block_type2_dedicated_r14_raw_decode_error: ?runtime.Error = null,
@@ -48,10 +47,18 @@ pub const RRCConnectionReconfiguration_v1430_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -67,21 +74,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionReconfiguration_v1
     if (v.sl_v2_x_config_dedicated_r14 != null) {
         b.setPath("RRCConnectionReconfiguration_v1430_IEs.sl-V2X-ConfigDedicated-r14");
         if (v.sl_v2_x_config_dedicated_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_V2X_ConfigDedicated_r14(b, &val.*);
         }
     }
     if (v.s_cell_to_add_mod_list_ext_v1430 != null) {
         b.setPath("RRCConnectionReconfiguration_v1430_IEs.sCellToAddModListExt-v1430");
         if (v.s_cell_to_add_mod_list_ext_v1430) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellToAddModListExt_v1430(b, &val.*);
         }
     }
     if (v.per_cc_gap_indication_request_r14 != null) {
         b.setPath("RRCConnectionReconfiguration_v1430_IEs.perCC-GapIndicationRequest-r14");
         if (v.per_cc_gap_indication_request_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_50: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_50, 1);
         }
@@ -102,7 +106,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionReconfiguration_v1
     if (v.non_critical_extension != null) {
         b.setPath("RRCConnectionReconfiguration_v1430_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_RRCConnectionReconfiguration_v1510_IEs(b, &val.*);
         }
     }
@@ -171,5 +174,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionReconfiguratio
 
 pub fn validateImpl(v: *const RRCConnectionReconfiguration_v1430_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // FailureReportSCG_NR_r15_PerRA_InfoListNR_r19 is a SEQUENCE type
 pub const FailureReportSCG_NR_r15_PerRA_InfoListNR_r19 = struct {
@@ -36,10 +35,18 @@ pub const FailureReportSCG_NR_r15_PerRA_InfoListNR_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,21 +60,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailureReportSCG_NR_r15_PerRA_I
     if (v.per_ra_info_list_r16 != null) {
         b.setPath("FailureReportSCG_NR_r15_PerRA_InfoListNR_r19.perRA-InfoList-r16");
         if (v.per_ra_info_list_r16) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.per_ra_info_list_v1660 != null) {
         b.setPath("FailureReportSCG_NR_r15_PerRA_InfoListNR_r19.perRA-InfoList-v1660");
         if (v.per_ra_info_list_v1660) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.per_ra_info_list_v1800 != null) {
         b.setPath("FailureReportSCG_NR_r15_PerRA_InfoListNR_r19.perRA-InfoList-v1800");
         if (v.per_ra_info_list_v1800) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -105,5 +109,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailureReportSCG_NR_r15_Per
 
 pub fn validateImpl(v: *const FailureReportSCG_NR_r15_PerRA_InfoListNR_r19) runtime.Error!void {
     _ = v;
-    return;
 }

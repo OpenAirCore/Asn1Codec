@@ -8,12 +8,12 @@ const internal = @import("_internal.zig");
 // UEContextResumeResponseIEsValue is a CHOICE type for UEContextResumeResponseIEs values
 pub const UEContextResumeResponseIEsValue = union(enum) {
     none: void,
-    mme_ue_s1_ap_id: *root.MME_UE_S1AP_ID,
-    enb_ue_s1_ap_id: *root.ENB_UE_S1AP_ID,
-    e_rab_failed_to_resume_list_resume_res: *root.E_RABFailedToResumeListResumeRes,
+    mme_ue_s1_ap_id: root.MME_UE_S1AP_ID,
+    enb_ue_s1_ap_id: root.ENB_UE_S1AP_ID,
+    e_rab_failed_to_resume_list_resume_res: root.E_RABFailedToResumeListResumeRes,
     criticality_diagnostics: *root.CriticalityDiagnostics,
     security_context: *root.SecurityContext,
-    pending_data_indication: *root.PendingDataIndication,
+    pending_data_indication: root.PendingDataIndication,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +40,18 @@ pub const UEContextResumeResponseIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,13 +72,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeResponseIEsValue
     switch (v.*) {
         .none => {},
         .mme_ue_s1_ap_id => |payload| {
-            try internal.encode_MME_UE_S1AP_ID(b, payload);
+            try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
-            try internal.encode_ENB_UE_S1AP_ID(b, payload);
+            try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .e_rab_failed_to_resume_list_resume_res => |payload| {
-            try internal.encode_E_RABFailedToResumeListResumeRes(b, payload);
+            try internal.encode_E_RABFailedToResumeListResumeRes(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
@@ -79,7 +87,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeResponseIEsValue
             try internal.encode_SecurityContext(b, payload);
         },
         .pending_data_indication => |payload| {
-            try internal.encode_PendingDataIndication(b, payload);
+            try internal.encode_PendingDataIndication(b, &payload);
         },
     }
 }
@@ -91,52 +99,26 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEsV
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_MME_UE_S1AP_ID(b);
-            const ptr = try b.create(root.MME_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .mme_ue_s1_ap_id = ptr };
+            return .{ .mme_ue_s1_ap_id = try internal.decode_MME_UE_S1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(b);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .enb_ue_s1_ap_id = ptr };
+            return .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_RABFailedToResumeListResumeRes = undefined;
-            val_tmp = try internal.decode_E_RABFailedToResumeListResumeRes(b);
-            const ptr = try b.create(root.E_RABFailedToResumeListResumeRes);
-            ptr.* = val_tmp;
-            return .{ .e_rab_failed_to_resume_list_resume_res = ptr };
+            return .{ .e_rab_failed_to_resume_list_resume_res = try internal.decode_E_RABFailedToResumeListResumeRes(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SecurityContext = undefined;
-            val_tmp = try internal.decode_SecurityContext(b);
             const ptr = try b.create(root.SecurityContext);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecurityContext(b);
             return .{ .security_context = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PendingDataIndication = undefined;
-            val_tmp = try internal.decode_PendingDataIndication(b);
-            const ptr = try b.create(root.PendingDataIndication);
-            ptr.* = val_tmp;
-            return .{ .pending_data_indication = ptr };
+            return .{ .pending_data_indication = try internal.decode_PendingDataIndication(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

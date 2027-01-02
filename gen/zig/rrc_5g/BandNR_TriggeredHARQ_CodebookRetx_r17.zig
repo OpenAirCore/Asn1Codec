@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const BandNR_TriggeredHARQ_CodebookRetx_r17_MinHARQ_Retx_Offset_r17 = enum(i64) { n_7 = 0, n_5 = 1, n_3 = 2, n_1 = 3, n1 = 4, };
-pub const BandNR_TriggeredHARQ_CodebookRetx_r17_MaxHARQ_Retx_Offset_r17 = enum(i64) { n4 = 0, n6 = 1, n8 = 2, n10 = 3, n12 = 4, n14 = 5, n16 = 6, n18 = 7, n20 = 8, n22 = 9, n24 = 10, };
 
 // BandNR_TriggeredHARQ_CodebookRetx_r17 is a SEQUENCE type
 pub const BandNR_TriggeredHARQ_CodebookRetx_r17 = struct {
-    min_harq_retx_offset_r17: BandNR_TriggeredHARQ_CodebookRetx_r17_MinHARQ_Retx_Offset_r17 = @as(BandNR_TriggeredHARQ_CodebookRetx_r17_MinHARQ_Retx_Offset_r17, .n_7),
-    max_harq_retx_offset_r17: BandNR_TriggeredHARQ_CodebookRetx_r17_MaxHARQ_Retx_Offset_r17 = @as(BandNR_TriggeredHARQ_CodebookRetx_r17_MaxHARQ_Retx_Offset_r17, .n4),
+    pub const MinHARQ_Retx_Offset_r17Enum = enum(i64) { n_7 = 0, n_5 = 1, n_3 = 2, n_1 = 3, n1 = 4, };
+    pub const MaxHARQ_Retx_Offset_r17Enum = enum(i64) { n4 = 0, n6 = 1, n8 = 2, n10 = 3, n12 = 4, n14 = 5, n16 = 6, n18 = 7, n20 = 8, n22 = 9, n24 = 10, };
+    min_harq_retx_offset_r17: BandNR_TriggeredHARQ_CodebookRetx_r17.MinHARQ_Retx_Offset_r17Enum = .n_7,
+    max_harq_retx_offset_r17: BandNR_TriggeredHARQ_CodebookRetx_r17.MaxHARQ_Retx_Offset_r17Enum = .n4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const BandNR_TriggeredHARQ_CodebookRetx_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,5 +78,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandNR_TriggeredHARQ_Codebo
 
 pub fn validateImpl(v: *const BandNR_TriggeredHARQ_CodebookRetx_r17) runtime.Error!void {
     _ = v;
-    return;
 }

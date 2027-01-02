@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SR_SPS_BSR_Config_NB_r15_Setup_SemiPersistSchedIntervalUL_r15 = enum(i64) { sf128 = 0, sf256 = 1, sf512 = 2, sf1024 = 3, sf1280 = 4, sf2048 = 5, sf2560 = 6, sf5120 = 7, };
-
 // SR_SPS_BSR_Config_NB_r15_Setup is a SEQUENCE type
 pub const SR_SPS_BSR_Config_NB_r15_Setup = struct {
+    pub const SemiPersistSchedIntervalUL_r15Enum = enum(i64) { sf128 = 0, sf256 = 1, sf512 = 2, sf1024 = 3, sf1280 = 4, sf2048 = 5, sf2560 = 6, sf5120 = 7, };
     semi_persist_sched_c_rnti_r15: root.C_RNTI = .{},
-    semi_persist_sched_interval_ul_r15: SR_SPS_BSR_Config_NB_r15_Setup_SemiPersistSchedIntervalUL_r15 = @as(SR_SPS_BSR_Config_NB_r15_Setup_SemiPersistSchedIntervalUL_r15, .sf128),
+    semi_persist_sched_interval_ul_r15: SR_SPS_BSR_Config_NB_r15_Setup.SemiPersistSchedIntervalUL_r15Enum = .sf128,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const SR_SPS_BSR_Config_NB_r15_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,5 +77,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SR_SPS_BSR_Config_NB_r15_Se
 
 pub fn validateImpl(v: *const SR_SPS_BSR_Config_NB_r15_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

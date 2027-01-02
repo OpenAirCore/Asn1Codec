@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_Capability_NB_v1700_IEs_CoverageBasedPaging_r17 = enum(i64) { supported = 0, };
-
 // UE_Capability_NB_v1700_IEs is a SEQUENCE type
 pub const UE_Capability_NB_v1700_IEs = struct {
-    coverage_based_paging_r17: ?UE_Capability_NB_v1700_IEs_CoverageBasedPaging_r17 = null,
+    pub const CoverageBasedPaging_r17Enum = enum(i64) { supported = 0, };
+    coverage_based_paging_r17: ?UE_Capability_NB_v1700_IEs.CoverageBasedPaging_r17Enum = null,
     phy_layer_parameters_v1700: root.PhyLayerParameters_NB_v1700 = .{},
     ntn_parameters_r17: ?root.NTN_Parameters_NB_r17 = null,
     non_critical_extension: ?root.UE_Capability_NB_v1710_IEs = null,
@@ -39,10 +38,18 @@ pub const UE_Capability_NB_v1700_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_Capability_NB_v1700_IEs) run
     if (v.coverage_based_paging_r17 != null) {
         b.setPath("UE_Capability_NB_v1700_IEs.coverageBasedPaging-r17");
         if (v.coverage_based_paging_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1513: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1513, 1);
         }
@@ -66,14 +72,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_Capability_NB_v1700_IEs) run
     if (v.ntn_parameters_r17 != null) {
         b.setPath("UE_Capability_NB_v1700_IEs.ntn-Parameters-r17");
         if (v.ntn_parameters_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_NTN_Parameters_NB_r17(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("UE_Capability_NB_v1700_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_Capability_NB_v1710_IEs(b, &val.*);
         }
     }
@@ -113,5 +117,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_Capability_NB_v1700_IEs 
 
 pub fn validateImpl(v: *const UE_Capability_NB_v1700_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

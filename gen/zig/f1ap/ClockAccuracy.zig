@@ -37,44 +37,40 @@ pub const ClockAccuracy = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ClockAccuracyVariantIndex(v: *const ClockAccuracy) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .clock_accuracy_value => 0,
-        .clock_accuracy_index => 1,
-        .choice_extensions => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ClockAccuracy) runtime.Error!void {
     b.setPath("ClockAccuracy");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .clock_accuracy_value => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("ClockAccuracy.clockAccuracyValue");
-            try b.encodeExtensibleInt(@as(i64, payload), 1, 40000000);
+            try b.encodeExtensibleInt(payload, 1, 40000000);
             return;
         },
         .clock_accuracy_index => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("ClockAccuracy.clockAccuracyIndex");
-            try b.encodeExtensibleInt(@as(i64, payload), 32, 47);
+            try b.encodeExtensibleInt(payload, 32, 47);
             return;
         },
         .choice_extensions => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("ClockAccuracy.choice-Extensions");
             try runtime.encodeList(b, root.ClockAccuracy_ExtIEs, payload, 0, -1, false, internal.encode_ClockAccuracy_ExtIEs);
@@ -91,15 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ClockAccuracy {
     switch (idx) {
         0 => {
             b.setPath("ClockAccuracy.clockAccuracyValue");
-            var _val: i64 = undefined;
-            _val = try b.decodeExtensibleInt(1, 40000000);
-            return .{ .clock_accuracy_value = _val };
+            return .{ .clock_accuracy_value = try b.decodeExtensibleInt(1, 40000000) };
         },
         1 => {
             b.setPath("ClockAccuracy.clockAccuracyIndex");
-            var _val: i64 = undefined;
-            _val = try b.decodeExtensibleInt(32, 47);
-            return .{ .clock_accuracy_index = _val };
+            return .{ .clock_accuracy_index = try b.decodeExtensibleInt(32, 47) };
         },
         2 => {
             b.setPath("ClockAccuracy.choice-Extensions");

@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // LBT_Config_r14 is a CHOICE type
 pub const LBT_Config_r14 = union(enum) {
@@ -36,39 +35,37 @@ pub const LBT_Config_r14 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn LBT_Config_r14VariantIndex(v: *const LBT_Config_r14) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .max_energy_detection_threshold_r14 => 0,
-        .energy_detection_threshold_offset_r14 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LBT_Config_r14) runtime.Error!void {
     b.setPath("LBT_Config_r14");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .max_energy_detection_threshold_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("LBT_Config_r14.maxEnergyDetectionThreshold-r14");
-            try b.encodeConstrainedInt(@as(i64, payload), -85, -52);
+            try b.encodeConstrainedInt(payload, -85, -52);
             return;
         },
         .energy_detection_threshold_offset_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("LBT_Config_r14.energyDetectionThresholdOffset-r14");
-            try b.encodeConstrainedInt(@as(i64, payload), -13, 20);
+            try b.encodeConstrainedInt(payload, -13, 20);
             return;
         },
     }
@@ -82,15 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LBT_Config_r14 {
     switch (idx) {
         0 => {
             b.setPath("LBT_Config_r14.maxEnergyDetectionThreshold-r14");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(-85, -52);
-            return .{ .max_energy_detection_threshold_r14 = _val };
+            return .{ .max_energy_detection_threshold_r14 = try b.decodeConstrainedInt(-85, -52) };
         },
         1 => {
             b.setPath("LBT_Config_r14.energyDetectionThresholdOffset-r14");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(-13, 20);
-            return .{ .energy_detection_threshold_offset_r14 = _val };
+            return .{ .energy_detection_threshold_offset_r14 = try b.decodeConstrainedInt(-13, 20) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

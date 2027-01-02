@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // Future_Coverage_Modification_Notification_Cause is an ENUMERATED type
 pub const Future_Coverage_Modification_Notification_Cause = enum(i64) {
@@ -35,13 +33,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Future_Coverage_Modificatio
         const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 2);
-    return switch (_raw) {
-        0 => .coverage,
-        1 => .cell_edge_capacity,
-        2 => .cancel,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 2));
 }
 
 pub fn validateImpl(v: *const Future_Coverage_Modification_Notification_Cause) runtime.Error!void { _ = v; }

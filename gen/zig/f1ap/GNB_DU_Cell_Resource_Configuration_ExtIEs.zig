@@ -37,10 +37,18 @@ pub const GNB_DU_Cell_Resource_Configuration_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const GNB_DU_Cell_Resource_Configuration_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_Cell_Resource_Configuration_ExtIEs) runtime.Error!void {
     b.setPath("GNB_DU_Cell_Resource_Configuration_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_Cell_Resource_Configurat
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Frequency_Domain_HSNA_Configuration_List(child, payload);
+            try internal.encode_Frequency_Domain_HSNA_Configuration_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_Cell_Resource_Configurat
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Child_IAB_Nodes_NA_Resource_List(child, payload);
+            try internal.encode_Child_IAB_Nodes_NA_Resource_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_Cell_Resource_Configurat
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Parent_IAB_Nodes_NA_Resource_Configuration_List(child, payload);
+            try internal.encode_Parent_IAB_Nodes_NA_Resource_Configuration_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_Cell_Resource_Config
     var v: GNB_DU_Cell_Resource_Configuration_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_rBSetConfiguration => {
             b.setPath("GNB_DU_Cell_Resource_Configuration_ExtIEs.extension.RBSetConfiguration");
@@ -111,10 +119,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_Cell_Resource_Config
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RBSetConfiguration = undefined;
-            val_tmp = try internal.decode_RBSetConfiguration(child);
             const ptr = try b.create(root.RBSetConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RBSetConfiguration(child);
             v.extension = .{ .rb_set_configuration = ptr };
         },
         root.ProtocolIEID_id_frequency_Domain_HSNA_Configuration_List => {
@@ -123,11 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_Cell_Resource_Config
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Frequency_Domain_HSNA_Configuration_List = undefined;
-            val_tmp = try internal.decode_Frequency_Domain_HSNA_Configuration_List(child);
-            const ptr = try b.create(root.Frequency_Domain_HSNA_Configuration_List);
-            ptr.* = val_tmp;
-            v.extension = .{ .frequency_domain_hsna_configuration_list = ptr };
+            v.extension = .{ .frequency_domain_hsna_configuration_list = try internal.decode_Frequency_Domain_HSNA_Configuration_List(child) };
         },
         root.ProtocolIEID_id_child_IAB_Nodes_NA_Resource_List => {
             b.setPath("GNB_DU_Cell_Resource_Configuration_ExtIEs.extension.Child_IAB_Nodes_NA_Resource_List");
@@ -135,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_Cell_Resource_Config
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Child_IAB_Nodes_NA_Resource_List = undefined;
-            val_tmp = try internal.decode_Child_IAB_Nodes_NA_Resource_List(child);
-            const ptr = try b.create(root.Child_IAB_Nodes_NA_Resource_List);
-            ptr.* = val_tmp;
-            v.extension = .{ .child_iab_nodes_na_resource_list = ptr };
+            v.extension = .{ .child_iab_nodes_na_resource_list = try internal.decode_Child_IAB_Nodes_NA_Resource_List(child) };
         },
         root.ProtocolIEID_id_Parent_IAB_Nodes_NA_Resource_Configuration_List => {
             b.setPath("GNB_DU_Cell_Resource_Configuration_ExtIEs.extension.Parent_IAB_Nodes_NA_Resource_Configuration_List");
@@ -147,11 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_Cell_Resource_Config
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Parent_IAB_Nodes_NA_Resource_Configuration_List = undefined;
-            val_tmp = try internal.decode_Parent_IAB_Nodes_NA_Resource_Configuration_List(child);
-            const ptr = try b.create(root.Parent_IAB_Nodes_NA_Resource_Configuration_List);
-            ptr.* = val_tmp;
-            v.extension = .{ .parent_iab_nodes_na_resource_configuration_list = ptr };
+            v.extension = .{ .parent_iab_nodes_na_resource_configuration_list = try internal.decode_Parent_IAB_Nodes_NA_Resource_Configuration_List(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -175,7 +169,7 @@ pub fn validateImpl(v: *const GNB_DU_Cell_Resource_Configuration_ExtIEs) runtime
         root.ProtocolIEID_id_frequency_Domain_HSNA_Configuration_List => {
             switch (v.extension) {
                 .frequency_domain_hsna_configuration_list => |payload| {
-                    internal.validate_Frequency_Domain_HSNA_Configuration_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Frequency_Domain_HSNA_Configuration_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -185,7 +179,7 @@ pub fn validateImpl(v: *const GNB_DU_Cell_Resource_Configuration_ExtIEs) runtime
         root.ProtocolIEID_id_child_IAB_Nodes_NA_Resource_List => {
             switch (v.extension) {
                 .child_iab_nodes_na_resource_list => |payload| {
-                    internal.validate_Child_IAB_Nodes_NA_Resource_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Child_IAB_Nodes_NA_Resource_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -195,7 +189,7 @@ pub fn validateImpl(v: *const GNB_DU_Cell_Resource_Configuration_ExtIEs) runtime
         root.ProtocolIEID_id_Parent_IAB_Nodes_NA_Resource_Configuration_List => {
             switch (v.extension) {
                 .parent_iab_nodes_na_resource_configuration_list => |payload| {
-                    internal.validate_Parent_IAB_Nodes_NA_Resource_Configuration_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Parent_IAB_Nodes_NA_Resource_Configuration_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

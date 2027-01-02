@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // ResetType is a CHOICE type
 pub const ResetType = union(enum) {
     none: void,
-    f1_interface: *root.ResetAll,
-    part_of_f1_interface: *root.UE_associatedLogicalF1_ConnectionListRes,
+    f1_interface: root.ResetAll,
+    part_of_f1_interface: root.UE_associatedLogicalF1_ConnectionListRes,
     choice_extension: []root.ResetType_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,44 +37,40 @@ pub const ResetType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ResetTypeVariantIndex(v: *const ResetType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .f1_interface => 0,
-        .part_of_f1_interface => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResetType) runtime.Error!void {
     b.setPath("ResetType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .f1_interface => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("ResetType.f1-Interface");
-            try internal.encode_ResetAll(b, &payload.*);
+            try internal.encode_ResetAll(b, &payload);
             return;
         },
         .part_of_f1_interface => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("ResetType.partOfF1-Interface");
-            try internal.encode_UE_associatedLogicalF1_ConnectionListRes(b, &payload.*);
+            try internal.encode_UE_associatedLogicalF1_ConnectionListRes(b, &payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("ResetType.choice-extension");
             try runtime.encodeList(b, root.ResetType_ExtIEs, payload, 0, -1, false, internal.encode_ResetType_ExtIEs);
@@ -91,19 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResetType {
     switch (idx) {
         0 => {
             b.setPath("ResetType.f1-Interface");
-            var _val: root.ResetAll = undefined;
-            _val = try internal.decode_ResetAll(b);
-            const _ptr = try b.create(root.ResetAll);
-            _ptr.* = _val;
-            return .{ .f1_interface = _ptr };
+            return .{ .f1_interface = try internal.decode_ResetAll(b) };
         },
         1 => {
             b.setPath("ResetType.partOfF1-Interface");
-            var _val: root.UE_associatedLogicalF1_ConnectionListRes = undefined;
-            _val = try internal.decode_UE_associatedLogicalF1_ConnectionListRes(b);
-            const _ptr = try b.create(root.UE_associatedLogicalF1_ConnectionListRes);
-            _ptr.* = _val;
-            return .{ .part_of_f1_interface = _ptr };
+            return .{ .part_of_f1_interface = try internal.decode_UE_associatedLogicalF1_ConnectionListRes(b) };
         },
         2 => {
             b.setPath("ResetType.choice-extension");

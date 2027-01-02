@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14_NMaxResource_r14 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
 
 // MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14 is a SEQUENCE type
 pub const MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14 = struct {
+    pub const NMaxResource_r14Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
     n_max_proc_r14: i64 = 0,
-    n_max_resource_r14: MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14_NMaxResource_r14 = @as(MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14_NMaxResource_r14, .n1),
+    n_max_resource_r14: MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14.NMaxResource_r14Enum = .n1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +35,18 @@ pub const MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +55,7 @@ pub const MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14) runtime.Error!void {
     b.setPath("MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14");
     b.setPath("MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14.nMaxProc-r14");
-    try b.encodeConstrainedInt(@as(i64, v.n_max_proc_r14), 5, 32);
+    try b.encodeConstrainedInt(v.n_max_proc_r14, 5, 32);
     b.setPath("MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14.nMaxResource-r14");
     const _enum_int_1900: i64 = @intFromEnum(v.n_max_resource_r14);
     try b.encodeEnumerated(_enum_int_1900, 4);
@@ -70,5 +76,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_UE_ParametersPerTM_v14
 
 pub fn validateImpl(v: *const MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14) runtime.Error!void {
     _ = v;
-    return;
 }

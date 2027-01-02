@@ -37,44 +37,40 @@ pub const I_RNTI = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn I_RNTIVariantIndex(v: *const I_RNTI) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .i_rnti_full => 0,
-        .i_rnti_short => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const I_RNTI) runtime.Error!void {
     b.setPath("I_RNTI");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .i_rnti_full => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("I_RNTI.i-RNTI-full");
             try b.encodeBitString((payload).data, 40, 40, 40);
             return;
         },
         .i_rnti_short => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("I_RNTI.i-RNTI-short");
             try b.encodeBitString((payload).data, 24, 24, 24);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("I_RNTI.choice-extension");
             try runtime.encodeList(b, root.I_RNTI_ExtIEs, payload, 0, -1, false, internal.encode_I_RNTI_ExtIEs);
@@ -91,15 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!I_RNTI {
     switch (idx) {
         0 => {
             b.setPath("I_RNTI.i-RNTI-full");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(40, 40);
-            return .{ .i_rnti_full = _val };
+            return .{ .i_rnti_full = try b.decodeBitString(40, 40) };
         },
         1 => {
             b.setPath("I_RNTI.i-RNTI-short");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(24, 24);
-            return .{ .i_rnti_short = _val };
+            return .{ .i_rnti_short = try b.decodeBitString(24, 24) };
         },
         2 => {
             b.setPath("I_RNTI.choice-extension");

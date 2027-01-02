@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16_SupportedSpanArrangement_r16 = enum(i64) { aligned_only = 0, aligned_and_non_aligned = 1, };
 
 // CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16 is a SEQUENCE type
 pub const CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16 = struct {
+    pub const SupportedSpanArrangement_r16Enum = enum(i64) { aligned_only = 0, aligned_and_non_aligned = 1, };
     pdcch_blind_detection_ca1_r16: i64 = 0,
     pdcch_blind_detection_ca2_r16: i64 = 0,
-    supported_span_arrangement_r16: CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16_SupportedSpanArrangement_r16 = @as(CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16_SupportedSpanArrangement_r16, .aligned_only),
+    supported_span_arrangement_r16: CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16.SupportedSpanArrangement_r16Enum = .aligned_only,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,9 +56,9 @@ pub const CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16) runtime.Error!void {
     b.setPath("CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16");
     b.setPath("CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16.pdcch-BlindDetectionCA1-r16");
-    try b.encodeConstrainedInt(@as(i64, v.pdcch_blind_detection_ca1_r16), 1, 15);
+    try b.encodeConstrainedInt(v.pdcch_blind_detection_ca1_r16, 1, 15);
     b.setPath("CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16.pdcch-BlindDetectionCA2-r16");
-    try b.encodeConstrainedInt(@as(i64, v.pdcch_blind_detection_ca2_r16), 1, 15);
+    try b.encodeConstrainedInt(v.pdcch_blind_detection_ca2_r16, 1, 15);
     b.setPath("CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16.supportedSpanArrangement-r16");
     const _enum_int_2071: i64 = @intFromEnum(v.supported_span_arrangement_r16);
     try b.encodeEnumerated(_enum_int_2071, 2);
@@ -75,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR_v1610_Pdcch
 
 pub fn validateImpl(v: *const CA_ParametersNR_v1610_Pdcch_BlindDetectionCA_Mixed_r16) runtime.Error!void {
     _ = v;
-    return;
 }

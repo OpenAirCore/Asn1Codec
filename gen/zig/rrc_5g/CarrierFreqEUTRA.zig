@@ -47,10 +47,18 @@ pub const CarrierFreqEUTRA = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,21 +77,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqEUTRA) runtime.Error
     if (v.eutra_multi_band_info_list != null) {
         b.setPath("CarrierFreqEUTRA.eutra-multiBandInfoList");
         if (v.eutra_multi_band_info_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_EUTRA_MultiBandInfoList(b, &val.*);
         }
     }
     if (v.eutra_freq_neigh_cell_list != null) {
         b.setPath("CarrierFreqEUTRA.eutra-FreqNeighCellList");
         if (v.eutra_freq_neigh_cell_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_EUTRA_FreqNeighCellList(b, &val.*);
         }
     }
     if (v.eutra_excluded_cell_list != null) {
         b.setPath("CarrierFreqEUTRA.eutra-ExcludedCellList");
         if (v.eutra_excluded_cell_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_EUTRA_FreqExcludedCellList(b, &val.*);
         }
     }
@@ -94,14 +99,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqEUTRA) runtime.Error
     if (v.cell_reselection_priority != null) {
         b.setPath("CarrierFreqEUTRA.cellReselectionPriority");
         if (v.cell_reselection_priority) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellReselectionPriority(b, &val.*);
         }
     }
     if (v.cell_reselection_sub_priority != null) {
         b.setPath("CarrierFreqEUTRA.cellReselectionSubPriority");
         if (v.cell_reselection_sub_priority) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellReselectionSubPriority(b, &val.*);
         }
     }
@@ -110,15 +113,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqEUTRA) runtime.Error
     b.setPath("CarrierFreqEUTRA.threshX-Low");
     try internal.encode_ReselectionThreshold(b, &v.thresh_x_low);
     b.setPath("CarrierFreqEUTRA.q-RxLevMin");
-    try b.encodeConstrainedInt(@as(i64, v.q_rx_lev_min), -70, -22);
+    try b.encodeConstrainedInt(v.q_rx_lev_min, -70, -22);
     b.setPath("CarrierFreqEUTRA.q-QualMin");
-    try b.encodeConstrainedInt(@as(i64, v.q_qual_min), -34, -3);
+    try b.encodeConstrainedInt(v.q_qual_min, -34, -3);
     b.setPath("CarrierFreqEUTRA.p-MaxEUTRA");
-    try b.encodeConstrainedInt(@as(i64, v.p_max_eutra), -30, 33);
+    try b.encodeConstrainedInt(v.p_max_eutra, -30, 33);
     if (v.thresh_x_q != null) {
         b.setPath("CarrierFreqEUTRA.threshX-Q");
         if (v.thresh_x_q) |*val| {
-            runtime.ignore(val);
             try internal.encode_CarrierFreqEUTRA_ThreshX_Q(b, &val.*);
         }
     }
@@ -193,5 +195,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqEUTRA {
 
 pub fn validateImpl(v: *const CarrierFreqEUTRA) runtime.Error!void {
     _ = v;
-    return;
 }

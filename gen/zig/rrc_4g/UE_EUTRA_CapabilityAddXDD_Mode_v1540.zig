@@ -35,10 +35,18 @@ pub const UE_EUTRA_CapabilityAddXDD_Mode_v1540 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_CapabilityAddXDD_Mode_
     if (v.eutra_5_gc_parameters_r15 != null) {
         b.setPath("UE_EUTRA_CapabilityAddXDD_Mode_v1540.eutra-5GC-Parameters-r15");
         if (v.eutra_5_gc_parameters_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_EUTRA_5GC_Parameters_r15(b, &val.*);
         }
     }
     if (v.irat_parameters_nr_v1540 != null) {
         b.setPath("UE_EUTRA_CapabilityAddXDD_Mode_v1540.irat-ParametersNR-v1540");
         if (v.irat_parameters_nr_v1540) |*val| {
-            runtime.ignore(val);
             try internal.encode_IRAT_ParametersNR_v1540(b, &val.*);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_CapabilityAddXDD_M
 
 pub fn validateImpl(v: *const UE_EUTRA_CapabilityAddXDD_Mode_v1540) runtime.Error!void {
     _ = v;
-    return;
 }

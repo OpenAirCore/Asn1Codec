@@ -37,10 +37,18 @@ pub const M6Configuration_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const M6Configuration_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const M6Configuration_ExtIEs) runtime.Error!void {
     b.setPath("M6Configuration_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const M6Configuration_ExtIEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_M6ReportAmountMDT(child, payload);
+            try internal.encode_M6ReportAmountMDT(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const M6Configuration_ExtIEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ExcessPacketDelayThresholdConfiguration(child, payload);
+            try internal.encode_ExcessPacketDelayThresholdConfiguration(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!M6Configuration_ExtIEs {
     var v: M6Configuration_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_M6ReportAmount => {
             b.setPath("M6Configuration_ExtIEs.extension.M6ReportAmountMDT");
@@ -93,11 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!M6Configuration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.M6ReportAmountMDT = undefined;
-            val_tmp = try internal.decode_M6ReportAmountMDT(child);
-            const ptr = try b.create(root.M6ReportAmountMDT);
-            ptr.* = val_tmp;
-            v.extension = .{ .m6_report_amount_mdt = ptr };
+            v.extension = .{ .m6_report_amount_mdt = try internal.decode_M6ReportAmountMDT(child) };
         },
         root.ProtocolIEID_id_ExcessPacketDelayThresholdConfiguration => {
             b.setPath("M6Configuration_ExtIEs.extension.ExcessPacketDelayThresholdConfiguration");
@@ -105,11 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!M6Configuration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ExcessPacketDelayThresholdConfiguration = undefined;
-            val_tmp = try internal.decode_ExcessPacketDelayThresholdConfiguration(child);
-            const ptr = try b.create(root.ExcessPacketDelayThresholdConfiguration);
-            ptr.* = val_tmp;
-            v.extension = .{ .excess_packet_delay_threshold_configuration = ptr };
+            v.extension = .{ .excess_packet_delay_threshold_configuration = try internal.decode_ExcessPacketDelayThresholdConfiguration(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -123,7 +123,7 @@ pub fn validateImpl(v: *const M6Configuration_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_M6ReportAmount => {
             switch (v.extension) {
                 .m6_report_amount_mdt => |payload| {
-                    internal.validate_M6ReportAmountMDT(payload) catch return error.ConstraintViolation;
+                    internal.validate_M6ReportAmountMDT(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -133,7 +133,7 @@ pub fn validateImpl(v: *const M6Configuration_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_ExcessPacketDelayThresholdConfiguration => {
             switch (v.extension) {
                 .excess_packet_delay_threshold_configuration => |payload| {
-                    internal.validate_ExcessPacketDelayThresholdConfiguration(payload) catch return error.ConstraintViolation;
+                    internal.validate_ExcessPacketDelayThresholdConfiguration(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

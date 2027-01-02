@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PUCCH_ConfigDedicated_v1430_Pucch_NumRepetitionCE_format1_r14 = enum(i64) { r64 = 0, r128 = 1, };
 
 // PUCCH_ConfigDedicated_v1430 is a SEQUENCE type
 pub const PUCCH_ConfigDedicated_v1430 = struct {
-    pucch_num_repetition_ce_format1_r14: ?PUCCH_ConfigDedicated_v1430_Pucch_NumRepetitionCE_format1_r14 = null,
+    pub const Pucch_NumRepetitionCE_format1_r14Enum = enum(i64) { r64 = 0, r128 = 1, };
+    pucch_num_repetition_ce_format1_r14: ?PUCCH_ConfigDedicated_v1430.Pucch_NumRepetitionCE_format1_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const PUCCH_ConfigDedicated_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigDedicated_v1430) ru
     if (v.pucch_num_repetition_ce_format1_r14 != null) {
         b.setPath("PUCCH_ConfigDedicated_v1430.pucch-NumRepetitionCE-format1-r14");
         if (v.pucch_num_repetition_ce_format1_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_418: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_418, 2);
         }
@@ -76,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigDedicated_v1430
 
 pub fn validateImpl(v: *const PUCCH_ConfigDedicated_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

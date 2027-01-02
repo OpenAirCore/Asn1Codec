@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UuRLCChannelQoSInformation_UuControlPlaneTrafficType = enum(i64) { srb0 = 0, srb1 = 1, srb2 = 2, _, };
-
 // UuRLCChannelQoSInformation is a CHOICE type
 pub const UuRLCChannelQoSInformation = union(enum) {
+    pub const UuControlPlaneTrafficTypeEnum = enum(i64) { srb0 = 0, srb1 = 1, srb2 = 2, _, };
     none: void,
     uu_rlc_channel_qo_s: *root.QoSFlowLevelQoSParameters,
-    uu_control_plane_traffic_type: UuRLCChannelQoSInformation_UuControlPlaneTrafficType,
+    uu_control_plane_traffic_type: UuRLCChannelQoSInformation.UuControlPlaneTrafficTypeEnum,
     choice_extension: []root.UuRLCChannelQoSInformation_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,37 +38,34 @@ pub const UuRLCChannelQoSInformation = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UuRLCChannelQoSInformationVariantIndex(v: *const UuRLCChannelQoSInformation) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .uu_rlc_channel_qo_s => 0,
-        .uu_control_plane_traffic_type => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UuRLCChannelQoSInformation) runtime.Error!void {
     b.setPath("UuRLCChannelQoSInformation");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .uu_rlc_channel_qo_s => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("UuRLCChannelQoSInformation.uuRLCChannelQoS");
             try internal.encode_QoSFlowLevelQoSParameters(b, &payload.*);
             return;
         },
         .uu_control_plane_traffic_type => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("UuRLCChannelQoSInformation.uuControlPlaneTrafficType");
             const _enum_int_326: i64 = @intFromEnum(payload);
@@ -83,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UuRLCChannelQoSInformation) run
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("UuRLCChannelQoSInformation.choice-extension");
             try runtime.encodeList(b, root.UuRLCChannelQoSInformation_ExtIEs, payload, 0, -1, false, internal.encode_UuRLCChannelQoSInformation_ExtIEs);
@@ -100,15 +95,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UuRLCChannelQoSInformation 
     switch (idx) {
         0 => {
             b.setPath("UuRLCChannelQoSInformation.uuRLCChannelQoS");
-            var _val: root.QoSFlowLevelQoSParameters = undefined;
-            _val = try internal.decode_QoSFlowLevelQoSParameters(b);
+            const _val = try internal.decode_QoSFlowLevelQoSParameters(b);
             const _ptr = try b.create(root.QoSFlowLevelQoSParameters);
             _ptr.* = _val;
             return .{ .uu_rlc_channel_qo_s = _ptr };
         },
         1 => {
             b.setPath("UuRLCChannelQoSInformation.uuControlPlaneTrafficType");
-            var _val: UuRLCChannelQoSInformation_UuControlPlaneTrafficType = undefined;
+            var _val: UuRLCChannelQoSInformation.UuControlPlaneTrafficTypeEnum = undefined;
             const _ext_val_327 = try b.decodeBoolean();
             if (_ext_val_327) {
                 const _ns_val_328 = try b.decodeNormallySmallLength();

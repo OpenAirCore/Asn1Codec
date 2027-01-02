@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // T_Reordering is an ENUMERATED type
 pub const T_Reordering = enum(i64) {
@@ -68,46 +66,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!T_Reordering {
         const _raw = std.math.add(i64, 36, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 35);
-    return switch (_raw) {
-        0 => .ms0,
-        1 => .ms1,
-        2 => .ms2,
-        3 => .ms4,
-        4 => .ms5,
-        5 => .ms8,
-        6 => .ms10,
-        7 => .ms15,
-        8 => .ms20,
-        9 => .ms30,
-        10 => .ms40,
-        11 => .ms50,
-        12 => .ms60,
-        13 => .ms80,
-        14 => .ms100,
-        15 => .ms120,
-        16 => .ms140,
-        17 => .ms160,
-        18 => .ms180,
-        19 => .ms200,
-        20 => .ms220,
-        21 => .ms240,
-        22 => .ms260,
-        23 => .ms280,
-        24 => .ms300,
-        25 => .ms500,
-        26 => .ms750,
-        27 => .ms1000,
-        28 => .ms1250,
-        29 => .ms1500,
-        30 => .ms1750,
-        31 => .ms2000,
-        32 => .ms2250,
-        33 => .ms2500,
-        34 => .ms2750,
-        35 => .ms3000,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 35));
 }
 
 pub fn validateImpl(v: *const T_Reordering) runtime.Error!void { _ = v; }

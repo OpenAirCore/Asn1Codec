@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ROHC_ContinueROHC = enum(i64) { true = 0, _, };
-
 // ROHC is a SEQUENCE type
 pub const ROHC = struct {
+    pub const ContinueROHCEnum = enum(i64) { true = 0, _, };
     max_cid: i64 = 0,
     rohc_profiles: i64 = 0,
-    continue_rohc: ?ROHC_ContinueROHC = null,
+    continue_rohc: ?ROHC.ContinueROHCEnum = null,
     ie_extensions: ?[]root.ROHC_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +38,18 @@ pub const ROHC = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,13 +60,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ROHC) runtime.Error!void {
     try b.encodeBoolean(v.continue_rohc != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("ROHC.maxCID");
-    try b.encodeExtensibleInt(@as(i64, v.max_cid), 0, 16383);
+    try b.encodeExtensibleInt(v.max_cid, 0, 16383);
     b.setPath("ROHC.rOHC-Profiles");
-    try b.encodeExtensibleInt(@as(i64, v.rohc_profiles), 0, 511);
+    try b.encodeExtensibleInt(v.rohc_profiles, 0, 511);
     if (v.continue_rohc != null) {
         b.setPath("ROHC.continueROHC");
         if (v.continue_rohc) |*val| {
-            runtime.ignore(val);
             const _enum_int_90: i64 = @intFromEnum(val.*);
             if (_enum_int_90 < 1) {
                 try b.encodeBoolean(false);
@@ -73,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ROHC) runtime.Error!void {
     if (v.ie_extensions != null) {
         b.setPath("ROHC.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.ROHC_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ROHC_ExtIEs);
         }
     }
@@ -115,5 +120,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ROHC {
 
 pub fn validateImpl(v: *const ROHC) runtime.Error!void {
     _ = v;
-    return;
 }

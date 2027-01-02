@@ -13,7 +13,7 @@ pub const TRS_ResourceSet_r17_ScramblingID_Info_r17UnknownExtension = struct {
 
 pub const TRS_ResourceSet_r17_ScramblingID_Info_r17 = union(enum) {
     none: void,
-    scrambling_i_dfor_common_r17: *root.ScramblingId,
+    scrambling_i_dfor_common_r17: root.ScramblingId,
     scrambling_i_dper_resource_list_with2_r17: []root.ScramblingId,
     scrambling_i_dper_resource_list_with4_r17: []root.ScramblingId,
     unknown_extension: TRS_ResourceSet_r17_ScramblingID_Info_r17UnknownExtension,
@@ -43,24 +43,22 @@ pub const TRS_ResourceSet_r17_ScramblingID_Info_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn TRS_ResourceSet_r17_ScramblingID_Info_r17VariantIndex(v: *const TRS_ResourceSet_r17_ScramblingID_Info_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .scrambling_i_dfor_common_r17 => 0,
-        .scrambling_i_dper_resource_list_with2_r17 => 1,
-        .scrambling_i_dper_resource_list_with4_r17 => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TRS_ResourceSet_r17_ScramblingID_Info_r17) runtime.Error!void {
     b.setPath("TRS_ResourceSet_r17_ScramblingID_Info_r17");
@@ -73,15 +71,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRS_ResourceSet_r17_ScramblingI
             return;
         },
         .scrambling_i_dfor_common_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("TRS_ResourceSet_r17_ScramblingID_Info_r17.scramblingIDforCommon-r17");
-            try internal.encode_ScramblingId(b, &payload.*);
+            try internal.encode_ScramblingId(b, &payload);
             return;
         },
         .scrambling_i_dper_resource_list_with2_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("TRS_ResourceSet_r17_ScramblingID_Info_r17.scramblingIDperResourceListWith2-r17");
@@ -89,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRS_ResourceSet_r17_ScramblingI
             return;
         },
         .scrambling_i_dper_resource_list_with4_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("TRS_ResourceSet_r17_ScramblingID_Info_r17.scramblingIDperResourceListWith4-r17");
@@ -113,11 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRS_ResourceSet_r17_Scrambl
     switch (idx) {
         0 => {
             b.setPath("TRS_ResourceSet_r17_ScramblingID_Info_r17.scramblingIDforCommon-r17");
-            var _val: root.ScramblingId = undefined;
-            _val = try internal.decode_ScramblingId(b);
-            const _ptr = try b.create(root.ScramblingId);
-            _ptr.* = _val;
-            return .{ .scrambling_i_dfor_common_r17 = _ptr };
+            return .{ .scrambling_i_dfor_common_r17 = try internal.decode_ScramblingId(b) };
         },
         1 => {
             b.setPath("TRS_ResourceSet_r17_ScramblingID_Info_r17.scramblingIDperResourceListWith2-r17");

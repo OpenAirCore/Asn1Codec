@@ -5,21 +5,20 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BandParameters_v1530_Ue_TxAntennaSelection_SRS_1T4R_r15 = enum(i64) { supported = 0, };
-pub const BandParameters_v1530_Ue_TxAntennaSelection_SRS_2T4R_2Pairs_r15 = enum(i64) { supported = 0, };
-pub const BandParameters_v1530_Ue_TxAntennaSelection_SRS_2T4R_3Pairs_r15 = enum(i64) { supported = 0, };
-pub const BandParameters_v1530_Dl_1024QAM_r15 = enum(i64) { supported = 0, };
-pub const BandParameters_v1530_Qcl_TypeC_Operation_r15 = enum(i64) { supported = 0, };
-pub const BandParameters_v1530_Qcl_CRI_BasedCSI_Reporting_r15 = enum(i64) { supported = 0, };
-
 // BandParameters_v1530 is a SEQUENCE type
 pub const BandParameters_v1530 = struct {
-    ue_tx_antenna_selection_srs_1_t4_r_r15: ?BandParameters_v1530_Ue_TxAntennaSelection_SRS_1T4R_r15 = null,
-    ue_tx_antenna_selection_srs_2_t4_r_2_pairs_r15: ?BandParameters_v1530_Ue_TxAntennaSelection_SRS_2T4R_2Pairs_r15 = null,
-    ue_tx_antenna_selection_srs_2_t4_r_3_pairs_r15: ?BandParameters_v1530_Ue_TxAntennaSelection_SRS_2T4R_3Pairs_r15 = null,
-    dl_1024_qam_r15: ?BandParameters_v1530_Dl_1024QAM_r15 = null,
-    qcl_type_c_operation_r15: ?BandParameters_v1530_Qcl_TypeC_Operation_r15 = null,
-    qcl_cri_based_csi_reporting_r15: ?BandParameters_v1530_Qcl_CRI_BasedCSI_Reporting_r15 = null,
+    pub const Ue_TxAntennaSelection_SRS_1T4R_r15Enum = enum(i64) { supported = 0, };
+    pub const Ue_TxAntennaSelection_SRS_2T4R_2Pairs_r15Enum = enum(i64) { supported = 0, };
+    pub const Ue_TxAntennaSelection_SRS_2T4R_3Pairs_r15Enum = enum(i64) { supported = 0, };
+    pub const Dl_1024QAM_r15Enum = enum(i64) { supported = 0, };
+    pub const Qcl_TypeC_Operation_r15Enum = enum(i64) { supported = 0, };
+    pub const Qcl_CRI_BasedCSI_Reporting_r15Enum = enum(i64) { supported = 0, };
+    ue_tx_antenna_selection_srs_1_t4_r_r15: ?BandParameters_v1530.Ue_TxAntennaSelection_SRS_1T4R_r15Enum = null,
+    ue_tx_antenna_selection_srs_2_t4_r_2_pairs_r15: ?BandParameters_v1530.Ue_TxAntennaSelection_SRS_2T4R_2Pairs_r15Enum = null,
+    ue_tx_antenna_selection_srs_2_t4_r_3_pairs_r15: ?BandParameters_v1530.Ue_TxAntennaSelection_SRS_2T4R_3Pairs_r15Enum = null,
+    dl_1024_qam_r15: ?BandParameters_v1530.Dl_1024QAM_r15Enum = null,
+    qcl_type_c_operation_r15: ?BandParameters_v1530.Qcl_TypeC_Operation_r15Enum = null,
+    qcl_cri_based_csi_reporting_r15: ?BandParameters_v1530.Qcl_CRI_BasedCSI_Reporting_r15Enum = null,
     stti_spt_band_parameters_r15: ?root.STTI_SPT_BandParameters_r15 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -47,10 +46,18 @@ pub const BandParameters_v1530 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1530) runtime.E
     if (v.ue_tx_antenna_selection_srs_1_t4_r_r15 != null) {
         b.setPath("BandParameters_v1530.ue-TxAntennaSelection-SRS-1T4R-r15");
         if (v.ue_tx_antenna_selection_srs_1_t4_r_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_885: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_885, 1);
         }
@@ -76,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1530) runtime.E
     if (v.ue_tx_antenna_selection_srs_2_t4_r_2_pairs_r15 != null) {
         b.setPath("BandParameters_v1530.ue-TxAntennaSelection-SRS-2T4R-2Pairs-r15");
         if (v.ue_tx_antenna_selection_srs_2_t4_r_2_pairs_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_886: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_886, 1);
         }
@@ -84,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1530) runtime.E
     if (v.ue_tx_antenna_selection_srs_2_t4_r_3_pairs_r15 != null) {
         b.setPath("BandParameters_v1530.ue-TxAntennaSelection-SRS-2T4R-3Pairs-r15");
         if (v.ue_tx_antenna_selection_srs_2_t4_r_3_pairs_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_887: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_887, 1);
         }
@@ -92,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1530) runtime.E
     if (v.dl_1024_qam_r15 != null) {
         b.setPath("BandParameters_v1530.dl-1024QAM-r15");
         if (v.dl_1024_qam_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_888: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_888, 1);
         }
@@ -100,7 +103,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1530) runtime.E
     if (v.qcl_type_c_operation_r15 != null) {
         b.setPath("BandParameters_v1530.qcl-TypeC-Operation-r15");
         if (v.qcl_type_c_operation_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_889: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_889, 1);
         }
@@ -108,7 +110,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1530) runtime.E
     if (v.qcl_cri_based_csi_reporting_r15 != null) {
         b.setPath("BandParameters_v1530.qcl-CRI-BasedCSI-Reporting-r15");
         if (v.qcl_cri_based_csi_reporting_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_890: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_890, 1);
         }
@@ -116,7 +117,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1530) runtime.E
     if (v.stti_spt_band_parameters_r15 != null) {
         b.setPath("BandParameters_v1530.stti-SPT-BandParameters-r15");
         if (v.stti_spt_band_parameters_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_STTI_SPT_BandParameters_r15(b, &val.*);
         }
     }
@@ -182,5 +182,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParameters_v1530 {
 
 pub fn validateImpl(v: *const BandParameters_v1530) runtime.Error!void {
     _ = v;
-    return;
 }

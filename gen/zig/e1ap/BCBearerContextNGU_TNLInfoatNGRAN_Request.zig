@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // BCBearerContextNGU_TNLInfoatNGRAN_Request is a CHOICE type
 pub const BCBearerContextNGU_TNLInfoatNGRAN_Request = union(enum) {
     none: void,
-    locationindependent: *root.MBSNGUInformationAtNGRAN_Request,
-    locationdependent: *root.MBSNGUInformationAtNGRAN_Request_List,
+    locationindependent: root.MBSNGUInformationAtNGRAN_Request,
+    locationdependent: root.MBSNGUInformationAtNGRAN_Request_List,
     choice_extension: []root.BCBearerContextNGU_TNLInfoatNGRAN_Request_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,44 +37,40 @@ pub const BCBearerContextNGU_TNLInfoatNGRAN_Request = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn BCBearerContextNGU_TNLInfoatNGRAN_RequestVariantIndex(v: *const BCBearerContextNGU_TNLInfoatNGRAN_Request) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .locationindependent => 0,
-        .locationdependent => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BCBearerContextNGU_TNLInfoatNGRAN_Request) runtime.Error!void {
     b.setPath("BCBearerContextNGU_TNLInfoatNGRAN_Request");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .locationindependent => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("BCBearerContextNGU_TNLInfoatNGRAN_Request.locationindependent");
-            try internal.encode_MBSNGUInformationAtNGRAN_Request(b, &payload.*);
+            try internal.encode_MBSNGUInformationAtNGRAN_Request(b, &payload);
             return;
         },
         .locationdependent => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("BCBearerContextNGU_TNLInfoatNGRAN_Request.locationdependent");
-            try internal.encode_MBSNGUInformationAtNGRAN_Request_List(b, &payload.*);
+            try internal.encode_MBSNGUInformationAtNGRAN_Request_List(b, &payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("BCBearerContextNGU_TNLInfoatNGRAN_Request.choice-extension");
             try runtime.encodeList(b, root.BCBearerContextNGU_TNLInfoatNGRAN_Request_ExtIEs, payload, 0, -1, false, internal.encode_BCBearerContextNGU_TNLInfoatNGRAN_Request_ExtIEs);
@@ -91,19 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BCBearerContextNGU_TNLInfoa
     switch (idx) {
         0 => {
             b.setPath("BCBearerContextNGU_TNLInfoatNGRAN_Request.locationindependent");
-            var _val: root.MBSNGUInformationAtNGRAN_Request = undefined;
-            _val = try internal.decode_MBSNGUInformationAtNGRAN_Request(b);
-            const _ptr = try b.create(root.MBSNGUInformationAtNGRAN_Request);
-            _ptr.* = _val;
-            return .{ .locationindependent = _ptr };
+            return .{ .locationindependent = try internal.decode_MBSNGUInformationAtNGRAN_Request(b) };
         },
         1 => {
             b.setPath("BCBearerContextNGU_TNLInfoatNGRAN_Request.locationdependent");
-            var _val: root.MBSNGUInformationAtNGRAN_Request_List = undefined;
-            _val = try internal.decode_MBSNGUInformationAtNGRAN_Request_List(b);
-            const _ptr = try b.create(root.MBSNGUInformationAtNGRAN_Request_List);
-            _ptr.* = _val;
-            return .{ .locationdependent = _ptr };
+            return .{ .locationdependent = try internal.decode_MBSNGUInformationAtNGRAN_Request_List(b) };
         },
         2 => {
             b.setPath("BCBearerContextNGU_TNLInfoatNGRAN_Request.choice-extension");

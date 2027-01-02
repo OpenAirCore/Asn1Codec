@@ -13,13 +13,13 @@ pub const SONtransferCauseUnknownExtension = struct {
 
 pub const SONtransferCause = union(enum) {
     none: void,
-    cell_load_reporting: *root.CellLoadReportingCause,
-    multi_cell_load_reporting: *root.CellLoadReportingCause,
-    event_triggered_cell_load_reporting: *root.CellLoadReportingCause,
-    ho_reporting: *root.HOReportingCause,
-    eutran_cell_activation: *root.CellActivationCause,
-    energy_savings_indication: *root.CellStateIndicationCause,
-    failure_event_reporting: *root.FailureEventReportingCause,
+    cell_load_reporting: root.CellLoadReportingCause,
+    multi_cell_load_reporting: root.CellLoadReportingCause,
+    event_triggered_cell_load_reporting: root.CellLoadReportingCause,
+    ho_reporting: root.HOReportingCause,
+    eutran_cell_activation: root.CellActivationCause,
+    energy_savings_indication: root.CellStateIndicationCause,
+    failure_event_reporting: root.FailureEventReportingCause,
     unknown_extension: SONtransferCauseUnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -47,28 +47,22 @@ pub const SONtransferCause = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SONtransferCauseVariantIndex(v: *const SONtransferCause) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cell_load_reporting => 0,
-        .multi_cell_load_reporting => 1,
-        .event_triggered_cell_load_reporting => 2,
-        .ho_reporting => 3,
-        .eutran_cell_activation => 4,
-        .energy_savings_indication => 5,
-        .failure_event_reporting => 6,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SONtransferCause) runtime.Error!void {
     b.setPath("SONtransferCause");
@@ -81,82 +75,75 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SONtransferCause) runtime.Error
             return;
         },
         .cell_load_reporting => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 1);
             b.setPath("SONtransferCause.cellLoadReporting");
-            try internal.encode_CellLoadReportingCause(b, &payload.*);
+            try internal.encode_CellLoadReportingCause(b, &payload);
             return;
         },
         .multi_cell_load_reporting => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("SONtransferCause.multiCellLoadReporting");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CellLoadReportingCause(child, &payload.*);
+            try internal.encode_CellLoadReportingCause(child, &payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .event_triggered_cell_load_reporting => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("SONtransferCause.eventTriggeredCellLoadReporting");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CellLoadReportingCause(child, &payload.*);
+            try internal.encode_CellLoadReportingCause(child, &payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .ho_reporting => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("SONtransferCause.hOReporting");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_HOReportingCause(child, &payload.*);
+            try internal.encode_HOReportingCause(child, &payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .eutran_cell_activation => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(3);
             b.setPath("SONtransferCause.eutranCellActivation");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CellActivationCause(child, &payload.*);
+            try internal.encode_CellActivationCause(child, &payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .energy_savings_indication => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(4);
             b.setPath("SONtransferCause.energySavingsIndication");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CellStateIndicationCause(child, &payload.*);
+            try internal.encode_CellStateIndicationCause(child, &payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .failure_event_reporting => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(5);
             b.setPath("SONtransferCause.failureEventReporting");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_FailureEventReportingCause(child, &payload.*);
+            try internal.encode_FailureEventReportingCause(child, &payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -179,51 +166,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONtransferCause {
         switch (ext_idx) {
             0 => {
                 b.setPath("SONtransferCause.multiCellLoadReporting");
-                var _val: root.CellLoadReportingCause = undefined;
-                _val = try internal.decode_CellLoadReportingCause(payload);
-                const _ptr = try payload.create(root.CellLoadReportingCause);
-                _ptr.* = _val;
-                return .{ .multi_cell_load_reporting = _ptr };
+                return .{ .multi_cell_load_reporting = try internal.decode_CellLoadReportingCause(payload) };
             },
             1 => {
                 b.setPath("SONtransferCause.eventTriggeredCellLoadReporting");
-                var _val: root.CellLoadReportingCause = undefined;
-                _val = try internal.decode_CellLoadReportingCause(payload);
-                const _ptr = try payload.create(root.CellLoadReportingCause);
-                _ptr.* = _val;
-                return .{ .event_triggered_cell_load_reporting = _ptr };
+                return .{ .event_triggered_cell_load_reporting = try internal.decode_CellLoadReportingCause(payload) };
             },
             2 => {
                 b.setPath("SONtransferCause.hOReporting");
-                var _val: root.HOReportingCause = undefined;
-                _val = try internal.decode_HOReportingCause(payload);
-                const _ptr = try payload.create(root.HOReportingCause);
-                _ptr.* = _val;
-                return .{ .ho_reporting = _ptr };
+                return .{ .ho_reporting = try internal.decode_HOReportingCause(payload) };
             },
             3 => {
                 b.setPath("SONtransferCause.eutranCellActivation");
-                var _val: root.CellActivationCause = undefined;
-                _val = try internal.decode_CellActivationCause(payload);
-                const _ptr = try payload.create(root.CellActivationCause);
-                _ptr.* = _val;
-                return .{ .eutran_cell_activation = _ptr };
+                return .{ .eutran_cell_activation = try internal.decode_CellActivationCause(payload) };
             },
             4 => {
                 b.setPath("SONtransferCause.energySavingsIndication");
-                var _val: root.CellStateIndicationCause = undefined;
-                _val = try internal.decode_CellStateIndicationCause(payload);
-                const _ptr = try payload.create(root.CellStateIndicationCause);
-                _ptr.* = _val;
-                return .{ .energy_savings_indication = _ptr };
+                return .{ .energy_savings_indication = try internal.decode_CellStateIndicationCause(payload) };
             },
             5 => {
                 b.setPath("SONtransferCause.failureEventReporting");
-                var _val: root.FailureEventReportingCause = undefined;
-                _val = try internal.decode_FailureEventReportingCause(payload);
-                const _ptr = try payload.create(root.FailureEventReportingCause);
-                _ptr.* = _val;
-                return .{ .failure_event_reporting = _ptr };
+                return .{ .failure_event_reporting = try internal.decode_FailureEventReportingCause(payload) };
             },
             else => return .{ .unknown_extension = .{ .index = ext_idx, .value = data } },
         }
@@ -232,11 +195,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONtransferCause {
     switch (idx) {
         0 => {
             b.setPath("SONtransferCause.cellLoadReporting");
-            var _val: root.CellLoadReportingCause = undefined;
-            _val = try internal.decode_CellLoadReportingCause(b);
-            const _ptr = try b.create(root.CellLoadReportingCause);
-            _ptr.* = _val;
-            return .{ .cell_load_reporting = _ptr };
+            return .{ .cell_load_reporting = try internal.decode_CellLoadReportingCause(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

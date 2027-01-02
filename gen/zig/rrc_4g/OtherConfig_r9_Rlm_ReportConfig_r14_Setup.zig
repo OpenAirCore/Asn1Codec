@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const OtherConfig_r9_Rlm_ReportConfig_r14_Setup_RlmReportTimer_r14 = enum(i64) { s0 = 0, s0dot5 = 1, s1 = 2, s2 = 3, s5 = 4, s10 = 5, s20 = 6, s30 = 7, s60 = 8, s90 = 9, s120 = 10, s300 = 11, s600 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-pub const OtherConfig_r9_Rlm_ReportConfig_r14_Setup_RlmReportRep_MPDCCH_r14 = enum(i64) { setup = 0, };
 
 // OtherConfig_r9_Rlm_ReportConfig_r14_Setup is a SEQUENCE type
 pub const OtherConfig_r9_Rlm_ReportConfig_r14_Setup = struct {
-    rlm_report_timer_r14: OtherConfig_r9_Rlm_ReportConfig_r14_Setup_RlmReportTimer_r14 = @as(OtherConfig_r9_Rlm_ReportConfig_r14_Setup_RlmReportTimer_r14, .s0),
-    rlm_report_rep_mpdcch_r14: ?OtherConfig_r9_Rlm_ReportConfig_r14_Setup_RlmReportRep_MPDCCH_r14 = null,
+    pub const RlmReportTimer_r14Enum = enum(i64) { s0 = 0, s0dot5 = 1, s1 = 2, s2 = 3, s5 = 4, s10 = 5, s20 = 6, s30 = 7, s60 = 8, s90 = 9, s120 = 10, s300 = 11, s600 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    pub const RlmReportRep_MPDCCH_r14Enum = enum(i64) { setup = 0, };
+    rlm_report_timer_r14: OtherConfig_r9_Rlm_ReportConfig_r14_Setup.RlmReportTimer_r14Enum = .s0,
+    rlm_report_rep_mpdcch_r14: ?OtherConfig_r9_Rlm_ReportConfig_r14_Setup.RlmReportRep_MPDCCH_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const OtherConfig_r9_Rlm_ReportConfig_r14_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_r9_Rlm_ReportConfig
     if (v.rlm_report_rep_mpdcch_r14 != null) {
         b.setPath("OtherConfig_r9_Rlm_ReportConfig_r14_Setup.rlmReportRep-MPDCCH-r14");
         if (v.rlm_report_rep_mpdcch_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_2093: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2093, 1);
         }
@@ -83,5 +88,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherConfig_r9_Rlm_ReportCo
 
 pub fn validateImpl(v: *const OtherConfig_r9_Rlm_ReportConfig_r14_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

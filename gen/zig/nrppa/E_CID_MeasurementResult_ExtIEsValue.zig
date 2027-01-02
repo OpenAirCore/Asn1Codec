@@ -10,7 +10,7 @@ pub const E_CID_MeasurementResult_ExtIEsValue = union(enum) {
     none: void,
     geographical_coordinates: *root.GeographicalCoordinates,
     mobile_trp_location_information: *root.Mobile_TRP_LocationInformation,
-    measured_results_associated_info_list: *root.MeasuredResultsAssociatedInfoList,
+    measured_results_associated_info_list: root.MeasuredResultsAssociatedInfoList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const E_CID_MeasurementResult_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,7 +72,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CID_MeasurementResult_ExtIEsV
             try internal.encode_Mobile_TRP_LocationInformation(b, payload);
         },
         .measured_results_associated_info_list => |payload| {
-            try internal.encode_MeasuredResultsAssociatedInfoList(b, payload);
+            try internal.encode_MeasuredResultsAssociatedInfoList(b, &payload);
         },
     }
 }
@@ -76,28 +84,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CID_MeasurementResult_Ext
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GeographicalCoordinates = undefined;
-            val_tmp = try internal.decode_GeographicalCoordinates(b);
             const ptr = try b.create(root.GeographicalCoordinates);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GeographicalCoordinates(b);
             return .{ .geographical_coordinates = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Mobile_TRP_LocationInformation = undefined;
-            val_tmp = try internal.decode_Mobile_TRP_LocationInformation(b);
             const ptr = try b.create(root.Mobile_TRP_LocationInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Mobile_TRP_LocationInformation(b);
             return .{ .mobile_trp_location_information = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasuredResultsAssociatedInfoList = undefined;
-            val_tmp = try internal.decode_MeasuredResultsAssociatedInfoList(b);
-            const ptr = try b.create(root.MeasuredResultsAssociatedInfoList);
-            ptr.* = val_tmp;
-            return .{ .measured_results_associated_info_list = ptr };
+            return .{ .measured_results_associated_info_list = try internal.decode_MeasuredResultsAssociatedInfoList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

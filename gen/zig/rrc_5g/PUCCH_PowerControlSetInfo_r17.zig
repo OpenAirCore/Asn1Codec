@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUCCH_PowerControlSetInfo_r17_Pucch_ClosedLoopIndex_r17 = enum(i64) { i0 = 0, i1 = 1, };
-
 // PUCCH_PowerControlSetInfo_r17 is a SEQUENCE type
 pub const PUCCH_PowerControlSetInfo_r17 = struct {
+    pub const Pucch_ClosedLoopIndex_r17Enum = enum(i64) { i0 = 0, i1 = 1, };
     pucch_power_control_set_info_id_r17: root.PUCCH_PowerControlSetInfoId_r17 = 0,
     p0_pucch_id_r17: root.P0_PUCCH_Id = 0,
-    pucch_closed_loop_index_r17: PUCCH_PowerControlSetInfo_r17_Pucch_ClosedLoopIndex_r17 = @as(PUCCH_PowerControlSetInfo_r17_Pucch_ClosedLoopIndex_r17, .i0),
+    pucch_closed_loop_index_r17: PUCCH_PowerControlSetInfo_r17.Pucch_ClosedLoopIndex_r17Enum = .i0,
     pucch_pathloss_reference_rs_id_r17: root.PUCCH_PathlossReferenceRS_Id_r17 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +38,18 @@ pub const PUCCH_PowerControlSetInfo_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -80,5 +87,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_PowerControlSetInfo_r
 
 pub fn validateImpl(v: *const PUCCH_PowerControlSetInfo_r17) runtime.Error!void {
     _ = v;
-    return;
 }

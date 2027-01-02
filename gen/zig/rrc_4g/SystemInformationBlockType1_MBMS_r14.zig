@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType1_MBMS_r14_Si_WindowLength_r14 = enum(i64) { ms1 = 0, ms2 = 1, ms5 = 2, ms10 = 3, ms15 = 4, ms20 = 5, ms40 = 6, ms80 = 7, };
-
 // SystemInformationBlockType1_MBMS_r14 is a SEQUENCE type
 pub const SystemInformationBlockType1_MBMS_r14 = struct {
+    pub const Si_WindowLength_r14Enum = enum(i64) { ms1 = 0, ms2 = 1, ms5 = 2, ms10 = 3, ms15 = 4, ms20 = 5, ms40 = 6, ms80 = 7, };
     cell_access_related_info_r14: root.SystemInformationBlockType1_MBMS_r14_CellAccessRelatedInfo_r14 = .{},
     freq_band_indicator_r14: root.FreqBandIndicator_r11 = 0,
     multi_band_info_list_r14: ?root.MultiBandInfoList_r11 = null,
     scheduling_info_list_mbms_r14: root.SchedulingInfoList_MBMS_r14 = &.{},
-    si_window_length_r14: SystemInformationBlockType1_MBMS_r14_Si_WindowLength_r14 = @as(SystemInformationBlockType1_MBMS_r14_Si_WindowLength_r14, .ms1),
+    si_window_length_r14: SystemInformationBlockType1_MBMS_r14.Si_WindowLength_r14Enum = .ms1,
     system_info_value_tag_r14: i64 = 0,
     non_mbsfn_subframe_config_r14: ?root.NonMBSFN_SubframeConfig_r14 = null,
     pdsch_config_common_r14: root.PDSCH_ConfigCommon = .{},
@@ -47,10 +46,18 @@ pub const SystemInformationBlockType1_MBMS_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_MBM
     if (v.multi_band_info_list_r14 != null) {
         b.setPath("SystemInformationBlockType1_MBMS_r14.multiBandInfoList-r14");
         if (v.multi_band_info_list_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_MultiBandInfoList_r11(b, &val.*);
         }
     }
@@ -80,11 +86,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_MBM
     const _enum_int_168: i64 = @intFromEnum(v.si_window_length_r14);
     try b.encodeEnumerated(_enum_int_168, 8);
     b.setPath("SystemInformationBlockType1_MBMS_r14.systemInfoValueTag-r14");
-    try b.encodeConstrainedInt(@as(i64, v.system_info_value_tag_r14), 0, 31);
+    try b.encodeConstrainedInt(v.system_info_value_tag_r14, 0, 31);
     if (v.non_mbsfn_subframe_config_r14 != null) {
         b.setPath("SystemInformationBlockType1_MBMS_r14.nonMBSFN-SubframeConfig-r14");
         if (v.non_mbsfn_subframe_config_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_NonMBSFN_SubframeConfig_r14(b, &val.*);
         }
     }
@@ -93,14 +98,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_MBM
     if (v.system_information_block_type13_r14 != null) {
         b.setPath("SystemInformationBlockType1_MBMS_r14.systemInformationBlockType13-r14");
         if (v.system_information_block_type13_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SystemInformationBlockType13_r9(b, &val.*);
         }
     }
     if (v.cell_access_related_info_list_r14 != null) {
         b.setPath("SystemInformationBlockType1_MBMS_r14.cellAccessRelatedInfoList-r14");
         if (v.cell_access_related_info_list_r14) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.CellAccessRelatedInfo_r14, val.*, 1, 5, false, internal.encode_CellAccessRelatedInfo_r14);
         }
     }
@@ -170,5 +173,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType1_MBMS_r14) runtime.Error!void {
     _ = v;
-    return;
 }

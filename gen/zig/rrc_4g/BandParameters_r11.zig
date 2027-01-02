@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BandParameters_r11_SupportedCSI_Proc_r11 = enum(i64) { n1 = 0, n3 = 1, n4 = 2, };
-
 // BandParameters_r11 is a SEQUENCE type
 pub const BandParameters_r11 = struct {
+    pub const SupportedCSI_Proc_r11Enum = enum(i64) { n1 = 0, n3 = 1, n4 = 2, };
     band_eutra_r11: root.FreqBandIndicator_r11 = 0,
     band_parameters_ul_r11: ?root.BandParametersUL_r10 = null,
     band_parameters_dl_r11: ?root.BandParametersDL_r10 = null,
-    supported_csi_proc_r11: ?BandParameters_r11_SupportedCSI_Proc_r11 = null,
+    supported_csi_proc_r11: ?BandParameters_r11.SupportedCSI_Proc_r11Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const BandParameters_r11 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,21 +65,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_r11) runtime.Err
     if (v.band_parameters_ul_r11 != null) {
         b.setPath("BandParameters_r11.bandParametersUL-r11");
         if (v.band_parameters_ul_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_BandParametersUL_r10(b, &val.*);
         }
     }
     if (v.band_parameters_dl_r11 != null) {
         b.setPath("BandParameters_r11.bandParametersDL-r11");
         if (v.band_parameters_dl_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_BandParametersDL_r10(b, &val.*);
         }
     }
     if (v.supported_csi_proc_r11 != null) {
         b.setPath("BandParameters_r11.supportedCSI-Proc-r11");
         if (v.supported_csi_proc_r11) |*val| {
-            runtime.ignore(val);
             const _enum_int_882: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_882, 3);
         }
@@ -113,5 +117,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParameters_r11 {
 
 pub fn validateImpl(v: *const BandParameters_r11) runtime.Error!void {
     _ = v;
-    return;
 }

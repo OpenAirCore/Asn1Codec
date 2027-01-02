@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PowerRampingParameters_NB_v1450_PowerRampingParametersCE1_r14_PowerRampingStepCE1_r14 = enum(i64) { db0 = 0, db2 = 1, db4 = 2, db6 = 3, };
-pub const PowerRampingParameters_NB_v1450_PowerRampingParametersCE1_r14_PreambleInitialReceivedTargetPowerCE1_r14 = enum(i64) { d_bm_130 = 0, d_bm_128 = 1, d_bm_126 = 2, d_bm_124 = 3, d_bm_122 = 4, d_bm_120 = 5, d_bm_118 = 6, d_bm_116 = 7, d_bm_114 = 8, d_bm_112 = 9, d_bm_110 = 10, d_bm_108 = 11, d_bm_106 = 12, d_bm_104 = 13, d_bm_102 = 14, d_bm_100 = 15, d_bm_98 = 16, d_bm_96 = 17, d_bm_94 = 18, d_bm_92 = 19, d_bm_90 = 20, d_bm_88 = 21, d_bm_86 = 22, d_bm_84 = 23, d_bm_82 = 24, d_bm_80 = 25, };
 
 // PowerRampingParameters_NB_v1450_PowerRampingParametersCE1_r14 is a SEQUENCE type
 pub const PowerRampingParameters_NB_v1450_PowerRampingParametersCE1_r14 = struct {
-    power_ramping_step_ce1_r14: PowerRampingParameters_NB_v1450_PowerRampingParametersCE1_r14_PowerRampingStepCE1_r14 = @as(PowerRampingParameters_NB_v1450_PowerRampingParametersCE1_r14_PowerRampingStepCE1_r14, .db0),
-    preamble_initial_received_target_power_ce1_r14: PowerRampingParameters_NB_v1450_PowerRampingParametersCE1_r14_PreambleInitialReceivedTargetPowerCE1_r14 = @as(PowerRampingParameters_NB_v1450_PowerRampingParametersCE1_r14_PreambleInitialReceivedTargetPowerCE1_r14, .d_bm_130),
+    pub const PowerRampingStepCE1_r14Enum = enum(i64) { db0 = 0, db2 = 1, db4 = 2, db6 = 3, };
+    pub const PreambleInitialReceivedTargetPowerCE1_r14Enum = enum(i64) { d_bm_130 = 0, d_bm_128 = 1, d_bm_126 = 2, d_bm_124 = 3, d_bm_122 = 4, d_bm_120 = 5, d_bm_118 = 6, d_bm_116 = 7, d_bm_114 = 8, d_bm_112 = 9, d_bm_110 = 10, d_bm_108 = 11, d_bm_106 = 12, d_bm_104 = 13, d_bm_102 = 14, d_bm_100 = 15, d_bm_98 = 16, d_bm_96 = 17, d_bm_94 = 18, d_bm_92 = 19, d_bm_90 = 20, d_bm_88 = 21, d_bm_86 = 22, d_bm_84 = 23, d_bm_82 = 24, d_bm_80 = 25, };
+    power_ramping_step_ce1_r14: PowerRampingParameters_NB_v1450_PowerRampingParametersCE1_r14.PowerRampingStepCE1_r14Enum = .db0,
+    preamble_initial_received_target_power_ce1_r14: PowerRampingParameters_NB_v1450_PowerRampingParametersCE1_r14.PreambleInitialReceivedTargetPowerCE1_r14Enum = .d_bm_130,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const PowerRampingParameters_NB_v1450_PowerRampingParametersCE1_r14 = struct
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,5 +78,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PowerRampingParameters_NB_v
 
 pub fn validateImpl(v: *const PowerRampingParameters_NB_v1450_PowerRampingParametersCE1_r14) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -37,10 +37,18 @@ pub const PDCP_Configuration_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PDCP_Configuration_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Configuration_ExtIEs) runtime.Error!void {
     b.setPath("PDCP_Configuration_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Configuration_ExtIEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDCP_StatusReportIndication(child, payload);
+            try internal.encode_PDCP_StatusReportIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Configuration_ExtIEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AdditionalPDCPduplicationInformation(child, payload);
+            try internal.encode_AdditionalPDCPduplicationInformation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Configuration_ExtIEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DiscardTimerExtended(child, payload);
+            try internal.encode_DiscardTimerExtended(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Configuration_ExtIEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PSIbasedDiscardTimer(child, payload);
+            try internal.encode_PSIbasedDiscardTimer(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Configuration_ExtIEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDCPSNGapReport(child, payload);
+            try internal.encode_PDCPSNGapReport(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Configuration_ExtIEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Remaining_time_based_rLC_threshold(child, payload);
+            try internal.encode_Remaining_time_based_rLC_threshold(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -139,7 +147,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEs {
     var v: PDCP_Configuration_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_PDCP_StatusReportIndication => {
             b.setPath("PDCP_Configuration_ExtIEs.extension.PDCP_StatusReportIndication");
@@ -147,11 +155,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDCP_StatusReportIndication = undefined;
-            val_tmp = try internal.decode_PDCP_StatusReportIndication(child);
-            const ptr = try b.create(root.PDCP_StatusReportIndication);
-            ptr.* = val_tmp;
-            v.extension = .{ .pdcp_status_report_indication = ptr };
+            v.extension = .{ .pdcp_status_report_indication = try internal.decode_PDCP_StatusReportIndication(child) };
         },
         root.ProtocolIEID_id_AdditionalPDCPduplicationInformation => {
             b.setPath("PDCP_Configuration_ExtIEs.extension.AdditionalPDCPduplicationInformation");
@@ -159,11 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AdditionalPDCPduplicationInformation = undefined;
-            val_tmp = try internal.decode_AdditionalPDCPduplicationInformation(child);
-            const ptr = try b.create(root.AdditionalPDCPduplicationInformation);
-            ptr.* = val_tmp;
-            v.extension = .{ .additional_pdc_pduplication_information = ptr };
+            v.extension = .{ .additional_pdc_pduplication_information = try internal.decode_AdditionalPDCPduplicationInformation(child) };
         },
         root.ProtocolIEID_id_EHC_Parameters => {
             b.setPath("PDCP_Configuration_ExtIEs.extension.EHC_Parameters");
@@ -171,10 +171,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.EHC_Parameters = undefined;
-            val_tmp = try internal.decode_EHC_Parameters(child);
             const ptr = try b.create(root.EHC_Parameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EHC_Parameters(child);
             v.extension = .{ .ehc_parameters = ptr };
         },
         root.ProtocolIEID_id_UDC_Parameters => {
@@ -183,10 +181,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UDC_Parameters = undefined;
-            val_tmp = try internal.decode_UDC_Parameters(child);
             const ptr = try b.create(root.UDC_Parameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UDC_Parameters(child);
             v.extension = .{ .udc_parameters = ptr };
         },
         root.ProtocolIEID_id_DiscardTimerExtended => {
@@ -195,11 +191,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DiscardTimerExtended = undefined;
-            val_tmp = try internal.decode_DiscardTimerExtended(child);
-            const ptr = try b.create(root.DiscardTimerExtended);
-            ptr.* = val_tmp;
-            v.extension = .{ .discard_timer_extended = ptr };
+            v.extension = .{ .discard_timer_extended = try internal.decode_DiscardTimerExtended(child) };
         },
         root.ProtocolIEID_id_PSIbasedDiscardTimer => {
             b.setPath("PDCP_Configuration_ExtIEs.extension.PSIbasedDiscardTimer");
@@ -207,11 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PSIbasedDiscardTimer = undefined;
-            val_tmp = try internal.decode_PSIbasedDiscardTimer(child);
-            const ptr = try b.create(root.PSIbasedDiscardTimer);
-            ptr.* = val_tmp;
-            v.extension = .{ .ps_ibased_discard_timer = ptr };
+            v.extension = .{ .ps_ibased_discard_timer = try internal.decode_PSIbasedDiscardTimer(child) };
         },
         root.ProtocolIEID_id_PDCPSNGapReport => {
             b.setPath("PDCP_Configuration_ExtIEs.extension.PDCPSNGapReport");
@@ -219,11 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDCPSNGapReport = undefined;
-            val_tmp = try internal.decode_PDCPSNGapReport(child);
-            const ptr = try b.create(root.PDCPSNGapReport);
-            ptr.* = val_tmp;
-            v.extension = .{ .pdcpsn_gap_report = ptr };
+            v.extension = .{ .pdcpsn_gap_report = try internal.decode_PDCPSNGapReport(child) };
         },
         root.ProtocolIEID_id_Remaining_time_based_rLC_retransmission_threshold => {
             b.setPath("PDCP_Configuration_ExtIEs.extension.Remaining_time_based_rLC_threshold");
@@ -231,11 +215,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Remaining_time_based_rLC_threshold = undefined;
-            val_tmp = try internal.decode_Remaining_time_based_rLC_threshold(child);
-            const ptr = try b.create(root.Remaining_time_based_rLC_threshold);
-            ptr.* = val_tmp;
-            v.extension = .{ .remaining_time_based_r_lc_threshold = ptr };
+            v.extension = .{ .remaining_time_based_r_lc_threshold = try internal.decode_Remaining_time_based_rLC_threshold(child) };
         },
         root.ProtocolIEID_id_Remaining_time_based_rLC_polling_threshold => {
             b.setPath("PDCP_Configuration_ExtIEs.extension.Remaining_time_based_rLC_threshold");
@@ -243,11 +223,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Remaining_time_based_rLC_threshold = undefined;
-            val_tmp = try internal.decode_Remaining_time_based_rLC_threshold(child);
-            const ptr = try b.create(root.Remaining_time_based_rLC_threshold);
-            ptr.* = val_tmp;
-            v.extension = .{ .remaining_time_based_r_lc_threshold = ptr };
+            v.extension = .{ .remaining_time_based_r_lc_threshold = try internal.decode_Remaining_time_based_rLC_threshold(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -261,7 +237,7 @@ pub fn validateImpl(v: *const PDCP_Configuration_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_PDCP_StatusReportIndication => {
             switch (v.extension) {
                 .pdcp_status_report_indication => |payload| {
-                    internal.validate_PDCP_StatusReportIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDCP_StatusReportIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -271,7 +247,7 @@ pub fn validateImpl(v: *const PDCP_Configuration_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_AdditionalPDCPduplicationInformation => {
             switch (v.extension) {
                 .additional_pdc_pduplication_information => |payload| {
-                    internal.validate_AdditionalPDCPduplicationInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_AdditionalPDCPduplicationInformation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -301,7 +277,7 @@ pub fn validateImpl(v: *const PDCP_Configuration_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_DiscardTimerExtended => {
             switch (v.extension) {
                 .discard_timer_extended => |payload| {
-                    internal.validate_DiscardTimerExtended(payload) catch return error.ConstraintViolation;
+                    internal.validate_DiscardTimerExtended(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -311,7 +287,7 @@ pub fn validateImpl(v: *const PDCP_Configuration_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_PSIbasedDiscardTimer => {
             switch (v.extension) {
                 .ps_ibased_discard_timer => |payload| {
-                    internal.validate_PSIbasedDiscardTimer(payload) catch return error.ConstraintViolation;
+                    internal.validate_PSIbasedDiscardTimer(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -321,7 +297,7 @@ pub fn validateImpl(v: *const PDCP_Configuration_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_PDCPSNGapReport => {
             switch (v.extension) {
                 .pdcpsn_gap_report => |payload| {
-                    internal.validate_PDCPSNGapReport(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDCPSNGapReport(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -331,7 +307,7 @@ pub fn validateImpl(v: *const PDCP_Configuration_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_Remaining_time_based_rLC_retransmission_threshold => {
             switch (v.extension) {
                 .remaining_time_based_r_lc_threshold => |payload| {
-                    internal.validate_Remaining_time_based_rLC_threshold(payload) catch return error.ConstraintViolation;
+                    internal.validate_Remaining_time_based_rLC_threshold(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -341,7 +317,7 @@ pub fn validateImpl(v: *const PDCP_Configuration_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_Remaining_time_based_rLC_polling_threshold => {
             switch (v.extension) {
                 .remaining_time_based_r_lc_threshold => |payload| {
-                    internal.validate_Remaining_time_based_rLC_threshold(payload) catch return error.ConstraintViolation;
+                    internal.validate_Remaining_time_based_rLC_threshold(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

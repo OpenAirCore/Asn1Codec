@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_Harq_TxProcessModeTwoSidelink_r17 = enum(i64) { n8 = 0, n16 = 1, };
-pub const BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_ExtendedCP_Mode2Random_r17 = enum(i64) { supported = 0, };
-pub const BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_Dl_openLoopPC_Sidelink_r17 = enum(i64) { supported = 0, };
-
 // BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17 is a SEQUENCE type
 pub const BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17 = struct {
-    harq_tx_process_mode_two_sidelink_r17: BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_Harq_TxProcessModeTwoSidelink_r17 = @as(BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_Harq_TxProcessModeTwoSidelink_r17, .n8),
+    pub const Harq_TxProcessModeTwoSidelink_r17Enum = enum(i64) { n8 = 0, n16 = 1, };
+    pub const ExtendedCP_Mode2Random_r17Enum = enum(i64) { supported = 0, };
+    pub const Dl_openLoopPC_Sidelink_r17Enum = enum(i64) { supported = 0, };
+    harq_tx_process_mode_two_sidelink_r17: BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17.Harq_TxProcessModeTwoSidelink_r17Enum = .n8,
     scs_cp_pattern_tx_sidelink_mode_two_r17: ?root.BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_Scs_CP_PatternTxSidelinkModeTwo_r17 = null,
-    extended_cp_mode2_random_r17: ?BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_ExtendedCP_Mode2Random_r17 = null,
-    dl_open_loop_pc_sidelink_r17: ?BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_Dl_openLoopPC_Sidelink_r17 = null,
+    extended_cp_mode2_random_r17: ?BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17.ExtendedCP_Mode2Random_r17Enum = null,
+    dl_open_loop_pc_sidelink_r17: ?BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17.Dl_openLoopPC_Sidelink_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +40,18 @@ pub const BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17 = st
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,14 +68,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16_Sl_Transmissio
     if (v.scs_cp_pattern_tx_sidelink_mode_two_r17 != null) {
         b.setPath("BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17.scs-CP-PatternTxSidelinkModeTwo-r17");
         if (v.scs_cp_pattern_tx_sidelink_mode_two_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17_Scs_CP_PatternTxSidelinkModeTwo_r17(b, &val.*);
         }
     }
     if (v.extended_cp_mode2_random_r17 != null) {
         b.setPath("BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17.extendedCP-Mode2Random-r17");
         if (v.extended_cp_mode2_random_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2321: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2321, 1);
         }
@@ -76,7 +81,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16_Sl_Transmissio
     if (v.dl_open_loop_pc_sidelink_r17 != null) {
         b.setPath("BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17.dl-openLoopPC-Sidelink-r17");
         if (v.dl_open_loop_pc_sidelink_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2322: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2322, 1);
         }
@@ -117,5 +121,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16_Sl_Transmi
 
 pub fn validateImpl(v: *const BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17) runtime.Error!void {
     _ = v;
-    return;
 }

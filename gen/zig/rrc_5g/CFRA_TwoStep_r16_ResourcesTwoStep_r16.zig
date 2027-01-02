@@ -35,10 +35,18 @@ pub const CFRA_TwoStep_r16_ResourcesTwoStep_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +57,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CFRA_TwoStep_r16_ResourcesTwoSt
     b.setPath("CFRA_TwoStep_r16_ResourcesTwoStep_r16.ssb-ResourceList");
     try runtime.encodeList(b, root.CFRA_SSB_Resource, v.ssb_resource_list, 1, 64, false, internal.encode_CFRA_SSB_Resource);
     b.setPath("CFRA_TwoStep_r16_ResourcesTwoStep_r16.ra-ssb-OccasionMaskIndex");
-    try b.encodeConstrainedInt(@as(i64, v.ra_ssb_occasion_mask_index), 0, 15);
+    try b.encodeConstrainedInt(v.ra_ssb_occasion_mask_index, 0, 15);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CFRA_TwoStep_r16_ResourcesTwoStep_r16 {
@@ -67,5 +75,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CFRA_TwoStep_r16_ResourcesT
 
 pub fn validateImpl(v: *const CFRA_TwoStep_r16_ResourcesTwoStep_r16) runtime.Error!void {
     _ = v;
-    return;
 }

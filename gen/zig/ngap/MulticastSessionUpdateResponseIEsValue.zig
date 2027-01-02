@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const MulticastSessionUpdateResponseIEsValue = union(enum) {
     none: void,
     mbs_session_id: *root.MBS_SessionID,
-    mbs_area_session_id: *root.MBS_AreaSessionID,
+    mbs_area_session_id: root.MBS_AreaSessionID,
     criticality_diagnostics: *root.CriticalityDiagnostics,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +37,18 @@ pub const MulticastSessionUpdateResponseIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,7 +69,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastSessionUpdateResponseI
             try internal.encode_MBS_SessionID(b, payload);
         },
         .mbs_area_session_id => |payload| {
-            try internal.encode_MBS_AreaSessionID(b, payload);
+            try internal.encode_MBS_AreaSessionID(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
@@ -76,27 +84,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastSessionUpdateRespo
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_SessionID = undefined;
-            val_tmp = try internal.decode_MBS_SessionID(b);
             const ptr = try b.create(root.MBS_SessionID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBS_SessionID(b);
             return .{ .mbs_session_id = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_AreaSessionID = undefined;
-            val_tmp = try internal.decode_MBS_AreaSessionID(b);
-            const ptr = try b.create(root.MBS_AreaSessionID);
-            ptr.* = val_tmp;
-            return .{ .mbs_area_session_id = ptr };
+            return .{ .mbs_area_session_id = try internal.decode_MBS_AreaSessionID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const ReportProximityConfig_r9_ProximityIndicationEUTRA_r9 = enum(i64) { enabled = 0, };
-pub const ReportProximityConfig_r9_ProximityIndicationUTRA_r9 = enum(i64) { enabled = 0, };
 
 // ReportProximityConfig_r9 is a SEQUENCE type
 pub const ReportProximityConfig_r9 = struct {
-    proximity_indication_eutra_r9: ?ReportProximityConfig_r9_ProximityIndicationEUTRA_r9 = null,
-    proximity_indication_utra_r9: ?ReportProximityConfig_r9_ProximityIndicationUTRA_r9 = null,
+    pub const ProximityIndicationEUTRA_r9Enum = enum(i64) { enabled = 0, };
+    pub const ProximityIndicationUTRA_r9Enum = enum(i64) { enabled = 0, };
+    proximity_indication_eutra_r9: ?ReportProximityConfig_r9.ProximityIndicationEUTRA_r9Enum = null,
+    proximity_indication_utra_r9: ?ReportProximityConfig_r9.ProximityIndicationUTRA_r9Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const ReportProximityConfig_r9 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportProximityConfig_r9) runti
     if (v.proximity_indication_eutra_r9 != null) {
         b.setPath("ReportProximityConfig_r9.proximityIndicationEUTRA-r9");
         if (v.proximity_indication_eutra_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_640: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_640, 1);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportProximityConfig_r9) runti
     if (v.proximity_indication_utra_r9 != null) {
         b.setPath("ReportProximityConfig_r9.proximityIndicationUTRA-r9");
         if (v.proximity_indication_utra_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_641: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_641, 1);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportProximityConfig_r9 {
 
 pub fn validateImpl(v: *const ReportProximityConfig_r9) runtime.Error!void {
     _ = v;
-    return;
 }

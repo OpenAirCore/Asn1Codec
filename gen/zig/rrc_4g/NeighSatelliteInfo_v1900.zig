@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NeighSatelliteInfo_v1900_Sf_OperationModeNeigh_r19 = enum(i64) { true = 0, };
-
 // NeighSatelliteInfo_v1900 is a SEQUENCE type
 pub const NeighSatelliteInfo_v1900 = struct {
-    sf_operation_mode_neigh_r19: ?NeighSatelliteInfo_v1900_Sf_OperationModeNeigh_r19 = null,
+    pub const Sf_OperationModeNeigh_r19Enum = enum(i64) { true = 0, };
+    sf_operation_mode_neigh_r19: ?NeighSatelliteInfo_v1900.Sf_OperationModeNeigh_r19Enum = null,
     t_mode_switching_neigh_r19: ?root.TimeOffsetUTC_r17 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +36,18 @@ pub const NeighSatelliteInfo_v1900 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeighSatelliteInfo_v1900) runti
     if (v.sf_operation_mode_neigh_r19 != null) {
         b.setPath("NeighSatelliteInfo_v1900.sf-OperationModeNeigh-r19");
         if (v.sf_operation_mode_neigh_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_286: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_286, 1);
         }
@@ -61,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeighSatelliteInfo_v1900) runti
     if (v.t_mode_switching_neigh_r19 != null) {
         b.setPath("NeighSatelliteInfo_v1900.t-ModeSwitchingNeigh-r19");
         if (v.t_mode_switching_neigh_r19) |*val| {
-            runtime.ignore(val);
             try internal.encode_TimeOffsetUTC_r17(b, &val.*);
         }
     }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeighSatelliteInfo_v1900 {
 
 pub fn validateImpl(v: *const NeighSatelliteInfo_v1900) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,28 +5,27 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const GapConfig_r17_GapType_r17 = enum(i64) { per_ue = 0, per_fr1 = 1, per_fr2 = 2, };
-pub const GapConfig_r17_Mgl_r17 = enum(i64) { ms1 = 0, ms1dot5 = 1, ms2 = 2, ms3 = 3, ms3dot5 = 4, ms4 = 5, ms5 = 6, ms5dot5 = 7, ms6 = 8, ms10 = 9, ms20 = 10, };
-pub const GapConfig_r17_Mgrp_r17 = enum(i64) { ms20 = 0, ms40 = 1, ms80 = 2, ms160 = 3, };
-pub const GapConfig_r17_Mgta_r17 = enum(i64) { ms0 = 0, ms0dot25 = 1, ms0dot5 = 2, ms0dot75 = 3, };
-pub const GapConfig_r17_RefServCellIndicator_r17 = enum(i64) { p_cell = 0, ps_cell = 1, mcg_fr2 = 2, };
-pub const GapConfig_r17_PreConfigInd_r17 = enum(i64) { true = 0, };
-pub const GapConfig_r17_NcsgInd_r17 = enum(i64) { true = 0, };
-pub const GapConfig_r17_GapAssociationPRS_r17 = enum(i64) { true = 0, };
-
 // GapConfig_r17 is a SEQUENCE type
 pub const GapConfig_r17 = struct {
+    pub const GapType_r17Enum = enum(i64) { per_ue = 0, per_fr1 = 1, per_fr2 = 2, };
+    pub const Mgl_r17Enum = enum(i64) { ms1 = 0, ms1dot5 = 1, ms2 = 2, ms3 = 3, ms3dot5 = 4, ms4 = 5, ms5 = 6, ms5dot5 = 7, ms6 = 8, ms10 = 9, ms20 = 10, };
+    pub const Mgrp_r17Enum = enum(i64) { ms20 = 0, ms40 = 1, ms80 = 2, ms160 = 3, };
+    pub const Mgta_r17Enum = enum(i64) { ms0 = 0, ms0dot25 = 1, ms0dot5 = 2, ms0dot75 = 3, };
+    pub const RefServCellIndicator_r17Enum = enum(i64) { p_cell = 0, ps_cell = 1, mcg_fr2 = 2, };
+    pub const PreConfigInd_r17Enum = enum(i64) { true = 0, };
+    pub const NcsgInd_r17Enum = enum(i64) { true = 0, };
+    pub const GapAssociationPRS_r17Enum = enum(i64) { true = 0, };
     meas_gap_id_r17: root.MeasGapId_r17 = 0,
-    gap_type_r17: GapConfig_r17_GapType_r17 = @as(GapConfig_r17_GapType_r17, .per_ue),
+    gap_type_r17: GapConfig_r17.GapType_r17Enum = .per_ue,
     gap_offset_r17: i64 = 0,
-    mgl_r17: GapConfig_r17_Mgl_r17 = @as(GapConfig_r17_Mgl_r17, .ms1),
-    mgrp_r17: GapConfig_r17_Mgrp_r17 = @as(GapConfig_r17_Mgrp_r17, .ms20),
-    mgta_r17: GapConfig_r17_Mgta_r17 = @as(GapConfig_r17_Mgta_r17, .ms0),
-    ref_serv_cell_indicator_r17: ?GapConfig_r17_RefServCellIndicator_r17 = null,
+    mgl_r17: GapConfig_r17.Mgl_r17Enum = .ms1,
+    mgrp_r17: GapConfig_r17.Mgrp_r17Enum = .ms20,
+    mgta_r17: GapConfig_r17.Mgta_r17Enum = .ms0,
+    ref_serv_cell_indicator_r17: ?GapConfig_r17.RefServCellIndicator_r17Enum = null,
     ref_fr2_serv_cell_async_ca_r17: ?root.ServCellIndex = null,
-    pre_config_ind_r17: ?GapConfig_r17_PreConfigInd_r17 = null,
-    ncsg_ind_r17: ?GapConfig_r17_NcsgInd_r17 = null,
-    gap_association_prs_r17: ?GapConfig_r17_GapAssociationPRS_r17 = null,
+    pre_config_ind_r17: ?GapConfig_r17.PreConfigInd_r17Enum = null,
+    ncsg_ind_r17: ?GapConfig_r17.NcsgInd_r17Enum = null,
+    gap_association_prs_r17: ?GapConfig_r17.GapAssociationPRS_r17Enum = null,
     gap_sharing_r17: ?root.MeasGapSharingScheme = null,
     gap_priority_r17: ?root.GapPriority_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -58,10 +57,18 @@ pub const GapConfig_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -84,7 +91,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GapConfig_r17) runtime.Error!vo
     const _enum_int_313: i64 = @intFromEnum(v.gap_type_r17);
     try b.encodeEnumerated(_enum_int_313, 3);
     b.setPath("GapConfig_r17.gapOffset-r17");
-    try b.encodeConstrainedInt(@as(i64, v.gap_offset_r17), 0, 159);
+    try b.encodeConstrainedInt(v.gap_offset_r17, 0, 159);
     b.setPath("GapConfig_r17.mgl-r17");
     const _enum_int_314: i64 = @intFromEnum(v.mgl_r17);
     try b.encodeEnumerated(_enum_int_314, 11);
@@ -97,7 +104,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GapConfig_r17) runtime.Error!vo
     if (v.ref_serv_cell_indicator_r17 != null) {
         b.setPath("GapConfig_r17.refServCellIndicator-r17");
         if (v.ref_serv_cell_indicator_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_317: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_317, 3);
         }
@@ -105,14 +111,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GapConfig_r17) runtime.Error!vo
     if (v.ref_fr2_serv_cell_async_ca_r17 != null) {
         b.setPath("GapConfig_r17.refFR2-ServCellAsyncCA-r17");
         if (v.ref_fr2_serv_cell_async_ca_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_ServCellIndex(b, &val.*);
         }
     }
     if (v.pre_config_ind_r17 != null) {
         b.setPath("GapConfig_r17.preConfigInd-r17");
         if (v.pre_config_ind_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_318: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_318, 1);
         }
@@ -120,7 +124,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GapConfig_r17) runtime.Error!vo
     if (v.ncsg_ind_r17 != null) {
         b.setPath("GapConfig_r17.ncsgInd-r17");
         if (v.ncsg_ind_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_319: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_319, 1);
         }
@@ -128,7 +131,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GapConfig_r17) runtime.Error!vo
     if (v.gap_association_prs_r17 != null) {
         b.setPath("GapConfig_r17.gapAssociationPRS-r17");
         if (v.gap_association_prs_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_320: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_320, 1);
         }
@@ -136,14 +138,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GapConfig_r17) runtime.Error!vo
     if (v.gap_sharing_r17 != null) {
         b.setPath("GapConfig_r17.gapSharing-r17");
         if (v.gap_sharing_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasGapSharingScheme(b, &val.*);
         }
     }
     if (v.gap_priority_r17 != null) {
         b.setPath("GapConfig_r17.gapPriority-r17");
         if (v.gap_priority_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_GapPriority_r17(b, &val.*);
         }
     }
@@ -155,12 +155,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GapConfig_r17) runtime.Error!vo
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -250,7 +245,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GapConfig_r17 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -260,7 +255,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GapConfig_r17 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -272,5 +266,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GapConfig_r17 {
 
 pub fn validateImpl(v: *const GapConfig_r17) runtime.Error!void {
     _ = v;
-    return;
 }

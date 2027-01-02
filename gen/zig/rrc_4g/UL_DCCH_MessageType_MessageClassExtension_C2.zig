@@ -50,148 +50,118 @@ pub const UL_DCCH_MessageType_MessageClassExtension_C2 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UL_DCCH_MessageType_MessageClassExtension_C2VariantIndex(v: *const UL_DCCH_MessageType_MessageClassExtension_C2) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ue_assistance_information_r11 => 0,
-        .in_device_coex_indication_r11 => 1,
-        .mbms_interest_indication_r11 => 2,
-        .scg_failure_information_r12 => 3,
-        .sidelink_ue_information_r12 => 4,
-        .wlan_connection_status_report_r13 => 5,
-        .rrc_connection_resume_complete_r13 => 6,
-        .ul_information_transfer_mrdc_r15 => 7,
-        .scg_failure_information_nr_r15 => 8,
-        .meas_report_app_layer_r15 => 9,
-        .failure_information_r15 => 10,
-        .ul_dedicated_message_segment_r16 => 11,
-        .pur_configuration_request_r16 => 12,
-        .failure_information_r16 => 13,
-        .mcg_failure_information_r16 => 14,
-        .ul_information_transfer_irat_r16 => 15,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_DCCH_MessageType_MessageClassExtension_C2) runtime.Error!void {
     b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ue_assistance_information_r11 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ueAssistanceInformation-r11");
             try internal.encode_UEAssistanceInformation_r11(b, &payload.*);
             return;
         },
         .in_device_coex_indication_r11 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.inDeviceCoexIndication-r11");
             try internal.encode_InDeviceCoexIndication_r11(b, &payload.*);
             return;
         },
         .mbms_interest_indication_r11 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.mbmsInterestIndication-r11");
             try internal.encode_MBMSInterestIndication_r11(b, &payload.*);
             return;
         },
         .scg_failure_information_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.scgFailureInformation-r12");
             try internal.encode_SCGFailureInformation_r12(b, &payload.*);
             return;
         },
         .sidelink_ue_information_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.sidelinkUEInformation-r12");
             try internal.encode_SidelinkUEInformation_r12(b, &payload.*);
             return;
         },
         .wlan_connection_status_report_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.wlanConnectionStatusReport-r13");
             try internal.encode_WLANConnectionStatusReport_r13(b, &payload.*);
             return;
         },
         .rrc_connection_resume_complete_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.rrcConnectionResumeComplete-r13");
             try internal.encode_RRCConnectionResumeComplete_r13(b, &payload.*);
             return;
         },
         .ul_information_transfer_mrdc_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ulInformationTransferMRDC-r15");
             try internal.encode_ULInformationTransferMRDC_r15(b, &payload.*);
             return;
         },
         .scg_failure_information_nr_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.scgFailureInformationNR-r15");
             try internal.encode_SCGFailureInformationNR_r15(b, &payload.*);
             return;
         },
         .meas_report_app_layer_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(9, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.measReportAppLayer-r15");
             try internal.encode_MeasReportAppLayer_r15(b, &payload.*);
             return;
         },
         .failure_information_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(10, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.failureInformation-r15");
             try internal.encode_FailureInformation_r15(b, &payload.*);
             return;
         },
         .ul_dedicated_message_segment_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(11, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ulDedicatedMessageSegment-r16");
             try internal.encode_ULDedicatedMessageSegment_r16(b, &payload.*);
             return;
         },
         .pur_configuration_request_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(12, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.purConfigurationRequest-r16");
             try internal.encode_PURConfigurationRequest_r16(b, &payload.*);
             return;
         },
         .failure_information_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(13, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.failureInformation-r16");
             try internal.encode_FailureInformation_r16(b, &payload.*);
             return;
         },
         .mcg_failure_information_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(14, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.mcgFailureInformation-r16");
             try internal.encode_MCGFailureInformation_r16(b, &payload.*);
             return;
         },
         .ul_information_transfer_irat_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(15, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ulInformationTransferIRAT-r16");
             try internal.encode_ULInformationTransferIRAT_r16(b, &payload.*);
@@ -208,128 +178,112 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_DCCH_MessageType_Message
     switch (idx) {
         0 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ueAssistanceInformation-r11");
-            var _val: root.UEAssistanceInformation_r11 = undefined;
-            _val = try internal.decode_UEAssistanceInformation_r11(b);
+            const _val = try internal.decode_UEAssistanceInformation_r11(b);
             const _ptr = try b.create(root.UEAssistanceInformation_r11);
             _ptr.* = _val;
             return .{ .ue_assistance_information_r11 = _ptr };
         },
         1 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.inDeviceCoexIndication-r11");
-            var _val: root.InDeviceCoexIndication_r11 = undefined;
-            _val = try internal.decode_InDeviceCoexIndication_r11(b);
+            const _val = try internal.decode_InDeviceCoexIndication_r11(b);
             const _ptr = try b.create(root.InDeviceCoexIndication_r11);
             _ptr.* = _val;
             return .{ .in_device_coex_indication_r11 = _ptr };
         },
         2 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.mbmsInterestIndication-r11");
-            var _val: root.MBMSInterestIndication_r11 = undefined;
-            _val = try internal.decode_MBMSInterestIndication_r11(b);
+            const _val = try internal.decode_MBMSInterestIndication_r11(b);
             const _ptr = try b.create(root.MBMSInterestIndication_r11);
             _ptr.* = _val;
             return .{ .mbms_interest_indication_r11 = _ptr };
         },
         3 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.scgFailureInformation-r12");
-            var _val: root.SCGFailureInformation_r12 = undefined;
-            _val = try internal.decode_SCGFailureInformation_r12(b);
+            const _val = try internal.decode_SCGFailureInformation_r12(b);
             const _ptr = try b.create(root.SCGFailureInformation_r12);
             _ptr.* = _val;
             return .{ .scg_failure_information_r12 = _ptr };
         },
         4 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.sidelinkUEInformation-r12");
-            var _val: root.SidelinkUEInformation_r12 = undefined;
-            _val = try internal.decode_SidelinkUEInformation_r12(b);
+            const _val = try internal.decode_SidelinkUEInformation_r12(b);
             const _ptr = try b.create(root.SidelinkUEInformation_r12);
             _ptr.* = _val;
             return .{ .sidelink_ue_information_r12 = _ptr };
         },
         5 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.wlanConnectionStatusReport-r13");
-            var _val: root.WLANConnectionStatusReport_r13 = undefined;
-            _val = try internal.decode_WLANConnectionStatusReport_r13(b);
+            const _val = try internal.decode_WLANConnectionStatusReport_r13(b);
             const _ptr = try b.create(root.WLANConnectionStatusReport_r13);
             _ptr.* = _val;
             return .{ .wlan_connection_status_report_r13 = _ptr };
         },
         6 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.rrcConnectionResumeComplete-r13");
-            var _val: root.RRCConnectionResumeComplete_r13 = undefined;
-            _val = try internal.decode_RRCConnectionResumeComplete_r13(b);
+            const _val = try internal.decode_RRCConnectionResumeComplete_r13(b);
             const _ptr = try b.create(root.RRCConnectionResumeComplete_r13);
             _ptr.* = _val;
             return .{ .rrc_connection_resume_complete_r13 = _ptr };
         },
         7 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ulInformationTransferMRDC-r15");
-            var _val: root.ULInformationTransferMRDC_r15 = undefined;
-            _val = try internal.decode_ULInformationTransferMRDC_r15(b);
+            const _val = try internal.decode_ULInformationTransferMRDC_r15(b);
             const _ptr = try b.create(root.ULInformationTransferMRDC_r15);
             _ptr.* = _val;
             return .{ .ul_information_transfer_mrdc_r15 = _ptr };
         },
         8 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.scgFailureInformationNR-r15");
-            var _val: root.SCGFailureInformationNR_r15 = undefined;
-            _val = try internal.decode_SCGFailureInformationNR_r15(b);
+            const _val = try internal.decode_SCGFailureInformationNR_r15(b);
             const _ptr = try b.create(root.SCGFailureInformationNR_r15);
             _ptr.* = _val;
             return .{ .scg_failure_information_nr_r15 = _ptr };
         },
         9 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.measReportAppLayer-r15");
-            var _val: root.MeasReportAppLayer_r15 = undefined;
-            _val = try internal.decode_MeasReportAppLayer_r15(b);
+            const _val = try internal.decode_MeasReportAppLayer_r15(b);
             const _ptr = try b.create(root.MeasReportAppLayer_r15);
             _ptr.* = _val;
             return .{ .meas_report_app_layer_r15 = _ptr };
         },
         10 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.failureInformation-r15");
-            var _val: root.FailureInformation_r15 = undefined;
-            _val = try internal.decode_FailureInformation_r15(b);
+            const _val = try internal.decode_FailureInformation_r15(b);
             const _ptr = try b.create(root.FailureInformation_r15);
             _ptr.* = _val;
             return .{ .failure_information_r15 = _ptr };
         },
         11 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ulDedicatedMessageSegment-r16");
-            var _val: root.ULDedicatedMessageSegment_r16 = undefined;
-            _val = try internal.decode_ULDedicatedMessageSegment_r16(b);
+            const _val = try internal.decode_ULDedicatedMessageSegment_r16(b);
             const _ptr = try b.create(root.ULDedicatedMessageSegment_r16);
             _ptr.* = _val;
             return .{ .ul_dedicated_message_segment_r16 = _ptr };
         },
         12 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.purConfigurationRequest-r16");
-            var _val: root.PURConfigurationRequest_r16 = undefined;
-            _val = try internal.decode_PURConfigurationRequest_r16(b);
+            const _val = try internal.decode_PURConfigurationRequest_r16(b);
             const _ptr = try b.create(root.PURConfigurationRequest_r16);
             _ptr.* = _val;
             return .{ .pur_configuration_request_r16 = _ptr };
         },
         13 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.failureInformation-r16");
-            var _val: root.FailureInformation_r16 = undefined;
-            _val = try internal.decode_FailureInformation_r16(b);
+            const _val = try internal.decode_FailureInformation_r16(b);
             const _ptr = try b.create(root.FailureInformation_r16);
             _ptr.* = _val;
             return .{ .failure_information_r16 = _ptr };
         },
         14 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.mcgFailureInformation-r16");
-            var _val: root.MCGFailureInformation_r16 = undefined;
-            _val = try internal.decode_MCGFailureInformation_r16(b);
+            const _val = try internal.decode_MCGFailureInformation_r16(b);
             const _ptr = try b.create(root.MCGFailureInformation_r16);
             _ptr.* = _val;
             return .{ .mcg_failure_information_r16 = _ptr };
         },
         15 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ulInformationTransferIRAT-r16");
-            var _val: root.ULInformationTransferIRAT_r16 = undefined;
-            _val = try internal.decode_ULInformationTransferIRAT_r16(b);
+            const _val = try internal.decode_ULInformationTransferIRAT_r16(b);
             const _ptr = try b.create(root.ULInformationTransferIRAT_r16);
             _ptr.* = _val;
             return .{ .ul_information_transfer_irat_r16 = _ptr };

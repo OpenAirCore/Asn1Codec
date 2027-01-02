@@ -8,12 +8,12 @@ const internal = @import("_internal.zig");
 // PDCMeasurementInitiationRequest_IEsValue is a CHOICE type for PDCMeasurementInitiationRequest_IEs values
 pub const PDCMeasurementInitiationRequest_IEsValue = union(enum) {
     none: void,
-    gnb_cu_ue_f1_ap_id: *root.GNB_CU_UE_F1AP_ID,
-    gnb_du_ue_f1_ap_id: *root.GNB_DU_UE_F1AP_ID,
-    ran_ue_pdc_meas_id: *root.RAN_UE_PDC_MeasID,
-    pdc_report_type: *root.PDCReportType,
-    pdc_measurement_periodicity: *root.PDCMeasurementPeriodicity,
-    pdc_measurement_quantities: *root.PDCMeasurementQuantities,
+    gnb_cu_ue_f1_ap_id: root.GNB_CU_UE_F1AP_ID,
+    gnb_du_ue_f1_ap_id: root.GNB_DU_UE_F1AP_ID,
+    ran_ue_pdc_meas_id: root.RAN_UE_PDC_MeasID,
+    pdc_report_type: root.PDCReportType,
+    pdc_measurement_periodicity: root.PDCMeasurementPeriodicity,
+    pdc_measurement_quantities: root.PDCMeasurementQuantities,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +40,18 @@ pub const PDCMeasurementInitiationRequest_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,22 +72,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCMeasurementInitiationRequest
     switch (v.*) {
         .none => {},
         .gnb_cu_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_CU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_DU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .ran_ue_pdc_meas_id => |payload| {
-            try internal.encode_RAN_UE_PDC_MeasID(b, payload);
+            try internal.encode_RAN_UE_PDC_MeasID(b, &payload);
         },
         .pdc_report_type => |payload| {
-            try internal.encode_PDCReportType(b, payload);
+            try internal.encode_PDCReportType(b, &payload);
         },
         .pdc_measurement_periodicity => |payload| {
-            try internal.encode_PDCMeasurementPeriodicity(b, payload);
+            try internal.encode_PDCMeasurementPeriodicity(b, &payload);
         },
         .pdc_measurement_quantities => |payload| {
-            try internal.encode_PDCMeasurementQuantities(b, payload);
+            try internal.encode_PDCMeasurementQuantities(b, &payload);
         },
     }
 }
@@ -91,52 +99,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCMeasurementInitiationReq
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_ue_f1_ap_id = ptr };
+            return .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_ue_f1_ap_id = ptr };
+            return .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAN_UE_PDC_MeasID = undefined;
-            val_tmp = try internal.decode_RAN_UE_PDC_MeasID(b);
-            const ptr = try b.create(root.RAN_UE_PDC_MeasID);
-            ptr.* = val_tmp;
-            return .{ .ran_ue_pdc_meas_id = ptr };
+            return .{ .ran_ue_pdc_meas_id = try internal.decode_RAN_UE_PDC_MeasID(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDCReportType = undefined;
-            val_tmp = try internal.decode_PDCReportType(b);
-            const ptr = try b.create(root.PDCReportType);
-            ptr.* = val_tmp;
-            return .{ .pdc_report_type = ptr };
+            return .{ .pdc_report_type = try internal.decode_PDCReportType(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDCMeasurementPeriodicity = undefined;
-            val_tmp = try internal.decode_PDCMeasurementPeriodicity(b);
-            const ptr = try b.create(root.PDCMeasurementPeriodicity);
-            ptr.* = val_tmp;
-            return .{ .pdc_measurement_periodicity = ptr };
+            return .{ .pdc_measurement_periodicity = try internal.decode_PDCMeasurementPeriodicity(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDCMeasurementQuantities = undefined;
-            val_tmp = try internal.decode_PDCMeasurementQuantities(b);
-            const ptr = try b.create(root.PDCMeasurementQuantities);
-            ptr.* = val_tmp;
-            return .{ .pdc_measurement_quantities = ptr };
+            return .{ .pdc_measurement_quantities = try internal.decode_PDCMeasurementQuantities(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const OtherConfig_v1610_ReferenceTimePreferenceReporting_r16 = enum(i64) { true = 0, };
-pub const OtherConfig_v1610_ObtainCommonLocation_r16 = enum(i64) { true = 0, };
-pub const OtherConfig_v1610_Sl_AssistanceConfigNR_r16 = enum(i64) { true = 0, };
-
 // OtherConfig_v1610 is a SEQUENCE type
 pub const OtherConfig_v1610 = struct {
+    pub const ReferenceTimePreferenceReporting_r16Enum = enum(i64) { true = 0, };
+    pub const ObtainCommonLocation_r16Enum = enum(i64) { true = 0, };
+    pub const Sl_AssistanceConfigNR_r16Enum = enum(i64) { true = 0, };
     idc_assistance_config_r16: ?root.SetupRelease = null,
     drx_preference_config_r16: ?root.SetupRelease = null,
     max_bw_preference_config_r16: ?root.SetupRelease = null,
@@ -18,12 +17,12 @@ pub const OtherConfig_v1610 = struct {
     max_mimo_layer_preference_config_r16: ?root.SetupRelease = null,
     min_scheduling_offset_preference_config_r16: ?root.SetupRelease = null,
     release_preference_config_r16: ?root.SetupRelease = null,
-    reference_time_preference_reporting_r16: ?OtherConfig_v1610_ReferenceTimePreferenceReporting_r16 = null,
+    reference_time_preference_reporting_r16: ?OtherConfig_v1610.ReferenceTimePreferenceReporting_r16Enum = null,
     bt_name_list_r16: ?root.SetupRelease = null,
     wlan_name_list_r16: ?root.SetupRelease = null,
     sensor_name_list_r16: ?root.SetupRelease = null,
-    obtain_common_location_r16: ?OtherConfig_v1610_ObtainCommonLocation_r16 = null,
-    sl_assistance_config_nr_r16: ?OtherConfig_v1610_Sl_AssistanceConfigNR_r16 = null,
+    obtain_common_location_r16: ?OtherConfig_v1610.ObtainCommonLocation_r16Enum = null,
+    sl_assistance_config_nr_r16: ?OtherConfig_v1610.Sl_AssistanceConfigNR_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -50,10 +49,18 @@ pub const OtherConfig_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -77,56 +84,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_v1610) runtime.Erro
     if (v.idc_assistance_config_r16 != null) {
         b.setPath("OtherConfig_v1610.idc-AssistanceConfig-r16");
         if (v.idc_assistance_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.drx_preference_config_r16 != null) {
         b.setPath("OtherConfig_v1610.drx-PreferenceConfig-r16");
         if (v.drx_preference_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.max_bw_preference_config_r16 != null) {
         b.setPath("OtherConfig_v1610.maxBW-PreferenceConfig-r16");
         if (v.max_bw_preference_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.max_cc_preference_config_r16 != null) {
         b.setPath("OtherConfig_v1610.maxCC-PreferenceConfig-r16");
         if (v.max_cc_preference_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.max_mimo_layer_preference_config_r16 != null) {
         b.setPath("OtherConfig_v1610.maxMIMO-LayerPreferenceConfig-r16");
         if (v.max_mimo_layer_preference_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.min_scheduling_offset_preference_config_r16 != null) {
         b.setPath("OtherConfig_v1610.minSchedulingOffsetPreferenceConfig-r16");
         if (v.min_scheduling_offset_preference_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.release_preference_config_r16 != null) {
         b.setPath("OtherConfig_v1610.releasePreferenceConfig-r16");
         if (v.release_preference_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.reference_time_preference_reporting_r16 != null) {
         b.setPath("OtherConfig_v1610.referenceTimePreferenceReporting-r16");
         if (v.reference_time_preference_reporting_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1762: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1762, 1);
         }
@@ -134,28 +133,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_v1610) runtime.Erro
     if (v.bt_name_list_r16 != null) {
         b.setPath("OtherConfig_v1610.btNameList-r16");
         if (v.bt_name_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.wlan_name_list_r16 != null) {
         b.setPath("OtherConfig_v1610.wlanNameList-r16");
         if (v.wlan_name_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sensor_name_list_r16 != null) {
         b.setPath("OtherConfig_v1610.sensorNameList-r16");
         if (v.sensor_name_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.obtain_common_location_r16 != null) {
         b.setPath("OtherConfig_v1610.obtainCommonLocation-r16");
         if (v.obtain_common_location_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1763: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1763, 1);
         }
@@ -163,7 +158,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_v1610) runtime.Erro
     if (v.sl_assistance_config_nr_r16 != null) {
         b.setPath("OtherConfig_v1610.sl-AssistanceConfigNR-r16");
         if (v.sl_assistance_config_nr_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1764: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1764, 1);
         }
@@ -272,5 +266,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherConfig_v1610 {
 
 pub fn validateImpl(v: *const OtherConfig_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

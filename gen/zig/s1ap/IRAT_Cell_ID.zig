@@ -16,7 +16,7 @@ pub const IRAT_Cell_ID = union(enum) {
     eutran: []u8,
     utran: []u8,
     geran: []u8,
-    ehrpd: *root.EHRPD_Sector_ID,
+    ehrpd: root.EHRPD_Sector_ID,
     unknown_extension: IRAT_Cell_IDUnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -44,25 +44,22 @@ pub const IRAT_Cell_ID = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn IRAT_Cell_IDVariantIndex(v: *const IRAT_Cell_ID) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .eutran => 0,
-        .utran => 1,
-        .geran => 2,
-        .ehrpd => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_Cell_ID) runtime.Error!void {
     b.setPath("IRAT_Cell_ID");
@@ -75,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_Cell_ID) runtime.Error!voi
             return;
         },
         .eutran => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("IRAT_Cell_ID.eUTRAN");
@@ -83,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_Cell_ID) runtime.Error!voi
             return;
         },
         .utran => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("IRAT_Cell_ID.uTRAN");
@@ -91,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_Cell_ID) runtime.Error!voi
             return;
         },
         .geran => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("IRAT_Cell_ID.gERAN");
@@ -99,14 +93,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_Cell_ID) runtime.Error!voi
             return;
         },
         .ehrpd => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("IRAT_Cell_ID.eHRPD");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_EHRPD_Sector_ID(child, &payload.*);
+            try internal.encode_EHRPD_Sector_ID(child, &payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -129,11 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IRAT_Cell_ID {
         switch (ext_idx) {
             0 => {
                 b.setPath("IRAT_Cell_ID.eHRPD");
-                var _val: root.EHRPD_Sector_ID = undefined;
-                _val = try internal.decode_EHRPD_Sector_ID(payload);
-                const _ptr = try payload.create(root.EHRPD_Sector_ID);
-                _ptr.* = _val;
-                return .{ .ehrpd = _ptr };
+                return .{ .ehrpd = try internal.decode_EHRPD_Sector_ID(payload) };
             },
             else => return .{ .unknown_extension = .{ .index = ext_idx, .value = data } },
         }
@@ -142,21 +131,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IRAT_Cell_ID {
     switch (idx) {
         0 => {
             b.setPath("IRAT_Cell_ID.eUTRAN");
-            var _val: []u8 = undefined;
-            _val = try b.decodeOctetString(0, -1);
-            return .{ .eutran = _val };
+            return .{ .eutran = try b.decodeOctetString(0, -1) };
         },
         1 => {
             b.setPath("IRAT_Cell_ID.uTRAN");
-            var _val: []u8 = undefined;
-            _val = try b.decodeOctetString(0, -1);
-            return .{ .utran = _val };
+            return .{ .utran = try b.decodeOctetString(0, -1) };
         },
         2 => {
             b.setPath("IRAT_Cell_ID.gERAN");
-            var _val: []u8 = undefined;
-            _val = try b.decodeOctetString(0, -1);
-            return .{ .geran = _val };
+            return .{ .geran = try b.decodeOctetString(0, -1) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

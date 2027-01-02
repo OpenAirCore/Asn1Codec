@@ -35,10 +35,18 @@ pub const IABOtherInformation_r16_IEs_Ip_InfoType_r16_Iab_IP_Request_r16 = struc
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABOtherInformation_r16_IEs_Ip_
     if (v.iab_i_pv4_address_num_req_r16 != null) {
         b.setPath("IABOtherInformation_r16_IEs_Ip_InfoType_r16_Iab_IP_Request_r16.iab-IPv4-AddressNumReq-r16");
         if (v.iab_i_pv4_address_num_req_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_IAB_IP_AddressNumReq_r16(b, &val.*);
         }
     }
     if (v.iab_i_pv6_address_req_r16 != null) {
         b.setPath("IABOtherInformation_r16_IEs_Ip_InfoType_r16_Iab_IP_Request_r16.iab-IPv6-AddressReq-r16");
         if (v.iab_i_pv6_address_req_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_IABOtherInformation_r16_IEs_Ip_InfoType_r16_Iab_IP_Request_r16_Iab_IPv6_AddressReq_r16(b, &val.*);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABOtherInformation_r16_IEs
 
 pub fn validateImpl(v: *const IABOtherInformation_r16_IEs_Ip_InfoType_r16_Iab_IP_Request_r16) runtime.Error!void {
     _ = v;
-    return;
 }

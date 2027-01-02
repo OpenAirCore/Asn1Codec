@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16 is a CHOICE type
 pub const NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16UnknownExtension = struct {
@@ -52,33 +51,22 @@ pub const NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16VariantIndex(v: *const NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .k0_r16 => 0,
-        .k1_r16 => 1,
-        .k2_r16 => 2,
-        .k3_r16 => 3,
-        .k4_r16 => 4,
-        .k5_r16 => 5,
-        .k_minus6_r18 => 6,
-        .k_minus5_r18 => 7,
-        .k_minus4_r18 => 8,
-        .k_minus3_r18 => 9,
-        .k_minus2_r18 => 10,
-        .k_minus1_r18 => 11,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16) runtime.Error!void {
     b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16");
@@ -91,122 +79,110 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_AdditionalPath_r16_Nr_Relati
             return;
         },
         .k0_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 6);
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.k0-r16");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 16351);
+            try b.encodeConstrainedInt(payload, 0, 16351);
             return;
         },
         .k1_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 6);
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.k1-r16");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 8176);
+            try b.encodeConstrainedInt(payload, 0, 8176);
             return;
         },
         .k2_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 6);
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.k2-r16");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 4088);
+            try b.encodeConstrainedInt(payload, 0, 4088);
             return;
         },
         .k3_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 6);
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.k3-r16");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 2044);
+            try b.encodeConstrainedInt(payload, 0, 2044);
             return;
         },
         .k4_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(4, 6);
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.k4-r16");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1022);
+            try b.encodeConstrainedInt(payload, 0, 1022);
             return;
         },
         .k5_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(5, 6);
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.k5-r16");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 511);
+            try b.encodeConstrainedInt(payload, 0, 511);
             return;
         },
         .k_minus6_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.kMinus6-r18");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 1046401);
+            try child.encodeConstrainedInt(payload, 0, 1046401);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .k_minus5_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.kMinus5-r18");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 523201);
+            try child.encodeConstrainedInt(payload, 0, 523201);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .k_minus4_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.kMinus4-r18");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 261601);
+            try child.encodeConstrainedInt(payload, 0, 261601);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .k_minus3_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(3);
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.kMinus3-r18");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 130801);
+            try child.encodeConstrainedInt(payload, 0, 130801);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .k_minus2_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(4);
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.kMinus2-r18");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 65401);
+            try child.encodeConstrainedInt(payload, 0, 65401);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .k_minus1_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(5);
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.kMinus1-r18");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 32701);
+            try child.encodeConstrainedInt(payload, 0, 32701);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -229,39 +205,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_AdditionalPath_r16_Nr_Re
         switch (ext_idx) {
             0 => {
                 b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.kMinus6-r18");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 1046401);
-                return .{ .k_minus6_r18 = _val };
+                return .{ .k_minus6_r18 = try payload.decodeConstrainedInt(0, 1046401) };
             },
             1 => {
                 b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.kMinus5-r18");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 523201);
-                return .{ .k_minus5_r18 = _val };
+                return .{ .k_minus5_r18 = try payload.decodeConstrainedInt(0, 523201) };
             },
             2 => {
                 b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.kMinus4-r18");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 261601);
-                return .{ .k_minus4_r18 = _val };
+                return .{ .k_minus4_r18 = try payload.decodeConstrainedInt(0, 261601) };
             },
             3 => {
                 b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.kMinus3-r18");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 130801);
-                return .{ .k_minus3_r18 = _val };
+                return .{ .k_minus3_r18 = try payload.decodeConstrainedInt(0, 130801) };
             },
             4 => {
                 b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.kMinus2-r18");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 65401);
-                return .{ .k_minus2_r18 = _val };
+                return .{ .k_minus2_r18 = try payload.decodeConstrainedInt(0, 65401) };
             },
             5 => {
                 b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.kMinus1-r18");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 32701);
-                return .{ .k_minus1_r18 = _val };
+                return .{ .k_minus1_r18 = try payload.decodeConstrainedInt(0, 32701) };
             },
             else => return .{ .unknown_extension = .{ .index = ext_idx, .value = data } },
         }
@@ -270,39 +234,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_AdditionalPath_r16_Nr_Re
     switch (idx) {
         0 => {
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.k0-r16");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 16351);
-            return .{ .k0_r16 = _val };
+            return .{ .k0_r16 = try b.decodeConstrainedInt(0, 16351) };
         },
         1 => {
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.k1-r16");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 8176);
-            return .{ .k1_r16 = _val };
+            return .{ .k1_r16 = try b.decodeConstrainedInt(0, 8176) };
         },
         2 => {
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.k2-r16");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 4088);
-            return .{ .k2_r16 = _val };
+            return .{ .k2_r16 = try b.decodeConstrainedInt(0, 4088) };
         },
         3 => {
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.k3-r16");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 2044);
-            return .{ .k3_r16 = _val };
+            return .{ .k3_r16 = try b.decodeConstrainedInt(0, 2044) };
         },
         4 => {
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.k4-r16");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1022);
-            return .{ .k4_r16 = _val };
+            return .{ .k4_r16 = try b.decodeConstrainedInt(0, 1022) };
         },
         5 => {
             b.setPath("NR_AdditionalPath_r16_Nr_RelativeTimeDifference_r16.k5-r16");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 511);
-            return .{ .k5_r16 = _val };
+            return .{ .k5_r16 = try b.decodeConstrainedInt(0, 511) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

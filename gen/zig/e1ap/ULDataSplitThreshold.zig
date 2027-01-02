@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // ULDataSplitThreshold is an ENUMERATED type
 pub const ULDataSplitThreshold = enum(i64) {
@@ -56,34 +54,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ULDataSplitThreshold {
         const _raw = std.math.add(i64, 24, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 23);
-    return switch (_raw) {
-        0 => .b0,
-        1 => .b100,
-        2 => .b200,
-        3 => .b400,
-        4 => .b800,
-        5 => .b1600,
-        6 => .b3200,
-        7 => .b6400,
-        8 => .b12800,
-        9 => .b25600,
-        10 => .b51200,
-        11 => .b102400,
-        12 => .b204800,
-        13 => .b409600,
-        14 => .b819200,
-        15 => .b1228800,
-        16 => .b1638400,
-        17 => .b2457600,
-        18 => .b3276800,
-        19 => .b4096000,
-        20 => .b4915200,
-        21 => .b5734400,
-        22 => .b6553600,
-        23 => .infinity,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 23));
 }
 
 pub fn validateImpl(v: *const ULDataSplitThreshold) runtime.Error!void { _ = v; }

@@ -37,10 +37,18 @@ pub const InitialUEMessage_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const InitialUEMessage_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.Error!void {
     b.setPath("InitialUEMessage_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ENB_UE_S1AP_ID(child, payload);
+            try internal.encode_ENB_UE_S1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NAS_PDU(child, payload);
+            try internal.encode_NAS_PDU(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RRC_Establishment_Cause(child, payload);
+            try internal.encode_RRC_Establishment_Cause(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CSG_Id(child, payload);
+            try internal.encode_CSG_Id(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +142,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CellAccessMode(child, payload);
+            try internal.encode_CellAccessMode(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TransportLayerAddress(child, payload);
+            try internal.encode_TransportLayerAddress(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -152,7 +160,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RelayNode_Indicator(child, payload);
+            try internal.encode_RelayNode_Indicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GUMMEIType(child, payload);
+            try internal.encode_GUMMEIType(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -179,7 +187,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_LHN_ID(child, payload);
+            try internal.encode_LHN_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -188,7 +196,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MME_Group_ID(child, payload);
+            try internal.encode_MME_Group_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -197,7 +205,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UE_Usage_Type(child, payload);
+            try internal.encode_UE_Usage_Type(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -206,7 +214,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CE_mode_B_SupportIndicator(child, payload);
+            try internal.encode_CE_mode_B_SupportIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -215,7 +223,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DCN_ID(child, payload);
+            try internal.encode_DCN_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -224,7 +232,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Coverage_Level(child, payload);
+            try internal.encode_Coverage_Level(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -233,7 +241,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UE_Application_Layer_Measurement_Capability(child, payload);
+            try internal.encode_UE_Application_Layer_Measurement_Capability(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -242,7 +250,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_EDT_Session(child, payload);
+            try internal.encode_EDT_Session(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -251,7 +259,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_IAB_Node_Indication(child, payload);
+            try internal.encode_IAB_Node_Indication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -269,7 +277,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CoarseUELocationRequested(child, payload);
+            try internal.encode_CoarseUELocationRequested(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -283,7 +291,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
     var v: InitialUEMessage_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_eNB_UE_S1AP_ID => {
             b.setPath("InitialUEMessage_IEs.value.ENB_UE_S1AP_ID");
@@ -291,11 +299,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(child);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .enb_ue_s1_ap_id = ptr };
+            v.value = .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(child) };
         },
         root.ProtocolIEID_id_NAS_PDU => {
             b.setPath("InitialUEMessage_IEs.value.NAS_PDU");
@@ -303,11 +307,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NAS_PDU = undefined;
-            val_tmp = try internal.decode_NAS_PDU(child);
-            const ptr = try b.create(root.NAS_PDU);
-            ptr.* = val_tmp;
-            v.value = .{ .nas_pdu = ptr };
+            v.value = .{ .nas_pdu = try internal.decode_NAS_PDU(child) };
         },
         root.ProtocolIEID_id_TAI => {
             b.setPath("InitialUEMessage_IEs.value.TAI");
@@ -315,10 +315,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TAI = undefined;
-            val_tmp = try internal.decode_TAI(child);
             const ptr = try b.create(root.TAI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TAI(child);
             v.value = .{ .tai = ptr };
         },
         root.ProtocolIEID_id_EUTRAN_CGI => {
@@ -327,10 +325,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.EUTRAN_CGI = undefined;
-            val_tmp = try internal.decode_EUTRAN_CGI(child);
             const ptr = try b.create(root.EUTRAN_CGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EUTRAN_CGI(child);
             v.value = .{ .eutran_cgi = ptr };
         },
         root.ProtocolIEID_id_RRC_Establishment_Cause => {
@@ -339,11 +335,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RRC_Establishment_Cause = undefined;
-            val_tmp = try internal.decode_RRC_Establishment_Cause(child);
-            const ptr = try b.create(root.RRC_Establishment_Cause);
-            ptr.* = val_tmp;
-            v.value = .{ .rrc_establishment_cause = ptr };
+            v.value = .{ .rrc_establishment_cause = try internal.decode_RRC_Establishment_Cause(child) };
         },
         root.ProtocolIEID_id_S_TMSI => {
             b.setPath("InitialUEMessage_IEs.value.S_TMSI");
@@ -351,10 +343,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.S_TMSI = undefined;
-            val_tmp = try internal.decode_S_TMSI(child);
             const ptr = try b.create(root.S_TMSI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_S_TMSI(child);
             v.value = .{ .s_tmsi = ptr };
         },
         root.ProtocolIEID_id_CSG_Id => {
@@ -363,11 +353,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CSG_Id = undefined;
-            val_tmp = try internal.decode_CSG_Id(child);
-            const ptr = try b.create(root.CSG_Id);
-            ptr.* = val_tmp;
-            v.value = .{ .csg_id = ptr };
+            v.value = .{ .csg_id = try internal.decode_CSG_Id(child) };
         },
         root.ProtocolIEID_id_GUMMEI_ID => {
             b.setPath("InitialUEMessage_IEs.value.GUMMEI");
@@ -375,10 +361,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GUMMEI = undefined;
-            val_tmp = try internal.decode_GUMMEI(child);
             const ptr = try b.create(root.GUMMEI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GUMMEI(child);
             v.value = .{ .gummei = ptr };
         },
         root.ProtocolIEID_id_CellAccessMode => {
@@ -387,11 +371,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CellAccessMode = undefined;
-            val_tmp = try internal.decode_CellAccessMode(child);
-            const ptr = try b.create(root.CellAccessMode);
-            ptr.* = val_tmp;
-            v.value = .{ .cell_access_mode = ptr };
+            v.value = .{ .cell_access_mode = try internal.decode_CellAccessMode(child) };
         },
         root.ProtocolIEID_id_GW_TransportLayerAddress => {
             b.setPath("InitialUEMessage_IEs.value.TransportLayerAddress");
@@ -399,11 +379,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(child);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            v.value = .{ .transport_layer_address = ptr };
+            v.value = .{ .transport_layer_address = try internal.decode_TransportLayerAddress(child) };
         },
         root.ProtocolIEID_id_RelayNode_Indicator => {
             b.setPath("InitialUEMessage_IEs.value.RelayNode_Indicator");
@@ -411,11 +387,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RelayNode_Indicator = undefined;
-            val_tmp = try internal.decode_RelayNode_Indicator(child);
-            const ptr = try b.create(root.RelayNode_Indicator);
-            ptr.* = val_tmp;
-            v.value = .{ .relay_node_indicator = ptr };
+            v.value = .{ .relay_node_indicator = try internal.decode_RelayNode_Indicator(child) };
         },
         root.ProtocolIEID_id_GUMMEIType => {
             b.setPath("InitialUEMessage_IEs.value.GUMMEIType");
@@ -423,11 +395,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GUMMEIType = undefined;
-            val_tmp = try internal.decode_GUMMEIType(child);
-            const ptr = try b.create(root.GUMMEIType);
-            ptr.* = val_tmp;
-            v.value = .{ .gummei_type = ptr };
+            v.value = .{ .gummei_type = try internal.decode_GUMMEIType(child) };
         },
         root.ProtocolIEID_id_Tunnel_Information_for_BBF => {
             b.setPath("InitialUEMessage_IEs.value.TunnelInformation");
@@ -435,10 +403,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TunnelInformation = undefined;
-            val_tmp = try internal.decode_TunnelInformation(child);
             const ptr = try b.create(root.TunnelInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TunnelInformation(child);
             v.value = .{ .tunnel_information = ptr };
         },
         root.ProtocolIEID_id_SIPTO_L_GW_TransportLayerAddress => {
@@ -447,11 +413,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(child);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            v.value = .{ .transport_layer_address = ptr };
+            v.value = .{ .transport_layer_address = try internal.decode_TransportLayerAddress(child) };
         },
         root.ProtocolIEID_id_LHN_ID => {
             b.setPath("InitialUEMessage_IEs.value.LHN_ID");
@@ -459,11 +421,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LHN_ID = undefined;
-            val_tmp = try internal.decode_LHN_ID(child);
-            const ptr = try b.create(root.LHN_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .lhn_id = ptr };
+            v.value = .{ .lhn_id = try internal.decode_LHN_ID(child) };
         },
         root.ProtocolIEID_id_MME_Group_ID => {
             b.setPath("InitialUEMessage_IEs.value.MME_Group_ID");
@@ -471,11 +429,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MME_Group_ID = undefined;
-            val_tmp = try internal.decode_MME_Group_ID(child);
-            const ptr = try b.create(root.MME_Group_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .mme_group_id = ptr };
+            v.value = .{ .mme_group_id = try internal.decode_MME_Group_ID(child) };
         },
         root.ProtocolIEID_id_UE_Usage_Type => {
             b.setPath("InitialUEMessage_IEs.value.UE_Usage_Type");
@@ -483,11 +437,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_Usage_Type = undefined;
-            val_tmp = try internal.decode_UE_Usage_Type(child);
-            const ptr = try b.create(root.UE_Usage_Type);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_usage_type = ptr };
+            v.value = .{ .ue_usage_type = try internal.decode_UE_Usage_Type(child) };
         },
         root.ProtocolIEID_id_CE_mode_B_SupportIndicator => {
             b.setPath("InitialUEMessage_IEs.value.CE_mode_B_SupportIndicator");
@@ -495,11 +445,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CE_mode_B_SupportIndicator = undefined;
-            val_tmp = try internal.decode_CE_mode_B_SupportIndicator(child);
-            const ptr = try b.create(root.CE_mode_B_SupportIndicator);
-            ptr.* = val_tmp;
-            v.value = .{ .ce_mode_b_support_indicator = ptr };
+            v.value = .{ .ce_mode_b_support_indicator = try internal.decode_CE_mode_B_SupportIndicator(child) };
         },
         root.ProtocolIEID_id_DCN_ID => {
             b.setPath("InitialUEMessage_IEs.value.DCN_ID");
@@ -507,11 +453,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DCN_ID = undefined;
-            val_tmp = try internal.decode_DCN_ID(child);
-            const ptr = try b.create(root.DCN_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .dcn_id = ptr };
+            v.value = .{ .dcn_id = try internal.decode_DCN_ID(child) };
         },
         root.ProtocolIEID_id_Coverage_Level => {
             b.setPath("InitialUEMessage_IEs.value.Coverage_Level");
@@ -519,11 +461,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Coverage_Level = undefined;
-            val_tmp = try internal.decode_Coverage_Level(child);
-            const ptr = try b.create(root.Coverage_Level);
-            ptr.* = val_tmp;
-            v.value = .{ .coverage_level = ptr };
+            v.value = .{ .coverage_level = try internal.decode_Coverage_Level(child) };
         },
         root.ProtocolIEID_id_UE_Application_Layer_Measurement_Capability => {
             b.setPath("InitialUEMessage_IEs.value.UE_Application_Layer_Measurement_Capability");
@@ -531,11 +469,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_Application_Layer_Measurement_Capability = undefined;
-            val_tmp = try internal.decode_UE_Application_Layer_Measurement_Capability(child);
-            const ptr = try b.create(root.UE_Application_Layer_Measurement_Capability);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_application_layer_measurement_capability = ptr };
+            v.value = .{ .ue_application_layer_measurement_capability = try internal.decode_UE_Application_Layer_Measurement_Capability(child) };
         },
         root.ProtocolIEID_id_EDT_Session => {
             b.setPath("InitialUEMessage_IEs.value.EDT_Session");
@@ -543,11 +477,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.EDT_Session = undefined;
-            val_tmp = try internal.decode_EDT_Session(child);
-            const ptr = try b.create(root.EDT_Session);
-            ptr.* = val_tmp;
-            v.value = .{ .edt_session = ptr };
+            v.value = .{ .edt_session = try internal.decode_EDT_Session(child) };
         },
         root.ProtocolIEID_id_IAB_Node_Indication => {
             b.setPath("InitialUEMessage_IEs.value.IAB_Node_Indication");
@@ -555,11 +485,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.IAB_Node_Indication = undefined;
-            val_tmp = try internal.decode_IAB_Node_Indication(child);
-            const ptr = try b.create(root.IAB_Node_Indication);
-            ptr.* = val_tmp;
-            v.value = .{ .iab_node_indication = ptr };
+            v.value = .{ .iab_node_indication = try internal.decode_IAB_Node_Indication(child) };
         },
         root.ProtocolIEID_id_LTE_NTN_TAI_Information => {
             b.setPath("InitialUEMessage_IEs.value.LTE_NTN_TAI_Information");
@@ -567,10 +493,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTE_NTN_TAI_Information = undefined;
-            val_tmp = try internal.decode_LTE_NTN_TAI_Information(child);
             const ptr = try b.create(root.LTE_NTN_TAI_Information);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTE_NTN_TAI_Information(child);
             v.value = .{ .lte_ntn_tai_information = ptr };
         },
         root.ProtocolIEID_id_CoarseUELocationRequested => {
@@ -579,11 +503,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CoarseUELocationRequested = undefined;
-            val_tmp = try internal.decode_CoarseUELocationRequested(child);
-            const ptr = try b.create(root.CoarseUELocationRequested);
-            ptr.* = val_tmp;
-            v.value = .{ .coarse_ue_location_requested = ptr };
+            v.value = .{ .coarse_ue_location_requested = try internal.decode_CoarseUELocationRequested(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -597,7 +517,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_eNB_UE_S1AP_ID => {
             switch (v.value) {
                 .enb_ue_s1_ap_id => |payload| {
-                    internal.validate_ENB_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_ENB_UE_S1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -607,7 +527,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_NAS_PDU => {
             switch (v.value) {
                 .nas_pdu => |payload| {
-                    internal.validate_NAS_PDU(payload) catch return error.ConstraintViolation;
+                    internal.validate_NAS_PDU(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -637,7 +557,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_RRC_Establishment_Cause => {
             switch (v.value) {
                 .rrc_establishment_cause => |payload| {
-                    internal.validate_RRC_Establishment_Cause(payload) catch return error.ConstraintViolation;
+                    internal.validate_RRC_Establishment_Cause(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -657,7 +577,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_CSG_Id => {
             switch (v.value) {
                 .csg_id => |payload| {
-                    internal.validate_CSG_Id(payload) catch return error.ConstraintViolation;
+                    internal.validate_CSG_Id(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -677,7 +597,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_CellAccessMode => {
             switch (v.value) {
                 .cell_access_mode => |payload| {
-                    internal.validate_CellAccessMode(payload) catch return error.ConstraintViolation;
+                    internal.validate_CellAccessMode(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -687,7 +607,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_GW_TransportLayerAddress => {
             switch (v.value) {
                 .transport_layer_address => |payload| {
-                    internal.validate_TransportLayerAddress(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransportLayerAddress(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -697,7 +617,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_RelayNode_Indicator => {
             switch (v.value) {
                 .relay_node_indicator => |payload| {
-                    internal.validate_RelayNode_Indicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_RelayNode_Indicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -707,7 +627,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_GUMMEIType => {
             switch (v.value) {
                 .gummei_type => |payload| {
-                    internal.validate_GUMMEIType(payload) catch return error.ConstraintViolation;
+                    internal.validate_GUMMEIType(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -727,7 +647,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_SIPTO_L_GW_TransportLayerAddress => {
             switch (v.value) {
                 .transport_layer_address => |payload| {
-                    internal.validate_TransportLayerAddress(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransportLayerAddress(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -737,7 +657,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_LHN_ID => {
             switch (v.value) {
                 .lhn_id => |payload| {
-                    internal.validate_LHN_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_LHN_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -747,7 +667,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_MME_Group_ID => {
             switch (v.value) {
                 .mme_group_id => |payload| {
-                    internal.validate_MME_Group_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_MME_Group_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -757,7 +677,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_UE_Usage_Type => {
             switch (v.value) {
                 .ue_usage_type => |payload| {
-                    internal.validate_UE_Usage_Type(payload) catch return error.ConstraintViolation;
+                    internal.validate_UE_Usage_Type(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -767,7 +687,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_CE_mode_B_SupportIndicator => {
             switch (v.value) {
                 .ce_mode_b_support_indicator => |payload| {
-                    internal.validate_CE_mode_B_SupportIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_CE_mode_B_SupportIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -777,7 +697,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_DCN_ID => {
             switch (v.value) {
                 .dcn_id => |payload| {
-                    internal.validate_DCN_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_DCN_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -787,7 +707,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_Coverage_Level => {
             switch (v.value) {
                 .coverage_level => |payload| {
-                    internal.validate_Coverage_Level(payload) catch return error.ConstraintViolation;
+                    internal.validate_Coverage_Level(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -797,7 +717,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_UE_Application_Layer_Measurement_Capability => {
             switch (v.value) {
                 .ue_application_layer_measurement_capability => |payload| {
-                    internal.validate_UE_Application_Layer_Measurement_Capability(payload) catch return error.ConstraintViolation;
+                    internal.validate_UE_Application_Layer_Measurement_Capability(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -807,7 +727,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_EDT_Session => {
             switch (v.value) {
                 .edt_session => |payload| {
-                    internal.validate_EDT_Session(payload) catch return error.ConstraintViolation;
+                    internal.validate_EDT_Session(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -817,7 +737,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_IAB_Node_Indication => {
             switch (v.value) {
                 .iab_node_indication => |payload| {
-                    internal.validate_IAB_Node_Indication(payload) catch return error.ConstraintViolation;
+                    internal.validate_IAB_Node_Indication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -837,7 +757,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_CoarseUELocationRequested => {
             switch (v.value) {
                 .coarse_ue_location_requested => |payload| {
-                    internal.validate_CoarseUELocationRequested(payload) catch return error.ConstraintViolation;
+                    internal.validate_CoarseUELocationRequested(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CauseNas is an ENUMERATED type
 pub const CauseNas = enum(i64) {
@@ -39,14 +37,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseNas {
         const _raw = std.math.add(i64, 4, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 3);
-    return switch (_raw) {
-        0 => .normal_release,
-        1 => .authentication_failure,
-        2 => .detach,
-        3 => .unspecified,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 3));
 }
 
 pub fn validateImpl(v: *const CauseNas) runtime.Error!void { _ = v; }

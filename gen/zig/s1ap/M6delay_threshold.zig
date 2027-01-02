@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // M6delay_threshold is an ENUMERATED type
 pub const M6delay_threshold = enum(i64) {
@@ -44,22 +42,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!M6delay_threshold {
         const _raw = std.math.add(i64, 12, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 11);
-    return switch (_raw) {
-        0 => .ms30,
-        1 => .ms40,
-        2 => .ms50,
-        3 => .ms60,
-        4 => .ms70,
-        5 => .ms80,
-        6 => .ms90,
-        7 => .ms100,
-        8 => .ms150,
-        9 => .ms300,
-        10 => .ms500,
-        11 => .ms750,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 11));
 }
 
 pub fn validateImpl(v: *const M6delay_threshold) runtime.Error!void { _ = v; }

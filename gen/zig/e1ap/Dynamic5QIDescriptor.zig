@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const Dynamic5QIDescriptor_DelayCritical = enum(i64) { delay_critical = 0, non_delay_critical = 1, };
-
 // Dynamic5QIDescriptor is a SEQUENCE type
 pub const Dynamic5QIDescriptor = struct {
+    pub const DelayCriticalEnum = enum(i64) { delay_critical = 0, non_delay_critical = 1, };
     qo_s_priority_level: root.QoSPriorityLevel = 0,
     packet_delay_budget: root.PacketDelayBudget = 0,
     packet_error_rate: root.PacketErrorRate = .{},
     five_qi: ?i64 = null,
-    delay_critical: ?Dynamic5QIDescriptor_DelayCritical = null,
+    delay_critical: ?Dynamic5QIDescriptor.DelayCriticalEnum = null,
     averaging_window: ?root.AveragingWindow = null,
     max_data_burst_volume: ?root.MaxDataBurstVolume = null,
     ie_extensions: ?[]root.Dynamic5QIDescriptor_ExtIEs = null,
@@ -43,10 +42,18 @@ pub const Dynamic5QIDescriptor = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,14 +75,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Dynamic5QIDescriptor) runtime.E
     if (v.five_qi != null) {
         b.setPath("Dynamic5QIDescriptor.fiveQI");
         if (v.five_qi) |*val| {
-            runtime.ignore(val);
-            try b.encodeExtensibleInt(@as(i64, val.*), 0, 255);
+            try b.encodeExtensibleInt(val.*, 0, 255);
         }
     }
     if (v.delay_critical != null) {
         b.setPath("Dynamic5QIDescriptor.delayCritical");
         if (v.delay_critical) |*val| {
-            runtime.ignore(val);
             const _enum_int_21: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_21, 2);
         }
@@ -83,21 +88,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Dynamic5QIDescriptor) runtime.E
     if (v.averaging_window != null) {
         b.setPath("Dynamic5QIDescriptor.averagingWindow");
         if (v.averaging_window) |*val| {
-            runtime.ignore(val);
             try internal.encode_AveragingWindow(b, &val.*);
         }
     }
     if (v.max_data_burst_volume != null) {
         b.setPath("Dynamic5QIDescriptor.maxDataBurstVolume");
         if (v.max_data_burst_volume) |*val| {
-            runtime.ignore(val);
             try internal.encode_MaxDataBurstVolume(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("Dynamic5QIDescriptor.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.Dynamic5QIDescriptor_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_Dynamic5QIDescriptor_ExtIEs);
         }
     }
@@ -155,12 +157,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Dynamic5QIDescriptor {
 
 pub fn validateImpl(v: *const Dynamic5QIDescriptor) runtime.Error!void {
     if (v.ie_extensions) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_Dynamic5QIDescriptor_ExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_Dynamic5QIDescriptor_ExtIEs);
     }
-    return;
 }

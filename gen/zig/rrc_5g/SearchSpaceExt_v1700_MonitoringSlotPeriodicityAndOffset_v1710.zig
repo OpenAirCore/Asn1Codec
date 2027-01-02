@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710 is a CHOICE type
 pub const SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710 = union(enum) {
@@ -40,71 +39,61 @@ pub const SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710 = union(
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710VariantIndex(v: *const SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .sl32 => 0,
-        .sl64 => 1,
-        .sl128 => 2,
-        .sl5120 => 3,
-        .sl10240 => 4,
-        .sl20480 => 5,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710) runtime.Error!void {
     b.setPath("SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .sl32 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 6);
             b.setPath("SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710.sl32");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 31);
+            try b.encodeConstrainedInt(payload, 0, 31);
             return;
         },
         .sl64 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 6);
             b.setPath("SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710.sl64");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 63);
+            try b.encodeConstrainedInt(payload, 0, 63);
             return;
         },
         .sl128 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 6);
             b.setPath("SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710.sl128");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 127);
+            try b.encodeConstrainedInt(payload, 0, 127);
             return;
         },
         .sl5120 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 6);
             b.setPath("SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710.sl5120");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 5119);
+            try b.encodeConstrainedInt(payload, 0, 5119);
             return;
         },
         .sl10240 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 6);
             b.setPath("SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710.sl10240");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 10239);
+            try b.encodeConstrainedInt(payload, 0, 10239);
             return;
         },
         .sl20480 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 6);
             b.setPath("SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710.sl20480");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 20479);
+            try b.encodeConstrainedInt(payload, 0, 20479);
             return;
         },
     }
@@ -118,39 +107,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpaceExt_v1700_Monito
     switch (idx) {
         0 => {
             b.setPath("SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710.sl32");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 31);
-            return .{ .sl32 = _val };
+            return .{ .sl32 = try b.decodeConstrainedInt(0, 31) };
         },
         1 => {
             b.setPath("SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710.sl64");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 63);
-            return .{ .sl64 = _val };
+            return .{ .sl64 = try b.decodeConstrainedInt(0, 63) };
         },
         2 => {
             b.setPath("SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710.sl128");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 127);
-            return .{ .sl128 = _val };
+            return .{ .sl128 = try b.decodeConstrainedInt(0, 127) };
         },
         3 => {
             b.setPath("SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710.sl5120");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 5119);
-            return .{ .sl5120 = _val };
+            return .{ .sl5120 = try b.decodeConstrainedInt(0, 5119) };
         },
         4 => {
             b.setPath("SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710.sl10240");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 10239);
-            return .{ .sl10240 = _val };
+            return .{ .sl10240 = try b.decodeConstrainedInt(0, 10239) };
         },
         5 => {
             b.setPath("SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710.sl20480");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 20479);
-            return .{ .sl20480 = _val };
+            return .{ .sl20480 = try b.decodeConstrainedInt(0, 20479) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

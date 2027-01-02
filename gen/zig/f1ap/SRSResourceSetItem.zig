@@ -38,10 +38,18 @@ pub const SRSResourceSetItem = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,35 +65,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSResourceSetItem) runtime.Err
     if (v.num_sr_sresourcesperset != null) {
         b.setPath("SRSResourceSetItem.numSRSresourcesperset");
         if (v.num_sr_sresourcesperset) |*val| {
-            runtime.ignore(val);
-            try b.encodeExtensibleInt(@as(i64, val.*), 1, 16);
+            try b.encodeExtensibleInt(val.*, 1, 16);
         }
     }
     if (v.periodicity_list != null) {
         b.setPath("SRSResourceSetItem.periodicityList");
         if (v.periodicity_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_PeriodicityList(b, &val.*);
         }
     }
     if (v.spatial_relation_info != null) {
         b.setPath("SRSResourceSetItem.spatialRelationInfo");
         if (v.spatial_relation_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_SpatialRelationInfo(b, &val.*);
         }
     }
     if (v.pathloss_reference_info != null) {
         b.setPath("SRSResourceSetItem.pathlossReferenceInfo");
         if (v.pathloss_reference_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_PathlossReferenceInfo(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("SRSResourceSetItem.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SRSResourceSetItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SRSResourceSetItemExtIEs);
         }
     }
@@ -137,12 +140,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSResourceSetItem {
 
 pub fn validateImpl(v: *const SRSResourceSetItem) runtime.Error!void {
     if (v.ie_extensions) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_SRSResourceSetItemExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_SRSResourceSetItemExtIEs);
     }
-    return;
 }

@@ -37,44 +37,40 @@ pub const ROHC_Parameters = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ROHC_ParametersVariantIndex(v: *const ROHC_Parameters) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rohc => 0,
-        .u_plink_only_rohc => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ROHC_Parameters) runtime.Error!void {
     b.setPath("ROHC_Parameters");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rohc => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("ROHC_Parameters.rOHC");
             try internal.encode_ROHC(b, &payload.*);
             return;
         },
         .u_plink_only_rohc => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("ROHC_Parameters.uPlinkOnlyROHC");
             try internal.encode_UplinkOnlyROHC(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("ROHC_Parameters.choice-Extension");
             try runtime.encodeList(b, root.ROHC_Parameters_ExtIEs, payload, 0, -1, false, internal.encode_ROHC_Parameters_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ROHC_Parameters {
     switch (idx) {
         0 => {
             b.setPath("ROHC_Parameters.rOHC");
-            var _val: root.ROHC = undefined;
-            _val = try internal.decode_ROHC(b);
+            const _val = try internal.decode_ROHC(b);
             const _ptr = try b.create(root.ROHC);
             _ptr.* = _val;
             return .{ .rohc = _ptr };
         },
         1 => {
             b.setPath("ROHC_Parameters.uPlinkOnlyROHC");
-            var _val: root.UplinkOnlyROHC = undefined;
-            _val = try internal.decode_UplinkOnlyROHC(b);
+            const _val = try internal.decode_UplinkOnlyROHC(b);
             const _ptr = try b.create(root.UplinkOnlyROHC);
             _ptr.* = _val;
             return .{ .u_plink_only_rohc = _ptr };

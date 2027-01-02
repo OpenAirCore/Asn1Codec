@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_EUTRA_Capability_v1350_IEs_Ue_CategoryDL_v1350 = enum(i64) { one_bis = 0, };
-pub const UE_EUTRA_Capability_v1350_IEs_Ue_CategoryUL_v1350 = enum(i64) { one_bis = 0, };
-
 // UE_EUTRA_Capability_v1350_IEs is a SEQUENCE type
 pub const UE_EUTRA_Capability_v1350_IEs = struct {
-    ue_category_dl_v1350: ?UE_EUTRA_Capability_v1350_IEs_Ue_CategoryDL_v1350 = null,
-    ue_category_ul_v1350: ?UE_EUTRA_Capability_v1350_IEs_Ue_CategoryUL_v1350 = null,
+    pub const Ue_CategoryDL_v1350Enum = enum(i64) { one_bis = 0, };
+    pub const Ue_CategoryUL_v1350Enum = enum(i64) { one_bis = 0, };
+    ue_category_dl_v1350: ?UE_EUTRA_Capability_v1350_IEs.Ue_CategoryDL_v1350Enum = null,
+    ue_category_ul_v1350: ?UE_EUTRA_Capability_v1350_IEs.Ue_CategoryUL_v1350Enum = null,
     ce_parameters_v1350: root.CE_Parameters_v1350 = .{},
     non_critical_extension: ?root.UE_EUTRA_Capability_v1360_IEs = null,
 
@@ -40,10 +39,18 @@ pub const UE_EUTRA_Capability_v1350_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1350_IEs) 
     if (v.ue_category_dl_v1350 != null) {
         b.setPath("UE_EUTRA_Capability_v1350_IEs.ue-CategoryDL-v1350");
         if (v.ue_category_dl_v1350) |*val| {
-            runtime.ignore(val);
             const _enum_int_652: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_652, 1);
         }
@@ -65,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1350_IEs) 
     if (v.ue_category_ul_v1350 != null) {
         b.setPath("UE_EUTRA_Capability_v1350_IEs.ue-CategoryUL-v1350");
         if (v.ue_category_ul_v1350) |*val| {
-            runtime.ignore(val);
             const _enum_int_653: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_653, 1);
         }
@@ -75,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1350_IEs) 
     if (v.non_critical_extension != null) {
         b.setPath("UE_EUTRA_Capability_v1350_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_EUTRA_Capability_v1360_IEs(b, &val.*);
         }
     }
@@ -115,5 +119,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_Capability_v1350_I
 
 pub fn validateImpl(v: *const UE_EUTRA_Capability_v1350_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

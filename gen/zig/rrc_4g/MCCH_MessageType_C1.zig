@@ -35,28 +35,28 @@ pub const MCCH_MessageType_C1 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MCCH_MessageType_C1VariantIndex(v: *const MCCH_MessageType_C1) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .mbsfn_area_configuration_r9 => 0,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MCCH_MessageType_C1) runtime.Error!void {
     b.setPath("MCCH_MessageType_C1");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .mbsfn_area_configuration_r9 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 1);
             b.setPath("MCCH_MessageType_C1.mbsfnAreaConfiguration-r9");
             try internal.encode_MBSFNAreaConfiguration_r9(b, &payload.*);
@@ -73,8 +73,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCCH_MessageType_C1 {
     switch (idx) {
         0 => {
             b.setPath("MCCH_MessageType_C1.mbsfnAreaConfiguration-r9");
-            var _val: root.MBSFNAreaConfiguration_r9 = undefined;
-            _val = try internal.decode_MBSFNAreaConfiguration_r9(b);
+            const _val = try internal.decode_MBSFNAreaConfiguration_r9(b);
             const _ptr = try b.create(root.MBSFNAreaConfiguration_r9);
             _ptr.* = _val;
             return .{ .mbsfn_area_configuration_r9 = _ptr };

@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // AreaConfiguration_r10 is a CHOICE type
 pub const AreaConfiguration_r10 = union(enum) {
     none: void,
-    cell_global_id_list_r10: *root.CellGlobalIdList_r10,
-    tracking_area_code_list_r10: *root.TrackingAreaCodeList_r10,
+    cell_global_id_list_r10: root.CellGlobalIdList_r10,
+    tracking_area_code_list_r10: root.TrackingAreaCodeList_r10,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,39 +36,37 @@ pub const AreaConfiguration_r10 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn AreaConfiguration_r10VariantIndex(v: *const AreaConfiguration_r10) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cell_global_id_list_r10 => 0,
-        .tracking_area_code_list_r10 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaConfiguration_r10) runtime.Error!void {
     b.setPath("AreaConfiguration_r10");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .cell_global_id_list_r10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("AreaConfiguration_r10.cellGlobalIdList-r10");
-            try internal.encode_CellGlobalIdList_r10(b, &payload.*);
+            try internal.encode_CellGlobalIdList_r10(b, &payload);
             return;
         },
         .tracking_area_code_list_r10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("AreaConfiguration_r10.trackingAreaCodeList-r10");
-            try internal.encode_TrackingAreaCodeList_r10(b, &payload.*);
+            try internal.encode_TrackingAreaCodeList_r10(b, &payload);
             return;
         },
     }
@@ -82,19 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaConfiguration_r10 {
     switch (idx) {
         0 => {
             b.setPath("AreaConfiguration_r10.cellGlobalIdList-r10");
-            var _val: root.CellGlobalIdList_r10 = undefined;
-            _val = try internal.decode_CellGlobalIdList_r10(b);
-            const _ptr = try b.create(root.CellGlobalIdList_r10);
-            _ptr.* = _val;
-            return .{ .cell_global_id_list_r10 = _ptr };
+            return .{ .cell_global_id_list_r10 = try internal.decode_CellGlobalIdList_r10(b) };
         },
         1 => {
             b.setPath("AreaConfiguration_r10.trackingAreaCodeList-r10");
-            var _val: root.TrackingAreaCodeList_r10 = undefined;
-            _val = try internal.decode_TrackingAreaCodeList_r10(b);
-            const _ptr = try b.create(root.TrackingAreaCodeList_r10);
-            _ptr.* = _val;
-            return .{ .tracking_area_code_list_r10 = _ptr };
+            return .{ .tracking_area_code_list_r10 = try internal.decode_TrackingAreaCodeList_r10(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

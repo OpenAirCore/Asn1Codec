@@ -37,10 +37,18 @@ pub const EHC_Parameters = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,21 +64,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EHC_Parameters) runtime.Error!v
     if (v.ehc_downlink != null) {
         b.setPath("EHC_Parameters.ehc-Downlink");
         if (v.ehc_downlink) |*val| {
-            runtime.ignore(val);
             try internal.encode_EHC_Downlink_Parameters(b, &val.*);
         }
     }
     if (v.ehc_uplink != null) {
         b.setPath("EHC_Parameters.ehc-Uplink");
         if (v.ehc_uplink) |*val| {
-            runtime.ignore(val);
             try internal.encode_EHC_Uplink_Parameters(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("EHC_Parameters.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.EHC_Parameters_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_EHC_Parameters_ExtIEs);
         }
     }
@@ -110,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EHC_Parameters {
 
 pub fn validateImpl(v: *const EHC_Parameters) runtime.Error!void {
     _ = v;
-    return;
 }

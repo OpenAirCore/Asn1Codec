@@ -37,44 +37,40 @@ pub const TrpMeasurementQuality = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn TrpMeasurementQualityVariantIndex(v: *const TrpMeasurementQuality) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .timing_meas_quality => 0,
-        .angle_meas_quality => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TrpMeasurementQuality) runtime.Error!void {
     b.setPath("TrpMeasurementQuality");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .timing_meas_quality => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("TrpMeasurementQuality.timingMeasQuality");
             try internal.encode_TrpMeasurementTimingQuality(b, &payload.*);
             return;
         },
         .angle_meas_quality => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("TrpMeasurementQuality.angleMeasQuality");
             try internal.encode_TrpMeasurementAngleQuality(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("TrpMeasurementQuality.choice-Extension");
             try runtime.encodeList(b, root.TrpMeasurementQuality_ExtIEs, payload, 0, -1, false, internal.encode_TrpMeasurementQuality_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TrpMeasurementQuality {
     switch (idx) {
         0 => {
             b.setPath("TrpMeasurementQuality.timingMeasQuality");
-            var _val: root.TrpMeasurementTimingQuality = undefined;
-            _val = try internal.decode_TrpMeasurementTimingQuality(b);
+            const _val = try internal.decode_TrpMeasurementTimingQuality(b);
             const _ptr = try b.create(root.TrpMeasurementTimingQuality);
             _ptr.* = _val;
             return .{ .timing_meas_quality = _ptr };
         },
         1 => {
             b.setPath("TrpMeasurementQuality.angleMeasQuality");
-            var _val: root.TrpMeasurementAngleQuality = undefined;
-            _val = try internal.decode_TrpMeasurementAngleQuality(b);
+            const _val = try internal.decode_TrpMeasurementAngleQuality(b);
             const _ptr = try b.create(root.TrpMeasurementAngleQuality);
             _ptr.* = _val;
             return .{ .angle_meas_quality = _ptr };

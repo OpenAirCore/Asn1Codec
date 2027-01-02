@@ -37,10 +37,18 @@ pub const QosFlowSetupRequestItem_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const QosFlowSetupRequestItem_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QosFlowSetupRequestItem_ExtIEs) runtime.Error!void {
     b.setPath("QosFlowSetupRequestItem_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QosFlowSetupRequestItem_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RedundantQosFlowIndicator(child, payload);
+            try internal.encode_RedundantQosFlowIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QosFlowSetupRequestItem_Ext
     var v: QosFlowSetupRequestItem_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_TSCTrafficCharacteristics => {
             b.setPath("QosFlowSetupRequestItem_ExtIEs.extension.TSCTrafficCharacteristics");
@@ -93,10 +101,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QosFlowSetupRequestItem_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TSCTrafficCharacteristics = undefined;
-            val_tmp = try internal.decode_TSCTrafficCharacteristics(child);
             const ptr = try b.create(root.TSCTrafficCharacteristics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TSCTrafficCharacteristics(child);
             v.extension = .{ .tsc_traffic_characteristics = ptr };
         },
         root.ProtocolIEID_id_RedundantQosFlowIndicator => {
@@ -105,11 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QosFlowSetupRequestItem_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RedundantQosFlowIndicator = undefined;
-            val_tmp = try internal.decode_RedundantQosFlowIndicator(child);
-            const ptr = try b.create(root.RedundantQosFlowIndicator);
-            ptr.* = val_tmp;
-            v.extension = .{ .redundant_qos_flow_indicator = ptr };
+            v.extension = .{ .redundant_qos_flow_indicator = try internal.decode_RedundantQosFlowIndicator(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -133,7 +135,7 @@ pub fn validateImpl(v: *const QosFlowSetupRequestItem_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_RedundantQosFlowIndicator => {
             switch (v.extension) {
                 .redundant_qos_flow_indicator => |payload| {
-                    internal.validate_RedundantQosFlowIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_RedundantQosFlowIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

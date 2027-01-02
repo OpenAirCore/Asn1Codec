@@ -37,10 +37,18 @@ pub const EUTRAN_BearerContextSetupRequest = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const EUTRAN_BearerContextSetupRequest = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextSetupRequest) runtime.Error!void {
     b.setPath("EUTRAN_BearerContextSetupRequest");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextSetupReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DRB_To_Setup_List_EUTRAN(child, payload);
+            try internal.encode_DRB_To_Setup_List_EUTRAN(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextSetupReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SubscriberProfileIDforRFP(child, payload);
+            try internal.encode_SubscriberProfileIDforRFP(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextSetupReques
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AdditionalRRMPriorityIndex(child, payload);
+            try internal.encode_AdditionalRRMPriorityIndex(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -94,7 +102,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_BearerContextSetupRe
     var v: EUTRAN_BearerContextSetupRequest = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_DRB_To_Setup_List_EUTRAN => {
             b.setPath("EUTRAN_BearerContextSetupRequest.value.DRB_To_Setup_List_EUTRAN");
@@ -102,11 +110,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_BearerContextSetupRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DRB_To_Setup_List_EUTRAN = undefined;
-            val_tmp = try internal.decode_DRB_To_Setup_List_EUTRAN(child);
-            const ptr = try b.create(root.DRB_To_Setup_List_EUTRAN);
-            ptr.* = val_tmp;
-            v.value = .{ .drb_to_setup_list_eutran = ptr };
+            v.value = .{ .drb_to_setup_list_eutran = try internal.decode_DRB_To_Setup_List_EUTRAN(child) };
         },
         root.ProtocolIEID_id_SubscriberProfileIDforRFP => {
             b.setPath("EUTRAN_BearerContextSetupRequest.value.SubscriberProfileIDforRFP");
@@ -114,11 +118,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_BearerContextSetupRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SubscriberProfileIDforRFP = undefined;
-            val_tmp = try internal.decode_SubscriberProfileIDforRFP(child);
-            const ptr = try b.create(root.SubscriberProfileIDforRFP);
-            ptr.* = val_tmp;
-            v.value = .{ .subscriber_profile_i_dfor_rfp = ptr };
+            v.value = .{ .subscriber_profile_i_dfor_rfp = try internal.decode_SubscriberProfileIDforRFP(child) };
         },
         root.ProtocolIEID_id_AdditionalRRMPriorityIndex => {
             b.setPath("EUTRAN_BearerContextSetupRequest.value.AdditionalRRMPriorityIndex");
@@ -126,11 +126,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_BearerContextSetupRe
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AdditionalRRMPriorityIndex = undefined;
-            val_tmp = try internal.decode_AdditionalRRMPriorityIndex(child);
-            const ptr = try b.create(root.AdditionalRRMPriorityIndex);
-            ptr.* = val_tmp;
-            v.value = .{ .additional_rrm_priority_index = ptr };
+            v.value = .{ .additional_rrm_priority_index = try internal.decode_AdditionalRRMPriorityIndex(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -144,7 +140,7 @@ pub fn validateImpl(v: *const EUTRAN_BearerContextSetupRequest) runtime.Error!vo
         root.ProtocolIEID_id_DRB_To_Setup_List_EUTRAN => {
             switch (v.value) {
                 .drb_to_setup_list_eutran => |payload| {
-                    internal.validate_DRB_To_Setup_List_EUTRAN(payload) catch return error.ConstraintViolation;
+                    internal.validate_DRB_To_Setup_List_EUTRAN(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -154,7 +150,7 @@ pub fn validateImpl(v: *const EUTRAN_BearerContextSetupRequest) runtime.Error!vo
         root.ProtocolIEID_id_SubscriberProfileIDforRFP => {
             switch (v.value) {
                 .subscriber_profile_i_dfor_rfp => |payload| {
-                    internal.validate_SubscriberProfileIDforRFP(payload) catch return error.ConstraintViolation;
+                    internal.validate_SubscriberProfileIDforRFP(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -164,7 +160,7 @@ pub fn validateImpl(v: *const EUTRAN_BearerContextSetupRequest) runtime.Error!vo
         root.ProtocolIEID_id_AdditionalRRMPriorityIndex => {
             switch (v.value) {
                 .additional_rrm_priority_index => |payload| {
-                    internal.validate_AdditionalRRMPriorityIndex(payload) catch return error.ConstraintViolation;
+                    internal.validate_AdditionalRRMPriorityIndex(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

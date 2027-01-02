@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // UE_TEG_ReportingPeriodicity is an ENUMERATED type
 pub const UE_TEG_ReportingPeriodicity = enum(i64) {
@@ -40,18 +38,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_TEG_ReportingPeriodicity
         const _raw = std.math.add(i64, 8, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 7);
-    return switch (_raw) {
-        0 => .ms160,
-        1 => .ms320,
-        2 => .ms1280,
-        3 => .ms2560,
-        4 => .ms61440,
-        5 => .ms81920,
-        6 => .ms368640,
-        7 => .ms737280,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 7));
 }
 
 pub fn validateImpl(v: *const UE_TEG_ReportingPeriodicity) runtime.Error!void { _ = v; }

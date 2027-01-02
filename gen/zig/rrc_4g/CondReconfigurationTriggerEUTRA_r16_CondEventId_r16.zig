@@ -46,27 +46,22 @@ pub const CondReconfigurationTriggerEUTRA_r16_CondEventId_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CondReconfigurationTriggerEUTRA_r16_CondEventId_r16VariantIndex(v: *const CondReconfigurationTriggerEUTRA_r16_CondEventId_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cond_event_a3_r16 => 0,
-        .cond_event_a5_r16 => 1,
-        .cond_event_a4_r18 => 2,
-        .cond_event_d1_r18 => 3,
-        .cond_event_d2_r18 => 4,
-        .cond_event_t1_r18 => 5,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigurationTriggerEUTRA_r16_CondEventId_r16) runtime.Error!void {
     b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16");
@@ -79,7 +74,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigurationTriggerEUTRA
             return;
         },
         .cond_event_a3_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16.condEventA3-r16");
@@ -87,7 +81,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigurationTriggerEUTRA
             return;
         },
         .cond_event_a5_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16.condEventA5-r16");
@@ -95,7 +88,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigurationTriggerEUTRA
             return;
         },
         .cond_event_a4_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16.condEventA4-r18");
@@ -107,7 +99,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigurationTriggerEUTRA
             return;
         },
         .cond_event_d1_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16.condEventD1-r18");
@@ -119,7 +110,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigurationTriggerEUTRA
             return;
         },
         .cond_event_d2_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16.condEventD2-r18");
@@ -131,7 +121,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigurationTriggerEUTRA
             return;
         },
         .cond_event_t1_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(3);
             b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16.condEventT1-r18");
@@ -161,32 +150,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondReconfigurationTriggerE
         switch (ext_idx) {
             0 => {
                 b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16.condEventA4-r18");
-                var _val: root.CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA4_r18 = undefined;
-                _val = try internal.decode_CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA4_r18(payload);
+                const _val = try internal.decode_CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA4_r18(payload);
                 const _ptr = try payload.create(root.CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA4_r18);
                 _ptr.* = _val;
                 return .{ .cond_event_a4_r18 = _ptr };
             },
             1 => {
                 b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16.condEventD1-r18");
-                var _val: root.CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD1_r18 = undefined;
-                _val = try internal.decode_CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD1_r18(payload);
+                const _val = try internal.decode_CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD1_r18(payload);
                 const _ptr = try payload.create(root.CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD1_r18);
                 _ptr.* = _val;
                 return .{ .cond_event_d1_r18 = _ptr };
             },
             2 => {
                 b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16.condEventD2-r18");
-                var _val: root.CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD2_r18 = undefined;
-                _val = try internal.decode_CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD2_r18(payload);
+                const _val = try internal.decode_CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD2_r18(payload);
                 const _ptr = try payload.create(root.CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD2_r18);
                 _ptr.* = _val;
                 return .{ .cond_event_d2_r18 = _ptr };
             },
             3 => {
                 b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16.condEventT1-r18");
-                var _val: root.CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventT1_r18 = undefined;
-                _val = try internal.decode_CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventT1_r18(payload);
+                const _val = try internal.decode_CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventT1_r18(payload);
                 const _ptr = try payload.create(root.CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventT1_r18);
                 _ptr.* = _val;
                 return .{ .cond_event_t1_r18 = _ptr };
@@ -198,16 +183,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondReconfigurationTriggerE
     switch (idx) {
         0 => {
             b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16.condEventA3-r16");
-            var _val: root.CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16 = undefined;
-            _val = try internal.decode_CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16(b);
+            const _val = try internal.decode_CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16(b);
             const _ptr = try b.create(root.CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16);
             _ptr.* = _val;
             return .{ .cond_event_a3_r16 = _ptr };
         },
         1 => {
             b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16.condEventA5-r16");
-            var _val: root.CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA5_r16 = undefined;
-            _val = try internal.decode_CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA5_r16(b);
+            const _val = try internal.decode_CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA5_r16(b);
             const _ptr = try b.create(root.CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA5_r16);
             _ptr.* = _val;
             return .{ .cond_event_a5_r16 = _ptr };

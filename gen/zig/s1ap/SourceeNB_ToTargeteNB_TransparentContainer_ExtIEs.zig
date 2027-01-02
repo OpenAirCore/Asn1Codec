@@ -37,10 +37,18 @@ pub const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs) runtime.Error!void {
     b.setPath("SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceeNB_ToTargeteNB_Transpare
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MobilityInformation(child, payload);
+            try internal.encode_MobilityInformation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceeNB_ToTargeteNB_Transpare
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UE_HistoryInformationFromTheUE(child, payload);
+            try internal.encode_UE_HistoryInformationFromTheUE(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceeNB_ToTargeteNB_Transpare
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_IMSvoiceEPSfallbackfrom5G(child, payload);
+            try internal.encode_IMSvoiceEPSfallbackfrom5G(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceeNB_ToTargeteNB_Transpare
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AdditionalRRMPriorityIndex(child, payload);
+            try internal.encode_AdditionalRRMPriorityIndex(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceeNB_ToTargeteNB_Transpare
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_EmergencyIndicator(child, payload);
+            try internal.encode_EmergencyIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +142,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceeNB_ToTargeteNB_Transpare
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ENB_UE_S1AP_ID(child, payload);
+            try internal.encode_ENB_UE_S1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -152,7 +160,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceeNB_ToTargeteNB_Transpare
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Direct_Forwarding_Path_Availability(child, payload);
+            try internal.encode_Direct_Forwarding_Path_Availability(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -175,7 +183,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
     var v: SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_MobilityInformation => {
             b.setPath("SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs.extension.MobilityInformation");
@@ -183,11 +191,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MobilityInformation = undefined;
-            val_tmp = try internal.decode_MobilityInformation(child);
-            const ptr = try b.create(root.MobilityInformation);
-            ptr.* = val_tmp;
-            v.extension = .{ .mobility_information = ptr };
+            v.extension = .{ .mobility_information = try internal.decode_MobilityInformation(child) };
         },
         root.ProtocolIEID_id_uE_HistoryInformationFromTheUE => {
             b.setPath("SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs.extension.UE_HistoryInformationFromTheUE");
@@ -195,11 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_HistoryInformationFromTheUE = undefined;
-            val_tmp = try internal.decode_UE_HistoryInformationFromTheUE(child);
-            const ptr = try b.create(root.UE_HistoryInformationFromTheUE);
-            ptr.* = val_tmp;
-            v.extension = .{ .ue_history_information_from_the_ue = ptr };
+            v.extension = .{ .ue_history_information_from_the_ue = try internal.decode_UE_HistoryInformationFromTheUE(child) };
         },
         root.ProtocolIEID_id_IMSvoiceEPSfallbackfrom5G => {
             b.setPath("SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs.extension.IMSvoiceEPSfallbackfrom5G");
@@ -207,11 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.IMSvoiceEPSfallbackfrom5G = undefined;
-            val_tmp = try internal.decode_IMSvoiceEPSfallbackfrom5G(child);
-            const ptr = try b.create(root.IMSvoiceEPSfallbackfrom5G);
-            ptr.* = val_tmp;
-            v.extension = .{ .im_svoice_ep_sfallbackfrom5_g = ptr };
+            v.extension = .{ .im_svoice_ep_sfallbackfrom5_g = try internal.decode_IMSvoiceEPSfallbackfrom5G(child) };
         },
         root.ProtocolIEID_id_AdditionalRRMPriorityIndex => {
             b.setPath("SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs.extension.AdditionalRRMPriorityIndex");
@@ -219,11 +215,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AdditionalRRMPriorityIndex = undefined;
-            val_tmp = try internal.decode_AdditionalRRMPriorityIndex(child);
-            const ptr = try b.create(root.AdditionalRRMPriorityIndex);
-            ptr.* = val_tmp;
-            v.extension = .{ .additional_rrm_priority_index = ptr };
+            v.extension = .{ .additional_rrm_priority_index = try internal.decode_AdditionalRRMPriorityIndex(child) };
         },
         root.ProtocolIEID_id_ContextatSource => {
             b.setPath("SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs.extension.ContextatSource");
@@ -231,10 +223,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ContextatSource = undefined;
-            val_tmp = try internal.decode_ContextatSource(child);
             const ptr = try b.create(root.ContextatSource);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ContextatSource(child);
             v.extension = .{ .contextat_source = ptr };
         },
         root.ProtocolIEID_id_IntersystemMeasurementConfiguration => {
@@ -243,10 +233,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.IntersystemMeasurementConfiguration = undefined;
-            val_tmp = try internal.decode_IntersystemMeasurementConfiguration(child);
             const ptr = try b.create(root.IntersystemMeasurementConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IntersystemMeasurementConfiguration(child);
             v.extension = .{ .intersystem_measurement_configuration = ptr };
         },
         root.ProtocolIEID_id_SourceNodeID => {
@@ -255,10 +243,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SourceNodeID = undefined;
-            val_tmp = try internal.decode_SourceNodeID(child);
             const ptr = try b.create(root.SourceNodeID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SourceNodeID(child);
             v.extension = .{ .source_node_id = ptr };
         },
         root.ProtocolIEID_id_EmergencyIndicator => {
@@ -267,11 +253,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.EmergencyIndicator = undefined;
-            val_tmp = try internal.decode_EmergencyIndicator(child);
-            const ptr = try b.create(root.EmergencyIndicator);
-            ptr.* = val_tmp;
-            v.extension = .{ .emergency_indicator = ptr };
+            v.extension = .{ .emergency_indicator = try internal.decode_EmergencyIndicator(child) };
         },
         root.ProtocolIEID_id_UEContextReferenceatSourceeNB => {
             b.setPath("SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs.extension.ENB_UE_S1AP_ID");
@@ -279,11 +261,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(child);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            v.extension = .{ .enb_ue_s1_ap_id = ptr };
+            v.extension = .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(child) };
         },
         root.ProtocolIEID_id_SourceSNID => {
             b.setPath("SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs.extension.Global_RAN_NODE_ID");
@@ -291,10 +269,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Global_RAN_NODE_ID = undefined;
-            val_tmp = try internal.decode_Global_RAN_NODE_ID(child);
             const ptr = try b.create(root.Global_RAN_NODE_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Global_RAN_NODE_ID(child);
             v.extension = .{ .global_ran_node_id = ptr };
         },
         root.ProtocolIEID_id_Direct_Forwarding_Path_Availability => {
@@ -303,11 +279,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Direct_Forwarding_Path_Availability = undefined;
-            val_tmp = try internal.decode_Direct_Forwarding_Path_Availability(child);
-            const ptr = try b.create(root.Direct_Forwarding_Path_Availability);
-            ptr.* = val_tmp;
-            v.extension = .{ .direct_forwarding_path_availability = ptr };
+            v.extension = .{ .direct_forwarding_path_availability = try internal.decode_Direct_Forwarding_Path_Availability(child) };
         },
         root.ProtocolIEID_id_TimeBasedHandoverInformation => {
             b.setPath("SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs.extension.TimeBasedHandoverInformation");
@@ -315,10 +287,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceeNB_ToTargeteNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TimeBasedHandoverInformation = undefined;
-            val_tmp = try internal.decode_TimeBasedHandoverInformation(child);
             const ptr = try b.create(root.TimeBasedHandoverInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TimeBasedHandoverInformation(child);
             v.extension = .{ .time_based_handover_information = ptr };
         },
         else => {
@@ -333,7 +303,7 @@ pub fn validateImpl(v: *const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs)
         root.ProtocolIEID_id_MobilityInformation => {
             switch (v.extension) {
                 .mobility_information => |payload| {
-                    internal.validate_MobilityInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_MobilityInformation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -343,7 +313,7 @@ pub fn validateImpl(v: *const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs)
         root.ProtocolIEID_id_uE_HistoryInformationFromTheUE => {
             switch (v.extension) {
                 .ue_history_information_from_the_ue => |payload| {
-                    internal.validate_UE_HistoryInformationFromTheUE(payload) catch return error.ConstraintViolation;
+                    internal.validate_UE_HistoryInformationFromTheUE(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -353,7 +323,7 @@ pub fn validateImpl(v: *const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs)
         root.ProtocolIEID_id_IMSvoiceEPSfallbackfrom5G => {
             switch (v.extension) {
                 .im_svoice_ep_sfallbackfrom5_g => |payload| {
-                    internal.validate_IMSvoiceEPSfallbackfrom5G(payload) catch return error.ConstraintViolation;
+                    internal.validate_IMSvoiceEPSfallbackfrom5G(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -363,7 +333,7 @@ pub fn validateImpl(v: *const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs)
         root.ProtocolIEID_id_AdditionalRRMPriorityIndex => {
             switch (v.extension) {
                 .additional_rrm_priority_index => |payload| {
-                    internal.validate_AdditionalRRMPriorityIndex(payload) catch return error.ConstraintViolation;
+                    internal.validate_AdditionalRRMPriorityIndex(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -403,7 +373,7 @@ pub fn validateImpl(v: *const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs)
         root.ProtocolIEID_id_EmergencyIndicator => {
             switch (v.extension) {
                 .emergency_indicator => |payload| {
-                    internal.validate_EmergencyIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_EmergencyIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -413,7 +383,7 @@ pub fn validateImpl(v: *const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs)
         root.ProtocolIEID_id_UEContextReferenceatSourceeNB => {
             switch (v.extension) {
                 .enb_ue_s1_ap_id => |payload| {
-                    internal.validate_ENB_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_ENB_UE_S1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -433,7 +403,7 @@ pub fn validateImpl(v: *const SourceeNB_ToTargeteNB_TransparentContainer_ExtIEs)
         root.ProtocolIEID_id_Direct_Forwarding_Path_Availability => {
             switch (v.extension) {
                 .direct_forwarding_path_availability => |payload| {
-                    internal.validate_Direct_Forwarding_Path_Availability(payload) catch return error.ConstraintViolation;
+                    internal.validate_Direct_Forwarding_Path_Availability(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -35,10 +35,18 @@ pub const MRB_PDCP_ConfigBroadcast_r17_HeaderCompression_r17_Rohc = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +57,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRB_PDCP_ConfigBroadcast_r17_He
     try b.encodeBoolean(v.max_cid_r17 != @as(i64, 15));
     if (v.max_cid_r17 != @as(i64, 15)) {
         b.setPath("MRB_PDCP_ConfigBroadcast_r17_HeaderCompression_r17_Rohc.maxCID-r17");
-        try b.encodeConstrainedInt(@as(i64, v.max_cid_r17), 1, 16);
+        try b.encodeConstrainedInt(v.max_cid_r17, 1, 16);
     }
     b.setPath("MRB_PDCP_ConfigBroadcast_r17_HeaderCompression_r17_Rohc.profiles-r17");
     try internal.encode_MRB_PDCP_ConfigBroadcast_r17_HeaderCompression_r17_Rohc_Profiles_r17(b, &v.profiles_r17);
@@ -75,5 +83,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRB_PDCP_ConfigBroadcast_r1
 
 pub fn validateImpl(v: *const MRB_PDCP_ConfigBroadcast_r17_HeaderCompression_r17_Rohc) runtime.Error!void {
     _ = v;
-    return;
 }

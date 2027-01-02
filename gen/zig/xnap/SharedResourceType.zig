@@ -37,44 +37,40 @@ pub const SharedResourceType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SharedResourceTypeVariantIndex(v: *const SharedResourceType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ul_only_sharing => 0,
-        .ul_and_dl_sharing => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SharedResourceType) runtime.Error!void {
     b.setPath("SharedResourceType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ul_only_sharing => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("SharedResourceType.ul-onlySharing");
             try internal.encode_SharedResourceType_UL_OnlySharing(b, &payload.*);
             return;
         },
         .ul_and_dl_sharing => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("SharedResourceType.ul-and-dl-Sharing");
             try internal.encode_SharedResourceType_ULDL_Sharing(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("SharedResourceType.choice-extension");
             try runtime.encodeList(b, root.SharedResourceType_ExtIEs, payload, 0, -1, false, internal.encode_SharedResourceType_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SharedResourceType {
     switch (idx) {
         0 => {
             b.setPath("SharedResourceType.ul-onlySharing");
-            var _val: root.SharedResourceType_UL_OnlySharing = undefined;
-            _val = try internal.decode_SharedResourceType_UL_OnlySharing(b);
+            const _val = try internal.decode_SharedResourceType_UL_OnlySharing(b);
             const _ptr = try b.create(root.SharedResourceType_UL_OnlySharing);
             _ptr.* = _val;
             return .{ .ul_only_sharing = _ptr };
         },
         1 => {
             b.setPath("SharedResourceType.ul-and-dl-Sharing");
-            var _val: root.SharedResourceType_ULDL_Sharing = undefined;
-            _val = try internal.decode_SharedResourceType_ULDL_Sharing(b);
+            const _val = try internal.decode_SharedResourceType_ULDL_Sharing(b);
             const _ptr = try b.create(root.SharedResourceType_ULDL_Sharing);
             _ptr.* = _val;
             return .{ .ul_and_dl_sharing = _ptr };

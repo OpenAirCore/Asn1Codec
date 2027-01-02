@@ -13,7 +13,7 @@ pub const GNSS_ClockModelUnknownExtension = struct {
 
 pub const GNSS_ClockModel = union(enum) {
     none: void,
-    standard_clock_model_list: *root.StandardClockModelList,
+    standard_clock_model_list: root.StandardClockModelList,
     nav_clock_model: *root.NAV_ClockModel,
     cnav_clock_model: *root.CNAV_ClockModel,
     glonass_clock_model: *root.GLONASS_ClockModel,
@@ -49,30 +49,22 @@ pub const GNSS_ClockModel = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn GNSS_ClockModelVariantIndex(v: *const GNSS_ClockModel) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .standard_clock_model_list => 0,
-        .nav_clock_model => 1,
-        .cnav_clock_model => 2,
-        .glonass_clock_model => 3,
-        .sbas_clock_model => 4,
-        .bds_clock_model_r12 => 5,
-        .bds_clock_model2_r16 => 6,
-        .navic_clock_model_r16 => 7,
-        .navic_clock_model2_r19 => 8,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_ClockModel) runtime.Error!void {
     b.setPath("GNSS_ClockModel");
@@ -85,15 +77,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_ClockModel) runtime.Error!
             return;
         },
         .standard_clock_model_list => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 5);
             b.setPath("GNSS_ClockModel.standardClockModelList");
-            try internal.encode_StandardClockModelList(b, &payload.*);
+            try internal.encode_StandardClockModelList(b, &payload);
             return;
         },
         .nav_clock_model => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 5);
             b.setPath("GNSS_ClockModel.nav-ClockModel");
@@ -101,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_ClockModel) runtime.Error!
             return;
         },
         .cnav_clock_model => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 5);
             b.setPath("GNSS_ClockModel.cnav-ClockModel");
@@ -109,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_ClockModel) runtime.Error!
             return;
         },
         .glonass_clock_model => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 5);
             b.setPath("GNSS_ClockModel.glonass-ClockModel");
@@ -117,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_ClockModel) runtime.Error!
             return;
         },
         .sbas_clock_model => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(4, 5);
             b.setPath("GNSS_ClockModel.sbas-ClockModel");
@@ -125,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_ClockModel) runtime.Error!
             return;
         },
         .bds_clock_model_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("GNSS_ClockModel.bds-ClockModel-r12");
@@ -137,7 +123,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_ClockModel) runtime.Error!
             return;
         },
         .bds_clock_model2_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("GNSS_ClockModel.bds-ClockModel2-r16");
@@ -149,7 +134,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_ClockModel) runtime.Error!
             return;
         },
         .navic_clock_model_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("GNSS_ClockModel.navic-ClockModel-r16");
@@ -161,7 +145,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_ClockModel) runtime.Error!
             return;
         },
         .navic_clock_model2_r19 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(3);
             b.setPath("GNSS_ClockModel.navic-ClockModel2-r19");
@@ -191,32 +174,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_ClockModel {
         switch (ext_idx) {
             0 => {
                 b.setPath("GNSS_ClockModel.bds-ClockModel-r12");
-                var _val: root.BDS_ClockModel_r12 = undefined;
-                _val = try internal.decode_BDS_ClockModel_r12(payload);
+                const _val = try internal.decode_BDS_ClockModel_r12(payload);
                 const _ptr = try payload.create(root.BDS_ClockModel_r12);
                 _ptr.* = _val;
                 return .{ .bds_clock_model_r12 = _ptr };
             },
             1 => {
                 b.setPath("GNSS_ClockModel.bds-ClockModel2-r16");
-                var _val: root.BDS_ClockModel2_r16 = undefined;
-                _val = try internal.decode_BDS_ClockModel2_r16(payload);
+                const _val = try internal.decode_BDS_ClockModel2_r16(payload);
                 const _ptr = try payload.create(root.BDS_ClockModel2_r16);
                 _ptr.* = _val;
                 return .{ .bds_clock_model2_r16 = _ptr };
             },
             2 => {
                 b.setPath("GNSS_ClockModel.navic-ClockModel-r16");
-                var _val: root.NavIC_ClockModel_r16 = undefined;
-                _val = try internal.decode_NavIC_ClockModel_r16(payload);
+                const _val = try internal.decode_NavIC_ClockModel_r16(payload);
                 const _ptr = try payload.create(root.NavIC_ClockModel_r16);
                 _ptr.* = _val;
                 return .{ .navic_clock_model_r16 = _ptr };
             },
             3 => {
                 b.setPath("GNSS_ClockModel.navic-ClockModel2-r19");
-                var _val: root.NavIC_ClockModel2_r19 = undefined;
-                _val = try internal.decode_NavIC_ClockModel2_r19(payload);
+                const _val = try internal.decode_NavIC_ClockModel2_r19(payload);
                 const _ptr = try payload.create(root.NavIC_ClockModel2_r19);
                 _ptr.* = _val;
                 return .{ .navic_clock_model2_r19 = _ptr };
@@ -228,40 +207,32 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_ClockModel {
     switch (idx) {
         0 => {
             b.setPath("GNSS_ClockModel.standardClockModelList");
-            var _val: root.StandardClockModelList = undefined;
-            _val = try internal.decode_StandardClockModelList(b);
-            const _ptr = try b.create(root.StandardClockModelList);
-            _ptr.* = _val;
-            return .{ .standard_clock_model_list = _ptr };
+            return .{ .standard_clock_model_list = try internal.decode_StandardClockModelList(b) };
         },
         1 => {
             b.setPath("GNSS_ClockModel.nav-ClockModel");
-            var _val: root.NAV_ClockModel = undefined;
-            _val = try internal.decode_NAV_ClockModel(b);
+            const _val = try internal.decode_NAV_ClockModel(b);
             const _ptr = try b.create(root.NAV_ClockModel);
             _ptr.* = _val;
             return .{ .nav_clock_model = _ptr };
         },
         2 => {
             b.setPath("GNSS_ClockModel.cnav-ClockModel");
-            var _val: root.CNAV_ClockModel = undefined;
-            _val = try internal.decode_CNAV_ClockModel(b);
+            const _val = try internal.decode_CNAV_ClockModel(b);
             const _ptr = try b.create(root.CNAV_ClockModel);
             _ptr.* = _val;
             return .{ .cnav_clock_model = _ptr };
         },
         3 => {
             b.setPath("GNSS_ClockModel.glonass-ClockModel");
-            var _val: root.GLONASS_ClockModel = undefined;
-            _val = try internal.decode_GLONASS_ClockModel(b);
+            const _val = try internal.decode_GLONASS_ClockModel(b);
             const _ptr = try b.create(root.GLONASS_ClockModel);
             _ptr.* = _val;
             return .{ .glonass_clock_model = _ptr };
         },
         4 => {
             b.setPath("GNSS_ClockModel.sbas-ClockModel");
-            var _val: root.SBAS_ClockModel = undefined;
-            _val = try internal.decode_SBAS_ClockModel(b);
+            const _val = try internal.decode_SBAS_ClockModel(b);
             const _ptr = try b.create(root.SBAS_ClockModel);
             _ptr.* = _val;
             return .{ .sbas_clock_model = _ptr };

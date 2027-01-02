@@ -3,27 +3,25 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CA_ParametersNR_Dummy = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_ParallelTxSRS_PUCCH_PUSCH = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_ParallelTxPRACH_SRS_PUCCH_PUSCH = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_SimultaneousRxTxInterBandCA = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_SimultaneousRxTxSUL = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_DiffNumerologyAcrossPUCCH_Group = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_DiffNumerologyWithinPUCCH_GroupSmallerSCS = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_SupportedNumberTAG = enum(i64) { n2 = 0, n3 = 1, n4 = 2, };
 
 // CA_ParametersNR is a SEQUENCE type
 pub const CA_ParametersNR = struct {
-    dummy: ?CA_ParametersNR_Dummy = null,
-    parallel_tx_srs_pucch_pusch: ?CA_ParametersNR_ParallelTxSRS_PUCCH_PUSCH = null,
-    parallel_tx_prach_srs_pucch_pusch: ?CA_ParametersNR_ParallelTxPRACH_SRS_PUCCH_PUSCH = null,
-    simultaneous_rx_tx_inter_band_ca: ?CA_ParametersNR_SimultaneousRxTxInterBandCA = null,
-    simultaneous_rx_tx_sul: ?CA_ParametersNR_SimultaneousRxTxSUL = null,
-    diff_numerology_across_pucch_group: ?CA_ParametersNR_DiffNumerologyAcrossPUCCH_Group = null,
-    diff_numerology_within_pucch_group_smaller_scs: ?CA_ParametersNR_DiffNumerologyWithinPUCCH_GroupSmallerSCS = null,
-    supported_number_tag: ?CA_ParametersNR_SupportedNumberTAG = null,
+    pub const DummyEnum = enum(i64) { supported = 0, };
+    pub const ParallelTxSRS_PUCCH_PUSCHEnum = enum(i64) { supported = 0, };
+    pub const ParallelTxPRACH_SRS_PUCCH_PUSCHEnum = enum(i64) { supported = 0, };
+    pub const SimultaneousRxTxInterBandCAEnum = enum(i64) { supported = 0, };
+    pub const SimultaneousRxTxSULEnum = enum(i64) { supported = 0, };
+    pub const DiffNumerologyAcrossPUCCH_GroupEnum = enum(i64) { supported = 0, };
+    pub const DiffNumerologyWithinPUCCH_GroupSmallerSCSEnum = enum(i64) { supported = 0, };
+    pub const SupportedNumberTAGEnum = enum(i64) { n2 = 0, n3 = 1, n4 = 2, };
+    dummy: ?CA_ParametersNR.DummyEnum = null,
+    parallel_tx_srs_pucch_pusch: ?CA_ParametersNR.ParallelTxSRS_PUCCH_PUSCHEnum = null,
+    parallel_tx_prach_srs_pucch_pusch: ?CA_ParametersNR.ParallelTxPRACH_SRS_PUCCH_PUSCHEnum = null,
+    simultaneous_rx_tx_inter_band_ca: ?CA_ParametersNR.SimultaneousRxTxInterBandCAEnum = null,
+    simultaneous_rx_tx_sul: ?CA_ParametersNR.SimultaneousRxTxSULEnum = null,
+    diff_numerology_across_pucch_group: ?CA_ParametersNR.DiffNumerologyAcrossPUCCH_GroupEnum = null,
+    diff_numerology_within_pucch_group_smaller_scs: ?CA_ParametersNR.DiffNumerologyWithinPUCCH_GroupSmallerSCSEnum = null,
+    supported_number_tag: ?CA_ParametersNR.SupportedNumberTAGEnum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -53,10 +51,18 @@ pub const CA_ParametersNR = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -77,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR) runtime.Error!
     if (v.dummy != null) {
         b.setPath("CA_ParametersNR.dummy");
         if (v.dummy) |*val| {
-            runtime.ignore(val);
             const _enum_int_734: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_734, 1);
         }
@@ -85,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR) runtime.Error!
     if (v.parallel_tx_srs_pucch_pusch != null) {
         b.setPath("CA_ParametersNR.parallelTxSRS-PUCCH-PUSCH");
         if (v.parallel_tx_srs_pucch_pusch) |*val| {
-            runtime.ignore(val);
             const _enum_int_735: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_735, 1);
         }
@@ -93,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR) runtime.Error!
     if (v.parallel_tx_prach_srs_pucch_pusch != null) {
         b.setPath("CA_ParametersNR.parallelTxPRACH-SRS-PUCCH-PUSCH");
         if (v.parallel_tx_prach_srs_pucch_pusch) |*val| {
-            runtime.ignore(val);
             const _enum_int_736: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_736, 1);
         }
@@ -101,7 +104,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR) runtime.Error!
     if (v.simultaneous_rx_tx_inter_band_ca != null) {
         b.setPath("CA_ParametersNR.simultaneousRxTxInterBandCA");
         if (v.simultaneous_rx_tx_inter_band_ca) |*val| {
-            runtime.ignore(val);
             const _enum_int_737: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_737, 1);
         }
@@ -109,7 +111,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR) runtime.Error!
     if (v.simultaneous_rx_tx_sul != null) {
         b.setPath("CA_ParametersNR.simultaneousRxTxSUL");
         if (v.simultaneous_rx_tx_sul) |*val| {
-            runtime.ignore(val);
             const _enum_int_738: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_738, 1);
         }
@@ -117,7 +118,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR) runtime.Error!
     if (v.diff_numerology_across_pucch_group != null) {
         b.setPath("CA_ParametersNR.diffNumerologyAcrossPUCCH-Group");
         if (v.diff_numerology_across_pucch_group) |*val| {
-            runtime.ignore(val);
             const _enum_int_739: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_739, 1);
         }
@@ -125,7 +125,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR) runtime.Error!
     if (v.diff_numerology_within_pucch_group_smaller_scs != null) {
         b.setPath("CA_ParametersNR.diffNumerologyWithinPUCCH-GroupSmallerSCS");
         if (v.diff_numerology_within_pucch_group_smaller_scs) |*val| {
-            runtime.ignore(val);
             const _enum_int_740: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_740, 1);
         }
@@ -133,7 +132,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR) runtime.Error!
     if (v.supported_number_tag != null) {
         b.setPath("CA_ParametersNR.supportedNumberTAG");
         if (v.supported_number_tag) |*val| {
-            runtime.ignore(val);
             const _enum_int_741: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_741, 3);
         }
@@ -146,12 +144,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR) runtime.Error!
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -236,7 +229,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -246,7 +239,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -258,5 +250,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR {
 
 pub fn validateImpl(v: *const CA_ParametersNR) runtime.Error!void {
     _ = v;
-    return;
 }

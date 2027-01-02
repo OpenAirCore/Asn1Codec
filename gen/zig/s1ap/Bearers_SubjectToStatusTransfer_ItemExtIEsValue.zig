@@ -9,9 +9,9 @@ const internal = @import("_internal.zig");
 pub const Bearers_SubjectToStatusTransfer_ItemExtIEsValue = union(enum) {
     none: void,
     count_value_extended: *root.COUNTValueExtended,
-    receive_status_of_ulpdcpsd_us_extended: *root.ReceiveStatusOfULPDCPSDUsExtended,
+    receive_status_of_ulpdcpsd_us_extended: root.ReceiveStatusOfULPDCPSDUsExtended,
     coun_tvalue_pdcp_s_nlength18: *root.COUNTvaluePDCP_SNlength18,
-    receive_status_of_ulpdcpsd_us_pdcp_s_nlength18: *root.ReceiveStatusOfULPDCPSDUsPDCP_SNlength18,
+    receive_status_of_ulpdcpsd_us_pdcp_s_nlength18: root.ReceiveStatusOfULPDCPSDUsPDCP_SNlength18,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +38,18 @@ pub const Bearers_SubjectToStatusTransfer_ItemExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,13 +71,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Bearers_SubjectToStatusTransfer
             try internal.encode_COUNTValueExtended(b, payload);
         },
         .receive_status_of_ulpdcpsd_us_extended => |payload| {
-            try internal.encode_ReceiveStatusOfULPDCPSDUsExtended(b, payload);
+            try internal.encode_ReceiveStatusOfULPDCPSDUsExtended(b, &payload);
         },
         .coun_tvalue_pdcp_s_nlength18 => |payload| {
             try internal.encode_COUNTvaluePDCP_SNlength18(b, payload);
         },
         .receive_status_of_ulpdcpsd_us_pdcp_s_nlength18 => |payload| {
-            try internal.encode_ReceiveStatusOfULPDCPSDUsPDCP_SNlength18(b, payload);
+            try internal.encode_ReceiveStatusOfULPDCPSDUsPDCP_SNlength18(b, &payload);
         },
     }
 }
@@ -81,36 +89,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Bearers_SubjectToStatusTran
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.COUNTValueExtended = undefined;
-            val_tmp = try internal.decode_COUNTValueExtended(b);
             const ptr = try b.create(root.COUNTValueExtended);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_COUNTValueExtended(b);
             return .{ .count_value_extended = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ReceiveStatusOfULPDCPSDUsExtended = undefined;
-            val_tmp = try internal.decode_ReceiveStatusOfULPDCPSDUsExtended(b);
-            const ptr = try b.create(root.ReceiveStatusOfULPDCPSDUsExtended);
-            ptr.* = val_tmp;
-            return .{ .receive_status_of_ulpdcpsd_us_extended = ptr };
+            return .{ .receive_status_of_ulpdcpsd_us_extended = try internal.decode_ReceiveStatusOfULPDCPSDUsExtended(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.COUNTvaluePDCP_SNlength18 = undefined;
-            val_tmp = try internal.decode_COUNTvaluePDCP_SNlength18(b);
             const ptr = try b.create(root.COUNTvaluePDCP_SNlength18);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_COUNTvaluePDCP_SNlength18(b);
             return .{ .coun_tvalue_pdcp_s_nlength18 = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ReceiveStatusOfULPDCPSDUsPDCP_SNlength18 = undefined;
-            val_tmp = try internal.decode_ReceiveStatusOfULPDCPSDUsPDCP_SNlength18(b);
-            const ptr = try b.create(root.ReceiveStatusOfULPDCPSDUsPDCP_SNlength18);
-            ptr.* = val_tmp;
-            return .{ .receive_status_of_ulpdcpsd_us_pdcp_s_nlength18 = ptr };
+            return .{ .receive_status_of_ulpdcpsd_us_pdcp_s_nlength18 = try internal.decode_ReceiveStatusOfULPDCPSDUsPDCP_SNlength18(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -8,11 +8,11 @@ const internal = @import("_internal.zig");
 // SNodeModificationConfirm_IEsValue is a CHOICE type for SNodeModificationConfirm_IEs values
 pub const SNodeModificationConfirm_IEsValue = union(enum) {
     none: void,
-    ng_ra_nnode_ue_xn_apid: *root.NG_RANnodeUEXnAPID,
-    pdu_session_admitted_mod_sn_mod_confirm: *root.PDUSessionAdmittedModSNModConfirm,
+    ng_ra_nnode_ue_xn_apid: root.NG_RANnodeUEXnAPID,
+    pdu_session_admitted_mod_sn_mod_confirm: root.PDUSessionAdmittedModSNModConfirm,
     pdu_session_released_sn_mod_confirm: *root.PDUSessionReleasedSNModConfirm,
     octet_string: []u8,
-    drb_list: *root.DRB_List,
+    drb_list: root.DRB_List,
     criticality_diagnostics: *root.CriticalityDiagnostics,
     mr_dc_resource_coordination_info: *root.MR_DC_ResourceCoordinationInfo,
     qmc_coordination_response: *root.QMCCoordinationResponse,
@@ -43,10 +43,18 @@ pub const SNodeModificationConfirm_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,10 +78,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationConfirm_IEsVal
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_admitted_mod_sn_mod_confirm => |payload| {
-            try internal.encode_PDUSessionAdmittedModSNModConfirm(b, payload);
+            try internal.encode_PDUSessionAdmittedModSNModConfirm(b, &payload);
         },
         .pdu_session_released_sn_mod_confirm => |payload| {
             try internal.encode_PDUSessionReleasedSNModConfirm(b, payload);
@@ -82,7 +90,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationConfirm_IEsVal
             try b.encodeOctetString(payload, 0, -1);
         },
         .drb_list => |payload| {
-            try internal.encode_DRB_List(b, payload);
+            try internal.encode_DRB_List(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
@@ -106,70 +114,40 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationConfirm_IE
     const idx = try b.decodeEnumerated(9);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            return .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            return .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionAdmittedModSNModConfirm = undefined;
-            val_tmp = try internal.decode_PDUSessionAdmittedModSNModConfirm(b);
-            const ptr = try b.create(root.PDUSessionAdmittedModSNModConfirm);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_admitted_mod_sn_mod_confirm = ptr };
+            return .{ .pdu_session_admitted_mod_sn_mod_confirm = try internal.decode_PDUSessionAdmittedModSNModConfirm(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionReleasedSNModConfirm = undefined;
-            val_tmp = try internal.decode_PDUSessionReleasedSNModConfirm(b);
             const ptr = try b.create(root.PDUSessionReleasedSNModConfirm);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PDUSessionReleasedSNModConfirm(b);
             return .{ .pdu_session_released_sn_mod_confirm = ptr };
         },
         3 => {
             return .{ .octet_string = try b.decodeOctetString(0, -1) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRB_List = undefined;
-            val_tmp = try internal.decode_DRB_List(b);
-            const ptr = try b.create(root.DRB_List);
-            ptr.* = val_tmp;
-            return .{ .drb_list = ptr };
+            return .{ .drb_list = try internal.decode_DRB_List(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MR_DC_ResourceCoordinationInfo = undefined;
-            val_tmp = try internal.decode_MR_DC_ResourceCoordinationInfo(b);
             const ptr = try b.create(root.MR_DC_ResourceCoordinationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MR_DC_ResourceCoordinationInfo(b);
             return .{ .mr_dc_resource_coordination_info = ptr };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QMCCoordinationResponse = undefined;
-            val_tmp = try internal.decode_QMCCoordinationResponse(b);
             const ptr = try b.create(root.QMCCoordinationResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_QMCCoordinationResponse(b);
             return .{ .qmc_coordination_response = ptr };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMPSCellInformation_UpdateConfirm = undefined;
-            val_tmp = try internal.decode_LTMPSCellInformation_UpdateConfirm(b);
             const ptr = try b.create(root.LTMPSCellInformation_UpdateConfirm);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMPSCellInformation_UpdateConfirm(b);
             return .{ .ltmps_cell_information_update_confirm = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

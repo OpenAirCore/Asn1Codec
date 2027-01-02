@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CellAssistanceInfo_NR_Full_List = enum(i64) { all_served_cells_nr = 0, _, };
-
 // CellAssistanceInfo_NR is a CHOICE type
 pub const CellAssistanceInfo_NR = union(enum) {
+    pub const Full_ListEnum = enum(i64) { all_served_cells_nr = 0, _, };
     none: void,
     limited_nr_list: []root.NR_CGI,
-    full_list: CellAssistanceInfo_NR_Full_List,
+    full_list: CellAssistanceInfo_NR.Full_ListEnum,
     choice_extension: []root.CellAssistanceInfo_NR_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,37 +38,34 @@ pub const CellAssistanceInfo_NR = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CellAssistanceInfo_NRVariantIndex(v: *const CellAssistanceInfo_NR) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .limited_nr_list => 0,
-        .full_list => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellAssistanceInfo_NR) runtime.Error!void {
     b.setPath("CellAssistanceInfo_NR");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .limited_nr_list => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("CellAssistanceInfo_NR.limitedNR-List");
             try runtime.encodeList(b, root.NR_CGI, payload, 1, 16384, false, internal.encode_NR_CGI);
             return;
         },
         .full_list => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("CellAssistanceInfo_NR.full-List");
             const _enum_int_41: i64 = @intFromEnum(payload);
@@ -83,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellAssistanceInfo_NR) runtime.
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("CellAssistanceInfo_NR.choice-extension");
             try runtime.encodeList(b, root.CellAssistanceInfo_NR_ExtIEs, payload, 0, -1, false, internal.encode_CellAssistanceInfo_NR_ExtIEs);
@@ -106,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellAssistanceInfo_NR {
         },
         1 => {
             b.setPath("CellAssistanceInfo_NR.full-List");
-            var _val: CellAssistanceInfo_NR_Full_List = undefined;
+            var _val: CellAssistanceInfo_NR.Full_ListEnum = undefined;
             const _ext_val_42 = try b.decodeBoolean();
             if (_ext_val_42) {
                 const _ns_val_43 = try b.decodeNormallySmallLength();

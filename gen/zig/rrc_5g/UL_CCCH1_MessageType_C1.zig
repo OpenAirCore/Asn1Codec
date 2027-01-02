@@ -38,31 +38,28 @@ pub const UL_CCCH1_MessageType_C1 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UL_CCCH1_MessageType_C1VariantIndex(v: *const UL_CCCH1_MessageType_C1) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rrc_resume_request1 => 0,
-        .spare3 => 1,
-        .spare2 => 2,
-        .spare1 => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_CCCH1_MessageType_C1) runtime.Error!void {
     b.setPath("UL_CCCH1_MessageType_C1");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rrc_resume_request1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("UL_CCCH1_MessageType_C1.rrcResumeRequest1");
             try internal.encode_RRCResumeRequest1(b, &payload.*);
@@ -97,8 +94,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_CCCH1_MessageType_C1 {
     switch (idx) {
         0 => {
             b.setPath("UL_CCCH1_MessageType_C1.rrcResumeRequest1");
-            var _val: root.RRCResumeRequest1 = undefined;
-            _val = try internal.decode_RRCResumeRequest1(b);
+            const _val = try internal.decode_RRCResumeRequest1(b);
             const _ptr = try b.create(root.RRCResumeRequest1);
             _ptr.* = _val;
             return .{ .rrc_resume_request1 = _ptr };

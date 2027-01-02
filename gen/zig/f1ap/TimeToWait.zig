@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // TimeToWait is an ENUMERATED type
 pub const TimeToWait = enum(i64) {
@@ -38,16 +36,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeToWait {
         const _raw = std.math.add(i64, 6, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 5);
-    return switch (_raw) {
-        0 => .v1s,
-        1 => .v2s,
-        2 => .v5s,
-        3 => .v10s,
-        4 => .v20s,
-        5 => .v60s,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 5));
 }
 
 pub fn validateImpl(v: *const TimeToWait) runtime.Error!void { _ = v; }

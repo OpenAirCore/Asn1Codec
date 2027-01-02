@@ -13,8 +13,8 @@ pub const ResetTypeUnknownExtension = struct {
 
 pub const ResetType = union(enum) {
     none: void,
-    s1_interface: *root.ResetAll,
-    part_of_s1_interface: *root.UE_associatedLogicalS1_ConnectionListRes,
+    s1_interface: root.ResetAll,
+    part_of_s1_interface: root.UE_associatedLogicalS1_ConnectionListRes,
     unknown_extension: ResetTypeUnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -42,23 +42,22 @@ pub const ResetType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ResetTypeVariantIndex(v: *const ResetType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .s1_interface => 0,
-        .part_of_s1_interface => 1,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResetType) runtime.Error!void {
     b.setPath("ResetType");
@@ -71,19 +70,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResetType) runtime.Error!void {
             return;
         },
         .s1_interface => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("ResetType.s1-Interface");
-            try internal.encode_ResetAll(b, &payload.*);
+            try internal.encode_ResetAll(b, &payload);
             return;
         },
         .part_of_s1_interface => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("ResetType.partOfS1-Interface");
-            try internal.encode_UE_associatedLogicalS1_ConnectionListRes(b, &payload.*);
+            try internal.encode_UE_associatedLogicalS1_ConnectionListRes(b, &payload);
             return;
         },
     }
@@ -103,19 +100,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResetType {
     switch (idx) {
         0 => {
             b.setPath("ResetType.s1-Interface");
-            var _val: root.ResetAll = undefined;
-            _val = try internal.decode_ResetAll(b);
-            const _ptr = try b.create(root.ResetAll);
-            _ptr.* = _val;
-            return .{ .s1_interface = _ptr };
+            return .{ .s1_interface = try internal.decode_ResetAll(b) };
         },
         1 => {
             b.setPath("ResetType.partOfS1-Interface");
-            var _val: root.UE_associatedLogicalS1_ConnectionListRes = undefined;
-            _val = try internal.decode_UE_associatedLogicalS1_ConnectionListRes(b);
-            const _ptr = try b.create(root.UE_associatedLogicalS1_ConnectionListRes);
-            _ptr.* = _val;
-            return .{ .part_of_s1_interface = _ptr };
+            return .{ .part_of_s1_interface = try internal.decode_UE_associatedLogicalS1_ConnectionListRes(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

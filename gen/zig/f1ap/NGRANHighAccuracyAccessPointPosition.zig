@@ -43,10 +43,18 @@ pub const NGRANHighAccuracyAccessPointPosition = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,27 +64,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANHighAccuracyAccessPointPos
     b.setPath("NGRANHighAccuracyAccessPointPosition");
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("NGRANHighAccuracyAccessPointPosition.latitude");
-    try b.encodeConstrainedInt(@as(i64, v.latitude), -2147483648, 2147483647);
+    try b.encodeConstrainedInt(v.latitude, -2147483648, 2147483647);
     b.setPath("NGRANHighAccuracyAccessPointPosition.longitude");
-    try b.encodeConstrainedInt(@as(i64, v.longitude), -2147483648, 2147483647);
+    try b.encodeConstrainedInt(v.longitude, -2147483648, 2147483647);
     b.setPath("NGRANHighAccuracyAccessPointPosition.altitude");
-    try b.encodeConstrainedInt(@as(i64, v.altitude), -64000, 1280000);
+    try b.encodeConstrainedInt(v.altitude, -64000, 1280000);
     b.setPath("NGRANHighAccuracyAccessPointPosition.uncertaintySemi-major");
-    try b.encodeConstrainedInt(@as(i64, v.uncertainty_semi_major), 0, 255);
+    try b.encodeConstrainedInt(v.uncertainty_semi_major, 0, 255);
     b.setPath("NGRANHighAccuracyAccessPointPosition.uncertaintySemi-minor");
-    try b.encodeConstrainedInt(@as(i64, v.uncertainty_semi_minor), 0, 255);
+    try b.encodeConstrainedInt(v.uncertainty_semi_minor, 0, 255);
     b.setPath("NGRANHighAccuracyAccessPointPosition.orientationOfMajorAxis");
-    try b.encodeConstrainedInt(@as(i64, v.orientation_of_major_axis), 0, 179);
+    try b.encodeConstrainedInt(v.orientation_of_major_axis, 0, 179);
     b.setPath("NGRANHighAccuracyAccessPointPosition.horizontalConfidence");
-    try b.encodeConstrainedInt(@as(i64, v.horizontal_confidence), 0, 100);
+    try b.encodeConstrainedInt(v.horizontal_confidence, 0, 100);
     b.setPath("NGRANHighAccuracyAccessPointPosition.uncertaintyAltitude");
-    try b.encodeConstrainedInt(@as(i64, v.uncertainty_altitude), 0, 255);
+    try b.encodeConstrainedInt(v.uncertainty_altitude, 0, 255);
     b.setPath("NGRANHighAccuracyAccessPointPosition.verticalConfidence");
-    try b.encodeConstrainedInt(@as(i64, v.vertical_confidence), 0, 100);
+    try b.encodeConstrainedInt(v.vertical_confidence, 0, 100);
     if (v.ie_extensions != null) {
         b.setPath("NGRANHighAccuracyAccessPointPosition.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.NGRANHighAccuracyAccessPointPosition_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NGRANHighAccuracyAccessPointPosition_ExtIEs);
         }
     }
@@ -118,5 +125,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANHighAccuracyAccessPoin
 
 pub fn validateImpl(v: *const NGRANHighAccuracyAccessPointPosition) runtime.Error!void {
     _ = v;
-    return;
 }

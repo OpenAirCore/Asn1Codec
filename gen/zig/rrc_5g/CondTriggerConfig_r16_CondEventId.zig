@@ -45,26 +45,22 @@ pub const CondTriggerConfig_r16_CondEventId = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CondTriggerConfig_r16_CondEventIdVariantIndex(v: *const CondTriggerConfig_r16_CondEventId) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cond_event_a3 => 0,
-        .cond_event_a5 => 1,
-        .cond_event_a4_r17 => 2,
-        .cond_event_d1_r17 => 3,
-        .cond_event_t1_r17 => 4,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CondTriggerConfig_r16_CondEventId) runtime.Error!void {
     b.setPath("CondTriggerConfig_r16_CondEventId");
@@ -77,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondTriggerConfig_r16_CondEvent
             return;
         },
         .cond_event_a3 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("CondTriggerConfig_r16_CondEventId.condEventA3");
@@ -85,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondTriggerConfig_r16_CondEvent
             return;
         },
         .cond_event_a5 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("CondTriggerConfig_r16_CondEventId.condEventA5");
@@ -93,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondTriggerConfig_r16_CondEvent
             return;
         },
         .cond_event_a4_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("CondTriggerConfig_r16_CondEventId.condEventA4-r17");
@@ -105,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondTriggerConfig_r16_CondEvent
             return;
         },
         .cond_event_d1_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("CondTriggerConfig_r16_CondEventId.condEventD1-r17");
@@ -117,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondTriggerConfig_r16_CondEvent
             return;
         },
         .cond_event_t1_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("CondTriggerConfig_r16_CondEventId.condEventT1-r17");
@@ -147,24 +138,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondTriggerConfig_r16_CondE
         switch (ext_idx) {
             0 => {
                 b.setPath("CondTriggerConfig_r16_CondEventId.condEventA4-r17");
-                var _val: root.CondTriggerConfig_r16_CondEventId_CondEventA4_r17 = undefined;
-                _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventA4_r17(payload);
+                const _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventA4_r17(payload);
                 const _ptr = try payload.create(root.CondTriggerConfig_r16_CondEventId_CondEventA4_r17);
                 _ptr.* = _val;
                 return .{ .cond_event_a4_r17 = _ptr };
             },
             1 => {
                 b.setPath("CondTriggerConfig_r16_CondEventId.condEventD1-r17");
-                var _val: root.CondTriggerConfig_r16_CondEventId_CondEventD1_r17 = undefined;
-                _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventD1_r17(payload);
+                const _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventD1_r17(payload);
                 const _ptr = try payload.create(root.CondTriggerConfig_r16_CondEventId_CondEventD1_r17);
                 _ptr.* = _val;
                 return .{ .cond_event_d1_r17 = _ptr };
             },
             2 => {
                 b.setPath("CondTriggerConfig_r16_CondEventId.condEventT1-r17");
-                var _val: root.CondTriggerConfig_r16_CondEventId_CondEventT1_r17 = undefined;
-                _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventT1_r17(payload);
+                const _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventT1_r17(payload);
                 const _ptr = try payload.create(root.CondTriggerConfig_r16_CondEventId_CondEventT1_r17);
                 _ptr.* = _val;
                 return .{ .cond_event_t1_r17 = _ptr };
@@ -176,16 +164,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondTriggerConfig_r16_CondE
     switch (idx) {
         0 => {
             b.setPath("CondTriggerConfig_r16_CondEventId.condEventA3");
-            var _val: root.CondTriggerConfig_r16_CondEventId_CondEventA3 = undefined;
-            _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventA3(b);
+            const _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventA3(b);
             const _ptr = try b.create(root.CondTriggerConfig_r16_CondEventId_CondEventA3);
             _ptr.* = _val;
             return .{ .cond_event_a3 = _ptr };
         },
         1 => {
             b.setPath("CondTriggerConfig_r16_CondEventId.condEventA5");
-            var _val: root.CondTriggerConfig_r16_CondEventId_CondEventA5 = undefined;
-            _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventA5(b);
+            const _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventA5(b);
             const _ptr = try b.create(root.CondTriggerConfig_r16_CondEventId_CondEventA5);
             _ptr.* = _val;
             return .{ .cond_event_a5 = _ptr };

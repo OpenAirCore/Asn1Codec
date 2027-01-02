@@ -42,23 +42,22 @@ pub const ECID_Error = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ECID_ErrorVariantIndex(v: *const ECID_Error) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .location_server_error_causes => 0,
-        .target_device_error_causes => 1,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ECID_Error) runtime.Error!void {
     b.setPath("ECID_Error");
@@ -71,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ECID_Error) runtime.Error!void 
             return;
         },
         .location_server_error_causes => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("ECID_Error.locationServerErrorCauses");
@@ -79,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ECID_Error) runtime.Error!void 
             return;
         },
         .target_device_error_causes => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("ECID_Error.targetDeviceErrorCauses");
@@ -103,16 +100,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ECID_Error {
     switch (idx) {
         0 => {
             b.setPath("ECID_Error.locationServerErrorCauses");
-            var _val: root.ECID_LocationServerErrorCauses = undefined;
-            _val = try internal.decode_ECID_LocationServerErrorCauses(b);
+            const _val = try internal.decode_ECID_LocationServerErrorCauses(b);
             const _ptr = try b.create(root.ECID_LocationServerErrorCauses);
             _ptr.* = _val;
             return .{ .location_server_error_causes = _ptr };
         },
         1 => {
             b.setPath("ECID_Error.targetDeviceErrorCauses");
-            var _val: root.ECID_TargetDeviceErrorCauses = undefined;
-            _val = try internal.decode_ECID_TargetDeviceErrorCauses(b);
+            const _val = try internal.decode_ECID_TargetDeviceErrorCauses(b);
             const _ptr = try b.create(root.ECID_TargetDeviceErrorCauses);
             _ptr.* = _val;
             return .{ .target_device_error_causes = _ptr };

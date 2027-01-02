@@ -36,36 +36,34 @@ pub const SearchSpace_SearchSpaceType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SearchSpace_SearchSpaceTypeVariantIndex(v: *const SearchSpace_SearchSpaceType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .common => 0,
-        .ue_specific => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace_SearchSpaceType) runtime.Error!void {
     b.setPath("SearchSpace_SearchSpaceType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .common => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SearchSpace_SearchSpaceType.common");
             try internal.encode_SearchSpace_SearchSpaceType_Common(b, payload);
             return;
         },
         .ue_specific => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SearchSpace_SearchSpaceType.ue-Specific");
             try internal.encode_SearchSpace_SearchSpaceType_Ue_Specific(b, payload);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpace_SearchSpaceType
     switch (idx) {
         0 => {
             b.setPath("SearchSpace_SearchSpaceType.common");
-            var _val: root.SearchSpace_SearchSpaceType_Common = undefined;
-            _val = try internal.decode_SearchSpace_SearchSpaceType_Common(b);
+            const _val = try internal.decode_SearchSpace_SearchSpaceType_Common(b);
             const _ptr = try b.create(root.SearchSpace_SearchSpaceType_Common);
             _ptr.* = _val;
             return .{ .common = _ptr };
         },
         1 => {
             b.setPath("SearchSpace_SearchSpaceType.ue-Specific");
-            var _val: root.SearchSpace_SearchSpaceType_Ue_Specific = undefined;
-            _val = try internal.decode_SearchSpace_SearchSpaceType_Ue_Specific(b);
+            const _val = try internal.decode_SearchSpace_SearchSpaceType_Ue_Specific(b);
             const _ptr = try b.create(root.SearchSpace_SearchSpaceType_Ue_Specific);
             _ptr.* = _val;
             return .{ .ue_specific = _ptr };

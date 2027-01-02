@@ -5,18 +5,17 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_DRX_ConfigUC_r17_Sl_drx_InactivityTimer_r17 = enum(i64) { ms0 = 0, ms1 = 1, ms2 = 2, ms3 = 3, ms4 = 4, ms5 = 5, ms6 = 6, ms8 = 7, ms10 = 8, ms20 = 9, ms30 = 10, ms40 = 11, ms50 = 12, ms60 = 13, ms80 = 14, ms100 = 15, ms200 = 16, ms300 = 17, ms500 = 18, ms750 = 19, ms1280 = 20, ms1920 = 21, ms2560 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
-pub const SL_DRX_ConfigUC_r17_Sl_drx_HARQ_RTT_Timer1_r17 = enum(i64) { sl0 = 0, sl1 = 1, sl2 = 2, sl4 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
-pub const SL_DRX_ConfigUC_r17_Sl_drx_HARQ_RTT_Timer2_r17 = enum(i64) { sl0 = 0, sl1 = 1, sl2 = 2, sl4 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
-pub const SL_DRX_ConfigUC_r17_Sl_drx_RetransmissionTimer_r17 = enum(i64) { sl0 = 0, sl1 = 1, sl2 = 2, sl4 = 3, sl6 = 4, sl8 = 5, sl16 = 6, sl24 = 7, sl33 = 8, sl40 = 9, sl64 = 10, sl80 = 11, sl96 = 12, sl112 = 13, sl128 = 14, sl160 = 15, sl320 = 16, spare15 = 17, spare14 = 18, spare13 = 19, spare12 = 20, spare11 = 21, spare10 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
-
 // SL_DRX_ConfigUC_r17 is a SEQUENCE type
 pub const SL_DRX_ConfigUC_r17 = struct {
+    pub const Sl_drx_InactivityTimer_r17Enum = enum(i64) { ms0 = 0, ms1 = 1, ms2 = 2, ms3 = 3, ms4 = 4, ms5 = 5, ms6 = 6, ms8 = 7, ms10 = 8, ms20 = 9, ms30 = 10, ms40 = 11, ms50 = 12, ms60 = 13, ms80 = 14, ms100 = 15, ms200 = 16, ms300 = 17, ms500 = 18, ms750 = 19, ms1280 = 20, ms1920 = 21, ms2560 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
+    pub const Sl_drx_HARQ_RTT_Timer1_r17Enum = enum(i64) { sl0 = 0, sl1 = 1, sl2 = 2, sl4 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
+    pub const Sl_drx_HARQ_RTT_Timer2_r17Enum = enum(i64) { sl0 = 0, sl1 = 1, sl2 = 2, sl4 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
+    pub const Sl_drx_RetransmissionTimer_r17Enum = enum(i64) { sl0 = 0, sl1 = 1, sl2 = 2, sl4 = 3, sl6 = 4, sl8 = 5, sl16 = 6, sl24 = 7, sl33 = 8, sl40 = 9, sl64 = 10, sl80 = 11, sl96 = 12, sl112 = 13, sl128 = 14, sl160 = 15, sl320 = 16, spare15 = 17, spare14 = 18, spare13 = 19, spare12 = 20, spare11 = 21, spare10 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
     sl_drx_on_duration_timer_r17: root.SL_DRX_ConfigUC_r17_Sl_drx_onDurationTimer_r17 = .{ .none = {} },
-    sl_drx_inactivity_timer_r17: SL_DRX_ConfigUC_r17_Sl_drx_InactivityTimer_r17 = @as(SL_DRX_ConfigUC_r17_Sl_drx_InactivityTimer_r17, .ms0),
-    sl_drx_harq_rtt_timer1_r17: ?SL_DRX_ConfigUC_r17_Sl_drx_HARQ_RTT_Timer1_r17 = null,
-    sl_drx_harq_rtt_timer2_r17: ?SL_DRX_ConfigUC_r17_Sl_drx_HARQ_RTT_Timer2_r17 = null,
-    sl_drx_retransmission_timer_r17: SL_DRX_ConfigUC_r17_Sl_drx_RetransmissionTimer_r17 = @as(SL_DRX_ConfigUC_r17_Sl_drx_RetransmissionTimer_r17, .sl0),
+    sl_drx_inactivity_timer_r17: SL_DRX_ConfigUC_r17.Sl_drx_InactivityTimer_r17Enum = .ms0,
+    sl_drx_harq_rtt_timer1_r17: ?SL_DRX_ConfigUC_r17.Sl_drx_HARQ_RTT_Timer1_r17Enum = null,
+    sl_drx_harq_rtt_timer2_r17: ?SL_DRX_ConfigUC_r17.Sl_drx_HARQ_RTT_Timer2_r17Enum = null,
+    sl_drx_retransmission_timer_r17: SL_DRX_ConfigUC_r17.Sl_drx_RetransmissionTimer_r17Enum = .sl0,
     sl_drx_cycle_start_offset_r17: root.SL_DRX_ConfigUC_r17_Sl_drx_CycleStartOffset_r17 = .{ .none = {} },
     sl_drx_slot_offset: i64 = 0,
 
@@ -45,10 +44,18 @@ pub const SL_DRX_ConfigUC_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DRX_ConfigUC_r17) runtime.Er
     if (v.sl_drx_harq_rtt_timer1_r17 != null) {
         b.setPath("SL_DRX_ConfigUC_r17.sl-drx-HARQ-RTT-Timer1-r17");
         if (v.sl_drx_harq_rtt_timer1_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1811: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1811, 8);
         }
@@ -74,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DRX_ConfigUC_r17) runtime.Er
     if (v.sl_drx_harq_rtt_timer2_r17 != null) {
         b.setPath("SL_DRX_ConfigUC_r17.sl-drx-HARQ-RTT-Timer2-r17");
         if (v.sl_drx_harq_rtt_timer2_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1812: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1812, 8);
         }
@@ -85,7 +90,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DRX_ConfigUC_r17) runtime.Er
     b.setPath("SL_DRX_ConfigUC_r17.sl-drx-CycleStartOffset-r17");
     try internal.encode_SL_DRX_ConfigUC_r17_Sl_drx_CycleStartOffset_r17(b, &v.sl_drx_cycle_start_offset_r17);
     b.setPath("SL_DRX_ConfigUC_r17.sl-drx-SlotOffset");
-    try b.encodeConstrainedInt(@as(i64, v.sl_drx_slot_offset), 0, 31);
+    try b.encodeConstrainedInt(v.sl_drx_slot_offset, 0, 31);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DRX_ConfigUC_r17 {
@@ -123,5 +128,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DRX_ConfigUC_r17 {
 
 pub fn validateImpl(v: *const SL_DRX_ConfigUC_r17) runtime.Error!void {
     _ = v;
-    return;
 }

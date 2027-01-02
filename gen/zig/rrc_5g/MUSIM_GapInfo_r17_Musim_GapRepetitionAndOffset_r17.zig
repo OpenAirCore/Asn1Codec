@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17 is a CHOICE type
 pub const MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17UnknownExtension = struct {
@@ -49,30 +48,22 @@ pub const MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17VariantIndex(v: *const MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ms20_r17 => 0,
-        .ms40_r17 => 1,
-        .ms80_r17 => 2,
-        .ms160_r17 => 3,
-        .ms320_r17 => 4,
-        .ms640_r17 => 5,
-        .ms1280_r17 => 6,
-        .ms2560_r17 => 7,
-        .ms5120_r17 => 8,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17) runtime.Error!void {
     b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17");
@@ -85,75 +76,66 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MUSIM_GapInfo_r17_Musim_GapRepe
             return;
         },
         .ms20_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 9);
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms20-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try b.encodeConstrainedInt(payload, 0, 19);
             return;
         },
         .ms40_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 9);
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms40-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try b.encodeConstrainedInt(payload, 0, 39);
             return;
         },
         .ms80_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 9);
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms80-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try b.encodeConstrainedInt(payload, 0, 79);
             return;
         },
         .ms160_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 9);
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms160-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try b.encodeConstrainedInt(payload, 0, 159);
             return;
         },
         .ms320_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(4, 9);
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms320-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 319);
+            try b.encodeConstrainedInt(payload, 0, 319);
             return;
         },
         .ms640_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(5, 9);
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms640-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
         .ms1280_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(6, 9);
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms1280-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1279);
+            try b.encodeConstrainedInt(payload, 0, 1279);
             return;
         },
         .ms2560_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(7, 9);
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms2560-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 2559);
+            try b.encodeConstrainedInt(payload, 0, 2559);
             return;
         },
         .ms5120_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(8, 9);
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms5120-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 5119);
+            try b.encodeConstrainedInt(payload, 0, 5119);
             return;
         },
     }
@@ -173,57 +155,39 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MUSIM_GapInfo_r17_Musim_Gap
     switch (idx) {
         0 => {
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms20-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 19);
-            return .{ .ms20_r17 = _val };
+            return .{ .ms20_r17 = try b.decodeConstrainedInt(0, 19) };
         },
         1 => {
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms40-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 39);
-            return .{ .ms40_r17 = _val };
+            return .{ .ms40_r17 = try b.decodeConstrainedInt(0, 39) };
         },
         2 => {
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms80-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 79);
-            return .{ .ms80_r17 = _val };
+            return .{ .ms80_r17 = try b.decodeConstrainedInt(0, 79) };
         },
         3 => {
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms160-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 159);
-            return .{ .ms160_r17 = _val };
+            return .{ .ms160_r17 = try b.decodeConstrainedInt(0, 159) };
         },
         4 => {
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms320-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 319);
-            return .{ .ms320_r17 = _val };
+            return .{ .ms320_r17 = try b.decodeConstrainedInt(0, 319) };
         },
         5 => {
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms640-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .ms640_r17 = _val };
+            return .{ .ms640_r17 = try b.decodeConstrainedInt(0, 639) };
         },
         6 => {
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms1280-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1279);
-            return .{ .ms1280_r17 = _val };
+            return .{ .ms1280_r17 = try b.decodeConstrainedInt(0, 1279) };
         },
         7 => {
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms2560-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 2559);
-            return .{ .ms2560_r17 = _val };
+            return .{ .ms2560_r17 = try b.decodeConstrainedInt(0, 2559) };
         },
         8 => {
             b.setPath("MUSIM_GapInfo_r17_Musim_GapRepetitionAndOffset_r17.ms5120-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 5119);
-            return .{ .ms5120_r17 = _val };
+            return .{ .ms5120_r17 = try b.decodeConstrainedInt(0, 5119) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

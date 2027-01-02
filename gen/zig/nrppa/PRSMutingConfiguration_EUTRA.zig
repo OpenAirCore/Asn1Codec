@@ -45,108 +45,88 @@ pub const PRSMutingConfiguration_EUTRA = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PRSMutingConfiguration_EUTRAVariantIndex(v: *const PRSMutingConfiguration_EUTRA) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .two => 0,
-        .four => 1,
-        .eight => 2,
-        .sixteen => 3,
-        .thirty_two => 4,
-        .sixty_four => 5,
-        .one_hundred_and_twenty_eight => 6,
-        .two_hundred_and_fifty_six => 7,
-        .five_hundred_and_twelve => 8,
-        .one_thousand_and_twenty_four => 9,
-        .choice_extension => 10,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSMutingConfiguration_EUTRA) runtime.Error!void {
     b.setPath("PRSMutingConfiguration_EUTRA");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .two => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 11);
             b.setPath("PRSMutingConfiguration_EUTRA.two");
             try b.encodeBitString((payload).data, 2, 2, 2);
             return;
         },
         .four => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 11);
             b.setPath("PRSMutingConfiguration_EUTRA.four");
             try b.encodeBitString((payload).data, 4, 4, 4);
             return;
         },
         .eight => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 11);
             b.setPath("PRSMutingConfiguration_EUTRA.eight");
             try b.encodeBitString((payload).data, 8, 8, 8);
             return;
         },
         .sixteen => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 11);
             b.setPath("PRSMutingConfiguration_EUTRA.sixteen");
             try b.encodeBitString((payload).data, 16, 16, 16);
             return;
         },
         .thirty_two => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 11);
             b.setPath("PRSMutingConfiguration_EUTRA.thirty-two");
             try b.encodeBitString((payload).data, 32, 32, 32);
             return;
         },
         .sixty_four => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 11);
             b.setPath("PRSMutingConfiguration_EUTRA.sixty-four");
             try b.encodeBitString((payload).data, 64, 64, 64);
             return;
         },
         .one_hundred_and_twenty_eight => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 11);
             b.setPath("PRSMutingConfiguration_EUTRA.one-hundred-and-twenty-eight");
             try b.encodeBitString((payload).data, 128, 128, 128);
             return;
         },
         .two_hundred_and_fifty_six => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 11);
             b.setPath("PRSMutingConfiguration_EUTRA.two-hundred-and-fifty-six");
             try b.encodeBitString((payload).data, 256, 256, 256);
             return;
         },
         .five_hundred_and_twelve => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 11);
             b.setPath("PRSMutingConfiguration_EUTRA.five-hundred-and-twelve");
             try b.encodeBitString((payload).data, 512, 512, 512);
             return;
         },
         .one_thousand_and_twenty_four => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(9, 11);
             b.setPath("PRSMutingConfiguration_EUTRA.one-thousand-and-twenty-four");
             try b.encodeBitString((payload).data, 1024, 1024, 1024);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(10, 11);
             b.setPath("PRSMutingConfiguration_EUTRA.choice-Extension");
             try runtime.encodeList(b, root.PRSMutingConfiguration_EUTRA_ExtensionIE, payload, 0, -1, false, internal.encode_PRSMutingConfiguration_EUTRA_ExtensionIE);
@@ -163,63 +143,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSMutingConfiguration_EUTR
     switch (idx) {
         0 => {
             b.setPath("PRSMutingConfiguration_EUTRA.two");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(2, 2);
-            return .{ .two = _val };
+            return .{ .two = try b.decodeBitString(2, 2) };
         },
         1 => {
             b.setPath("PRSMutingConfiguration_EUTRA.four");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .four = _val };
+            return .{ .four = try b.decodeBitString(4, 4) };
         },
         2 => {
             b.setPath("PRSMutingConfiguration_EUTRA.eight");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .eight = _val };
+            return .{ .eight = try b.decodeBitString(8, 8) };
         },
         3 => {
             b.setPath("PRSMutingConfiguration_EUTRA.sixteen");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(16, 16);
-            return .{ .sixteen = _val };
+            return .{ .sixteen = try b.decodeBitString(16, 16) };
         },
         4 => {
             b.setPath("PRSMutingConfiguration_EUTRA.thirty-two");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(32, 32);
-            return .{ .thirty_two = _val };
+            return .{ .thirty_two = try b.decodeBitString(32, 32) };
         },
         5 => {
             b.setPath("PRSMutingConfiguration_EUTRA.sixty-four");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(64, 64);
-            return .{ .sixty_four = _val };
+            return .{ .sixty_four = try b.decodeBitString(64, 64) };
         },
         6 => {
             b.setPath("PRSMutingConfiguration_EUTRA.one-hundred-and-twenty-eight");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(128, 128);
-            return .{ .one_hundred_and_twenty_eight = _val };
+            return .{ .one_hundred_and_twenty_eight = try b.decodeBitString(128, 128) };
         },
         7 => {
             b.setPath("PRSMutingConfiguration_EUTRA.two-hundred-and-fifty-six");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(256, 256);
-            return .{ .two_hundred_and_fifty_six = _val };
+            return .{ .two_hundred_and_fifty_six = try b.decodeBitString(256, 256) };
         },
         8 => {
             b.setPath("PRSMutingConfiguration_EUTRA.five-hundred-and-twelve");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(512, 512);
-            return .{ .five_hundred_and_twelve = _val };
+            return .{ .five_hundred_and_twelve = try b.decodeBitString(512, 512) };
         },
         9 => {
             b.setPath("PRSMutingConfiguration_EUTRA.one-thousand-and-twenty-four");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(1024, 1024);
-            return .{ .one_thousand_and_twenty_four = _val };
+            return .{ .one_thousand_and_twenty_four = try b.decodeBitString(1024, 1024) };
         },
         10 => {
             b.setPath("PRSMutingConfiguration_EUTRA.choice-Extension");

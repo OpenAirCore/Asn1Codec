@@ -5,23 +5,22 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_PHY_MAC_RLC_Config_r16_Sl_MaxNumConsecutiveDTX_r16 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n16 = 6, n32 = 7, };
-pub const SL_PHY_MAC_RLC_Config_r16_Sl_CSI_Acquisition_r16 = enum(i64) { enabled = 0, };
-pub const SL_PHY_MAC_RLC_Config_r16_NetworkControlledSyncTx_r16 = enum(i64) { on = 0, off = 1, };
-
 // SL_PHY_MAC_RLC_Config_r16 is a SEQUENCE type
 pub const SL_PHY_MAC_RLC_Config_r16 = struct {
+    pub const Sl_MaxNumConsecutiveDTX_r16Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n16 = 6, n32 = 7, };
+    pub const Sl_CSI_Acquisition_r16Enum = enum(i64) { enabled = 0, };
+    pub const NetworkControlledSyncTx_r16Enum = enum(i64) { on = 0, off = 1, };
     sl_scheduled_config_r16: ?root.SetupRelease = null,
     sl_ue_selected_config_r16: ?root.SetupRelease = null,
     sl_freq_info_to_release_list_r16: ?[]root.SL_Freq_Id_r16 = null,
     sl_freq_info_to_add_mod_list_r16: ?[]root.SL_FreqConfig_r16 = null,
     sl_rlc_bearer_to_release_list_r16: ?[]root.SL_RLC_BearerConfigIndex_r16 = null,
     sl_rlc_bearer_to_add_mod_list_r16: ?[]root.SL_RLC_BearerConfig_r16 = null,
-    sl_max_num_consecutive_dtx_r16: ?SL_PHY_MAC_RLC_Config_r16_Sl_MaxNumConsecutiveDTX_r16 = null,
-    sl_csi_acquisition_r16: ?SL_PHY_MAC_RLC_Config_r16_Sl_CSI_Acquisition_r16 = null,
+    sl_max_num_consecutive_dtx_r16: ?SL_PHY_MAC_RLC_Config_r16.Sl_MaxNumConsecutiveDTX_r16Enum = null,
+    sl_csi_acquisition_r16: ?SL_PHY_MAC_RLC_Config_r16.Sl_CSI_Acquisition_r16Enum = null,
     sl_csi_scheduling_request_id_r16: ?root.SetupRelease = null,
     sl_ssb_priority_nr_r16: ?i64 = null,
-    network_controlled_sync_tx_r16: ?SL_PHY_MAC_RLC_Config_r16_NetworkControlledSyncTx_r16 = null,
+    network_controlled_sync_tx_r16: ?SL_PHY_MAC_RLC_Config_r16.NetworkControlledSyncTx_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -48,10 +47,18 @@ pub const SL_PHY_MAC_RLC_Config_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -73,49 +80,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PHY_MAC_RLC_Config_r16) runt
     if (v.sl_scheduled_config_r16 != null) {
         b.setPath("SL_PHY_MAC_RLC_Config_r16.sl-ScheduledConfig-r16");
         if (v.sl_scheduled_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sl_ue_selected_config_r16 != null) {
         b.setPath("SL_PHY_MAC_RLC_Config_r16.sl-UE-SelectedConfig-r16");
         if (v.sl_ue_selected_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sl_freq_info_to_release_list_r16 != null) {
         b.setPath("SL_PHY_MAC_RLC_Config_r16.sl-FreqInfoToReleaseList-r16");
         if (v.sl_freq_info_to_release_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_Freq_Id_r16, val.*, 1, 8, false, internal.encode_SL_Freq_Id_r16);
         }
     }
     if (v.sl_freq_info_to_add_mod_list_r16 != null) {
         b.setPath("SL_PHY_MAC_RLC_Config_r16.sl-FreqInfoToAddModList-r16");
         if (v.sl_freq_info_to_add_mod_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_FreqConfig_r16, val.*, 1, 8, false, internal.encode_SL_FreqConfig_r16);
         }
     }
     if (v.sl_rlc_bearer_to_release_list_r16 != null) {
         b.setPath("SL_PHY_MAC_RLC_Config_r16.sl-RLC-BearerToReleaseList-r16");
         if (v.sl_rlc_bearer_to_release_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_RLC_BearerConfigIndex_r16, val.*, 1, 512, false, internal.encode_SL_RLC_BearerConfigIndex_r16);
         }
     }
     if (v.sl_rlc_bearer_to_add_mod_list_r16 != null) {
         b.setPath("SL_PHY_MAC_RLC_Config_r16.sl-RLC-BearerToAddModList-r16");
         if (v.sl_rlc_bearer_to_add_mod_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_RLC_BearerConfig_r16, val.*, 1, 512, false, internal.encode_SL_RLC_BearerConfig_r16);
         }
     }
     if (v.sl_max_num_consecutive_dtx_r16 != null) {
         b.setPath("SL_PHY_MAC_RLC_Config_r16.sl-MaxNumConsecutiveDTX-r16");
         if (v.sl_max_num_consecutive_dtx_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1801: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1801, 8);
         }
@@ -123,7 +123,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PHY_MAC_RLC_Config_r16) runt
     if (v.sl_csi_acquisition_r16 != null) {
         b.setPath("SL_PHY_MAC_RLC_Config_r16.sl-CSI-Acquisition-r16");
         if (v.sl_csi_acquisition_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1802: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1802, 1);
         }
@@ -131,21 +130,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PHY_MAC_RLC_Config_r16) runt
     if (v.sl_csi_scheduling_request_id_r16 != null) {
         b.setPath("SL_PHY_MAC_RLC_Config_r16.sl-CSI-SchedulingRequestId-r16");
         if (v.sl_csi_scheduling_request_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sl_ssb_priority_nr_r16 != null) {
         b.setPath("SL_PHY_MAC_RLC_Config_r16.sl-SSB-PriorityNR-r16");
         if (v.sl_ssb_priority_nr_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 8);
+            try b.encodeConstrainedInt(val.*, 1, 8);
         }
     }
     if (v.network_controlled_sync_tx_r16 != null) {
         b.setPath("SL_PHY_MAC_RLC_Config_r16.networkControlledSyncTx-r16");
         if (v.network_controlled_sync_tx_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1803: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1803, 2);
         }
@@ -240,5 +236,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PHY_MAC_RLC_Config_r16 {
 
 pub fn validateImpl(v: *const SL_PHY_MAC_RLC_Config_r16) runtime.Error!void {
     _ = v;
-    return;
 }

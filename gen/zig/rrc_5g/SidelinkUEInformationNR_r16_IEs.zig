@@ -39,10 +39,18 @@ pub const SidelinkUEInformationNR_r16_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,28 +66,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SidelinkUEInformationNR_r16_IEs
     if (v.sl_rx_interested_freq_list_r16 != null) {
         b.setPath("SidelinkUEInformationNR_r16_IEs.sl-RxInterestedFreqList-r16");
         if (v.sl_rx_interested_freq_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_InterestedFreqList_r16(b, &val.*);
         }
     }
     if (v.sl_tx_resource_req_list_r16 != null) {
         b.setPath("SidelinkUEInformationNR_r16_IEs.sl-TxResourceReqList-r16");
         if (v.sl_tx_resource_req_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_TxResourceReqList_r16(b, &val.*);
         }
     }
     if (v.sl_failure_list_r16 != null) {
         b.setPath("SidelinkUEInformationNR_r16_IEs.sl-FailureList-r16");
         if (v.sl_failure_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_FailureList_r16(b, &val.*);
         }
     }
     if (v.late_non_critical_extension != null) {
         b.setPath("SidelinkUEInformationNR_r16_IEs.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -137,5 +141,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SidelinkUEInformationNR_r16
 
 pub fn validateImpl(v: *const SidelinkUEInformationNR_r16_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

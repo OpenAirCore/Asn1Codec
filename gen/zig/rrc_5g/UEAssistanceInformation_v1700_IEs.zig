@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UEAssistanceInformation_v1700_IEs_Scg_DeactivationPreference = enum(i64) { scg_deactivation_preferred = 0, no_preference = 1, };
-pub const UEAssistanceInformation_v1700_IEs_UplinkData_r17 = enum(i64) { true = 0, };
-
 // UEAssistanceInformation_v1700_IEs is a SEQUENCE type
 pub const UEAssistanceInformation_v1700_IEs = struct {
+    pub const Scg_DeactivationPreferenceEnum = enum(i64) { scg_deactivation_preferred = 0, no_preference = 1, };
+    pub const UplinkData_r17Enum = enum(i64) { true = 0, };
     ul_gap_fr2_preference_r17: ?root.UL_GapFR2_Preference_r17 = null,
     musim_assistance_r17: ?root.MUSIM_Assistance_r17 = null,
     overheating_assistance_r17: ?root.OverheatingAssistance_r17 = null,
@@ -19,8 +18,8 @@ pub const UEAssistanceInformation_v1700_IEs = struct {
     rlm_meas_relaxation_state_r17: ?bool = null,
     bfd_meas_relaxation_state_r17: ?runtime.BitString = null,
     non_sdt_data_indication_r17: ?root.UEAssistanceInformation_v1700_IEs_NonSDT_DataIndication_r17 = null,
-    scg_deactivation_preference: ?UEAssistanceInformation_v1700_IEs_Scg_DeactivationPreference = null,
-    uplink_data_r17: ?UEAssistanceInformation_v1700_IEs_UplinkData_r17 = null,
+    scg_deactivation_preference: ?UEAssistanceInformation_v1700_IEs.Scg_DeactivationPreferenceEnum = null,
+    uplink_data_r17: ?UEAssistanceInformation_v1700_IEs.UplinkData_r17Enum = null,
     rrm_meas_relaxation_fulfilment_r17: ?bool = null,
     propagation_delay_difference_r17: ?root.PropagationDelayDifference_r17 = null,
     non_critical_extension: ?void = null,
@@ -51,10 +50,18 @@ pub const UEAssistanceInformation_v1700_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -79,70 +86,60 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEAssistanceInformation_v1700_I
     if (v.ul_gap_fr2_preference_r17 != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.ul-GapFR2-Preference-r17");
         if (v.ul_gap_fr2_preference_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_UL_GapFR2_Preference_r17(b, &val.*);
         }
     }
     if (v.musim_assistance_r17 != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.musim-Assistance-r17");
         if (v.musim_assistance_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_MUSIM_Assistance_r17(b, &val.*);
         }
     }
     if (v.overheating_assistance_r17 != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.overheatingAssistance-r17");
         if (v.overheating_assistance_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_OverheatingAssistance_r17(b, &val.*);
         }
     }
     if (v.max_bw_preference_fr2_2_r17 != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.maxBW-PreferenceFR2-2-r17");
         if (v.max_bw_preference_fr2_2_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_MaxBW_PreferenceFR2_2_r17(b, &val.*);
         }
     }
     if (v.max_mimo_layer_preference_fr2_2_r17 != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.maxMIMO-LayerPreferenceFR2-2-r17");
         if (v.max_mimo_layer_preference_fr2_2_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_MaxMIMO_LayerPreferenceFR2_2_r17(b, &val.*);
         }
     }
     if (v.min_scheduling_offset_preference_ext_r17 != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.minSchedulingOffsetPreferenceExt-r17");
         if (v.min_scheduling_offset_preference_ext_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_MinSchedulingOffsetPreferenceExt_r17(b, &val.*);
         }
     }
     if (v.rlm_meas_relaxation_state_r17 != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.rlm-MeasRelaxationState-r17");
         if (v.rlm_meas_relaxation_state_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBoolean(val.*);
         }
     }
     if (v.bfd_meas_relaxation_state_r17 != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.bfd-MeasRelaxationState-r17");
         if (v.bfd_meas_relaxation_state_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, root.maxNrofServingCells);
         }
     }
     if (v.non_sdt_data_indication_r17 != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.nonSDT-DataIndication-r17");
         if (v.non_sdt_data_indication_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_UEAssistanceInformation_v1700_IEs_NonSDT_DataIndication_r17(b, &val.*);
         }
     }
     if (v.scg_deactivation_preference != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.scg-DeactivationPreference");
         if (v.scg_deactivation_preference) |*val| {
-            runtime.ignore(val);
             const _enum_int_86: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_86, 2);
         }
@@ -150,7 +147,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEAssistanceInformation_v1700_I
     if (v.uplink_data_r17 != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.uplinkData-r17");
         if (v.uplink_data_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_87: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_87, 1);
         }
@@ -158,14 +154,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEAssistanceInformation_v1700_I
     if (v.rrm_meas_relaxation_fulfilment_r17 != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.rrm-MeasRelaxationFulfilment-r17");
         if (v.rrm_meas_relaxation_fulfilment_r17) |*val| {
-            runtime.ignore(val);
             try b.encodeBoolean(val.*);
         }
     }
     if (v.propagation_delay_difference_r17 != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.propagationDelayDifference-r17");
         if (v.propagation_delay_difference_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_PropagationDelayDifference_r17(b, &val.*);
         }
     }
@@ -286,5 +280,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEAssistanceInformation_v17
 
 pub fn validateImpl(v: *const UEAssistanceInformation_v1700_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

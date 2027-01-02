@@ -36,10 +36,18 @@ pub const Serving_Cells_List_Item = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Serving_Cells_List_Item) runtim
     if (v.iab_mt_cell_na_resource_configuration_mode_info != null) {
         b.setPath("Serving_Cells_List_Item.iAB-MT-Cell-NA-Resource-Configuration-Mode-Info");
         if (v.iab_mt_cell_na_resource_configuration_mode_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_IAB_MT_Cell_NA_Resource_Configuration_Mode_Info(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("Serving_Cells_List_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.Serving_Cells_List_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_Serving_Cells_List_Item_ExtIEs);
         }
     }
@@ -94,5 +100,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Serving_Cells_List_Item {
 
 pub fn validateImpl(v: *const Serving_Cells_List_Item) runtime.Error!void {
     _ = v;
-    return;
 }

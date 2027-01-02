@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // AccessStratumRelease_NB_r13 is an ENUMERATED type
 pub const AccessStratumRelease_NB_r13 = enum(i64) {
@@ -40,18 +38,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessStratumRelease_NB_r13
         const _raw = std.math.add(i64, 8, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 7);
-    return switch (_raw) {
-        0 => .rel13,
-        1 => .rel14,
-        2 => .rel15,
-        3 => .rel16,
-        4 => .rel17,
-        5 => .rel18,
-        6 => .rel19,
-        7 => .spare1,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 7));
 }
 
 pub fn validateImpl(v: *const AccessStratumRelease_NB_r13) runtime.Error!void { _ = v; }

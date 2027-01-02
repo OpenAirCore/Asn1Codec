@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NeighSatelliteInfoNR_r19_Nta_CommonParametersNR_r19 is a SEQUENCE type
 pub const NeighSatelliteInfoNR_r19_Nta_CommonParametersNR_r19 = struct {
@@ -36,10 +35,18 @@ pub const NeighSatelliteInfoNR_r19_Nta_CommonParametersNR_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,22 +60,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeighSatelliteInfoNR_r19_Nta_Co
     if (v.nta_common_nr_r19 != null) {
         b.setPath("NeighSatelliteInfoNR_r19_Nta_CommonParametersNR_r19.nta-CommonNR-r19");
         if (v.nta_common_nr_r19) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 66485757);
+            try b.encodeConstrainedInt(val.*, 0, 66485757);
         }
     }
     if (v.nta_common_drift_nr_r19 != null) {
         b.setPath("NeighSatelliteInfoNR_r19_Nta_CommonParametersNR_r19.nta-CommonDriftNR-r19");
         if (v.nta_common_drift_nr_r19) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -257303, 257303);
+            try b.encodeConstrainedInt(val.*, -257303, 257303);
         }
     }
     if (v.nta_common_drift_variation_nr_r19 != null) {
         b.setPath("NeighSatelliteInfoNR_r19_Nta_CommonParametersNR_r19.nta-CommonDriftVariationNR-r19");
         if (v.nta_common_drift_variation_nr_r19) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 28949);
+            try b.encodeConstrainedInt(val.*, 0, 28949);
         }
     }
 }
@@ -105,5 +109,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeighSatelliteInfoNR_r19_Nt
 
 pub fn validateImpl(v: *const NeighSatelliteInfoNR_r19_Nta_CommonParametersNR_r19) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -37,10 +37,18 @@ pub const LTMConfiguration_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const LTMConfiguration_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMConfiguration_ExtIEs) runtime.Error!void {
     b.setPath("LTMConfiguration_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMConfiguration_ExtIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TCIStatesConfigurationsList(child, payload);
+            try internal.encode_TCIStatesConfigurationsList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMConfiguration_ExtIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_L1ExecutionConditionList(child, payload);
+            try internal.encode_L1ExecutionConditionList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMConfiguration_ExtIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CSIReportConfig(child, payload);
+            try internal.encode_CSIReportConfig(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfiguration_ExtIEs {
     var v: LTMConfiguration_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_TCIStatesConfigurationsList => {
             b.setPath("LTMConfiguration_ExtIEs.extension.TCIStatesConfigurationsList");
@@ -111,11 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfiguration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TCIStatesConfigurationsList = undefined;
-            val_tmp = try internal.decode_TCIStatesConfigurationsList(child);
-            const ptr = try b.create(root.TCIStatesConfigurationsList);
-            ptr.* = val_tmp;
-            v.extension = .{ .tci_states_configurations_list = ptr };
+            v.extension = .{ .tci_states_configurations_list = try internal.decode_TCIStatesConfigurationsList(child) };
         },
         root.ProtocolIEID_id_L1ExecutionConditionList => {
             b.setPath("LTMConfiguration_ExtIEs.extension.L1ExecutionConditionList");
@@ -123,11 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfiguration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.L1ExecutionConditionList = undefined;
-            val_tmp = try internal.decode_L1ExecutionConditionList(child);
-            const ptr = try b.create(root.L1ExecutionConditionList);
-            ptr.* = val_tmp;
-            v.extension = .{ .l1_execution_condition_list = ptr };
+            v.extension = .{ .l1_execution_condition_list = try internal.decode_L1ExecutionConditionList(child) };
         },
         root.ProtocolIEID_id_CSI_RSResourceConfigforL1Measure => {
             b.setPath("LTMConfiguration_ExtIEs.extension.CSI_RSResourceConfig");
@@ -135,10 +135,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfiguration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CSI_RSResourceConfig = undefined;
-            val_tmp = try internal.decode_CSI_RSResourceConfig(child);
             const ptr = try b.create(root.CSI_RSResourceConfig);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CSI_RSResourceConfig(child);
             v.extension = .{ .csi_rs_resource_config = ptr };
         },
         root.ProtocolIEID_id_CSI_RSResourceConfigforCSIAcquisition => {
@@ -147,10 +145,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfiguration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CSI_RSResourceConfig = undefined;
-            val_tmp = try internal.decode_CSI_RSResourceConfig(child);
             const ptr = try b.create(root.CSI_RSResourceConfig);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CSI_RSResourceConfig(child);
             v.extension = .{ .csi_rs_resource_config = ptr };
         },
         root.ProtocolIEID_id_CSIReportConfigforCSIAcquisition => {
@@ -159,11 +155,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfiguration_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CSIReportConfig = undefined;
-            val_tmp = try internal.decode_CSIReportConfig(child);
-            const ptr = try b.create(root.CSIReportConfig);
-            ptr.* = val_tmp;
-            v.extension = .{ .csi_report_config = ptr };
+            v.extension = .{ .csi_report_config = try internal.decode_CSIReportConfig(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -177,7 +169,7 @@ pub fn validateImpl(v: *const LTMConfiguration_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_TCIStatesConfigurationsList => {
             switch (v.extension) {
                 .tci_states_configurations_list => |payload| {
-                    internal.validate_TCIStatesConfigurationsList(payload) catch return error.ConstraintViolation;
+                    internal.validate_TCIStatesConfigurationsList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -187,7 +179,7 @@ pub fn validateImpl(v: *const LTMConfiguration_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_L1ExecutionConditionList => {
             switch (v.extension) {
                 .l1_execution_condition_list => |payload| {
-                    internal.validate_L1ExecutionConditionList(payload) catch return error.ConstraintViolation;
+                    internal.validate_L1ExecutionConditionList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -217,7 +209,7 @@ pub fn validateImpl(v: *const LTMConfiguration_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_CSIReportConfigforCSIAcquisition => {
             switch (v.extension) {
                 .csi_report_config => |payload| {
-                    internal.validate_CSIReportConfig(payload) catch return error.ConstraintViolation;
+                    internal.validate_CSIReportConfig(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

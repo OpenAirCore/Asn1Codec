@@ -36,10 +36,18 @@ pub const ThresholdNR = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,21 +61,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ThresholdNR) runtime.Error!void
     if (v.threshold_rsrp != null) {
         b.setPath("ThresholdNR.thresholdRSRP");
         if (v.threshold_rsrp) |*val| {
-            runtime.ignore(val);
             try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.threshold_rsrq != null) {
         b.setPath("ThresholdNR.thresholdRSRQ");
         if (v.threshold_rsrq) |*val| {
-            runtime.ignore(val);
             try internal.encode_RSRQ_Range(b, &val.*);
         }
     }
     if (v.threshold_sinr != null) {
         b.setPath("ThresholdNR.thresholdSINR");
         if (v.threshold_sinr) |*val| {
-            runtime.ignore(val);
             try internal.encode_SINR_Range(b, &val.*);
         }
     }
@@ -105,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ThresholdNR {
 
 pub fn validateImpl(v: *const ThresholdNR) runtime.Error!void {
     _ = v;
-    return;
 }

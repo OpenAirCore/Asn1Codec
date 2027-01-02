@@ -42,23 +42,22 @@ pub const SRSResourceTypeChoice = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SRSResourceTypeChoiceVariantIndex(v: *const SRSResourceTypeChoice) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .srs_resource_info => 0,
-        .pos_srs_resource_info => 1,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSResourceTypeChoice) runtime.Error!void {
     b.setPath("SRSResourceTypeChoice");
@@ -71,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSResourceTypeChoice) runtime.
             return;
         },
         .srs_resource_info => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("SRSResourceTypeChoice.sRSResourceInfo");
@@ -79,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSResourceTypeChoice) runtime.
             return;
         },
         .pos_srs_resource_info => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("SRSResourceTypeChoice.posSRSResourceInfo");
@@ -103,16 +100,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSResourceTypeChoice {
     switch (idx) {
         0 => {
             b.setPath("SRSResourceTypeChoice.sRSResourceInfo");
-            var _val: root.SRSInfo = undefined;
-            _val = try internal.decode_SRSInfo(b);
+            const _val = try internal.decode_SRSInfo(b);
             const _ptr = try b.create(root.SRSInfo);
             _ptr.* = _val;
             return .{ .srs_resource_info = _ptr };
         },
         1 => {
             b.setPath("SRSResourceTypeChoice.posSRSResourceInfo");
-            var _val: root.PosSRSInfo = undefined;
-            _val = try internal.decode_PosSRSInfo(b);
+            const _val = try internal.decode_PosSRSInfo(b);
             const _ptr = try b.create(root.PosSRSInfo);
             _ptr.* = _val;
             return .{ .pos_srs_resource_info = _ptr };

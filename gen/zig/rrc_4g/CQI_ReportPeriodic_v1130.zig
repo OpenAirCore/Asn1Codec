@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CQI_ReportPeriodic_v1130_SimultaneousAckNackAndCQI_Format3_r11 = enum(i64) { setup = 0, };
-
 // CQI_ReportPeriodic_v1130 is a SEQUENCE type
 pub const CQI_ReportPeriodic_v1130 = struct {
-    simultaneous_ack_nack_and_cqi_format3_r11: ?CQI_ReportPeriodic_v1130_SimultaneousAckNackAndCQI_Format3_r11 = null,
+    pub const SimultaneousAckNackAndCQI_Format3_r11Enum = enum(i64) { setup = 0, };
+    simultaneous_ack_nack_and_cqi_format3_r11: ?CQI_ReportPeriodic_v1130.SimultaneousAckNackAndCQI_Format3_r11Enum = null,
     cqi_report_periodic_proc_ext_to_release_list_r11: ?root.CQI_ReportPeriodicProcExtToReleaseList_r11 = null,
     cqi_report_periodic_proc_ext_to_add_mod_list_r11: ?root.CQI_ReportPeriodicProcExtToAddModList_r11 = null,
 
@@ -38,10 +37,18 @@ pub const CQI_ReportPeriodic_v1130 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportPeriodic_v1130) runti
     if (v.simultaneous_ack_nack_and_cqi_format3_r11 != null) {
         b.setPath("CQI_ReportPeriodic_v1130.simultaneousAckNackAndCQI-Format3-r11");
         if (v.simultaneous_ack_nack_and_cqi_format3_r11) |*val| {
-            runtime.ignore(val);
             const _enum_int_311: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_311, 1);
         }
@@ -63,14 +69,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportPeriodic_v1130) runti
     if (v.cqi_report_periodic_proc_ext_to_release_list_r11 != null) {
         b.setPath("CQI_ReportPeriodic_v1130.cqi-ReportPeriodicProcExtToReleaseList-r11");
         if (v.cqi_report_periodic_proc_ext_to_release_list_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportPeriodicProcExtToReleaseList_r11(b, &val.*);
         }
     }
     if (v.cqi_report_periodic_proc_ext_to_add_mod_list_r11 != null) {
         b.setPath("CQI_ReportPeriodic_v1130.cqi-ReportPeriodicProcExtToAddModList-r11");
         if (v.cqi_report_periodic_proc_ext_to_add_mod_list_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportPeriodicProcExtToAddModList_r11(b, &val.*);
         }
     }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportPeriodic_v1130 {
 
 pub fn validateImpl(v: *const CQI_ReportPeriodic_v1130) runtime.Error!void {
     _ = v;
-    return;
 }

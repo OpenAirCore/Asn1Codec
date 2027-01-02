@@ -44,25 +44,22 @@ pub const AreaScopeOfQMC = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn AreaScopeOfQMCVariantIndex(v: *const AreaScopeOfQMC) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cell_based => 0,
-        .ta_based => 1,
-        .tai_based => 2,
-        .plmn_area_based => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScopeOfQMC) runtime.Error!void {
     b.setPath("AreaScopeOfQMC");
@@ -75,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScopeOfQMC) runtime.Error!v
             return;
         },
         .cell_based => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 4);
             b.setPath("AreaScopeOfQMC.cellBased");
@@ -83,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScopeOfQMC) runtime.Error!v
             return;
         },
         .ta_based => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 4);
             b.setPath("AreaScopeOfQMC.tABased");
@@ -91,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScopeOfQMC) runtime.Error!v
             return;
         },
         .tai_based => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 4);
             b.setPath("AreaScopeOfQMC.tAIBased");
@@ -99,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScopeOfQMC) runtime.Error!v
             return;
         },
         .plmn_area_based => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 4);
             b.setPath("AreaScopeOfQMC.pLMNAreaBased");
@@ -123,32 +116,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaScopeOfQMC {
     switch (idx) {
         0 => {
             b.setPath("AreaScopeOfQMC.cellBased");
-            var _val: root.CellBasedQMC = undefined;
-            _val = try internal.decode_CellBasedQMC(b);
+            const _val = try internal.decode_CellBasedQMC(b);
             const _ptr = try b.create(root.CellBasedQMC);
             _ptr.* = _val;
             return .{ .cell_based = _ptr };
         },
         1 => {
             b.setPath("AreaScopeOfQMC.tABased");
-            var _val: root.TABasedQMC = undefined;
-            _val = try internal.decode_TABasedQMC(b);
+            const _val = try internal.decode_TABasedQMC(b);
             const _ptr = try b.create(root.TABasedQMC);
             _ptr.* = _val;
             return .{ .ta_based = _ptr };
         },
         2 => {
             b.setPath("AreaScopeOfQMC.tAIBased");
-            var _val: root.TAIBasedQMC = undefined;
-            _val = try internal.decode_TAIBasedQMC(b);
+            const _val = try internal.decode_TAIBasedQMC(b);
             const _ptr = try b.create(root.TAIBasedQMC);
             _ptr.* = _val;
             return .{ .tai_based = _ptr };
         },
         3 => {
             b.setPath("AreaScopeOfQMC.pLMNAreaBased");
-            var _val: root.PLMNAreaBasedQMC = undefined;
-            _val = try internal.decode_PLMNAreaBasedQMC(b);
+            const _val = try internal.decode_PLMNAreaBasedQMC(b);
             const _ptr = try b.create(root.PLMNAreaBasedQMC);
             _ptr.* = _val;
             return .{ .plmn_area_based = _ptr };

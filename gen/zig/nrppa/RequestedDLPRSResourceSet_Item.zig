@@ -5,18 +5,17 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RequestedDLPRSResourceSet_Item_CombSize = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, _, };
-pub const RequestedDLPRSResourceSet_Item_ResourceSetPeriodicity = enum(i64) { n4 = 0, n5 = 1, n8 = 2, n10 = 3, n16 = 4, n20 = 5, n32 = 6, n40 = 7, n64 = 8, n80 = 9, n160 = 10, n320 = 11, n640 = 12, n1280 = 13, n2560 = 14, n5120 = 15, n10240 = 16, n20480 = 17, n40960 = 18, n81920 = 19, n128 = 20, n256 = 21, n512 = 22, _, };
-pub const RequestedDLPRSResourceSet_Item_ResourceRepetitionFactor = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf6 = 3, rf8 = 4, rf16 = 5, rf32 = 6, _, };
-pub const RequestedDLPRSResourceSet_Item_ResourceNumberofSymbols = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, n1 = 4, _, };
-
 // RequestedDLPRSResourceSet_Item is a SEQUENCE type
 pub const RequestedDLPRSResourceSet_Item = struct {
+    pub const CombSizeEnum = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, _, };
+    pub const ResourceSetPeriodicityEnum = enum(i64) { n4 = 0, n5 = 1, n8 = 2, n10 = 3, n16 = 4, n20 = 5, n32 = 6, n40 = 7, n64 = 8, n80 = 9, n160 = 10, n320 = 11, n640 = 12, n1280 = 13, n2560 = 14, n5120 = 15, n10240 = 16, n20480 = 17, n40960 = 18, n81920 = 19, n128 = 20, n256 = 21, n512 = 22, _, };
+    pub const ResourceRepetitionFactorEnum = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf6 = 3, rf8 = 4, rf16 = 5, rf32 = 6, _, };
+    pub const ResourceNumberofSymbolsEnum = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, n1 = 4, _, };
     pr_sbandwidth: ?i64 = null,
-    comb_size: ?RequestedDLPRSResourceSet_Item_CombSize = null,
-    resource_set_periodicity: ?RequestedDLPRSResourceSet_Item_ResourceSetPeriodicity = null,
-    resource_repetition_factor: ?RequestedDLPRSResourceSet_Item_ResourceRepetitionFactor = null,
-    resource_numberof_symbols: ?RequestedDLPRSResourceSet_Item_ResourceNumberofSymbols = null,
+    comb_size: ?RequestedDLPRSResourceSet_Item.CombSizeEnum = null,
+    resource_set_periodicity: ?RequestedDLPRSResourceSet_Item.ResourceSetPeriodicityEnum = null,
+    resource_repetition_factor: ?RequestedDLPRSResourceSet_Item.ResourceRepetitionFactorEnum = null,
+    resource_numberof_symbols: ?RequestedDLPRSResourceSet_Item.ResourceNumberofSymbolsEnum = null,
     requested_dlprs_resource_list: ?root.RequestedDLPRSResource_List = null,
     resource_set_start_time_and_duration: ?root.StartTimeAndDuration = null,
     ie_extensions: ?[]root.RequestedDLPRSResourceSet_Item_ExtIEs = null,
@@ -49,10 +48,18 @@ pub const RequestedDLPRSResourceSet_Item = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -73,14 +80,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedDLPRSResourceSet_Item)
     if (v.pr_sbandwidth != null) {
         b.setPath("RequestedDLPRSResourceSet_Item.pRSbandwidth");
         if (v.pr_sbandwidth) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 63);
+            try b.encodeConstrainedInt(val.*, 1, 63);
         }
     }
     if (v.comb_size != null) {
         b.setPath("RequestedDLPRSResourceSet_Item.combSize");
         if (v.comb_size) |*val| {
-            runtime.ignore(val);
             const _enum_int_95: i64 = @intFromEnum(val.*);
             if (_enum_int_95 < 4) {
                 try b.encodeBoolean(false);
@@ -94,7 +99,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedDLPRSResourceSet_Item)
     if (v.resource_set_periodicity != null) {
         b.setPath("RequestedDLPRSResourceSet_Item.resourceSetPeriodicity");
         if (v.resource_set_periodicity) |*val| {
-            runtime.ignore(val);
             const _enum_int_96: i64 = @intFromEnum(val.*);
             if (_enum_int_96 < 20) {
                 try b.encodeBoolean(false);
@@ -108,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedDLPRSResourceSet_Item)
     if (v.resource_repetition_factor != null) {
         b.setPath("RequestedDLPRSResourceSet_Item.resourceRepetitionFactor");
         if (v.resource_repetition_factor) |*val| {
-            runtime.ignore(val);
             const _enum_int_97: i64 = @intFromEnum(val.*);
             if (_enum_int_97 < 7) {
                 try b.encodeBoolean(false);
@@ -122,7 +125,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedDLPRSResourceSet_Item)
     if (v.resource_numberof_symbols != null) {
         b.setPath("RequestedDLPRSResourceSet_Item.resourceNumberofSymbols");
         if (v.resource_numberof_symbols) |*val| {
-            runtime.ignore(val);
             const _enum_int_98: i64 = @intFromEnum(val.*);
             if (_enum_int_98 < 4) {
                 try b.encodeBoolean(false);
@@ -136,21 +138,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedDLPRSResourceSet_Item)
     if (v.requested_dlprs_resource_list != null) {
         b.setPath("RequestedDLPRSResourceSet_Item.requestedDLPRSResource-List");
         if (v.requested_dlprs_resource_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_RequestedDLPRSResource_List(b, &val.*);
         }
     }
     if (v.resource_set_start_time_and_duration != null) {
         b.setPath("RequestedDLPRSResourceSet_Item.resourceSetStartTimeAndDuration");
         if (v.resource_set_start_time_and_duration) |*val| {
-            runtime.ignore(val);
             try internal.encode_StartTimeAndDuration(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("RequestedDLPRSResourceSet_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.RequestedDLPRSResourceSet_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_RequestedDLPRSResourceSet_Item_ExtIEs);
         }
     }
@@ -162,12 +161,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedDLPRSResourceSet_Item)
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -280,7 +274,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedDLPRSResourceSet_I
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -290,7 +284,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedDLPRSResourceSet_I
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -302,5 +295,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedDLPRSResourceSet_I
 
 pub fn validateImpl(v: *const RequestedDLPRSResourceSet_Item) runtime.Error!void {
     _ = v;
-    return;
 }

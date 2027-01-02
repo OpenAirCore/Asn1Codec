@@ -37,10 +37,18 @@ pub const RetrieveUEContextRequest_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const RetrieveUEContextRequest_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextRequest_IEs) runtime.Error!void {
     b.setPath("RetrieveUEContextRequest_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextRequest_IEs) r
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NG_RANnodeUEXnAPID(child, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextRequest_IEs) r
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MAC_I(child, payload);
+            try internal.encode_MAC_I(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextRequest_IEs) r
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RRCResumeCause(child, payload);
+            try internal.encode_RRCResumeCause(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextRequest_IEs) r
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SRSPositioningConfigOrActivationRequest(child, payload);
+            try internal.encode_SRSPositioningConfigOrActivationRequest(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -130,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
     var v: RetrieveUEContextRequest_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_newNG_RANnodeUEXnAPID => {
             b.setPath("RetrieveUEContextRequest_IEs.value.NG_RANnodeUEXnAPID");
@@ -138,11 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_UEContextID => {
             b.setPath("RetrieveUEContextRequest_IEs.value.UEContextID");
@@ -150,10 +154,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEContextID = undefined;
-            val_tmp = try internal.decode_UEContextID(child);
             const ptr = try b.create(root.UEContextID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEContextID(child);
             v.value = .{ .ue_context_id = ptr };
         },
         root.ProtocolIEID_id_MAC_I => {
@@ -162,11 +164,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MAC_I = undefined;
-            val_tmp = try internal.decode_MAC_I(child);
-            const ptr = try b.create(root.MAC_I);
-            ptr.* = val_tmp;
-            v.value = .{ .mac_i = ptr };
+            v.value = .{ .mac_i = try internal.decode_MAC_I(child) };
         },
         root.ProtocolIEID_id_new_NG_RAN_Cell_Identity => {
             b.setPath("RetrieveUEContextRequest_IEs.value.NG_RAN_Cell_Identity");
@@ -174,10 +172,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RAN_Cell_Identity = undefined;
-            val_tmp = try internal.decode_NG_RAN_Cell_Identity(child);
             const ptr = try b.create(root.NG_RAN_Cell_Identity);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NG_RAN_Cell_Identity(child);
             v.value = .{ .ng_ran_cell_identity = ptr };
         },
         root.ProtocolIEID_id_RRCResumeCause => {
@@ -186,11 +182,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RRCResumeCause = undefined;
-            val_tmp = try internal.decode_RRCResumeCause(child);
-            const ptr = try b.create(root.RRCResumeCause);
-            ptr.* = val_tmp;
-            v.value = .{ .rrc_resume_cause = ptr };
+            v.value = .{ .rrc_resume_cause = try internal.decode_RRCResumeCause(child) };
         },
         root.ProtocolIEID_id_SDTSupportRequest => {
             b.setPath("RetrieveUEContextRequest_IEs.value.SDTSupportRequest");
@@ -198,10 +190,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SDTSupportRequest = undefined;
-            val_tmp = try internal.decode_SDTSupportRequest(child);
             const ptr = try b.create(root.SDTSupportRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SDTSupportRequest(child);
             v.value = .{ .sdt_support_request = ptr };
         },
         root.ProtocolIEID_id_SRSPositioningConfigOrActivationRequest => {
@@ -210,11 +200,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRSPositioningConfigOrActivationRequest = undefined;
-            val_tmp = try internal.decode_SRSPositioningConfigOrActivationRequest(child);
-            const ptr = try b.create(root.SRSPositioningConfigOrActivationRequest);
-            ptr.* = val_tmp;
-            v.value = .{ .srs_positioning_config_or_activation_request = ptr };
+            v.value = .{ .srs_positioning_config_or_activation_request = try internal.decode_SRSPositioningConfigOrActivationRequest(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -228,7 +214,7 @@ pub fn validateImpl(v: *const RetrieveUEContextRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_newNG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -248,7 +234,7 @@ pub fn validateImpl(v: *const RetrieveUEContextRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_MAC_I => {
             switch (v.value) {
                 .mac_i => |payload| {
-                    internal.validate_MAC_I(payload) catch return error.ConstraintViolation;
+                    internal.validate_MAC_I(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -268,7 +254,7 @@ pub fn validateImpl(v: *const RetrieveUEContextRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_RRCResumeCause => {
             switch (v.value) {
                 .rrc_resume_cause => |payload| {
-                    internal.validate_RRCResumeCause(payload) catch return error.ConstraintViolation;
+                    internal.validate_RRCResumeCause(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -288,7 +274,7 @@ pub fn validateImpl(v: *const RetrieveUEContextRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_SRSPositioningConfigOrActivationRequest => {
             switch (v.value) {
                 .srs_positioning_config_or_activation_request => |payload| {
-                    internal.validate_SRSPositioningConfigOrActivationRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRSPositioningConfigOrActivationRequest(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

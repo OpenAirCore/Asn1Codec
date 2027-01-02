@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CG_ConfigInfo_v1700_IEs_TwoPHRModeMCG_r17 = enum(i64) { enabled = 0, };
-pub const CG_ConfigInfo_v1700_IEs_LowMobilityEvaluationConnectedInPCell_r17 = enum(i64) { enabled = 0, };
-
 // CG_ConfigInfo_v1700_IEs is a SEQUENCE type
 pub const CG_ConfigInfo_v1700_IEs = struct {
+    pub const TwoPHRModeMCG_r17Enum = enum(i64) { enabled = 0, };
+    pub const LowMobilityEvaluationConnectedInPCell_r17Enum = enum(i64) { enabled = 0, };
     candidate_cell_list_cpc_r17: ?root.CandidateCellListCPC_r17 = null,
-    two_phr_mode_mcg_r17: ?CG_ConfigInfo_v1700_IEs_TwoPHRModeMCG_r17 = null,
-    low_mobility_evaluation_connected_in_p_cell_r17: ?CG_ConfigInfo_v1700_IEs_LowMobilityEvaluationConnectedInPCell_r17 = null,
+    two_phr_mode_mcg_r17: ?CG_ConfigInfo_v1700_IEs.TwoPHRModeMCG_r17Enum = null,
+    low_mobility_evaluation_connected_in_p_cell_r17: ?CG_ConfigInfo_v1700_IEs.LowMobilityEvaluationConnectedInPCell_r17Enum = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
@@ -41,10 +40,18 @@ pub const CG_ConfigInfo_v1700_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,14 +66,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_v1700_IEs) runtim
     if (v.candidate_cell_list_cpc_r17 != null) {
         b.setPath("CG_ConfigInfo_v1700_IEs.candidateCellListCPC-r17");
         if (v.candidate_cell_list_cpc_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CandidateCellListCPC_r17(b, &val.*);
         }
     }
     if (v.two_phr_mode_mcg_r17 != null) {
         b.setPath("CG_ConfigInfo_v1700_IEs.twoPHRModeMCG-r17");
         if (v.two_phr_mode_mcg_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1926: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1926, 1);
         }
@@ -74,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_v1700_IEs) runtim
     if (v.low_mobility_evaluation_connected_in_p_cell_r17 != null) {
         b.setPath("CG_ConfigInfo_v1700_IEs.lowMobilityEvaluationConnectedInPCell-r17");
         if (v.low_mobility_evaluation_connected_in_p_cell_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1927: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1927, 1);
         }
@@ -126,5 +130,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_v1700_IEs {
 
 pub fn validateImpl(v: *const CG_ConfigInfo_v1700_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

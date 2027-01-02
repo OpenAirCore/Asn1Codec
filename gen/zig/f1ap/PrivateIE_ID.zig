@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PrivateIE_ID is a CHOICE type
 pub const PrivateIE_ID = union(enum) {
@@ -36,39 +35,37 @@ pub const PrivateIE_ID = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PrivateIE_IDVariantIndex(v: *const PrivateIE_ID) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .local => 0,
-        .global => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PrivateIE_ID) runtime.Error!void {
     b.setPath("PrivateIE_ID");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .local => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("PrivateIE_ID.local");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 65535);
+            try b.encodeConstrainedInt(payload, 0, 65535);
             return;
         },
         .global => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("PrivateIE_ID.global");
-            runtime.ignore(payload.*);
+            _ = payload.*;
             try runtime.unsupported();
             return;
         },
@@ -83,9 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PrivateIE_ID {
     switch (idx) {
         0 => {
             b.setPath("PrivateIE_ID.local");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 65535);
-            return .{ .local = _val };
+            return .{ .local = try b.decodeConstrainedInt(0, 65535) };
         },
         1 => {
             b.setPath("PrivateIE_ID.global");

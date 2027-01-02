@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType1_NB_v1450_Nrs_CRS_PowerOffset_v1450 = enum(i64) { db_6 = 0, db_4dot77 = 1, db_3 = 2, db_1dot77 = 3, db0 = 4, db1 = 5, db1dot23 = 6, db2 = 7, db3 = 8, db4 = 9, db4dot23 = 10, db5 = 11, db6 = 12, db7 = 13, db8 = 14, db9 = 15, };
-
 // SystemInformationBlockType1_NB_v1450 is a SEQUENCE type
 pub const SystemInformationBlockType1_NB_v1450 = struct {
-    nrs_crs_power_offset_v1450: ?SystemInformationBlockType1_NB_v1450_Nrs_CRS_PowerOffset_v1450 = null,
+    pub const Nrs_CRS_PowerOffset_v1450Enum = enum(i64) { db_6 = 0, db_4dot77 = 1, db_3 = 2, db_1dot77 = 3, db0 = 4, db1 = 5, db1dot23 = 6, db2 = 7, db3 = 8, db4 = 9, db4dot23 = 10, db5 = 11, db6 = 12, db7 = 13, db8 = 14, db9 = 15, };
+    nrs_crs_power_offset_v1450: ?SystemInformationBlockType1_NB_v1450.Nrs_CRS_PowerOffset_v1450Enum = null,
     non_critical_extension: ?root.SystemInformationBlockType1_NB_v1530 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +36,18 @@ pub const SystemInformationBlockType1_NB_v1450 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_NB_
     if (v.nrs_crs_power_offset_v1450 != null) {
         b.setPath("SystemInformationBlockType1_NB_v1450.nrs-CRS-PowerOffset-v1450");
         if (v.nrs_crs_power_offset_v1450) |*val| {
-            runtime.ignore(val);
             const _enum_int_1355: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1355, 16);
         }
@@ -61,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_NB_
     if (v.non_critical_extension != null) {
         b.setPath("SystemInformationBlockType1_NB_v1450.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_SystemInformationBlockType1_NB_v1530(b, &val.*);
         }
     }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType1_NB_v1450) runtime.Error!void {
     _ = v;
-    return;
 }

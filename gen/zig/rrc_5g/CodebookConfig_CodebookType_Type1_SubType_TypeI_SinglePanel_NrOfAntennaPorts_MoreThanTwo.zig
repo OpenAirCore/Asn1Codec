@@ -35,10 +35,18 @@ pub const CodebookConfig_CodebookType_Type1_SubType_TypeI_SinglePanel_NrOfAntenn
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookConfig_CodebookType_Typ
     if (v.type_i_single_panel_codebook_subset_restriction_i2 != null) {
         b.setPath("CodebookConfig_CodebookType_Type1_SubType_TypeI_SinglePanel_NrOfAntennaPorts_MoreThanTwo.typeI-SinglePanel-codebookSubsetRestriction-i2");
         if (v.type_i_single_panel_codebook_subset_restriction_i2) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 16, 16, 16);
         }
     }
@@ -78,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookConfig_CodebookType
 
 pub fn validateImpl(v: *const CodebookConfig_CodebookType_Type1_SubType_TypeI_SinglePanel_NrOfAntennaPorts_MoreThanTwo) runtime.Error!void {
     _ = v;
-    return;
 }

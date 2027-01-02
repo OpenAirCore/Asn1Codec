@@ -35,10 +35,18 @@ pub const MeasIdleCarrierEUTRA_r15_QualityThreshold_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasIdleCarrierEUTRA_r15_Qualit
     if (v.idle_rsrp_threshold_r15 != null) {
         b.setPath("MeasIdleCarrierEUTRA_r15_QualityThreshold_r15.idleRSRP-Threshold-r15");
         if (v.idle_rsrp_threshold_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.idle_rsrq_threshold_r15 != null) {
         b.setPath("MeasIdleCarrierEUTRA_r15_QualityThreshold_r15.idleRSRQ-Threshold-r15");
         if (v.idle_rsrq_threshold_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_RSRQ_Range_r13(b, &val.*);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasIdleCarrierEUTRA_r15_Qu
 
 pub fn validateImpl(v: *const MeasIdleCarrierEUTRA_r15_QualityThreshold_r15) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -40,10 +40,18 @@ pub const EventTriggerConfig_EventId_EventD1_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,9 +60,9 @@ pub const EventTriggerConfig_EventId_EventD1_r17 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig_EventId_EventD1_r17) runtime.Error!void {
     b.setPath("EventTriggerConfig_EventId_EventD1_r17");
     b.setPath("EventTriggerConfig_EventId_EventD1_r17.distanceThreshFromReference1-r17");
-    try b.encodeConstrainedInt(@as(i64, v.distance_thresh_from_reference1_r17), 1, 65525);
+    try b.encodeConstrainedInt(v.distance_thresh_from_reference1_r17, 1, 65525);
     b.setPath("EventTriggerConfig_EventId_EventD1_r17.distanceThreshFromReference2-r17");
-    try b.encodeConstrainedInt(@as(i64, v.distance_thresh_from_reference2_r17), 1, 65525);
+    try b.encodeConstrainedInt(v.distance_thresh_from_reference2_r17, 1, 65525);
     b.setPath("EventTriggerConfig_EventId_EventD1_r17.referenceLocation1-r17");
     try internal.encode_ReferenceLocation_r17(b, &v.reference_location1_r17);
     b.setPath("EventTriggerConfig_EventId_EventD1_r17.referenceLocation2-r17");
@@ -92,5 +100,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfig_EventId_
 
 pub fn validateImpl(v: *const EventTriggerConfig_EventId_EventD1_r17) runtime.Error!void {
     _ = v;
-    return;
 }

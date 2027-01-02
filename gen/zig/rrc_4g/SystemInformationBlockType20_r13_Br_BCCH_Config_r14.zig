@@ -5,25 +5,24 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Dummy = enum(i64) { rf1 = 0, };
-pub const SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Dummy2 = enum(i64) { rf1 = 0, };
-pub const SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_NumRepetition_SC_MCCH_r14 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, };
-pub const SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_PDSCH_HoppingConfig_SC_MCCH_r14 = enum(i64) { off = 0, ce_mode_a = 1, ce_mode_b = 2, };
-pub const SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Sc_mcch_RepetitionPeriod_BR_r14 = enum(i64) { rf32 = 0, rf128 = 1, rf512 = 2, rf1024 = 3, rf2048 = 4, rf4096 = 5, rf8192 = 6, rf16384 = 7, };
-pub const SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Sc_mcch_ModificationPeriod_BR_r14 = enum(i64) { rf32 = 0, rf128 = 1, rf256 = 2, rf512 = 3, rf1024 = 4, rf2048 = 5, rf4096 = 6, rf8192 = 7, rf16384 = 8, rf32768 = 9, rf65536 = 10, rf131072 = 11, rf262144 = 12, rf524288 = 13, rf1048576 = 14, };
-
 // SystemInformationBlockType20_r13_Br_BCCH_Config_r14 is a SEQUENCE type
 pub const SystemInformationBlockType20_r13_Br_BCCH_Config_r14 = struct {
-    dummy: SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Dummy = @as(SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Dummy, .rf1),
-    dummy2: SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Dummy2 = @as(SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Dummy2, .rf1),
+    pub const DummyEnum = enum(i64) { rf1 = 0, };
+    pub const Dummy2Enum = enum(i64) { rf1 = 0, };
+    pub const Mpdcch_NumRepetition_SC_MCCH_r14Enum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, };
+    pub const Mpdcch_PDSCH_HoppingConfig_SC_MCCH_r14Enum = enum(i64) { off = 0, ce_mode_a = 1, ce_mode_b = 2, };
+    pub const Sc_mcch_RepetitionPeriod_BR_r14Enum = enum(i64) { rf32 = 0, rf128 = 1, rf512 = 2, rf1024 = 3, rf2048 = 4, rf4096 = 5, rf8192 = 6, rf16384 = 7, };
+    pub const Sc_mcch_ModificationPeriod_BR_r14Enum = enum(i64) { rf32 = 0, rf128 = 1, rf256 = 2, rf512 = 3, rf1024 = 4, rf2048 = 5, rf4096 = 6, rf8192 = 7, rf16384 = 8, rf32768 = 9, rf65536 = 10, rf131072 = 11, rf262144 = 12, rf524288 = 13, rf1048576 = 14, };
+    dummy: SystemInformationBlockType20_r13_Br_BCCH_Config_r14.DummyEnum = .rf1,
+    dummy2: SystemInformationBlockType20_r13_Br_BCCH_Config_r14.Dummy2Enum = .rf1,
     mpdcch_narrowband_sc_mcch_r14: i64 = 0,
-    mpdcch_num_repetition_sc_mcch_r14: SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_NumRepetition_SC_MCCH_r14 = @as(SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_NumRepetition_SC_MCCH_r14, .r1),
+    mpdcch_num_repetition_sc_mcch_r14: SystemInformationBlockType20_r13_Br_BCCH_Config_r14.Mpdcch_NumRepetition_SC_MCCH_r14Enum = .r1,
     mpdcch_start_sf_sc_mcch_r14: root.SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14 = .{ .none = {} },
-    mpdcch_pdsch_hopping_config_sc_mcch_r14: SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_PDSCH_HoppingConfig_SC_MCCH_r14 = @as(SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_PDSCH_HoppingConfig_SC_MCCH_r14, .off),
+    mpdcch_pdsch_hopping_config_sc_mcch_r14: SystemInformationBlockType20_r13_Br_BCCH_Config_r14.Mpdcch_PDSCH_HoppingConfig_SC_MCCH_r14Enum = .off,
     sc_mcch_carrier_freq_r14: root.ARFCN_ValueEUTRA_r9 = 0,
     sc_mcch_offset_br_r14: i64 = 0,
-    sc_mcch_repetition_period_br_r14: SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Sc_mcch_RepetitionPeriod_BR_r14 = @as(SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Sc_mcch_RepetitionPeriod_BR_r14, .rf32),
-    sc_mcch_modification_period_br_r14: SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Sc_mcch_ModificationPeriod_BR_r14 = @as(SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Sc_mcch_ModificationPeriod_BR_r14, .rf32),
+    sc_mcch_repetition_period_br_r14: SystemInformationBlockType20_r13_Br_BCCH_Config_r14.Sc_mcch_RepetitionPeriod_BR_r14Enum = .rf32,
+    sc_mcch_modification_period_br_r14: SystemInformationBlockType20_r13_Br_BCCH_Config_r14.Sc_mcch_ModificationPeriod_BR_r14Enum = .rf32,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -50,10 +49,18 @@ pub const SystemInformationBlockType20_r13_Br_BCCH_Config_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,7 +75,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_r1
     const _enum_int_1669: i64 = @intFromEnum(v.dummy2);
     try b.encodeEnumerated(_enum_int_1669, 1);
     b.setPath("SystemInformationBlockType20_r13_Br_BCCH_Config_r14.mpdcch-Narrowband-SC-MCCH-r14");
-    try b.encodeConstrainedInt(@as(i64, v.mpdcch_narrowband_sc_mcch_r14), 1, 16);
+    try b.encodeConstrainedInt(v.mpdcch_narrowband_sc_mcch_r14, 1, 16);
     b.setPath("SystemInformationBlockType20_r13_Br_BCCH_Config_r14.mpdcch-NumRepetition-SC-MCCH-r14");
     const _enum_int_1670: i64 = @intFromEnum(v.mpdcch_num_repetition_sc_mcch_r14);
     try b.encodeEnumerated(_enum_int_1670, 9);
@@ -80,7 +87,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_r1
     b.setPath("SystemInformationBlockType20_r13_Br_BCCH_Config_r14.sc-mcch-CarrierFreq-r14");
     try internal.encode_ARFCN_ValueEUTRA_r9(b, &v.sc_mcch_carrier_freq_r14);
     b.setPath("SystemInformationBlockType20_r13_Br_BCCH_Config_r14.sc-mcch-Offset-BR-r14");
-    try b.encodeConstrainedInt(@as(i64, v.sc_mcch_offset_br_r14), 0, 10);
+    try b.encodeConstrainedInt(v.sc_mcch_offset_br_r14, 0, 10);
     b.setPath("SystemInformationBlockType20_r13_Br_BCCH_Config_r14.sc-mcch-RepetitionPeriod-BR-r14");
     const _enum_int_1672: i64 = @intFromEnum(v.sc_mcch_repetition_period_br_r14);
     try b.encodeEnumerated(_enum_int_1672, 8);
@@ -120,5 +127,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
 
 pub fn validateImpl(v: *const SystemInformationBlockType20_r13_Br_BCCH_Config_r14) runtime.Error!void {
     _ = v;
-    return;
 }

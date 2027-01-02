@@ -8,13 +8,13 @@ const internal = @import("_internal.zig");
 // E_CIDMeasurementInitiationRequest_IEsValue is a CHOICE type for E_CIDMeasurementInitiationRequest_IEs values
 pub const E_CIDMeasurementInitiationRequest_IEsValue = union(enum) {
     none: void,
-    ue_measurement_id: *root.UE_Measurement_ID,
-    report_characteristics: *root.ReportCharacteristics,
-    measurement_periodicity: *root.MeasurementPeriodicity,
-    measurement_quantities: *root.MeasurementQuantities,
-    other_rat_measurement_quantities: *root.OtherRATMeasurementQuantities,
-    wlan_measurement_quantities: *root.WLANMeasurementQuantities,
-    measurement_periodicity_nr_ao_a: *root.MeasurementPeriodicityNR_AoA,
+    ue_measurement_id: root.UE_Measurement_ID,
+    report_characteristics: root.ReportCharacteristics,
+    measurement_periodicity: root.MeasurementPeriodicity,
+    measurement_quantities: root.MeasurementQuantities,
+    other_rat_measurement_quantities: root.OtherRATMeasurementQuantities,
+    wlan_measurement_quantities: root.WLANMeasurementQuantities,
+    measurement_periodicity_nr_ao_a: root.MeasurementPeriodicityNR_AoA,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +41,18 @@ pub const E_CIDMeasurementInitiationRequest_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,25 +74,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationReque
     switch (v.*) {
         .none => {},
         .ue_measurement_id => |payload| {
-            try internal.encode_UE_Measurement_ID(b, payload);
+            try internal.encode_UE_Measurement_ID(b, &payload);
         },
         .report_characteristics => |payload| {
-            try internal.encode_ReportCharacteristics(b, payload);
+            try internal.encode_ReportCharacteristics(b, &payload);
         },
         .measurement_periodicity => |payload| {
-            try internal.encode_MeasurementPeriodicity(b, payload);
+            try internal.encode_MeasurementPeriodicity(b, &payload);
         },
         .measurement_quantities => |payload| {
-            try internal.encode_MeasurementQuantities(b, payload);
+            try internal.encode_MeasurementQuantities(b, &payload);
         },
         .other_rat_measurement_quantities => |payload| {
-            try internal.encode_OtherRATMeasurementQuantities(b, payload);
+            try internal.encode_OtherRATMeasurementQuantities(b, &payload);
         },
         .wlan_measurement_quantities => |payload| {
-            try internal.encode_WLANMeasurementQuantities(b, payload);
+            try internal.encode_WLANMeasurementQuantities(b, &payload);
         },
         .measurement_periodicity_nr_ao_a => |payload| {
-            try internal.encode_MeasurementPeriodicityNR_AoA(b, payload);
+            try internal.encode_MeasurementPeriodicityNR_AoA(b, &payload);
         },
     }
 }
@@ -96,60 +104,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
     const idx = try b.decodeEnumerated(7);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_Measurement_ID = undefined;
-            val_tmp = try internal.decode_UE_Measurement_ID(b);
-            const ptr = try b.create(root.UE_Measurement_ID);
-            ptr.* = val_tmp;
-            return .{ .ue_measurement_id = ptr };
+            return .{ .ue_measurement_id = try internal.decode_UE_Measurement_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ReportCharacteristics = undefined;
-            val_tmp = try internal.decode_ReportCharacteristics(b);
-            const ptr = try b.create(root.ReportCharacteristics);
-            ptr.* = val_tmp;
-            return .{ .report_characteristics = ptr };
+            return .{ .report_characteristics = try internal.decode_ReportCharacteristics(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasurementPeriodicity = undefined;
-            val_tmp = try internal.decode_MeasurementPeriodicity(b);
-            const ptr = try b.create(root.MeasurementPeriodicity);
-            ptr.* = val_tmp;
-            return .{ .measurement_periodicity = ptr };
+            return .{ .measurement_periodicity = try internal.decode_MeasurementPeriodicity(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasurementQuantities = undefined;
-            val_tmp = try internal.decode_MeasurementQuantities(b);
-            const ptr = try b.create(root.MeasurementQuantities);
-            ptr.* = val_tmp;
-            return .{ .measurement_quantities = ptr };
+            return .{ .measurement_quantities = try internal.decode_MeasurementQuantities(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.OtherRATMeasurementQuantities = undefined;
-            val_tmp = try internal.decode_OtherRATMeasurementQuantities(b);
-            const ptr = try b.create(root.OtherRATMeasurementQuantities);
-            ptr.* = val_tmp;
-            return .{ .other_rat_measurement_quantities = ptr };
+            return .{ .other_rat_measurement_quantities = try internal.decode_OtherRATMeasurementQuantities(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.WLANMeasurementQuantities = undefined;
-            val_tmp = try internal.decode_WLANMeasurementQuantities(b);
-            const ptr = try b.create(root.WLANMeasurementQuantities);
-            ptr.* = val_tmp;
-            return .{ .wlan_measurement_quantities = ptr };
+            return .{ .wlan_measurement_quantities = try internal.decode_WLANMeasurementQuantities(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasurementPeriodicityNR_AoA = undefined;
-            val_tmp = try internal.decode_MeasurementPeriodicityNR_AoA(b);
-            const ptr = try b.create(root.MeasurementPeriodicityNR_AoA);
-            ptr.* = val_tmp;
-            return .{ .measurement_periodicity_nr_ao_a = ptr };
+            return .{ .measurement_periodicity_nr_ao_a = try internal.decode_MeasurementPeriodicityNR_AoA(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

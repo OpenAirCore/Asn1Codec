@@ -8,95 +8,95 @@ const internal = @import("_internal.zig");
 // UEContextModificationRequestIEsValue is a CHOICE type for UEContextModificationRequestIEs values
 pub const UEContextModificationRequestIEsValue = union(enum) {
     none: void,
-    gnb_cu_ue_f1_ap_id: *root.GNB_CU_UE_F1AP_ID,
-    gnb_du_ue_f1_ap_id: *root.GNB_DU_UE_F1AP_ID,
+    gnb_cu_ue_f1_ap_id: root.GNB_CU_UE_F1AP_ID,
+    gnb_du_ue_f1_ap_id: root.GNB_DU_UE_F1AP_ID,
     nrcgi: *root.NRCGI,
-    serv_cell_index: *root.ServCellIndex,
-    cell_ul_configured: *root.CellULConfigured,
+    serv_cell_index: root.ServCellIndex,
+    cell_ul_configured: root.CellULConfigured,
     drx_cycle: *root.DRXCycle,
     c_uto_durrc_information: *root.CUtoDURRCInformation,
-    transmission_action_indicator: *root.TransmissionActionIndicator,
-    resource_coordination_transfer_container: *root.ResourceCoordinationTransferContainer,
-    rrc_reconfiguration_complete_indicator: *root.RRCReconfigurationCompleteIndicator,
-    rrc_container: *root.RRCContainer,
-    s_cell_to_be_setup_mod_list: *root.SCell_ToBeSetupMod_List,
-    s_cell_to_be_removed_list: *root.SCell_ToBeRemoved_List,
-    sr_bs_to_be_setup_mod_list: *root.SRBs_ToBeSetupMod_List,
-    dr_bs_to_be_setup_mod_list: *root.DRBs_ToBeSetupMod_List,
-    dr_bs_to_be_modified_list: *root.DRBs_ToBeModified_List,
-    sr_bs_to_be_released_list: *root.SRBs_ToBeReleased_List,
-    dr_bs_to_be_released_list: *root.DRBs_ToBeReleased_List,
-    inactivity_monitoring_request: *root.InactivityMonitoringRequest,
+    transmission_action_indicator: root.TransmissionActionIndicator,
+    resource_coordination_transfer_container: root.ResourceCoordinationTransferContainer,
+    rrc_reconfiguration_complete_indicator: root.RRCReconfigurationCompleteIndicator,
+    rrc_container: root.RRCContainer,
+    s_cell_to_be_setup_mod_list: root.SCell_ToBeSetupMod_List,
+    s_cell_to_be_removed_list: root.SCell_ToBeRemoved_List,
+    sr_bs_to_be_setup_mod_list: root.SRBs_ToBeSetupMod_List,
+    dr_bs_to_be_setup_mod_list: root.DRBs_ToBeSetupMod_List,
+    dr_bs_to_be_modified_list: root.DRBs_ToBeModified_List,
+    sr_bs_to_be_released_list: root.SRBs_ToBeReleased_List,
+    dr_bs_to_be_released_list: root.DRBs_ToBeReleased_List,
+    inactivity_monitoring_request: root.InactivityMonitoringRequest,
     rat_frequency_priority_information: *root.RAT_FrequencyPriorityInformation,
-    drx_configuration_indicator: *root.DRXConfigurationIndicator,
+    drx_configuration_indicator: root.DRXConfigurationIndicator,
     rlc_failure_indication: *root.RLCFailureIndication,
-    uplink_tx_direct_current_list_information: *root.UplinkTxDirectCurrentListInformation,
-    gnb_du_configuration_query: *root.GNB_DUConfigurationQuery,
-    bit_rate: *root.BitRate,
-    execute_duplication: *root.ExecuteDuplication,
-    rrc_delivery_status_request: *root.RRCDeliveryStatusRequest,
+    uplink_tx_direct_current_list_information: root.UplinkTxDirectCurrentListInformation,
+    gnb_du_configuration_query: root.GNB_DUConfigurationQuery,
+    bit_rate: root.BitRate,
+    execute_duplication: root.ExecuteDuplication,
+    rrc_delivery_status_request: root.RRCDeliveryStatusRequest,
     resource_coordination_transfer_information: *root.ResourceCoordinationTransferInformation,
-    serving_cell_mo: *root.ServingCellMO,
-    needfor_gap: *root.NeedforGap,
-    full_configuration: *root.FullConfiguration,
-    additional_rrm_priority_index: *root.AdditionalRRMPriorityIndex,
-    lower_layer_presence_status_change: *root.LowerLayerPresenceStatusChange,
-    bh_channels_to_be_setup_mod_list: *root.BHChannels_ToBeSetupMod_List,
-    bh_channels_to_be_modified_list: *root.BHChannels_ToBeModified_List,
-    bh_channels_to_be_released_list: *root.BHChannels_ToBeReleased_List,
+    serving_cell_mo: root.ServingCellMO,
+    needfor_gap: root.NeedforGap,
+    full_configuration: root.FullConfiguration,
+    additional_rrm_priority_index: root.AdditionalRRMPriorityIndex,
+    lower_layer_presence_status_change: root.LowerLayerPresenceStatusChange,
+    bh_channels_to_be_setup_mod_list: root.BHChannels_ToBeSetupMod_List,
+    bh_channels_to_be_modified_list: root.BHChannels_ToBeModified_List,
+    bh_channels_to_be_released_list: root.BHChannels_ToBeReleased_List,
     nrv2_x_services_authorized: *root.NRV2XServicesAuthorized,
     ltev2_x_services_authorized: *root.LTEV2XServicesAuthorized,
     nrue_sidelink_aggregate_maximum_bitrate: *root.NRUESidelinkAggregateMaximumBitrate,
     lteue_sidelink_aggregate_maximum_bitrate: *root.LTEUESidelinkAggregateMaximumBitrate,
-    sldr_bs_to_be_setup_mod_list: *root.SLDRBs_ToBeSetupMod_List,
-    sldr_bs_to_be_modified_list: *root.SLDRBs_ToBeModified_List,
-    sldr_bs_to_be_released_list: *root.SLDRBs_ToBeReleased_List,
+    sldr_bs_to_be_setup_mod_list: root.SLDRBs_ToBeSetupMod_List,
+    sldr_bs_to_be_modified_list: root.SLDRBs_ToBeModified_List,
+    sldr_bs_to_be_released_list: root.SLDRBs_ToBeReleased_List,
     conditional_intra_du_mobility_information: *root.ConditionalIntraDUMobilityInformation,
     f1_c_transfer_path: *root.F1CTransferPath,
-    scg_indicator: *root.SCGIndicator,
-    uplink_tx_direct_current_two_carrier_list_info: *root.UplinkTxDirectCurrentTwoCarrierListInfo,
-    iab_conditional_rrc_message_delivery_indication: *root.IABConditionalRRCMessageDeliveryIndication,
+    scg_indicator: root.SCGIndicator,
+    uplink_tx_direct_current_two_carrier_list_info: root.UplinkTxDirectCurrentTwoCarrierListInfo,
+    iab_conditional_rrc_message_delivery_indication: root.IABConditionalRRCMessageDeliveryIndication,
     f1_c_transfer_path_nrdc: *root.F1CTransferPathNRDC,
-    mdt_polluted_measurement_indicator: *root.MDTPollutedMeasurementIndicator,
-    scg_activation_request: *root.SCGActivationRequest,
-    cg_sdt_query_indication: *root.CG_SDTQueryIndication,
+    mdt_polluted_measurement_indicator: root.MDTPollutedMeasurementIndicator,
+    scg_activation_request: root.SCGActivationRequest,
+    cg_sdt_query_indication: root.CG_SDTQueryIndication,
     five_g_pro_se_authorized: *root.FiveG_ProSeAuthorized,
-    remote_ue_local_id: *root.RemoteUELocalID,
-    uu_rlc_channel_to_be_setup_list: *root.UuRLCChannelToBeSetupList,
-    uu_rlc_channel_to_be_modified_list: *root.UuRLCChannelToBeModifiedList,
-    uu_rlc_channel_to_be_released_list: *root.UuRLCChannelToBeReleasedList,
-    pc5_rlc_channel_to_be_setup_list: *root.PC5RLCChannelToBeSetupList,
-    pc5_rlc_channel_to_be_modified_list: *root.PC5RLCChannelToBeModifiedList,
-    pc5_rlc_channel_to_be_released_list: *root.PC5RLCChannelToBeReleasedList,
+    remote_ue_local_id: root.RemoteUELocalID,
+    uu_rlc_channel_to_be_setup_list: root.UuRLCChannelToBeSetupList,
+    uu_rlc_channel_to_be_modified_list: root.UuRLCChannelToBeModifiedList,
+    uu_rlc_channel_to_be_released_list: root.UuRLCChannelToBeReleasedList,
+    pc5_rlc_channel_to_be_setup_list: root.PC5RLCChannelToBeSetupList,
+    pc5_rlc_channel_to_be_modified_list: root.PC5RLCChannelToBeModifiedList,
+    pc5_rlc_channel_to_be_released_list: root.PC5RLCChannelToBeReleasedList,
     path_switch_configuration: *root.PathSwitchConfiguration,
-    gnbduue_slice_maximum_bit_rate_list: *root.GNBDUUESliceMaximumBitRateList,
-    multicast_mbs_session_list: *root.MulticastMBSSessionList,
-    ue_multicast_mr_bs_to_be_setup_at_modify_list: *root.UE_MulticastMRBs_ToBeSetup_atModify_List,
-    ue_multicast_mr_bs_to_be_released_list: *root.UE_MulticastMRBs_ToBeReleased_List,
-    sldrx_cycle_list: *root.SLDRXCycleList,
-    mdtplmn_modification_list: *root.MDTPLMNModificationList,
-    sdt_bearer_configuration_query_indication: *root.SDTBearerConfigurationQueryIndication,
-    daps_ho_status: *root.DAPS_HO_Status,
-    serving_cell_mo_list: *root.ServingCellMO_List,
-    ul_tx_direct_current_more_carrier_information: *root.UlTxDirectCurrentMoreCarrierInformation,
+    gnbduue_slice_maximum_bit_rate_list: root.GNBDUUESliceMaximumBitRateList,
+    multicast_mbs_session_list: root.MulticastMBSSessionList,
+    ue_multicast_mr_bs_to_be_setup_at_modify_list: root.UE_MulticastMRBs_ToBeSetup_atModify_List,
+    ue_multicast_mr_bs_to_be_released_list: root.UE_MulticastMRBs_ToBeReleased_List,
+    sldrx_cycle_list: root.SLDRXCycleList,
+    mdtplmn_modification_list: root.MDTPLMNModificationList,
+    sdt_bearer_configuration_query_indication: root.SDTBearerConfigurationQueryIndication,
+    daps_ho_status: root.DAPS_HO_Status,
+    serving_cell_mo_list: root.ServingCellMO_List,
+    ul_tx_direct_current_more_carrier_information: root.UlTxDirectCurrentMoreCarrierInformation,
     cpacmcg_information: *root.CPACMCGInformation,
-    network_controlled_repeater_authorized: *root.NetworkControlledRepeaterAuthorized,
-    sdt_volume_threshold: *root.SDT_Volume_Threshold,
+    network_controlled_repeater_authorized: root.NetworkControlledRepeaterAuthorized,
+    sdt_volume_threshold: root.SDT_Volume_Threshold,
     ltm_information_modify: *root.LTMInformation_Modify,
-    ltmcfra_resource_config_list: *root.LTMCFRAResourceConfig_List,
-    ltm_configuration_id_mapping_list: *root.LTMConfigurationIDMappingList,
+    ltmcfra_resource_config_list: root.LTMCFRAResourceConfig_List,
+    ltm_configuration_id_mapping_list: root.LTMConfigurationIDMappingList,
     early_sync_information_request: *root.EarlySyncInformation_Request,
-    early_sync_candidate_cell_information_list: *root.EarlySyncCandidateCellInformation_List,
+    early_sync_candidate_cell_information_list: root.EarlySyncCandidateCellInformation_List,
     early_sync_serving_cell_information: *root.EarlySyncServingCellInformation,
-    ltm_cells_to_be_released_list: *root.LTMCells_ToBeReleased_List,
+    ltm_cells_to_be_released_list: root.LTMCells_ToBeReleased_List,
     path_addition_information: *root.PathAdditionInformation,
     nra2_x_services_authorized: *root.NRA2XServicesAuthorized,
     ltea2_x_services_authorized: *root.LTEA2XServicesAuthorized,
-    dllbt_failure_information_request: *root.DLLBTFailureInformationRequest,
+    dllbt_failure_information_request: root.DLLBTFailureInformationRequest,
     sl_positioning_ranging_service_info: *root.SLPositioning_Ranging_Service_Info,
     non_integer_drx_cycle: *root.NonIntegerDRXCycle,
     ltm_reset_information: *root.LTMResetInformation,
-    ltmtci_states_configurations_list: *root.LTMTCIStatesConfigurationsList,
+    ltmtci_states_configurations_list: root.LTMTCIStatesConfigurationsList,
     ltm_security_information: *root.LTMSecurityInformation,
     ltm_information_scg_mod: *root.LTMInformationSCGMod,
     inter_snltmmcg_information: *root.InterSNLTMMCGInformation,
@@ -126,10 +126,18 @@ pub const UEContextModificationRequestIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -236,19 +244,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
     switch (v.*) {
         .none => {},
         .gnb_cu_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_CU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_DU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .nrcgi => |payload| {
             try internal.encode_NRCGI(b, payload);
         },
         .serv_cell_index => |payload| {
-            try internal.encode_ServCellIndex(b, payload);
+            try internal.encode_ServCellIndex(b, &payload);
         },
         .cell_ul_configured => |payload| {
-            try internal.encode_CellULConfigured(b, payload);
+            try internal.encode_CellULConfigured(b, &payload);
         },
         .drx_cycle => |payload| {
             try internal.encode_DRXCycle(b, payload);
@@ -257,91 +265,91 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             try internal.encode_CUtoDURRCInformation(b, payload);
         },
         .transmission_action_indicator => |payload| {
-            try internal.encode_TransmissionActionIndicator(b, payload);
+            try internal.encode_TransmissionActionIndicator(b, &payload);
         },
         .resource_coordination_transfer_container => |payload| {
-            try internal.encode_ResourceCoordinationTransferContainer(b, payload);
+            try internal.encode_ResourceCoordinationTransferContainer(b, &payload);
         },
         .rrc_reconfiguration_complete_indicator => |payload| {
-            try internal.encode_RRCReconfigurationCompleteIndicator(b, payload);
+            try internal.encode_RRCReconfigurationCompleteIndicator(b, &payload);
         },
         .rrc_container => |payload| {
-            try internal.encode_RRCContainer(b, payload);
+            try internal.encode_RRCContainer(b, &payload);
         },
         .s_cell_to_be_setup_mod_list => |payload| {
-            try internal.encode_SCell_ToBeSetupMod_List(b, payload);
+            try internal.encode_SCell_ToBeSetupMod_List(b, &payload);
         },
         .s_cell_to_be_removed_list => |payload| {
-            try internal.encode_SCell_ToBeRemoved_List(b, payload);
+            try internal.encode_SCell_ToBeRemoved_List(b, &payload);
         },
         .sr_bs_to_be_setup_mod_list => |payload| {
-            try internal.encode_SRBs_ToBeSetupMod_List(b, payload);
+            try internal.encode_SRBs_ToBeSetupMod_List(b, &payload);
         },
         .dr_bs_to_be_setup_mod_list => |payload| {
-            try internal.encode_DRBs_ToBeSetupMod_List(b, payload);
+            try internal.encode_DRBs_ToBeSetupMod_List(b, &payload);
         },
         .dr_bs_to_be_modified_list => |payload| {
-            try internal.encode_DRBs_ToBeModified_List(b, payload);
+            try internal.encode_DRBs_ToBeModified_List(b, &payload);
         },
         .sr_bs_to_be_released_list => |payload| {
-            try internal.encode_SRBs_ToBeReleased_List(b, payload);
+            try internal.encode_SRBs_ToBeReleased_List(b, &payload);
         },
         .dr_bs_to_be_released_list => |payload| {
-            try internal.encode_DRBs_ToBeReleased_List(b, payload);
+            try internal.encode_DRBs_ToBeReleased_List(b, &payload);
         },
         .inactivity_monitoring_request => |payload| {
-            try internal.encode_InactivityMonitoringRequest(b, payload);
+            try internal.encode_InactivityMonitoringRequest(b, &payload);
         },
         .rat_frequency_priority_information => |payload| {
             try internal.encode_RAT_FrequencyPriorityInformation(b, payload);
         },
         .drx_configuration_indicator => |payload| {
-            try internal.encode_DRXConfigurationIndicator(b, payload);
+            try internal.encode_DRXConfigurationIndicator(b, &payload);
         },
         .rlc_failure_indication => |payload| {
             try internal.encode_RLCFailureIndication(b, payload);
         },
         .uplink_tx_direct_current_list_information => |payload| {
-            try internal.encode_UplinkTxDirectCurrentListInformation(b, payload);
+            try internal.encode_UplinkTxDirectCurrentListInformation(b, &payload);
         },
         .gnb_du_configuration_query => |payload| {
-            try internal.encode_GNB_DUConfigurationQuery(b, payload);
+            try internal.encode_GNB_DUConfigurationQuery(b, &payload);
         },
         .bit_rate => |payload| {
-            try internal.encode_BitRate(b, payload);
+            try internal.encode_BitRate(b, &payload);
         },
         .execute_duplication => |payload| {
-            try internal.encode_ExecuteDuplication(b, payload);
+            try internal.encode_ExecuteDuplication(b, &payload);
         },
         .rrc_delivery_status_request => |payload| {
-            try internal.encode_RRCDeliveryStatusRequest(b, payload);
+            try internal.encode_RRCDeliveryStatusRequest(b, &payload);
         },
         .resource_coordination_transfer_information => |payload| {
             try internal.encode_ResourceCoordinationTransferInformation(b, payload);
         },
         .serving_cell_mo => |payload| {
-            try internal.encode_ServingCellMO(b, payload);
+            try internal.encode_ServingCellMO(b, &payload);
         },
         .needfor_gap => |payload| {
-            try internal.encode_NeedforGap(b, payload);
+            try internal.encode_NeedforGap(b, &payload);
         },
         .full_configuration => |payload| {
-            try internal.encode_FullConfiguration(b, payload);
+            try internal.encode_FullConfiguration(b, &payload);
         },
         .additional_rrm_priority_index => |payload| {
-            try internal.encode_AdditionalRRMPriorityIndex(b, payload);
+            try internal.encode_AdditionalRRMPriorityIndex(b, &payload);
         },
         .lower_layer_presence_status_change => |payload| {
-            try internal.encode_LowerLayerPresenceStatusChange(b, payload);
+            try internal.encode_LowerLayerPresenceStatusChange(b, &payload);
         },
         .bh_channels_to_be_setup_mod_list => |payload| {
-            try internal.encode_BHChannels_ToBeSetupMod_List(b, payload);
+            try internal.encode_BHChannels_ToBeSetupMod_List(b, &payload);
         },
         .bh_channels_to_be_modified_list => |payload| {
-            try internal.encode_BHChannels_ToBeModified_List(b, payload);
+            try internal.encode_BHChannels_ToBeModified_List(b, &payload);
         },
         .bh_channels_to_be_released_list => |payload| {
-            try internal.encode_BHChannels_ToBeReleased_List(b, payload);
+            try internal.encode_BHChannels_ToBeReleased_List(b, &payload);
         },
         .nrv2_x_services_authorized => |payload| {
             try internal.encode_NRV2XServicesAuthorized(b, payload);
@@ -356,13 +364,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             try internal.encode_LTEUESidelinkAggregateMaximumBitrate(b, payload);
         },
         .sldr_bs_to_be_setup_mod_list => |payload| {
-            try internal.encode_SLDRBs_ToBeSetupMod_List(b, payload);
+            try internal.encode_SLDRBs_ToBeSetupMod_List(b, &payload);
         },
         .sldr_bs_to_be_modified_list => |payload| {
-            try internal.encode_SLDRBs_ToBeModified_List(b, payload);
+            try internal.encode_SLDRBs_ToBeModified_List(b, &payload);
         },
         .sldr_bs_to_be_released_list => |payload| {
-            try internal.encode_SLDRBs_ToBeReleased_List(b, payload);
+            try internal.encode_SLDRBs_ToBeReleased_List(b, &payload);
         },
         .conditional_intra_du_mobility_information => |payload| {
             try internal.encode_ConditionalIntraDUMobilityInformation(b, payload);
@@ -371,112 +379,112 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             try internal.encode_F1CTransferPath(b, payload);
         },
         .scg_indicator => |payload| {
-            try internal.encode_SCGIndicator(b, payload);
+            try internal.encode_SCGIndicator(b, &payload);
         },
         .uplink_tx_direct_current_two_carrier_list_info => |payload| {
-            try internal.encode_UplinkTxDirectCurrentTwoCarrierListInfo(b, payload);
+            try internal.encode_UplinkTxDirectCurrentTwoCarrierListInfo(b, &payload);
         },
         .iab_conditional_rrc_message_delivery_indication => |payload| {
-            try internal.encode_IABConditionalRRCMessageDeliveryIndication(b, payload);
+            try internal.encode_IABConditionalRRCMessageDeliveryIndication(b, &payload);
         },
         .f1_c_transfer_path_nrdc => |payload| {
             try internal.encode_F1CTransferPathNRDC(b, payload);
         },
         .mdt_polluted_measurement_indicator => |payload| {
-            try internal.encode_MDTPollutedMeasurementIndicator(b, payload);
+            try internal.encode_MDTPollutedMeasurementIndicator(b, &payload);
         },
         .scg_activation_request => |payload| {
-            try internal.encode_SCGActivationRequest(b, payload);
+            try internal.encode_SCGActivationRequest(b, &payload);
         },
         .cg_sdt_query_indication => |payload| {
-            try internal.encode_CG_SDTQueryIndication(b, payload);
+            try internal.encode_CG_SDTQueryIndication(b, &payload);
         },
         .five_g_pro_se_authorized => |payload| {
             try internal.encode_FiveG_ProSeAuthorized(b, payload);
         },
         .remote_ue_local_id => |payload| {
-            try internal.encode_RemoteUELocalID(b, payload);
+            try internal.encode_RemoteUELocalID(b, &payload);
         },
         .uu_rlc_channel_to_be_setup_list => |payload| {
-            try internal.encode_UuRLCChannelToBeSetupList(b, payload);
+            try internal.encode_UuRLCChannelToBeSetupList(b, &payload);
         },
         .uu_rlc_channel_to_be_modified_list => |payload| {
-            try internal.encode_UuRLCChannelToBeModifiedList(b, payload);
+            try internal.encode_UuRLCChannelToBeModifiedList(b, &payload);
         },
         .uu_rlc_channel_to_be_released_list => |payload| {
-            try internal.encode_UuRLCChannelToBeReleasedList(b, payload);
+            try internal.encode_UuRLCChannelToBeReleasedList(b, &payload);
         },
         .pc5_rlc_channel_to_be_setup_list => |payload| {
-            try internal.encode_PC5RLCChannelToBeSetupList(b, payload);
+            try internal.encode_PC5RLCChannelToBeSetupList(b, &payload);
         },
         .pc5_rlc_channel_to_be_modified_list => |payload| {
-            try internal.encode_PC5RLCChannelToBeModifiedList(b, payload);
+            try internal.encode_PC5RLCChannelToBeModifiedList(b, &payload);
         },
         .pc5_rlc_channel_to_be_released_list => |payload| {
-            try internal.encode_PC5RLCChannelToBeReleasedList(b, payload);
+            try internal.encode_PC5RLCChannelToBeReleasedList(b, &payload);
         },
         .path_switch_configuration => |payload| {
             try internal.encode_PathSwitchConfiguration(b, payload);
         },
         .gnbduue_slice_maximum_bit_rate_list => |payload| {
-            try internal.encode_GNBDUUESliceMaximumBitRateList(b, payload);
+            try internal.encode_GNBDUUESliceMaximumBitRateList(b, &payload);
         },
         .multicast_mbs_session_list => |payload| {
-            try internal.encode_MulticastMBSSessionList(b, payload);
+            try internal.encode_MulticastMBSSessionList(b, &payload);
         },
         .ue_multicast_mr_bs_to_be_setup_at_modify_list => |payload| {
-            try internal.encode_UE_MulticastMRBs_ToBeSetup_atModify_List(b, payload);
+            try internal.encode_UE_MulticastMRBs_ToBeSetup_atModify_List(b, &payload);
         },
         .ue_multicast_mr_bs_to_be_released_list => |payload| {
-            try internal.encode_UE_MulticastMRBs_ToBeReleased_List(b, payload);
+            try internal.encode_UE_MulticastMRBs_ToBeReleased_List(b, &payload);
         },
         .sldrx_cycle_list => |payload| {
-            try internal.encode_SLDRXCycleList(b, payload);
+            try internal.encode_SLDRXCycleList(b, &payload);
         },
         .mdtplmn_modification_list => |payload| {
-            try internal.encode_MDTPLMNModificationList(b, payload);
+            try internal.encode_MDTPLMNModificationList(b, &payload);
         },
         .sdt_bearer_configuration_query_indication => |payload| {
-            try internal.encode_SDTBearerConfigurationQueryIndication(b, payload);
+            try internal.encode_SDTBearerConfigurationQueryIndication(b, &payload);
         },
         .daps_ho_status => |payload| {
-            try internal.encode_DAPS_HO_Status(b, payload);
+            try internal.encode_DAPS_HO_Status(b, &payload);
         },
         .serving_cell_mo_list => |payload| {
-            try internal.encode_ServingCellMO_List(b, payload);
+            try internal.encode_ServingCellMO_List(b, &payload);
         },
         .ul_tx_direct_current_more_carrier_information => |payload| {
-            try internal.encode_UlTxDirectCurrentMoreCarrierInformation(b, payload);
+            try internal.encode_UlTxDirectCurrentMoreCarrierInformation(b, &payload);
         },
         .cpacmcg_information => |payload| {
             try internal.encode_CPACMCGInformation(b, payload);
         },
         .network_controlled_repeater_authorized => |payload| {
-            try internal.encode_NetworkControlledRepeaterAuthorized(b, payload);
+            try internal.encode_NetworkControlledRepeaterAuthorized(b, &payload);
         },
         .sdt_volume_threshold => |payload| {
-            try internal.encode_SDT_Volume_Threshold(b, payload);
+            try internal.encode_SDT_Volume_Threshold(b, &payload);
         },
         .ltm_information_modify => |payload| {
             try internal.encode_LTMInformation_Modify(b, payload);
         },
         .ltmcfra_resource_config_list => |payload| {
-            try internal.encode_LTMCFRAResourceConfig_List(b, payload);
+            try internal.encode_LTMCFRAResourceConfig_List(b, &payload);
         },
         .ltm_configuration_id_mapping_list => |payload| {
-            try internal.encode_LTMConfigurationIDMappingList(b, payload);
+            try internal.encode_LTMConfigurationIDMappingList(b, &payload);
         },
         .early_sync_information_request => |payload| {
             try internal.encode_EarlySyncInformation_Request(b, payload);
         },
         .early_sync_candidate_cell_information_list => |payload| {
-            try internal.encode_EarlySyncCandidateCellInformation_List(b, payload);
+            try internal.encode_EarlySyncCandidateCellInformation_List(b, &payload);
         },
         .early_sync_serving_cell_information => |payload| {
             try internal.encode_EarlySyncServingCellInformation(b, payload);
         },
         .ltm_cells_to_be_released_list => |payload| {
-            try internal.encode_LTMCells_ToBeReleased_List(b, payload);
+            try internal.encode_LTMCells_ToBeReleased_List(b, &payload);
         },
         .path_addition_information => |payload| {
             try internal.encode_PathAdditionInformation(b, payload);
@@ -488,7 +496,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             try internal.encode_LTEA2XServicesAuthorized(b, payload);
         },
         .dllbt_failure_information_request => |payload| {
-            try internal.encode_DLLBTFailureInformationRequest(b, payload);
+            try internal.encode_DLLBTFailureInformationRequest(b, &payload);
         },
         .sl_positioning_ranging_service_info => |payload| {
             try internal.encode_SLPositioning_Ranging_Service_Info(b, payload);
@@ -500,7 +508,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             try internal.encode_LTMResetInformation(b, payload);
         },
         .ltmtci_states_configurations_list => |payload| {
-            try internal.encode_LTMTCIStatesConfigurationsList(b, payload);
+            try internal.encode_LTMTCIStatesConfigurationsList(b, &payload);
         },
         .ltm_security_information => |payload| {
             try internal.encode_LTMSecurityInformation(b, payload);
@@ -521,739 +529,335 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
     const idx = try b.decodeEnumerated(92);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_ue_f1_ap_id = ptr };
+            return .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_ue_f1_ap_id = ptr };
+            return .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRCGI = undefined;
-            val_tmp = try internal.decode_NRCGI(b);
             const ptr = try b.create(root.NRCGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRCGI(b);
             return .{ .nrcgi = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ServCellIndex = undefined;
-            val_tmp = try internal.decode_ServCellIndex(b);
-            const ptr = try b.create(root.ServCellIndex);
-            ptr.* = val_tmp;
-            return .{ .serv_cell_index = ptr };
+            return .{ .serv_cell_index = try internal.decode_ServCellIndex(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CellULConfigured = undefined;
-            val_tmp = try internal.decode_CellULConfigured(b);
-            const ptr = try b.create(root.CellULConfigured);
-            ptr.* = val_tmp;
-            return .{ .cell_ul_configured = ptr };
+            return .{ .cell_ul_configured = try internal.decode_CellULConfigured(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRXCycle = undefined;
-            val_tmp = try internal.decode_DRXCycle(b);
             const ptr = try b.create(root.DRXCycle);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DRXCycle(b);
             return .{ .drx_cycle = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CUtoDURRCInformation = undefined;
-            val_tmp = try internal.decode_CUtoDURRCInformation(b);
             const ptr = try b.create(root.CUtoDURRCInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CUtoDURRCInformation(b);
             return .{ .c_uto_durrc_information = ptr };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransmissionActionIndicator = undefined;
-            val_tmp = try internal.decode_TransmissionActionIndicator(b);
-            const ptr = try b.create(root.TransmissionActionIndicator);
-            ptr.* = val_tmp;
-            return .{ .transmission_action_indicator = ptr };
+            return .{ .transmission_action_indicator = try internal.decode_TransmissionActionIndicator(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ResourceCoordinationTransferContainer = undefined;
-            val_tmp = try internal.decode_ResourceCoordinationTransferContainer(b);
-            const ptr = try b.create(root.ResourceCoordinationTransferContainer);
-            ptr.* = val_tmp;
-            return .{ .resource_coordination_transfer_container = ptr };
+            return .{ .resource_coordination_transfer_container = try internal.decode_ResourceCoordinationTransferContainer(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRCReconfigurationCompleteIndicator = undefined;
-            val_tmp = try internal.decode_RRCReconfigurationCompleteIndicator(b);
-            const ptr = try b.create(root.RRCReconfigurationCompleteIndicator);
-            ptr.* = val_tmp;
-            return .{ .rrc_reconfiguration_complete_indicator = ptr };
+            return .{ .rrc_reconfiguration_complete_indicator = try internal.decode_RRCReconfigurationCompleteIndicator(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRCContainer = undefined;
-            val_tmp = try internal.decode_RRCContainer(b);
-            const ptr = try b.create(root.RRCContainer);
-            ptr.* = val_tmp;
-            return .{ .rrc_container = ptr };
+            return .{ .rrc_container = try internal.decode_RRCContainer(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SCell_ToBeSetupMod_List = undefined;
-            val_tmp = try internal.decode_SCell_ToBeSetupMod_List(b);
-            const ptr = try b.create(root.SCell_ToBeSetupMod_List);
-            ptr.* = val_tmp;
-            return .{ .s_cell_to_be_setup_mod_list = ptr };
+            return .{ .s_cell_to_be_setup_mod_list = try internal.decode_SCell_ToBeSetupMod_List(b) };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SCell_ToBeRemoved_List = undefined;
-            val_tmp = try internal.decode_SCell_ToBeRemoved_List(b);
-            const ptr = try b.create(root.SCell_ToBeRemoved_List);
-            ptr.* = val_tmp;
-            return .{ .s_cell_to_be_removed_list = ptr };
+            return .{ .s_cell_to_be_removed_list = try internal.decode_SCell_ToBeRemoved_List(b) };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRBs_ToBeSetupMod_List = undefined;
-            val_tmp = try internal.decode_SRBs_ToBeSetupMod_List(b);
-            const ptr = try b.create(root.SRBs_ToBeSetupMod_List);
-            ptr.* = val_tmp;
-            return .{ .sr_bs_to_be_setup_mod_list = ptr };
+            return .{ .sr_bs_to_be_setup_mod_list = try internal.decode_SRBs_ToBeSetupMod_List(b) };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRBs_ToBeSetupMod_List = undefined;
-            val_tmp = try internal.decode_DRBs_ToBeSetupMod_List(b);
-            const ptr = try b.create(root.DRBs_ToBeSetupMod_List);
-            ptr.* = val_tmp;
-            return .{ .dr_bs_to_be_setup_mod_list = ptr };
+            return .{ .dr_bs_to_be_setup_mod_list = try internal.decode_DRBs_ToBeSetupMod_List(b) };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRBs_ToBeModified_List = undefined;
-            val_tmp = try internal.decode_DRBs_ToBeModified_List(b);
-            const ptr = try b.create(root.DRBs_ToBeModified_List);
-            ptr.* = val_tmp;
-            return .{ .dr_bs_to_be_modified_list = ptr };
+            return .{ .dr_bs_to_be_modified_list = try internal.decode_DRBs_ToBeModified_List(b) };
         },
         16 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRBs_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_SRBs_ToBeReleased_List(b);
-            const ptr = try b.create(root.SRBs_ToBeReleased_List);
-            ptr.* = val_tmp;
-            return .{ .sr_bs_to_be_released_list = ptr };
+            return .{ .sr_bs_to_be_released_list = try internal.decode_SRBs_ToBeReleased_List(b) };
         },
         17 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRBs_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_DRBs_ToBeReleased_List(b);
-            const ptr = try b.create(root.DRBs_ToBeReleased_List);
-            ptr.* = val_tmp;
-            return .{ .dr_bs_to_be_released_list = ptr };
+            return .{ .dr_bs_to_be_released_list = try internal.decode_DRBs_ToBeReleased_List(b) };
         },
         18 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.InactivityMonitoringRequest = undefined;
-            val_tmp = try internal.decode_InactivityMonitoringRequest(b);
-            const ptr = try b.create(root.InactivityMonitoringRequest);
-            ptr.* = val_tmp;
-            return .{ .inactivity_monitoring_request = ptr };
+            return .{ .inactivity_monitoring_request = try internal.decode_InactivityMonitoringRequest(b) };
         },
         19 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAT_FrequencyPriorityInformation = undefined;
-            val_tmp = try internal.decode_RAT_FrequencyPriorityInformation(b);
             const ptr = try b.create(root.RAT_FrequencyPriorityInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RAT_FrequencyPriorityInformation(b);
             return .{ .rat_frequency_priority_information = ptr };
         },
         20 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRXConfigurationIndicator = undefined;
-            val_tmp = try internal.decode_DRXConfigurationIndicator(b);
-            const ptr = try b.create(root.DRXConfigurationIndicator);
-            ptr.* = val_tmp;
-            return .{ .drx_configuration_indicator = ptr };
+            return .{ .drx_configuration_indicator = try internal.decode_DRXConfigurationIndicator(b) };
         },
         21 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RLCFailureIndication = undefined;
-            val_tmp = try internal.decode_RLCFailureIndication(b);
             const ptr = try b.create(root.RLCFailureIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RLCFailureIndication(b);
             return .{ .rlc_failure_indication = ptr };
         },
         22 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UplinkTxDirectCurrentListInformation = undefined;
-            val_tmp = try internal.decode_UplinkTxDirectCurrentListInformation(b);
-            const ptr = try b.create(root.UplinkTxDirectCurrentListInformation);
-            ptr.* = val_tmp;
-            return .{ .uplink_tx_direct_current_list_information = ptr };
+            return .{ .uplink_tx_direct_current_list_information = try internal.decode_UplinkTxDirectCurrentListInformation(b) };
         },
         23 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DUConfigurationQuery = undefined;
-            val_tmp = try internal.decode_GNB_DUConfigurationQuery(b);
-            const ptr = try b.create(root.GNB_DUConfigurationQuery);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_configuration_query = ptr };
+            return .{ .gnb_du_configuration_query = try internal.decode_GNB_DUConfigurationQuery(b) };
         },
         24 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BitRate = undefined;
-            val_tmp = try internal.decode_BitRate(b);
-            const ptr = try b.create(root.BitRate);
-            ptr.* = val_tmp;
-            return .{ .bit_rate = ptr };
+            return .{ .bit_rate = try internal.decode_BitRate(b) };
         },
         25 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ExecuteDuplication = undefined;
-            val_tmp = try internal.decode_ExecuteDuplication(b);
-            const ptr = try b.create(root.ExecuteDuplication);
-            ptr.* = val_tmp;
-            return .{ .execute_duplication = ptr };
+            return .{ .execute_duplication = try internal.decode_ExecuteDuplication(b) };
         },
         26 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRCDeliveryStatusRequest = undefined;
-            val_tmp = try internal.decode_RRCDeliveryStatusRequest(b);
-            const ptr = try b.create(root.RRCDeliveryStatusRequest);
-            ptr.* = val_tmp;
-            return .{ .rrc_delivery_status_request = ptr };
+            return .{ .rrc_delivery_status_request = try internal.decode_RRCDeliveryStatusRequest(b) };
         },
         27 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ResourceCoordinationTransferInformation = undefined;
-            val_tmp = try internal.decode_ResourceCoordinationTransferInformation(b);
             const ptr = try b.create(root.ResourceCoordinationTransferInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ResourceCoordinationTransferInformation(b);
             return .{ .resource_coordination_transfer_information = ptr };
         },
         28 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ServingCellMO = undefined;
-            val_tmp = try internal.decode_ServingCellMO(b);
-            const ptr = try b.create(root.ServingCellMO);
-            ptr.* = val_tmp;
-            return .{ .serving_cell_mo = ptr };
+            return .{ .serving_cell_mo = try internal.decode_ServingCellMO(b) };
         },
         29 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NeedforGap = undefined;
-            val_tmp = try internal.decode_NeedforGap(b);
-            const ptr = try b.create(root.NeedforGap);
-            ptr.* = val_tmp;
-            return .{ .needfor_gap = ptr };
+            return .{ .needfor_gap = try internal.decode_NeedforGap(b) };
         },
         30 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.FullConfiguration = undefined;
-            val_tmp = try internal.decode_FullConfiguration(b);
-            const ptr = try b.create(root.FullConfiguration);
-            ptr.* = val_tmp;
-            return .{ .full_configuration = ptr };
+            return .{ .full_configuration = try internal.decode_FullConfiguration(b) };
         },
         31 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AdditionalRRMPriorityIndex = undefined;
-            val_tmp = try internal.decode_AdditionalRRMPriorityIndex(b);
-            const ptr = try b.create(root.AdditionalRRMPriorityIndex);
-            ptr.* = val_tmp;
-            return .{ .additional_rrm_priority_index = ptr };
+            return .{ .additional_rrm_priority_index = try internal.decode_AdditionalRRMPriorityIndex(b) };
         },
         32 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LowerLayerPresenceStatusChange = undefined;
-            val_tmp = try internal.decode_LowerLayerPresenceStatusChange(b);
-            const ptr = try b.create(root.LowerLayerPresenceStatusChange);
-            ptr.* = val_tmp;
-            return .{ .lower_layer_presence_status_change = ptr };
+            return .{ .lower_layer_presence_status_change = try internal.decode_LowerLayerPresenceStatusChange(b) };
         },
         33 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BHChannels_ToBeSetupMod_List = undefined;
-            val_tmp = try internal.decode_BHChannels_ToBeSetupMod_List(b);
-            const ptr = try b.create(root.BHChannels_ToBeSetupMod_List);
-            ptr.* = val_tmp;
-            return .{ .bh_channels_to_be_setup_mod_list = ptr };
+            return .{ .bh_channels_to_be_setup_mod_list = try internal.decode_BHChannels_ToBeSetupMod_List(b) };
         },
         34 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BHChannels_ToBeModified_List = undefined;
-            val_tmp = try internal.decode_BHChannels_ToBeModified_List(b);
-            const ptr = try b.create(root.BHChannels_ToBeModified_List);
-            ptr.* = val_tmp;
-            return .{ .bh_channels_to_be_modified_list = ptr };
+            return .{ .bh_channels_to_be_modified_list = try internal.decode_BHChannels_ToBeModified_List(b) };
         },
         35 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BHChannels_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_BHChannels_ToBeReleased_List(b);
-            const ptr = try b.create(root.BHChannels_ToBeReleased_List);
-            ptr.* = val_tmp;
-            return .{ .bh_channels_to_be_released_list = ptr };
+            return .{ .bh_channels_to_be_released_list = try internal.decode_BHChannels_ToBeReleased_List(b) };
         },
         36 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRV2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_NRV2XServicesAuthorized(b);
             const ptr = try b.create(root.NRV2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRV2XServicesAuthorized(b);
             return .{ .nrv2_x_services_authorized = ptr };
         },
         37 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTEV2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_LTEV2XServicesAuthorized(b);
             const ptr = try b.create(root.LTEV2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTEV2XServicesAuthorized(b);
             return .{ .ltev2_x_services_authorized = ptr };
         },
         38 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRUESidelinkAggregateMaximumBitrate = undefined;
-            val_tmp = try internal.decode_NRUESidelinkAggregateMaximumBitrate(b);
             const ptr = try b.create(root.NRUESidelinkAggregateMaximumBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRUESidelinkAggregateMaximumBitrate(b);
             return .{ .nrue_sidelink_aggregate_maximum_bitrate = ptr };
         },
         39 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTEUESidelinkAggregateMaximumBitrate = undefined;
-            val_tmp = try internal.decode_LTEUESidelinkAggregateMaximumBitrate(b);
             const ptr = try b.create(root.LTEUESidelinkAggregateMaximumBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTEUESidelinkAggregateMaximumBitrate(b);
             return .{ .lteue_sidelink_aggregate_maximum_bitrate = ptr };
         },
         40 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SLDRBs_ToBeSetupMod_List = undefined;
-            val_tmp = try internal.decode_SLDRBs_ToBeSetupMod_List(b);
-            const ptr = try b.create(root.SLDRBs_ToBeSetupMod_List);
-            ptr.* = val_tmp;
-            return .{ .sldr_bs_to_be_setup_mod_list = ptr };
+            return .{ .sldr_bs_to_be_setup_mod_list = try internal.decode_SLDRBs_ToBeSetupMod_List(b) };
         },
         41 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SLDRBs_ToBeModified_List = undefined;
-            val_tmp = try internal.decode_SLDRBs_ToBeModified_List(b);
-            const ptr = try b.create(root.SLDRBs_ToBeModified_List);
-            ptr.* = val_tmp;
-            return .{ .sldr_bs_to_be_modified_list = ptr };
+            return .{ .sldr_bs_to_be_modified_list = try internal.decode_SLDRBs_ToBeModified_List(b) };
         },
         42 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SLDRBs_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_SLDRBs_ToBeReleased_List(b);
-            const ptr = try b.create(root.SLDRBs_ToBeReleased_List);
-            ptr.* = val_tmp;
-            return .{ .sldr_bs_to_be_released_list = ptr };
+            return .{ .sldr_bs_to_be_released_list = try internal.decode_SLDRBs_ToBeReleased_List(b) };
         },
         43 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ConditionalIntraDUMobilityInformation = undefined;
-            val_tmp = try internal.decode_ConditionalIntraDUMobilityInformation(b);
             const ptr = try b.create(root.ConditionalIntraDUMobilityInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ConditionalIntraDUMobilityInformation(b);
             return .{ .conditional_intra_du_mobility_information = ptr };
         },
         44 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.F1CTransferPath = undefined;
-            val_tmp = try internal.decode_F1CTransferPath(b);
             const ptr = try b.create(root.F1CTransferPath);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_F1CTransferPath(b);
             return .{ .f1_c_transfer_path = ptr };
         },
         45 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SCGIndicator = undefined;
-            val_tmp = try internal.decode_SCGIndicator(b);
-            const ptr = try b.create(root.SCGIndicator);
-            ptr.* = val_tmp;
-            return .{ .scg_indicator = ptr };
+            return .{ .scg_indicator = try internal.decode_SCGIndicator(b) };
         },
         46 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UplinkTxDirectCurrentTwoCarrierListInfo = undefined;
-            val_tmp = try internal.decode_UplinkTxDirectCurrentTwoCarrierListInfo(b);
-            const ptr = try b.create(root.UplinkTxDirectCurrentTwoCarrierListInfo);
-            ptr.* = val_tmp;
-            return .{ .uplink_tx_direct_current_two_carrier_list_info = ptr };
+            return .{ .uplink_tx_direct_current_two_carrier_list_info = try internal.decode_UplinkTxDirectCurrentTwoCarrierListInfo(b) };
         },
         47 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IABConditionalRRCMessageDeliveryIndication = undefined;
-            val_tmp = try internal.decode_IABConditionalRRCMessageDeliveryIndication(b);
-            const ptr = try b.create(root.IABConditionalRRCMessageDeliveryIndication);
-            ptr.* = val_tmp;
-            return .{ .iab_conditional_rrc_message_delivery_indication = ptr };
+            return .{ .iab_conditional_rrc_message_delivery_indication = try internal.decode_IABConditionalRRCMessageDeliveryIndication(b) };
         },
         48 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.F1CTransferPathNRDC = undefined;
-            val_tmp = try internal.decode_F1CTransferPathNRDC(b);
             const ptr = try b.create(root.F1CTransferPathNRDC);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_F1CTransferPathNRDC(b);
             return .{ .f1_c_transfer_path_nrdc = ptr };
         },
         49 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MDTPollutedMeasurementIndicator = undefined;
-            val_tmp = try internal.decode_MDTPollutedMeasurementIndicator(b);
-            const ptr = try b.create(root.MDTPollutedMeasurementIndicator);
-            ptr.* = val_tmp;
-            return .{ .mdt_polluted_measurement_indicator = ptr };
+            return .{ .mdt_polluted_measurement_indicator = try internal.decode_MDTPollutedMeasurementIndicator(b) };
         },
         50 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SCGActivationRequest = undefined;
-            val_tmp = try internal.decode_SCGActivationRequest(b);
-            const ptr = try b.create(root.SCGActivationRequest);
-            ptr.* = val_tmp;
-            return .{ .scg_activation_request = ptr };
+            return .{ .scg_activation_request = try internal.decode_SCGActivationRequest(b) };
         },
         51 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CG_SDTQueryIndication = undefined;
-            val_tmp = try internal.decode_CG_SDTQueryIndication(b);
-            const ptr = try b.create(root.CG_SDTQueryIndication);
-            ptr.* = val_tmp;
-            return .{ .cg_sdt_query_indication = ptr };
+            return .{ .cg_sdt_query_indication = try internal.decode_CG_SDTQueryIndication(b) };
         },
         52 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.FiveG_ProSeAuthorized = undefined;
-            val_tmp = try internal.decode_FiveG_ProSeAuthorized(b);
             const ptr = try b.create(root.FiveG_ProSeAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_FiveG_ProSeAuthorized(b);
             return .{ .five_g_pro_se_authorized = ptr };
         },
         53 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RemoteUELocalID = undefined;
-            val_tmp = try internal.decode_RemoteUELocalID(b);
-            const ptr = try b.create(root.RemoteUELocalID);
-            ptr.* = val_tmp;
-            return .{ .remote_ue_local_id = ptr };
+            return .{ .remote_ue_local_id = try internal.decode_RemoteUELocalID(b) };
         },
         54 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UuRLCChannelToBeSetupList = undefined;
-            val_tmp = try internal.decode_UuRLCChannelToBeSetupList(b);
-            const ptr = try b.create(root.UuRLCChannelToBeSetupList);
-            ptr.* = val_tmp;
-            return .{ .uu_rlc_channel_to_be_setup_list = ptr };
+            return .{ .uu_rlc_channel_to_be_setup_list = try internal.decode_UuRLCChannelToBeSetupList(b) };
         },
         55 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UuRLCChannelToBeModifiedList = undefined;
-            val_tmp = try internal.decode_UuRLCChannelToBeModifiedList(b);
-            const ptr = try b.create(root.UuRLCChannelToBeModifiedList);
-            ptr.* = val_tmp;
-            return .{ .uu_rlc_channel_to_be_modified_list = ptr };
+            return .{ .uu_rlc_channel_to_be_modified_list = try internal.decode_UuRLCChannelToBeModifiedList(b) };
         },
         56 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UuRLCChannelToBeReleasedList = undefined;
-            val_tmp = try internal.decode_UuRLCChannelToBeReleasedList(b);
-            const ptr = try b.create(root.UuRLCChannelToBeReleasedList);
-            ptr.* = val_tmp;
-            return .{ .uu_rlc_channel_to_be_released_list = ptr };
+            return .{ .uu_rlc_channel_to_be_released_list = try internal.decode_UuRLCChannelToBeReleasedList(b) };
         },
         57 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PC5RLCChannelToBeSetupList = undefined;
-            val_tmp = try internal.decode_PC5RLCChannelToBeSetupList(b);
-            const ptr = try b.create(root.PC5RLCChannelToBeSetupList);
-            ptr.* = val_tmp;
-            return .{ .pc5_rlc_channel_to_be_setup_list = ptr };
+            return .{ .pc5_rlc_channel_to_be_setup_list = try internal.decode_PC5RLCChannelToBeSetupList(b) };
         },
         58 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PC5RLCChannelToBeModifiedList = undefined;
-            val_tmp = try internal.decode_PC5RLCChannelToBeModifiedList(b);
-            const ptr = try b.create(root.PC5RLCChannelToBeModifiedList);
-            ptr.* = val_tmp;
-            return .{ .pc5_rlc_channel_to_be_modified_list = ptr };
+            return .{ .pc5_rlc_channel_to_be_modified_list = try internal.decode_PC5RLCChannelToBeModifiedList(b) };
         },
         59 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PC5RLCChannelToBeReleasedList = undefined;
-            val_tmp = try internal.decode_PC5RLCChannelToBeReleasedList(b);
-            const ptr = try b.create(root.PC5RLCChannelToBeReleasedList);
-            ptr.* = val_tmp;
-            return .{ .pc5_rlc_channel_to_be_released_list = ptr };
+            return .{ .pc5_rlc_channel_to_be_released_list = try internal.decode_PC5RLCChannelToBeReleasedList(b) };
         },
         60 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PathSwitchConfiguration = undefined;
-            val_tmp = try internal.decode_PathSwitchConfiguration(b);
             const ptr = try b.create(root.PathSwitchConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PathSwitchConfiguration(b);
             return .{ .path_switch_configuration = ptr };
         },
         61 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNBDUUESliceMaximumBitRateList = undefined;
-            val_tmp = try internal.decode_GNBDUUESliceMaximumBitRateList(b);
-            const ptr = try b.create(root.GNBDUUESliceMaximumBitRateList);
-            ptr.* = val_tmp;
-            return .{ .gnbduue_slice_maximum_bit_rate_list = ptr };
+            return .{ .gnbduue_slice_maximum_bit_rate_list = try internal.decode_GNBDUUESliceMaximumBitRateList(b) };
         },
         62 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MulticastMBSSessionList = undefined;
-            val_tmp = try internal.decode_MulticastMBSSessionList(b);
-            const ptr = try b.create(root.MulticastMBSSessionList);
-            ptr.* = val_tmp;
-            return .{ .multicast_mbs_session_list = ptr };
+            return .{ .multicast_mbs_session_list = try internal.decode_MulticastMBSSessionList(b) };
         },
         63 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_MulticastMRBs_ToBeSetup_atModify_List = undefined;
-            val_tmp = try internal.decode_UE_MulticastMRBs_ToBeSetup_atModify_List(b);
-            const ptr = try b.create(root.UE_MulticastMRBs_ToBeSetup_atModify_List);
-            ptr.* = val_tmp;
-            return .{ .ue_multicast_mr_bs_to_be_setup_at_modify_list = ptr };
+            return .{ .ue_multicast_mr_bs_to_be_setup_at_modify_list = try internal.decode_UE_MulticastMRBs_ToBeSetup_atModify_List(b) };
         },
         64 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_MulticastMRBs_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_UE_MulticastMRBs_ToBeReleased_List(b);
-            const ptr = try b.create(root.UE_MulticastMRBs_ToBeReleased_List);
-            ptr.* = val_tmp;
-            return .{ .ue_multicast_mr_bs_to_be_released_list = ptr };
+            return .{ .ue_multicast_mr_bs_to_be_released_list = try internal.decode_UE_MulticastMRBs_ToBeReleased_List(b) };
         },
         65 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SLDRXCycleList = undefined;
-            val_tmp = try internal.decode_SLDRXCycleList(b);
-            const ptr = try b.create(root.SLDRXCycleList);
-            ptr.* = val_tmp;
-            return .{ .sldrx_cycle_list = ptr };
+            return .{ .sldrx_cycle_list = try internal.decode_SLDRXCycleList(b) };
         },
         66 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MDTPLMNModificationList = undefined;
-            val_tmp = try internal.decode_MDTPLMNModificationList(b);
-            const ptr = try b.create(root.MDTPLMNModificationList);
-            ptr.* = val_tmp;
-            return .{ .mdtplmn_modification_list = ptr };
+            return .{ .mdtplmn_modification_list = try internal.decode_MDTPLMNModificationList(b) };
         },
         67 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SDTBearerConfigurationQueryIndication = undefined;
-            val_tmp = try internal.decode_SDTBearerConfigurationQueryIndication(b);
-            const ptr = try b.create(root.SDTBearerConfigurationQueryIndication);
-            ptr.* = val_tmp;
-            return .{ .sdt_bearer_configuration_query_indication = ptr };
+            return .{ .sdt_bearer_configuration_query_indication = try internal.decode_SDTBearerConfigurationQueryIndication(b) };
         },
         68 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DAPS_HO_Status = undefined;
-            val_tmp = try internal.decode_DAPS_HO_Status(b);
-            const ptr = try b.create(root.DAPS_HO_Status);
-            ptr.* = val_tmp;
-            return .{ .daps_ho_status = ptr };
+            return .{ .daps_ho_status = try internal.decode_DAPS_HO_Status(b) };
         },
         69 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ServingCellMO_List = undefined;
-            val_tmp = try internal.decode_ServingCellMO_List(b);
-            const ptr = try b.create(root.ServingCellMO_List);
-            ptr.* = val_tmp;
-            return .{ .serving_cell_mo_list = ptr };
+            return .{ .serving_cell_mo_list = try internal.decode_ServingCellMO_List(b) };
         },
         70 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UlTxDirectCurrentMoreCarrierInformation = undefined;
-            val_tmp = try internal.decode_UlTxDirectCurrentMoreCarrierInformation(b);
-            const ptr = try b.create(root.UlTxDirectCurrentMoreCarrierInformation);
-            ptr.* = val_tmp;
-            return .{ .ul_tx_direct_current_more_carrier_information = ptr };
+            return .{ .ul_tx_direct_current_more_carrier_information = try internal.decode_UlTxDirectCurrentMoreCarrierInformation(b) };
         },
         71 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CPACMCGInformation = undefined;
-            val_tmp = try internal.decode_CPACMCGInformation(b);
             const ptr = try b.create(root.CPACMCGInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CPACMCGInformation(b);
             return .{ .cpacmcg_information = ptr };
         },
         72 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NetworkControlledRepeaterAuthorized = undefined;
-            val_tmp = try internal.decode_NetworkControlledRepeaterAuthorized(b);
-            const ptr = try b.create(root.NetworkControlledRepeaterAuthorized);
-            ptr.* = val_tmp;
-            return .{ .network_controlled_repeater_authorized = ptr };
+            return .{ .network_controlled_repeater_authorized = try internal.decode_NetworkControlledRepeaterAuthorized(b) };
         },
         73 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SDT_Volume_Threshold = undefined;
-            val_tmp = try internal.decode_SDT_Volume_Threshold(b);
-            const ptr = try b.create(root.SDT_Volume_Threshold);
-            ptr.* = val_tmp;
-            return .{ .sdt_volume_threshold = ptr };
+            return .{ .sdt_volume_threshold = try internal.decode_SDT_Volume_Threshold(b) };
         },
         74 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMInformation_Modify = undefined;
-            val_tmp = try internal.decode_LTMInformation_Modify(b);
             const ptr = try b.create(root.LTMInformation_Modify);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMInformation_Modify(b);
             return .{ .ltm_information_modify = ptr };
         },
         75 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMCFRAResourceConfig_List = undefined;
-            val_tmp = try internal.decode_LTMCFRAResourceConfig_List(b);
-            const ptr = try b.create(root.LTMCFRAResourceConfig_List);
-            ptr.* = val_tmp;
-            return .{ .ltmcfra_resource_config_list = ptr };
+            return .{ .ltmcfra_resource_config_list = try internal.decode_LTMCFRAResourceConfig_List(b) };
         },
         76 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMConfigurationIDMappingList = undefined;
-            val_tmp = try internal.decode_LTMConfigurationIDMappingList(b);
-            const ptr = try b.create(root.LTMConfigurationIDMappingList);
-            ptr.* = val_tmp;
-            return .{ .ltm_configuration_id_mapping_list = ptr };
+            return .{ .ltm_configuration_id_mapping_list = try internal.decode_LTMConfigurationIDMappingList(b) };
         },
         77 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EarlySyncInformation_Request = undefined;
-            val_tmp = try internal.decode_EarlySyncInformation_Request(b);
             const ptr = try b.create(root.EarlySyncInformation_Request);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EarlySyncInformation_Request(b);
             return .{ .early_sync_information_request = ptr };
         },
         78 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EarlySyncCandidateCellInformation_List = undefined;
-            val_tmp = try internal.decode_EarlySyncCandidateCellInformation_List(b);
-            const ptr = try b.create(root.EarlySyncCandidateCellInformation_List);
-            ptr.* = val_tmp;
-            return .{ .early_sync_candidate_cell_information_list = ptr };
+            return .{ .early_sync_candidate_cell_information_list = try internal.decode_EarlySyncCandidateCellInformation_List(b) };
         },
         79 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EarlySyncServingCellInformation = undefined;
-            val_tmp = try internal.decode_EarlySyncServingCellInformation(b);
             const ptr = try b.create(root.EarlySyncServingCellInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EarlySyncServingCellInformation(b);
             return .{ .early_sync_serving_cell_information = ptr };
         },
         80 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMCells_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_LTMCells_ToBeReleased_List(b);
-            const ptr = try b.create(root.LTMCells_ToBeReleased_List);
-            ptr.* = val_tmp;
-            return .{ .ltm_cells_to_be_released_list = ptr };
+            return .{ .ltm_cells_to_be_released_list = try internal.decode_LTMCells_ToBeReleased_List(b) };
         },
         81 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PathAdditionInformation = undefined;
-            val_tmp = try internal.decode_PathAdditionInformation(b);
             const ptr = try b.create(root.PathAdditionInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PathAdditionInformation(b);
             return .{ .path_addition_information = ptr };
         },
         82 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRA2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_NRA2XServicesAuthorized(b);
             const ptr = try b.create(root.NRA2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRA2XServicesAuthorized(b);
             return .{ .nra2_x_services_authorized = ptr };
         },
         83 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTEA2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_LTEA2XServicesAuthorized(b);
             const ptr = try b.create(root.LTEA2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTEA2XServicesAuthorized(b);
             return .{ .ltea2_x_services_authorized = ptr };
         },
         84 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DLLBTFailureInformationRequest = undefined;
-            val_tmp = try internal.decode_DLLBTFailureInformationRequest(b);
-            const ptr = try b.create(root.DLLBTFailureInformationRequest);
-            ptr.* = val_tmp;
-            return .{ .dllbt_failure_information_request = ptr };
+            return .{ .dllbt_failure_information_request = try internal.decode_DLLBTFailureInformationRequest(b) };
         },
         85 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SLPositioning_Ranging_Service_Info = undefined;
-            val_tmp = try internal.decode_SLPositioning_Ranging_Service_Info(b);
             const ptr = try b.create(root.SLPositioning_Ranging_Service_Info);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SLPositioning_Ranging_Service_Info(b);
             return .{ .sl_positioning_ranging_service_info = ptr };
         },
         86 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NonIntegerDRXCycle = undefined;
-            val_tmp = try internal.decode_NonIntegerDRXCycle(b);
             const ptr = try b.create(root.NonIntegerDRXCycle);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NonIntegerDRXCycle(b);
             return .{ .non_integer_drx_cycle = ptr };
         },
         87 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMResetInformation = undefined;
-            val_tmp = try internal.decode_LTMResetInformation(b);
             const ptr = try b.create(root.LTMResetInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMResetInformation(b);
             return .{ .ltm_reset_information = ptr };
         },
         88 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMTCIStatesConfigurationsList = undefined;
-            val_tmp = try internal.decode_LTMTCIStatesConfigurationsList(b);
-            const ptr = try b.create(root.LTMTCIStatesConfigurationsList);
-            ptr.* = val_tmp;
-            return .{ .ltmtci_states_configurations_list = ptr };
+            return .{ .ltmtci_states_configurations_list = try internal.decode_LTMTCIStatesConfigurationsList(b) };
         },
         89 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMSecurityInformation = undefined;
-            val_tmp = try internal.decode_LTMSecurityInformation(b);
             const ptr = try b.create(root.LTMSecurityInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMSecurityInformation(b);
             return .{ .ltm_security_information = ptr };
         },
         90 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMInformationSCGMod = undefined;
-            val_tmp = try internal.decode_LTMInformationSCGMod(b);
             const ptr = try b.create(root.LTMInformationSCGMod);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMInformationSCGMod(b);
             return .{ .ltm_information_scg_mod = ptr };
         },
         91 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.InterSNLTMMCGInformation = undefined;
-            val_tmp = try internal.decode_InterSNLTMMCGInformation(b);
             const ptr = try b.create(root.InterSNLTMMCGInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_InterSNLTMMCGInformation(b);
             return .{ .inter_snltmmcg_information = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

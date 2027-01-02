@@ -8,18 +8,18 @@ const internal = @import("_internal.zig");
 // WriteReplaceWarningRequestIEsValue is a CHOICE type for WriteReplaceWarningRequestIEs values
 pub const WriteReplaceWarningRequestIEsValue = union(enum) {
     none: void,
-    message_identifier: *root.MessageIdentifier,
-    serial_number: *root.SerialNumber,
+    message_identifier: root.MessageIdentifier,
+    serial_number: root.SerialNumber,
     warning_area_list: *root.WarningAreaList,
-    repetition_period: *root.RepetitionPeriod,
-    extended_repetition_period: *root.ExtendedRepetitionPeriod,
-    numberof_broadcast_request: *root.NumberofBroadcastRequest,
-    warning_type: *root.WarningType,
-    warning_security_info: *root.WarningSecurityInfo,
-    data_coding_scheme: *root.DataCodingScheme,
-    warning_message_contents: *root.WarningMessageContents,
-    concurrent_warning_message_indicator: *root.ConcurrentWarningMessageIndicator,
-    warning_area_coordinates: *root.WarningAreaCoordinates,
+    repetition_period: root.RepetitionPeriod,
+    extended_repetition_period: root.ExtendedRepetitionPeriod,
+    numberof_broadcast_request: root.NumberofBroadcastRequest,
+    warning_type: root.WarningType,
+    warning_security_info: root.WarningSecurityInfo,
+    data_coding_scheme: root.DataCodingScheme,
+    warning_message_contents: root.WarningMessageContents,
+    concurrent_warning_message_indicator: root.ConcurrentWarningMessageIndicator,
+    warning_area_coordinates: root.WarningAreaCoordinates,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -46,10 +46,18 @@ pub const WriteReplaceWarningRequestIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -76,40 +84,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WriteReplaceWarningRequestIEsVa
     switch (v.*) {
         .none => {},
         .message_identifier => |payload| {
-            try internal.encode_MessageIdentifier(b, payload);
+            try internal.encode_MessageIdentifier(b, &payload);
         },
         .serial_number => |payload| {
-            try internal.encode_SerialNumber(b, payload);
+            try internal.encode_SerialNumber(b, &payload);
         },
         .warning_area_list => |payload| {
             try internal.encode_WarningAreaList(b, payload);
         },
         .repetition_period => |payload| {
-            try internal.encode_RepetitionPeriod(b, payload);
+            try internal.encode_RepetitionPeriod(b, &payload);
         },
         .extended_repetition_period => |payload| {
-            try internal.encode_ExtendedRepetitionPeriod(b, payload);
+            try internal.encode_ExtendedRepetitionPeriod(b, &payload);
         },
         .numberof_broadcast_request => |payload| {
-            try internal.encode_NumberofBroadcastRequest(b, payload);
+            try internal.encode_NumberofBroadcastRequest(b, &payload);
         },
         .warning_type => |payload| {
-            try internal.encode_WarningType(b, payload);
+            try internal.encode_WarningType(b, &payload);
         },
         .warning_security_info => |payload| {
-            try internal.encode_WarningSecurityInfo(b, payload);
+            try internal.encode_WarningSecurityInfo(b, &payload);
         },
         .data_coding_scheme => |payload| {
-            try internal.encode_DataCodingScheme(b, payload);
+            try internal.encode_DataCodingScheme(b, &payload);
         },
         .warning_message_contents => |payload| {
-            try internal.encode_WarningMessageContents(b, payload);
+            try internal.encode_WarningMessageContents(b, &payload);
         },
         .concurrent_warning_message_indicator => |payload| {
-            try internal.encode_ConcurrentWarningMessageIndicator(b, payload);
+            try internal.encode_ConcurrentWarningMessageIndicator(b, &payload);
         },
         .warning_area_coordinates => |payload| {
-            try internal.encode_WarningAreaCoordinates(b, payload);
+            try internal.encode_WarningAreaCoordinates(b, &payload);
         },
     }
 }
@@ -121,100 +129,42 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WriteReplaceWarningRequestI
     const idx = try b.decodeEnumerated(12);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MessageIdentifier = undefined;
-            val_tmp = try internal.decode_MessageIdentifier(b);
-            const ptr = try b.create(root.MessageIdentifier);
-            ptr.* = val_tmp;
-            return .{ .message_identifier = ptr };
+            return .{ .message_identifier = try internal.decode_MessageIdentifier(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SerialNumber = undefined;
-            val_tmp = try internal.decode_SerialNumber(b);
-            const ptr = try b.create(root.SerialNumber);
-            ptr.* = val_tmp;
-            return .{ .serial_number = ptr };
+            return .{ .serial_number = try internal.decode_SerialNumber(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.WarningAreaList = undefined;
-            val_tmp = try internal.decode_WarningAreaList(b);
             const ptr = try b.create(root.WarningAreaList);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_WarningAreaList(b);
             return .{ .warning_area_list = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RepetitionPeriod = undefined;
-            val_tmp = try internal.decode_RepetitionPeriod(b);
-            const ptr = try b.create(root.RepetitionPeriod);
-            ptr.* = val_tmp;
-            return .{ .repetition_period = ptr };
+            return .{ .repetition_period = try internal.decode_RepetitionPeriod(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ExtendedRepetitionPeriod = undefined;
-            val_tmp = try internal.decode_ExtendedRepetitionPeriod(b);
-            const ptr = try b.create(root.ExtendedRepetitionPeriod);
-            ptr.* = val_tmp;
-            return .{ .extended_repetition_period = ptr };
+            return .{ .extended_repetition_period = try internal.decode_ExtendedRepetitionPeriod(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NumberofBroadcastRequest = undefined;
-            val_tmp = try internal.decode_NumberofBroadcastRequest(b);
-            const ptr = try b.create(root.NumberofBroadcastRequest);
-            ptr.* = val_tmp;
-            return .{ .numberof_broadcast_request = ptr };
+            return .{ .numberof_broadcast_request = try internal.decode_NumberofBroadcastRequest(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.WarningType = undefined;
-            val_tmp = try internal.decode_WarningType(b);
-            const ptr = try b.create(root.WarningType);
-            ptr.* = val_tmp;
-            return .{ .warning_type = ptr };
+            return .{ .warning_type = try internal.decode_WarningType(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.WarningSecurityInfo = undefined;
-            val_tmp = try internal.decode_WarningSecurityInfo(b);
-            const ptr = try b.create(root.WarningSecurityInfo);
-            ptr.* = val_tmp;
-            return .{ .warning_security_info = ptr };
+            return .{ .warning_security_info = try internal.decode_WarningSecurityInfo(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DataCodingScheme = undefined;
-            val_tmp = try internal.decode_DataCodingScheme(b);
-            const ptr = try b.create(root.DataCodingScheme);
-            ptr.* = val_tmp;
-            return .{ .data_coding_scheme = ptr };
+            return .{ .data_coding_scheme = try internal.decode_DataCodingScheme(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.WarningMessageContents = undefined;
-            val_tmp = try internal.decode_WarningMessageContents(b);
-            const ptr = try b.create(root.WarningMessageContents);
-            ptr.* = val_tmp;
-            return .{ .warning_message_contents = ptr };
+            return .{ .warning_message_contents = try internal.decode_WarningMessageContents(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ConcurrentWarningMessageIndicator = undefined;
-            val_tmp = try internal.decode_ConcurrentWarningMessageIndicator(b);
-            const ptr = try b.create(root.ConcurrentWarningMessageIndicator);
-            ptr.* = val_tmp;
-            return .{ .concurrent_warning_message_indicator = ptr };
+            return .{ .concurrent_warning_message_indicator = try internal.decode_ConcurrentWarningMessageIndicator(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.WarningAreaCoordinates = undefined;
-            val_tmp = try internal.decode_WarningAreaCoordinates(b);
-            const ptr = try b.create(root.WarningAreaCoordinates);
-            ptr.* = val_tmp;
-            return .{ .warning_area_coordinates = ptr };
+            return .{ .warning_area_coordinates = try internal.decode_WarningAreaCoordinates(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

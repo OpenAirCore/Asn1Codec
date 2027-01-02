@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUSCH_ConfigDedicated_v1430_Ce_PUSCH_NB_MaxTBS_r14 = enum(i64) { on = 0, };
-pub const PUSCH_ConfigDedicated_v1430_Ce_PUSCH_MaxBandwidth_r14 = enum(i64) { bw5 = 0, };
-
 // PUSCH_ConfigDedicated_v1430 is a SEQUENCE type
 pub const PUSCH_ConfigDedicated_v1430 = struct {
-    ce_pusch_nb_max_tbs_r14: ?PUSCH_ConfigDedicated_v1430_Ce_PUSCH_NB_MaxTBS_r14 = null,
-    ce_pusch_max_bandwidth_r14: ?PUSCH_ConfigDedicated_v1430_Ce_PUSCH_MaxBandwidth_r14 = null,
+    pub const Ce_PUSCH_NB_MaxTBS_r14Enum = enum(i64) { on = 0, };
+    pub const Ce_PUSCH_MaxBandwidth_r14Enum = enum(i64) { bw5 = 0, };
+    ce_pusch_nb_max_tbs_r14: ?PUSCH_ConfigDedicated_v1430.Ce_PUSCH_NB_MaxTBS_r14Enum = null,
+    ce_pusch_max_bandwidth_r14: ?PUSCH_ConfigDedicated_v1430.Ce_PUSCH_MaxBandwidth_r14Enum = null,
     tdd_pusch_up_pts_r14: ?root.TDD_PUSCH_UpPTS_r14 = null,
     ul_dmrs_ifdma_r14: bool = false,
     enable256_qam_r14: ?root.Enable256QAM_r14 = null,
@@ -41,10 +40,18 @@ pub const PUSCH_ConfigDedicated_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigDedicated_v1430) ru
     if (v.ce_pusch_nb_max_tbs_r14 != null) {
         b.setPath("PUSCH_ConfigDedicated_v1430.ce-PUSCH-NB-MaxTBS-r14");
         if (v.ce_pusch_nb_max_tbs_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_436: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_436, 1);
         }
@@ -67,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigDedicated_v1430) ru
     if (v.ce_pusch_max_bandwidth_r14 != null) {
         b.setPath("PUSCH_ConfigDedicated_v1430.ce-PUSCH-MaxBandwidth-r14");
         if (v.ce_pusch_max_bandwidth_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_437: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_437, 1);
         }
@@ -75,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigDedicated_v1430) ru
     if (v.tdd_pusch_up_pts_r14 != null) {
         b.setPath("PUSCH_ConfigDedicated_v1430.tdd-PUSCH-UpPTS-r14");
         if (v.tdd_pusch_up_pts_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_TDD_PUSCH_UpPTS_r14(b, &val.*);
         }
     }
@@ -84,7 +88,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigDedicated_v1430) ru
     if (v.enable256_qam_r14 != null) {
         b.setPath("PUSCH_ConfigDedicated_v1430.enable256QAM-r14");
         if (v.enable256_qam_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_Enable256QAM_r14(b, &val.*);
         }
     }
@@ -131,5 +134,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ConfigDedicated_v1430
 
 pub fn validateImpl(v: *const PUSCH_ConfigDedicated_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

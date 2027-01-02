@@ -37,10 +37,18 @@ pub const RRCTransfer_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const RRCTransfer_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCTransfer_IEs) runtime.Error!void {
     b.setPath("RRCTransfer_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCTransfer_IEs) runtime.Error!
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NG_RANnodeUEXnAPID(child, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -121,7 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEs {
     var v: RRCTransfer_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_M_NG_RANnodeUEXnAPID => {
             b.setPath("RRCTransfer_IEs.value.NG_RANnodeUEXnAPID");
@@ -129,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_S_NG_RANnodeUEXnAPID => {
             b.setPath("RRCTransfer_IEs.value.NG_RANnodeUEXnAPID");
@@ -141,11 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_SplitSRB_RRCTransfer => {
             b.setPath("RRCTransfer_IEs.value.SplitSRB_RRCTransfer");
@@ -153,10 +153,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SplitSRB_RRCTransfer = undefined;
-            val_tmp = try internal.decode_SplitSRB_RRCTransfer(child);
             const ptr = try b.create(root.SplitSRB_RRCTransfer);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SplitSRB_RRCTransfer(child);
             v.value = .{ .split_srb_rrc_transfer = ptr };
         },
         root.ProtocolIEID_id_UEReportRRCTransfer => {
@@ -165,10 +163,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEReportRRCTransfer = undefined;
-            val_tmp = try internal.decode_UEReportRRCTransfer(child);
             const ptr = try b.create(root.UEReportRRCTransfer);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEReportRRCTransfer(child);
             v.value = .{ .ue_report_rrc_transfer = ptr };
         },
         root.ProtocolIEID_id_FastMCGRecoveryRRCTransfer_SN_to_MN => {
@@ -177,10 +173,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.FastMCGRecoveryRRCTransfer = undefined;
-            val_tmp = try internal.decode_FastMCGRecoveryRRCTransfer(child);
             const ptr = try b.create(root.FastMCGRecoveryRRCTransfer);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_FastMCGRecoveryRRCTransfer(child);
             v.value = .{ .fast_mcg_recovery_rrc_transfer = ptr };
         },
         root.ProtocolIEID_id_FastMCGRecoveryRRCTransfer_MN_to_SN => {
@@ -189,10 +183,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.FastMCGRecoveryRRCTransfer = undefined;
-            val_tmp = try internal.decode_FastMCGRecoveryRRCTransfer(child);
             const ptr = try b.create(root.FastMCGRecoveryRRCTransfer);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_FastMCGRecoveryRRCTransfer(child);
             v.value = .{ .fast_mcg_recovery_rrc_transfer = ptr };
         },
         root.ProtocolIEID_id_SDT_SRB_between_NewNode_OldNode => {
@@ -201,10 +193,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SDT_SRB_between_NewNode_OldNode = undefined;
-            val_tmp = try internal.decode_SDT_SRB_between_NewNode_OldNode(child);
             const ptr = try b.create(root.SDT_SRB_between_NewNode_OldNode);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SDT_SRB_between_NewNode_OldNode(child);
             v.value = .{ .sdt_srb_between_new_node_old_node = ptr };
         },
         root.ProtocolIEID_id_QoE_Measurement_Results => {
@@ -213,10 +203,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.QoE_Measurement_Results = undefined;
-            val_tmp = try internal.decode_QoE_Measurement_Results(child);
             const ptr = try b.create(root.QoE_Measurement_Results);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_QoE_Measurement_Results(child);
             v.value = .{ .qo_e_measurement_results = ptr };
         },
         else => {
@@ -231,7 +219,7 @@ pub fn validateImpl(v: *const RRCTransfer_IEs) runtime.Error!void {
         root.ProtocolIEID_id_M_NG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -241,7 +229,7 @@ pub fn validateImpl(v: *const RRCTransfer_IEs) runtime.Error!void {
         root.ProtocolIEID_id_S_NG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

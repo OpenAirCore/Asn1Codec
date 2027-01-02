@@ -8,13 +8,13 @@ const internal = @import("_internal.zig");
 // UEContextInfoRetrUECtxtResp_ExtIEsValue is a CHOICE type for UEContextInfoRetrUECtxtResp_ExtIEs values
 pub const UEContextInfoRetrUECtxtResp_ExtIEsValue = union(enum) {
     none: void,
-    five_gc_mobility_restriction_list_container: *root.FiveGCMobilityRestrictionListContainer,
+    five_gc_mobility_restriction_list_container: root.FiveGCMobilityRestrictionListContainer,
     nrue_sidelink_aggregate_maximum_bit_rate: *root.NRUESidelinkAggregateMaximumBitRate,
     lteue_sidelink_aggregate_maximum_bit_rate: *root.LTEUESidelinkAggregateMaximumBitRate,
-    ue_radio_capability_id: *root.UERadioCapabilityID,
-    mbs_session_information_list: *root.MBS_SessionInformation_List,
-    no_pdu_session_indication: *root.NoPDUSessionIndication,
-    ue_slice_maximum_bit_rate_list: *root.UESliceMaximumBitRateList,
+    ue_radio_capability_id: root.UERadioCapabilityID,
+    mbs_session_information_list: root.MBS_SessionInformation_List,
+    no_pdu_session_indication: root.NoPDUSessionIndication,
+    ue_slice_maximum_bit_rate_list: root.UESliceMaximumBitRateList,
     positioning_information: *root.PositioningInformation,
     nrp_pa_positioning_information: *root.NRPPaPositioningInformation,
     semipersistent_positioning_information: *root.SemipersistentPositioningInformation,
@@ -44,10 +44,18 @@ pub const UEContextInfoRetrUECtxtResp_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextInfoRetrUECtxtResp_Ext
     switch (v.*) {
         .none => {},
         .five_gc_mobility_restriction_list_container => |payload| {
-            try internal.encode_FiveGCMobilityRestrictionListContainer(b, payload);
+            try internal.encode_FiveGCMobilityRestrictionListContainer(b, &payload);
         },
         .nrue_sidelink_aggregate_maximum_bit_rate => |payload| {
             try internal.encode_NRUESidelinkAggregateMaximumBitRate(b, payload);
@@ -81,16 +89,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextInfoRetrUECtxtResp_Ext
             try internal.encode_LTEUESidelinkAggregateMaximumBitRate(b, payload);
         },
         .ue_radio_capability_id => |payload| {
-            try internal.encode_UERadioCapabilityID(b, payload);
+            try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .mbs_session_information_list => |payload| {
-            try internal.encode_MBS_SessionInformation_List(b, payload);
+            try internal.encode_MBS_SessionInformation_List(b, &payload);
         },
         .no_pdu_session_indication => |payload| {
-            try internal.encode_NoPDUSessionIndication(b, payload);
+            try internal.encode_NoPDUSessionIndication(b, &payload);
         },
         .ue_slice_maximum_bit_rate_list => |payload| {
-            try internal.encode_UESliceMaximumBitRateList(b, payload);
+            try internal.encode_UESliceMaximumBitRateList(b, &payload);
         },
         .positioning_information => |payload| {
             try internal.encode_PositioningInformation(b, payload);
@@ -111,83 +119,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoRetrUECtxtResp
     const idx = try b.decodeEnumerated(10);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.FiveGCMobilityRestrictionListContainer = undefined;
-            val_tmp = try internal.decode_FiveGCMobilityRestrictionListContainer(b);
-            const ptr = try b.create(root.FiveGCMobilityRestrictionListContainer);
-            ptr.* = val_tmp;
-            return .{ .five_gc_mobility_restriction_list_container = ptr };
+            return .{ .five_gc_mobility_restriction_list_container = try internal.decode_FiveGCMobilityRestrictionListContainer(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRUESidelinkAggregateMaximumBitRate = undefined;
-            val_tmp = try internal.decode_NRUESidelinkAggregateMaximumBitRate(b);
             const ptr = try b.create(root.NRUESidelinkAggregateMaximumBitRate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRUESidelinkAggregateMaximumBitRate(b);
             return .{ .nrue_sidelink_aggregate_maximum_bit_rate = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTEUESidelinkAggregateMaximumBitRate = undefined;
-            val_tmp = try internal.decode_LTEUESidelinkAggregateMaximumBitRate(b);
             const ptr = try b.create(root.LTEUESidelinkAggregateMaximumBitRate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTEUESidelinkAggregateMaximumBitRate(b);
             return .{ .lteue_sidelink_aggregate_maximum_bit_rate = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try internal.decode_UERadioCapabilityID(b);
-            const ptr = try b.create(root.UERadioCapabilityID);
-            ptr.* = val_tmp;
-            return .{ .ue_radio_capability_id = ptr };
+            return .{ .ue_radio_capability_id = try internal.decode_UERadioCapabilityID(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_SessionInformation_List = undefined;
-            val_tmp = try internal.decode_MBS_SessionInformation_List(b);
-            const ptr = try b.create(root.MBS_SessionInformation_List);
-            ptr.* = val_tmp;
-            return .{ .mbs_session_information_list = ptr };
+            return .{ .mbs_session_information_list = try internal.decode_MBS_SessionInformation_List(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NoPDUSessionIndication = undefined;
-            val_tmp = try internal.decode_NoPDUSessionIndication(b);
-            const ptr = try b.create(root.NoPDUSessionIndication);
-            ptr.* = val_tmp;
-            return .{ .no_pdu_session_indication = ptr };
+            return .{ .no_pdu_session_indication = try internal.decode_NoPDUSessionIndication(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UESliceMaximumBitRateList = undefined;
-            val_tmp = try internal.decode_UESliceMaximumBitRateList(b);
-            const ptr = try b.create(root.UESliceMaximumBitRateList);
-            ptr.* = val_tmp;
-            return .{ .ue_slice_maximum_bit_rate_list = ptr };
+            return .{ .ue_slice_maximum_bit_rate_list = try internal.decode_UESliceMaximumBitRateList(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PositioningInformation = undefined;
-            val_tmp = try internal.decode_PositioningInformation(b);
             const ptr = try b.create(root.PositioningInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PositioningInformation(b);
             return .{ .positioning_information = ptr };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRPPaPositioningInformation = undefined;
-            val_tmp = try internal.decode_NRPPaPositioningInformation(b);
             const ptr = try b.create(root.NRPPaPositioningInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRPPaPositioningInformation(b);
             return .{ .nrp_pa_positioning_information = ptr };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SemipersistentPositioningInformation = undefined;
-            val_tmp = try internal.decode_SemipersistentPositioningInformation(b);
             const ptr = try b.create(root.SemipersistentPositioningInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SemipersistentPositioningInformation(b);
             return .{ .semipersistent_positioning_information = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

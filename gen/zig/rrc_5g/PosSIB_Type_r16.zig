@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PosSIB_Type_r16_Encrypted_r16 = enum(i64) { true = 0, };
-pub const PosSIB_Type_r16_PosSibType_r16 = enum(i64) { pos_sib_type1_1 = 0, pos_sib_type1_2 = 1, pos_sib_type1_3 = 2, pos_sib_type1_4 = 3, pos_sib_type1_5 = 4, pos_sib_type1_6 = 5, pos_sib_type1_7 = 6, pos_sib_type1_8 = 7, pos_sib_type2_1 = 8, pos_sib_type2_2 = 9, pos_sib_type2_3 = 10, pos_sib_type2_4 = 11, pos_sib_type2_5 = 12, pos_sib_type2_6 = 13, pos_sib_type2_7 = 14, pos_sib_type2_8 = 15, pos_sib_type2_9 = 16, pos_sib_type2_10 = 17, pos_sib_type2_11 = 18, pos_sib_type2_12 = 19, pos_sib_type2_13 = 20, pos_sib_type2_14 = 21, pos_sib_type2_15 = 22, pos_sib_type2_16 = 23, pos_sib_type2_17 = 24, pos_sib_type2_18 = 25, pos_sib_type2_19 = 26, pos_sib_type2_20 = 27, pos_sib_type2_21 = 28, pos_sib_type2_22 = 29, pos_sib_type2_23 = 30, pos_sib_type3_1 = 31, pos_sib_type4_1 = 32, pos_sib_type5_1 = 33, pos_sib_type6_1 = 34, pos_sib_type6_2 = 35, pos_sib_type6_3 = 36, _, };
-pub const PosSIB_Type_r16_AreaScope_r16 = enum(i64) { true = 0, };
-
 // PosSIB_Type_r16 is a SEQUENCE type
 pub const PosSIB_Type_r16 = struct {
-    encrypted_r16: ?PosSIB_Type_r16_Encrypted_r16 = null,
+    pub const Encrypted_r16Enum = enum(i64) { true = 0, };
+    pub const PosSibType_r16Enum = enum(i64) { pos_sib_type1_1 = 0, pos_sib_type1_2 = 1, pos_sib_type1_3 = 2, pos_sib_type1_4 = 3, pos_sib_type1_5 = 4, pos_sib_type1_6 = 5, pos_sib_type1_7 = 6, pos_sib_type1_8 = 7, pos_sib_type2_1 = 8, pos_sib_type2_2 = 9, pos_sib_type2_3 = 10, pos_sib_type2_4 = 11, pos_sib_type2_5 = 12, pos_sib_type2_6 = 13, pos_sib_type2_7 = 14, pos_sib_type2_8 = 15, pos_sib_type2_9 = 16, pos_sib_type2_10 = 17, pos_sib_type2_11 = 18, pos_sib_type2_12 = 19, pos_sib_type2_13 = 20, pos_sib_type2_14 = 21, pos_sib_type2_15 = 22, pos_sib_type2_16 = 23, pos_sib_type2_17 = 24, pos_sib_type2_18 = 25, pos_sib_type2_19 = 26, pos_sib_type2_20 = 27, pos_sib_type2_21 = 28, pos_sib_type2_22 = 29, pos_sib_type2_23 = 30, pos_sib_type3_1 = 31, pos_sib_type4_1 = 32, pos_sib_type5_1 = 33, pos_sib_type6_1 = 34, pos_sib_type6_2 = 35, pos_sib_type6_3 = 36, _, };
+    pub const AreaScope_r16Enum = enum(i64) { true = 0, };
+    encrypted_r16: ?PosSIB_Type_r16.Encrypted_r16Enum = null,
     gnss_id_r16: ?root.GNSS_ID_r16 = null,
     sbas_id_r16: ?root.SBAS_ID_r16 = null,
-    pos_sib_type_r16: PosSIB_Type_r16_PosSibType_r16 = @as(PosSIB_Type_r16_PosSibType_r16, .pos_sib_type1_1),
-    area_scope_r16: ?PosSIB_Type_r16_AreaScope_r16 = null,
+    pos_sib_type_r16: PosSIB_Type_r16.PosSibType_r16Enum = .pos_sib_type1_1,
+    area_scope_r16: ?PosSIB_Type_r16.AreaScope_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const PosSIB_Type_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSIB_Type_r16) runtime.Error!
     if (v.encrypted_r16 != null) {
         b.setPath("PosSIB_Type_r16.encrypted-r16");
         if (v.encrypted_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_156: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_156, 1);
         }
@@ -68,14 +74,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSIB_Type_r16) runtime.Error!
     if (v.gnss_id_r16 != null) {
         b.setPath("PosSIB_Type_r16.gnss-id-r16");
         if (v.gnss_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_GNSS_ID_r16(b, &val.*);
         }
     }
     if (v.sbas_id_r16 != null) {
         b.setPath("PosSIB_Type_r16.sbas-id-r16");
         if (v.sbas_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SBAS_ID_r16(b, &val.*);
         }
     }
@@ -91,7 +95,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSIB_Type_r16) runtime.Error!
     if (v.area_scope_r16 != null) {
         b.setPath("PosSIB_Type_r16.areaScope-r16");
         if (v.area_scope_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_158: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_158, 1);
         }
@@ -146,5 +149,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSIB_Type_r16 {
 
 pub fn validateImpl(v: *const PosSIB_Type_r16) runtime.Error!void {
     _ = v;
-    return;
 }

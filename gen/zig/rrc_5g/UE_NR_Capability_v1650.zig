@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_NR_Capability_v1650_MpsPriorityIndication_r16 = enum(i64) { supported = 0, };
-
 // UE_NR_Capability_v1650 is a SEQUENCE type
 pub const UE_NR_Capability_v1650 = struct {
-    mps_priority_indication_r16: ?UE_NR_Capability_v1650_MpsPriorityIndication_r16 = null,
+    pub const MpsPriorityIndication_r16Enum = enum(i64) { supported = 0, };
+    mps_priority_indication_r16: ?UE_NR_Capability_v1650.MpsPriorityIndication_r16Enum = null,
     high_speed_parameters_v1650: ?root.HighSpeedParameters_v1650 = null,
     non_critical_extension: ?root.UE_NR_Capability_v1690 = null,
 
@@ -38,10 +37,18 @@ pub const UE_NR_Capability_v1650 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1650) runtime
     if (v.mps_priority_indication_r16 != null) {
         b.setPath("UE_NR_Capability_v1650.mpsPriorityIndication-r16");
         if (v.mps_priority_indication_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1686: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1686, 1);
         }
@@ -63,14 +69,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1650) runtime
     if (v.high_speed_parameters_v1650 != null) {
         b.setPath("UE_NR_Capability_v1650.highSpeedParameters-v1650");
         if (v.high_speed_parameters_v1650) |*val| {
-            runtime.ignore(val);
             try internal.encode_HighSpeedParameters_v1650(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("UE_NR_Capability_v1650.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_Capability_v1690(b, &val.*);
         }
     }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NR_Capability_v1650 {
 
 pub fn validateImpl(v: *const UE_NR_Capability_v1650) runtime.Error!void {
     _ = v;
-    return;
 }

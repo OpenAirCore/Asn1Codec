@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NR_Multi_RTT_AdditionalMeasurementElement_r16_Nr_MeasBasedOnAggregatedResources_r18 = enum(i64) { true = 0, };
-pub const NR_Multi_RTT_AdditionalMeasurementElement_r16_Nr_ReportDL_PRS_MeasBasedOnSingleOrMultiHopRx_r18 = enum(i64) { single_hop = 0, multiple_hop = 1, };
-
 // NR_Multi_RTT_AdditionalMeasurementElement_r16 is a SEQUENCE type
 pub const NR_Multi_RTT_AdditionalMeasurementElement_r16 = struct {
+    pub const Nr_MeasBasedOnAggregatedResources_r18Enum = enum(i64) { true = 0, };
+    pub const Nr_ReportDL_PRS_MeasBasedOnSingleOrMultiHopRx_r18Enum = enum(i64) { single_hop = 0, multiple_hop = 1, };
     nr_dl_prs_resource_id_r16: ?root.NR_DL_PRS_ResourceID_r16 = null,
     nr_dl_prs_resource_set_id_r16: ?root.NR_DL_PRS_ResourceSetID_r16 = null,
     nr_dl_prs_rsrp_result_diff_r16: ?i64 = null,
@@ -21,12 +20,12 @@ pub const NR_Multi_RTT_AdditionalMeasurementElement_r16 = struct {
     nr_dl_prs_first_path_rsrp_result_diff_r17: ?i64 = null,
     nr_los_nlos_indicator_per_resource_r17: ?root.LOS_NLOS_Indicator_r17 = null,
     nr_additional_path_list_ext_r17: ?root.NR_AdditionalPathListExt_r17 = null,
-    nr_meas_based_on_aggregated_resources_r18: ?NR_Multi_RTT_AdditionalMeasurementElement_r16_Nr_MeasBasedOnAggregatedResources_r18 = null,
+    nr_meas_based_on_aggregated_resources_r18: ?NR_Multi_RTT_AdditionalMeasurementElement_r16.Nr_MeasBasedOnAggregatedResources_r18Enum = null,
     nr_aggregated_dl_prs_resource_info_list_r18: ?[]root.NR_AggregatedDL_PRS_ResourceInfo_Element_r18 = null,
     nr_rscp_r18: ?i64 = null,
     nr_phase_quality_r18: ?root.NR_PhaseQuality_r18 = null,
     nr_rscp_additional_measurements_add_sample_r18: ?[]root.NR_RSCP_AdditionalMeasurements_r18 = null,
-    nr_report_dl_prs_meas_based_on_single_or_multi_hop_rx_r18: ?NR_Multi_RTT_AdditionalMeasurementElement_r16_Nr_ReportDL_PRS_MeasBasedOnSingleOrMultiHopRx_r18 = null,
+    nr_report_dl_prs_meas_based_on_single_or_multi_hop_rx_r18: ?NR_Multi_RTT_AdditionalMeasurementElement_r16.Nr_ReportDL_PRS_MeasBasedOnSingleOrMultiHopRx_r18Enum = null,
     nr_ntn_ue_rx_tx_measurements_r18: ?root.NR_NTN_UE_RxTxMeasurements_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -57,10 +56,18 @@ pub const NR_Multi_RTT_AdditionalMeasurementElement_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -88,22 +95,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_AdditionalMeasurem
     if (v.nr_dl_prs_resource_id_r16 != null) {
         b.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-DL-PRS-ResourceID-r16");
         if (v.nr_dl_prs_resource_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_DL_PRS_ResourceID_r16(b, &val.*);
         }
     }
     if (v.nr_dl_prs_resource_set_id_r16 != null) {
         b.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-DL-PRS-ResourceSetID-r16");
         if (v.nr_dl_prs_resource_set_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_DL_PRS_ResourceSetID_r16(b, &val.*);
         }
     }
     if (v.nr_dl_prs_rsrp_result_diff_r16 != null) {
         b.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-DL-PRS-RSRP-ResultDiff-r16");
         if (v.nr_dl_prs_rsrp_result_diff_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 61);
+            try b.encodeConstrainedInt(val.*, 0, 61);
         }
     }
     b.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-UE-RxTxTimeDiffAdditional-r16");
@@ -113,7 +117,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_AdditionalMeasurem
     if (v.nr_additional_path_list_r16 != null) {
         b.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-AdditionalPathList-r16");
         if (v.nr_additional_path_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_AdditionalPathList_r16(b, &val.*);
         }
     }
@@ -123,7 +126,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_AdditionalMeasurem
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -131,8 +136,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_AdditionalMeasurem
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -148,28 +151,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_AdditionalMeasurem
             if (v.nr_ue_rx_tx_teg_info_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-UE-RxTx-TEG-Info-r17");
                 if (v.nr_ue_rx_tx_teg_info_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_UE_RxTx_TEG_Info_r17(group_payload_0, &val.*);
                 }
             }
             if (v.nr_dl_prs_first_path_rsrp_result_diff_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-DL-PRS-FirstPathRSRP-ResultDiff-r17");
                 if (v.nr_dl_prs_first_path_rsrp_result_diff_r17) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 61);
+                    try group_payload_0.encodeConstrainedInt(val.*, 0, 61);
                 }
             }
             if (v.nr_los_nlos_indicator_per_resource_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-los-nlos-IndicatorPerResource-r17");
                 if (v.nr_los_nlos_indicator_per_resource_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_LOS_NLOS_Indicator_r17(group_payload_0, &val.*);
                 }
             }
             if (v.nr_additional_path_list_ext_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-AdditionalPathListExt-r17");
                 if (v.nr_additional_path_list_ext_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_AdditionalPathListExt_r17(group_payload_0, &val.*);
                 }
             }
@@ -196,7 +195,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_AdditionalMeasurem
             if (v.nr_meas_based_on_aggregated_resources_r18 != null) {
                 group_payload_1.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-MeasBasedOnAggregatedResources-r18");
                 if (v.nr_meas_based_on_aggregated_resources_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_677: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_677, 1);
                 }
@@ -204,35 +202,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_AdditionalMeasurem
             if (v.nr_aggregated_dl_prs_resource_info_list_r18 != null) {
                 group_payload_1.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-AggregatedDL-PRS-ResourceInfo-List-r18");
                 if (v.nr_aggregated_dl_prs_resource_info_list_r18) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_1, root.NR_AggregatedDL_PRS_ResourceInfo_Element_r18, val.*, 2, 3, false, internal.encode_NR_AggregatedDL_PRS_ResourceInfo_Element_r18);
                 }
             }
             if (v.nr_rscp_r18 != null) {
                 group_payload_1.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-RSCP-r18");
                 if (v.nr_rscp_r18) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_1.encodeConstrainedInt(@as(i64, val.*), 0, 3599);
+                    try group_payload_1.encodeConstrainedInt(val.*, 0, 3599);
                 }
             }
             if (v.nr_phase_quality_r18 != null) {
                 group_payload_1.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-PhaseQuality-r18");
                 if (v.nr_phase_quality_r18) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_PhaseQuality_r18(group_payload_1, &val.*);
                 }
             }
             if (v.nr_rscp_additional_measurements_add_sample_r18 != null) {
                 group_payload_1.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-RSCP-AdditionalMeasurementsAddSample-r18");
                 if (v.nr_rscp_additional_measurements_add_sample_r18) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_1, root.NR_RSCP_AdditionalMeasurements_r18, val.*, 1, 3, false, internal.encode_NR_RSCP_AdditionalMeasurements_r18);
                 }
             }
             if (v.nr_report_dl_prs_meas_based_on_single_or_multi_hop_rx_r18 != null) {
                 group_payload_1.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-ReportDL-PRS-MeasBasedOnSingleOrMultiHopRx-r18");
                 if (v.nr_report_dl_prs_meas_based_on_single_or_multi_hop_rx_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_678: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_678, 2);
                 }
@@ -240,7 +233,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_AdditionalMeasurem
             if (v.nr_ntn_ue_rx_tx_measurements_r18 != null) {
                 group_payload_1.setPath("NR_Multi_RTT_AdditionalMeasurementElement_r16.nr-NTN-UE-RxTxMeasurements-r18");
                 if (v.nr_ntn_ue_rx_tx_measurements_r18) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_NTN_UE_RxTxMeasurements_r18(group_payload_1, &val.*);
                 }
             }
@@ -323,7 +315,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_AdditionalMeas
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -427,5 +419,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_AdditionalMeas
 
 pub fn validateImpl(v: *const NR_Multi_RTT_AdditionalMeasurementElement_r16) runtime.Error!void {
     _ = v;
-    return;
 }

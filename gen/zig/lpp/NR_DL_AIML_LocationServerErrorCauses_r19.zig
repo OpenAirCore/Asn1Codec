@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const NR_DL_AIML_LocationServerErrorCauses_r19_Cause_r19 = enum(i64) { undefined = 0, assistance_data_not_supported_by_server = 1, assistance_data_supported_but_currently_not_available_by_server = 2, not_provided_assistance_data_not_supported_by_server = 3, on_demand_dl_prs_not_supported_by_server = 4, on_demand_dl_prs_supported_but_currently_not_available_by_server = 5, _, };
 
 // NR_DL_AIML_LocationServerErrorCauses_r19 is a SEQUENCE type
 pub const NR_DL_AIML_LocationServerErrorCauses_r19 = struct {
-    cause_r19: NR_DL_AIML_LocationServerErrorCauses_r19_Cause_r19 = @as(NR_DL_AIML_LocationServerErrorCauses_r19_Cause_r19, .undefined),
+    pub const Cause_r19Enum = enum(i64) { undefined = 0, assistance_data_not_supported_by_server = 1, assistance_data_supported_but_currently_not_available_by_server = 2, not_provided_assistance_data_not_supported_by_server = 3, on_demand_dl_prs_not_supported_by_server = 4, on_demand_dl_prs_supported_but_currently_not_available_by_server = 5, _, };
+    cause_r19: NR_DL_AIML_LocationServerErrorCauses_r19.Cause_r19Enum = .undefined,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -39,10 +37,18 @@ pub const NR_DL_AIML_LocationServerErrorCauses_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,12 +75,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_LocationServerErrorC
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -112,7 +113,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_LocationServerEr
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -122,7 +123,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_LocationServerEr
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -134,5 +134,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_LocationServerEr
 
 pub fn validateImpl(v: *const NR_DL_AIML_LocationServerErrorCauses_r19) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // TRPInformationRequest_IEsValue is a CHOICE type for TRPInformationRequest_IEs values
 pub const TRPInformationRequest_IEsValue = union(enum) {
     none: void,
-    trp_list: *root.TRPList,
-    trp_information_type_list_trp_req: *root.TRPInformationTypeListTRPReq,
+    trp_list: root.TRPList,
+    trp_information_type_list_trp_req: root.TRPInformationTypeListTRPReq,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const TRPInformationRequest_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,10 +64,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPInformationRequest_IEsValue)
     switch (v.*) {
         .none => {},
         .trp_list => |payload| {
-            try internal.encode_TRPList(b, payload);
+            try internal.encode_TRPList(b, &payload);
         },
         .trp_information_type_list_trp_req => |payload| {
-            try internal.encode_TRPInformationTypeListTRPReq(b, payload);
+            try internal.encode_TRPInformationTypeListTRPReq(b, &payload);
         },
     }
 }
@@ -71,20 +79,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationRequest_IEsVa
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TRPList = undefined;
-            val_tmp = try internal.decode_TRPList(b);
-            const ptr = try b.create(root.TRPList);
-            ptr.* = val_tmp;
-            return .{ .trp_list = ptr };
+            return .{ .trp_list = try internal.decode_TRPList(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TRPInformationTypeListTRPReq = undefined;
-            val_tmp = try internal.decode_TRPInformationTypeListTRPReq(b);
-            const ptr = try b.create(root.TRPInformationTypeListTRPReq);
-            ptr.* = val_tmp;
-            return .{ .trp_information_type_list_trp_req = ptr };
+            return .{ .trp_information_type_list_trp_req = try internal.decode_TRPInformationTypeListTRPReq(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MeasResultUTRA_MeasResult_PrimaryPLMN_Suitable_r12 = enum(i64) { true = 0, };
-
 // MeasResultUTRA_MeasResult is a SEQUENCE type
 pub const MeasResultUTRA_MeasResult = struct {
+    pub const PrimaryPLMN_Suitable_r12Enum = enum(i64) { true = 0, };
     utra_rscp: ?i64 = null,
     utra_ec_n0: ?i64 = null,
     additional_si_info_r9: ?root.AdditionalSI_Info_r9 = null,
-    primary_plmn_suitable_r12: ?MeasResultUTRA_MeasResult_PrimaryPLMN_Suitable_r12 = null,
+    primary_plmn_suitable_r12: ?MeasResultUTRA_MeasResult.PrimaryPLMN_Suitable_r12Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -42,10 +41,18 @@ pub const MeasResultUTRA_MeasResult = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,22 +69,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultUTRA_MeasResult) runt
     if (v.utra_rscp != null) {
         b.setPath("MeasResultUTRA_MeasResult.utra-RSCP");
         if (v.utra_rscp) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -5, 91);
+            try b.encodeConstrainedInt(val.*, -5, 91);
         }
     }
     if (v.utra_ec_n0 != null) {
         b.setPath("MeasResultUTRA_MeasResult.utra-EcN0");
         if (v.utra_ec_n0) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 49);
+            try b.encodeConstrainedInt(val.*, 0, 49);
         }
     }
     if (has_extensions) {
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -85,8 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultUTRA_MeasResult) runt
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -99,7 +104,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultUTRA_MeasResult) runt
             if (v.additional_si_info_r9 != null) {
                 group_payload_0.setPath("MeasResultUTRA_MeasResult.additionalSI-Info-r9");
                 if (v.additional_si_info_r9) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_AdditionalSI_Info_r9(group_payload_0, &val.*);
                 }
             }
@@ -120,7 +124,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultUTRA_MeasResult) runt
             if (v.primary_plmn_suitable_r12 != null) {
                 group_payload_1.setPath("MeasResultUTRA_MeasResult.primaryPLMN-Suitable-r12");
                 if (v.primary_plmn_suitable_r12) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1825: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1825, 1);
                 }
@@ -175,7 +178,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultUTRA_MeasResult {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -216,5 +219,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultUTRA_MeasResult {
 
 pub fn validateImpl(v: *const MeasResultUTRA_MeasResult) runtime.Error!void {
     _ = v;
-    return;
 }

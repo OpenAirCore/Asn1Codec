@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // TransmissionCombPos_N8 is a SEQUENCE type
 pub const TransmissionCombPos_N8 = struct {
@@ -35,10 +34,18 @@ pub const TransmissionCombPos_N8 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,9 +54,9 @@ pub const TransmissionCombPos_N8 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TransmissionCombPos_N8) runtime.Error!void {
     b.setPath("TransmissionCombPos_N8");
     b.setPath("TransmissionCombPos_N8.combOffset-n8");
-    try b.encodeConstrainedInt(@as(i64, v.comb_offset_n8), 0, 7);
+    try b.encodeConstrainedInt(v.comb_offset_n8, 0, 7);
     b.setPath("TransmissionCombPos_N8.cyclicShift-n8");
-    try b.encodeConstrainedInt(@as(i64, v.cyclic_shift_n8), 0, 5);
+    try b.encodeConstrainedInt(v.cyclic_shift_n8, 0, 5);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TransmissionCombPos_N8 {
@@ -67,5 +74,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TransmissionCombPos_N8 {
 
 pub fn validateImpl(v: *const TransmissionCombPos_N8) runtime.Error!void {
     _ = v;
-    return;
 }

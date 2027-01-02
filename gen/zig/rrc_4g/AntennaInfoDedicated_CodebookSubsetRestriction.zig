@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // AntennaInfoDedicated_CodebookSubsetRestriction is a CHOICE type
 pub const AntennaInfoDedicated_CodebookSubsetRestriction = union(enum) {
@@ -42,84 +41,70 @@ pub const AntennaInfoDedicated_CodebookSubsetRestriction = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn AntennaInfoDedicated_CodebookSubsetRestrictionVariantIndex(v: *const AntennaInfoDedicated_CodebookSubsetRestriction) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .n2_tx_antenna_tm3 => 0,
-        .n4_tx_antenna_tm3 => 1,
-        .n2_tx_antenna_tm4 => 2,
-        .n4_tx_antenna_tm4 => 3,
-        .n2_tx_antenna_tm5 => 4,
-        .n4_tx_antenna_tm5 => 5,
-        .n2_tx_antenna_tm6 => 6,
-        .n4_tx_antenna_tm6 => 7,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AntennaInfoDedicated_CodebookSubsetRestriction) runtime.Error!void {
     b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .n2_tx_antenna_tm3 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 8);
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n2TxAntenna-tm3");
             try b.encodeBitString((payload).data, 2, 2, 2);
             return;
         },
         .n4_tx_antenna_tm3 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 8);
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n4TxAntenna-tm3");
             try b.encodeBitString((payload).data, 4, 4, 4);
             return;
         },
         .n2_tx_antenna_tm4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 8);
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n2TxAntenna-tm4");
             try b.encodeBitString((payload).data, 6, 6, 6);
             return;
         },
         .n4_tx_antenna_tm4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 8);
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n4TxAntenna-tm4");
             try b.encodeBitString((payload).data, 64, 64, 64);
             return;
         },
         .n2_tx_antenna_tm5 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 8);
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n2TxAntenna-tm5");
             try b.encodeBitString((payload).data, 4, 4, 4);
             return;
         },
         .n4_tx_antenna_tm5 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 8);
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n4TxAntenna-tm5");
             try b.encodeBitString((payload).data, 16, 16, 16);
             return;
         },
         .n2_tx_antenna_tm6 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 8);
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n2TxAntenna-tm6");
             try b.encodeBitString((payload).data, 4, 4, 4);
             return;
         },
         .n4_tx_antenna_tm6 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 8);
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n4TxAntenna-tm6");
             try b.encodeBitString((payload).data, 16, 16, 16);
@@ -136,51 +121,35 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AntennaInfoDedicated_Codebo
     switch (idx) {
         0 => {
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n2TxAntenna-tm3");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(2, 2);
-            return .{ .n2_tx_antenna_tm3 = _val };
+            return .{ .n2_tx_antenna_tm3 = try b.decodeBitString(2, 2) };
         },
         1 => {
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n4TxAntenna-tm3");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .n4_tx_antenna_tm3 = _val };
+            return .{ .n4_tx_antenna_tm3 = try b.decodeBitString(4, 4) };
         },
         2 => {
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n2TxAntenna-tm4");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(6, 6);
-            return .{ .n2_tx_antenna_tm4 = _val };
+            return .{ .n2_tx_antenna_tm4 = try b.decodeBitString(6, 6) };
         },
         3 => {
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n4TxAntenna-tm4");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(64, 64);
-            return .{ .n4_tx_antenna_tm4 = _val };
+            return .{ .n4_tx_antenna_tm4 = try b.decodeBitString(64, 64) };
         },
         4 => {
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n2TxAntenna-tm5");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .n2_tx_antenna_tm5 = _val };
+            return .{ .n2_tx_antenna_tm5 = try b.decodeBitString(4, 4) };
         },
         5 => {
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n4TxAntenna-tm5");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(16, 16);
-            return .{ .n4_tx_antenna_tm5 = _val };
+            return .{ .n4_tx_antenna_tm5 = try b.decodeBitString(16, 16) };
         },
         6 => {
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n2TxAntenna-tm6");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .n2_tx_antenna_tm6 = _val };
+            return .{ .n2_tx_antenna_tm6 = try b.decodeBitString(4, 4) };
         },
         7 => {
             b.setPath("AntennaInfoDedicated_CodebookSubsetRestriction.n4TxAntenna-tm6");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(16, 16);
-            return .{ .n4_tx_antenna_tm6 = _val };
+            return .{ .n4_tx_antenna_tm6 = try b.decodeBitString(16, 16) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

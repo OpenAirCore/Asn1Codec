@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType1_CellAccessRelatedInfo_CellBarred = enum(i64) { barred = 0, not_barred = 1, };
-pub const SystemInformationBlockType1_CellAccessRelatedInfo_IntraFreqReselection = enum(i64) { allowed = 0, not_allowed = 1, };
-
 // SystemInformationBlockType1_CellAccessRelatedInfo is a SEQUENCE type
 pub const SystemInformationBlockType1_CellAccessRelatedInfo = struct {
+    pub const CellBarredEnum = enum(i64) { barred = 0, not_barred = 1, };
+    pub const IntraFreqReselectionEnum = enum(i64) { allowed = 0, not_allowed = 1, };
     plmn_identity_list: root.PLMN_IdentityList = &.{},
     tracking_area_code: root.TrackingAreaCode = .{},
     cell_identity: root.CellIdentity = .{},
-    cell_barred: SystemInformationBlockType1_CellAccessRelatedInfo_CellBarred = @as(SystemInformationBlockType1_CellAccessRelatedInfo_CellBarred, .barred),
-    intra_freq_reselection: SystemInformationBlockType1_CellAccessRelatedInfo_IntraFreqReselection = @as(SystemInformationBlockType1_CellAccessRelatedInfo_IntraFreqReselection, .allowed),
+    cell_barred: SystemInformationBlockType1_CellAccessRelatedInfo.CellBarredEnum = .barred,
+    intra_freq_reselection: SystemInformationBlockType1_CellAccessRelatedInfo.IntraFreqReselectionEnum = .allowed,
     csg_indication: bool = false,
     csg_identity: ?root.CSG_Identity = null,
 
@@ -43,10 +42,18 @@ pub const SystemInformationBlockType1_CellAccessRelatedInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_Cel
     if (v.csg_identity != null) {
         b.setPath("SystemInformationBlockType1_CellAccessRelatedInfo.csg-Identity");
         if (v.csg_identity) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSG_Identity(b, &val.*);
         }
     }
@@ -108,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType1_CellAccessRelatedInfo) runtime.Error!void {
     _ = v;
-    return;
 }

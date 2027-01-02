@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const EIMTA_MainConfigServCell_r12_Setup_Eimta_HARQ_ReferenceConfig_r12 = enum(i64) { sa2 = 0, sa4 = 1, sa5 = 2, };
-
 // EIMTA_MainConfigServCell_r12_Setup is a SEQUENCE type
 pub const EIMTA_MainConfigServCell_r12_Setup = struct {
+    pub const Eimta_HARQ_ReferenceConfig_r12Enum = enum(i64) { sa2 = 0, sa4 = 1, sa5 = 2, };
     eimta_ul_dl_config_index_r12: i64 = 0,
-    eimta_harq_reference_config_r12: EIMTA_MainConfigServCell_r12_Setup_Eimta_HARQ_ReferenceConfig_r12 = @as(EIMTA_MainConfigServCell_r12_Setup_Eimta_HARQ_ReferenceConfig_r12, .sa2),
+    eimta_harq_reference_config_r12: EIMTA_MainConfigServCell_r12_Setup.Eimta_HARQ_ReferenceConfig_r12Enum = .sa2,
     mbsfn_subframe_config_list_v1250: root.EIMTA_MainConfigServCell_r12_Setup_Mbsfn_SubframeConfigList_v1250 = .{ .none = {} },
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const EIMTA_MainConfigServCell_r12_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,7 +57,7 @@ pub const EIMTA_MainConfigServCell_r12_Setup = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EIMTA_MainConfigServCell_r12_Setup) runtime.Error!void {
     b.setPath("EIMTA_MainConfigServCell_r12_Setup");
     b.setPath("EIMTA_MainConfigServCell_r12_Setup.eimta-UL-DL-ConfigIndex-r12");
-    try b.encodeConstrainedInt(@as(i64, v.eimta_ul_dl_config_index_r12), 1, 5);
+    try b.encodeConstrainedInt(v.eimta_ul_dl_config_index_r12, 1, 5);
     b.setPath("EIMTA_MainConfigServCell_r12_Setup.eimta-HARQ-ReferenceConfig-r12");
     const _enum_int_1695: i64 = @intFromEnum(v.eimta_harq_reference_config_r12);
     try b.encodeEnumerated(_enum_int_1695, 3);
@@ -75,5 +82,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EIMTA_MainConfigServCell_r1
 
 pub fn validateImpl(v: *const EIMTA_MainConfigServCell_r12_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

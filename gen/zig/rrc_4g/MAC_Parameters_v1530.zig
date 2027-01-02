@@ -5,23 +5,22 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MAC_Parameters_v1530_EarlyData_UP_r15 = enum(i64) { supported = 0, };
-pub const MAC_Parameters_v1530_DormantSCellState_r15 = enum(i64) { supported = 0, };
-pub const MAC_Parameters_v1530_DirectSCellActivation_r15 = enum(i64) { supported = 0, };
-pub const MAC_Parameters_v1530_DirectSCellHibernation_r15 = enum(i64) { supported = 0, };
-pub const MAC_Parameters_v1530_ExtendedLCID_Duplication_r15 = enum(i64) { supported = 0, };
-pub const MAC_Parameters_v1530_Sps_ServingCell_r15 = enum(i64) { supported = 0, };
-
 // MAC_Parameters_v1530 is a SEQUENCE type
 pub const MAC_Parameters_v1530 = struct {
+    pub const EarlyData_UP_r15Enum = enum(i64) { supported = 0, };
+    pub const DormantSCellState_r15Enum = enum(i64) { supported = 0, };
+    pub const DirectSCellActivation_r15Enum = enum(i64) { supported = 0, };
+    pub const DirectSCellHibernation_r15Enum = enum(i64) { supported = 0, };
+    pub const ExtendedLCID_Duplication_r15Enum = enum(i64) { supported = 0, };
+    pub const Sps_ServingCell_r15Enum = enum(i64) { supported = 0, };
     min_proc_timeline_subslot_r15: ?[]root.ProcessingTimelineSet_r15 = null,
     skip_subframe_processing_r15: ?root.SkipSubframeProcessing_r15 = null,
-    early_data_up_r15: ?MAC_Parameters_v1530_EarlyData_UP_r15 = null,
-    dormant_s_cell_state_r15: ?MAC_Parameters_v1530_DormantSCellState_r15 = null,
-    direct_s_cell_activation_r15: ?MAC_Parameters_v1530_DirectSCellActivation_r15 = null,
-    direct_s_cell_hibernation_r15: ?MAC_Parameters_v1530_DirectSCellHibernation_r15 = null,
-    extended_lcid_duplication_r15: ?MAC_Parameters_v1530_ExtendedLCID_Duplication_r15 = null,
-    sps_serving_cell_r15: ?MAC_Parameters_v1530_Sps_ServingCell_r15 = null,
+    early_data_up_r15: ?MAC_Parameters_v1530.EarlyData_UP_r15Enum = null,
+    dormant_s_cell_state_r15: ?MAC_Parameters_v1530.DormantSCellState_r15Enum = null,
+    direct_s_cell_activation_r15: ?MAC_Parameters_v1530.DirectSCellActivation_r15Enum = null,
+    direct_s_cell_hibernation_r15: ?MAC_Parameters_v1530.DirectSCellHibernation_r15Enum = null,
+    extended_lcid_duplication_r15: ?MAC_Parameters_v1530.ExtendedLCID_Duplication_r15Enum = null,
+    sps_serving_cell_r15: ?MAC_Parameters_v1530.Sps_ServingCell_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -48,10 +47,18 @@ pub const MAC_Parameters_v1530 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,21 +77,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_Parameters_v1530) runtime.E
     if (v.min_proc_timeline_subslot_r15 != null) {
         b.setPath("MAC_Parameters_v1530.min-Proc-TimelineSubslot-r15");
         if (v.min_proc_timeline_subslot_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.ProcessingTimelineSet_r15, val.*, 1, 3, false, internal.encode_ProcessingTimelineSet_r15);
         }
     }
     if (v.skip_subframe_processing_r15 != null) {
         b.setPath("MAC_Parameters_v1530.skipSubframeProcessing-r15");
         if (v.skip_subframe_processing_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SkipSubframeProcessing_r15(b, &val.*);
         }
     }
     if (v.early_data_up_r15 != null) {
         b.setPath("MAC_Parameters_v1530.earlyData-UP-r15");
         if (v.early_data_up_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_684: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_684, 1);
         }
@@ -92,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_Parameters_v1530) runtime.E
     if (v.dormant_s_cell_state_r15 != null) {
         b.setPath("MAC_Parameters_v1530.dormantSCellState-r15");
         if (v.dormant_s_cell_state_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_685: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_685, 1);
         }
@@ -100,7 +103,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_Parameters_v1530) runtime.E
     if (v.direct_s_cell_activation_r15 != null) {
         b.setPath("MAC_Parameters_v1530.directSCellActivation-r15");
         if (v.direct_s_cell_activation_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_686: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_686, 1);
         }
@@ -108,7 +110,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_Parameters_v1530) runtime.E
     if (v.direct_s_cell_hibernation_r15 != null) {
         b.setPath("MAC_Parameters_v1530.directSCellHibernation-r15");
         if (v.direct_s_cell_hibernation_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_687: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_687, 1);
         }
@@ -116,7 +117,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_Parameters_v1530) runtime.E
     if (v.extended_lcid_duplication_r15 != null) {
         b.setPath("MAC_Parameters_v1530.extendedLCID-Duplication-r15");
         if (v.extended_lcid_duplication_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_688: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_688, 1);
         }
@@ -124,7 +124,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_Parameters_v1530) runtime.E
     if (v.sps_serving_cell_r15 != null) {
         b.setPath("MAC_Parameters_v1530.sps-ServingCell-r15");
         if (v.sps_serving_cell_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_689: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_689, 1);
         }
@@ -198,5 +197,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_Parameters_v1530 {
 
 pub fn validateImpl(v: *const MAC_Parameters_v1530) runtime.Error!void {
     _ = v;
-    return;
 }

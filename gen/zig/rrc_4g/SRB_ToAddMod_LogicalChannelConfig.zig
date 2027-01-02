@@ -36,29 +36,28 @@ pub const SRB_ToAddMod_LogicalChannelConfig = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SRB_ToAddMod_LogicalChannelConfigVariantIndex(v: *const SRB_ToAddMod_LogicalChannelConfig) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .explicit_value => 0,
-        .default_value => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRB_ToAddMod_LogicalChannelConfig) runtime.Error!void {
     b.setPath("SRB_ToAddMod_LogicalChannelConfig");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .explicit_value => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SRB_ToAddMod_LogicalChannelConfig.explicitValue");
             try internal.encode_LogicalChannelConfig(b, &payload.*);
@@ -81,8 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRB_ToAddMod_LogicalChannel
     switch (idx) {
         0 => {
             b.setPath("SRB_ToAddMod_LogicalChannelConfig.explicitValue");
-            var _val: root.LogicalChannelConfig = undefined;
-            _val = try internal.decode_LogicalChannelConfig(b);
+            const _val = try internal.decode_LogicalChannelConfig(b);
             const _ptr = try b.create(root.LogicalChannelConfig);
             _ptr.* = _val;
             return .{ .explicit_value = _ptr };

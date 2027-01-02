@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SPDCCH_Config_r15_Setup_Spdcch_L1_ReuseIndication_r15 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, };
-
 // SPDCCH_Config_r15_Setup is a SEQUENCE type
 pub const SPDCCH_Config_r15_Setup = struct {
-    spdcch_l1_reuse_indication_r15: ?SPDCCH_Config_r15_Setup_Spdcch_L1_ReuseIndication_r15 = null,
+    pub const Spdcch_L1_ReuseIndication_r15Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, };
+    spdcch_l1_reuse_indication_r15: ?SPDCCH_Config_r15_Setup.Spdcch_L1_ReuseIndication_r15Enum = null,
     spdcch_set_config_r15: ?root.SPDCCH_Set_r15 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +36,18 @@ pub const SPDCCH_Config_r15_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPDCCH_Config_r15_Setup) runtim
     if (v.spdcch_l1_reuse_indication_r15 != null) {
         b.setPath("SPDCCH_Config_r15_Setup.spdcch-L1-ReuseIndication-r15");
         if (v.spdcch_l1_reuse_indication_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1785: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1785, 3);
         }
@@ -61,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPDCCH_Config_r15_Setup) runtim
     if (v.spdcch_set_config_r15 != null) {
         b.setPath("SPDCCH_Config_r15_Setup.spdcch-SetConfig-r15");
         if (v.spdcch_set_config_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SPDCCH_Set_r15(b, &val.*);
         }
     }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPDCCH_Config_r15_Setup {
 
 pub fn validateImpl(v: *const SPDCCH_Config_r15_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

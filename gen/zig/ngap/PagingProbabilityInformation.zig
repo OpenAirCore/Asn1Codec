@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PagingProbabilityInformation is an ENUMERATED type
 pub const PagingProbabilityInformation = enum(i64) {
@@ -53,31 +51,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingProbabilityInformatio
         const _raw = std.math.add(i64, 21, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 20);
-    return switch (_raw) {
-        0 => .p00,
-        1 => .p05,
-        2 => .p10,
-        3 => .p15,
-        4 => .p20,
-        5 => .p25,
-        6 => .p30,
-        7 => .p35,
-        8 => .p40,
-        9 => .p45,
-        10 => .p50,
-        11 => .p55,
-        12 => .p60,
-        13 => .p65,
-        14 => .p70,
-        15 => .p75,
-        16 => .p80,
-        17 => .p85,
-        18 => .p90,
-        19 => .p95,
-        20 => .p100,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 20));
 }
 
 pub fn validateImpl(v: *const PagingProbabilityInformation) runtime.Error!void { _ = v; }

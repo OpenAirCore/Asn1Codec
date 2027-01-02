@@ -35,10 +35,18 @@ pub const MeasResultSensing_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,7 +55,7 @@ pub const MeasResultSensing_r15 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultSensing_r15) runtime.Error!void {
     b.setPath("MeasResultSensing_r15");
     b.setPath("MeasResultSensing_r15.sl-SubframeRef-r15");
-    try b.encodeConstrainedInt(@as(i64, v.sl_subframe_ref_r15), 0, 10239);
+    try b.encodeConstrainedInt(v.sl_subframe_ref_r15, 0, 10239);
     b.setPath("MeasResultSensing_r15.sensingResult-r15");
     try runtime.encodeList(b, root.SensingResult_r15, v.sensing_result_r15, 0, 400, false, internal.encode_SensingResult_r15);
 }
@@ -67,5 +75,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultSensing_r15 {
 
 pub fn validateImpl(v: *const MeasResultSensing_r15) runtime.Error!void {
     _ = v;
-    return;
 }

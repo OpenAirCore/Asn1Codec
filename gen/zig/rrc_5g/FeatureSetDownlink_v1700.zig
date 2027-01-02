@@ -5,32 +5,31 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FeatureSetDownlink_v1700_ScalingFactor_1024QAM_FR1_r17 = enum(i64) { f0p4 = 0, f0p75 = 1, f0p8 = 2, };
-pub const FeatureSetDownlink_v1700_Sfn_SchemeA_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1700_Sfn_SchemeA_PDCCH_only_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1700_Sfn_SchemeA_DynamicSwitching_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1700_Sfn_SchemeA_PDSCH_only_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1700_Sfn_SchemeB_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1700_Sfn_SchemeB_DynamicSwitching_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1700_Sfn_SchemeB_PDSCH_only_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1700_MTRP_PDCCH_multiDCI_multiTRP_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1700_DynamicMulticastPCell_r17 = enum(i64) { supported = 0, };
-
 // FeatureSetDownlink_v1700 is a SEQUENCE type
 pub const FeatureSetDownlink_v1700 = struct {
-    scaling_factor_1024_qam_fr1_r17: ?FeatureSetDownlink_v1700_ScalingFactor_1024QAM_FR1_r17 = null,
+    pub const ScalingFactor_1024QAM_FR1_r17Enum = enum(i64) { f0p4 = 0, f0p75 = 1, f0p8 = 2, };
+    pub const Sfn_SchemeA_r17Enum = enum(i64) { supported = 0, };
+    pub const Sfn_SchemeA_PDCCH_only_r17Enum = enum(i64) { supported = 0, };
+    pub const Sfn_SchemeA_DynamicSwitching_r17Enum = enum(i64) { supported = 0, };
+    pub const Sfn_SchemeA_PDSCH_only_r17Enum = enum(i64) { supported = 0, };
+    pub const Sfn_SchemeB_r17Enum = enum(i64) { supported = 0, };
+    pub const Sfn_SchemeB_DynamicSwitching_r17Enum = enum(i64) { supported = 0, };
+    pub const Sfn_SchemeB_PDSCH_only_r17Enum = enum(i64) { supported = 0, };
+    pub const MTRP_PDCCH_multiDCI_multiTRP_r17Enum = enum(i64) { supported = 0, };
+    pub const DynamicMulticastPCell_r17Enum = enum(i64) { supported = 0, };
+    scaling_factor_1024_qam_fr1_r17: ?FeatureSetDownlink_v1700.ScalingFactor_1024QAM_FR1_r17Enum = null,
     time_duration_for_qcl_v1710: ?root.FeatureSetDownlink_v1700_TimeDurationForQCL_v1710 = null,
-    sfn_scheme_a_r17: ?FeatureSetDownlink_v1700_Sfn_SchemeA_r17 = null,
-    sfn_scheme_a_pdcch_only_r17: ?FeatureSetDownlink_v1700_Sfn_SchemeA_PDCCH_only_r17 = null,
-    sfn_scheme_a_dynamic_switching_r17: ?FeatureSetDownlink_v1700_Sfn_SchemeA_DynamicSwitching_r17 = null,
-    sfn_scheme_a_pdsch_only_r17: ?FeatureSetDownlink_v1700_Sfn_SchemeA_PDSCH_only_r17 = null,
-    sfn_scheme_b_r17: ?FeatureSetDownlink_v1700_Sfn_SchemeB_r17 = null,
-    sfn_scheme_b_dynamic_switching_r17: ?FeatureSetDownlink_v1700_Sfn_SchemeB_DynamicSwitching_r17 = null,
-    sfn_scheme_b_pdsch_only_r17: ?FeatureSetDownlink_v1700_Sfn_SchemeB_PDSCH_only_r17 = null,
+    sfn_scheme_a_r17: ?FeatureSetDownlink_v1700.Sfn_SchemeA_r17Enum = null,
+    sfn_scheme_a_pdcch_only_r17: ?FeatureSetDownlink_v1700.Sfn_SchemeA_PDCCH_only_r17Enum = null,
+    sfn_scheme_a_dynamic_switching_r17: ?FeatureSetDownlink_v1700.Sfn_SchemeA_DynamicSwitching_r17Enum = null,
+    sfn_scheme_a_pdsch_only_r17: ?FeatureSetDownlink_v1700.Sfn_SchemeA_PDSCH_only_r17Enum = null,
+    sfn_scheme_b_r17: ?FeatureSetDownlink_v1700.Sfn_SchemeB_r17Enum = null,
+    sfn_scheme_b_dynamic_switching_r17: ?FeatureSetDownlink_v1700.Sfn_SchemeB_DynamicSwitching_r17Enum = null,
+    sfn_scheme_b_pdsch_only_r17: ?FeatureSetDownlink_v1700.Sfn_SchemeB_PDSCH_only_r17Enum = null,
     mtrp_pdcch_case2_1_span_gap_r17: ?root.FeatureSetDownlink_v1700_MTRP_PDCCH_Case2_1SpanGap_r17 = null,
     mtrp_pdcch_legacy_monitoring_r17: ?root.FeatureSetDownlink_v1700_MTRP_PDCCH_legacyMonitoring_r17 = null,
-    mtrp_pdcch_multi_dci_multi_trp_r17: ?FeatureSetDownlink_v1700_MTRP_PDCCH_multiDCI_multiTRP_r17 = null,
-    dynamic_multicast_p_cell_r17: ?FeatureSetDownlink_v1700_DynamicMulticastPCell_r17 = null,
+    mtrp_pdcch_multi_dci_multi_trp_r17: ?FeatureSetDownlink_v1700.MTRP_PDCCH_multiDCI_multiTRP_r17Enum = null,
+    dynamic_multicast_p_cell_r17: ?FeatureSetDownlink_v1700.DynamicMulticastPCell_r17Enum = null,
     mtrp_pdcch_repetition_r17: ?root.FeatureSetDownlink_v1700_MTRP_PDCCH_Repetition_r17 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -58,10 +57,18 @@ pub const FeatureSetDownlink_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -86,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1700) runti
     if (v.scaling_factor_1024_qam_fr1_r17 != null) {
         b.setPath("FeatureSetDownlink_v1700.scalingFactor-1024QAM-FR1-r17");
         if (v.scaling_factor_1024_qam_fr1_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_835: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_835, 3);
         }
@@ -94,14 +100,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1700) runti
     if (v.time_duration_for_qcl_v1710 != null) {
         b.setPath("FeatureSetDownlink_v1700.timeDurationForQCL-v1710");
         if (v.time_duration_for_qcl_v1710) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeatureSetDownlink_v1700_TimeDurationForQCL_v1710(b, &val.*);
         }
     }
     if (v.sfn_scheme_a_r17 != null) {
         b.setPath("FeatureSetDownlink_v1700.sfn-SchemeA-r17");
         if (v.sfn_scheme_a_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_836: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_836, 1);
         }
@@ -109,7 +113,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1700) runti
     if (v.sfn_scheme_a_pdcch_only_r17 != null) {
         b.setPath("FeatureSetDownlink_v1700.sfn-SchemeA-PDCCH-only-r17");
         if (v.sfn_scheme_a_pdcch_only_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_837: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_837, 1);
         }
@@ -117,7 +120,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1700) runti
     if (v.sfn_scheme_a_dynamic_switching_r17 != null) {
         b.setPath("FeatureSetDownlink_v1700.sfn-SchemeA-DynamicSwitching-r17");
         if (v.sfn_scheme_a_dynamic_switching_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_838: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_838, 1);
         }
@@ -125,7 +127,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1700) runti
     if (v.sfn_scheme_a_pdsch_only_r17 != null) {
         b.setPath("FeatureSetDownlink_v1700.sfn-SchemeA-PDSCH-only-r17");
         if (v.sfn_scheme_a_pdsch_only_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_839: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_839, 1);
         }
@@ -133,7 +134,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1700) runti
     if (v.sfn_scheme_b_r17 != null) {
         b.setPath("FeatureSetDownlink_v1700.sfn-SchemeB-r17");
         if (v.sfn_scheme_b_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_840: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_840, 1);
         }
@@ -141,7 +141,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1700) runti
     if (v.sfn_scheme_b_dynamic_switching_r17 != null) {
         b.setPath("FeatureSetDownlink_v1700.sfn-SchemeB-DynamicSwitching-r17");
         if (v.sfn_scheme_b_dynamic_switching_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_841: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_841, 1);
         }
@@ -149,7 +148,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1700) runti
     if (v.sfn_scheme_b_pdsch_only_r17 != null) {
         b.setPath("FeatureSetDownlink_v1700.sfn-SchemeB-PDSCH-only-r17");
         if (v.sfn_scheme_b_pdsch_only_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_842: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_842, 1);
         }
@@ -157,21 +155,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1700) runti
     if (v.mtrp_pdcch_case2_1_span_gap_r17 != null) {
         b.setPath("FeatureSetDownlink_v1700.mTRP-PDCCH-Case2-1SpanGap-r17");
         if (v.mtrp_pdcch_case2_1_span_gap_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeatureSetDownlink_v1700_MTRP_PDCCH_Case2_1SpanGap_r17(b, &val.*);
         }
     }
     if (v.mtrp_pdcch_legacy_monitoring_r17 != null) {
         b.setPath("FeatureSetDownlink_v1700.mTRP-PDCCH-legacyMonitoring-r17");
         if (v.mtrp_pdcch_legacy_monitoring_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeatureSetDownlink_v1700_MTRP_PDCCH_legacyMonitoring_r17(b, &val.*);
         }
     }
     if (v.mtrp_pdcch_multi_dci_multi_trp_r17 != null) {
         b.setPath("FeatureSetDownlink_v1700.mTRP-PDCCH-multiDCI-multiTRP-r17");
         if (v.mtrp_pdcch_multi_dci_multi_trp_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_843: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_843, 1);
         }
@@ -179,7 +174,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1700) runti
     if (v.dynamic_multicast_p_cell_r17 != null) {
         b.setPath("FeatureSetDownlink_v1700.dynamicMulticastPCell-r17");
         if (v.dynamic_multicast_p_cell_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_844: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_844, 1);
         }
@@ -187,7 +181,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1700) runti
     if (v.mtrp_pdcch_repetition_r17 != null) {
         b.setPath("FeatureSetDownlink_v1700.mTRP-PDCCH-Repetition-r17");
         if (v.mtrp_pdcch_repetition_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeatureSetDownlink_v1700_MTRP_PDCCH_Repetition_r17(b, &val.*);
         }
     }
@@ -302,5 +295,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDownlink_v1700 {
 
 pub fn validateImpl(v: *const FeatureSetDownlink_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // LastVisitedEUTRANCellInformation_ExtIEsValue is a CHOICE type for LastVisitedEUTRANCellInformation_ExtIEs values
 pub const LastVisitedEUTRANCellInformation_ExtIEsValue = union(enum) {
     none: void,
-    time_ue_stayed_in_cell_enhanced_granularity: *root.Time_UE_StayedInCell_EnhancedGranularity,
+    time_ue_stayed_in_cell_enhanced_granularity: root.Time_UE_StayedInCell_EnhancedGranularity,
     cause: *root.Cause,
-    last_visited_ps_cell_list: *root.LastVisitedPSCellList,
+    last_visited_ps_cell_list: root.LastVisitedPSCellList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const LastVisitedEUTRANCellInformation_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,13 +66,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LastVisitedEUTRANCellInformatio
     switch (v.*) {
         .none => {},
         .time_ue_stayed_in_cell_enhanced_granularity => |payload| {
-            try internal.encode_Time_UE_StayedInCell_EnhancedGranularity(b, payload);
+            try internal.encode_Time_UE_StayedInCell_EnhancedGranularity(b, &payload);
         },
         .cause => |payload| {
             try internal.encode_Cause(b, payload);
         },
         .last_visited_ps_cell_list => |payload| {
-            try internal.encode_LastVisitedPSCellList(b, payload);
+            try internal.encode_LastVisitedPSCellList(b, &payload);
         },
     }
 }
@@ -76,28 +84,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LastVisitedEUTRANCellInform
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Time_UE_StayedInCell_EnhancedGranularity = undefined;
-            val_tmp = try internal.decode_Time_UE_StayedInCell_EnhancedGranularity(b);
-            const ptr = try b.create(root.Time_UE_StayedInCell_EnhancedGranularity);
-            ptr.* = val_tmp;
-            return .{ .time_ue_stayed_in_cell_enhanced_granularity = ptr };
+            return .{ .time_ue_stayed_in_cell_enhanced_granularity = try internal.decode_Time_UE_StayedInCell_EnhancedGranularity(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(b);
             return .{ .cause = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LastVisitedPSCellList = undefined;
-            val_tmp = try internal.decode_LastVisitedPSCellList(b);
-            const ptr = try b.create(root.LastVisitedPSCellList);
-            ptr.* = val_tmp;
-            return .{ .last_visited_ps_cell_list = ptr };
+            return .{ .last_visited_ps_cell_list = try internal.decode_LastVisitedPSCellList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

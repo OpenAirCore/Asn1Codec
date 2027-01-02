@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // MeasurementPreconfigurationRequired_IEsValue is a CHOICE type for MeasurementPreconfigurationRequired_IEs values
 pub const MeasurementPreconfigurationRequired_IEsValue = union(enum) {
     none: void,
-    trp_prs_information_list: *root.TRP_PRS_Information_List,
+    trp_prs_information_list: root.TRP_PRS_Information_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -35,10 +35,18 @@ pub const MeasurementPreconfigurationRequired_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementPreconfigurationRequ
     switch (v.*) {
         .none => {},
         .trp_prs_information_list => |payload| {
-            try internal.encode_TRP_PRS_Information_List(b, payload);
+            try internal.encode_TRP_PRS_Information_List(b, &payload);
         },
     }
 }
@@ -66,12 +74,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementPreconfiguration
     const idx = try b.decodeEnumerated(1);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TRP_PRS_Information_List = undefined;
-            val_tmp = try internal.decode_TRP_PRS_Information_List(b);
-            const ptr = try b.create(root.TRP_PRS_Information_List);
-            ptr.* = val_tmp;
-            return .{ .trp_prs_information_list = ptr };
+            return .{ .trp_prs_information_list = try internal.decode_TRP_PRS_Information_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

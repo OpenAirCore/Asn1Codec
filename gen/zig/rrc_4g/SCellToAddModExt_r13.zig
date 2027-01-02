@@ -38,10 +38,18 @@ pub const SCellToAddModExt_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,28 +66,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellToAddModExt_r13) runtime.E
     if (v.cell_identification_r13 != null) {
         b.setPath("SCellToAddModExt_r13.cellIdentification-r13");
         if (v.cell_identification_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellToAddModExt_r13_CellIdentification_r13(b, &val.*);
         }
     }
     if (v.radio_resource_config_common_s_cell_r13 != null) {
         b.setPath("SCellToAddModExt_r13.radioResourceConfigCommonSCell-r13");
         if (v.radio_resource_config_common_s_cell_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_RadioResourceConfigCommonSCell_r10(b, &val.*);
         }
     }
     if (v.radio_resource_config_dedicated_s_cell_r13 != null) {
         b.setPath("SCellToAddModExt_r13.radioResourceConfigDedicatedSCell-r13");
         if (v.radio_resource_config_dedicated_s_cell_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_RadioResourceConfigDedicatedSCell_r10(b, &val.*);
         }
     }
     if (v.antenna_info_dedicated_s_cell_r13 != null) {
         b.setPath("SCellToAddModExt_r13.antennaInfoDedicatedSCell-r13");
         if (v.antenna_info_dedicated_s_cell_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_AntennaInfoDedicated_v10i0(b, &val.*);
         }
     }
@@ -126,5 +130,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCellToAddModExt_r13 {
 
 pub fn validateImpl(v: *const SCellToAddModExt_r13) runtime.Error!void {
     _ = v;
-    return;
 }

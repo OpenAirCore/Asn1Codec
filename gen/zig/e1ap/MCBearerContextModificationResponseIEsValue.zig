@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // MCBearerContextModificationResponseIEsValue is a CHOICE type for MCBearerContextModificationResponseIEs values
 pub const MCBearerContextModificationResponseIEsValue = union(enum) {
     none: void,
-    gnb_cu_cp_mbs_e1_ap_id: *root.GNB_CU_CP_MBS_E1AP_ID,
-    gnb_cu_up_mbs_e1_ap_id: *root.GNB_CU_UP_MBS_E1AP_ID,
+    gnb_cu_cp_mbs_e1_ap_id: root.GNB_CU_CP_MBS_E1AP_ID,
+    gnb_cu_up_mbs_e1_ap_id: root.GNB_CU_UP_MBS_E1AP_ID,
     mc_bearer_context_to_modify_response: *root.MCBearerContextToModifyResponse,
     criticality_diagnostics: *root.CriticalityDiagnostics,
 
@@ -38,10 +38,18 @@ pub const MCBearerContextModificationResponseIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,10 +68,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MCBearerContextModificationResp
     switch (v.*) {
         .none => {},
         .gnb_cu_cp_mbs_e1_ap_id => |payload| {
-            try internal.encode_GNB_CU_CP_MBS_E1AP_ID(b, payload);
+            try internal.encode_GNB_CU_CP_MBS_E1AP_ID(b, &payload);
         },
         .gnb_cu_up_mbs_e1_ap_id => |payload| {
-            try internal.encode_GNB_CU_UP_MBS_E1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UP_MBS_E1AP_ID(b, &payload);
         },
         .mc_bearer_context_to_modify_response => |payload| {
             try internal.encode_MCBearerContextToModifyResponse(b, payload);
@@ -81,35 +89,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextModification
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_CP_MBS_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_CP_MBS_E1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_CP_MBS_E1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_cp_mbs_e1_ap_id = ptr };
+            return .{ .gnb_cu_cp_mbs_e1_ap_id = try internal.decode_GNB_CU_CP_MBS_E1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_UP_MBS_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UP_MBS_E1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_UP_MBS_E1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_up_mbs_e1_ap_id = ptr };
+            return .{ .gnb_cu_up_mbs_e1_ap_id = try internal.decode_GNB_CU_UP_MBS_E1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MCBearerContextToModifyResponse = undefined;
-            val_tmp = try internal.decode_MCBearerContextToModifyResponse(b);
             const ptr = try b.create(root.MCBearerContextToModifyResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MCBearerContextToModifyResponse(b);
             return .{ .mc_bearer_context_to_modify_response = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

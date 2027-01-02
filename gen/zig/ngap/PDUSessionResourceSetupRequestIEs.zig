@@ -37,10 +37,18 @@ pub const PDUSessionResourceSetupRequestIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PDUSessionResourceSetupRequestIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupRequestIEs) runtime.Error!void {
     b.setPath("PDUSessionResourceSetupRequestIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupRequestI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AMF_UE_NGAP_ID(child, payload);
+            try internal.encode_AMF_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupRequestI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RAN_UE_NGAP_ID(child, payload);
+            try internal.encode_RAN_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupRequestI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RANPagingPriority(child, payload);
+            try internal.encode_RANPagingPriority(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupRequestI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NAS_PDU(child, payload);
+            try internal.encode_NAS_PDU(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupRequestI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSessionResourceSetupListSUReq(child, payload);
+            try internal.encode_PDUSessionResourceSetupListSUReq(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupRequestI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UESliceMaximumBitRateList(child, payload);
+            try internal.encode_UESliceMaximumBitRateList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -130,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
     var v: PDUSessionResourceSetupRequestIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             b.setPath("PDUSessionResourceSetupRequestIEs.value.AMF_UE_NGAP_ID");
@@ -138,11 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(child);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .amf_ue_ngap_id = ptr };
+            v.value = .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             b.setPath("PDUSessionResourceSetupRequestIEs.value.RAN_UE_NGAP_ID");
@@ -150,11 +154,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(child);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .ran_ue_ngap_id = ptr };
+            v.value = .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_RANPagingPriority => {
             b.setPath("PDUSessionResourceSetupRequestIEs.value.RANPagingPriority");
@@ -162,11 +162,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RANPagingPriority = undefined;
-            val_tmp = try internal.decode_RANPagingPriority(child);
-            const ptr = try b.create(root.RANPagingPriority);
-            ptr.* = val_tmp;
-            v.value = .{ .ran_paging_priority = ptr };
+            v.value = .{ .ran_paging_priority = try internal.decode_RANPagingPriority(child) };
         },
         root.ProtocolIEID_id_NAS_PDU => {
             b.setPath("PDUSessionResourceSetupRequestIEs.value.NAS_PDU");
@@ -174,11 +170,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NAS_PDU = undefined;
-            val_tmp = try internal.decode_NAS_PDU(child);
-            const ptr = try b.create(root.NAS_PDU);
-            ptr.* = val_tmp;
-            v.value = .{ .nas_pdu = ptr };
+            v.value = .{ .nas_pdu = try internal.decode_NAS_PDU(child) };
         },
         root.ProtocolIEID_id_PDUSessionResourceSetupListSUReq => {
             b.setPath("PDUSessionResourceSetupRequestIEs.value.PDUSessionResourceSetupListSUReq");
@@ -186,11 +178,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionResourceSetupListSUReq = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceSetupListSUReq(child);
-            const ptr = try b.create(root.PDUSessionResourceSetupListSUReq);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_session_resource_setup_list_su_req = ptr };
+            v.value = .{ .pdu_session_resource_setup_list_su_req = try internal.decode_PDUSessionResourceSetupListSUReq(child) };
         },
         root.ProtocolIEID_id_UEAggregateMaximumBitRate => {
             b.setPath("PDUSessionResourceSetupRequestIEs.value.UEAggregateMaximumBitRate");
@@ -198,10 +186,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEAggregateMaximumBitRate = undefined;
-            val_tmp = try internal.decode_UEAggregateMaximumBitRate(child);
             const ptr = try b.create(root.UEAggregateMaximumBitRate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEAggregateMaximumBitRate(child);
             v.value = .{ .ue_aggregate_maximum_bit_rate = ptr };
         },
         root.ProtocolIEID_id_UESliceMaximumBitRateList => {
@@ -210,11 +196,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UESliceMaximumBitRateList = undefined;
-            val_tmp = try internal.decode_UESliceMaximumBitRateList(child);
-            const ptr = try b.create(root.UESliceMaximumBitRateList);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_slice_maximum_bit_rate_list = ptr };
+            v.value = .{ .ue_slice_maximum_bit_rate_list = try internal.decode_UESliceMaximumBitRateList(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -228,7 +210,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupRequestIEs) runtime.Error!v
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             switch (v.value) {
                 .amf_ue_ngap_id => |payload| {
-                    internal.validate_AMF_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_AMF_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -238,7 +220,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupRequestIEs) runtime.Error!v
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             switch (v.value) {
                 .ran_ue_ngap_id => |payload| {
-                    internal.validate_RAN_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAN_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -248,7 +230,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupRequestIEs) runtime.Error!v
         root.ProtocolIEID_id_RANPagingPriority => {
             switch (v.value) {
                 .ran_paging_priority => |payload| {
-                    internal.validate_RANPagingPriority(payload) catch return error.ConstraintViolation;
+                    internal.validate_RANPagingPriority(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -258,7 +240,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupRequestIEs) runtime.Error!v
         root.ProtocolIEID_id_NAS_PDU => {
             switch (v.value) {
                 .nas_pdu => |payload| {
-                    internal.validate_NAS_PDU(payload) catch return error.ConstraintViolation;
+                    internal.validate_NAS_PDU(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -268,7 +250,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupRequestIEs) runtime.Error!v
         root.ProtocolIEID_id_PDUSessionResourceSetupListSUReq => {
             switch (v.value) {
                 .pdu_session_resource_setup_list_su_req => |payload| {
-                    internal.validate_PDUSessionResourceSetupListSUReq(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionResourceSetupListSUReq(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -288,7 +270,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupRequestIEs) runtime.Error!v
         root.ProtocolIEID_id_UESliceMaximumBitRateList => {
             switch (v.value) {
                 .ue_slice_maximum_bit_rate_list => |payload| {
-                    internal.validate_UESliceMaximumBitRateList(payload) catch return error.ConstraintViolation;
+                    internal.validate_UESliceMaximumBitRateList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

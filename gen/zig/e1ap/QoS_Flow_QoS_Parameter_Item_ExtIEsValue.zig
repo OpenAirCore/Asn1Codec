@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // QoS_Flow_QoS_Parameter_Item_ExtIEsValue is a CHOICE type for QoS_Flow_QoS_Parameter_Item_ExtIEs values
 pub const QoS_Flow_QoS_Parameter_Item_ExtIEsValue = union(enum) {
     none: void,
-    redundant_qo_s_flow_indicator: *root.RedundantQoSFlowIndicator,
+    redundant_qo_s_flow_indicator: root.RedundantQoSFlowIndicator,
     tsc_traffic_characteristics: *root.TSCTrafficCharacteristics,
     ecn_markingor_congestion_information_reporting_request: *root.ECNMarkingorCongestionInformationReportingRequest,
 
@@ -37,10 +37,18 @@ pub const QoS_Flow_QoS_Parameter_Item_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,7 +66,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoS_Flow_QoS_Parameter_Item_Ext
     switch (v.*) {
         .none => {},
         .redundant_qo_s_flow_indicator => |payload| {
-            try internal.encode_RedundantQoSFlowIndicator(b, payload);
+            try internal.encode_RedundantQoSFlowIndicator(b, &payload);
         },
         .tsc_traffic_characteristics => |payload| {
             try internal.encode_TSCTrafficCharacteristics(b, payload);
@@ -76,27 +84,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoS_Flow_QoS_Parameter_Item
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RedundantQoSFlowIndicator = undefined;
-            val_tmp = try internal.decode_RedundantQoSFlowIndicator(b);
-            const ptr = try b.create(root.RedundantQoSFlowIndicator);
-            ptr.* = val_tmp;
-            return .{ .redundant_qo_s_flow_indicator = ptr };
+            return .{ .redundant_qo_s_flow_indicator = try internal.decode_RedundantQoSFlowIndicator(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TSCTrafficCharacteristics = undefined;
-            val_tmp = try internal.decode_TSCTrafficCharacteristics(b);
             const ptr = try b.create(root.TSCTrafficCharacteristics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TSCTrafficCharacteristics(b);
             return .{ .tsc_traffic_characteristics = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ECNMarkingorCongestionInformationReportingRequest = undefined;
-            val_tmp = try internal.decode_ECNMarkingorCongestionInformationReportingRequest(b);
             const ptr = try b.create(root.ECNMarkingorCongestionInformationReportingRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ECNMarkingorCongestionInformationReportingRequest(b);
             return .{ .ecn_markingor_congestion_information_reporting_request = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

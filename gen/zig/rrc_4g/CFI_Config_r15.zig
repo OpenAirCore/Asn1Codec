@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CFI_Config_r15 is a SEQUENCE type
 pub const CFI_Config_r15 = struct {
@@ -37,10 +36,18 @@ pub const CFI_Config_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,29 +62,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CFI_Config_r15) runtime.Error!v
     if (v.cfi_subframe_non_mbsfn_r15 != null) {
         b.setPath("CFI_Config_r15.cfi-SubframeNonMBSFN-r15");
         if (v.cfi_subframe_non_mbsfn_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 4);
+            try b.encodeConstrainedInt(val.*, 1, 4);
         }
     }
     if (v.cfi_slot_subslot_non_mbsfn_r15 != null) {
         b.setPath("CFI_Config_r15.cfi-SlotSubslotNonMBSFN-r15");
         if (v.cfi_slot_subslot_non_mbsfn_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 3);
+            try b.encodeConstrainedInt(val.*, 1, 3);
         }
     }
     if (v.cfi_subframe_mbsfn_r15 != null) {
         b.setPath("CFI_Config_r15.cfi-SubframeMBSFN-r15");
         if (v.cfi_subframe_mbsfn_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 2);
+            try b.encodeConstrainedInt(val.*, 1, 2);
         }
     }
     if (v.cfi_slot_subslot_mbsfn_r15 != null) {
         b.setPath("CFI_Config_r15.cfi-SlotSubslotMBSFN-r15");
         if (v.cfi_slot_subslot_mbsfn_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 2);
+            try b.encodeConstrainedInt(val.*, 1, 2);
         }
     }
 }
@@ -121,5 +124,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CFI_Config_r15 {
 
 pub fn validateImpl(v: *const CFI_Config_r15) runtime.Error!void {
     _ = v;
-    return;
 }

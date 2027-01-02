@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11_SubbandCQI_r11_PeriodicityFactor_r11 = enum(i64) { n2 = 0, n4 = 1, };
 
 // CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11_SubbandCQI_r11 is a SEQUENCE type
 pub const CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11_SubbandCQI_r11 = struct {
+    pub const PeriodicityFactor_r11Enum = enum(i64) { n2 = 0, n4 = 1, };
     k: i64 = 0,
-    periodicity_factor_r11: CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11_SubbandCQI_r11_PeriodicityFactor_r11 = @as(CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11_SubbandCQI_r11_PeriodicityFactor_r11, .n2),
+    periodicity_factor_r11: CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11_SubbandCQI_r11.PeriodicityFactor_r11Enum = .n2,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +35,18 @@ pub const CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11_SubbandC
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +55,7 @@ pub const CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11_SubbandC
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11_SubbandCQI_r11) runtime.Error!void {
     b.setPath("CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11_SubbandCQI_r11");
     b.setPath("CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11_SubbandCQI_r11.k");
-    try b.encodeConstrainedInt(@as(i64, v.k), 1, 4);
+    try b.encodeConstrainedInt(v.k, 1, 4);
     b.setPath("CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11_SubbandCQI_r11.periodicityFactor-r11");
     const _enum_int_2033: i64 = @intFromEnum(v.periodicity_factor_r11);
     try b.encodeEnumerated(_enum_int_2033, 2);
@@ -70,5 +76,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportPeriodicProcExt_r
 
 pub fn validateImpl(v: *const CQI_ReportPeriodicProcExt_r11_Cqi_FormatIndicatorPeriodic_r11_SubbandCQI_r11) runtime.Error!void {
     _ = v;
-    return;
 }

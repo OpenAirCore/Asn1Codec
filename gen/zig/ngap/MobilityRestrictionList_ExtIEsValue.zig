@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // MobilityRestrictionList_ExtIEsValue is a CHOICE type for MobilityRestrictionList_ExtIEs values
 pub const MobilityRestrictionList_ExtIEsValue = union(enum) {
     none: void,
-    plmn_identity: *root.PLMNIdentity,
-    cn_type_restrictions_for_serving: *root.CNTypeRestrictionsForServing,
-    cn_type_restrictions_for_equivalent: *root.CNTypeRestrictionsForEquivalent,
+    plmn_identity: root.PLMNIdentity,
+    cn_type_restrictions_for_serving: root.CNTypeRestrictionsForServing,
+    cn_type_restrictions_for_equivalent: root.CNTypeRestrictionsForEquivalent,
     npn_mobility_information: *root.NPN_MobilityInformation,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +38,18 @@ pub const MobilityRestrictionList_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,13 +68,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityRestrictionList_ExtIEsV
     switch (v.*) {
         .none => {},
         .plmn_identity => |payload| {
-            try internal.encode_PLMNIdentity(b, payload);
+            try internal.encode_PLMNIdentity(b, &payload);
         },
         .cn_type_restrictions_for_serving => |payload| {
-            try internal.encode_CNTypeRestrictionsForServing(b, payload);
+            try internal.encode_CNTypeRestrictionsForServing(b, &payload);
         },
         .cn_type_restrictions_for_equivalent => |payload| {
-            try internal.encode_CNTypeRestrictionsForEquivalent(b, payload);
+            try internal.encode_CNTypeRestrictionsForEquivalent(b, &payload);
         },
         .npn_mobility_information => |payload| {
             try internal.encode_NPN_MobilityInformation(b, payload);
@@ -81,35 +89,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityRestrictionList_Ext
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PLMNIdentity = undefined;
-            val_tmp = try internal.decode_PLMNIdentity(b);
-            const ptr = try b.create(root.PLMNIdentity);
-            ptr.* = val_tmp;
-            return .{ .plmn_identity = ptr };
+            return .{ .plmn_identity = try internal.decode_PLMNIdentity(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CNTypeRestrictionsForServing = undefined;
-            val_tmp = try internal.decode_CNTypeRestrictionsForServing(b);
-            const ptr = try b.create(root.CNTypeRestrictionsForServing);
-            ptr.* = val_tmp;
-            return .{ .cn_type_restrictions_for_serving = ptr };
+            return .{ .cn_type_restrictions_for_serving = try internal.decode_CNTypeRestrictionsForServing(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CNTypeRestrictionsForEquivalent = undefined;
-            val_tmp = try internal.decode_CNTypeRestrictionsForEquivalent(b);
-            const ptr = try b.create(root.CNTypeRestrictionsForEquivalent);
-            ptr.* = val_tmp;
-            return .{ .cn_type_restrictions_for_equivalent = ptr };
+            return .{ .cn_type_restrictions_for_equivalent = try internal.decode_CNTypeRestrictionsForEquivalent(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NPN_MobilityInformation = undefined;
-            val_tmp = try internal.decode_NPN_MobilityInformation(b);
             const ptr = try b.create(root.NPN_MobilityInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NPN_MobilityInformation(b);
             return .{ .npn_mobility_information = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

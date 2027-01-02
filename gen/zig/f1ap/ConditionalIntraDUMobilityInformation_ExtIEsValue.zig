@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // ConditionalIntraDUMobilityInformation_ExtIEsValue is a CHOICE type for ConditionalIntraDUMobilityInformation_ExtIEs values
 pub const ConditionalIntraDUMobilityInformation_ExtIEsValue = union(enum) {
     none: void,
-    cho_probability: *root.CHO_Probability,
-    scpac_request: *root.SCPAC_Request,
-    s_cpac_lower_layer_reference_config_request: *root.S_CPACLowerLayerReferenceConfigRequest,
+    cho_probability: root.CHO_Probability,
+    scpac_request: root.SCPAC_Request,
+    s_cpac_lower_layer_reference_config_request: root.S_CPACLowerLayerReferenceConfigRequest,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const ConditionalIntraDUMobilityInformation_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,13 +66,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConditionalIntraDUMobilityInfor
     switch (v.*) {
         .none => {},
         .cho_probability => |payload| {
-            try internal.encode_CHO_Probability(b, payload);
+            try internal.encode_CHO_Probability(b, &payload);
         },
         .scpac_request => |payload| {
-            try internal.encode_SCPAC_Request(b, payload);
+            try internal.encode_SCPAC_Request(b, &payload);
         },
         .s_cpac_lower_layer_reference_config_request => |payload| {
-            try internal.encode_S_CPACLowerLayerReferenceConfigRequest(b, payload);
+            try internal.encode_S_CPACLowerLayerReferenceConfigRequest(b, &payload);
         },
     }
 }
@@ -76,28 +84,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConditionalIntraDUMobilityI
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CHO_Probability = undefined;
-            val_tmp = try internal.decode_CHO_Probability(b);
-            const ptr = try b.create(root.CHO_Probability);
-            ptr.* = val_tmp;
-            return .{ .cho_probability = ptr };
+            return .{ .cho_probability = try internal.decode_CHO_Probability(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SCPAC_Request = undefined;
-            val_tmp = try internal.decode_SCPAC_Request(b);
-            const ptr = try b.create(root.SCPAC_Request);
-            ptr.* = val_tmp;
-            return .{ .scpac_request = ptr };
+            return .{ .scpac_request = try internal.decode_SCPAC_Request(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.S_CPACLowerLayerReferenceConfigRequest = undefined;
-            val_tmp = try internal.decode_S_CPACLowerLayerReferenceConfigRequest(b);
-            const ptr = try b.create(root.S_CPACLowerLayerReferenceConfigRequest);
-            ptr.* = val_tmp;
-            return .{ .s_cpac_lower_layer_reference_config_request = ptr };
+            return .{ .s_cpac_lower_layer_reference_config_request = try internal.decode_S_CPACLowerLayerReferenceConfigRequest(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

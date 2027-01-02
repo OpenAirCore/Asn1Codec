@@ -3,21 +3,19 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel1 = enum(i64) { n1 = 0, n2 = 1, };
-pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel2 = enum(i64) { n1 = 0, n2 = 1, };
-pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel4 = enum(i64) { n1 = 0, n2 = 1, };
-pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel8 = enum(i64) { n1 = 0, n2 = 1, };
-pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel16 = enum(i64) { n1 = 0, n2 = 1, };
 
 // SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI is a SEQUENCE type
 pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI = struct {
-    aggregation_level1: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel1 = null,
-    aggregation_level2: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel2 = null,
-    aggregation_level4: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel4 = null,
-    aggregation_level8: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel8 = null,
-    aggregation_level16: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel16 = null,
+    pub const AggregationLevel1Enum = enum(i64) { n1 = 0, n2 = 1, };
+    pub const AggregationLevel2Enum = enum(i64) { n1 = 0, n2 = 1, };
+    pub const AggregationLevel4Enum = enum(i64) { n1 = 0, n2 = 1, };
+    pub const AggregationLevel8Enum = enum(i64) { n1 = 0, n2 = 1, };
+    pub const AggregationLevel16Enum = enum(i64) { n1 = 0, n2 = 1, };
+    aggregation_level1: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.AggregationLevel1Enum = null,
+    aggregation_level2: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.AggregationLevel2Enum = null,
+    aggregation_level4: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.AggregationLevel4Enum = null,
+    aggregation_level8: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.AggregationLevel8Enum = null,
+    aggregation_level16: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.AggregationLevel16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +42,18 @@ pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI = 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace_SearchSpaceType_Com
     if (v.aggregation_level1 != null) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel1");
         if (v.aggregation_level1) |*val| {
-            runtime.ignore(val);
             const _enum_int_2435: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2435, 2);
         }
@@ -71,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace_SearchSpaceType_Com
     if (v.aggregation_level2 != null) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel2");
         if (v.aggregation_level2) |*val| {
-            runtime.ignore(val);
             const _enum_int_2436: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2436, 2);
         }
@@ -79,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace_SearchSpaceType_Com
     if (v.aggregation_level4 != null) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel4");
         if (v.aggregation_level4) |*val| {
-            runtime.ignore(val);
             const _enum_int_2437: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2437, 2);
         }
@@ -87,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace_SearchSpaceType_Com
     if (v.aggregation_level8 != null) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel8");
         if (v.aggregation_level8) |*val| {
-            runtime.ignore(val);
             const _enum_int_2438: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2438, 2);
         }
@@ -95,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace_SearchSpaceType_Com
     if (v.aggregation_level16 != null) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel16");
         if (v.aggregation_level16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2439: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2439, 2);
         }
@@ -148,5 +149,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpace_SearchSpaceType
 
 pub fn validateImpl(v: *const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI) runtime.Error!void {
     _ = v;
-    return;
 }

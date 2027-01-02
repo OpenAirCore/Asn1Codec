@@ -44,25 +44,22 @@ pub const Velocity = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn VelocityVariantIndex(v: *const Velocity) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .horizontal_velocity => 0,
-        .horizontal_with_vertical_velocity => 1,
-        .horizontal_velocity_with_uncertainty => 2,
-        .horizontal_with_vertical_velocity_and_uncertainty => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Velocity) runtime.Error!void {
     b.setPath("Velocity");
@@ -75,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Velocity) runtime.Error!void {
             return;
         },
         .horizontal_velocity => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 4);
             b.setPath("Velocity.horizontalVelocity");
@@ -83,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Velocity) runtime.Error!void {
             return;
         },
         .horizontal_with_vertical_velocity => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 4);
             b.setPath("Velocity.horizontalWithVerticalVelocity");
@@ -91,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Velocity) runtime.Error!void {
             return;
         },
         .horizontal_velocity_with_uncertainty => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 4);
             b.setPath("Velocity.horizontalVelocityWithUncertainty");
@@ -99,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Velocity) runtime.Error!void {
             return;
         },
         .horizontal_with_vertical_velocity_and_uncertainty => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 4);
             b.setPath("Velocity.horizontalWithVerticalVelocityAndUncertainty");
@@ -123,32 +116,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Velocity {
     switch (idx) {
         0 => {
             b.setPath("Velocity.horizontalVelocity");
-            var _val: root.HorizontalVelocity = undefined;
-            _val = try internal.decode_HorizontalVelocity(b);
+            const _val = try internal.decode_HorizontalVelocity(b);
             const _ptr = try b.create(root.HorizontalVelocity);
             _ptr.* = _val;
             return .{ .horizontal_velocity = _ptr };
         },
         1 => {
             b.setPath("Velocity.horizontalWithVerticalVelocity");
-            var _val: root.HorizontalWithVerticalVelocity = undefined;
-            _val = try internal.decode_HorizontalWithVerticalVelocity(b);
+            const _val = try internal.decode_HorizontalWithVerticalVelocity(b);
             const _ptr = try b.create(root.HorizontalWithVerticalVelocity);
             _ptr.* = _val;
             return .{ .horizontal_with_vertical_velocity = _ptr };
         },
         2 => {
             b.setPath("Velocity.horizontalVelocityWithUncertainty");
-            var _val: root.HorizontalVelocityWithUncertainty = undefined;
-            _val = try internal.decode_HorizontalVelocityWithUncertainty(b);
+            const _val = try internal.decode_HorizontalVelocityWithUncertainty(b);
             const _ptr = try b.create(root.HorizontalVelocityWithUncertainty);
             _ptr.* = _val;
             return .{ .horizontal_velocity_with_uncertainty = _ptr };
         },
         3 => {
             b.setPath("Velocity.horizontalWithVerticalVelocityAndUncertainty");
-            var _val: root.HorizontalWithVerticalVelocityAndUncertainty = undefined;
-            _val = try internal.decode_HorizontalWithVerticalVelocityAndUncertainty(b);
+            const _val = try internal.decode_HorizontalWithVerticalVelocityAndUncertainty(b);
             const _ptr = try b.create(root.HorizontalWithVerticalVelocityAndUncertainty);
             _ptr.* = _val;
             return .{ .horizontal_with_vertical_velocity_and_uncertainty = _ptr };

@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const LogMeasInfo_r10_InDeviceCoexDetected_r13 = enum(i64) { true = 0, };
-pub const LogMeasInfo_r10_AnyCellSelectionDetected_r15 = enum(i64) { true = 0, };
-
 // LogMeasInfo_r10 is a SEQUENCE type
 pub const LogMeasInfo_r10 = struct {
+    pub const InDeviceCoexDetected_r13Enum = enum(i64) { true = 0, };
+    pub const AnyCellSelectionDetected_r15Enum = enum(i64) { true = 0, };
     location_info_r10: ?root.LocationInfo_r10 = null,
     relative_time_stamp_r10: i64 = 0,
     serv_cell_identity_r10: root.CellGlobalIdEUTRA = .{},
@@ -20,11 +19,11 @@ pub const LogMeasInfo_r10 = struct {
     meas_result_serv_cell_v1250: ?root.RSRQ_Range_v1250 = null,
     serv_cell_rsrq_type_r12: ?root.RSRQ_Type_r12 = null,
     meas_result_list_eutra_v1250: ?root.MeasResultList2EUTRA_v1250 = null,
-    in_device_coex_detected_r13: ?LogMeasInfo_r10_InDeviceCoexDetected_r13 = null,
+    in_device_coex_detected_r13: ?LogMeasInfo_r10.InDeviceCoexDetected_r13Enum = null,
     meas_result_serv_cell_v1360: ?root.RSRP_Range_v1360 = null,
     log_meas_result_list_bt_r15: ?root.LogMeasResultListBT_r15 = null,
     log_meas_result_list_wlan_r15: ?root.LogMeasResultListWLAN_r15 = null,
-    any_cell_selection_detected_r15: ?LogMeasInfo_r10_AnyCellSelectionDetected_r15 = null,
+    any_cell_selection_detected_r15: ?LogMeasInfo_r10.AnyCellSelectionDetected_r15Enum = null,
     meas_result_list_nr_r16: ?root.MeasResultCellListNR_r15 = null,
     meas_result_list_nr_v1640: ?root.LogMeasInfo_r10_MeasResultListNR_v1640 = null,
     meas_result_list_ext_nr_r16: ?root.MeasResultFreqListNR_r16 = null,
@@ -58,10 +57,18 @@ pub const LogMeasInfo_r10 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -90,12 +97,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10) runtime.Error!
     if (v.location_info_r10 != null) {
         b.setPath("LogMeasInfo_r10.locationInfo-r10");
         if (v.location_info_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_LocationInfo_r10(b, &val.*);
         }
     }
     b.setPath("LogMeasInfo_r10.relativeTimeStamp-r10");
-    try b.encodeConstrainedInt(@as(i64, v.relative_time_stamp_r10), 0, 7200);
+    try b.encodeConstrainedInt(v.relative_time_stamp_r10, 0, 7200);
     b.setPath("LogMeasInfo_r10.servCellIdentity-r10");
     try internal.encode_CellGlobalIdEUTRA(b, &v.serv_cell_identity_r10);
     b.setPath("LogMeasInfo_r10.measResultServCell-r10");
@@ -103,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10) runtime.Error!
     if (v.meas_result_neigh_cells_r10 != null) {
         b.setPath("LogMeasInfo_r10.measResultNeighCells-r10");
         if (v.meas_result_neigh_cells_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_LogMeasInfo_r10_MeasResultNeighCells_r10(b, &val.*);
         }
     }
@@ -111,7 +116,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10) runtime.Error!
         var ext_count: usize = 9;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -119,8 +126,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10) runtime.Error!
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -133,7 +138,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10) runtime.Error!
             if (v.meas_result_list_eutra_v1090 != null) {
                 group_payload_0.setPath("LogMeasInfo_r10.measResultListEUTRA-v1090");
                 if (v.meas_result_list_eutra_v1090) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultList2EUTRA_v9e0(group_payload_0, &val.*);
                 }
             }
@@ -157,28 +161,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10) runtime.Error!
             if (v.meas_result_list_mbsfn_r12 != null) {
                 group_payload_1.setPath("LogMeasInfo_r10.measResultListMBSFN-r12");
                 if (v.meas_result_list_mbsfn_r12) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultListMBSFN_r12(group_payload_1, &val.*);
                 }
             }
             if (v.meas_result_serv_cell_v1250 != null) {
                 group_payload_1.setPath("LogMeasInfo_r10.measResultServCell-v1250");
                 if (v.meas_result_serv_cell_v1250) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RSRQ_Range_v1250(group_payload_1, &val.*);
                 }
             }
             if (v.serv_cell_rsrq_type_r12 != null) {
                 group_payload_1.setPath("LogMeasInfo_r10.servCellRSRQ-Type-r12");
                 if (v.serv_cell_rsrq_type_r12) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RSRQ_Type_r12(group_payload_1, &val.*);
                 }
             }
             if (v.meas_result_list_eutra_v1250 != null) {
                 group_payload_1.setPath("LogMeasInfo_r10.measResultListEUTRA-v1250");
                 if (v.meas_result_list_eutra_v1250) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultList2EUTRA_v1250(group_payload_1, &val.*);
                 }
             }
@@ -199,7 +199,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10) runtime.Error!
             if (v.in_device_coex_detected_r13 != null) {
                 group_payload_2.setPath("LogMeasInfo_r10.inDeviceCoexDetected-r13");
                 if (v.in_device_coex_detected_r13) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_199: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_199, 1);
                 }
@@ -221,7 +220,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10) runtime.Error!
             if (v.meas_result_serv_cell_v1360 != null) {
                 group_payload_3.setPath("LogMeasInfo_r10.measResultServCell-v1360");
                 if (v.meas_result_serv_cell_v1360) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RSRP_Range_v1360(group_payload_3, &val.*);
                 }
             }
@@ -243,14 +241,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10) runtime.Error!
             if (v.log_meas_result_list_bt_r15 != null) {
                 group_payload_4.setPath("LogMeasInfo_r10.logMeasResultListBT-r15");
                 if (v.log_meas_result_list_bt_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_LogMeasResultListBT_r15(group_payload_4, &val.*);
                 }
             }
             if (v.log_meas_result_list_wlan_r15 != null) {
                 group_payload_4.setPath("LogMeasInfo_r10.logMeasResultListWLAN-r15");
                 if (v.log_meas_result_list_wlan_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_LogMeasResultListWLAN_r15(group_payload_4, &val.*);
                 }
             }
@@ -271,7 +267,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10) runtime.Error!
             if (v.any_cell_selection_detected_r15 != null) {
                 group_payload_5.setPath("LogMeasInfo_r10.anyCellSelectionDetected-r15");
                 if (v.any_cell_selection_detected_r15) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_200: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_200, 1);
                 }
@@ -293,7 +288,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10) runtime.Error!
             if (v.meas_result_list_nr_r16 != null) {
                 group_payload_6.setPath("LogMeasInfo_r10.measResultListNR-r16");
                 if (v.meas_result_list_nr_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultCellListNR_r15(group_payload_6, &val.*);
                 }
             }
@@ -315,14 +309,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10) runtime.Error!
             if (v.meas_result_list_nr_v1640 != null) {
                 group_payload_7.setPath("LogMeasInfo_r10.measResultListNR-v1640");
                 if (v.meas_result_list_nr_v1640) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_LogMeasInfo_r10_MeasResultListNR_v1640(group_payload_7, &val.*);
                 }
             }
             if (v.meas_result_list_ext_nr_r16 != null) {
                 group_payload_7.setPath("LogMeasInfo_r10.measResultListExtNR-r16");
                 if (v.meas_result_list_ext_nr_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasResultFreqListNR_r16(group_payload_7, &val.*);
                 }
             }
@@ -343,7 +335,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10) runtime.Error!
             if (v.uncom_bar_pre_meas_result_r17 != null) {
                 group_payload_8.setPath("LogMeasInfo_r10.uncomBarPreMeasResult-r17");
                 if (v.uncom_bar_pre_meas_result_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_8.encodeOctetString(val.*, 0, -1);
                 }
             }
@@ -415,7 +406,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LogMeasInfo_r10 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -554,5 +545,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LogMeasInfo_r10 {
 
 pub fn validateImpl(v: *const LogMeasInfo_r10) runtime.Error!void {
     _ = v;
-    return;
 }

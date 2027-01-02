@@ -36,10 +36,18 @@ pub const CFR_ConfigMCCH_MTCH_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,21 +61,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CFR_ConfigMCCH_MTCH_r17) runtim
     if (v.location_and_bandwidth_broadcast_r17 != null) {
         b.setPath("CFR_ConfigMCCH_MTCH_r17.locationAndBandwidthBroadcast-r17");
         if (v.location_and_bandwidth_broadcast_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_LocationAndBandwidthBroadcast_r17(b, &val.*);
         }
     }
     if (v.pdsch_config_mcch_r17 != null) {
         b.setPath("CFR_ConfigMCCH_MTCH_r17.pdsch-ConfigMCCH-r17");
         if (v.pdsch_config_mcch_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDSCH_ConfigBroadcast_r17(b, &val.*);
         }
     }
     if (v.common_control_resource_set_ext_r17 != null) {
         b.setPath("CFR_ConfigMCCH_MTCH_r17.commonControlResourceSetExt-r17");
         if (v.common_control_resource_set_ext_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_ControlResourceSet(b, &val.*);
         }
     }
@@ -105,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CFR_ConfigMCCH_MTCH_r17 {
 
 pub fn validateImpl(v: *const CFR_ConfigMCCH_MTCH_r17) runtime.Error!void {
     _ = v;
-    return;
 }

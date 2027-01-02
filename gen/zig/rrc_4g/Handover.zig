@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const Handover_TargetRAT_Type = enum(i64) { utra = 0, geran = 1, cdma2000_1_xrtt = 2, cdma2000_hrpd = 3, nr = 4, eutra = 5, spare2 = 6, spare1 = 7, _, };
-
 // Handover is a SEQUENCE type
 pub const Handover = struct {
-    target_rat_type: Handover_TargetRAT_Type = @as(Handover_TargetRAT_Type, .utra),
+    pub const TargetRAT_TypeEnum = enum(i64) { utra = 0, geran = 1, cdma2000_1_xrtt = 2, cdma2000_hrpd = 3, nr = 4, eutra = 5, spare2 = 6, spare1 = 7, _, };
+    target_rat_type: Handover.TargetRAT_TypeEnum = .utra,
     target_rat_message_container: []u8 = &.{},
     nas_security_param_from_eutra: ?[]u8 = null,
     system_information: ?root.SI_OrPSI_GERAN = null,
@@ -39,10 +38,18 @@ pub const Handover = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,14 +73,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Handover) runtime.Error!void {
     if (v.nas_security_param_from_eutra != null) {
         b.setPath("Handover.nas-SecurityParamFromEUTRA");
         if (v.nas_security_param_from_eutra) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 1, 1);
         }
     }
     if (v.system_information != null) {
         b.setPath("Handover.systemInformation");
         if (v.system_information) |*val| {
-            runtime.ignore(val);
             try internal.encode_SI_OrPSI_GERAN(b, &val.*);
         }
     }
@@ -115,5 +120,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Handover {
 
 pub fn validateImpl(v: *const Handover) runtime.Error!void {
     _ = v;
-    return;
 }

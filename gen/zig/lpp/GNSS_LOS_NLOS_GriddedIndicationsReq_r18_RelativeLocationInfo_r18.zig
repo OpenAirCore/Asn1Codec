@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18_Inside_r18 = enum(i64) { upper_left = 0, upper_right = 1, lower_left = 2, lower_right = 3, _, };
-pub const GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18_Outside_r18 = enum(i64) { north = 0, west = 1, south = 2, east = 3, above = 4, below = 5, _, };
 
 // GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18 is a CHOICE type
 pub const GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18 = union(enum) {
+    pub const Inside_r18Enum = enum(i64) { upper_left = 0, upper_right = 1, lower_left = 2, lower_right = 3, _, };
+    pub const Outside_r18Enum = enum(i64) { north = 0, west = 1, south = 2, east = 3, above = 4, below = 5, _, };
     none: void,
-    inside_r18: GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18_Inside_r18,
-    outside_r18: GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18_Outside_r18,
+    inside_r18: GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18.Inside_r18Enum,
+    outside_r18: GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18.Outside_r18Enum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,29 +37,28 @@ pub const GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18 = uni
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18VariantIndex(v: *const GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .inside_r18 => 0,
-        .outside_r18 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18) runtime.Error!void {
     b.setPath("GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .inside_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18.inside-r18");
             const _enum_int_863: i64 = @intFromEnum(payload);
@@ -75,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_LOS_NLOS_GriddedIndication
             return;
         },
         .outside_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18.outside-r18");
             const _enum_int_864: i64 = @intFromEnum(payload);
@@ -99,7 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_LOS_NLOS_GriddedIndica
     switch (idx) {
         0 => {
             b.setPath("GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18.inside-r18");
-            var _val: GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18_Inside_r18 = undefined;
+            var _val: GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18.Inside_r18Enum = undefined;
             const _ext_val_865 = try b.decodeBoolean();
             if (_ext_val_865) {
                 const _ns_val_866 = try b.decodeNormallySmallLength();
@@ -112,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_LOS_NLOS_GriddedIndica
         },
         1 => {
             b.setPath("GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18.outside-r18");
-            var _val: GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18_Outside_r18 = undefined;
+            var _val: GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18.Outside_r18Enum = undefined;
             const _ext_val_868 = try b.decodeBoolean();
             if (_ext_val_868) {
                 const _ns_val_869 = try b.decodeNormallySmallLength();

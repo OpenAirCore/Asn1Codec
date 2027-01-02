@@ -5,39 +5,38 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_NR_Capability_v1610_InDeviceCoexInd_r16 = enum(i64) { supported = 0, };
-pub const UE_NR_Capability_v1610_Dl_DedicatedMessageSegmentation_r16 = enum(i64) { supported = 0, };
-pub const UE_NR_Capability_v1610_Bh_RLF_Indication_r16 = enum(i64) { supported = 0, };
-pub const UE_NR_Capability_v1610_DirectSN_AdditionFirstRRC_IAB_r16 = enum(i64) { supported = 0, };
-pub const UE_NR_Capability_v1610_ReferenceTimeProvision_r16 = enum(i64) { supported = 0, };
-pub const UE_NR_Capability_v1610_McgRLF_RecoveryViaSCG_r16 = enum(i64) { supported = 0, };
-pub const UE_NR_Capability_v1610_ResumeWithStoredMCG_SCells_r16 = enum(i64) { supported = 0, };
-pub const UE_NR_Capability_v1610_ResumeWithStoredSCG_r16 = enum(i64) { supported = 0, };
-pub const UE_NR_Capability_v1610_ResumeWithSCG_Config_r16 = enum(i64) { supported = 0, };
-pub const UE_NR_Capability_v1610_OnDemandSIB_Connected_r16 = enum(i64) { supported = 0, };
-
 // UE_NR_Capability_v1610 is a SEQUENCE type
 pub const UE_NR_Capability_v1610 = struct {
-    in_device_coex_ind_r16: ?UE_NR_Capability_v1610_InDeviceCoexInd_r16 = null,
-    dl_dedicated_message_segmentation_r16: ?UE_NR_Capability_v1610_Dl_DedicatedMessageSegmentation_r16 = null,
+    pub const InDeviceCoexInd_r16Enum = enum(i64) { supported = 0, };
+    pub const Dl_DedicatedMessageSegmentation_r16Enum = enum(i64) { supported = 0, };
+    pub const Bh_RLF_Indication_r16Enum = enum(i64) { supported = 0, };
+    pub const DirectSN_AdditionFirstRRC_IAB_r16Enum = enum(i64) { supported = 0, };
+    pub const ReferenceTimeProvision_r16Enum = enum(i64) { supported = 0, };
+    pub const McgRLF_RecoveryViaSCG_r16Enum = enum(i64) { supported = 0, };
+    pub const ResumeWithStoredMCG_SCells_r16Enum = enum(i64) { supported = 0, };
+    pub const ResumeWithStoredSCG_r16Enum = enum(i64) { supported = 0, };
+    pub const ResumeWithSCG_Config_r16Enum = enum(i64) { supported = 0, };
+    pub const OnDemandSIB_Connected_r16Enum = enum(i64) { supported = 0, };
+    in_device_coex_ind_r16: ?UE_NR_Capability_v1610.InDeviceCoexInd_r16Enum = null,
+    dl_dedicated_message_segmentation_r16: ?UE_NR_Capability_v1610.Dl_DedicatedMessageSegmentation_r16Enum = null,
     nrdc_parameters_v1610: ?root.NRDC_Parameters_v1610 = null,
     pow_sav_parameters_r16: ?root.PowSav_Parameters_r16 = null,
     fr1_add_ue_nr_capabilities_v1610: ?root.UE_NR_CapabilityAddFRX_Mode_v1610 = null,
     fr2_add_ue_nr_capabilities_v1610: ?root.UE_NR_CapabilityAddFRX_Mode_v1610 = null,
-    bh_rlf_indication_r16: ?UE_NR_Capability_v1610_Bh_RLF_Indication_r16 = null,
-    direct_sn_addition_first_rrc_iab_r16: ?UE_NR_Capability_v1610_DirectSN_AdditionFirstRRC_IAB_r16 = null,
+    bh_rlf_indication_r16: ?UE_NR_Capability_v1610.Bh_RLF_Indication_r16Enum = null,
+    direct_sn_addition_first_rrc_iab_r16: ?UE_NR_Capability_v1610.DirectSN_AdditionFirstRRC_IAB_r16Enum = null,
     bap_parameters_r16: ?root.BAP_Parameters_r16 = null,
-    reference_time_provision_r16: ?UE_NR_Capability_v1610_ReferenceTimeProvision_r16 = null,
+    reference_time_provision_r16: ?UE_NR_Capability_v1610.ReferenceTimeProvision_r16Enum = null,
     sidelink_parameters_r16: ?root.SidelinkParameters_r16 = null,
     high_speed_parameters_r16: ?root.HighSpeedParameters_r16 = null,
     mac_parameters_v1610: ?root.MAC_Parameters_v1610 = null,
-    mcg_rlf_recovery_via_scg_r16: ?UE_NR_Capability_v1610_McgRLF_RecoveryViaSCG_r16 = null,
-    resume_with_stored_mcg_s_cells_r16: ?UE_NR_Capability_v1610_ResumeWithStoredMCG_SCells_r16 = null,
-    resume_with_stored_scg_r16: ?UE_NR_Capability_v1610_ResumeWithStoredSCG_r16 = null,
-    resume_with_scg_config_r16: ?UE_NR_Capability_v1610_ResumeWithSCG_Config_r16 = null,
+    mcg_rlf_recovery_via_scg_r16: ?UE_NR_Capability_v1610.McgRLF_RecoveryViaSCG_r16Enum = null,
+    resume_with_stored_mcg_s_cells_r16: ?UE_NR_Capability_v1610.ResumeWithStoredMCG_SCells_r16Enum = null,
+    resume_with_stored_scg_r16: ?UE_NR_Capability_v1610.ResumeWithStoredSCG_r16Enum = null,
+    resume_with_scg_config_r16: ?UE_NR_Capability_v1610.ResumeWithSCG_Config_r16Enum = null,
     ue_based_perf_meas_parameters_r16: ?root.UE_BasedPerfMeas_Parameters_r16 = null,
     son_parameters_r16: ?root.SON_Parameters_r16 = null,
-    on_demand_sib_connected_r16: ?UE_NR_Capability_v1610_OnDemandSIB_Connected_r16 = null,
+    on_demand_sib_connected_r16: ?UE_NR_Capability_v1610.OnDemandSIB_Connected_r16Enum = null,
     non_critical_extension: ?root.UE_NR_Capability_v1640 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -65,10 +64,18 @@ pub const UE_NR_Capability_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -100,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1610) runtime
     if (v.in_device_coex_ind_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.inDeviceCoexInd-r16");
         if (v.in_device_coex_ind_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1675: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1675, 1);
         }
@@ -108,7 +114,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1610) runtime
     if (v.dl_dedicated_message_segmentation_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.dl-DedicatedMessageSegmentation-r16");
         if (v.dl_dedicated_message_segmentation_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1676: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1676, 1);
         }
@@ -116,35 +121,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1610) runtime
     if (v.nrdc_parameters_v1610 != null) {
         b.setPath("UE_NR_Capability_v1610.nrdc-Parameters-v1610");
         if (v.nrdc_parameters_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_NRDC_Parameters_v1610(b, &val.*);
         }
     }
     if (v.pow_sav_parameters_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.powSav-Parameters-r16");
         if (v.pow_sav_parameters_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_PowSav_Parameters_r16(b, &val.*);
         }
     }
     if (v.fr1_add_ue_nr_capabilities_v1610 != null) {
         b.setPath("UE_NR_Capability_v1610.fr1-Add-UE-NR-Capabilities-v1610");
         if (v.fr1_add_ue_nr_capabilities_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_CapabilityAddFRX_Mode_v1610(b, &val.*);
         }
     }
     if (v.fr2_add_ue_nr_capabilities_v1610 != null) {
         b.setPath("UE_NR_Capability_v1610.fr2-Add-UE-NR-Capabilities-v1610");
         if (v.fr2_add_ue_nr_capabilities_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_CapabilityAddFRX_Mode_v1610(b, &val.*);
         }
     }
     if (v.bh_rlf_indication_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.bh-RLF-Indication-r16");
         if (v.bh_rlf_indication_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1677: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1677, 1);
         }
@@ -152,7 +152,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1610) runtime
     if (v.direct_sn_addition_first_rrc_iab_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.directSN-AdditionFirstRRC-IAB-r16");
         if (v.direct_sn_addition_first_rrc_iab_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1678: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1678, 1);
         }
@@ -160,14 +159,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1610) runtime
     if (v.bap_parameters_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.bap-Parameters-r16");
         if (v.bap_parameters_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_BAP_Parameters_r16(b, &val.*);
         }
     }
     if (v.reference_time_provision_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.referenceTimeProvision-r16");
         if (v.reference_time_provision_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1679: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1679, 1);
         }
@@ -175,28 +172,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1610) runtime
     if (v.sidelink_parameters_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.sidelinkParameters-r16");
         if (v.sidelink_parameters_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SidelinkParameters_r16(b, &val.*);
         }
     }
     if (v.high_speed_parameters_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.highSpeedParameters-r16");
         if (v.high_speed_parameters_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_HighSpeedParameters_r16(b, &val.*);
         }
     }
     if (v.mac_parameters_v1610 != null) {
         b.setPath("UE_NR_Capability_v1610.mac-Parameters-v1610");
         if (v.mac_parameters_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_MAC_Parameters_v1610(b, &val.*);
         }
     }
     if (v.mcg_rlf_recovery_via_scg_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.mcgRLF-RecoveryViaSCG-r16");
         if (v.mcg_rlf_recovery_via_scg_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1680: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1680, 1);
         }
@@ -204,7 +197,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1610) runtime
     if (v.resume_with_stored_mcg_s_cells_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.resumeWithStoredMCG-SCells-r16");
         if (v.resume_with_stored_mcg_s_cells_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1681: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1681, 1);
         }
@@ -212,7 +204,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1610) runtime
     if (v.resume_with_stored_scg_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.resumeWithStoredSCG-r16");
         if (v.resume_with_stored_scg_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1682: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1682, 1);
         }
@@ -220,7 +211,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1610) runtime
     if (v.resume_with_scg_config_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.resumeWithSCG-Config-r16");
         if (v.resume_with_scg_config_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1683: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1683, 1);
         }
@@ -228,21 +218,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1610) runtime
     if (v.ue_based_perf_meas_parameters_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.ue-BasedPerfMeas-Parameters-r16");
         if (v.ue_based_perf_meas_parameters_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_BasedPerfMeas_Parameters_r16(b, &val.*);
         }
     }
     if (v.son_parameters_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.son-Parameters-r16");
         if (v.son_parameters_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SON_Parameters_r16(b, &val.*);
         }
     }
     if (v.on_demand_sib_connected_r16 != null) {
         b.setPath("UE_NR_Capability_v1610.onDemandSIB-Connected-r16");
         if (v.on_demand_sib_connected_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1684: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1684, 1);
         }
@@ -250,7 +237,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1610) runtime
     if (v.non_critical_extension != null) {
         b.setPath("UE_NR_Capability_v1610.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_Capability_v1640(b, &val.*);
         }
     }
@@ -414,5 +400,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NR_Capability_v1610 {
 
 pub fn validateImpl(v: *const UE_NR_Capability_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

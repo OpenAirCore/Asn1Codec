@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CipheringAlgorithm_r12 is an ENUMERATED type
 pub const CipheringAlgorithm_r12 = enum(i64) {
@@ -40,18 +38,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CipheringAlgorithm_r12 {
         const _raw = std.math.add(i64, 8, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 7);
-    return switch (_raw) {
-        0 => .eea0,
-        1 => .eea1,
-        2 => .eea2,
-        3 => .eea3_v1130,
-        4 => .spare4,
-        5 => .spare3,
-        6 => .spare2,
-        7 => .spare1,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 7));
 }
 
 pub fn validateImpl(v: *const CipheringAlgorithm_r12) runtime.Error!void { _ = v; }

@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RACH_ConfigCommonTwoStepRA_r16_MsgA_TransMax_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n10 = 5, n20 = 6, n50 = 7, n100 = 8, n200 = 9, };
-pub const RACH_ConfigCommonTwoStepRA_r16_MsgA_RestrictedSetConfig_r16 = enum(i64) { unrestricted_set = 0, restricted_set_type_a = 1, restricted_set_type_b = 2, };
-pub const RACH_ConfigCommonTwoStepRA_r16_Ra_ContentionResolutionTimer_r16 = enum(i64) { sf8 = 0, sf16 = 1, sf24 = 2, sf32 = 3, sf40 = 4, sf48 = 5, sf56 = 6, sf64 = 7, };
-
 // RACH_ConfigCommonTwoStepRA_r16 is a SEQUENCE type
 pub const RACH_ConfigCommonTwoStepRA_r16 = struct {
+    pub const MsgA_TransMax_r16Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n10 = 5, n20 = 6, n50 = 7, n100 = 8, n200 = 9, };
+    pub const MsgA_RestrictedSetConfig_r16Enum = enum(i64) { unrestricted_set = 0, restricted_set_type_a = 1, restricted_set_type_b = 2, };
+    pub const Ra_ContentionResolutionTimer_r16Enum = enum(i64) { sf8 = 0, sf16 = 1, sf24 = 2, sf32 = 3, sf40 = 4, sf48 = 5, sf56 = 6, sf64 = 7, };
     rach_config_generic_two_step_ra_r16: root.RACH_ConfigGenericTwoStepRA_r16 = .{},
     msg_a_total_number_of_ra_preambles_r16: ?i64 = null,
     msg_a_ssb_per_rach_occasion_and_cb_preambles_per_ssb_r16: ?root.RACH_ConfigCommonTwoStepRA_r16_MsgA_SSB_PerRACH_OccasionAndCB_PreamblesPerSSB_r16 = null,
@@ -18,13 +17,13 @@ pub const RACH_ConfigCommonTwoStepRA_r16 = struct {
     msg_a_ssb_shared_ro_mask_index_r16: ?i64 = null,
     group_b_configured_two_step_ra_r16: ?root.GroupB_ConfiguredTwoStepRA_r16 = null,
     msg_a_prach_root_sequence_index_r16: ?root.RACH_ConfigCommonTwoStepRA_r16_MsgA_PRACH_RootSequenceIndex_r16 = null,
-    msg_a_trans_max_r16: ?RACH_ConfigCommonTwoStepRA_r16_MsgA_TransMax_r16 = null,
+    msg_a_trans_max_r16: ?RACH_ConfigCommonTwoStepRA_r16.MsgA_TransMax_r16Enum = null,
     msg_a_rsrp_threshold_r16: ?root.RSRP_Range = null,
     msg_a_rsrp_threshold_ssb_r16: ?root.RSRP_Range = null,
     msg_a_subcarrier_spacing_r16: ?root.SubcarrierSpacing = null,
-    msg_a_restricted_set_config_r16: ?RACH_ConfigCommonTwoStepRA_r16_MsgA_RestrictedSetConfig_r16 = null,
+    msg_a_restricted_set_config_r16: ?RACH_ConfigCommonTwoStepRA_r16.MsgA_RestrictedSetConfig_r16Enum = null,
     ra_prioritization_for_access_identity_two_step_r16: ?root.RACH_ConfigCommonTwoStepRA_r16_Ra_PrioritizationForAccessIdentityTwoStep_r16 = null,
-    ra_contention_resolution_timer_r16: ?RACH_ConfigCommonTwoStepRA_r16_Ra_ContentionResolutionTimer_r16 = null,
+    ra_contention_resolution_timer_r16: ?RACH_ConfigCommonTwoStepRA_r16.Ra_ContentionResolutionTimer_r16Enum = null,
     ra_prioritization_for_slicing_two_step_r17: ?root.RA_PrioritizationForSlicing_r17 = null,
     feature_combination_preambles_list_r17: ?[]root.FeatureCombinationPreambles_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -56,10 +55,18 @@ pub const RACH_ConfigCommonTwoStepRA_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -89,49 +96,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommonTwoStepRA_r16)
     if (v.msg_a_total_number_of_ra_preambles_r16 != null) {
         b.setPath("RACH_ConfigCommonTwoStepRA_r16.msgA-TotalNumberOfRA-Preambles-r16");
         if (v.msg_a_total_number_of_ra_preambles_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 63);
+            try b.encodeConstrainedInt(val.*, 1, 63);
         }
     }
     if (v.msg_a_ssb_per_rach_occasion_and_cb_preambles_per_ssb_r16 != null) {
         b.setPath("RACH_ConfigCommonTwoStepRA_r16.msgA-SSB-PerRACH-OccasionAndCB-PreamblesPerSSB-r16");
         if (v.msg_a_ssb_per_rach_occasion_and_cb_preambles_per_ssb_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RACH_ConfigCommonTwoStepRA_r16_MsgA_SSB_PerRACH_OccasionAndCB_PreamblesPerSSB_r16(b, &val.*);
         }
     }
     if (v.msg_a_cb_preambles_per_ssb_per_shared_ro_r16 != null) {
         b.setPath("RACH_ConfigCommonTwoStepRA_r16.msgA-CB-PreamblesPerSSB-PerSharedRO-r16");
         if (v.msg_a_cb_preambles_per_ssb_per_shared_ro_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 60);
+            try b.encodeConstrainedInt(val.*, 1, 60);
         }
     }
     if (v.msg_a_ssb_shared_ro_mask_index_r16 != null) {
         b.setPath("RACH_ConfigCommonTwoStepRA_r16.msgA-SSB-SharedRO-MaskIndex-r16");
         if (v.msg_a_ssb_shared_ro_mask_index_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 15);
+            try b.encodeConstrainedInt(val.*, 1, 15);
         }
     }
     if (v.group_b_configured_two_step_ra_r16 != null) {
         b.setPath("RACH_ConfigCommonTwoStepRA_r16.groupB-ConfiguredTwoStepRA-r16");
         if (v.group_b_configured_two_step_ra_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_GroupB_ConfiguredTwoStepRA_r16(b, &val.*);
         }
     }
     if (v.msg_a_prach_root_sequence_index_r16 != null) {
         b.setPath("RACH_ConfigCommonTwoStepRA_r16.msgA-PRACH-RootSequenceIndex-r16");
         if (v.msg_a_prach_root_sequence_index_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RACH_ConfigCommonTwoStepRA_r16_MsgA_PRACH_RootSequenceIndex_r16(b, &val.*);
         }
     }
     if (v.msg_a_trans_max_r16 != null) {
         b.setPath("RACH_ConfigCommonTwoStepRA_r16.msgA-TransMax-r16");
         if (v.msg_a_trans_max_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_532: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_532, 10);
         }
@@ -139,28 +139,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommonTwoStepRA_r16)
     if (v.msg_a_rsrp_threshold_r16 != null) {
         b.setPath("RACH_ConfigCommonTwoStepRA_r16.msgA-RSRP-Threshold-r16");
         if (v.msg_a_rsrp_threshold_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.msg_a_rsrp_threshold_ssb_r16 != null) {
         b.setPath("RACH_ConfigCommonTwoStepRA_r16.msgA-RSRP-ThresholdSSB-r16");
         if (v.msg_a_rsrp_threshold_ssb_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.msg_a_subcarrier_spacing_r16 != null) {
         b.setPath("RACH_ConfigCommonTwoStepRA_r16.msgA-SubcarrierSpacing-r16");
         if (v.msg_a_subcarrier_spacing_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SubcarrierSpacing(b, &val.*);
         }
     }
     if (v.msg_a_restricted_set_config_r16 != null) {
         b.setPath("RACH_ConfigCommonTwoStepRA_r16.msgA-RestrictedSetConfig-r16");
         if (v.msg_a_restricted_set_config_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_533: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_533, 3);
         }
@@ -168,14 +164,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommonTwoStepRA_r16)
     if (v.ra_prioritization_for_access_identity_two_step_r16 != null) {
         b.setPath("RACH_ConfigCommonTwoStepRA_r16.ra-PrioritizationForAccessIdentityTwoStep-r16");
         if (v.ra_prioritization_for_access_identity_two_step_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RACH_ConfigCommonTwoStepRA_r16_Ra_PrioritizationForAccessIdentityTwoStep_r16(b, &val.*);
         }
     }
     if (v.ra_contention_resolution_timer_r16 != null) {
         b.setPath("RACH_ConfigCommonTwoStepRA_r16.ra-ContentionResolutionTimer-r16");
         if (v.ra_contention_resolution_timer_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_534: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_534, 8);
         }
@@ -184,7 +178,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommonTwoStepRA_r16)
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -192,8 +188,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommonTwoStepRA_r16)
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -207,14 +201,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommonTwoStepRA_r16)
             if (v.ra_prioritization_for_slicing_two_step_r17 != null) {
                 group_payload_0.setPath("RACH_ConfigCommonTwoStepRA_r16.ra-PrioritizationForSlicingTwoStep-r17");
                 if (v.ra_prioritization_for_slicing_two_step_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RA_PrioritizationForSlicing_r17(group_payload_0, &val.*);
                 }
             }
             if (v.feature_combination_preambles_list_r17 != null) {
                 group_payload_0.setPath("RACH_ConfigCommonTwoStepRA_r16.featureCombinationPreamblesList-r17");
                 if (v.feature_combination_preambles_list_r17) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_0, root.FeatureCombinationPreambles_r17, val.*, 1, 256, false, internal.encode_FeatureCombinationPreambles_r17);
                 }
             }
@@ -347,7 +339,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommonTwoStepRA_
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -386,5 +378,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommonTwoStepRA_
 
 pub fn validateImpl(v: *const RACH_ConfigCommonTwoStepRA_r16) runtime.Error!void {
     _ = v;
-    return;
 }

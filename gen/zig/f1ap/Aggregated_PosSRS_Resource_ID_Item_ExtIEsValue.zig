@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // Aggregated_PosSRS_Resource_ID_Item_ExtIEsValue is a CHOICE type for Aggregated_PosSRS_Resource_ID_Item_ExtIEs values
 pub const Aggregated_PosSRS_Resource_ID_Item_ExtIEsValue = union(enum) {
     none: void,
-    point_a: *root.PointA,
+    point_a: root.PointA,
     scs_specific_carrier: *root.SCS_SpecificCarrier,
-    nrpci: *root.NRPCI,
+    nrpci: root.NRPCI,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const Aggregated_PosSRS_Resource_ID_Item_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,13 +66,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Aggregated_PosSRS_Resource_ID_I
     switch (v.*) {
         .none => {},
         .point_a => |payload| {
-            try internal.encode_PointA(b, payload);
+            try internal.encode_PointA(b, &payload);
         },
         .scs_specific_carrier => |payload| {
             try internal.encode_SCS_SpecificCarrier(b, payload);
         },
         .nrpci => |payload| {
-            try internal.encode_NRPCI(b, payload);
+            try internal.encode_NRPCI(b, &payload);
         },
     }
 }
@@ -76,28 +84,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Aggregated_PosSRS_Resource_
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PointA = undefined;
-            val_tmp = try internal.decode_PointA(b);
-            const ptr = try b.create(root.PointA);
-            ptr.* = val_tmp;
-            return .{ .point_a = ptr };
+            return .{ .point_a = try internal.decode_PointA(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SCS_SpecificCarrier = undefined;
-            val_tmp = try internal.decode_SCS_SpecificCarrier(b);
             const ptr = try b.create(root.SCS_SpecificCarrier);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SCS_SpecificCarrier(b);
             return .{ .scs_specific_carrier = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRPCI = undefined;
-            val_tmp = try internal.decode_NRPCI(b);
-            const ptr = try b.create(root.NRPCI);
-            ptr.* = val_tmp;
-            return .{ .nrpci = ptr };
+            return .{ .nrpci = try internal.decode_NRPCI(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -37,44 +37,40 @@ pub const TRPPositionDirectAccuracy = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn TRPPositionDirectAccuracyVariantIndex(v: *const TRPPositionDirectAccuracy) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .trp_position => 0,
-        .trph_aposition => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPPositionDirectAccuracy) runtime.Error!void {
     b.setPath("TRPPositionDirectAccuracy");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .trp_position => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("TRPPositionDirectAccuracy.tRPPosition");
             try internal.encode_AccessPointPosition(b, &payload.*);
             return;
         },
         .trph_aposition => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("TRPPositionDirectAccuracy.tRPHAposition");
             try internal.encode_NGRANHighAccuracyAccessPointPosition(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("TRPPositionDirectAccuracy.choice-extension");
             try runtime.encodeList(b, root.TRPPositionDirectAccuracy_ExtIEs, payload, 0, -1, false, internal.encode_TRPPositionDirectAccuracy_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPPositionDirectAccuracy {
     switch (idx) {
         0 => {
             b.setPath("TRPPositionDirectAccuracy.tRPPosition");
-            var _val: root.AccessPointPosition = undefined;
-            _val = try internal.decode_AccessPointPosition(b);
+            const _val = try internal.decode_AccessPointPosition(b);
             const _ptr = try b.create(root.AccessPointPosition);
             _ptr.* = _val;
             return .{ .trp_position = _ptr };
         },
         1 => {
             b.setPath("TRPPositionDirectAccuracy.tRPHAposition");
-            var _val: root.NGRANHighAccuracyAccessPointPosition = undefined;
-            _val = try internal.decode_NGRANHighAccuracyAccessPointPosition(b);
+            const _val = try internal.decode_NGRANHighAccuracyAccessPointPosition(b);
             const _ptr = try b.create(root.NGRANHighAccuracyAccessPointPosition);
             _ptr.* = _val;
             return .{ .trph_aposition = _ptr };

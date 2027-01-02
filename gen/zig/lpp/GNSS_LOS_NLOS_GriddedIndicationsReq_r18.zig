@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const GNSS_LOS_NLOS_GriddedIndicationsReq_r18_VerticalGridType_r18 = enum(i64) { ground_level = 0, three_d = 1, };
-
 // GNSS_LOS_NLOS_GriddedIndicationsReq_r18 is a SEQUENCE type
 pub const GNSS_LOS_NLOS_GriddedIndicationsReq_r18 = struct {
+    pub const VerticalGridType_r18Enum = enum(i64) { ground_level = 0, three_d = 1, };
     grid_points_set_id_req_r18: ?i64 = null,
     relative_location_info_r18: ?root.GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18 = null,
-    vertical_grid_type_r18: GNSS_LOS_NLOS_GriddedIndicationsReq_r18_VerticalGridType_r18 = @as(GNSS_LOS_NLOS_GriddedIndicationsReq_r18_VerticalGridType_r18, .ground_level),
+    vertical_grid_type_r18: GNSS_LOS_NLOS_GriddedIndicationsReq_r18.VerticalGridType_r18Enum = .ground_level,
     reference_altitude_fine_r18: ?i64 = null,
     reference_altitude_coarse_r18: ?i64 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -43,10 +42,18 @@ pub const GNSS_LOS_NLOS_GriddedIndicationsReq_r18 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,14 +70,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_LOS_NLOS_GriddedIndication
     if (v.grid_points_set_id_req_r18 != null) {
         b.setPath("GNSS_LOS_NLOS_GriddedIndicationsReq_r18.gridPointsSetID-Req-r18");
         if (v.grid_points_set_id_req_r18) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 16383);
+            try b.encodeConstrainedInt(val.*, 0, 16383);
         }
     }
     if (v.relative_location_info_r18 != null) {
         b.setPath("GNSS_LOS_NLOS_GriddedIndicationsReq_r18.relativeLocationInfo-r18");
         if (v.relative_location_info_r18) |*val| {
-            runtime.ignore(val);
             try internal.encode_GNSS_LOS_NLOS_GriddedIndicationsReq_r18_RelativeLocationInfo_r18(b, &val.*);
         }
     }
@@ -80,15 +85,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_LOS_NLOS_GriddedIndication
     if (v.reference_altitude_fine_r18 != null) {
         b.setPath("GNSS_LOS_NLOS_GriddedIndicationsReq_r18.referenceAltitudeFine-r18");
         if (v.reference_altitude_fine_r18) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 9);
+            try b.encodeConstrainedInt(val.*, 0, 9);
         }
     }
     if (v.reference_altitude_coarse_r18 != null) {
         b.setPath("GNSS_LOS_NLOS_GriddedIndicationsReq_r18.referenceAltitudeCoarse-r18");
         if (v.reference_altitude_coarse_r18) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -50, 900);
+            try b.encodeConstrainedInt(val.*, -50, 900);
         }
     }
     if (has_extensions) {
@@ -99,12 +102,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_LOS_NLOS_GriddedIndication
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -163,7 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_LOS_NLOS_GriddedIndica
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -173,7 +171,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_LOS_NLOS_GriddedIndica
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -185,5 +182,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_LOS_NLOS_GriddedIndica
 
 pub fn validateImpl(v: *const GNSS_LOS_NLOS_GriddedIndicationsReq_r18) runtime.Error!void {
     _ = v;
-    return;
 }

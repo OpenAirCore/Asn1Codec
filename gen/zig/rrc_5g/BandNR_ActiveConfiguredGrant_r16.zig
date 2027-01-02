@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const BandNR_ActiveConfiguredGrant_r16_MaxNumberConfigsPerBWP_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n12 = 4, };
 
 // BandNR_ActiveConfiguredGrant_r16 is a SEQUENCE type
 pub const BandNR_ActiveConfiguredGrant_r16 = struct {
-    max_number_configs_per_bwp_r16: BandNR_ActiveConfiguredGrant_r16_MaxNumberConfigsPerBWP_r16 = @as(BandNR_ActiveConfiguredGrant_r16_MaxNumberConfigsPerBWP_r16, .n1),
+    pub const MaxNumberConfigsPerBWP_r16Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n12 = 4, };
+    max_number_configs_per_bwp_r16: BandNR_ActiveConfiguredGrant_r16.MaxNumberConfigsPerBWP_r16Enum = .n1,
     max_number_configs_all_cc_r16: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +35,18 @@ pub const BandNR_ActiveConfiguredGrant_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR_ActiveConfiguredGrant_r1
     const _enum_int_2290: i64 = @intFromEnum(v.max_number_configs_per_bwp_r16);
     try b.encodeEnumerated(_enum_int_2290, 5);
     b.setPath("BandNR_ActiveConfiguredGrant_r16.maxNumberConfigsAllCC-r16");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_configs_all_cc_r16), 2, 32);
+    try b.encodeConstrainedInt(v.max_number_configs_all_cc_r16, 2, 32);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandNR_ActiveConfiguredGrant_r16 {
@@ -70,5 +76,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandNR_ActiveConfiguredGran
 
 pub fn validateImpl(v: *const BandNR_ActiveConfiguredGrant_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,31 +3,29 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MRDC_Parameters_SingleUL_Transmission = enum(i64) { supported = 0, };
-pub const MRDC_Parameters_DynamicPowerSharingENDC = enum(i64) { supported = 0, };
-pub const MRDC_Parameters_Tdm_Pattern = enum(i64) { supported = 0, };
-pub const MRDC_Parameters_Ul_SharingEUTRA_NR = enum(i64) { tdm = 0, fdm = 1, both = 2, };
-pub const MRDC_Parameters_Ul_SwitchingTimeEUTRA_NR = enum(i64) { type1 = 0, type2 = 1, };
-pub const MRDC_Parameters_SimultaneousRxTxInterBandENDC = enum(i64) { supported = 0, };
-pub const MRDC_Parameters_AsyncIntraBandENDC = enum(i64) { supported = 0, };
-pub const MRDC_Parameters_DualPA_Architecture = enum(i64) { supported = 0, };
-pub const MRDC_Parameters_IntraBandENDC_Support = enum(i64) { non_contiguous = 0, both = 1, };
-pub const MRDC_Parameters_Ul_TimingAlignmentEUTRA_NR = enum(i64) { required = 0, };
 
 // MRDC_Parameters is a SEQUENCE type
 pub const MRDC_Parameters = struct {
-    single_ul_transmission: ?MRDC_Parameters_SingleUL_Transmission = null,
-    dynamic_power_sharing_endc: ?MRDC_Parameters_DynamicPowerSharingENDC = null,
-    tdm_pattern: ?MRDC_Parameters_Tdm_Pattern = null,
-    ul_sharing_eutra_nr: ?MRDC_Parameters_Ul_SharingEUTRA_NR = null,
-    ul_switching_time_eutra_nr: ?MRDC_Parameters_Ul_SwitchingTimeEUTRA_NR = null,
-    simultaneous_rx_tx_inter_band_endc: ?MRDC_Parameters_SimultaneousRxTxInterBandENDC = null,
-    async_intra_band_endc: ?MRDC_Parameters_AsyncIntraBandENDC = null,
-    dual_pa_architecture: ?MRDC_Parameters_DualPA_Architecture = null,
-    intra_band_endc_support: ?MRDC_Parameters_IntraBandENDC_Support = null,
-    ul_timing_alignment_eutra_nr: ?MRDC_Parameters_Ul_TimingAlignmentEUTRA_NR = null,
+    pub const SingleUL_TransmissionEnum = enum(i64) { supported = 0, };
+    pub const DynamicPowerSharingENDCEnum = enum(i64) { supported = 0, };
+    pub const Tdm_PatternEnum = enum(i64) { supported = 0, };
+    pub const Ul_SharingEUTRA_NREnum = enum(i64) { tdm = 0, fdm = 1, both = 2, };
+    pub const Ul_SwitchingTimeEUTRA_NREnum = enum(i64) { type1 = 0, type2 = 1, };
+    pub const SimultaneousRxTxInterBandENDCEnum = enum(i64) { supported = 0, };
+    pub const AsyncIntraBandENDCEnum = enum(i64) { supported = 0, };
+    pub const DualPA_ArchitectureEnum = enum(i64) { supported = 0, };
+    pub const IntraBandENDC_SupportEnum = enum(i64) { non_contiguous = 0, both = 1, };
+    pub const Ul_TimingAlignmentEUTRA_NREnum = enum(i64) { required = 0, };
+    single_ul_transmission: ?MRDC_Parameters.SingleUL_TransmissionEnum = null,
+    dynamic_power_sharing_endc: ?MRDC_Parameters.DynamicPowerSharingENDCEnum = null,
+    tdm_pattern: ?MRDC_Parameters.Tdm_PatternEnum = null,
+    ul_sharing_eutra_nr: ?MRDC_Parameters.Ul_SharingEUTRA_NREnum = null,
+    ul_switching_time_eutra_nr: ?MRDC_Parameters.Ul_SwitchingTimeEUTRA_NREnum = null,
+    simultaneous_rx_tx_inter_band_endc: ?MRDC_Parameters.SimultaneousRxTxInterBandENDCEnum = null,
+    async_intra_band_endc: ?MRDC_Parameters.AsyncIntraBandENDCEnum = null,
+    dual_pa_architecture: ?MRDC_Parameters.DualPA_ArchitectureEnum = null,
+    intra_band_endc_support: ?MRDC_Parameters.IntraBandENDC_SupportEnum = null,
+    ul_timing_alignment_eutra_nr: ?MRDC_Parameters.Ul_TimingAlignmentEUTRA_NREnum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -57,10 +55,18 @@ pub const MRDC_Parameters = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -83,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters) runtime.Error!
     if (v.single_ul_transmission != null) {
         b.setPath("MRDC_Parameters.singleUL-Transmission");
         if (v.single_ul_transmission) |*val| {
-            runtime.ignore(val);
             const _enum_int_1226: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1226, 1);
         }
@@ -91,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters) runtime.Error!
     if (v.dynamic_power_sharing_endc != null) {
         b.setPath("MRDC_Parameters.dynamicPowerSharingENDC");
         if (v.dynamic_power_sharing_endc) |*val| {
-            runtime.ignore(val);
             const _enum_int_1227: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1227, 1);
         }
@@ -99,7 +103,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters) runtime.Error!
     if (v.tdm_pattern != null) {
         b.setPath("MRDC_Parameters.tdm-Pattern");
         if (v.tdm_pattern) |*val| {
-            runtime.ignore(val);
             const _enum_int_1228: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1228, 1);
         }
@@ -107,7 +110,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters) runtime.Error!
     if (v.ul_sharing_eutra_nr != null) {
         b.setPath("MRDC_Parameters.ul-SharingEUTRA-NR");
         if (v.ul_sharing_eutra_nr) |*val| {
-            runtime.ignore(val);
             const _enum_int_1229: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1229, 3);
         }
@@ -115,7 +117,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters) runtime.Error!
     if (v.ul_switching_time_eutra_nr != null) {
         b.setPath("MRDC_Parameters.ul-SwitchingTimeEUTRA-NR");
         if (v.ul_switching_time_eutra_nr) |*val| {
-            runtime.ignore(val);
             const _enum_int_1230: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1230, 2);
         }
@@ -123,7 +124,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters) runtime.Error!
     if (v.simultaneous_rx_tx_inter_band_endc != null) {
         b.setPath("MRDC_Parameters.simultaneousRxTxInterBandENDC");
         if (v.simultaneous_rx_tx_inter_band_endc) |*val| {
-            runtime.ignore(val);
             const _enum_int_1231: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1231, 1);
         }
@@ -131,7 +131,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters) runtime.Error!
     if (v.async_intra_band_endc != null) {
         b.setPath("MRDC_Parameters.asyncIntraBandENDC");
         if (v.async_intra_band_endc) |*val| {
-            runtime.ignore(val);
             const _enum_int_1232: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1232, 1);
         }
@@ -140,7 +139,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters) runtime.Error!
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -148,8 +149,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters) runtime.Error!
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -164,7 +163,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters) runtime.Error!
             if (v.dual_pa_architecture != null) {
                 group_payload_0.setPath("MRDC_Parameters.dualPA-Architecture");
                 if (v.dual_pa_architecture) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1233: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1233, 1);
                 }
@@ -172,7 +170,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters) runtime.Error!
             if (v.intra_band_endc_support != null) {
                 group_payload_0.setPath("MRDC_Parameters.intraBandENDC-Support");
                 if (v.intra_band_endc_support) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1234: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1234, 2);
                 }
@@ -180,7 +177,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters) runtime.Error!
             if (v.ul_timing_alignment_eutra_nr != null) {
                 group_payload_0.setPath("MRDC_Parameters.ul-TimingAlignmentEUTRA-NR");
                 if (v.ul_timing_alignment_eutra_nr) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1235: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1235, 1);
                 }
@@ -271,7 +267,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRDC_Parameters {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -317,5 +313,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRDC_Parameters {
 
 pub fn validateImpl(v: *const MRDC_Parameters) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // CLI_Indication_IEsValue is a CHOICE type for CLI_Indication_IEs values
 pub const CLI_Indication_IEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
-    cli_measurement_result_list: *root.CLI_MeasurementResult_List,
-    srs_resource_indication: *root.SRS_Resource_Indication,
+    transaction_id: root.TransactionID,
+    cli_measurement_result_list: root.CLI_MeasurementResult_List,
+    srs_resource_indication: root.SRS_Resource_Indication,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const CLI_Indication_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,13 +66,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CLI_Indication_IEsValue) runtim
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .cli_measurement_result_list => |payload| {
-            try internal.encode_CLI_MeasurementResult_List(b, payload);
+            try internal.encode_CLI_MeasurementResult_List(b, &payload);
         },
         .srs_resource_indication => |payload| {
-            try internal.encode_SRS_Resource_Indication(b, payload);
+            try internal.encode_SRS_Resource_Indication(b, &payload);
         },
     }
 }
@@ -76,28 +84,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CLI_Indication_IEsValue {
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CLI_MeasurementResult_List = undefined;
-            val_tmp = try internal.decode_CLI_MeasurementResult_List(b);
-            const ptr = try b.create(root.CLI_MeasurementResult_List);
-            ptr.* = val_tmp;
-            return .{ .cli_measurement_result_list = ptr };
+            return .{ .cli_measurement_result_list = try internal.decode_CLI_MeasurementResult_List(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRS_Resource_Indication = undefined;
-            val_tmp = try internal.decode_SRS_Resource_Indication(b);
-            const ptr = try b.create(root.SRS_Resource_Indication);
-            ptr.* = val_tmp;
-            return .{ .srs_resource_indication = ptr };
+            return .{ .srs_resource_indication = try internal.decode_SRS_Resource_Indication(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

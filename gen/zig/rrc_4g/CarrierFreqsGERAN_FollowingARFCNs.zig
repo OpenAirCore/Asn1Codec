@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // CarrierFreqsGERAN_FollowingARFCNs is a CHOICE type
 pub const CarrierFreqsGERAN_FollowingARFCNs = union(enum) {
     none: void,
-    explicit_list_of_arfc_ns: *root.ExplicitListOfARFCNs,
+    explicit_list_of_arfc_ns: root.ExplicitListOfARFCNs,
     equally_spaced_arfc_ns: *root.CarrierFreqsGERAN_FollowingARFCNs_EquallySpacedARFCNs,
     variable_bit_map_of_arfc_ns: []u8,
 
@@ -37,44 +37,40 @@ pub const CarrierFreqsGERAN_FollowingARFCNs = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CarrierFreqsGERAN_FollowingARFCNsVariantIndex(v: *const CarrierFreqsGERAN_FollowingARFCNs) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .explicit_list_of_arfc_ns => 0,
-        .equally_spaced_arfc_ns => 1,
-        .variable_bit_map_of_arfc_ns => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqsGERAN_FollowingARFCNs) runtime.Error!void {
     b.setPath("CarrierFreqsGERAN_FollowingARFCNs");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .explicit_list_of_arfc_ns => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("CarrierFreqsGERAN_FollowingARFCNs.explicitListOfARFCNs");
-            try internal.encode_ExplicitListOfARFCNs(b, &payload.*);
+            try internal.encode_ExplicitListOfARFCNs(b, &payload);
             return;
         },
         .equally_spaced_arfc_ns => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("CarrierFreqsGERAN_FollowingARFCNs.equallySpacedARFCNs");
             try internal.encode_CarrierFreqsGERAN_FollowingARFCNs_EquallySpacedARFCNs(b, payload);
             return;
         },
         .variable_bit_map_of_arfc_ns => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("CarrierFreqsGERAN_FollowingARFCNs.variableBitMapOfARFCNs");
             try b.encodeOctetString(payload, 1, 16);
@@ -91,25 +87,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqsGERAN_Following
     switch (idx) {
         0 => {
             b.setPath("CarrierFreqsGERAN_FollowingARFCNs.explicitListOfARFCNs");
-            var _val: root.ExplicitListOfARFCNs = undefined;
-            _val = try internal.decode_ExplicitListOfARFCNs(b);
-            const _ptr = try b.create(root.ExplicitListOfARFCNs);
-            _ptr.* = _val;
-            return .{ .explicit_list_of_arfc_ns = _ptr };
+            return .{ .explicit_list_of_arfc_ns = try internal.decode_ExplicitListOfARFCNs(b) };
         },
         1 => {
             b.setPath("CarrierFreqsGERAN_FollowingARFCNs.equallySpacedARFCNs");
-            var _val: root.CarrierFreqsGERAN_FollowingARFCNs_EquallySpacedARFCNs = undefined;
-            _val = try internal.decode_CarrierFreqsGERAN_FollowingARFCNs_EquallySpacedARFCNs(b);
+            const _val = try internal.decode_CarrierFreqsGERAN_FollowingARFCNs_EquallySpacedARFCNs(b);
             const _ptr = try b.create(root.CarrierFreqsGERAN_FollowingARFCNs_EquallySpacedARFCNs);
             _ptr.* = _val;
             return .{ .equally_spaced_arfc_ns = _ptr };
         },
         2 => {
             b.setPath("CarrierFreqsGERAN_FollowingARFCNs.variableBitMapOfARFCNs");
-            var _val: []u8 = undefined;
-            _val = try b.decodeOctetString(1, 16);
-            return .{ .variable_bit_map_of_arfc_ns = _val };
+            return .{ .variable_bit_map_of_arfc_ns = try b.decodeOctetString(1, 16) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

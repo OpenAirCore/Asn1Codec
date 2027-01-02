@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUSCH_ConfigDedicated_v1020_GroupHoppingDisabled_r10 = enum(i64) { true = 0, };
-pub const PUSCH_ConfigDedicated_v1020_Dmrs_WithOCC_Activated_r10 = enum(i64) { true = 0, };
-
 // PUSCH_ConfigDedicated_v1020 is a SEQUENCE type
 pub const PUSCH_ConfigDedicated_v1020 = struct {
+    pub const GroupHoppingDisabled_r10Enum = enum(i64) { true = 0, };
+    pub const Dmrs_WithOCC_Activated_r10Enum = enum(i64) { true = 0, };
     beta_offset_mc_r10: ?root.PUSCH_ConfigDedicated_v1020_BetaOffsetMC_r10 = null,
-    group_hopping_disabled_r10: ?PUSCH_ConfigDedicated_v1020_GroupHoppingDisabled_r10 = null,
-    dmrs_with_occ_activated_r10: ?PUSCH_ConfigDedicated_v1020_Dmrs_WithOCC_Activated_r10 = null,
+    group_hopping_disabled_r10: ?PUSCH_ConfigDedicated_v1020.GroupHoppingDisabled_r10Enum = null,
+    dmrs_with_occ_activated_r10: ?PUSCH_ConfigDedicated_v1020.Dmrs_WithOCC_Activated_r10Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const PUSCH_ConfigDedicated_v1020 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,14 +63,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigDedicated_v1020) ru
     if (v.beta_offset_mc_r10 != null) {
         b.setPath("PUSCH_ConfigDedicated_v1020.betaOffsetMC-r10");
         if (v.beta_offset_mc_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUSCH_ConfigDedicated_v1020_BetaOffsetMC_r10(b, &val.*);
         }
     }
     if (v.group_hopping_disabled_r10 != null) {
         b.setPath("PUSCH_ConfigDedicated_v1020.groupHoppingDisabled-r10");
         if (v.group_hopping_disabled_r10) |*val| {
-            runtime.ignore(val);
             const _enum_int_431: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_431, 1);
         }
@@ -71,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigDedicated_v1020) ru
     if (v.dmrs_with_occ_activated_r10 != null) {
         b.setPath("PUSCH_ConfigDedicated_v1020.dmrs-WithOCC-Activated-r10");
         if (v.dmrs_with_occ_activated_r10) |*val| {
-            runtime.ignore(val);
             const _enum_int_432: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_432, 1);
         }
@@ -110,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ConfigDedicated_v1020
 
 pub fn validateImpl(v: *const PUSCH_ConfigDedicated_v1020) runtime.Error!void {
     _ = v;
-    return;
 }

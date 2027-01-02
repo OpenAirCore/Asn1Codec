@@ -37,10 +37,18 @@ pub const ResourceStatusUpdateIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const ResourceStatusUpdateIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceStatusUpdateIEs) runtime.Error!void {
     b.setPath("ResourceStatusUpdateIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceStatusUpdateIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TransactionID(child, payload);
+            try internal.encode_TransactionID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceStatusUpdateIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeExtensibleInt(@as(i64, payload.*), 1, 4095);
+            try child.encodeExtensibleInt(payload, 1, 4095);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEs {
     var v: ResourceStatusUpdateIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             b.setPath("ResourceStatusUpdateIEs.value.TransactionID");
@@ -111,11 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(child);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            v.value = .{ .transaction_id = ptr };
+            v.value = .{ .transaction_id = try internal.decode_TransactionID(child) };
         },
         root.ProtocolIEID_id_gNB_CU_CP_Measurement_ID => {
             b.setPath("ResourceStatusUpdateIEs.value.Integer1_4095");
@@ -123,11 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: i64 = undefined;
-            val_tmp = try child.decodeExtensibleInt(1, 4095);
-            const ptr = try b.create(i64);
-            ptr.* = val_tmp;
-            v.value = .{ .integer1_4095 = ptr };
+            v.value = .{ .integer1_4095 = try child.decodeExtensibleInt(1, 4095) };
         },
         root.ProtocolIEID_id_gNB_CU_UP_Measurement_ID => {
             b.setPath("ResourceStatusUpdateIEs.value.Integer1_4095");
@@ -135,11 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: i64 = undefined;
-            val_tmp = try child.decodeExtensibleInt(1, 4095);
-            const ptr = try b.create(i64);
-            ptr.* = val_tmp;
-            v.value = .{ .integer1_4095 = ptr };
+            v.value = .{ .integer1_4095 = try child.decodeExtensibleInt(1, 4095) };
         },
         root.ProtocolIEID_id_TNL_AvailableCapacityIndicator => {
             b.setPath("ResourceStatusUpdateIEs.value.TNL_AvailableCapacityIndicator");
@@ -147,10 +143,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TNL_AvailableCapacityIndicator = undefined;
-            val_tmp = try internal.decode_TNL_AvailableCapacityIndicator(child);
             const ptr = try b.create(root.TNL_AvailableCapacityIndicator);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TNL_AvailableCapacityIndicator(child);
             v.value = .{ .tnl_available_capacity_indicator = ptr };
         },
         root.ProtocolIEID_id_HW_CapacityIndicator => {
@@ -159,10 +153,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.HW_CapacityIndicator = undefined;
-            val_tmp = try internal.decode_HW_CapacityIndicator(child);
             const ptr = try b.create(root.HW_CapacityIndicator);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_HW_CapacityIndicator(child);
             v.value = .{ .hw_capacity_indicator = ptr };
         },
         else => {
@@ -177,7 +169,7 @@ pub fn validateImpl(v: *const ResourceStatusUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_TransactionID => {
             switch (v.value) {
                 .transaction_id => |payload| {
-                    internal.validate_TransactionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransactionID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

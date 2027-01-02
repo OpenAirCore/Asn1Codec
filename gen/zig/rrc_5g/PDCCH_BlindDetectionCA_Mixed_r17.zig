@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PDCCH_BlindDetectionCA_Mixed_r17 is a SEQUENCE type
 pub const PDCCH_BlindDetectionCA_Mixed_r17 = struct {
@@ -35,10 +34,18 @@ pub const PDCCH_BlindDetectionCA_Mixed_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,15 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCCH_BlindDetectionCA_Mixed_r1
     if (v.pdcch_blind_detection_ca1_r17 != null) {
         b.setPath("PDCCH_BlindDetectionCA_Mixed_r17.pdcch-BlindDetectionCA1-r17");
         if (v.pdcch_blind_detection_ca1_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 15);
+            try b.encodeConstrainedInt(val.*, 1, 15);
         }
     }
     if (v.pdcch_blind_detection_ca2_r17 != null) {
         b.setPath("PDCCH_BlindDetectionCA_Mixed_r17.pdcch-BlindDetectionCA2-r17");
         if (v.pdcch_blind_detection_ca2_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 15);
+            try b.encodeConstrainedInt(val.*, 1, 15);
         }
     }
 }
@@ -89,5 +94,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_BlindDetectionCA_Mixe
 
 pub fn validateImpl(v: *const PDCCH_BlindDetectionCA_Mixed_r17) runtime.Error!void {
     _ = v;
-    return;
 }

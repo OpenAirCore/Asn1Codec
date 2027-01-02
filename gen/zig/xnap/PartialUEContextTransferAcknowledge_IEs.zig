@@ -37,10 +37,18 @@ pub const PartialUEContextTransferAcknowledge_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PartialUEContextTransferAcknowledge_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PartialUEContextTransferAcknowledge_IEs) runtime.Error!void {
     b.setPath("PartialUEContextTransferAcknowledge_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PartialUEContextTransferAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NG_RANnodeUEXnAPID(child, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PartialUEContextTransferAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SDTDataForwardingDRBList(child, payload);
+            try internal.encode_SDTDataForwardingDRBList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PartialUEContextTransferAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SRSConfiguration(child, payload);
+            try internal.encode_SRSConfiguration(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PartialUEContextTransferAck
     var v: PartialUEContextTransferAcknowledge_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_newNG_RANnodeUEXnAPID => {
             b.setPath("PartialUEContextTransferAcknowledge_IEs.value.NG_RANnodeUEXnAPID");
@@ -111,11 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PartialUEContextTransferAck
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_oldNG_RANnodeUEXnAPID => {
             b.setPath("PartialUEContextTransferAcknowledge_IEs.value.NG_RANnodeUEXnAPID");
@@ -123,11 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PartialUEContextTransferAck
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_SDTDataForwardingDRBList => {
             b.setPath("PartialUEContextTransferAcknowledge_IEs.value.SDTDataForwardingDRBList");
@@ -135,11 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PartialUEContextTransferAck
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SDTDataForwardingDRBList = undefined;
-            val_tmp = try internal.decode_SDTDataForwardingDRBList(child);
-            const ptr = try b.create(root.SDTDataForwardingDRBList);
-            ptr.* = val_tmp;
-            v.value = .{ .sdt_data_forwarding_drb_list = ptr };
+            v.value = .{ .sdt_data_forwarding_drb_list = try internal.decode_SDTDataForwardingDRBList(child) };
         },
         root.ProtocolIEID_id_CriticalityDiagnostics => {
             b.setPath("PartialUEContextTransferAcknowledge_IEs.value.CriticalityDiagnostics");
@@ -147,10 +143,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PartialUEContextTransferAck
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(child);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(child);
             v.value = .{ .criticality_diagnostics = ptr };
         },
         root.ProtocolIEID_id_SRSConfiguration => {
@@ -159,11 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PartialUEContextTransferAck
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRSConfiguration = undefined;
-            val_tmp = try internal.decode_SRSConfiguration(child);
-            const ptr = try b.create(root.SRSConfiguration);
-            ptr.* = val_tmp;
-            v.value = .{ .srs_configuration = ptr };
+            v.value = .{ .srs_configuration = try internal.decode_SRSConfiguration(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -177,7 +167,7 @@ pub fn validateImpl(v: *const PartialUEContextTransferAcknowledge_IEs) runtime.E
         root.ProtocolIEID_id_newNG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -187,7 +177,7 @@ pub fn validateImpl(v: *const PartialUEContextTransferAcknowledge_IEs) runtime.E
         root.ProtocolIEID_id_oldNG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -197,7 +187,7 @@ pub fn validateImpl(v: *const PartialUEContextTransferAcknowledge_IEs) runtime.E
         root.ProtocolIEID_id_SDTDataForwardingDRBList => {
             switch (v.value) {
                 .sdt_data_forwarding_drb_list => |payload| {
-                    internal.validate_SDTDataForwardingDRBList(payload) catch return error.ConstraintViolation;
+                    internal.validate_SDTDataForwardingDRBList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -217,7 +207,7 @@ pub fn validateImpl(v: *const PartialUEContextTransferAcknowledge_IEs) runtime.E
         root.ProtocolIEID_id_SRSConfiguration => {
             switch (v.value) {
                 .srs_configuration => |payload| {
-                    internal.validate_SRSConfiguration(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRSConfiguration(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

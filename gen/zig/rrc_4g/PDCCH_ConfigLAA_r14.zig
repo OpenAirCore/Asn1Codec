@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PDCCH_ConfigLAA_r14_MaxNumberOfSchedSubframes_Format0B_r14 = enum(i64) { sf2 = 0, sf3 = 1, sf4 = 2, };
-pub const PDCCH_ConfigLAA_r14_MaxNumberOfSchedSubframes_Format4B_r14 = enum(i64) { sf2 = 0, sf3 = 1, sf4 = 2, };
-pub const PDCCH_ConfigLAA_r14_SkipMonitoringDCI_Format0A_r14 = enum(i64) { true = 0, };
-pub const PDCCH_ConfigLAA_r14_SkipMonitoringDCI_Format4A_r14 = enum(i64) { true = 0, };
-
 // PDCCH_ConfigLAA_r14 is a SEQUENCE type
 pub const PDCCH_ConfigLAA_r14 = struct {
-    max_number_of_sched_subframes_format0_b_r14: ?PDCCH_ConfigLAA_r14_MaxNumberOfSchedSubframes_Format0B_r14 = null,
-    max_number_of_sched_subframes_format4_b_r14: ?PDCCH_ConfigLAA_r14_MaxNumberOfSchedSubframes_Format4B_r14 = null,
-    skip_monitoring_dci_format0_a_r14: ?PDCCH_ConfigLAA_r14_SkipMonitoringDCI_Format0A_r14 = null,
-    skip_monitoring_dci_format4_a_r14: ?PDCCH_ConfigLAA_r14_SkipMonitoringDCI_Format4A_r14 = null,
+    pub const MaxNumberOfSchedSubframes_Format0B_r14Enum = enum(i64) { sf2 = 0, sf3 = 1, sf4 = 2, };
+    pub const MaxNumberOfSchedSubframes_Format4B_r14Enum = enum(i64) { sf2 = 0, sf3 = 1, sf4 = 2, };
+    pub const SkipMonitoringDCI_Format0A_r14Enum = enum(i64) { true = 0, };
+    pub const SkipMonitoringDCI_Format4A_r14Enum = enum(i64) { true = 0, };
+    max_number_of_sched_subframes_format0_b_r14: ?PDCCH_ConfigLAA_r14.MaxNumberOfSchedSubframes_Format0B_r14Enum = null,
+    max_number_of_sched_subframes_format4_b_r14: ?PDCCH_ConfigLAA_r14.MaxNumberOfSchedSubframes_Format4B_r14Enum = null,
+    skip_monitoring_dci_format0_a_r14: ?PDCCH_ConfigLAA_r14.SkipMonitoringDCI_Format0A_r14Enum = null,
+    skip_monitoring_dci_format4_a_r14: ?PDCCH_ConfigLAA_r14.SkipMonitoringDCI_Format4A_r14Enum = null,
     pdcch_candidate_reductions_format0_a_r14: ?root.PDCCH_CandidateReductions_r13 = null,
     pdcch_candidate_reductions_format4_a_r14: ?root.PDCCH_CandidateReductionsLAA_UL_r14 = null,
     pdcch_candidate_reductions_format0_b_r14: ?root.PDCCH_CandidateReductionsLAA_UL_r14 = null,
@@ -46,10 +45,18 @@ pub const PDCCH_ConfigLAA_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCCH_ConfigLAA_r14) runtime.Er
     if (v.max_number_of_sched_subframes_format0_b_r14 != null) {
         b.setPath("PDCCH_ConfigLAA_r14.maxNumberOfSchedSubframes-Format0B-r14");
         if (v.max_number_of_sched_subframes_format0_b_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_359: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_359, 3);
         }
@@ -76,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCCH_ConfigLAA_r14) runtime.Er
     if (v.max_number_of_sched_subframes_format4_b_r14 != null) {
         b.setPath("PDCCH_ConfigLAA_r14.maxNumberOfSchedSubframes-Format4B-r14");
         if (v.max_number_of_sched_subframes_format4_b_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_360: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_360, 3);
         }
@@ -84,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCCH_ConfigLAA_r14) runtime.Er
     if (v.skip_monitoring_dci_format0_a_r14 != null) {
         b.setPath("PDCCH_ConfigLAA_r14.skipMonitoringDCI-Format0A-r14");
         if (v.skip_monitoring_dci_format0_a_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_361: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_361, 1);
         }
@@ -92,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCCH_ConfigLAA_r14) runtime.Er
     if (v.skip_monitoring_dci_format4_a_r14 != null) {
         b.setPath("PDCCH_ConfigLAA_r14.skipMonitoringDCI-Format4A-r14");
         if (v.skip_monitoring_dci_format4_a_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_362: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_362, 1);
         }
@@ -100,28 +103,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCCH_ConfigLAA_r14) runtime.Er
     if (v.pdcch_candidate_reductions_format0_a_r14 != null) {
         b.setPath("PDCCH_ConfigLAA_r14.pdcch-CandidateReductions-Format0A-r14");
         if (v.pdcch_candidate_reductions_format0_a_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDCCH_CandidateReductions_r13(b, &val.*);
         }
     }
     if (v.pdcch_candidate_reductions_format4_a_r14 != null) {
         b.setPath("PDCCH_ConfigLAA_r14.pdcch-CandidateReductions-Format4A-r14");
         if (v.pdcch_candidate_reductions_format4_a_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDCCH_CandidateReductionsLAA_UL_r14(b, &val.*);
         }
     }
     if (v.pdcch_candidate_reductions_format0_b_r14 != null) {
         b.setPath("PDCCH_ConfigLAA_r14.pdcch-CandidateReductions-Format0B-r14");
         if (v.pdcch_candidate_reductions_format0_b_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDCCH_CandidateReductionsLAA_UL_r14(b, &val.*);
         }
     }
     if (v.pdcch_candidate_reductions_format4_b_r14 != null) {
         b.setPath("PDCCH_ConfigLAA_r14.pdcch-CandidateReductions-Format4B-r14");
         if (v.pdcch_candidate_reductions_format4_b_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDCCH_CandidateReductionsLAA_UL_r14(b, &val.*);
         }
     }
@@ -194,5 +193,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_ConfigLAA_r14 {
 
 pub fn validateImpl(v: *const PDCCH_ConfigLAA_r14) runtime.Error!void {
     _ = v;
-    return;
 }

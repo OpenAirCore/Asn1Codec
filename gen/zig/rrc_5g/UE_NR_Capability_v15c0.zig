@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_NR_Capability_v15c0_PartialFR2_FallbackRX_Req = enum(i64) { true = 0, };
-
 // UE_NR_Capability_v15c0 is a SEQUENCE type
 pub const UE_NR_Capability_v15c0 = struct {
+    pub const PartialFR2_FallbackRX_ReqEnum = enum(i64) { true = 0, };
     nrdc_parameters_v15c0: ?root.NRDC_Parameters_v15c0 = null,
-    partial_fr2_fallback_rx_req: ?UE_NR_Capability_v15c0_PartialFR2_FallbackRX_Req = null,
+    partial_fr2_fallback_rx_req: ?UE_NR_Capability_v15c0.PartialFR2_FallbackRX_ReqEnum = null,
     non_critical_extension: ?root.UE_NR_Capability_v15g0 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const UE_NR_Capability_v15c0 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v15c0) runtime
     if (v.nrdc_parameters_v15c0 != null) {
         b.setPath("UE_NR_Capability_v15c0.nrdc-Parameters-v15c0");
         if (v.nrdc_parameters_v15c0) |*val| {
-            runtime.ignore(val);
             try internal.encode_NRDC_Parameters_v15c0(b, &val.*);
         }
     }
     if (v.partial_fr2_fallback_rx_req != null) {
         b.setPath("UE_NR_Capability_v15c0.partialFR2-FallbackRX-Req");
         if (v.partial_fr2_fallback_rx_req) |*val| {
-            runtime.ignore(val);
             const _enum_int_1674: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1674, 1);
         }
@@ -70,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v15c0) runtime
     if (v.non_critical_extension != null) {
         b.setPath("UE_NR_Capability_v15c0.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_Capability_v15g0(b, &val.*);
         }
     }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NR_Capability_v15c0 {
 
 pub fn validateImpl(v: *const UE_NR_Capability_v15c0) runtime.Error!void {
     _ = v;
-    return;
 }

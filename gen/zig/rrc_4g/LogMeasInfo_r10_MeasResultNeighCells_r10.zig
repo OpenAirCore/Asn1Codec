@@ -37,10 +37,18 @@ pub const LogMeasInfo_r10_MeasResultNeighCells_r10 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,28 +63,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasInfo_r10_MeasResultNeigh
     if (v.meas_result_list_eutra_r10 != null) {
         b.setPath("LogMeasInfo_r10_MeasResultNeighCells_r10.measResultListEUTRA-r10");
         if (v.meas_result_list_eutra_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasResultList2EUTRA_r9(b, &val.*);
         }
     }
     if (v.meas_result_list_utra_r10 != null) {
         b.setPath("LogMeasInfo_r10_MeasResultNeighCells_r10.measResultListUTRA-r10");
         if (v.meas_result_list_utra_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasResultList2UTRA_r9(b, &val.*);
         }
     }
     if (v.meas_result_list_geran_r10 != null) {
         b.setPath("LogMeasInfo_r10_MeasResultNeighCells_r10.measResultListGERAN-r10");
         if (v.meas_result_list_geran_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasResultList2GERAN_r10(b, &val.*);
         }
     }
     if (v.meas_result_list_cdma2000_r10 != null) {
         b.setPath("LogMeasInfo_r10_MeasResultNeighCells_r10.measResultListCDMA2000-r10");
         if (v.meas_result_list_cdma2000_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasResultList2CDMA2000_r9(b, &val.*);
         }
     }
@@ -121,5 +125,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LogMeasInfo_r10_MeasResultN
 
 pub fn validateImpl(v: *const LogMeasInfo_r10_MeasResultNeighCells_r10) runtime.Error!void {
     _ = v;
-    return;
 }

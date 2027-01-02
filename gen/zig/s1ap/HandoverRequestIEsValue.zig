@@ -8,43 +8,43 @@ const internal = @import("_internal.zig");
 // HandoverRequestIEsValue is a CHOICE type for HandoverRequestIEs values
 pub const HandoverRequestIEsValue = union(enum) {
     none: void,
-    mme_ue_s1_ap_id: *root.MME_UE_S1AP_ID,
-    handover_type: *root.HandoverType,
+    mme_ue_s1_ap_id: root.MME_UE_S1AP_ID,
+    handover_type: root.HandoverType,
     cause: *root.Cause,
     ue_aggregate_maximum_bitrate: *root.UEAggregateMaximumBitrate,
-    e_rab_to_be_setup_list_ho_req: *root.E_RABToBeSetupListHOReq,
-    source_to_target_transparent_container: *root.Source_ToTarget_TransparentContainer,
+    e_rab_to_be_setup_list_ho_req: root.E_RABToBeSetupListHOReq,
+    source_to_target_transparent_container: root.Source_ToTarget_TransparentContainer,
     ue_security_capabilities: *root.UESecurityCapabilities,
     handover_restriction_list: *root.HandoverRestrictionList,
     trace_activation: *root.TraceActivation,
     request_type: *root.RequestType,
-    srvcc_operation_possible: *root.SRVCCOperationPossible,
+    srvcc_operation_possible: root.SRVCCOperationPossible,
     security_context: *root.SecurityContext,
-    nas_security_parametersto_e_utran: *root.NASSecurityParameterstoE_UTRAN,
-    csg_id: *root.CSG_Id,
-    csg_membership_status: *root.CSGMembershipStatus,
+    nas_security_parametersto_e_utran: root.NASSecurityParameterstoE_UTRAN,
+    csg_id: root.CSG_Id,
+    csg_membership_status: root.CSGMembershipStatus,
     gummei: *root.GUMMEI,
-    management_based_mdt_allowed: *root.ManagementBasedMDTAllowed,
-    mdtplmn_list: *root.MDTPLMNList,
-    masked_imeisv: *root.Masked_IMEISV,
+    management_based_mdt_allowed: root.ManagementBasedMDTAllowed,
+    mdtplmn_list: root.MDTPLMNList,
+    masked_imeisv: root.Masked_IMEISV,
     expected_ue_behaviour: *root.ExpectedUEBehaviour,
     pro_se_authorized: *root.ProSeAuthorized,
-    ue_user_plane_c_io_t_support_indicator: *root.UEUserPlaneCIoTSupportIndicator,
+    ue_user_plane_c_io_t_support_indicator: root.UEUserPlaneCIoTSupportIndicator,
     v2_x_services_authorized: *root.V2XServicesAuthorized,
     ue_sidelink_aggregate_maximum_bitrate: *root.UESidelinkAggregateMaximumBitrate,
-    enhanced_coverage_restricted: *root.EnhancedCoverageRestricted,
+    enhanced_coverage_restricted: root.EnhancedCoverageRestricted,
     nrue_security_capabilities: *root.NRUESecurityCapabilities,
-    ce_mode_b_restricted: *root.CE_ModeBRestricted,
-    aerial_u_esubscription_information: *root.AerialUEsubscriptionInformation,
-    pending_data_indication: *root.PendingDataIndication,
+    ce_mode_b_restricted: root.CE_ModeBRestricted,
+    aerial_u_esubscription_information: root.AerialUEsubscriptionInformation,
+    pending_data_indication: root.PendingDataIndication,
     subscription_based_ue_differentiation_info: *root.Subscription_Based_UE_DifferentiationInfo,
-    additional_rrm_priority_index: *root.AdditionalRRMPriorityIndex,
-    iab_authorized: *root.IAB_Authorized,
+    additional_rrm_priority_index: root.AdditionalRRMPriorityIndex,
+    iab_authorized: root.IAB_Authorized,
     nrv2_x_services_authorized: *root.NRV2XServicesAuthorized,
     nrue_sidelink_aggregate_maximum_bitrate: *root.NRUESidelinkAggregateMaximumBitrate,
     pc5_qo_s_parameters: *root.PC5QoSParameters,
-    ue_radio_capability_id: *root.UERadioCapabilityID,
-    time_ref_distribution: *root.TimeRefDistribution,
+    ue_radio_capability_id: root.UERadioCapabilityID,
+    time_ref_distribution: root.TimeRefDistribution,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -71,10 +71,18 @@ pub const HandoverRequestIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -126,10 +134,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestIEsValue) runtim
     switch (v.*) {
         .none => {},
         .mme_ue_s1_ap_id => |payload| {
-            try internal.encode_MME_UE_S1AP_ID(b, payload);
+            try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .handover_type => |payload| {
-            try internal.encode_HandoverType(b, payload);
+            try internal.encode_HandoverType(b, &payload);
         },
         .cause => |payload| {
             try internal.encode_Cause(b, payload);
@@ -138,10 +146,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestIEsValue) runtim
             try internal.encode_UEAggregateMaximumBitrate(b, payload);
         },
         .e_rab_to_be_setup_list_ho_req => |payload| {
-            try internal.encode_E_RABToBeSetupListHOReq(b, payload);
+            try internal.encode_E_RABToBeSetupListHOReq(b, &payload);
         },
         .source_to_target_transparent_container => |payload| {
-            try internal.encode_Source_ToTarget_TransparentContainer(b, payload);
+            try internal.encode_Source_ToTarget_TransparentContainer(b, &payload);
         },
         .ue_security_capabilities => |payload| {
             try internal.encode_UESecurityCapabilities(b, payload);
@@ -156,31 +164,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestIEsValue) runtim
             try internal.encode_RequestType(b, payload);
         },
         .srvcc_operation_possible => |payload| {
-            try internal.encode_SRVCCOperationPossible(b, payload);
+            try internal.encode_SRVCCOperationPossible(b, &payload);
         },
         .security_context => |payload| {
             try internal.encode_SecurityContext(b, payload);
         },
         .nas_security_parametersto_e_utran => |payload| {
-            try internal.encode_NASSecurityParameterstoE_UTRAN(b, payload);
+            try internal.encode_NASSecurityParameterstoE_UTRAN(b, &payload);
         },
         .csg_id => |payload| {
-            try internal.encode_CSG_Id(b, payload);
+            try internal.encode_CSG_Id(b, &payload);
         },
         .csg_membership_status => |payload| {
-            try internal.encode_CSGMembershipStatus(b, payload);
+            try internal.encode_CSGMembershipStatus(b, &payload);
         },
         .gummei => |payload| {
             try internal.encode_GUMMEI(b, payload);
         },
         .management_based_mdt_allowed => |payload| {
-            try internal.encode_ManagementBasedMDTAllowed(b, payload);
+            try internal.encode_ManagementBasedMDTAllowed(b, &payload);
         },
         .mdtplmn_list => |payload| {
-            try internal.encode_MDTPLMNList(b, payload);
+            try internal.encode_MDTPLMNList(b, &payload);
         },
         .masked_imeisv => |payload| {
-            try internal.encode_Masked_IMEISV(b, payload);
+            try internal.encode_Masked_IMEISV(b, &payload);
         },
         .expected_ue_behaviour => |payload| {
             try internal.encode_ExpectedUEBehaviour(b, payload);
@@ -189,7 +197,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestIEsValue) runtim
             try internal.encode_ProSeAuthorized(b, payload);
         },
         .ue_user_plane_c_io_t_support_indicator => |payload| {
-            try internal.encode_UEUserPlaneCIoTSupportIndicator(b, payload);
+            try internal.encode_UEUserPlaneCIoTSupportIndicator(b, &payload);
         },
         .v2_x_services_authorized => |payload| {
             try internal.encode_V2XServicesAuthorized(b, payload);
@@ -198,28 +206,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestIEsValue) runtim
             try internal.encode_UESidelinkAggregateMaximumBitrate(b, payload);
         },
         .enhanced_coverage_restricted => |payload| {
-            try internal.encode_EnhancedCoverageRestricted(b, payload);
+            try internal.encode_EnhancedCoverageRestricted(b, &payload);
         },
         .nrue_security_capabilities => |payload| {
             try internal.encode_NRUESecurityCapabilities(b, payload);
         },
         .ce_mode_b_restricted => |payload| {
-            try internal.encode_CE_ModeBRestricted(b, payload);
+            try internal.encode_CE_ModeBRestricted(b, &payload);
         },
         .aerial_u_esubscription_information => |payload| {
-            try internal.encode_AerialUEsubscriptionInformation(b, payload);
+            try internal.encode_AerialUEsubscriptionInformation(b, &payload);
         },
         .pending_data_indication => |payload| {
-            try internal.encode_PendingDataIndication(b, payload);
+            try internal.encode_PendingDataIndication(b, &payload);
         },
         .subscription_based_ue_differentiation_info => |payload| {
             try internal.encode_Subscription_Based_UE_DifferentiationInfo(b, payload);
         },
         .additional_rrm_priority_index => |payload| {
-            try internal.encode_AdditionalRRMPriorityIndex(b, payload);
+            try internal.encode_AdditionalRRMPriorityIndex(b, &payload);
         },
         .iab_authorized => |payload| {
-            try internal.encode_IAB_Authorized(b, payload);
+            try internal.encode_IAB_Authorized(b, &payload);
         },
         .nrv2_x_services_authorized => |payload| {
             try internal.encode_NRV2XServicesAuthorized(b, payload);
@@ -231,10 +239,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestIEsValue) runtim
             try internal.encode_PC5QoSParameters(b, payload);
         },
         .ue_radio_capability_id => |payload| {
-            try internal.encode_UERadioCapabilityID(b, payload);
+            try internal.encode_UERadioCapabilityID(b, &payload);
         },
         .time_ref_distribution => |payload| {
-            try internal.encode_TimeRefDistribution(b, payload);
+            try internal.encode_TimeRefDistribution(b, &payload);
         },
     }
 }
@@ -246,300 +254,149 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestIEsValue {
     const idx = try b.decodeEnumerated(37);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_MME_UE_S1AP_ID(b);
-            const ptr = try b.create(root.MME_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .mme_ue_s1_ap_id = ptr };
+            return .{ .mme_ue_s1_ap_id = try internal.decode_MME_UE_S1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.HandoverType = undefined;
-            val_tmp = try internal.decode_HandoverType(b);
-            const ptr = try b.create(root.HandoverType);
-            ptr.* = val_tmp;
-            return .{ .handover_type = ptr };
+            return .{ .handover_type = try internal.decode_HandoverType(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(b);
             return .{ .cause = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEAggregateMaximumBitrate = undefined;
-            val_tmp = try internal.decode_UEAggregateMaximumBitrate(b);
             const ptr = try b.create(root.UEAggregateMaximumBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEAggregateMaximumBitrate(b);
             return .{ .ue_aggregate_maximum_bitrate = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_RABToBeSetupListHOReq = undefined;
-            val_tmp = try internal.decode_E_RABToBeSetupListHOReq(b);
-            const ptr = try b.create(root.E_RABToBeSetupListHOReq);
-            ptr.* = val_tmp;
-            return .{ .e_rab_to_be_setup_list_ho_req = ptr };
+            return .{ .e_rab_to_be_setup_list_ho_req = try internal.decode_E_RABToBeSetupListHOReq(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Source_ToTarget_TransparentContainer = undefined;
-            val_tmp = try internal.decode_Source_ToTarget_TransparentContainer(b);
-            const ptr = try b.create(root.Source_ToTarget_TransparentContainer);
-            ptr.* = val_tmp;
-            return .{ .source_to_target_transparent_container = ptr };
+            return .{ .source_to_target_transparent_container = try internal.decode_Source_ToTarget_TransparentContainer(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UESecurityCapabilities = undefined;
-            val_tmp = try internal.decode_UESecurityCapabilities(b);
             const ptr = try b.create(root.UESecurityCapabilities);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UESecurityCapabilities(b);
             return .{ .ue_security_capabilities = ptr };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.HandoverRestrictionList = undefined;
-            val_tmp = try internal.decode_HandoverRestrictionList(b);
             const ptr = try b.create(root.HandoverRestrictionList);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_HandoverRestrictionList(b);
             return .{ .handover_restriction_list = ptr };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TraceActivation = undefined;
-            val_tmp = try internal.decode_TraceActivation(b);
             const ptr = try b.create(root.TraceActivation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TraceActivation(b);
             return .{ .trace_activation = ptr };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RequestType = undefined;
-            val_tmp = try internal.decode_RequestType(b);
             const ptr = try b.create(root.RequestType);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RequestType(b);
             return .{ .request_type = ptr };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRVCCOperationPossible = undefined;
-            val_tmp = try internal.decode_SRVCCOperationPossible(b);
-            const ptr = try b.create(root.SRVCCOperationPossible);
-            ptr.* = val_tmp;
-            return .{ .srvcc_operation_possible = ptr };
+            return .{ .srvcc_operation_possible = try internal.decode_SRVCCOperationPossible(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SecurityContext = undefined;
-            val_tmp = try internal.decode_SecurityContext(b);
             const ptr = try b.create(root.SecurityContext);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecurityContext(b);
             return .{ .security_context = ptr };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NASSecurityParameterstoE_UTRAN = undefined;
-            val_tmp = try internal.decode_NASSecurityParameterstoE_UTRAN(b);
-            const ptr = try b.create(root.NASSecurityParameterstoE_UTRAN);
-            ptr.* = val_tmp;
-            return .{ .nas_security_parametersto_e_utran = ptr };
+            return .{ .nas_security_parametersto_e_utran = try internal.decode_NASSecurityParameterstoE_UTRAN(b) };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CSG_Id = undefined;
-            val_tmp = try internal.decode_CSG_Id(b);
-            const ptr = try b.create(root.CSG_Id);
-            ptr.* = val_tmp;
-            return .{ .csg_id = ptr };
+            return .{ .csg_id = try internal.decode_CSG_Id(b) };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CSGMembershipStatus = undefined;
-            val_tmp = try internal.decode_CSGMembershipStatus(b);
-            const ptr = try b.create(root.CSGMembershipStatus);
-            ptr.* = val_tmp;
-            return .{ .csg_membership_status = ptr };
+            return .{ .csg_membership_status = try internal.decode_CSGMembershipStatus(b) };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GUMMEI = undefined;
-            val_tmp = try internal.decode_GUMMEI(b);
             const ptr = try b.create(root.GUMMEI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GUMMEI(b);
             return .{ .gummei = ptr };
         },
         16 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ManagementBasedMDTAllowed = undefined;
-            val_tmp = try internal.decode_ManagementBasedMDTAllowed(b);
-            const ptr = try b.create(root.ManagementBasedMDTAllowed);
-            ptr.* = val_tmp;
-            return .{ .management_based_mdt_allowed = ptr };
+            return .{ .management_based_mdt_allowed = try internal.decode_ManagementBasedMDTAllowed(b) };
         },
         17 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MDTPLMNList = undefined;
-            val_tmp = try internal.decode_MDTPLMNList(b);
-            const ptr = try b.create(root.MDTPLMNList);
-            ptr.* = val_tmp;
-            return .{ .mdtplmn_list = ptr };
+            return .{ .mdtplmn_list = try internal.decode_MDTPLMNList(b) };
         },
         18 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Masked_IMEISV = undefined;
-            val_tmp = try internal.decode_Masked_IMEISV(b);
-            const ptr = try b.create(root.Masked_IMEISV);
-            ptr.* = val_tmp;
-            return .{ .masked_imeisv = ptr };
+            return .{ .masked_imeisv = try internal.decode_Masked_IMEISV(b) };
         },
         19 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ExpectedUEBehaviour = undefined;
-            val_tmp = try internal.decode_ExpectedUEBehaviour(b);
             const ptr = try b.create(root.ExpectedUEBehaviour);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ExpectedUEBehaviour(b);
             return .{ .expected_ue_behaviour = ptr };
         },
         20 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ProSeAuthorized = undefined;
-            val_tmp = try internal.decode_ProSeAuthorized(b);
             const ptr = try b.create(root.ProSeAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ProSeAuthorized(b);
             return .{ .pro_se_authorized = ptr };
         },
         21 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEUserPlaneCIoTSupportIndicator = undefined;
-            val_tmp = try internal.decode_UEUserPlaneCIoTSupportIndicator(b);
-            const ptr = try b.create(root.UEUserPlaneCIoTSupportIndicator);
-            ptr.* = val_tmp;
-            return .{ .ue_user_plane_c_io_t_support_indicator = ptr };
+            return .{ .ue_user_plane_c_io_t_support_indicator = try internal.decode_UEUserPlaneCIoTSupportIndicator(b) };
         },
         22 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.V2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_V2XServicesAuthorized(b);
             const ptr = try b.create(root.V2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_V2XServicesAuthorized(b);
             return .{ .v2_x_services_authorized = ptr };
         },
         23 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UESidelinkAggregateMaximumBitrate = undefined;
-            val_tmp = try internal.decode_UESidelinkAggregateMaximumBitrate(b);
             const ptr = try b.create(root.UESidelinkAggregateMaximumBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UESidelinkAggregateMaximumBitrate(b);
             return .{ .ue_sidelink_aggregate_maximum_bitrate = ptr };
         },
         24 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EnhancedCoverageRestricted = undefined;
-            val_tmp = try internal.decode_EnhancedCoverageRestricted(b);
-            const ptr = try b.create(root.EnhancedCoverageRestricted);
-            ptr.* = val_tmp;
-            return .{ .enhanced_coverage_restricted = ptr };
+            return .{ .enhanced_coverage_restricted = try internal.decode_EnhancedCoverageRestricted(b) };
         },
         25 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRUESecurityCapabilities = undefined;
-            val_tmp = try internal.decode_NRUESecurityCapabilities(b);
             const ptr = try b.create(root.NRUESecurityCapabilities);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRUESecurityCapabilities(b);
             return .{ .nrue_security_capabilities = ptr };
         },
         26 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CE_ModeBRestricted = undefined;
-            val_tmp = try internal.decode_CE_ModeBRestricted(b);
-            const ptr = try b.create(root.CE_ModeBRestricted);
-            ptr.* = val_tmp;
-            return .{ .ce_mode_b_restricted = ptr };
+            return .{ .ce_mode_b_restricted = try internal.decode_CE_ModeBRestricted(b) };
         },
         27 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AerialUEsubscriptionInformation = undefined;
-            val_tmp = try internal.decode_AerialUEsubscriptionInformation(b);
-            const ptr = try b.create(root.AerialUEsubscriptionInformation);
-            ptr.* = val_tmp;
-            return .{ .aerial_u_esubscription_information = ptr };
+            return .{ .aerial_u_esubscription_information = try internal.decode_AerialUEsubscriptionInformation(b) };
         },
         28 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PendingDataIndication = undefined;
-            val_tmp = try internal.decode_PendingDataIndication(b);
-            const ptr = try b.create(root.PendingDataIndication);
-            ptr.* = val_tmp;
-            return .{ .pending_data_indication = ptr };
+            return .{ .pending_data_indication = try internal.decode_PendingDataIndication(b) };
         },
         29 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Subscription_Based_UE_DifferentiationInfo = undefined;
-            val_tmp = try internal.decode_Subscription_Based_UE_DifferentiationInfo(b);
             const ptr = try b.create(root.Subscription_Based_UE_DifferentiationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Subscription_Based_UE_DifferentiationInfo(b);
             return .{ .subscription_based_ue_differentiation_info = ptr };
         },
         30 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AdditionalRRMPriorityIndex = undefined;
-            val_tmp = try internal.decode_AdditionalRRMPriorityIndex(b);
-            const ptr = try b.create(root.AdditionalRRMPriorityIndex);
-            ptr.* = val_tmp;
-            return .{ .additional_rrm_priority_index = ptr };
+            return .{ .additional_rrm_priority_index = try internal.decode_AdditionalRRMPriorityIndex(b) };
         },
         31 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IAB_Authorized = undefined;
-            val_tmp = try internal.decode_IAB_Authorized(b);
-            const ptr = try b.create(root.IAB_Authorized);
-            ptr.* = val_tmp;
-            return .{ .iab_authorized = ptr };
+            return .{ .iab_authorized = try internal.decode_IAB_Authorized(b) };
         },
         32 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRV2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_NRV2XServicesAuthorized(b);
             const ptr = try b.create(root.NRV2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRV2XServicesAuthorized(b);
             return .{ .nrv2_x_services_authorized = ptr };
         },
         33 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRUESidelinkAggregateMaximumBitrate = undefined;
-            val_tmp = try internal.decode_NRUESidelinkAggregateMaximumBitrate(b);
             const ptr = try b.create(root.NRUESidelinkAggregateMaximumBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRUESidelinkAggregateMaximumBitrate(b);
             return .{ .nrue_sidelink_aggregate_maximum_bitrate = ptr };
         },
         34 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PC5QoSParameters = undefined;
-            val_tmp = try internal.decode_PC5QoSParameters(b);
             const ptr = try b.create(root.PC5QoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PC5QoSParameters(b);
             return .{ .pc5_qo_s_parameters = ptr };
         },
         35 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try internal.decode_UERadioCapabilityID(b);
-            const ptr = try b.create(root.UERadioCapabilityID);
-            ptr.* = val_tmp;
-            return .{ .ue_radio_capability_id = ptr };
+            return .{ .ue_radio_capability_id = try internal.decode_UERadioCapabilityID(b) };
         },
         36 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TimeRefDistribution = undefined;
-            val_tmp = try internal.decode_TimeRefDistribution(b);
-            const ptr = try b.create(root.TimeRefDistribution);
-            ptr.* = val_tmp;
-            return .{ .time_ref_distribution = ptr };
+            return .{ .time_ref_distribution = try internal.decode_TimeRefDistribution(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

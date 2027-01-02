@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SR_NPRACH_Resource_NB_r15_Alpha_r15 = enum(i64) { al0 = 0, al04 = 1, al05 = 2, al06 = 3, al07 = 4, al08 = 5, al09 = 6, al1 = 7, };
-
 // SR_NPRACH_Resource_NB_r15 is a SEQUENCE type
 pub const SR_NPRACH_Resource_NB_r15 = struct {
+    pub const Alpha_r15Enum = enum(i64) { al0 = 0, al04 = 1, al05 = 2, al06 = 3, al07 = 4, al08 = 5, al09 = 6, al1 = 7, };
     nprach_carrier_index_r15: i64 = 0,
     nprach_resource_index_r15: i64 = 0,
     nprach_sub_carrier_index_r15: root.SR_NPRACH_Resource_NB_r15_Nprach_SubCarrierIndex_r15 = .{ .none = {} },
     p0_sr_r15: i64 = 0,
-    alpha_r15: SR_NPRACH_Resource_NB_r15_Alpha_r15 = @as(SR_NPRACH_Resource_NB_r15_Alpha_r15, .al0),
+    alpha_r15: SR_NPRACH_Resource_NB_r15.Alpha_r15Enum = .al0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +39,18 @@ pub const SR_NPRACH_Resource_NB_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,13 +59,13 @@ pub const SR_NPRACH_Resource_NB_r15 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SR_NPRACH_Resource_NB_r15) runtime.Error!void {
     b.setPath("SR_NPRACH_Resource_NB_r15");
     b.setPath("SR_NPRACH_Resource_NB_r15.nprach-CarrierIndex-r15");
-    try b.encodeConstrainedInt(@as(i64, v.nprach_carrier_index_r15), 0, 15);
+    try b.encodeConstrainedInt(v.nprach_carrier_index_r15, 0, 15);
     b.setPath("SR_NPRACH_Resource_NB_r15.nprach-ResourceIndex-r15");
-    try b.encodeConstrainedInt(@as(i64, v.nprach_resource_index_r15), 1, 3);
+    try b.encodeConstrainedInt(v.nprach_resource_index_r15, 1, 3);
     b.setPath("SR_NPRACH_Resource_NB_r15.nprach-SubCarrierIndex-r15");
     try internal.encode_SR_NPRACH_Resource_NB_r15_Nprach_SubCarrierIndex_r15(b, &v.nprach_sub_carrier_index_r15);
     b.setPath("SR_NPRACH_Resource_NB_r15.p0-SR-r15");
-    try b.encodeConstrainedInt(@as(i64, v.p0_sr_r15), -126, 24);
+    try b.encodeConstrainedInt(v.p0_sr_r15, -126, 24);
     b.setPath("SR_NPRACH_Resource_NB_r15.alpha-r15");
     const _enum_int_1494: i64 = @intFromEnum(v.alpha_r15);
     try b.encodeEnumerated(_enum_int_1494, 8);
@@ -85,5 +92,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SR_NPRACH_Resource_NB_r15 {
 
 pub fn validateImpl(v: *const SR_NPRACH_Resource_NB_r15) runtime.Error!void {
     _ = v;
-    return;
 }

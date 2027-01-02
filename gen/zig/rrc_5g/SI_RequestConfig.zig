@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SI_RequestConfig_Si_RequestPeriod = enum(i64) { one = 0, two = 1, four = 2, six = 3, eight = 4, ten = 5, twelve = 6, sixteen = 7, };
-
 // SI_RequestConfig is a SEQUENCE type
 pub const SI_RequestConfig = struct {
+    pub const Si_RequestPeriodEnum = enum(i64) { one = 0, two = 1, four = 2, six = 3, eight = 4, ten = 5, twelve = 6, sixteen = 7, };
     rach_occasions_si: ?root.SI_RequestConfig_Rach_OccasionsSI = null,
-    si_request_period: ?SI_RequestConfig_Si_RequestPeriod = null,
+    si_request_period: ?SI_RequestConfig.Si_RequestPeriodEnum = null,
     si_request_resources: []root.SI_RequestResources = &.{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const SI_RequestConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,14 +61,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SI_RequestConfig) runtime.Error
     if (v.rach_occasions_si != null) {
         b.setPath("SI_RequestConfig.rach-OccasionsSI");
         if (v.rach_occasions_si) |*val| {
-            runtime.ignore(val);
             try internal.encode_SI_RequestConfig_Rach_OccasionsSI(b, &val.*);
         }
     }
     if (v.si_request_period != null) {
         b.setPath("SI_RequestConfig.si-RequestPeriod");
         if (v.si_request_period) |*val| {
-            runtime.ignore(val);
             const _enum_int_653: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_653, 8);
         }
@@ -97,5 +102,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SI_RequestConfig {
 
 pub fn validateImpl(v: *const SI_RequestConfig) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RAT_Type is an ENUMERATED type
 pub const RAT_Type = enum(i64) {
@@ -36,14 +34,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RAT_Type {
         const _raw = std.math.add(i64, 4, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 3);
-    return switch (_raw) {
-        0 => .nr,
-        1 => .eutra_nr,
-        2 => .eutra,
-        3 => .utra_fdd_v1610,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 3));
 }
 
 pub fn validateImpl(v: *const RAT_Type) runtime.Error!void { _ = v; }

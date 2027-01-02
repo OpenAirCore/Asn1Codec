@@ -37,10 +37,18 @@ pub const DUCUCellSwitchNotificationIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const DUCUCellSwitchNotificationIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DUCUCellSwitchNotificationIEs) runtime.Error!void {
     b.setPath("DUCUCellSwitchNotificationIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DUCUCellSwitchNotificationIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_UE_F1AP_ID(child, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DUCUCellSwitchNotificationIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_DU_UE_F1AP_ID(child, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DUCUCellSwitchNotificationIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TAInformation_List(child, payload);
+            try internal.encode_TAInformation_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -112,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUCUCellSwitchNotificationI
     var v: DUCUCellSwitchNotificationIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_gNB_CU_UE_F1AP_ID => {
             b.setPath("DUCUCellSwitchNotificationIEs.value.GNB_CU_UE_F1AP_ID");
@@ -120,11 +128,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUCUCellSwitchNotificationI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_ue_f1_ap_id = ptr };
+            v.value = .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_gNB_DU_UE_F1AP_ID => {
             b.setPath("DUCUCellSwitchNotificationIEs.value.GNB_DU_UE_F1AP_ID");
@@ -132,11 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUCUCellSwitchNotificationI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_du_ue_f1_ap_id = ptr };
+            v.value = .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_NRCGI => {
             b.setPath("DUCUCellSwitchNotificationIEs.value.NRCGI");
@@ -144,10 +144,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUCUCellSwitchNotificationI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NRCGI = undefined;
-            val_tmp = try internal.decode_NRCGI(child);
             const ptr = try b.create(root.NRCGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRCGI(child);
             v.value = .{ .nrcgi = ptr };
         },
         root.ProtocolIEID_id_LTMCellSwitchInformation => {
@@ -156,10 +154,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUCUCellSwitchNotificationI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTMCellSwitchInformation = undefined;
-            val_tmp = try internal.decode_LTMCellSwitchInformation(child);
             const ptr = try b.create(root.LTMCellSwitchInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMCellSwitchInformation(child);
             v.value = .{ .ltm_cell_switch_information = ptr };
         },
         root.ProtocolIEID_id_TAInformation_List => {
@@ -168,11 +164,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUCUCellSwitchNotificationI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TAInformation_List = undefined;
-            val_tmp = try internal.decode_TAInformation_List(child);
-            const ptr = try b.create(root.TAInformation_List);
-            ptr.* = val_tmp;
-            v.value = .{ .ta_information_list = ptr };
+            v.value = .{ .ta_information_list = try internal.decode_TAInformation_List(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -186,7 +178,7 @@ pub fn validateImpl(v: *const DUCUCellSwitchNotificationIEs) runtime.Error!void 
         root.ProtocolIEID_id_gNB_CU_UE_F1AP_ID => {
             switch (v.value) {
                 .gnb_cu_ue_f1_ap_id => |payload| {
-                    internal.validate_GNB_CU_UE_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_UE_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -196,7 +188,7 @@ pub fn validateImpl(v: *const DUCUCellSwitchNotificationIEs) runtime.Error!void 
         root.ProtocolIEID_id_gNB_DU_UE_F1AP_ID => {
             switch (v.value) {
                 .gnb_du_ue_f1_ap_id => |payload| {
-                    internal.validate_GNB_DU_UE_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_DU_UE_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -226,7 +218,7 @@ pub fn validateImpl(v: *const DUCUCellSwitchNotificationIEs) runtime.Error!void 
         root.ProtocolIEID_id_TAInformation_List => {
             switch (v.value) {
                 .ta_information_list => |payload| {
-                    internal.validate_TAInformation_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_TAInformation_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -37,30 +37,28 @@ pub const MTCH_NeighbourCellInformation = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MTCH_NeighbourCellInformationVariantIndex(v: *const MTCH_NeighbourCellInformation) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .mtch_neighbour_cellprovided => 0,
-        .mtch_neighbour_cellnotprovided => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MTCH_NeighbourCellInformation) runtime.Error!void {
     b.setPath("MTCH_NeighbourCellInformation");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .mtch_neighbour_cellprovided => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("MTCH_NeighbourCellInformation.mtch-NeighbourCellprovided");
             try b.encodeOctetString(payload, 0, -1);
@@ -73,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MTCH_NeighbourCellInformation) 
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("MTCH_NeighbourCellInformation.choice-extension");
             try runtime.encodeList(b, root.MTCH_NeighbourCellInformation_ExtIEs, payload, 0, -1, false, internal.encode_MTCH_NeighbourCellInformation_ExtIEs);
@@ -90,9 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MTCH_NeighbourCellInformati
     switch (idx) {
         0 => {
             b.setPath("MTCH_NeighbourCellInformation.mtch-NeighbourCellprovided");
-            var _val: []u8 = undefined;
-            _val = try b.decodeOctetString(0, -1);
-            return .{ .mtch_neighbour_cellprovided = _val };
+            return .{ .mtch_neighbour_cellprovided = try b.decodeOctetString(0, -1) };
         },
         1 => {
             b.setPath("MTCH_NeighbourCellInformation.mtch-NeighbourCellnotprovided");

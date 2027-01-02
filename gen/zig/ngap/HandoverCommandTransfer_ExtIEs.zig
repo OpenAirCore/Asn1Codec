@@ -37,10 +37,18 @@ pub const HandoverCommandTransfer_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const HandoverCommandTransfer_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverCommandTransfer_ExtIEs) runtime.Error!void {
     b.setPath("HandoverCommandTransfer_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverCommandTransfer_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_QosFlowPerTNLInformationList(child, payload);
+            try internal.encode_QosFlowPerTNLInformationList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverCommandTransfer_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UPTransportLayerInformationList(child, payload);
+            try internal.encode_UPTransportLayerInformationList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverCommandTransfer_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DataForwardingResponseERABList(child, payload);
+            try internal.encode_DataForwardingResponseERABList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverCommandTransfer_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_QosFlowListWithCause(child, payload);
+            try internal.encode_QosFlowListWithCause(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -112,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverCommandTransfer_Ext
     var v: HandoverCommandTransfer_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_AdditionalDLForwardingUPTNLInformation => {
             b.setPath("HandoverCommandTransfer_ExtIEs.extension.QosFlowPerTNLInformationList");
@@ -120,11 +128,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverCommandTransfer_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.QosFlowPerTNLInformationList = undefined;
-            val_tmp = try internal.decode_QosFlowPerTNLInformationList(child);
-            const ptr = try b.create(root.QosFlowPerTNLInformationList);
-            ptr.* = val_tmp;
-            v.extension = .{ .qos_flow_per_tnl_information_list = ptr };
+            v.extension = .{ .qos_flow_per_tnl_information_list = try internal.decode_QosFlowPerTNLInformationList(child) };
         },
         root.ProtocolIEID_id_ULForwardingUP_TNLInformation => {
             b.setPath("HandoverCommandTransfer_ExtIEs.extension.UPTransportLayerInformation");
@@ -132,10 +136,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverCommandTransfer_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UPTransportLayerInformation = undefined;
-            val_tmp = try internal.decode_UPTransportLayerInformation(child);
             const ptr = try b.create(root.UPTransportLayerInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UPTransportLayerInformation(child);
             v.extension = .{ .up_transport_layer_information = ptr };
         },
         root.ProtocolIEID_id_AdditionalULForwardingUPTNLInformation => {
@@ -144,11 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverCommandTransfer_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UPTransportLayerInformationList = undefined;
-            val_tmp = try internal.decode_UPTransportLayerInformationList(child);
-            const ptr = try b.create(root.UPTransportLayerInformationList);
-            ptr.* = val_tmp;
-            v.extension = .{ .up_transport_layer_information_list = ptr };
+            v.extension = .{ .up_transport_layer_information_list = try internal.decode_UPTransportLayerInformationList(child) };
         },
         root.ProtocolIEID_id_DataForwardingResponseERABList => {
             b.setPath("HandoverCommandTransfer_ExtIEs.extension.DataForwardingResponseERABList");
@@ -156,11 +154,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverCommandTransfer_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DataForwardingResponseERABList = undefined;
-            val_tmp = try internal.decode_DataForwardingResponseERABList(child);
-            const ptr = try b.create(root.DataForwardingResponseERABList);
-            ptr.* = val_tmp;
-            v.extension = .{ .data_forwarding_response_erab_list = ptr };
+            v.extension = .{ .data_forwarding_response_erab_list = try internal.decode_DataForwardingResponseERABList(child) };
         },
         root.ProtocolIEID_id_QosFlowFailedToSetupList => {
             b.setPath("HandoverCommandTransfer_ExtIEs.extension.QosFlowListWithCause");
@@ -168,11 +162,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverCommandTransfer_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.QosFlowListWithCause = undefined;
-            val_tmp = try internal.decode_QosFlowListWithCause(child);
-            const ptr = try b.create(root.QosFlowListWithCause);
-            ptr.* = val_tmp;
-            v.extension = .{ .qos_flow_list_with_cause = ptr };
+            v.extension = .{ .qos_flow_list_with_cause = try internal.decode_QosFlowListWithCause(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -186,7 +176,7 @@ pub fn validateImpl(v: *const HandoverCommandTransfer_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_AdditionalDLForwardingUPTNLInformation => {
             switch (v.extension) {
                 .qos_flow_per_tnl_information_list => |payload| {
-                    internal.validate_QosFlowPerTNLInformationList(payload) catch return error.ConstraintViolation;
+                    internal.validate_QosFlowPerTNLInformationList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -206,7 +196,7 @@ pub fn validateImpl(v: *const HandoverCommandTransfer_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_AdditionalULForwardingUPTNLInformation => {
             switch (v.extension) {
                 .up_transport_layer_information_list => |payload| {
-                    internal.validate_UPTransportLayerInformationList(payload) catch return error.ConstraintViolation;
+                    internal.validate_UPTransportLayerInformationList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -216,7 +206,7 @@ pub fn validateImpl(v: *const HandoverCommandTransfer_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_DataForwardingResponseERABList => {
             switch (v.extension) {
                 .data_forwarding_response_erab_list => |payload| {
-                    internal.validate_DataForwardingResponseERABList(payload) catch return error.ConstraintViolation;
+                    internal.validate_DataForwardingResponseERABList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -226,7 +216,7 @@ pub fn validateImpl(v: *const HandoverCommandTransfer_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_QosFlowFailedToSetupList => {
             switch (v.extension) {
                 .qos_flow_list_with_cause => |payload| {
-                    internal.validate_QosFlowListWithCause(payload) catch return error.ConstraintViolation;
+                    internal.validate_QosFlowListWithCause(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

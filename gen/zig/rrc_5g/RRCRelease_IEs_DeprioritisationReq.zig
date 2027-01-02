@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RRCRelease_IEs_DeprioritisationReq_DeprioritisationType = enum(i64) { frequency = 0, nr = 1, };
-pub const RRCRelease_IEs_DeprioritisationReq_DeprioritisationTimer = enum(i64) { min5 = 0, min10 = 1, min15 = 2, min30 = 3, };
 
 // RRCRelease_IEs_DeprioritisationReq is a SEQUENCE type
 pub const RRCRelease_IEs_DeprioritisationReq = struct {
-    deprioritisation_type: RRCRelease_IEs_DeprioritisationReq_DeprioritisationType = @as(RRCRelease_IEs_DeprioritisationReq_DeprioritisationType, .frequency),
-    deprioritisation_timer: RRCRelease_IEs_DeprioritisationReq_DeprioritisationTimer = @as(RRCRelease_IEs_DeprioritisationReq_DeprioritisationTimer, .min5),
+    pub const DeprioritisationTypeEnum = enum(i64) { frequency = 0, nr = 1, };
+    pub const DeprioritisationTimerEnum = enum(i64) { min5 = 0, min10 = 1, min15 = 2, min30 = 3, };
+    deprioritisation_type: RRCRelease_IEs_DeprioritisationReq.DeprioritisationTypeEnum = .frequency,
+    deprioritisation_timer: RRCRelease_IEs_DeprioritisationReq.DeprioritisationTimerEnum = .min5,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const RRCRelease_IEs_DeprioritisationReq = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,5 +78,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCRelease_IEs_Deprioritisa
 
 pub fn validateImpl(v: *const RRCRelease_IEs_DeprioritisationReq) runtime.Error!void {
     _ = v;
-    return;
 }

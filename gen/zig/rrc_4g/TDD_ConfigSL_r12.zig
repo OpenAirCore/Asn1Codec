@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const TDD_ConfigSL_r12_SubframeAssignmentSL_r12 = enum(i64) { none = 0, sa0 = 1, sa1 = 2, sa2 = 3, sa3 = 4, sa4 = 5, sa5 = 6, sa6 = 7, };
 
 // TDD_ConfigSL_r12 is a SEQUENCE type
 pub const TDD_ConfigSL_r12 = struct {
-    subframe_assignment_sl_r12: TDD_ConfigSL_r12_SubframeAssignmentSL_r12 = @as(TDD_ConfigSL_r12_SubframeAssignmentSL_r12, .none),
+    pub const SubframeAssignmentSL_r12Enum = enum(i64) { none = 0, sa0 = 1, sa1 = 2, sa2 = 3, sa3 = 4, sa4 = 5, sa5 = 6, sa6 = 7, };
+    subframe_assignment_sl_r12: TDD_ConfigSL_r12.SubframeAssignmentSL_r12Enum = .none,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const TDD_ConfigSL_r12 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,5 +71,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TDD_ConfigSL_r12 {
 
 pub fn validateImpl(v: *const TDD_ConfigSL_r12) runtime.Error!void {
     _ = v;
-    return;
 }

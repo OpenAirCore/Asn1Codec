@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PUCCH_ResourceExt_v1610_Format_v1610_Occ_v1610_Occ_Length_v1610 = enum(i64) { n2 = 0, n4 = 1, };
-pub const PUCCH_ResourceExt_v1610_Format_v1610_Occ_v1610_Occ_Index_v1610 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, };
 
 // PUCCH_ResourceExt_v1610_Format_v1610_Occ_v1610 is a SEQUENCE type
 pub const PUCCH_ResourceExt_v1610_Format_v1610_Occ_v1610 = struct {
-    occ_length_v1610: ?PUCCH_ResourceExt_v1610_Format_v1610_Occ_v1610_Occ_Length_v1610 = null,
-    occ_index_v1610: ?PUCCH_ResourceExt_v1610_Format_v1610_Occ_v1610_Occ_Index_v1610 = null,
+    pub const Occ_Length_v1610Enum = enum(i64) { n2 = 0, n4 = 1, };
+    pub const Occ_Index_v1610Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, };
+    occ_length_v1610: ?PUCCH_ResourceExt_v1610_Format_v1610_Occ_v1610.Occ_Length_v1610Enum = null,
+    occ_index_v1610: ?PUCCH_ResourceExt_v1610_Format_v1610_Occ_v1610.Occ_Index_v1610Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const PUCCH_ResourceExt_v1610_Format_v1610_Occ_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ResourceExt_v1610_Format_
     if (v.occ_length_v1610 != null) {
         b.setPath("PUCCH_ResourceExt_v1610_Format_v1610_Occ_v1610.occ-Length-v1610");
         if (v.occ_length_v1610) |*val| {
-            runtime.ignore(val);
             const _enum_int_2378: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2378, 2);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ResourceExt_v1610_Format_
     if (v.occ_index_v1610 != null) {
         b.setPath("PUCCH_ResourceExt_v1610_Format_v1610_Occ_v1610.occ-Index-v1610");
         if (v.occ_index_v1610) |*val| {
-            runtime.ignore(val);
             const _enum_int_2379: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2379, 4);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ResourceExt_v1610_For
 
 pub fn validateImpl(v: *const PUCCH_ResourceExt_v1610_Format_v1610_Occ_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

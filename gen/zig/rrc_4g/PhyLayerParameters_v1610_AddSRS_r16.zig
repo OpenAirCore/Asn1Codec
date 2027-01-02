@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PhyLayerParameters_v1610_AddSRS_r16_AddSRS_FrequencyHopping_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1610_AddSRS_r16_AddSRS_AntennaSwitching_r16 = enum(i64) { use_basic = 0, };
-pub const PhyLayerParameters_v1610_AddSRS_r16_AddSRS_CarrierSwitching_r16 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_v1610_AddSRS_r16 is a SEQUENCE type
 pub const PhyLayerParameters_v1610_AddSRS_r16 = struct {
-    add_srs_frequency_hopping_r16: ?PhyLayerParameters_v1610_AddSRS_r16_AddSRS_FrequencyHopping_r16 = null,
-    add_srs_antenna_switching_r16: ?PhyLayerParameters_v1610_AddSRS_r16_AddSRS_AntennaSwitching_r16 = null,
-    add_srs_carrier_switching_r16: ?PhyLayerParameters_v1610_AddSRS_r16_AddSRS_CarrierSwitching_r16 = null,
+    pub const AddSRS_FrequencyHopping_r16Enum = enum(i64) { supported = 0, };
+    pub const AddSRS_AntennaSwitching_r16Enum = enum(i64) { use_basic = 0, };
+    pub const AddSRS_CarrierSwitching_r16Enum = enum(i64) { supported = 0, };
+    add_srs_frequency_hopping_r16: ?PhyLayerParameters_v1610_AddSRS_r16.AddSRS_FrequencyHopping_r16Enum = null,
+    add_srs_antenna_switching_r16: ?PhyLayerParameters_v1610_AddSRS_r16.AddSRS_AntennaSwitching_r16Enum = null,
+    add_srs_carrier_switching_r16: ?PhyLayerParameters_v1610_AddSRS_r16.AddSRS_CarrierSwitching_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const PhyLayerParameters_v1610_AddSRS_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_AddSRS
     if (v.add_srs_frequency_hopping_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_AddSRS_r16.addSRS-FrequencyHopping-r16");
         if (v.add_srs_frequency_hopping_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1894: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1894, 1);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_AddSRS
     if (v.add_srs_antenna_switching_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_AddSRS_r16.addSRS-AntennaSwitching-r16");
         if (v.add_srs_antenna_switching_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1895: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1895, 1);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_AddSRS
     if (v.add_srs_carrier_switching_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_AddSRS_r16.addSRS-CarrierSwitching-r16");
         if (v.add_srs_carrier_switching_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1896: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1896, 1);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1610_Ad
 
 pub fn validateImpl(v: *const PhyLayerParameters_v1610_AddSRS_r16) runtime.Error!void {
     _ = v;
-    return;
 }

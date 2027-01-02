@@ -3,23 +3,21 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const WUS_Config_r15_MaxDurationFactor_r15 = enum(i64) { one32th = 0, one16th = 1, one8th = 2, one4th = 3, };
-pub const WUS_Config_r15_NumPOs_r15 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, spare1 = 3, };
-pub const WUS_Config_r15_FreqLocation_r15 = enum(i64) { n0 = 0, n2 = 1, n4 = 2, spare1 = 3, };
-pub const WUS_Config_r15_TimeOffsetDRX_r15 = enum(i64) { ms40 = 0, ms80 = 1, ms160 = 2, ms240 = 3, };
-pub const WUS_Config_r15_TimeOffset_eDRX_Short_r15 = enum(i64) { ms40 = 0, ms80 = 1, ms160 = 2, ms240 = 3, };
-pub const WUS_Config_r15_TimeOffset_eDRX_Long_r15 = enum(i64) { ms1000 = 0, ms2000 = 1, };
 
 // WUS_Config_r15 is a SEQUENCE type
 pub const WUS_Config_r15 = struct {
-    max_duration_factor_r15: WUS_Config_r15_MaxDurationFactor_r15 = @as(WUS_Config_r15_MaxDurationFactor_r15, .one32th),
-    num_p_os_r15: WUS_Config_r15_NumPOs_r15 = @as(WUS_Config_r15_NumPOs_r15, .n1),
-    freq_location_r15: WUS_Config_r15_FreqLocation_r15 = @as(WUS_Config_r15_FreqLocation_r15, .n0),
-    time_offset_drx_r15: WUS_Config_r15_TimeOffsetDRX_r15 = @as(WUS_Config_r15_TimeOffsetDRX_r15, .ms40),
-    time_offset_e_drx_short_r15: WUS_Config_r15_TimeOffset_eDRX_Short_r15 = @as(WUS_Config_r15_TimeOffset_eDRX_Short_r15, .ms40),
-    time_offset_e_drx_long_r15: ?WUS_Config_r15_TimeOffset_eDRX_Long_r15 = null,
+    pub const MaxDurationFactor_r15Enum = enum(i64) { one32th = 0, one16th = 1, one8th = 2, one4th = 3, };
+    pub const NumPOs_r15Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, spare1 = 3, };
+    pub const FreqLocation_r15Enum = enum(i64) { n0 = 0, n2 = 1, n4 = 2, spare1 = 3, };
+    pub const TimeOffsetDRX_r15Enum = enum(i64) { ms40 = 0, ms80 = 1, ms160 = 2, ms240 = 3, };
+    pub const TimeOffset_eDRX_Short_r15Enum = enum(i64) { ms40 = 0, ms80 = 1, ms160 = 2, ms240 = 3, };
+    pub const TimeOffset_eDRX_Long_r15Enum = enum(i64) { ms1000 = 0, ms2000 = 1, };
+    max_duration_factor_r15: WUS_Config_r15.MaxDurationFactor_r15Enum = .one32th,
+    num_p_os_r15: WUS_Config_r15.NumPOs_r15Enum = @as(WUS_Config_r15.NumPOs_r15Enum, .n1),
+    freq_location_r15: WUS_Config_r15.FreqLocation_r15Enum = .n0,
+    time_offset_drx_r15: WUS_Config_r15.TimeOffsetDRX_r15Enum = .ms40,
+    time_offset_e_drx_short_r15: WUS_Config_r15.TimeOffset_eDRX_Short_r15Enum = .ms40,
+    time_offset_e_drx_long_r15: ?WUS_Config_r15.TimeOffset_eDRX_Long_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -46,10 +44,18 @@ pub const WUS_Config_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,12 +63,12 @@ pub const WUS_Config_r15 = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const WUS_Config_r15) runtime.Error!void {
     b.setPath("WUS_Config_r15");
-    try b.encodeBoolean(v.num_p_os_r15 != @as(WUS_Config_r15_NumPOs_r15, .n1));
+    try b.encodeBoolean(v.num_p_os_r15 != @as(WUS_Config_r15.NumPOs_r15Enum, .n1));
     try b.encodeBoolean(v.time_offset_e_drx_long_r15 != null);
     b.setPath("WUS_Config_r15.maxDurationFactor-r15");
     const _enum_int_538: i64 = @intFromEnum(v.max_duration_factor_r15);
     try b.encodeEnumerated(_enum_int_538, 4);
-    if (v.num_p_os_r15 != @as(WUS_Config_r15_NumPOs_r15, .n1)) {
+    if (v.num_p_os_r15 != @as(WUS_Config_r15.NumPOs_r15Enum, .n1)) {
         b.setPath("WUS_Config_r15.numPOs-r15");
         const _enum_int_539: i64 = @intFromEnum(v.num_p_os_r15);
         try b.encodeEnumerated(_enum_int_539, 4);
@@ -79,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WUS_Config_r15) runtime.Error!v
     if (v.time_offset_e_drx_long_r15 != null) {
         b.setPath("WUS_Config_r15.timeOffset-eDRX-Long-r15");
         if (v.time_offset_e_drx_long_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_543: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_543, 2);
         }
@@ -99,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WUS_Config_r15 {
         b.setPath("WUS_Config_r15.numPOs-r15");
         v.num_p_os_r15 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
-        v.num_p_os_r15 = @as(WUS_Config_r15_NumPOs_r15, .n1);
+        v.num_p_os_r15 = @as(WUS_Config_r15.NumPOs_r15Enum, .n1);
     }
     b.setPath("WUS_Config_r15.freqLocation-r15");
     v.freq_location_r15 = @enumFromInt(try b.decodeEnumerated(4));
@@ -119,5 +124,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WUS_Config_r15 {
 
 pub fn validateImpl(v: *const WUS_Config_r15) runtime.Error!void {
     _ = v;
-    return;
 }

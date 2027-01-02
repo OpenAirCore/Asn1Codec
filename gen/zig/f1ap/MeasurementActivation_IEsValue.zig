@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // MeasurementActivation_IEsValue is a CHOICE type for MeasurementActivation_IEs values
 pub const MeasurementActivation_IEsValue = union(enum) {
     none: void,
-    gnb_cu_ue_f1_ap_id: *root.GNB_CU_UE_F1AP_ID,
-    gnb_du_ue_f1_ap_id: *root.GNB_DU_UE_F1AP_ID,
-    activation_request_type: *root.ActivationRequestType,
-    prs_measurement_info_list: *root.PRS_Measurement_Info_List,
+    gnb_cu_ue_f1_ap_id: root.GNB_CU_UE_F1AP_ID,
+    gnb_du_ue_f1_ap_id: root.GNB_DU_UE_F1AP_ID,
+    activation_request_type: root.ActivationRequestType,
+    prs_measurement_info_list: root.PRS_Measurement_Info_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +38,18 @@ pub const MeasurementActivation_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,16 +68,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementActivation_IEsValue)
     switch (v.*) {
         .none => {},
         .gnb_cu_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_CU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_DU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .activation_request_type => |payload| {
-            try internal.encode_ActivationRequestType(b, payload);
+            try internal.encode_ActivationRequestType(b, &payload);
         },
         .prs_measurement_info_list => |payload| {
-            try internal.encode_PRS_Measurement_Info_List(b, payload);
+            try internal.encode_PRS_Measurement_Info_List(b, &payload);
         },
     }
 }
@@ -81,36 +89,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementActivation_IEsVa
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_ue_f1_ap_id = ptr };
+            return .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_ue_f1_ap_id = ptr };
+            return .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ActivationRequestType = undefined;
-            val_tmp = try internal.decode_ActivationRequestType(b);
-            const ptr = try b.create(root.ActivationRequestType);
-            ptr.* = val_tmp;
-            return .{ .activation_request_type = ptr };
+            return .{ .activation_request_type = try internal.decode_ActivationRequestType(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PRS_Measurement_Info_List = undefined;
-            val_tmp = try internal.decode_PRS_Measurement_Info_List(b);
-            const ptr = try b.create(root.PRS_Measurement_Info_List);
-            ptr.* = val_tmp;
-            return .{ .prs_measurement_info_list = ptr };
+            return .{ .prs_measurement_info_list = try internal.decode_PRS_Measurement_Info_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

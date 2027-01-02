@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // EventType is an ENUMERATED type
 pub const EventType = enum(i64) {
@@ -36,12 +34,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventType {
         const _raw = std.math.add(i64, 2, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 1);
-    return switch (_raw) {
-        0 => .report_upon_change_of_serving_cell,
-        1 => .report_ue_moving_presence_into_or_out_of_the_area_of_interest,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 1));
 }
 
 pub fn validateImpl(v: *const EventType) runtime.Error!void { _ = v; }

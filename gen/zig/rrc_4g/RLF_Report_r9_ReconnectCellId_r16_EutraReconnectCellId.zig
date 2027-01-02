@@ -36,10 +36,18 @@ pub const RLF_Report_r9_ReconnectCellId_r16_EutraReconnectCellId = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9_ReconnectCellId_r
     if (v.tracking_area_code_epc_r16 != null) {
         b.setPath("RLF_Report_r9_ReconnectCellId_r16_EutraReconnectCellId.trackingAreaCode-EPC-r16");
         if (v.tracking_area_code_epc_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_TrackingAreaCode(b, &val.*);
         }
     }
     if (v.tracking_area_code_5_gc_r16 != null) {
         b.setPath("RLF_Report_r9_ReconnectCellId_r16_EutraReconnectCellId.trackingAreaCode-5GC-r16");
         if (v.tracking_area_code_5_gc_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_TrackingAreaCode_5GC_r15(b, &val.*);
         }
     }
@@ -94,5 +100,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_Report_r9_ReconnectCell
 
 pub fn validateImpl(v: *const RLF_Report_r9_ReconnectCellId_r16_EutraReconnectCellId) runtime.Error!void {
     _ = v;
-    return;
 }

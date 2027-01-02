@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const DRX_Config_r15_Drx_RetransmissionTimerShortTTI_r15 = enum(i64) { tti10 = 0, tti20 = 1, tti40 = 2, tti64 = 3, tti80 = 4, tti96 = 5, tti112 = 6, tti128 = 7, tti160 = 8, tti320 = 9, };
-pub const DRX_Config_r15_Drx_UL_RetransmissionTimerShortTTI_r15 = enum(i64) { tti0 = 0, tti1 = 1, tti2 = 2, tti4 = 3, tti6 = 4, tti8 = 5, tti16 = 6, tti24 = 7, tti33 = 8, tti40 = 9, tti64 = 10, tti80 = 11, tti96 = 12, tti112 = 13, tti128 = 14, tti160 = 15, tti320 = 16, };
 
 // DRX_Config_r15 is a SEQUENCE type
 pub const DRX_Config_r15 = struct {
-    drx_retransmission_timer_short_tti_r15: ?DRX_Config_r15_Drx_RetransmissionTimerShortTTI_r15 = null,
-    drx_ul_retransmission_timer_short_tti_r15: ?DRX_Config_r15_Drx_UL_RetransmissionTimerShortTTI_r15 = null,
+    pub const Drx_RetransmissionTimerShortTTI_r15Enum = enum(i64) { tti10 = 0, tti20 = 1, tti40 = 2, tti64 = 3, tti80 = 4, tti96 = 5, tti112 = 6, tti128 = 7, tti160 = 8, tti320 = 9, };
+    pub const Drx_UL_RetransmissionTimerShortTTI_r15Enum = enum(i64) { tti0 = 0, tti1 = 1, tti2 = 2, tti4 = 3, tti6 = 4, tti8 = 5, tti16 = 6, tti24 = 7, tti33 = 8, tti40 = 9, tti64 = 10, tti80 = 11, tti96 = 12, tti112 = 13, tti128 = 14, tti160 = 15, tti320 = 16, };
+    drx_retransmission_timer_short_tti_r15: ?DRX_Config_r15.Drx_RetransmissionTimerShortTTI_r15Enum = null,
+    drx_ul_retransmission_timer_short_tti_r15: ?DRX_Config_r15.Drx_UL_RetransmissionTimerShortTTI_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const DRX_Config_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_Config_r15) runtime.Error!v
     if (v.drx_retransmission_timer_short_tti_r15 != null) {
         b.setPath("DRX_Config_r15.drx-RetransmissionTimerShortTTI-r15");
         if (v.drx_retransmission_timer_short_tti_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_356: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_356, 10);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_Config_r15) runtime.Error!v
     if (v.drx_ul_retransmission_timer_short_tti_r15 != null) {
         b.setPath("DRX_Config_r15.drx-UL-RetransmissionTimerShortTTI-r15");
         if (v.drx_ul_retransmission_timer_short_tti_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_357: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_357, 17);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_Config_r15 {
 
 pub fn validateImpl(v: *const DRX_Config_r15) runtime.Error!void {
     _ = v;
-    return;
 }

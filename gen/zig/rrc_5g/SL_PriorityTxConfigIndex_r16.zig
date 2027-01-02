@@ -37,10 +37,18 @@ pub const SL_PriorityTxConfigIndex_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,28 +63,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PriorityTxConfigIndex_r16) r
     if (v.sl_priority_threshold_r16 != null) {
         b.setPath("SL_PriorityTxConfigIndex_r16.sl-PriorityThreshold-r16");
         if (v.sl_priority_threshold_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 8);
+            try b.encodeConstrainedInt(val.*, 1, 8);
         }
     }
     if (v.sl_default_tx_config_index_r16 != null) {
         b.setPath("SL_PriorityTxConfigIndex_r16.sl-DefaultTxConfigIndex-r16");
         if (v.sl_default_tx_config_index_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
     if (v.sl_cbr_config_index_r16 != null) {
         b.setPath("SL_PriorityTxConfigIndex_r16.sl-CBR-ConfigIndex-r16");
         if (v.sl_cbr_config_index_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 7);
+            try b.encodeConstrainedInt(val.*, 0, 7);
         }
     }
     if (v.sl_tx_config_index_list_r16 != null) {
         b.setPath("SL_PriorityTxConfigIndex_r16.sl-Tx-ConfigIndexList-r16");
         if (v.sl_tx_config_index_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_TxConfigIndex_r16, val.*, 1, 16, false, internal.encode_SL_TxConfigIndex_r16);
         }
     }
@@ -121,5 +125,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PriorityTxConfigIndex_r1
 
 pub fn validateImpl(v: *const SL_PriorityTxConfigIndex_r16) runtime.Error!void {
     _ = v;
-    return;
 }

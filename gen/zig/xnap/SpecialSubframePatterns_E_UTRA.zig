@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SpecialSubframePatterns_E_UTRA is an ENUMERATED type
 pub const SpecialSubframePatterns_E_UTRA = enum(i64) {
@@ -43,21 +41,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SpecialSubframePatterns_E_U
         const _raw = std.math.add(i64, 11, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 10);
-    return switch (_raw) {
-        0 => .ssp0,
-        1 => .ssp1,
-        2 => .ssp2,
-        3 => .ssp3,
-        4 => .ssp4,
-        5 => .ssp5,
-        6 => .ssp6,
-        7 => .ssp7,
-        8 => .ssp8,
-        9 => .ssp9,
-        10 => .ssp10,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 10));
 }
 
 pub fn validateImpl(v: *const SpecialSubframePatterns_E_UTRA) runtime.Error!void { _ = v; }

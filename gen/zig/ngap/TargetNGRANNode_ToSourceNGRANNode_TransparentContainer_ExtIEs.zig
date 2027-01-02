@@ -37,10 +37,18 @@ pub const TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEs = struct
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEs = struct
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEs) runtime.Error!void {
     b.setPath("TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetNGRANNode_ToSourceNGRANNo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DAPSResponseInfoList(child, payload);
+            try internal.encode_DAPSResponseInfoList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetNGRANNode_ToSourceNGRANNo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DirectForwardingPathAvailability(child, payload);
+            try internal.encode_DirectForwardingPathAvailability(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetNGRANNode_ToSourceNGRANNo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MBS_ActiveSessionInformation_TargettoSourceList(child, payload);
+            try internal.encode_MBS_ActiveSessionInformation_TargettoSourceList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetNGRANNode_ToSourceNGRANNo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NGAPIESupportInformationResponseList(child, payload);
+            try internal.encode_NGAPIESupportInformationResponseList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetNGRANNode_ToSourceNGR
     var v: TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_DAPSResponseInfoList => {
             b.setPath("TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEs.extension.DAPSResponseInfoList");
@@ -111,11 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetNGRANNode_ToSourceNGR
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DAPSResponseInfoList = undefined;
-            val_tmp = try internal.decode_DAPSResponseInfoList(child);
-            const ptr = try b.create(root.DAPSResponseInfoList);
-            ptr.* = val_tmp;
-            v.extension = .{ .daps_response_info_list = ptr };
+            v.extension = .{ .daps_response_info_list = try internal.decode_DAPSResponseInfoList(child) };
         },
         root.ProtocolIEID_id_DirectForwardingPathAvailability => {
             b.setPath("TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEs.extension.DirectForwardingPathAvailability");
@@ -123,11 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetNGRANNode_ToSourceNGR
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DirectForwardingPathAvailability = undefined;
-            val_tmp = try internal.decode_DirectForwardingPathAvailability(child);
-            const ptr = try b.create(root.DirectForwardingPathAvailability);
-            ptr.* = val_tmp;
-            v.extension = .{ .direct_forwarding_path_availability = ptr };
+            v.extension = .{ .direct_forwarding_path_availability = try internal.decode_DirectForwardingPathAvailability(child) };
         },
         root.ProtocolIEID_id_MBS_ActiveSessionInformation_TargettoSourceList => {
             b.setPath("TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEs.extension.MBS_ActiveSessionInformation_TargettoSourceList");
@@ -135,11 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetNGRANNode_ToSourceNGR
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_ActiveSessionInformation_TargettoSourceList = undefined;
-            val_tmp = try internal.decode_MBS_ActiveSessionInformation_TargettoSourceList(child);
-            const ptr = try b.create(root.MBS_ActiveSessionInformation_TargettoSourceList);
-            ptr.* = val_tmp;
-            v.extension = .{ .mbs_active_session_information_targetto_source_list = ptr };
+            v.extension = .{ .mbs_active_session_information_targetto_source_list = try internal.decode_MBS_ActiveSessionInformation_TargettoSourceList(child) };
         },
         root.ProtocolIEID_id_NGAPIESupportInformationResponseList => {
             b.setPath("TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEs.extension.NGAPIESupportInformationResponseList");
@@ -147,11 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetNGRANNode_ToSourceNGR
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NGAPIESupportInformationResponseList = undefined;
-            val_tmp = try internal.decode_NGAPIESupportInformationResponseList(child);
-            const ptr = try b.create(root.NGAPIESupportInformationResponseList);
-            ptr.* = val_tmp;
-            v.extension = .{ .ngapie_support_information_response_list = ptr };
+            v.extension = .{ .ngapie_support_information_response_list = try internal.decode_NGAPIESupportInformationResponseList(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -165,7 +157,7 @@ pub fn validateImpl(v: *const TargetNGRANNode_ToSourceNGRANNode_TransparentConta
         root.ProtocolIEID_id_DAPSResponseInfoList => {
             switch (v.extension) {
                 .daps_response_info_list => |payload| {
-                    internal.validate_DAPSResponseInfoList(payload) catch return error.ConstraintViolation;
+                    internal.validate_DAPSResponseInfoList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -175,7 +167,7 @@ pub fn validateImpl(v: *const TargetNGRANNode_ToSourceNGRANNode_TransparentConta
         root.ProtocolIEID_id_DirectForwardingPathAvailability => {
             switch (v.extension) {
                 .direct_forwarding_path_availability => |payload| {
-                    internal.validate_DirectForwardingPathAvailability(payload) catch return error.ConstraintViolation;
+                    internal.validate_DirectForwardingPathAvailability(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -185,7 +177,7 @@ pub fn validateImpl(v: *const TargetNGRANNode_ToSourceNGRANNode_TransparentConta
         root.ProtocolIEID_id_MBS_ActiveSessionInformation_TargettoSourceList => {
             switch (v.extension) {
                 .mbs_active_session_information_targetto_source_list => |payload| {
-                    internal.validate_MBS_ActiveSessionInformation_TargettoSourceList(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBS_ActiveSessionInformation_TargettoSourceList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -195,7 +187,7 @@ pub fn validateImpl(v: *const TargetNGRANNode_ToSourceNGRANNode_TransparentConta
         root.ProtocolIEID_id_NGAPIESupportInformationResponseList => {
             switch (v.extension) {
                 .ngapie_support_information_response_list => |payload| {
-                    internal.validate_NGAPIESupportInformationResponseList(payload) catch return error.ConstraintViolation;
+                    internal.validate_NGAPIESupportInformationResponseList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

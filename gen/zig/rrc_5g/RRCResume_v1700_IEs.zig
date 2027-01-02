@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCResume_v1700_IEs_Scg_State_r17 = enum(i64) { deactivated = 0, };
-
 // RRCResume_v1700_IEs is a SEQUENCE type
 pub const RRCResume_v1700_IEs = struct {
+    pub const Scg_State_r17Enum = enum(i64) { deactivated = 0, };
     sl_config_dedicated_nr_r17: ?root.SetupRelease = null,
     sl_l2_remote_ue_config_r17: ?root.SetupRelease = null,
     need_for_gap_ncsg_config_nr_r17: ?root.SetupRelease = null,
     need_for_gap_ncsg_config_eutra_r17: ?root.SetupRelease = null,
-    scg_state_r17: ?RRCResume_v1700_IEs_Scg_State_r17 = null,
+    scg_state_r17: ?RRCResume_v1700_IEs.Scg_State_r17Enum = null,
     app_layer_meas_config_r17: ?root.AppLayerMeasConfig_r17 = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
@@ -43,10 +42,18 @@ pub const RRCResume_v1700_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,35 +71,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCResume_v1700_IEs) runtime.Er
     if (v.sl_config_dedicated_nr_r17 != null) {
         b.setPath("RRCResume_v1700_IEs.sl-ConfigDedicatedNR-r17");
         if (v.sl_config_dedicated_nr_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sl_l2_remote_ue_config_r17 != null) {
         b.setPath("RRCResume_v1700_IEs.sl-L2RemoteUE-Config-r17");
         if (v.sl_l2_remote_ue_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.need_for_gap_ncsg_config_nr_r17 != null) {
         b.setPath("RRCResume_v1700_IEs.needForGapNCSG-ConfigNR-r17");
         if (v.need_for_gap_ncsg_config_nr_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.need_for_gap_ncsg_config_eutra_r17 != null) {
         b.setPath("RRCResume_v1700_IEs.needForGapNCSG-ConfigEUTRA-r17");
         if (v.need_for_gap_ncsg_config_eutra_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.scg_state_r17 != null) {
         b.setPath("RRCResume_v1700_IEs.scg-State-r17");
         if (v.scg_state_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_50: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_50, 1);
         }
@@ -100,7 +102,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCResume_v1700_IEs) runtime.Er
     if (v.app_layer_meas_config_r17 != null) {
         b.setPath("RRCResume_v1700_IEs.appLayerMeasConfig-r17");
         if (v.app_layer_meas_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_AppLayerMeasConfig_r17(b, &val.*);
         }
     }
@@ -172,5 +173,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCResume_v1700_IEs {
 
 pub fn validateImpl(v: *const RRCResume_v1700_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

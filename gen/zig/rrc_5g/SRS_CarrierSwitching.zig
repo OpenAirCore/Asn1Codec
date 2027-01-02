@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SRS_CarrierSwitching_Srs_SwitchFromCarrier = enum(i64) { sul = 0, nul = 1, };
-
 // SRS_CarrierSwitching is a SEQUENCE type
 pub const SRS_CarrierSwitching = struct {
+    pub const Srs_SwitchFromCarrierEnum = enum(i64) { sul = 0, nul = 1, };
     srs_switch_from_serv_cell_index: ?i64 = null,
-    srs_switch_from_carrier: SRS_CarrierSwitching_Srs_SwitchFromCarrier = @as(SRS_CarrierSwitching_Srs_SwitchFromCarrier, .sul),
+    srs_switch_from_carrier: SRS_CarrierSwitching.Srs_SwitchFromCarrierEnum = .sul,
     srs_tpc_pdcch_group: ?root.SRS_CarrierSwitching_Srs_TPC_PDCCH_Group = null,
     monitoring_cells: ?[]root.ServCellIndex = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -42,10 +41,18 @@ pub const SRS_CarrierSwitching = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,8 +68,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_CarrierSwitching) runtime.E
     if (v.srs_switch_from_serv_cell_index != null) {
         b.setPath("SRS_CarrierSwitching.srs-SwitchFromServCellIndex");
         if (v.srs_switch_from_serv_cell_index) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 31);
+            try b.encodeConstrainedInt(val.*, 0, 31);
         }
     }
     b.setPath("SRS_CarrierSwitching.srs-SwitchFromCarrier");
@@ -71,14 +77,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_CarrierSwitching) runtime.E
     if (v.srs_tpc_pdcch_group != null) {
         b.setPath("SRS_CarrierSwitching.srs-TPC-PDCCH-Group");
         if (v.srs_tpc_pdcch_group) |*val| {
-            runtime.ignore(val);
             try internal.encode_SRS_CarrierSwitching_Srs_TPC_PDCCH_Group(b, &val.*);
         }
     }
     if (v.monitoring_cells != null) {
         b.setPath("SRS_CarrierSwitching.monitoringCells");
         if (v.monitoring_cells) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.ServCellIndex, val.*, 1, root.maxNrofServingCells, false, internal.encode_ServCellIndex);
         }
     }
@@ -90,12 +94,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_CarrierSwitching) runtime.E
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -147,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_CarrierSwitching {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -157,7 +156,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_CarrierSwitching {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -169,5 +167,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_CarrierSwitching {
 
 pub fn validateImpl(v: *const SRS_CarrierSwitching) runtime.Error!void {
     _ = v;
-    return;
 }

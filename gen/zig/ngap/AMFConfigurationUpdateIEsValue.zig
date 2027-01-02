@@ -9,12 +9,12 @@ const internal = @import("_internal.zig");
 pub const AMFConfigurationUpdateIEsValue = union(enum) {
     none: void,
     amf_name: *root.AMFName,
-    served_guami_list: *root.ServedGUAMIList,
-    relative_amf_capacity: *root.RelativeAMFCapacity,
-    plmn_support_list: *root.PLMNSupportList,
-    amf_tnl_association_to_add_list: *root.AMF_TNLAssociationToAddList,
-    amf_tnl_association_to_remove_list: *root.AMF_TNLAssociationToRemoveList,
-    amf_tnl_association_to_update_list: *root.AMF_TNLAssociationToUpdateList,
+    served_guami_list: root.ServedGUAMIList,
+    relative_amf_capacity: root.RelativeAMFCapacity,
+    plmn_support_list: root.PLMNSupportList,
+    amf_tnl_association_to_add_list: root.AMF_TNLAssociationToAddList,
+    amf_tnl_association_to_remove_list: root.AMF_TNLAssociationToRemoveList,
+    amf_tnl_association_to_update_list: root.AMF_TNLAssociationToUpdateList,
     extended_amf_name: *root.Extended_AMFName,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -42,10 +42,18 @@ pub const AMFConfigurationUpdateIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -71,22 +79,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AMFConfigurationUpdateIEsValue)
             try internal.encode_AMFName(b, payload);
         },
         .served_guami_list => |payload| {
-            try internal.encode_ServedGUAMIList(b, payload);
+            try internal.encode_ServedGUAMIList(b, &payload);
         },
         .relative_amf_capacity => |payload| {
-            try internal.encode_RelativeAMFCapacity(b, payload);
+            try internal.encode_RelativeAMFCapacity(b, &payload);
         },
         .plmn_support_list => |payload| {
-            try internal.encode_PLMNSupportList(b, payload);
+            try internal.encode_PLMNSupportList(b, &payload);
         },
         .amf_tnl_association_to_add_list => |payload| {
-            try internal.encode_AMF_TNLAssociationToAddList(b, payload);
+            try internal.encode_AMF_TNLAssociationToAddList(b, &payload);
         },
         .amf_tnl_association_to_remove_list => |payload| {
-            try internal.encode_AMF_TNLAssociationToRemoveList(b, payload);
+            try internal.encode_AMF_TNLAssociationToRemoveList(b, &payload);
         },
         .amf_tnl_association_to_update_list => |payload| {
-            try internal.encode_AMF_TNLAssociationToUpdateList(b, payload);
+            try internal.encode_AMF_TNLAssociationToUpdateList(b, &payload);
         },
         .extended_amf_name => |payload| {
             try internal.encode_Extended_AMFName(b, payload);
@@ -101,67 +109,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AMFConfigurationUpdateIEsVa
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMFName = undefined;
-            val_tmp = try internal.decode_AMFName(b);
             const ptr = try b.create(root.AMFName);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_AMFName(b);
             return .{ .amf_name = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ServedGUAMIList = undefined;
-            val_tmp = try internal.decode_ServedGUAMIList(b);
-            const ptr = try b.create(root.ServedGUAMIList);
-            ptr.* = val_tmp;
-            return .{ .served_guami_list = ptr };
+            return .{ .served_guami_list = try internal.decode_ServedGUAMIList(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RelativeAMFCapacity = undefined;
-            val_tmp = try internal.decode_RelativeAMFCapacity(b);
-            const ptr = try b.create(root.RelativeAMFCapacity);
-            ptr.* = val_tmp;
-            return .{ .relative_amf_capacity = ptr };
+            return .{ .relative_amf_capacity = try internal.decode_RelativeAMFCapacity(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PLMNSupportList = undefined;
-            val_tmp = try internal.decode_PLMNSupportList(b);
-            const ptr = try b.create(root.PLMNSupportList);
-            ptr.* = val_tmp;
-            return .{ .plmn_support_list = ptr };
+            return .{ .plmn_support_list = try internal.decode_PLMNSupportList(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMF_TNLAssociationToAddList = undefined;
-            val_tmp = try internal.decode_AMF_TNLAssociationToAddList(b);
-            const ptr = try b.create(root.AMF_TNLAssociationToAddList);
-            ptr.* = val_tmp;
-            return .{ .amf_tnl_association_to_add_list = ptr };
+            return .{ .amf_tnl_association_to_add_list = try internal.decode_AMF_TNLAssociationToAddList(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMF_TNLAssociationToRemoveList = undefined;
-            val_tmp = try internal.decode_AMF_TNLAssociationToRemoveList(b);
-            const ptr = try b.create(root.AMF_TNLAssociationToRemoveList);
-            ptr.* = val_tmp;
-            return .{ .amf_tnl_association_to_remove_list = ptr };
+            return .{ .amf_tnl_association_to_remove_list = try internal.decode_AMF_TNLAssociationToRemoveList(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMF_TNLAssociationToUpdateList = undefined;
-            val_tmp = try internal.decode_AMF_TNLAssociationToUpdateList(b);
-            const ptr = try b.create(root.AMF_TNLAssociationToUpdateList);
-            ptr.* = val_tmp;
-            return .{ .amf_tnl_association_to_update_list = ptr };
+            return .{ .amf_tnl_association_to_update_list = try internal.decode_AMF_TNLAssociationToUpdateList(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Extended_AMFName = undefined;
-            val_tmp = try internal.decode_Extended_AMFName(b);
             const ptr = try b.create(root.Extended_AMFName);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Extended_AMFName(b);
             return .{ .extended_amf_name = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

@@ -37,10 +37,18 @@ pub const UplinkUEAssociatedNRPPaTransportIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const UplinkUEAssociatedNRPPaTransportIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkUEAssociatedNRPPaTransportIEs) runtime.Error!void {
     b.setPath("UplinkUEAssociatedNRPPaTransportIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkUEAssociatedNRPPaTranspor
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AMF_UE_NGAP_ID(child, payload);
+            try internal.encode_AMF_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkUEAssociatedNRPPaTranspor
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RAN_UE_NGAP_ID(child, payload);
+            try internal.encode_RAN_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkUEAssociatedNRPPaTranspor
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RoutingID(child, payload);
+            try internal.encode_RoutingID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkUEAssociatedNRPPaTranspor
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NRPPa_PDU(child, payload);
+            try internal.encode_NRPPa_PDU(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkUEAssociatedNRPPaTran
     var v: UplinkUEAssociatedNRPPaTransportIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             b.setPath("UplinkUEAssociatedNRPPaTransportIEs.value.AMF_UE_NGAP_ID");
@@ -111,11 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkUEAssociatedNRPPaTran
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(child);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .amf_ue_ngap_id = ptr };
+            v.value = .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             b.setPath("UplinkUEAssociatedNRPPaTransportIEs.value.RAN_UE_NGAP_ID");
@@ -123,11 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkUEAssociatedNRPPaTran
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(child);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .ran_ue_ngap_id = ptr };
+            v.value = .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_RoutingID => {
             b.setPath("UplinkUEAssociatedNRPPaTransportIEs.value.RoutingID");
@@ -135,11 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkUEAssociatedNRPPaTran
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RoutingID = undefined;
-            val_tmp = try internal.decode_RoutingID(child);
-            const ptr = try b.create(root.RoutingID);
-            ptr.* = val_tmp;
-            v.value = .{ .routing_id = ptr };
+            v.value = .{ .routing_id = try internal.decode_RoutingID(child) };
         },
         root.ProtocolIEID_id_NRPPa_PDU => {
             b.setPath("UplinkUEAssociatedNRPPaTransportIEs.value.NRPPa_PDU");
@@ -147,11 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkUEAssociatedNRPPaTran
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NRPPa_PDU = undefined;
-            val_tmp = try internal.decode_NRPPa_PDU(child);
-            const ptr = try b.create(root.NRPPa_PDU);
-            ptr.* = val_tmp;
-            v.value = .{ .nrp_pa_pdu = ptr };
+            v.value = .{ .nrp_pa_pdu = try internal.decode_NRPPa_PDU(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -165,7 +157,7 @@ pub fn validateImpl(v: *const UplinkUEAssociatedNRPPaTransportIEs) runtime.Error
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             switch (v.value) {
                 .amf_ue_ngap_id => |payload| {
-                    internal.validate_AMF_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_AMF_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -175,7 +167,7 @@ pub fn validateImpl(v: *const UplinkUEAssociatedNRPPaTransportIEs) runtime.Error
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             switch (v.value) {
                 .ran_ue_ngap_id => |payload| {
-                    internal.validate_RAN_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAN_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -185,7 +177,7 @@ pub fn validateImpl(v: *const UplinkUEAssociatedNRPPaTransportIEs) runtime.Error
         root.ProtocolIEID_id_RoutingID => {
             switch (v.value) {
                 .routing_id => |payload| {
-                    internal.validate_RoutingID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RoutingID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -195,7 +187,7 @@ pub fn validateImpl(v: *const UplinkUEAssociatedNRPPaTransportIEs) runtime.Error
         root.ProtocolIEID_id_NRPPa_PDU => {
             switch (v.value) {
                 .nrp_pa_pdu => |payload| {
-                    internal.validate_NRPPa_PDU(payload) catch return error.ConstraintViolation;
+                    internal.validate_NRPPa_PDU(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

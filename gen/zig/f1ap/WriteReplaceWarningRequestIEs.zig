@@ -37,10 +37,18 @@ pub const WriteReplaceWarningRequestIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const WriteReplaceWarningRequestIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const WriteReplaceWarningRequestIEs) runtime.Error!void {
     b.setPath("WriteReplaceWarningRequestIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WriteReplaceWarningRequestIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TransactionID(child, payload);
+            try internal.encode_TransactionID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WriteReplaceWarningRequestIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RepetitionPeriod(child, payload);
+            try internal.encode_RepetitionPeriod(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WriteReplaceWarningRequestIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NumberofBroadcastRequest(child, payload);
+            try internal.encode_NumberofBroadcastRequest(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WriteReplaceWarningRequestIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Cells_To_Be_Broadcast_List(child, payload);
+            try internal.encode_Cells_To_Be_Broadcast_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -112,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WriteReplaceWarningRequestI
     var v: WriteReplaceWarningRequestIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             b.setPath("WriteReplaceWarningRequestIEs.value.TransactionID");
@@ -120,11 +128,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WriteReplaceWarningRequestI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(child);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            v.value = .{ .transaction_id = ptr };
+            v.value = .{ .transaction_id = try internal.decode_TransactionID(child) };
         },
         root.ProtocolIEID_id_PWSSystemInformation => {
             b.setPath("WriteReplaceWarningRequestIEs.value.PWSSystemInformation");
@@ -132,10 +136,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WriteReplaceWarningRequestI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PWSSystemInformation = undefined;
-            val_tmp = try internal.decode_PWSSystemInformation(child);
             const ptr = try b.create(root.PWSSystemInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PWSSystemInformation(child);
             v.value = .{ .pws_system_information = ptr };
         },
         root.ProtocolIEID_id_RepetitionPeriod => {
@@ -144,11 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WriteReplaceWarningRequestI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RepetitionPeriod = undefined;
-            val_tmp = try internal.decode_RepetitionPeriod(child);
-            const ptr = try b.create(root.RepetitionPeriod);
-            ptr.* = val_tmp;
-            v.value = .{ .repetition_period = ptr };
+            v.value = .{ .repetition_period = try internal.decode_RepetitionPeriod(child) };
         },
         root.ProtocolIEID_id_NumberofBroadcastRequest => {
             b.setPath("WriteReplaceWarningRequestIEs.value.NumberofBroadcastRequest");
@@ -156,11 +154,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WriteReplaceWarningRequestI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NumberofBroadcastRequest = undefined;
-            val_tmp = try internal.decode_NumberofBroadcastRequest(child);
-            const ptr = try b.create(root.NumberofBroadcastRequest);
-            ptr.* = val_tmp;
-            v.value = .{ .numberof_broadcast_request = ptr };
+            v.value = .{ .numberof_broadcast_request = try internal.decode_NumberofBroadcastRequest(child) };
         },
         root.ProtocolIEID_id_Cells_To_Be_Broadcast_List => {
             b.setPath("WriteReplaceWarningRequestIEs.value.Cells_To_Be_Broadcast_List");
@@ -168,11 +162,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WriteReplaceWarningRequestI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Cells_To_Be_Broadcast_List = undefined;
-            val_tmp = try internal.decode_Cells_To_Be_Broadcast_List(child);
-            const ptr = try b.create(root.Cells_To_Be_Broadcast_List);
-            ptr.* = val_tmp;
-            v.value = .{ .cells_to_be_broadcast_list = ptr };
+            v.value = .{ .cells_to_be_broadcast_list = try internal.decode_Cells_To_Be_Broadcast_List(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -186,7 +176,7 @@ pub fn validateImpl(v: *const WriteReplaceWarningRequestIEs) runtime.Error!void 
         root.ProtocolIEID_id_TransactionID => {
             switch (v.value) {
                 .transaction_id => |payload| {
-                    internal.validate_TransactionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransactionID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -206,7 +196,7 @@ pub fn validateImpl(v: *const WriteReplaceWarningRequestIEs) runtime.Error!void 
         root.ProtocolIEID_id_RepetitionPeriod => {
             switch (v.value) {
                 .repetition_period => |payload| {
-                    internal.validate_RepetitionPeriod(payload) catch return error.ConstraintViolation;
+                    internal.validate_RepetitionPeriod(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -216,7 +206,7 @@ pub fn validateImpl(v: *const WriteReplaceWarningRequestIEs) runtime.Error!void 
         root.ProtocolIEID_id_NumberofBroadcastRequest => {
             switch (v.value) {
                 .numberof_broadcast_request => |payload| {
-                    internal.validate_NumberofBroadcastRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_NumberofBroadcastRequest(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -226,7 +216,7 @@ pub fn validateImpl(v: *const WriteReplaceWarningRequestIEs) runtime.Error!void 
         root.ProtocolIEID_id_Cells_To_Be_Broadcast_List => {
             switch (v.value) {
                 .cells_to_be_broadcast_list => |payload| {
-                    internal.validate_Cells_To_Be_Broadcast_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Cells_To_Be_Broadcast_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

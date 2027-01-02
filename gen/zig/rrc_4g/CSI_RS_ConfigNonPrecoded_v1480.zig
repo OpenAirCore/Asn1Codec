@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CSI_RS_ConfigNonPrecoded_v1480_CodebookConfigN1_v1480 = enum(i64) { n5 = 0, n6 = 1, n7 = 2, n10 = 3, n12 = 4, n14 = 5, n16 = 6, };
-pub const CSI_RS_ConfigNonPrecoded_v1480_CodebookConfigN2_r1480 = enum(i64) { n5 = 0, n6 = 1, n7 = 2, };
-
 // CSI_RS_ConfigNonPrecoded_v1480 is a SEQUENCE type
 pub const CSI_RS_ConfigNonPrecoded_v1480 = struct {
+    pub const CodebookConfigN1_v1480Enum = enum(i64) { n5 = 0, n6 = 1, n7 = 2, n10 = 3, n12 = 4, n14 = 5, n16 = 6, };
+    pub const CodebookConfigN2_r1480Enum = enum(i64) { n5 = 0, n6 = 1, n7 = 2, };
     csi_rs_config_nzp_emimo_v1480: ?root.CSI_RS_ConfigNZP_EMIMO_v1430 = null,
-    codebook_config_n1_v1480: ?CSI_RS_ConfigNonPrecoded_v1480_CodebookConfigN1_v1480 = null,
-    codebook_config_n2_r1480: ?CSI_RS_ConfigNonPrecoded_v1480_CodebookConfigN2_r1480 = null,
+    codebook_config_n1_v1480: ?CSI_RS_ConfigNonPrecoded_v1480.CodebookConfigN1_v1480Enum = null,
+    codebook_config_n2_r1480: ?CSI_RS_ConfigNonPrecoded_v1480.CodebookConfigN2_r1480Enum = null,
     nzp_resource_config_tm9_original_v1480: root.CSI_RS_Config_NZP_v1430 = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,10 +39,18 @@ pub const CSI_RS_ConfigNonPrecoded_v1480 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,14 +64,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNonPrecoded_v1480)
     if (v.csi_rs_config_nzp_emimo_v1480 != null) {
         b.setPath("CSI_RS_ConfigNonPrecoded_v1480.csi-RS-ConfigNZP-EMIMO-v1480");
         if (v.csi_rs_config_nzp_emimo_v1480) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_RS_ConfigNZP_EMIMO_v1430(b, &val.*);
         }
     }
     if (v.codebook_config_n1_v1480 != null) {
         b.setPath("CSI_RS_ConfigNonPrecoded_v1480.codebookConfigN1-v1480");
         if (v.codebook_config_n1_v1480) |*val| {
-            runtime.ignore(val);
             const _enum_int_330: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_330, 7);
         }
@@ -72,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNonPrecoded_v1480)
     if (v.codebook_config_n2_r1480 != null) {
         b.setPath("CSI_RS_ConfigNonPrecoded_v1480.codebookConfigN2-r1480");
         if (v.codebook_config_n2_r1480) |*val| {
-            runtime.ignore(val);
             const _enum_int_331: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_331, 3);
         }
@@ -115,5 +119,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigNonPrecoded_v1
 
 pub fn validateImpl(v: *const CSI_RS_ConfigNonPrecoded_v1480) runtime.Error!void {
     _ = v;
-    return;
 }

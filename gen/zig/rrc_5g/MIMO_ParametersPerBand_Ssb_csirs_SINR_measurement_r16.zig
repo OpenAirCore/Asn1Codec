@@ -3,27 +3,25 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberSSB_CSIRS_OneTx_CMR_r16 = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, };
-pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSI_IM_NZP_IMR_res_r16 = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, };
-pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSIRS_2Tx_res_r16 = enum(i64) { n0 = 0, n4 = 1, n8 = 2, n16 = 3, n32 = 4, n64 = 5, };
-pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberSSB_CSIRS_res_r16 = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, n128 = 4, };
-pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSI_IM_NZP_IMR_res_mem_r16 = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, n128 = 4, };
-pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_SupportedCSI_RS_Density_CMR_r16 = enum(i64) { one = 0, three = 1, one_and_three = 2, };
-pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberAperiodicCSI_RS_Res_r16 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n16 = 3, n32 = 4, n64 = 5, };
-pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_SupportedSINR_meas_r16 = enum(i64) { ssb_with_csi_im = 0, ssb_with_nzp_imr = 1, csirs_with_nzp_imr = 2, csi_rs_without_imr = 3, };
 
 // MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16 is a SEQUENCE type
 pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16 = struct {
-    max_number_ssb_csirs_one_tx_cmr_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberSSB_CSIRS_OneTx_CMR_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberSSB_CSIRS_OneTx_CMR_r16, .n8),
-    max_number_csi_im_nzp_imr_res_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSI_IM_NZP_IMR_res_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSI_IM_NZP_IMR_res_r16, .n8),
-    max_number_csirs_2_tx_res_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSIRS_2Tx_res_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSIRS_2Tx_res_r16, .n0),
-    max_number_ssb_csirs_res_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberSSB_CSIRS_res_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberSSB_CSIRS_res_r16, .n8),
-    max_number_csi_im_nzp_imr_res_mem_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSI_IM_NZP_IMR_res_mem_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSI_IM_NZP_IMR_res_mem_r16, .n8),
-    supported_csi_rs_density_cmr_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_SupportedCSI_RS_Density_CMR_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_SupportedCSI_RS_Density_CMR_r16, .one),
-    max_number_aperiodic_csi_rs_res_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberAperiodicCSI_RS_Res_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberAperiodicCSI_RS_Res_r16, .n2),
-    supported_sinr_meas_r16: ?MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_SupportedSINR_meas_r16 = null,
+    pub const MaxNumberSSB_CSIRS_OneTx_CMR_r16Enum = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, };
+    pub const MaxNumberCSI_IM_NZP_IMR_res_r16Enum = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, };
+    pub const MaxNumberCSIRS_2Tx_res_r16Enum = enum(i64) { n0 = 0, n4 = 1, n8 = 2, n16 = 3, n32 = 4, n64 = 5, };
+    pub const MaxNumberSSB_CSIRS_res_r16Enum = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, n128 = 4, };
+    pub const MaxNumberCSI_IM_NZP_IMR_res_mem_r16Enum = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, n128 = 4, };
+    pub const SupportedCSI_RS_Density_CMR_r16Enum = enum(i64) { one = 0, three = 1, one_and_three = 2, };
+    pub const MaxNumberAperiodicCSI_RS_Res_r16Enum = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n16 = 3, n32 = 4, n64 = 5, };
+    pub const SupportedSINR_meas_r16Enum = enum(i64) { ssb_with_csi_im = 0, ssb_with_nzp_imr = 1, csirs_with_nzp_imr = 2, csi_rs_without_imr = 3, };
+    max_number_ssb_csirs_one_tx_cmr_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.MaxNumberSSB_CSIRS_OneTx_CMR_r16Enum = .n8,
+    max_number_csi_im_nzp_imr_res_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.MaxNumberCSI_IM_NZP_IMR_res_r16Enum = .n8,
+    max_number_csirs_2_tx_res_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.MaxNumberCSIRS_2Tx_res_r16Enum = .n0,
+    max_number_ssb_csirs_res_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.MaxNumberSSB_CSIRS_res_r16Enum = .n8,
+    max_number_csi_im_nzp_imr_res_mem_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.MaxNumberCSI_IM_NZP_IMR_res_mem_r16Enum = .n8,
+    supported_csi_rs_density_cmr_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.SupportedCSI_RS_Density_CMR_r16Enum = .one,
+    max_number_aperiodic_csi_rs_res_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.MaxNumberAperiodicCSI_RS_Res_r16Enum = .n2,
+    supported_sinr_meas_r16: ?MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.SupportedSINR_meas_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -50,10 +48,18 @@ pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -86,7 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_Ssb_csir
     if (v.supported_sinr_meas_r16 != null) {
         b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.supportedSINR-meas-r16");
         if (v.supported_sinr_meas_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2202: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2202, 4);
         }
@@ -125,5 +130,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_Ssb_
 
 pub fn validateImpl(v: *const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16) runtime.Error!void {
     _ = v;
-    return;
 }

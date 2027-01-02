@@ -37,10 +37,18 @@ pub const UE_MRDC_Capability_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,28 +63,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_MRDC_Capability_v1610) runti
     if (v.meas_and_mob_parameters_mrdc_v1610 != null) {
         b.setPath("UE_MRDC_Capability_v1610.measAndMobParametersMRDC-v1610");
         if (v.meas_and_mob_parameters_mrdc_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasAndMobParametersMRDC_v1610(b, &val.*);
         }
     }
     if (v.general_parameters_mrdc_v1610 != null) {
         b.setPath("UE_MRDC_Capability_v1610.generalParametersMRDC-v1610");
         if (v.general_parameters_mrdc_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_GeneralParametersMRDC_v1610(b, &val.*);
         }
     }
     if (v.pdcp_parameters_mrdc_v1610 != null) {
         b.setPath("UE_MRDC_Capability_v1610.pdcp-ParametersMRDC-v1610");
         if (v.pdcp_parameters_mrdc_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDCP_ParametersMRDC_v1610(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("UE_MRDC_Capability_v1610.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_MRDC_Capability_v1700(b, &val.*);
         }
     }
@@ -121,5 +125,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_MRDC_Capability_v1610 {
 
 pub fn validateImpl(v: *const UE_MRDC_Capability_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

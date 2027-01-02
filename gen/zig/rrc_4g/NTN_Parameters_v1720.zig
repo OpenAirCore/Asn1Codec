@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const NTN_Parameters_v1720_Ntn_SegmentedPrecompensationGaps_r17 = enum(i64) { sym1 = 0, sl1 = 1, sf1 = 2, };
 
 // NTN_Parameters_v1720 is a SEQUENCE type
 pub const NTN_Parameters_v1720 = struct {
-    ntn_segmented_precompensation_gaps_r17: ?NTN_Parameters_v1720_Ntn_SegmentedPrecompensationGaps_r17 = null,
+    pub const Ntn_SegmentedPrecompensationGaps_r17Enum = enum(i64) { sym1 = 0, sl1 = 1, sf1 = 2, };
+    ntn_segmented_precompensation_gaps_r17: ?NTN_Parameters_v1720.Ntn_SegmentedPrecompensationGaps_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const NTN_Parameters_v1720 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_v1720) runtime.E
     if (v.ntn_segmented_precompensation_gaps_r17 != null) {
         b.setPath("NTN_Parameters_v1720.ntn-SegmentedPrecompensationGaps-r17");
         if (v.ntn_segmented_precompensation_gaps_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_701: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_701, 3);
         }
@@ -76,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NTN_Parameters_v1720 {
 
 pub fn validateImpl(v: *const NTN_Parameters_v1720) runtime.Error!void {
     _ = v;
-    return;
 }

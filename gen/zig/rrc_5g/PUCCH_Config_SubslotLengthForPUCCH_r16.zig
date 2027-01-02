@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PUCCH_Config_SubslotLengthForPUCCH_r16_NormalCP_r16 = enum(i64) { n2 = 0, n7 = 1, };
-pub const PUCCH_Config_SubslotLengthForPUCCH_r16_ExtendedCP_r16 = enum(i64) { n2 = 0, n6 = 1, };
 
 // PUCCH_Config_SubslotLengthForPUCCH_r16 is a CHOICE type
 pub const PUCCH_Config_SubslotLengthForPUCCH_r16 = union(enum) {
+    pub const NormalCP_r16Enum = enum(i64) { n2 = 0, n7 = 1, };
+    pub const ExtendedCP_r16Enum = enum(i64) { n2 = 0, n6 = 1, };
     none: void,
-    normal_cp_r16: PUCCH_Config_SubslotLengthForPUCCH_r16_NormalCP_r16,
-    extended_cp_r16: PUCCH_Config_SubslotLengthForPUCCH_r16_ExtendedCP_r16,
+    normal_cp_r16: PUCCH_Config_SubslotLengthForPUCCH_r16.NormalCP_r16Enum,
+    extended_cp_r16: PUCCH_Config_SubslotLengthForPUCCH_r16.ExtendedCP_r16Enum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,29 +37,28 @@ pub const PUCCH_Config_SubslotLengthForPUCCH_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PUCCH_Config_SubslotLengthForPUCCH_r16VariantIndex(v: *const PUCCH_Config_SubslotLengthForPUCCH_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .normal_cp_r16 => 0,
-        .extended_cp_r16 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Config_SubslotLengthForPUCCH_r16) runtime.Error!void {
     b.setPath("PUCCH_Config_SubslotLengthForPUCCH_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .normal_cp_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("PUCCH_Config_SubslotLengthForPUCCH_r16.normalCP-r16");
             const _enum_int_2016: i64 = @intFromEnum(payload);
@@ -69,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Config_SubslotLengthForPU
             return;
         },
         .extended_cp_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("PUCCH_Config_SubslotLengthForPUCCH_r16.extendedCP-r16");
             const _enum_int_2017: i64 = @intFromEnum(payload);
@@ -87,15 +83,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_Config_SubslotLengthF
     switch (idx) {
         0 => {
             b.setPath("PUCCH_Config_SubslotLengthForPUCCH_r16.normalCP-r16");
-            var _val: PUCCH_Config_SubslotLengthForPUCCH_r16_NormalCP_r16 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(2));
-            return .{ .normal_cp_r16 = _val };
+            return .{ .normal_cp_r16 = @enumFromInt(try b.decodeEnumerated(2)) };
         },
         1 => {
             b.setPath("PUCCH_Config_SubslotLengthForPUCCH_r16.extendedCP-r16");
-            var _val: PUCCH_Config_SubslotLengthForPUCCH_r16_ExtendedCP_r16 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(2));
-            return .{ .extended_cp_r16 = _val };
+            return .{ .extended_cp_r16 = @enumFromInt(try b.decodeEnumerated(2)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

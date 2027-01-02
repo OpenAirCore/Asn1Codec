@@ -38,10 +38,18 @@ pub const PRSAngleItem = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,32 +62,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSAngleItem) runtime.Error!voi
     try b.encodeBoolean(v.nr_prs_elevation_fine != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("PRSAngleItem.nR-PRS-Azimuth");
-    try b.encodeConstrainedInt(@as(i64, v.nr_prs_azimuth), 0, 359);
+    try b.encodeConstrainedInt(v.nr_prs_azimuth, 0, 359);
     if (v.nr_prs_azimuth_fine != null) {
         b.setPath("PRSAngleItem.nR-PRS-Azimuth-fine");
         if (v.nr_prs_azimuth_fine) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 9);
+            try b.encodeConstrainedInt(val.*, 0, 9);
         }
     }
     if (v.nr_prs_elevation != null) {
         b.setPath("PRSAngleItem.nR-PRS-Elevation");
         if (v.nr_prs_elevation) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 180);
+            try b.encodeConstrainedInt(val.*, 0, 180);
         }
     }
     if (v.nr_prs_elevation_fine != null) {
         b.setPath("PRSAngleItem.nR-PRS-Elevation-fine");
         if (v.nr_prs_elevation_fine) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 9);
+            try b.encodeConstrainedInt(val.*, 0, 9);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("PRSAngleItem.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PRSAngleItem_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PRSAngleItem_ItemExtIEs);
         }
     }
@@ -126,12 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSAngleItem {
 
 pub fn validateImpl(v: *const PRSAngleItem) runtime.Error!void {
     if (v.ie_extensions) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_PRSAngleItem_ItemExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_PRSAngleItem_ItemExtIEs);
     }
-    return;
 }

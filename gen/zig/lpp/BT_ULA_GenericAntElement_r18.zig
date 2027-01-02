@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // BT_ULA_GenericAntElement_r18 is a SEQUENCE type
 pub const BT_ULA_GenericAntElement_r18 = struct {
@@ -36,10 +35,18 @@ pub const BT_ULA_GenericAntElement_r18 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,22 +60,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BT_ULA_GenericAntElement_r18) r
     if (v.delta_y_r18 != null) {
         b.setPath("BT_ULA_GenericAntElement_r18.deltaY-r18");
         if (v.delta_y_r18) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -135, 135);
+            try b.encodeConstrainedInt(val.*, -135, 135);
         }
     }
     if (v.delta_x_r18 != null) {
         b.setPath("BT_ULA_GenericAntElement_r18.deltaX-r18");
         if (v.delta_x_r18) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -135, 135);
+            try b.encodeConstrainedInt(val.*, -135, 135);
         }
     }
     if (v.delta_z_r18 != null) {
         b.setPath("BT_ULA_GenericAntElement_r18.deltaZ-r18");
         if (v.delta_z_r18) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -135, 135);
+            try b.encodeConstrainedInt(val.*, -135, 135);
         }
     }
 }
@@ -105,5 +109,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BT_ULA_GenericAntElement_r1
 
 pub fn validateImpl(v: *const BT_ULA_GenericAntElement_r18) runtime.Error!void {
     _ = v;
-    return;
 }

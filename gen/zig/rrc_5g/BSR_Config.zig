@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const BSR_Config_PeriodicBSR_Timer = enum(i64) { sf1 = 0, sf5 = 1, sf10 = 2, sf16 = 3, sf20 = 4, sf32 = 5, sf40 = 6, sf64 = 7, sf80 = 8, sf128 = 9, sf160 = 10, sf320 = 11, sf640 = 12, sf1280 = 13, sf2560 = 14, infinity = 15, };
-pub const BSR_Config_RetxBSR_Timer = enum(i64) { sf10 = 0, sf20 = 1, sf40 = 2, sf80 = 3, sf160 = 4, sf320 = 5, sf640 = 6, sf1280 = 7, sf2560 = 8, sf5120 = 9, sf10240 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-pub const BSR_Config_LogicalChannelSR_DelayTimer = enum(i64) { sf20 = 0, sf40 = 1, sf64 = 2, sf128 = 3, sf512 = 4, sf1024 = 5, sf2560 = 6, spare1 = 7, };
 
 // BSR_Config is a SEQUENCE type
 pub const BSR_Config = struct {
-    periodic_bsr_timer: BSR_Config_PeriodicBSR_Timer = @as(BSR_Config_PeriodicBSR_Timer, .sf1),
-    retx_bsr_timer: BSR_Config_RetxBSR_Timer = @as(BSR_Config_RetxBSR_Timer, .sf10),
-    logical_channel_sr_delay_timer: ?BSR_Config_LogicalChannelSR_DelayTimer = null,
+    pub const PeriodicBSR_TimerEnum = enum(i64) { sf1 = 0, sf5 = 1, sf10 = 2, sf16 = 3, sf20 = 4, sf32 = 5, sf40 = 6, sf64 = 7, sf80 = 8, sf128 = 9, sf160 = 10, sf320 = 11, sf640 = 12, sf1280 = 13, sf2560 = 14, infinity = 15, };
+    pub const RetxBSR_TimerEnum = enum(i64) { sf10 = 0, sf20 = 1, sf40 = 2, sf80 = 3, sf160 = 4, sf320 = 5, sf640 = 6, sf1280 = 7, sf2560 = 8, sf5120 = 9, sf10240 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    pub const LogicalChannelSR_DelayTimerEnum = enum(i64) { sf20 = 0, sf40 = 1, sf64 = 2, sf128 = 3, sf512 = 4, sf1024 = 5, sf2560 = 6, spare1 = 7, };
+    periodic_bsr_timer: BSR_Config.PeriodicBSR_TimerEnum = .sf1,
+    retx_bsr_timer: BSR_Config.RetxBSR_TimerEnum = .sf10,
+    logical_channel_sr_delay_timer: ?BSR_Config.LogicalChannelSR_DelayTimerEnum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -43,10 +41,18 @@ pub const BSR_Config = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BSR_Config) runtime.Error!void 
     if (v.logical_channel_sr_delay_timer != null) {
         b.setPath("BSR_Config.logicalChannelSR-DelayTimer");
         if (v.logical_channel_sr_delay_timer) |*val| {
-            runtime.ignore(val);
             const _enum_int_176: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_176, 8);
         }
@@ -79,12 +84,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BSR_Config) runtime.Error!void 
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -124,7 +124,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BSR_Config {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -134,7 +134,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BSR_Config {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -146,5 +145,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BSR_Config {
 
 pub fn validateImpl(v: *const BSR_Config) runtime.Error!void {
     _ = v;
-    return;
 }

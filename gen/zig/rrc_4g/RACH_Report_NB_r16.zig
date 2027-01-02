@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RACH_Report_NB_r16 is a SEQUENCE type
 pub const RACH_Report_NB_r16 = struct {
@@ -37,10 +36,18 @@ pub const RACH_Report_NB_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,11 +56,11 @@ pub const RACH_Report_NB_r16 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_Report_NB_r16) runtime.Error!void {
     b.setPath("RACH_Report_NB_r16");
     b.setPath("RACH_Report_NB_r16.numberOfPreamblesSent-r16");
-    try b.encodeConstrainedInt(@as(i64, v.number_of_preambles_sent_r16), 1, 64);
+    try b.encodeConstrainedInt(v.number_of_preambles_sent_r16, 1, 64);
     b.setPath("RACH_Report_NB_r16.contentionDetected-r16");
     try b.encodeBoolean(v.contention_detected_r16);
     b.setPath("RACH_Report_NB_r16.initialNRSRP-Level-r16");
-    try b.encodeConstrainedInt(@as(i64, v.initial_nrsrp_level_r16), 0, 2);
+    try b.encodeConstrainedInt(v.initial_nrsrp_level_r16, 0, 2);
     b.setPath("RACH_Report_NB_r16.edt-Fallback-r16");
     try b.encodeBoolean(v.edt_fallback_r16);
 }
@@ -77,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_Report_NB_r16 {
 
 pub fn validateImpl(v: *const RACH_Report_NB_r16) runtime.Error!void {
     _ = v;
-    return;
 }

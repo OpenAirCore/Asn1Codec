@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // M6ReportAmount is an ENUMERATED type
 pub const M6ReportAmount = enum(i64) {
@@ -40,18 +38,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!M6ReportAmount {
         const _raw = std.math.add(i64, 8, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 7);
-    return switch (_raw) {
-        0 => .r1,
-        1 => .r2,
-        2 => .r4,
-        3 => .r8,
-        4 => .r16,
-        5 => .r32,
-        6 => .r64,
-        7 => .infinity,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 7));
 }
 
 pub fn validateImpl(v: *const M6ReportAmount) runtime.Error!void { _ = v; }

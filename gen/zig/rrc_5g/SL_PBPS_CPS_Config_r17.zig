@@ -3,25 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SL_PBPS_CPS_Config_r17_Sl_AllowedResourceSelectionConfig_r17 = enum(i64) { c1 = 0, c2 = 1, c3 = 2, c4 = 3, c5 = 4, c6 = 5, c7 = 6, };
-pub const SL_PBPS_CPS_Config_r17_Sl_Additional_PBPS_Occasion_r17 = enum(i64) { monitored = 0, };
-pub const SL_PBPS_CPS_Config_r17_Sl_PartialSensingInactiveTime_r17 = enum(i64) { enabled = 0, disabled = 1, };
 
 // SL_PBPS_CPS_Config_r17 is a SEQUENCE type
 pub const SL_PBPS_CPS_Config_r17 = struct {
-    sl_allowed_resource_selection_config_r17: ?SL_PBPS_CPS_Config_r17_Sl_AllowedResourceSelectionConfig_r17 = null,
+    pub const Sl_AllowedResourceSelectionConfig_r17Enum = enum(i64) { c1 = 0, c2 = 1, c3 = 2, c4 = 3, c5 = 4, c6 = 5, c7 = 6, };
+    pub const Sl_Additional_PBPS_Occasion_r17Enum = enum(i64) { monitored = 0, };
+    pub const Sl_PartialSensingInactiveTime_r17Enum = enum(i64) { enabled = 0, disabled = 1, };
+    sl_allowed_resource_selection_config_r17: ?SL_PBPS_CPS_Config_r17.Sl_AllowedResourceSelectionConfig_r17Enum = null,
     sl_min_num_candidate_slots_periodic_r17: ?i64 = null,
     sl_pbps_occasion_reserve_period_list_r17: ?[]i64 = null,
-    sl_additional_pbps_occasion_r17: ?SL_PBPS_CPS_Config_r17_Sl_Additional_PBPS_Occasion_r17 = null,
+    sl_additional_pbps_occasion_r17: ?SL_PBPS_CPS_Config_r17.Sl_Additional_PBPS_Occasion_r17Enum = null,
     sl_cps_window_periodic_r17: ?i64 = null,
     sl_min_num_candidate_slots_aperiodic_r17: ?i64 = null,
     sl_min_num_rssi_measurement_slots_r17: ?i64 = null,
     sl_default_cbr_random_selection_r17: ?i64 = null,
     sl_default_cbr_partial_sensing_r17: ?i64 = null,
     sl_cps_window_aperiodic_r17: ?i64 = null,
-    sl_partial_sensing_inactive_time_r17: ?SL_PBPS_CPS_Config_r17_Sl_PartialSensingInactiveTime_r17 = null,
+    sl_partial_sensing_inactive_time_r17: ?SL_PBPS_CPS_Config_r17.Sl_PartialSensingInactiveTime_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -51,10 +49,18 @@ pub const SL_PBPS_CPS_Config_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -78,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PBPS_CPS_Config_r17) runtime
     if (v.sl_allowed_resource_selection_config_r17 != null) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-AllowedResourceSelectionConfig-r17");
         if (v.sl_allowed_resource_selection_config_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1833: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1833, 7);
         }
@@ -86,17 +91,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PBPS_CPS_Config_r17) runtime
     if (v.sl_min_num_candidate_slots_periodic_r17 != null) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-MinNumCandidateSlotsPeriodic-r17");
         if (v.sl_min_num_candidate_slots_periodic_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 32);
+            try b.encodeConstrainedInt(val.*, 1, 32);
         }
     }
     if (v.sl_pbps_occasion_reserve_period_list_r17 != null) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-PBPS-OccasionReservePeriodList-r17");
         if (v.sl_pbps_occasion_reserve_period_list_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 1, 16);
+                    try enc.encodeConstrainedInt(item_val.*, 1, 16);
                 }
             }.item);
         }
@@ -104,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PBPS_CPS_Config_r17) runtime
     if (v.sl_additional_pbps_occasion_r17 != null) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-Additional-PBPS-Occasion-r17");
         if (v.sl_additional_pbps_occasion_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1834: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1834, 1);
         }
@@ -112,49 +114,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PBPS_CPS_Config_r17) runtime
     if (v.sl_cps_window_periodic_r17 != null) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-CPS-WindowPeriodic-r17");
         if (v.sl_cps_window_periodic_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 5, 30);
+            try b.encodeConstrainedInt(val.*, 5, 30);
         }
     }
     if (v.sl_min_num_candidate_slots_aperiodic_r17 != null) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-MinNumCandidateSlotsAperiodic-r17");
         if (v.sl_min_num_candidate_slots_aperiodic_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 32);
+            try b.encodeConstrainedInt(val.*, 1, 32);
         }
     }
     if (v.sl_min_num_rssi_measurement_slots_r17 != null) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-MinNumRssiMeasurementSlots-r17");
         if (v.sl_min_num_rssi_measurement_slots_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 800);
+            try b.encodeConstrainedInt(val.*, 1, 800);
         }
     }
     if (v.sl_default_cbr_random_selection_r17 != null) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-DefaultCBR-RandomSelection-r17");
         if (v.sl_default_cbr_random_selection_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 100);
+            try b.encodeConstrainedInt(val.*, 0, 100);
         }
     }
     if (v.sl_default_cbr_partial_sensing_r17 != null) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-DefaultCBR-PartialSensing-r17");
         if (v.sl_default_cbr_partial_sensing_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 100);
+            try b.encodeConstrainedInt(val.*, 0, 100);
         }
     }
     if (v.sl_cps_window_aperiodic_r17 != null) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-CPS-WindowAperiodic-r17");
         if (v.sl_cps_window_aperiodic_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 30);
+            try b.encodeConstrainedInt(val.*, 0, 30);
         }
     }
     if (v.sl_partial_sensing_inactive_time_r17 != null) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-PartialSensingInactiveTime-r17");
         if (v.sl_partial_sensing_inactive_time_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1835: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1835, 2);
         }
@@ -167,12 +162,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PBPS_CPS_Config_r17) runtime
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -215,9 +205,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PBPS_CPS_Config_r17 {
     }
     if (_p_2) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-PBPS-OccasionReservePeriodList-r17");
-        v.sl_pbps_occasion_reserve_period_list_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.sl_pbps_occasion_reserve_period_list_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(1, 16);
+                return dec.decodeConstrainedInt(1, 16);
             }
         }.item);
     } else {
@@ -282,7 +272,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PBPS_CPS_Config_r17 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -292,7 +282,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PBPS_CPS_Config_r17 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -304,5 +293,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PBPS_CPS_Config_r17 {
 
 pub fn validateImpl(v: *const SL_PBPS_CPS_Config_r17) runtime.Error!void {
     _ = v;
-    return;
 }

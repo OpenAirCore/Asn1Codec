@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const TrpMeasuredResultsValue = union(enum) {
     none: void,
     ul_angle_of_arrival: *root.UL_AoA,
-    ul_srs_rsrp: *root.UL_SRS_RSRP,
+    ul_srs_rsrp: root.UL_SRS_RSRP,
     ul_rtoa: *root.UL_RTOAMeasurement,
     gnb_rx_tx_time_diff: *root.GNB_RxTxTimeDiff,
     choice_extension: []root.TrpMeasuredResultsValue_ExtIEs,
@@ -39,60 +39,52 @@ pub const TrpMeasuredResultsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn TrpMeasuredResultsValueVariantIndex(v: *const TrpMeasuredResultsValue) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ul_angle_of_arrival => 0,
-        .ul_srs_rsrp => 1,
-        .ul_rtoa => 2,
-        .gnb_rx_tx_time_diff => 3,
-        .choice_extension => 4,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TrpMeasuredResultsValue) runtime.Error!void {
     b.setPath("TrpMeasuredResultsValue");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ul_angle_of_arrival => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 5);
             b.setPath("TrpMeasuredResultsValue.uL-AngleOfArrival");
             try internal.encode_UL_AoA(b, &payload.*);
             return;
         },
         .ul_srs_rsrp => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 5);
             b.setPath("TrpMeasuredResultsValue.uL-SRS-RSRP");
-            try internal.encode_UL_SRS_RSRP(b, &payload.*);
+            try internal.encode_UL_SRS_RSRP(b, &payload);
             return;
         },
         .ul_rtoa => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 5);
             b.setPath("TrpMeasuredResultsValue.uL-RTOA");
             try internal.encode_UL_RTOAMeasurement(b, &payload.*);
             return;
         },
         .gnb_rx_tx_time_diff => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 5);
             b.setPath("TrpMeasuredResultsValue.gNB-RxTxTimeDiff");
             try internal.encode_GNB_RxTxTimeDiff(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 5);
             b.setPath("TrpMeasuredResultsValue.choice-extension");
             try runtime.encodeList(b, root.TrpMeasuredResultsValue_ExtIEs, payload, 0, -1, false, internal.encode_TrpMeasuredResultsValue_ExtIEs);
@@ -109,32 +101,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TrpMeasuredResultsValue {
     switch (idx) {
         0 => {
             b.setPath("TrpMeasuredResultsValue.uL-AngleOfArrival");
-            var _val: root.UL_AoA = undefined;
-            _val = try internal.decode_UL_AoA(b);
+            const _val = try internal.decode_UL_AoA(b);
             const _ptr = try b.create(root.UL_AoA);
             _ptr.* = _val;
             return .{ .ul_angle_of_arrival = _ptr };
         },
         1 => {
             b.setPath("TrpMeasuredResultsValue.uL-SRS-RSRP");
-            var _val: root.UL_SRS_RSRP = undefined;
-            _val = try internal.decode_UL_SRS_RSRP(b);
-            const _ptr = try b.create(root.UL_SRS_RSRP);
-            _ptr.* = _val;
-            return .{ .ul_srs_rsrp = _ptr };
+            return .{ .ul_srs_rsrp = try internal.decode_UL_SRS_RSRP(b) };
         },
         2 => {
             b.setPath("TrpMeasuredResultsValue.uL-RTOA");
-            var _val: root.UL_RTOAMeasurement = undefined;
-            _val = try internal.decode_UL_RTOAMeasurement(b);
+            const _val = try internal.decode_UL_RTOAMeasurement(b);
             const _ptr = try b.create(root.UL_RTOAMeasurement);
             _ptr.* = _val;
             return .{ .ul_rtoa = _ptr };
         },
         3 => {
             b.setPath("TrpMeasuredResultsValue.gNB-RxTxTimeDiff");
-            var _val: root.GNB_RxTxTimeDiff = undefined;
-            _val = try internal.decode_GNB_RxTxTimeDiff(b);
+            const _val = try internal.decode_GNB_RxTxTimeDiff(b);
             const _ptr = try b.create(root.GNB_RxTxTimeDiff);
             _ptr.* = _val;
             return .{ .gnb_rx_tx_time_diff = _ptr };

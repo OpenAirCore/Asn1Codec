@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SL_ResourceReservePeriod_r16_Sl_ResourceReservePeriod1_r16 = enum(i64) { ms0 = 0, ms100 = 1, ms200 = 2, ms300 = 3, ms400 = 4, ms500 = 5, ms600 = 6, ms700 = 7, ms800 = 8, ms900 = 9, ms1000 = 10, };
 
 // SL_ResourceReservePeriod_r16 is a CHOICE type
 pub const SL_ResourceReservePeriod_r16 = union(enum) {
+    pub const Sl_ResourceReservePeriod1_r16Enum = enum(i64) { ms0 = 0, ms100 = 1, ms200 = 2, ms300 = 3, ms400 = 4, ms500 = 5, ms600 = 6, ms700 = 7, ms800 = 8, ms900 = 9, ms1000 = 10, };
     none: void,
-    sl_resource_reserve_period1_r16: SL_ResourceReservePeriod_r16_Sl_ResourceReservePeriod1_r16,
+    sl_resource_reserve_period1_r16: SL_ResourceReservePeriod_r16.Sl_ResourceReservePeriod1_r16Enum,
     sl_resource_reserve_period2_r16: i64,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,29 +36,28 @@ pub const SL_ResourceReservePeriod_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SL_ResourceReservePeriod_r16VariantIndex(v: *const SL_ResourceReservePeriod_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .sl_resource_reserve_period1_r16 => 0,
-        .sl_resource_reserve_period2_r16 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ResourceReservePeriod_r16) runtime.Error!void {
     b.setPath("SL_ResourceReservePeriod_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .sl_resource_reserve_period1_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SL_ResourceReservePeriod_r16.sl-ResourceReservePeriod1-r16");
             const _enum_int_1866: i64 = @intFromEnum(payload);
@@ -68,10 +65,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ResourceReservePeriod_r16) r
             return;
         },
         .sl_resource_reserve_period2_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SL_ResourceReservePeriod_r16.sl-ResourceReservePeriod2-r16");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 99);
+            try b.encodeConstrainedInt(payload, 1, 99);
             return;
         },
     }
@@ -85,15 +81,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ResourceReservePeriod_r1
     switch (idx) {
         0 => {
             b.setPath("SL_ResourceReservePeriod_r16.sl-ResourceReservePeriod1-r16");
-            var _val: SL_ResourceReservePeriod_r16_Sl_ResourceReservePeriod1_r16 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(11));
-            return .{ .sl_resource_reserve_period1_r16 = _val };
+            return .{ .sl_resource_reserve_period1_r16 = @enumFromInt(try b.decodeEnumerated(11)) };
         },
         1 => {
             b.setPath("SL_ResourceReservePeriod_r16.sl-ResourceReservePeriod2-r16");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 99);
-            return .{ .sl_resource_reserve_period2_r16 = _val };
+            return .{ .sl_resource_reserve_period2_r16 = try b.decodeConstrainedInt(1, 99) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

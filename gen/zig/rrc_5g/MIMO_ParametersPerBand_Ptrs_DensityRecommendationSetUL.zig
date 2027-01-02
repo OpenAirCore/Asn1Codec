@@ -37,10 +37,18 @@ pub const MIMO_ParametersPerBand_Ptrs_DensityRecommendationSetUL = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,28 +63,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_Ptrs_Den
     if (v.scs_15k_hz != null) {
         b.setPath("MIMO_ParametersPerBand_Ptrs_DensityRecommendationSetUL.scs-15kHz");
         if (v.scs_15k_hz) |*val| {
-            runtime.ignore(val);
             try internal.encode_PTRS_DensityRecommendationUL(b, &val.*);
         }
     }
     if (v.scs_30k_hz != null) {
         b.setPath("MIMO_ParametersPerBand_Ptrs_DensityRecommendationSetUL.scs-30kHz");
         if (v.scs_30k_hz) |*val| {
-            runtime.ignore(val);
             try internal.encode_PTRS_DensityRecommendationUL(b, &val.*);
         }
     }
     if (v.scs_60k_hz != null) {
         b.setPath("MIMO_ParametersPerBand_Ptrs_DensityRecommendationSetUL.scs-60kHz");
         if (v.scs_60k_hz) |*val| {
-            runtime.ignore(val);
             try internal.encode_PTRS_DensityRecommendationUL(b, &val.*);
         }
     }
     if (v.scs_120k_hz != null) {
         b.setPath("MIMO_ParametersPerBand_Ptrs_DensityRecommendationSetUL.scs-120kHz");
         if (v.scs_120k_hz) |*val| {
-            runtime.ignore(val);
             try internal.encode_PTRS_DensityRecommendationUL(b, &val.*);
         }
     }
@@ -121,5 +125,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_Ptrs
 
 pub fn validateImpl(v: *const MIMO_ParametersPerBand_Ptrs_DensityRecommendationSetUL) runtime.Error!void {
     _ = v;
-    return;
 }

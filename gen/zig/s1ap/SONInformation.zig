@@ -13,7 +13,7 @@ pub const SONInformationUnknownExtension = struct {
 
 pub const SONInformation = union(enum) {
     none: void,
-    son_information_request: *root.SONInformationRequest,
+    son_information_request: root.SONInformationRequest,
     son_information_reply: *root.SONInformationReply,
     son_information_extension: *root.SONInformation_Extension,
     unknown_extension: SONInformationUnknownExtension,
@@ -43,24 +43,22 @@ pub const SONInformation = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SONInformationVariantIndex(v: *const SONInformation) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .son_information_request => 0,
-        .son_information_reply => 1,
-        .son_information_extension => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SONInformation) runtime.Error!void {
     b.setPath("SONInformation");
@@ -73,15 +71,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SONInformation) runtime.Error!v
             return;
         },
         .son_information_request => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("SONInformation.sONInformationRequest");
-            try internal.encode_SONInformationRequest(b, &payload.*);
+            try internal.encode_SONInformationRequest(b, &payload);
             return;
         },
         .son_information_reply => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("SONInformation.sONInformationReply");
@@ -89,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SONInformation) runtime.Error!v
             return;
         },
         .son_information_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("SONInformation.sONInformation-Extension");
@@ -119,8 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONInformation {
         switch (ext_idx) {
             0 => {
                 b.setPath("SONInformation.sONInformation-Extension");
-                var _val: root.SONInformation_Extension = undefined;
-                _val = try internal.decode_SONInformation_Extension(payload);
+                const _val = try internal.decode_SONInformation_Extension(payload);
                 const _ptr = try payload.create(root.SONInformation_Extension);
                 _ptr.* = _val;
                 return .{ .son_information_extension = _ptr };
@@ -132,16 +126,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONInformation {
     switch (idx) {
         0 => {
             b.setPath("SONInformation.sONInformationRequest");
-            var _val: root.SONInformationRequest = undefined;
-            _val = try internal.decode_SONInformationRequest(b);
-            const _ptr = try b.create(root.SONInformationRequest);
-            _ptr.* = _val;
-            return .{ .son_information_request = _ptr };
+            return .{ .son_information_request = try internal.decode_SONInformationRequest(b) };
         },
         1 => {
             b.setPath("SONInformation.sONInformationReply");
-            var _val: root.SONInformationReply = undefined;
-            _val = try internal.decode_SONInformationReply(b);
+            const _val = try internal.decode_SONInformationReply(b);
             const _ptr = try b.create(root.SONInformationReply);
             _ptr.* = _val;
             return .{ .son_information_reply = _ptr };

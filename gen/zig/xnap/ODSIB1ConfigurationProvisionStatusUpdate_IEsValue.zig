@@ -9,8 +9,8 @@ const internal = @import("_internal.zig");
 pub const ODSIB1ConfigurationProvisionStatusUpdate_IEsValue = union(enum) {
     none: void,
     nr_cgi: *root.NR_CGI,
-    provision_status: *root.ProvisionStatus,
-    interface_instance_indication: *root.InterfaceInstanceIndication,
+    provision_status: root.ProvisionStatus,
+    interface_instance_indication: root.InterfaceInstanceIndication,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const ODSIB1ConfigurationProvisionStatusUpdate_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,10 +69,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ODSIB1ConfigurationProvisionSta
             try internal.encode_NR_CGI(b, payload);
         },
         .provision_status => |payload| {
-            try internal.encode_ProvisionStatus(b, payload);
+            try internal.encode_ProvisionStatus(b, &payload);
         },
         .interface_instance_indication => |payload| {
-            try internal.encode_InterfaceInstanceIndication(b, payload);
+            try internal.encode_InterfaceInstanceIndication(b, &payload);
         },
     }
 }
@@ -76,28 +84,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ODSIB1ConfigurationProvisio
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NR_CGI = undefined;
-            val_tmp = try internal.decode_NR_CGI(b);
             const ptr = try b.create(root.NR_CGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NR_CGI(b);
             return .{ .nr_cgi = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ProvisionStatus = undefined;
-            val_tmp = try internal.decode_ProvisionStatus(b);
-            const ptr = try b.create(root.ProvisionStatus);
-            ptr.* = val_tmp;
-            return .{ .provision_status = ptr };
+            return .{ .provision_status = try internal.decode_ProvisionStatus(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.InterfaceInstanceIndication = undefined;
-            val_tmp = try internal.decode_InterfaceInstanceIndication(b);
-            const ptr = try b.create(root.InterfaceInstanceIndication);
-            ptr.* = val_tmp;
-            return .{ .interface_instance_indication = ptr };
+            return .{ .interface_instance_indication = try internal.decode_InterfaceInstanceIndication(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

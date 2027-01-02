@@ -8,26 +8,26 @@ const internal = @import("_internal.zig");
 // UEContextModificationRequiredIEsValue is a CHOICE type for UEContextModificationRequiredIEs values
 pub const UEContextModificationRequiredIEsValue = union(enum) {
     none: void,
-    gnb_cu_ue_f1_ap_id: *root.GNB_CU_UE_F1AP_ID,
-    gnb_du_ue_f1_ap_id: *root.GNB_DU_UE_F1AP_ID,
-    resource_coordination_transfer_container: *root.ResourceCoordinationTransferContainer,
+    gnb_cu_ue_f1_ap_id: root.GNB_CU_UE_F1AP_ID,
+    gnb_du_ue_f1_ap_id: root.GNB_DU_UE_F1AP_ID,
+    resource_coordination_transfer_container: root.ResourceCoordinationTransferContainer,
     d_uto_currc_information: *root.DUtoCURRCInformation,
-    dr_bs_required_to_be_modified_list: *root.DRBs_Required_ToBeModified_List,
-    sr_bs_required_to_be_released_list: *root.SRBs_Required_ToBeReleased_List,
-    dr_bs_required_to_be_released_list: *root.DRBs_Required_ToBeReleased_List,
+    dr_bs_required_to_be_modified_list: root.DRBs_Required_ToBeModified_List,
+    sr_bs_required_to_be_released_list: root.SRBs_Required_ToBeReleased_List,
+    dr_bs_required_to_be_released_list: root.DRBs_Required_ToBeReleased_List,
     cause: *root.Cause,
-    bh_channels_required_to_be_released_list: *root.BHChannels_Required_ToBeReleased_List,
-    sldr_bs_required_to_be_modified_list: *root.SLDRBs_Required_ToBeModified_List,
-    sldr_bs_required_to_be_released_list: *root.SLDRBs_Required_ToBeReleased_List,
-    target_cell_list: *root.TargetCellList,
-    uu_rlc_channel_required_to_be_modified_list: *root.UuRLCChannelRequiredToBeModifiedList,
-    uu_rlc_channel_required_to_be_released_list: *root.UuRLCChannelRequiredToBeReleasedList,
-    pc5_rlc_channel_required_to_be_modified_list: *root.PC5RLCChannelRequiredToBeModifiedList,
-    pc5_rlc_channel_required_to_be_released_list: *root.PC5RLCChannelRequiredToBeReleasedList,
-    ue_multicast_mr_bs_required_to_be_modified_list: *root.UE_MulticastMRBs_RequiredToBeModified_List,
-    ue_multicast_mr_bs_required_to_be_released_list: *root.UE_MulticastMRBs_RequiredToBeReleased_List,
-    ltm_cells_to_be_released_list: *root.LTMCells_ToBeReleased_List,
-    ltm_config_to_modify_list: *root.LTMConfig_to_Modify_List,
+    bh_channels_required_to_be_released_list: root.BHChannels_Required_ToBeReleased_List,
+    sldr_bs_required_to_be_modified_list: root.SLDRBs_Required_ToBeModified_List,
+    sldr_bs_required_to_be_released_list: root.SLDRBs_Required_ToBeReleased_List,
+    target_cell_list: root.TargetCellList,
+    uu_rlc_channel_required_to_be_modified_list: root.UuRLCChannelRequiredToBeModifiedList,
+    uu_rlc_channel_required_to_be_released_list: root.UuRLCChannelRequiredToBeReleasedList,
+    pc5_rlc_channel_required_to_be_modified_list: root.PC5RLCChannelRequiredToBeModifiedList,
+    pc5_rlc_channel_required_to_be_released_list: root.PC5RLCChannelRequiredToBeReleasedList,
+    ue_multicast_mr_bs_required_to_be_modified_list: root.UE_MulticastMRBs_RequiredToBeModified_List,
+    ue_multicast_mr_bs_required_to_be_released_list: root.UE_MulticastMRBs_RequiredToBeReleased_List,
+    ltm_cells_to_be_released_list: root.LTMCells_ToBeReleased_List,
+    ltm_config_to_modify_list: root.LTMConfig_to_Modify_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -54,10 +54,18 @@ pub const UEContextModificationRequiredIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -92,64 +100,64 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
     switch (v.*) {
         .none => {},
         .gnb_cu_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_CU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_DU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .resource_coordination_transfer_container => |payload| {
-            try internal.encode_ResourceCoordinationTransferContainer(b, payload);
+            try internal.encode_ResourceCoordinationTransferContainer(b, &payload);
         },
         .d_uto_currc_information => |payload| {
             try internal.encode_DUtoCURRCInformation(b, payload);
         },
         .dr_bs_required_to_be_modified_list => |payload| {
-            try internal.encode_DRBs_Required_ToBeModified_List(b, payload);
+            try internal.encode_DRBs_Required_ToBeModified_List(b, &payload);
         },
         .sr_bs_required_to_be_released_list => |payload| {
-            try internal.encode_SRBs_Required_ToBeReleased_List(b, payload);
+            try internal.encode_SRBs_Required_ToBeReleased_List(b, &payload);
         },
         .dr_bs_required_to_be_released_list => |payload| {
-            try internal.encode_DRBs_Required_ToBeReleased_List(b, payload);
+            try internal.encode_DRBs_Required_ToBeReleased_List(b, &payload);
         },
         .cause => |payload| {
             try internal.encode_Cause(b, payload);
         },
         .bh_channels_required_to_be_released_list => |payload| {
-            try internal.encode_BHChannels_Required_ToBeReleased_List(b, payload);
+            try internal.encode_BHChannels_Required_ToBeReleased_List(b, &payload);
         },
         .sldr_bs_required_to_be_modified_list => |payload| {
-            try internal.encode_SLDRBs_Required_ToBeModified_List(b, payload);
+            try internal.encode_SLDRBs_Required_ToBeModified_List(b, &payload);
         },
         .sldr_bs_required_to_be_released_list => |payload| {
-            try internal.encode_SLDRBs_Required_ToBeReleased_List(b, payload);
+            try internal.encode_SLDRBs_Required_ToBeReleased_List(b, &payload);
         },
         .target_cell_list => |payload| {
-            try internal.encode_TargetCellList(b, payload);
+            try internal.encode_TargetCellList(b, &payload);
         },
         .uu_rlc_channel_required_to_be_modified_list => |payload| {
-            try internal.encode_UuRLCChannelRequiredToBeModifiedList(b, payload);
+            try internal.encode_UuRLCChannelRequiredToBeModifiedList(b, &payload);
         },
         .uu_rlc_channel_required_to_be_released_list => |payload| {
-            try internal.encode_UuRLCChannelRequiredToBeReleasedList(b, payload);
+            try internal.encode_UuRLCChannelRequiredToBeReleasedList(b, &payload);
         },
         .pc5_rlc_channel_required_to_be_modified_list => |payload| {
-            try internal.encode_PC5RLCChannelRequiredToBeModifiedList(b, payload);
+            try internal.encode_PC5RLCChannelRequiredToBeModifiedList(b, &payload);
         },
         .pc5_rlc_channel_required_to_be_released_list => |payload| {
-            try internal.encode_PC5RLCChannelRequiredToBeReleasedList(b, payload);
+            try internal.encode_PC5RLCChannelRequiredToBeReleasedList(b, &payload);
         },
         .ue_multicast_mr_bs_required_to_be_modified_list => |payload| {
-            try internal.encode_UE_MulticastMRBs_RequiredToBeModified_List(b, payload);
+            try internal.encode_UE_MulticastMRBs_RequiredToBeModified_List(b, &payload);
         },
         .ue_multicast_mr_bs_required_to_be_released_list => |payload| {
-            try internal.encode_UE_MulticastMRBs_RequiredToBeReleased_List(b, payload);
+            try internal.encode_UE_MulticastMRBs_RequiredToBeReleased_List(b, &payload);
         },
         .ltm_cells_to_be_released_list => |payload| {
-            try internal.encode_LTMCells_ToBeReleased_List(b, payload);
+            try internal.encode_LTMCells_ToBeReleased_List(b, &payload);
         },
         .ltm_config_to_modify_list => |payload| {
-            try internal.encode_LTMConfig_to_Modify_List(b, payload);
+            try internal.encode_LTMConfig_to_Modify_List(b, &payload);
         },
     }
 }
@@ -161,164 +169,68 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
     const idx = try b.decodeEnumerated(20);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_ue_f1_ap_id = ptr };
+            return .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_ue_f1_ap_id = ptr };
+            return .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ResourceCoordinationTransferContainer = undefined;
-            val_tmp = try internal.decode_ResourceCoordinationTransferContainer(b);
-            const ptr = try b.create(root.ResourceCoordinationTransferContainer);
-            ptr.* = val_tmp;
-            return .{ .resource_coordination_transfer_container = ptr };
+            return .{ .resource_coordination_transfer_container = try internal.decode_ResourceCoordinationTransferContainer(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DUtoCURRCInformation = undefined;
-            val_tmp = try internal.decode_DUtoCURRCInformation(b);
             const ptr = try b.create(root.DUtoCURRCInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DUtoCURRCInformation(b);
             return .{ .d_uto_currc_information = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRBs_Required_ToBeModified_List = undefined;
-            val_tmp = try internal.decode_DRBs_Required_ToBeModified_List(b);
-            const ptr = try b.create(root.DRBs_Required_ToBeModified_List);
-            ptr.* = val_tmp;
-            return .{ .dr_bs_required_to_be_modified_list = ptr };
+            return .{ .dr_bs_required_to_be_modified_list = try internal.decode_DRBs_Required_ToBeModified_List(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRBs_Required_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_SRBs_Required_ToBeReleased_List(b);
-            const ptr = try b.create(root.SRBs_Required_ToBeReleased_List);
-            ptr.* = val_tmp;
-            return .{ .sr_bs_required_to_be_released_list = ptr };
+            return .{ .sr_bs_required_to_be_released_list = try internal.decode_SRBs_Required_ToBeReleased_List(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRBs_Required_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_DRBs_Required_ToBeReleased_List(b);
-            const ptr = try b.create(root.DRBs_Required_ToBeReleased_List);
-            ptr.* = val_tmp;
-            return .{ .dr_bs_required_to_be_released_list = ptr };
+            return .{ .dr_bs_required_to_be_released_list = try internal.decode_DRBs_Required_ToBeReleased_List(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(b);
             return .{ .cause = ptr };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BHChannels_Required_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_BHChannels_Required_ToBeReleased_List(b);
-            const ptr = try b.create(root.BHChannels_Required_ToBeReleased_List);
-            ptr.* = val_tmp;
-            return .{ .bh_channels_required_to_be_released_list = ptr };
+            return .{ .bh_channels_required_to_be_released_list = try internal.decode_BHChannels_Required_ToBeReleased_List(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SLDRBs_Required_ToBeModified_List = undefined;
-            val_tmp = try internal.decode_SLDRBs_Required_ToBeModified_List(b);
-            const ptr = try b.create(root.SLDRBs_Required_ToBeModified_List);
-            ptr.* = val_tmp;
-            return .{ .sldr_bs_required_to_be_modified_list = ptr };
+            return .{ .sldr_bs_required_to_be_modified_list = try internal.decode_SLDRBs_Required_ToBeModified_List(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SLDRBs_Required_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_SLDRBs_Required_ToBeReleased_List(b);
-            const ptr = try b.create(root.SLDRBs_Required_ToBeReleased_List);
-            ptr.* = val_tmp;
-            return .{ .sldr_bs_required_to_be_released_list = ptr };
+            return .{ .sldr_bs_required_to_be_released_list = try internal.decode_SLDRBs_Required_ToBeReleased_List(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TargetCellList = undefined;
-            val_tmp = try internal.decode_TargetCellList(b);
-            const ptr = try b.create(root.TargetCellList);
-            ptr.* = val_tmp;
-            return .{ .target_cell_list = ptr };
+            return .{ .target_cell_list = try internal.decode_TargetCellList(b) };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UuRLCChannelRequiredToBeModifiedList = undefined;
-            val_tmp = try internal.decode_UuRLCChannelRequiredToBeModifiedList(b);
-            const ptr = try b.create(root.UuRLCChannelRequiredToBeModifiedList);
-            ptr.* = val_tmp;
-            return .{ .uu_rlc_channel_required_to_be_modified_list = ptr };
+            return .{ .uu_rlc_channel_required_to_be_modified_list = try internal.decode_UuRLCChannelRequiredToBeModifiedList(b) };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UuRLCChannelRequiredToBeReleasedList = undefined;
-            val_tmp = try internal.decode_UuRLCChannelRequiredToBeReleasedList(b);
-            const ptr = try b.create(root.UuRLCChannelRequiredToBeReleasedList);
-            ptr.* = val_tmp;
-            return .{ .uu_rlc_channel_required_to_be_released_list = ptr };
+            return .{ .uu_rlc_channel_required_to_be_released_list = try internal.decode_UuRLCChannelRequiredToBeReleasedList(b) };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PC5RLCChannelRequiredToBeModifiedList = undefined;
-            val_tmp = try internal.decode_PC5RLCChannelRequiredToBeModifiedList(b);
-            const ptr = try b.create(root.PC5RLCChannelRequiredToBeModifiedList);
-            ptr.* = val_tmp;
-            return .{ .pc5_rlc_channel_required_to_be_modified_list = ptr };
+            return .{ .pc5_rlc_channel_required_to_be_modified_list = try internal.decode_PC5RLCChannelRequiredToBeModifiedList(b) };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PC5RLCChannelRequiredToBeReleasedList = undefined;
-            val_tmp = try internal.decode_PC5RLCChannelRequiredToBeReleasedList(b);
-            const ptr = try b.create(root.PC5RLCChannelRequiredToBeReleasedList);
-            ptr.* = val_tmp;
-            return .{ .pc5_rlc_channel_required_to_be_released_list = ptr };
+            return .{ .pc5_rlc_channel_required_to_be_released_list = try internal.decode_PC5RLCChannelRequiredToBeReleasedList(b) };
         },
         16 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_MulticastMRBs_RequiredToBeModified_List = undefined;
-            val_tmp = try internal.decode_UE_MulticastMRBs_RequiredToBeModified_List(b);
-            const ptr = try b.create(root.UE_MulticastMRBs_RequiredToBeModified_List);
-            ptr.* = val_tmp;
-            return .{ .ue_multicast_mr_bs_required_to_be_modified_list = ptr };
+            return .{ .ue_multicast_mr_bs_required_to_be_modified_list = try internal.decode_UE_MulticastMRBs_RequiredToBeModified_List(b) };
         },
         17 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_MulticastMRBs_RequiredToBeReleased_List = undefined;
-            val_tmp = try internal.decode_UE_MulticastMRBs_RequiredToBeReleased_List(b);
-            const ptr = try b.create(root.UE_MulticastMRBs_RequiredToBeReleased_List);
-            ptr.* = val_tmp;
-            return .{ .ue_multicast_mr_bs_required_to_be_released_list = ptr };
+            return .{ .ue_multicast_mr_bs_required_to_be_released_list = try internal.decode_UE_MulticastMRBs_RequiredToBeReleased_List(b) };
         },
         18 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMCells_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_LTMCells_ToBeReleased_List(b);
-            const ptr = try b.create(root.LTMCells_ToBeReleased_List);
-            ptr.* = val_tmp;
-            return .{ .ltm_cells_to_be_released_list = ptr };
+            return .{ .ltm_cells_to_be_released_list = try internal.decode_LTMCells_ToBeReleased_List(b) };
         },
         19 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMConfig_to_Modify_List = undefined;
-            val_tmp = try internal.decode_LTMConfig_to_Modify_List(b);
-            const ptr = try b.create(root.LTMConfig_to_Modify_List);
-            ptr.* = val_tmp;
-            return .{ .ltm_config_to_modify_list = ptr };
+            return .{ .ltm_config_to_modify_list = try internal.decode_LTMConfig_to_Modify_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

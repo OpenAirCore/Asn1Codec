@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // FilterCoefficient is an ENUMERATED type
 pub const FilterCoefficient = enum(i64) {
@@ -48,26 +46,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FilterCoefficient {
         const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 15);
-    return switch (_raw) {
-        0 => .fc0,
-        1 => .fc1,
-        2 => .fc2,
-        3 => .fc3,
-        4 => .fc4,
-        5 => .fc5,
-        6 => .fc6,
-        7 => .fc7,
-        8 => .fc8,
-        9 => .fc9,
-        10 => .fc11,
-        11 => .fc13,
-        12 => .fc15,
-        13 => .fc17,
-        14 => .fc19,
-        15 => .spare1,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 15));
 }
 
 pub fn validateImpl(v: *const FilterCoefficient) runtime.Error!void { _ = v; }

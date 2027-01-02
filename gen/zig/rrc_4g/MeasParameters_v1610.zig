@@ -5,28 +5,27 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MeasParameters_v1610_AltFreqPriority_r16 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1610_Ce_DL_ChannelQualityReporting_r16 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1610_Ce_MeasRSS_Dedicated_r16 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1610_Eutra_IdleInactiveMeasurements_r16 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1610_Nr_IdleInactiveMeasFR1_r16 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1610_Nr_IdleInactiveMeasFR2_r16 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1610_IdleInactiveValidityAreaList_r16 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1610_MeasGapPatterns_NRonly_r16 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1610_MeasGapPatterns_NRonly_ENDC_r16 = enum(i64) { supported = 0, };
-
 // MeasParameters_v1610 is a SEQUENCE type
 pub const MeasParameters_v1610 = struct {
+    pub const AltFreqPriority_r16Enum = enum(i64) { supported = 0, };
+    pub const Ce_DL_ChannelQualityReporting_r16Enum = enum(i64) { supported = 0, };
+    pub const Ce_MeasRSS_Dedicated_r16Enum = enum(i64) { supported = 0, };
+    pub const Eutra_IdleInactiveMeasurements_r16Enum = enum(i64) { supported = 0, };
+    pub const Nr_IdleInactiveMeasFR1_r16Enum = enum(i64) { supported = 0, };
+    pub const Nr_IdleInactiveMeasFR2_r16Enum = enum(i64) { supported = 0, };
+    pub const IdleInactiveValidityAreaList_r16Enum = enum(i64) { supported = 0, };
+    pub const MeasGapPatterns_NRonly_r16Enum = enum(i64) { supported = 0, };
+    pub const MeasGapPatterns_NRonly_ENDC_r16Enum = enum(i64) { supported = 0, };
     band_info_nr_r16: ?[]root.MeasGapInfoNR_r16 = null,
-    alt_freq_priority_r16: ?MeasParameters_v1610_AltFreqPriority_r16 = null,
-    ce_dl_channel_quality_reporting_r16: ?MeasParameters_v1610_Ce_DL_ChannelQualityReporting_r16 = null,
-    ce_meas_rss_dedicated_r16: ?MeasParameters_v1610_Ce_MeasRSS_Dedicated_r16 = null,
-    eutra_idle_inactive_measurements_r16: ?MeasParameters_v1610_Eutra_IdleInactiveMeasurements_r16 = null,
-    nr_idle_inactive_meas_fr1_r16: ?MeasParameters_v1610_Nr_IdleInactiveMeasFR1_r16 = null,
-    nr_idle_inactive_meas_fr2_r16: ?MeasParameters_v1610_Nr_IdleInactiveMeasFR2_r16 = null,
-    idle_inactive_validity_area_list_r16: ?MeasParameters_v1610_IdleInactiveValidityAreaList_r16 = null,
-    meas_gap_patterns_n_ronly_r16: ?MeasParameters_v1610_MeasGapPatterns_NRonly_r16 = null,
-    meas_gap_patterns_n_ronly_endc_r16: ?MeasParameters_v1610_MeasGapPatterns_NRonly_ENDC_r16 = null,
+    alt_freq_priority_r16: ?MeasParameters_v1610.AltFreqPriority_r16Enum = null,
+    ce_dl_channel_quality_reporting_r16: ?MeasParameters_v1610.Ce_DL_ChannelQualityReporting_r16Enum = null,
+    ce_meas_rss_dedicated_r16: ?MeasParameters_v1610.Ce_MeasRSS_Dedicated_r16Enum = null,
+    eutra_idle_inactive_measurements_r16: ?MeasParameters_v1610.Eutra_IdleInactiveMeasurements_r16Enum = null,
+    nr_idle_inactive_meas_fr1_r16: ?MeasParameters_v1610.Nr_IdleInactiveMeasFR1_r16Enum = null,
+    nr_idle_inactive_meas_fr2_r16: ?MeasParameters_v1610.Nr_IdleInactiveMeasFR2_r16Enum = null,
+    idle_inactive_validity_area_list_r16: ?MeasParameters_v1610.IdleInactiveValidityAreaList_r16Enum = null,
+    meas_gap_patterns_n_ronly_r16: ?MeasParameters_v1610.MeasGapPatterns_NRonly_r16Enum = null,
+    meas_gap_patterns_n_ronly_endc_r16: ?MeasParameters_v1610.MeasGapPatterns_NRonly_ENDC_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -53,10 +52,18 @@ pub const MeasParameters_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -77,14 +84,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1610) runtime.E
     if (v.band_info_nr_r16 != null) {
         b.setPath("MeasParameters_v1610.bandInfoNR-r16");
         if (v.band_info_nr_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.MeasGapInfoNR_r16, val.*, 1, root.maxBands, false, internal.encode_MeasGapInfoNR_r16);
         }
     }
     if (v.alt_freq_priority_r16 != null) {
         b.setPath("MeasParameters_v1610.altFreqPriority-r16");
         if (v.alt_freq_priority_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_946: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_946, 1);
         }
@@ -92,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1610) runtime.E
     if (v.ce_dl_channel_quality_reporting_r16 != null) {
         b.setPath("MeasParameters_v1610.ce-DL-ChannelQualityReporting-r16");
         if (v.ce_dl_channel_quality_reporting_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_947: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_947, 1);
         }
@@ -100,7 +104,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1610) runtime.E
     if (v.ce_meas_rss_dedicated_r16 != null) {
         b.setPath("MeasParameters_v1610.ce-MeasRSS-Dedicated-r16");
         if (v.ce_meas_rss_dedicated_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_948: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_948, 1);
         }
@@ -108,7 +111,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1610) runtime.E
     if (v.eutra_idle_inactive_measurements_r16 != null) {
         b.setPath("MeasParameters_v1610.eutra-IdleInactiveMeasurements-r16");
         if (v.eutra_idle_inactive_measurements_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_949: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_949, 1);
         }
@@ -116,7 +118,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1610) runtime.E
     if (v.nr_idle_inactive_meas_fr1_r16 != null) {
         b.setPath("MeasParameters_v1610.nr-IdleInactiveMeasFR1-r16");
         if (v.nr_idle_inactive_meas_fr1_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_950: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_950, 1);
         }
@@ -124,7 +125,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1610) runtime.E
     if (v.nr_idle_inactive_meas_fr2_r16 != null) {
         b.setPath("MeasParameters_v1610.nr-IdleInactiveMeasFR2-r16");
         if (v.nr_idle_inactive_meas_fr2_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_951: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_951, 1);
         }
@@ -132,7 +132,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1610) runtime.E
     if (v.idle_inactive_validity_area_list_r16 != null) {
         b.setPath("MeasParameters_v1610.idleInactiveValidityAreaList-r16");
         if (v.idle_inactive_validity_area_list_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_952: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_952, 1);
         }
@@ -140,7 +139,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1610) runtime.E
     if (v.meas_gap_patterns_n_ronly_r16 != null) {
         b.setPath("MeasParameters_v1610.measGapPatterns-NRonly-r16");
         if (v.meas_gap_patterns_n_ronly_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_953: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_953, 1);
         }
@@ -148,7 +146,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1610) runtime.E
     if (v.meas_gap_patterns_n_ronly_endc_r16 != null) {
         b.setPath("MeasParameters_v1610.measGapPatterns-NRonly-ENDC-r16");
         if (v.meas_gap_patterns_n_ronly_endc_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_954: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_954, 1);
         }
@@ -236,5 +233,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasParameters_v1610 {
 
 pub fn validateImpl(v: *const MeasParameters_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

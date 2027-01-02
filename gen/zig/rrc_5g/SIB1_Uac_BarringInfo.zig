@@ -37,10 +37,18 @@ pub const SIB1_Uac_BarringInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB1_Uac_BarringInfo) runtime.E
     if (v.uac_barring_for_common != null) {
         b.setPath("SIB1_Uac_BarringInfo.uac-BarringForCommon");
         if (v.uac_barring_for_common) |*val| {
-            runtime.ignore(val);
             try internal.encode_UAC_BarringPerCatList(b, &val.*);
         }
     }
     if (v.uac_barring_per_plmn_list != null) {
         b.setPath("SIB1_Uac_BarringInfo.uac-BarringPerPLMN-List");
         if (v.uac_barring_per_plmn_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_UAC_BarringPerPLMN_List(b, &val.*);
         }
     }
@@ -70,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB1_Uac_BarringInfo) runtime.E
     if (v.uac_access_category1_selection_assistance_info != null) {
         b.setPath("SIB1_Uac_BarringInfo.uac-AccessCategory1-SelectionAssistanceInfo");
         if (v.uac_access_category1_selection_assistance_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo(b, &val.*);
         }
     }
@@ -110,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB1_Uac_BarringInfo {
 
 pub fn validateImpl(v: *const SIB1_Uac_BarringInfo) runtime.Error!void {
     _ = v;
-    return;
 }

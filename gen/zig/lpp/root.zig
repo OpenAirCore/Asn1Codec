@@ -2,7 +2,7 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 pub const runtime = @import("zigruntime");
-pub const codec = @import("_internal.zig");
+pub const codec = @import("codec.zig");
 
 pub const default_encoding: runtime.Encoding = .uper;
 

@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MAC_MainConfig_LogicalChannelSR_Config_r12_Setup_LogicalChannelSR_ProhibitTimer_r12 = enum(i64) { sf20 = 0, sf40 = 1, sf64 = 2, sf128 = 3, sf512 = 4, sf1024 = 5, sf2560 = 6, spare1 = 7, };
 
 // MAC_MainConfig_LogicalChannelSR_Config_r12_Setup is a SEQUENCE type
 pub const MAC_MainConfig_LogicalChannelSR_Config_r12_Setup = struct {
-    logical_channel_sr_prohibit_timer_r12: MAC_MainConfig_LogicalChannelSR_Config_r12_Setup_LogicalChannelSR_ProhibitTimer_r12 = @as(MAC_MainConfig_LogicalChannelSR_Config_r12_Setup_LogicalChannelSR_ProhibitTimer_r12, .sf20),
+    pub const LogicalChannelSR_ProhibitTimer_r12Enum = enum(i64) { sf20 = 0, sf40 = 1, sf64 = 2, sf128 = 3, sf512 = 4, sf1024 = 5, sf2560 = 6, spare1 = 7, };
+    logical_channel_sr_prohibit_timer_r12: MAC_MainConfig_LogicalChannelSR_Config_r12_Setup.LogicalChannelSR_ProhibitTimer_r12Enum = .sf20,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const MAC_MainConfig_LogicalChannelSR_Config_r12_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,5 +71,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig_LogicalChann
 
 pub fn validateImpl(v: *const MAC_MainConfig_LogicalChannelSR_Config_r12_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CG_SDT_Configuration_r17_Sdt_SSB_PerCG_PUSCH_r17 = enum(i64) { one_eighth = 0, one_fourth = 1, half = 2, one = 3, two = 4, four = 5, eight = 6, sixteen = 7, };
-pub const CG_SDT_Configuration_r17_Sdt_Alpha_r17 = enum(i64) { alpha0 = 0, alpha04 = 1, alpha05 = 2, alpha06 = 3, alpha07 = 4, alpha08 = 5, alpha09 = 6, alpha1 = 7, };
-
 // CG_SDT_Configuration_r17 is a SEQUENCE type
 pub const CG_SDT_Configuration_r17 = struct {
+    pub const Sdt_SSB_PerCG_PUSCH_r17Enum = enum(i64) { one_eighth = 0, one_fourth = 1, half = 2, one = 3, two = 4, four = 5, eight = 6, sixteen = 7, };
+    pub const Sdt_Alpha_r17Enum = enum(i64) { alpha0 = 0, alpha04 = 1, alpha05 = 2, alpha06 = 3, alpha07 = 4, alpha08 = 5, alpha09 = 6, alpha1 = 7, };
     cg_sdt_retransmission_timer: ?i64 = null,
     sdt_ssb_subset_r17: ?root.CG_SDT_Configuration_r17_Sdt_SSB_Subset_r17 = null,
-    sdt_ssb_per_cg_pusch_r17: ?CG_SDT_Configuration_r17_Sdt_SSB_PerCG_PUSCH_r17 = null,
+    sdt_ssb_per_cg_pusch_r17: ?CG_SDT_Configuration_r17.Sdt_SSB_PerCG_PUSCH_r17Enum = null,
     sdt_p0_pusch_r17: ?i64 = null,
-    sdt_alpha_r17: ?CG_SDT_Configuration_r17_Sdt_Alpha_r17 = null,
+    sdt_alpha_r17: ?CG_SDT_Configuration_r17.Sdt_Alpha_r17Enum = null,
     sdt_dmrs_ports_r17: ?root.CG_SDT_Configuration_r17_Sdt_DMRS_Ports_r17 = null,
     sdt_nrof_dmrs_sequences_r17: ?i64 = null,
 
@@ -43,10 +42,18 @@ pub const CG_SDT_Configuration_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,21 +71,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_SDT_Configuration_r17) runti
     if (v.cg_sdt_retransmission_timer != null) {
         b.setPath("CG_SDT_Configuration_r17.cg-SDT-RetransmissionTimer");
         if (v.cg_sdt_retransmission_timer) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 64);
+            try b.encodeConstrainedInt(val.*, 1, 64);
         }
     }
     if (v.sdt_ssb_subset_r17 != null) {
         b.setPath("CG_SDT_Configuration_r17.sdt-SSB-Subset-r17");
         if (v.sdt_ssb_subset_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CG_SDT_Configuration_r17_Sdt_SSB_Subset_r17(b, &val.*);
         }
     }
     if (v.sdt_ssb_per_cg_pusch_r17 != null) {
         b.setPath("CG_SDT_Configuration_r17.sdt-SSB-PerCG-PUSCH-r17");
         if (v.sdt_ssb_per_cg_pusch_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_223: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_223, 8);
         }
@@ -86,14 +90,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_SDT_Configuration_r17) runti
     if (v.sdt_p0_pusch_r17 != null) {
         b.setPath("CG_SDT_Configuration_r17.sdt-P0-PUSCH-r17");
         if (v.sdt_p0_pusch_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -16, 15);
+            try b.encodeConstrainedInt(val.*, -16, 15);
         }
     }
     if (v.sdt_alpha_r17 != null) {
         b.setPath("CG_SDT_Configuration_r17.sdt-Alpha-r17");
         if (v.sdt_alpha_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_224: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_224, 8);
         }
@@ -101,15 +103,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_SDT_Configuration_r17) runti
     if (v.sdt_dmrs_ports_r17 != null) {
         b.setPath("CG_SDT_Configuration_r17.sdt-DMRS-Ports-r17");
         if (v.sdt_dmrs_ports_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CG_SDT_Configuration_r17_Sdt_DMRS_Ports_r17(b, &val.*);
         }
     }
     if (v.sdt_nrof_dmrs_sequences_r17 != null) {
         b.setPath("CG_SDT_Configuration_r17.sdt-NrofDMRS-Sequences-r17");
         if (v.sdt_nrof_dmrs_sequences_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 2);
+            try b.encodeConstrainedInt(val.*, 1, 2);
         }
     }
 }
@@ -174,5 +174,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_SDT_Configuration_r17 {
 
 pub fn validateImpl(v: *const CG_SDT_Configuration_r17) runtime.Error!void {
     _ = v;
-    return;
 }

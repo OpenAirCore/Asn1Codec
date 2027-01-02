@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup_Crs_PortsCount_v1530 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, spare1 = 3, };
-pub const PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup_Pdsch_Start_v1530 = enum(i64) { reserved = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, assigned = 5, };
-
 // PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup is a SEQUENCE type
 pub const PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup = struct {
-    crs_ports_count_v1530: PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup_Crs_PortsCount_v1530 = @as(PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup_Crs_PortsCount_v1530, .n1),
+    pub const Crs_PortsCount_v1530Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, spare1 = 3, };
+    pub const Pdsch_Start_v1530Enum = enum(i64) { reserved = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, assigned = 5, };
+    crs_ports_count_v1530: PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup.Crs_PortsCount_v1530Enum = .n1,
     crs_freq_shift_v1530: i64 = 0,
     mbsfn_subframe_config_list_v1530: ?root.MBSFN_SubframeConfigList = null,
     mbsfn_subframe_config_list_ext_v1530: ?root.MBSFN_SubframeConfigList_v1430 = null,
-    pdsch_start_v1530: PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup_Pdsch_Start_v1530 = @as(PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup_Pdsch_Start_v1530, .reserved),
+    pdsch_start_v1530: PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup.Pdsch_Start_v1530Enum = .reserved,
     csi_rs_config_zp_id_v1530: root.CSI_RS_ConfigZPId_r11 = 0,
     qcl_csi_rs_config_nzp_id_v1530: ?root.CSI_RS_ConfigNZPId_r11 = null,
 
@@ -43,10 +42,18 @@ pub const PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup = struct 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,18 +68,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_RE_MappingQCL_Config_r11_
     const _enum_int_2056: i64 = @intFromEnum(v.crs_ports_count_v1530);
     try b.encodeEnumerated(_enum_int_2056, 4);
     b.setPath("PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup.crs-FreqShift-v1530");
-    try b.encodeConstrainedInt(@as(i64, v.crs_freq_shift_v1530), 0, 5);
+    try b.encodeConstrainedInt(v.crs_freq_shift_v1530, 0, 5);
     if (v.mbsfn_subframe_config_list_v1530 != null) {
         b.setPath("PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup.mbsfn-SubframeConfigList-v1530");
         if (v.mbsfn_subframe_config_list_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_MBSFN_SubframeConfigList(b, &val.*);
         }
     }
     if (v.mbsfn_subframe_config_list_ext_v1530 != null) {
         b.setPath("PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup.mbsfn-SubframeConfigListExt-v1530");
         if (v.mbsfn_subframe_config_list_ext_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_MBSFN_SubframeConfigList_v1430(b, &val.*);
         }
     }
@@ -84,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_RE_MappingQCL_Config_r11_
     if (v.qcl_csi_rs_config_nzp_id_v1530 != null) {
         b.setPath("PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup.qcl-CSI-RS-ConfigNZPId-v1530");
         if (v.qcl_csi_rs_config_nzp_id_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_RS_ConfigNZPId_r11(b, &val.*);
         }
     }
@@ -130,5 +134,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDSCH_RE_MappingQCL_Config_
 
 pub fn validateImpl(v: *const PDSCH_RE_MappingQCL_Config_r11_CodewordOneConfig_v1530_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

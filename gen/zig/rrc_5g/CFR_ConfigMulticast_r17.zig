@@ -38,10 +38,18 @@ pub const CFR_ConfigMulticast_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,35 +65,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CFR_ConfigMulticast_r17) runtim
     if (v.location_and_bandwidth_multicast_r17 != null) {
         b.setPath("CFR_ConfigMulticast_r17.locationAndBandwidthMulticast-r17");
         if (v.location_and_bandwidth_multicast_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 37949);
+            try b.encodeConstrainedInt(val.*, 0, 37949);
         }
     }
     if (v.pdcch_config_multicast_r17 != null) {
         b.setPath("CFR_ConfigMulticast_r17.pdcch-ConfigMulticast-r17");
         if (v.pdcch_config_multicast_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDCCH_Config(b, &val.*);
         }
     }
     if (v.pdsch_config_multicast_r17 != null) {
         b.setPath("CFR_ConfigMulticast_r17.pdsch-ConfigMulticast-r17");
         if (v.pdsch_config_multicast_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDSCH_Config(b, &val.*);
         }
     }
     if (v.sps_config_multicast_to_add_mod_list_r17 != null) {
         b.setPath("CFR_ConfigMulticast_r17.sps-ConfigMulticastToAddModList-r17");
         if (v.sps_config_multicast_to_add_mod_list_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SPS_ConfigMulticastToAddModList_r17(b, &val.*);
         }
     }
     if (v.sps_config_multicast_to_release_list_r17 != null) {
         b.setPath("CFR_ConfigMulticast_r17.sps-ConfigMulticastToReleaseList-r17");
         if (v.sps_config_multicast_to_release_list_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SPS_ConfigMulticastToReleaseList_r17(b, &val.*);
         }
     }
@@ -137,5 +140,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CFR_ConfigMulticast_r17 {
 
 pub fn validateImpl(v: *const CFR_ConfigMulticast_r17) runtime.Error!void {
     _ = v;
-    return;
 }

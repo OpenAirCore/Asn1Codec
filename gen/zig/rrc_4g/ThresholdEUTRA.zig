@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // ThresholdEUTRA is a CHOICE type
 pub const ThresholdEUTRA = union(enum) {
     none: void,
-    threshold_rsrp: *root.RSRP_Range,
-    threshold_rsrq: *root.RSRQ_Range,
+    threshold_rsrp: root.RSRP_Range,
+    threshold_rsrq: root.RSRQ_Range,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,39 +36,37 @@ pub const ThresholdEUTRA = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ThresholdEUTRAVariantIndex(v: *const ThresholdEUTRA) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .threshold_rsrp => 0,
-        .threshold_rsrq => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ThresholdEUTRA) runtime.Error!void {
     b.setPath("ThresholdEUTRA");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .threshold_rsrp => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("ThresholdEUTRA.threshold-RSRP");
-            try internal.encode_RSRP_Range(b, &payload.*);
+            try internal.encode_RSRP_Range(b, &payload);
             return;
         },
         .threshold_rsrq => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("ThresholdEUTRA.threshold-RSRQ");
-            try internal.encode_RSRQ_Range(b, &payload.*);
+            try internal.encode_RSRQ_Range(b, &payload);
             return;
         },
     }
@@ -82,19 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ThresholdEUTRA {
     switch (idx) {
         0 => {
             b.setPath("ThresholdEUTRA.threshold-RSRP");
-            var _val: root.RSRP_Range = undefined;
-            _val = try internal.decode_RSRP_Range(b);
-            const _ptr = try b.create(root.RSRP_Range);
-            _ptr.* = _val;
-            return .{ .threshold_rsrp = _ptr };
+            return .{ .threshold_rsrp = try internal.decode_RSRP_Range(b) };
         },
         1 => {
             b.setPath("ThresholdEUTRA.threshold-RSRQ");
-            var _val: root.RSRQ_Range = undefined;
-            _val = try internal.decode_RSRQ_Range(b);
-            const _ptr = try b.create(root.RSRQ_Range);
-            _ptr.* = _val;
-            return .{ .threshold_rsrq = _ptr };
+            return .{ .threshold_rsrq = try internal.decode_RSRQ_Range(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

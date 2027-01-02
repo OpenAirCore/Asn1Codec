@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17_Scs_120kHz_r17 = enum(i64) { supported = 0, };
-pub const FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17_Scs_480kHz_r17 = enum(i64) { supported = 0, };
-pub const FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17_Scs_960kHz_r17 = enum(i64) { supported = 0, };
 
 // FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17 is a SEQUENCE type
 pub const FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17 = struct {
-    scs_120k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17_Scs_120kHz_r17 = null,
-    scs_480k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17_Scs_480kHz_r17 = null,
-    scs_960k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17_Scs_960kHz_r17 = null,
+    pub const Scs_120kHz_r17Enum = enum(i64) { supported = 0, };
+    pub const Scs_480kHz_r17Enum = enum(i64) { supported = 0, };
+    pub const Scs_960kHz_r17Enum = enum(i64) { supported = 0, };
+    scs_120k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17.Scs_120kHz_r17Enum = null,
+    scs_480k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17.Scs_480kHz_r17Enum = null,
+    scs_960k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17.Scs_960kHz_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17 = st
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FR2_2_AccessParamsPerBand_r17_S
     if (v.scs_120k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17.scs-120kHz-r17");
         if (v.scs_120k_hz_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2159: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2159, 1);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FR2_2_AccessParamsPerBand_r17_S
     if (v.scs_480k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17.scs-480kHz-r17");
         if (v.scs_480k_hz_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2160: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2160, 1);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FR2_2_AccessParamsPerBand_r17_S
     if (v.scs_960k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17.scs-960kHz-r17");
         if (v.scs_960k_hz_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2161: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2161, 1);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FR2_2_AccessParamsPerBand_r
 
 pub fn validateImpl(v: *const FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17) runtime.Error!void {
     _ = v;
-    return;
 }

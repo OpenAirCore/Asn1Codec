@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const BandSidelink_r16_Sl_TransmissionMode2_r16_Harq_TxProcessModeTwoSidelink_r16 = enum(i64) { n8 = 0, n16 = 1, };
-pub const BandSidelink_r16_Sl_TransmissionMode2_r16_Scs_CP_PatternTxSidelinkModeTwo_r16 = enum(i64) { supported = 0, };
-pub const BandSidelink_r16_Sl_TransmissionMode2_r16_Dl_openLoopPC_Sidelink_r16 = enum(i64) { supported = 0, };
 
 // BandSidelink_r16_Sl_TransmissionMode2_r16 is a SEQUENCE type
 pub const BandSidelink_r16_Sl_TransmissionMode2_r16 = struct {
-    harq_tx_process_mode_two_sidelink_r16: BandSidelink_r16_Sl_TransmissionMode2_r16_Harq_TxProcessModeTwoSidelink_r16 = @as(BandSidelink_r16_Sl_TransmissionMode2_r16_Harq_TxProcessModeTwoSidelink_r16, .n8),
-    scs_cp_pattern_tx_sidelink_mode_two_r16: ?BandSidelink_r16_Sl_TransmissionMode2_r16_Scs_CP_PatternTxSidelinkModeTwo_r16 = null,
-    dl_open_loop_pc_sidelink_r16: ?BandSidelink_r16_Sl_TransmissionMode2_r16_Dl_openLoopPC_Sidelink_r16 = null,
+    pub const Harq_TxProcessModeTwoSidelink_r16Enum = enum(i64) { n8 = 0, n16 = 1, };
+    pub const Scs_CP_PatternTxSidelinkModeTwo_r16Enum = enum(i64) { supported = 0, };
+    pub const Dl_openLoopPC_Sidelink_r16Enum = enum(i64) { supported = 0, };
+    harq_tx_process_mode_two_sidelink_r16: BandSidelink_r16_Sl_TransmissionMode2_r16.Harq_TxProcessModeTwoSidelink_r16Enum = .n8,
+    scs_cp_pattern_tx_sidelink_mode_two_r16: ?BandSidelink_r16_Sl_TransmissionMode2_r16.Scs_CP_PatternTxSidelinkModeTwo_r16Enum = null,
+    dl_open_loop_pc_sidelink_r16: ?BandSidelink_r16_Sl_TransmissionMode2_r16.Dl_openLoopPC_Sidelink_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const BandSidelink_r16_Sl_TransmissionMode2_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,7 +65,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16_Sl_Transmissio
     if (v.scs_cp_pattern_tx_sidelink_mode_two_r16 != null) {
         b.setPath("BandSidelink_r16_Sl_TransmissionMode2_r16.scs-CP-PatternTxSidelinkModeTwo-r16");
         if (v.scs_cp_pattern_tx_sidelink_mode_two_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2316: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2316, 1);
         }
@@ -67,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16_Sl_Transmissio
     if (v.dl_open_loop_pc_sidelink_r16 != null) {
         b.setPath("BandSidelink_r16_Sl_TransmissionMode2_r16.dl-openLoopPC-Sidelink-r16");
         if (v.dl_open_loop_pc_sidelink_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2317: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2317, 1);
         }
@@ -101,5 +105,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16_Sl_Transmi
 
 pub fn validateImpl(v: *const BandSidelink_r16_Sl_TransmissionMode2_r16) runtime.Error!void {
     _ = v;
-    return;
 }

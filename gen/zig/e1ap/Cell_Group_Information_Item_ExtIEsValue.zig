@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // Cell_Group_Information_Item_ExtIEsValue is a CHOICE type for Cell_Group_Information_Item_ExtIEs values
 pub const Cell_Group_Information_Item_ExtIEsValue = union(enum) {
     none: void,
-    number_of_tunnels: *root.Number_of_tunnels,
+    number_of_tunnels: root.Number_of_tunnels,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -35,10 +35,18 @@ pub const Cell_Group_Information_Item_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Cell_Group_Information_Item_Ext
     switch (v.*) {
         .none => {},
         .number_of_tunnels => |payload| {
-            try internal.encode_Number_of_tunnels(b, payload);
+            try internal.encode_Number_of_tunnels(b, &payload);
         },
     }
 }
@@ -66,12 +74,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cell_Group_Information_Item
     const idx = try b.decodeEnumerated(1);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Number_of_tunnels = undefined;
-            val_tmp = try internal.decode_Number_of_tunnels(b);
-            const ptr = try b.create(root.Number_of_tunnels);
-            ptr.* = val_tmp;
-            return .{ .number_of_tunnels = ptr };
+            return .{ .number_of_tunnels = try internal.decode_Number_of_tunnels(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

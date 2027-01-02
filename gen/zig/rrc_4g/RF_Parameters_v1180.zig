@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RF_Parameters_v1180_FreqBandRetrieval_r11 = enum(i64) { supported = 0, };
-
 // RF_Parameters_v1180 is a SEQUENCE type
 pub const RF_Parameters_v1180 = struct {
-    freq_band_retrieval_r11: ?RF_Parameters_v1180_FreqBandRetrieval_r11 = null,
+    pub const FreqBandRetrieval_r11Enum = enum(i64) { supported = 0, };
+    freq_band_retrieval_r11: ?RF_Parameters_v1180.FreqBandRetrieval_r11Enum = null,
     requested_bands_r11: ?[]root.FreqBandIndicator_r11 = null,
     supported_band_combination_add_r11: ?root.SupportedBandCombinationAdd_r11 = null,
 
@@ -38,10 +37,18 @@ pub const RF_Parameters_v1180 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters_v1180) runtime.Er
     if (v.freq_band_retrieval_r11 != null) {
         b.setPath("RF_Parameters_v1180.freqBandRetrieval-r11");
         if (v.freq_band_retrieval_r11) |*val| {
-            runtime.ignore(val);
             const _enum_int_851: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_851, 1);
         }
@@ -63,14 +69,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters_v1180) runtime.Er
     if (v.requested_bands_r11 != null) {
         b.setPath("RF_Parameters_v1180.requestedBands-r11");
         if (v.requested_bands_r11) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.FreqBandIndicator_r11, val.*, 1, root.maxBands, false, internal.encode_FreqBandIndicator_r11);
         }
     }
     if (v.supported_band_combination_add_r11 != null) {
         b.setPath("RF_Parameters_v1180.supportedBandCombinationAdd-r11");
         if (v.supported_band_combination_add_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_SupportedBandCombinationAdd_r11(b, &val.*);
         }
     }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RF_Parameters_v1180 {
 
 pub fn validateImpl(v: *const RF_Parameters_v1180) runtime.Error!void {
     _ = v;
-    return;
 }

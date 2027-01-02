@@ -37,10 +37,18 @@ pub const FDD_Info_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const FDD_Info_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const FDD_Info_ExtIEs) runtime.Error!void {
     b.setPath("FDD_Info_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FDD_Info_ExtIEs) runtime.Error!
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NRCarrierList(child, payload);
+            try internal.encode_NRCarrierList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -76,7 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FDD_Info_ExtIEs {
     var v: FDD_Info_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_ULCarrierList => {
             b.setPath("FDD_Info_ExtIEs.extension.NRCarrierList");
@@ -84,11 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FDD_Info_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NRCarrierList = undefined;
-            val_tmp = try internal.decode_NRCarrierList(child);
-            const ptr = try b.create(root.NRCarrierList);
-            ptr.* = val_tmp;
-            v.extension = .{ .nr_carrier_list = ptr };
+            v.extension = .{ .nr_carrier_list = try internal.decode_NRCarrierList(child) };
         },
         root.ProtocolIEID_id_DLCarrierList => {
             b.setPath("FDD_Info_ExtIEs.extension.NRCarrierList");
@@ -96,11 +100,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FDD_Info_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NRCarrierList = undefined;
-            val_tmp = try internal.decode_NRCarrierList(child);
-            const ptr = try b.create(root.NRCarrierList);
-            ptr.* = val_tmp;
-            v.extension = .{ .nr_carrier_list = ptr };
+            v.extension = .{ .nr_carrier_list = try internal.decode_NRCarrierList(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -114,7 +114,7 @@ pub fn validateImpl(v: *const FDD_Info_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_ULCarrierList => {
             switch (v.extension) {
                 .nr_carrier_list => |payload| {
-                    internal.validate_NRCarrierList(payload) catch return error.ConstraintViolation;
+                    internal.validate_NRCarrierList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -124,7 +124,7 @@ pub fn validateImpl(v: *const FDD_Info_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_DLCarrierList => {
             switch (v.extension) {
                 .nr_carrier_list => |payload| {
-                    internal.validate_NRCarrierList(payload) catch return error.ConstraintViolation;
+                    internal.validate_NRCarrierList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

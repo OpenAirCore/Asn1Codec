@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CB_Msg3_Config_NB_r19_Cb_Msg3_ResponseWindowTimer_r19 = enum(i64) { pp1 = 0, pp2 = 1, pp3 = 2, pp4 = 3, pp8 = 4, pp16 = 5, pp32 = 6, pp64 = 7, };
-pub const CB_Msg3_Config_NB_r19_Cb_Msg3_MaxAttemptNum_NB_r19 = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n5 = 3, n6 = 4, n7 = 5, n8 = 6, n10 = 7, };
-
 // CB_Msg3_Config_NB_r19 is a SEQUENCE type
 pub const CB_Msg3_Config_NB_r19 = struct {
+    pub const Cb_Msg3_ResponseWindowTimer_r19Enum = enum(i64) { pp1 = 0, pp2 = 1, pp3 = 2, pp4 = 3, pp8 = 4, pp16 = 5, pp32 = 6, pp64 = 7, };
+    pub const Cb_Msg3_MaxAttemptNum_NB_r19Enum = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n5 = 3, n6 = 4, n7 = 5, n8 = 6, n10 = 7, };
     cb_msg3_num_of_replicas_nb_r19: ?i64 = null,
     cb_msg3_time_resource_nb_r19: ?root.CB_Msg3_Config_NB_r19_Cb_Msg3_TimeResource_NB_r19 = null,
     cb_msg3_physical_config_r19: root.CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19 = .{},
     cb_msg3_tx_window_nb_r19: ?root.CB_Msg3_Config_NB_r19_Cb_Msg3_TxWindow_NB_r19 = null,
-    cb_msg3_response_window_timer_r19: ?CB_Msg3_Config_NB_r19_Cb_Msg3_ResponseWindowTimer_r19 = null,
-    cb_msg3_max_attempt_num_nb_r19: ?CB_Msg3_Config_NB_r19_Cb_Msg3_MaxAttemptNum_NB_r19 = null,
+    cb_msg3_response_window_timer_r19: ?CB_Msg3_Config_NB_r19.Cb_Msg3_ResponseWindowTimer_r19Enum = null,
+    cb_msg3_max_attempt_num_nb_r19: ?CB_Msg3_Config_NB_r19.Cb_Msg3_MaxAttemptNum_NB_r19Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const CB_Msg3_Config_NB_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,14 +68,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CB_Msg3_Config_NB_r19) runtime.
     if (v.cb_msg3_num_of_replicas_nb_r19 != null) {
         b.setPath("CB_Msg3_Config_NB_r19.cb-Msg3-NumOfReplicas-NB-r19");
         if (v.cb_msg3_num_of_replicas_nb_r19) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 4);
+            try b.encodeConstrainedInt(val.*, 1, 4);
         }
     }
     if (v.cb_msg3_time_resource_nb_r19 != null) {
         b.setPath("CB_Msg3_Config_NB_r19.cb-Msg3-TimeResource-NB-r19");
         if (v.cb_msg3_time_resource_nb_r19) |*val| {
-            runtime.ignore(val);
             try internal.encode_CB_Msg3_Config_NB_r19_Cb_Msg3_TimeResource_NB_r19(b, &val.*);
         }
     }
@@ -77,14 +82,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CB_Msg3_Config_NB_r19) runtime.
     if (v.cb_msg3_tx_window_nb_r19 != null) {
         b.setPath("CB_Msg3_Config_NB_r19.cb-Msg3-TxWindow-NB-r19");
         if (v.cb_msg3_tx_window_nb_r19) |*val| {
-            runtime.ignore(val);
             try internal.encode_CB_Msg3_Config_NB_r19_Cb_Msg3_TxWindow_NB_r19(b, &val.*);
         }
     }
     if (v.cb_msg3_response_window_timer_r19 != null) {
         b.setPath("CB_Msg3_Config_NB_r19.cb-Msg3-ResponseWindowTimer-r19");
         if (v.cb_msg3_response_window_timer_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_1420: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1420, 8);
         }
@@ -92,7 +95,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CB_Msg3_Config_NB_r19) runtime.
     if (v.cb_msg3_max_attempt_num_nb_r19 != null) {
         b.setPath("CB_Msg3_Config_NB_r19.cb-Msg3-MaxAttemptNum-NB-r19");
         if (v.cb_msg3_max_attempt_num_nb_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_1421: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1421, 8);
         }
@@ -147,5 +149,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CB_Msg3_Config_NB_r19 {
 
 pub fn validateImpl(v: *const CB_Msg3_Config_NB_r19) runtime.Error!void {
     _ = v;
-    return;
 }

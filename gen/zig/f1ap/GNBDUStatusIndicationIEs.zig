@@ -37,10 +37,18 @@ pub const GNBDUStatusIndicationIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const GNBDUStatusIndicationIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUStatusIndicationIEs) runtime.Error!void {
     b.setPath("GNBDUStatusIndicationIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUStatusIndicationIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TransactionID(child, payload);
+            try internal.encode_TransactionID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUStatusIndicationIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNBDUOverloadInformation(child, payload);
+            try internal.encode_GNBDUOverloadInformation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -94,7 +102,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUStatusIndicationIEs {
     var v: GNBDUStatusIndicationIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             b.setPath("GNBDUStatusIndicationIEs.value.TransactionID");
@@ -102,11 +110,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUStatusIndicationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(child);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            v.value = .{ .transaction_id = ptr };
+            v.value = .{ .transaction_id = try internal.decode_TransactionID(child) };
         },
         root.ProtocolIEID_id_GNBDUOverloadInformation => {
             b.setPath("GNBDUStatusIndicationIEs.value.GNBDUOverloadInformation");
@@ -114,11 +118,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUStatusIndicationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNBDUOverloadInformation = undefined;
-            val_tmp = try internal.decode_GNBDUOverloadInformation(child);
-            const ptr = try b.create(root.GNBDUOverloadInformation);
-            ptr.* = val_tmp;
-            v.value = .{ .gnbdu_overload_information = ptr };
+            v.value = .{ .gnbdu_overload_information = try internal.decode_GNBDUOverloadInformation(child) };
         },
         root.ProtocolIEID_id_IABCongestionIndication => {
             b.setPath("GNBDUStatusIndicationIEs.value.IABCongestionIndication");
@@ -126,10 +126,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUStatusIndicationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.IABCongestionIndication = undefined;
-            val_tmp = try internal.decode_IABCongestionIndication(child);
             const ptr = try b.create(root.IABCongestionIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IABCongestionIndication(child);
             v.value = .{ .iab_congestion_indication = ptr };
         },
         else => {
@@ -144,7 +142,7 @@ pub fn validateImpl(v: *const GNBDUStatusIndicationIEs) runtime.Error!void {
         root.ProtocolIEID_id_TransactionID => {
             switch (v.value) {
                 .transaction_id => |payload| {
-                    internal.validate_TransactionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransactionID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -154,7 +152,7 @@ pub fn validateImpl(v: *const GNBDUStatusIndicationIEs) runtime.Error!void {
         root.ProtocolIEID_id_GNBDUOverloadInformation => {
             switch (v.value) {
                 .gnbdu_overload_information => |payload| {
-                    internal.validate_GNBDUOverloadInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNBDUOverloadInformation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

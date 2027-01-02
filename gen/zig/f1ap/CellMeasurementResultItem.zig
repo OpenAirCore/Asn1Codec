@@ -39,10 +39,18 @@ pub const CellMeasurementResultItem = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,35 +68,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellMeasurementResultItem) runt
     if (v.radio_resource_status != null) {
         b.setPath("CellMeasurementResultItem.radioResourceStatus");
         if (v.radio_resource_status) |*val| {
-            runtime.ignore(val);
             try internal.encode_RadioResourceStatus(b, &val.*);
         }
     }
     if (v.composite_available_capacity_group != null) {
         b.setPath("CellMeasurementResultItem.compositeAvailableCapacityGroup");
         if (v.composite_available_capacity_group) |*val| {
-            runtime.ignore(val);
             try internal.encode_CompositeAvailableCapacityGroup(b, &val.*);
         }
     }
     if (v.slice_available_capacity != null) {
         b.setPath("CellMeasurementResultItem.sliceAvailableCapacity");
         if (v.slice_available_capacity) |*val| {
-            runtime.ignore(val);
             try internal.encode_SliceAvailableCapacity(b, &val.*);
         }
     }
     if (v.numberof_active_u_es != null) {
         b.setPath("CellMeasurementResultItem.numberofActiveUEs");
         if (v.numberof_active_u_es) |*val| {
-            runtime.ignore(val);
             try internal.encode_NumberofActiveUEs(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("CellMeasurementResultItem.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.CellMeasurementResultItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_CellMeasurementResultItem_ExtIEs);
         }
     }
@@ -142,12 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellMeasurementResultItem {
 
 pub fn validateImpl(v: *const CellMeasurementResultItem) runtime.Error!void {
     if (v.ie_extensions) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_CellMeasurementResultItem_ExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_CellMeasurementResultItem_ExtIEs);
     }
-    return;
 }

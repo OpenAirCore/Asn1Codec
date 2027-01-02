@@ -37,10 +37,18 @@ pub const S1SetupResponseIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const S1SetupResponseIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupResponseIEs) runtime.Error!void {
     b.setPath("S1SetupResponseIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupResponseIEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ServedGUMMEIs(child, payload);
+            try internal.encode_ServedGUMMEIs(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupResponseIEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RelativeMMECapacity(child, payload);
+            try internal.encode_RelativeMMECapacity(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupResponseIEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MMERelaySupportIndicator(child, payload);
+            try internal.encode_MMERelaySupportIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupResponseIEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UE_RetentionInformation(child, payload);
+            try internal.encode_UE_RetentionInformation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupResponseIEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ServedDCNs(child, payload);
+            try internal.encode_ServedDCNs(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupResponseIEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_IAB_Supported(child, payload);
+            try internal.encode_IAB_Supported(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -139,7 +147,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupResponseIEs {
     var v: S1SetupResponseIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_MMEname => {
             b.setPath("S1SetupResponseIEs.value.MMEname");
@@ -147,10 +155,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MMEname = undefined;
-            val_tmp = try internal.decode_MMEname(child);
             const ptr = try b.create(root.MMEname);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MMEname(child);
             v.value = .{ .mm_ename = ptr };
         },
         root.ProtocolIEID_id_ServedGUMMEIs => {
@@ -159,11 +165,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ServedGUMMEIs = undefined;
-            val_tmp = try internal.decode_ServedGUMMEIs(child);
-            const ptr = try b.create(root.ServedGUMMEIs);
-            ptr.* = val_tmp;
-            v.value = .{ .served_gumme_is = ptr };
+            v.value = .{ .served_gumme_is = try internal.decode_ServedGUMMEIs(child) };
         },
         root.ProtocolIEID_id_RelativeMMECapacity => {
             b.setPath("S1SetupResponseIEs.value.RelativeMMECapacity");
@@ -171,11 +173,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RelativeMMECapacity = undefined;
-            val_tmp = try internal.decode_RelativeMMECapacity(child);
-            const ptr = try b.create(root.RelativeMMECapacity);
-            ptr.* = val_tmp;
-            v.value = .{ .relative_mme_capacity = ptr };
+            v.value = .{ .relative_mme_capacity = try internal.decode_RelativeMMECapacity(child) };
         },
         root.ProtocolIEID_id_MMERelaySupportIndicator => {
             b.setPath("S1SetupResponseIEs.value.MMERelaySupportIndicator");
@@ -183,11 +181,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MMERelaySupportIndicator = undefined;
-            val_tmp = try internal.decode_MMERelaySupportIndicator(child);
-            const ptr = try b.create(root.MMERelaySupportIndicator);
-            ptr.* = val_tmp;
-            v.value = .{ .mme_relay_support_indicator = ptr };
+            v.value = .{ .mme_relay_support_indicator = try internal.decode_MMERelaySupportIndicator(child) };
         },
         root.ProtocolIEID_id_CriticalityDiagnostics => {
             b.setPath("S1SetupResponseIEs.value.CriticalityDiagnostics");
@@ -195,10 +189,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(child);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(child);
             v.value = .{ .criticality_diagnostics = ptr };
         },
         root.ProtocolIEID_id_UE_RetentionInformation => {
@@ -207,11 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_RetentionInformation = undefined;
-            val_tmp = try internal.decode_UE_RetentionInformation(child);
-            const ptr = try b.create(root.UE_RetentionInformation);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_retention_information = ptr };
+            v.value = .{ .ue_retention_information = try internal.decode_UE_RetentionInformation(child) };
         },
         root.ProtocolIEID_id_ServedDCNs => {
             b.setPath("S1SetupResponseIEs.value.ServedDCNs");
@@ -219,11 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ServedDCNs = undefined;
-            val_tmp = try internal.decode_ServedDCNs(child);
-            const ptr = try b.create(root.ServedDCNs);
-            ptr.* = val_tmp;
-            v.value = .{ .served_dc_ns = ptr };
+            v.value = .{ .served_dc_ns = try internal.decode_ServedDCNs(child) };
         },
         root.ProtocolIEID_id_IAB_Supported => {
             b.setPath("S1SetupResponseIEs.value.IAB_Supported");
@@ -231,11 +215,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.IAB_Supported = undefined;
-            val_tmp = try internal.decode_IAB_Supported(child);
-            const ptr = try b.create(root.IAB_Supported);
-            ptr.* = val_tmp;
-            v.value = .{ .iab_supported = ptr };
+            v.value = .{ .iab_supported = try internal.decode_IAB_Supported(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -259,7 +239,7 @@ pub fn validateImpl(v: *const S1SetupResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_ServedGUMMEIs => {
             switch (v.value) {
                 .served_gumme_is => |payload| {
-                    internal.validate_ServedGUMMEIs(payload) catch return error.ConstraintViolation;
+                    internal.validate_ServedGUMMEIs(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -269,7 +249,7 @@ pub fn validateImpl(v: *const S1SetupResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_RelativeMMECapacity => {
             switch (v.value) {
                 .relative_mme_capacity => |payload| {
-                    internal.validate_RelativeMMECapacity(payload) catch return error.ConstraintViolation;
+                    internal.validate_RelativeMMECapacity(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -279,7 +259,7 @@ pub fn validateImpl(v: *const S1SetupResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_MMERelaySupportIndicator => {
             switch (v.value) {
                 .mme_relay_support_indicator => |payload| {
-                    internal.validate_MMERelaySupportIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_MMERelaySupportIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -299,7 +279,7 @@ pub fn validateImpl(v: *const S1SetupResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_UE_RetentionInformation => {
             switch (v.value) {
                 .ue_retention_information => |payload| {
-                    internal.validate_UE_RetentionInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_UE_RetentionInformation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -309,7 +289,7 @@ pub fn validateImpl(v: *const S1SetupResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_ServedDCNs => {
             switch (v.value) {
                 .served_dc_ns => |payload| {
-                    internal.validate_ServedDCNs(payload) catch return error.ConstraintViolation;
+                    internal.validate_ServedDCNs(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -319,7 +299,7 @@ pub fn validateImpl(v: *const S1SetupResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_IAB_Supported => {
             switch (v.value) {
                 .iab_supported => |payload| {
-                    internal.validate_IAB_Supported(payload) catch return error.ConstraintViolation;
+                    internal.validate_IAB_Supported(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

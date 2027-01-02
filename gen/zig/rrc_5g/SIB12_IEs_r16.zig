@@ -5,19 +5,18 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SIB12_IEs_r16_Sl_L2U2N_Relay_r17 = enum(i64) { enabled = 0, };
-pub const SIB12_IEs_r16_Sl_NonRelayDiscovery_r17 = enum(i64) { enabled = 0, };
-pub const SIB12_IEs_r16_Sl_L3U2N_RelayDiscovery_r17 = enum(i64) { enabled = 0, };
-
 // SIB12_IEs_r16 is a SEQUENCE type
 pub const SIB12_IEs_r16 = struct {
+    pub const Sl_L2U2N_Relay_r17Enum = enum(i64) { enabled = 0, };
+    pub const Sl_NonRelayDiscovery_r17Enum = enum(i64) { enabled = 0, };
+    pub const Sl_L3U2N_RelayDiscovery_r17Enum = enum(i64) { enabled = 0, };
     sl_config_common_nr_r16: root.SL_ConfigCommonNR_r16 = .{},
     late_non_critical_extension: ?[]u8 = null,
     sl_drx_config_common_gc_bc_r17: ?root.SL_DRX_ConfigGC_BC_r17 = null,
     sl_disc_config_common_r17: ?root.SL_DiscConfigCommon_r17 = null,
-    sl_l2_u2_n_relay_r17: ?SIB12_IEs_r16_Sl_L2U2N_Relay_r17 = null,
-    sl_non_relay_discovery_r17: ?SIB12_IEs_r16_Sl_NonRelayDiscovery_r17 = null,
-    sl_l3_u2_n_relay_discovery_r17: ?SIB12_IEs_r16_Sl_L3U2N_RelayDiscovery_r17 = null,
+    sl_l2_u2_n_relay_r17: ?SIB12_IEs_r16.Sl_L2U2N_Relay_r17Enum = null,
+    sl_non_relay_discovery_r17: ?SIB12_IEs_r16.Sl_NonRelayDiscovery_r17Enum = null,
+    sl_l3_u2_n_relay_discovery_r17: ?SIB12_IEs_r16.Sl_L3U2N_RelayDiscovery_r17Enum = null,
     sl_timers_and_constants_remote_ue_r17: ?root.UE_TimersAndConstantsRemoteUE_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -48,10 +47,18 @@ pub const SIB12_IEs_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -73,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB12_IEs_r16) runtime.Error!vo
     if (v.late_non_critical_extension != null) {
         b.setPath("SIB12_IEs_r16.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -81,7 +87,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB12_IEs_r16) runtime.Error!vo
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -89,8 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB12_IEs_r16) runtime.Error!vo
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -108,21 +114,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB12_IEs_r16) runtime.Error!vo
             if (v.sl_drx_config_common_gc_bc_r17 != null) {
                 group_payload_0.setPath("SIB12_IEs_r16.sl-DRX-ConfigCommonGC-BC-r17");
                 if (v.sl_drx_config_common_gc_bc_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SL_DRX_ConfigGC_BC_r17(group_payload_0, &val.*);
                 }
             }
             if (v.sl_disc_config_common_r17 != null) {
                 group_payload_0.setPath("SIB12_IEs_r16.sl-DiscConfigCommon-r17");
                 if (v.sl_disc_config_common_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SL_DiscConfigCommon_r17(group_payload_0, &val.*);
                 }
             }
             if (v.sl_l2_u2_n_relay_r17 != null) {
                 group_payload_0.setPath("SIB12_IEs_r16.sl-L2U2N-Relay-r17");
                 if (v.sl_l2_u2_n_relay_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_141: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_141, 1);
                 }
@@ -130,7 +133,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB12_IEs_r16) runtime.Error!vo
             if (v.sl_non_relay_discovery_r17 != null) {
                 group_payload_0.setPath("SIB12_IEs_r16.sl-NonRelayDiscovery-r17");
                 if (v.sl_non_relay_discovery_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_142: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_142, 1);
                 }
@@ -138,7 +140,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB12_IEs_r16) runtime.Error!vo
             if (v.sl_l3_u2_n_relay_discovery_r17 != null) {
                 group_payload_0.setPath("SIB12_IEs_r16.sl-L3U2N-RelayDiscovery-r17");
                 if (v.sl_l3_u2_n_relay_discovery_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_143: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_143, 1);
                 }
@@ -146,7 +147,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB12_IEs_r16) runtime.Error!vo
             if (v.sl_timers_and_constants_remote_ue_r17 != null) {
                 group_payload_0.setPath("SIB12_IEs_r16.sl-TimersAndConstantsRemoteUE-r17");
                 if (v.sl_timers_and_constants_remote_ue_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_UE_TimersAndConstantsRemoteUE_r17(group_payload_0, &val.*);
                 }
             }
@@ -199,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB12_IEs_r16 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -266,5 +266,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB12_IEs_r16 {
 
 pub fn validateImpl(v: *const SIB12_IEs_r16) runtime.Error!void {
     _ = v;
-    return;
 }

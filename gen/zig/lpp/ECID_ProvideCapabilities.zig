@@ -5,18 +5,17 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ECID_ProvideCapabilities_UeRxTxSupTDD_r13 = enum(i64) { true = 0, };
-pub const ECID_ProvideCapabilities_PeriodicalReporting_r14 = enum(i64) { supported = 0, };
-pub const ECID_ProvideCapabilities_TriggeredReporting_r14 = enum(i64) { supported = 0, };
-pub const ECID_ProvideCapabilities_IdleStateForMeasurements_r14 = enum(i64) { required = 0, };
-
 // ECID_ProvideCapabilities is a SEQUENCE type
 pub const ECID_ProvideCapabilities = struct {
+    pub const UeRxTxSupTDD_r13Enum = enum(i64) { true = 0, };
+    pub const PeriodicalReporting_r14Enum = enum(i64) { supported = 0, };
+    pub const TriggeredReporting_r14Enum = enum(i64) { supported = 0, };
+    pub const IdleStateForMeasurements_r14Enum = enum(i64) { required = 0, };
     ecid_meas_supported: runtime.BitString = .{},
-    ue_rx_tx_sup_tdd_r13: ?ECID_ProvideCapabilities_UeRxTxSupTDD_r13 = null,
-    periodical_reporting_r14: ?ECID_ProvideCapabilities_PeriodicalReporting_r14 = null,
-    triggered_reporting_r14: ?ECID_ProvideCapabilities_TriggeredReporting_r14 = null,
-    idle_state_for_measurements_r14: ?ECID_ProvideCapabilities_IdleStateForMeasurements_r14 = null,
+    ue_rx_tx_sup_tdd_r13: ?ECID_ProvideCapabilities.UeRxTxSupTDD_r13Enum = null,
+    periodical_reporting_r14: ?ECID_ProvideCapabilities.PeriodicalReporting_r14Enum = null,
+    triggered_reporting_r14: ?ECID_ProvideCapabilities.TriggeredReporting_r14Enum = null,
+    idle_state_for_measurements_r14: ?ECID_ProvideCapabilities.IdleStateForMeasurements_r14Enum = null,
     scheduled_location_request_supported_r17: ?root.ScheduledLocationTimeSupport_r17 = null,
     periodic_reporting_interval_ms_support_r18: ?root.PeriodicReportingIntervalMsSupport_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -48,10 +47,18 @@ pub const ECID_ProvideCapabilities = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -73,7 +80,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ECID_ProvideCapabilities) runti
         var ext_count: usize = 4;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -81,8 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ECID_ProvideCapabilities) runti
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -95,7 +102,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ECID_ProvideCapabilities) runti
             if (v.ue_rx_tx_sup_tdd_r13 != null) {
                 group_payload_0.setPath("ECID_ProvideCapabilities.ueRxTxSupTDD-r13");
                 if (v.ue_rx_tx_sup_tdd_r13) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_501: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_501, 1);
                 }
@@ -119,7 +125,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ECID_ProvideCapabilities) runti
             if (v.periodical_reporting_r14 != null) {
                 group_payload_1.setPath("ECID_ProvideCapabilities.periodicalReporting-r14");
                 if (v.periodical_reporting_r14) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_502: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_502, 1);
                 }
@@ -127,7 +132,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ECID_ProvideCapabilities) runti
             if (v.triggered_reporting_r14 != null) {
                 group_payload_1.setPath("ECID_ProvideCapabilities.triggeredReporting-r14");
                 if (v.triggered_reporting_r14) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_503: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_503, 1);
                 }
@@ -135,7 +139,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ECID_ProvideCapabilities) runti
             if (v.idle_state_for_measurements_r14 != null) {
                 group_payload_1.setPath("ECID_ProvideCapabilities.idleStateForMeasurements-r14");
                 if (v.idle_state_for_measurements_r14) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_504: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_504, 1);
                 }
@@ -157,7 +160,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ECID_ProvideCapabilities) runti
             if (v.scheduled_location_request_supported_r17 != null) {
                 group_payload_2.setPath("ECID_ProvideCapabilities.scheduledLocationRequestSupported-r17");
                 if (v.scheduled_location_request_supported_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ScheduledLocationTimeSupport_r17(group_payload_2, &val.*);
                 }
             }
@@ -178,7 +180,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ECID_ProvideCapabilities) runti
             if (v.periodic_reporting_interval_ms_support_r18 != null) {
                 group_payload_3.setPath("ECID_ProvideCapabilities.periodicReportingIntervalMsSupport-r18");
                 if (v.periodic_reporting_interval_ms_support_r18) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_PeriodicReportingIntervalMsSupport_r18(group_payload_3, &val.*);
                 }
             }
@@ -224,7 +225,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ECID_ProvideCapabilities {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -297,5 +298,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ECID_ProvideCapabilities {
 
 pub fn validateImpl(v: *const ECID_ProvideCapabilities) runtime.Error!void {
     _ = v;
-    return;
 }

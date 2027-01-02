@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CodebookParameters_Type1_MultiPanel_Modes = enum(i64) { mode1 = 0, mode2 = 1, both = 2, };
-pub const CodebookParameters_Type1_MultiPanel_NrofPanels = enum(i64) { n2 = 0, n4 = 1, };
-
 // CodebookParameters_Type1_MultiPanel is a SEQUENCE type
 pub const CodebookParameters_Type1_MultiPanel = struct {
+    pub const ModesEnum = enum(i64) { mode1 = 0, mode2 = 1, both = 2, };
+    pub const NrofPanelsEnum = enum(i64) { n2 = 0, n4 = 1, };
     supported_csi_rs_resource_list: []root.SupportedCSI_RS_Resource = &.{},
-    modes: CodebookParameters_Type1_MultiPanel_Modes = @as(CodebookParameters_Type1_MultiPanel_Modes, .mode1),
-    nrof_panels: CodebookParameters_Type1_MultiPanel_NrofPanels = @as(CodebookParameters_Type1_MultiPanel_NrofPanels, .n2),
+    modes: CodebookParameters_Type1_MultiPanel.ModesEnum = .mode1,
+    nrof_panels: CodebookParameters_Type1_MultiPanel.NrofPanelsEnum = .n2,
     max_number_csi_rs_per_resource_set: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,10 +39,18 @@ pub const CodebookParameters_Type1_MultiPanel = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +67,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookParameters_Type1_MultiP
     const _enum_int_2398: i64 = @intFromEnum(v.nrof_panels);
     try b.encodeEnumerated(_enum_int_2398, 2);
     b.setPath("CodebookParameters_Type1_MultiPanel.maxNumberCSI-RS-PerResourceSet");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_csi_rs_per_resource_set), 1, 8);
+    try b.encodeConstrainedInt(v.max_number_csi_rs_per_resource_set, 1, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookParameters_Type1_MultiPanel {
@@ -82,5 +89,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookParameters_Type1_Mu
 
 pub fn validateImpl(v: *const CodebookParameters_Type1_MultiPanel) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RACH_ConfigCommon_Ra_SupervisionInfo_Ra_ResponseWindowSize = enum(i64) { sf2 = 0, sf3 = 1, sf4 = 2, sf5 = 3, sf6 = 4, sf7 = 5, sf8 = 6, sf10 = 7, };
-pub const RACH_ConfigCommon_Ra_SupervisionInfo_Mac_ContentionResolutionTimer = enum(i64) { sf8 = 0, sf16 = 1, sf24 = 2, sf32 = 3, sf40 = 4, sf48 = 5, sf56 = 6, sf64 = 7, };
-
 // RACH_ConfigCommon_Ra_SupervisionInfo is a SEQUENCE type
 pub const RACH_ConfigCommon_Ra_SupervisionInfo = struct {
+    pub const Ra_ResponseWindowSizeEnum = enum(i64) { sf2 = 0, sf3 = 1, sf4 = 2, sf5 = 3, sf6 = 4, sf7 = 5, sf8 = 6, sf10 = 7, };
+    pub const Mac_ContentionResolutionTimerEnum = enum(i64) { sf8 = 0, sf16 = 1, sf24 = 2, sf32 = 3, sf40 = 4, sf48 = 5, sf56 = 6, sf64 = 7, };
     preamble_trans_max: root.PreambleTransMax = @as(root.PreambleTransMax, .n3),
-    ra_response_window_size: RACH_ConfigCommon_Ra_SupervisionInfo_Ra_ResponseWindowSize = @as(RACH_ConfigCommon_Ra_SupervisionInfo_Ra_ResponseWindowSize, .sf2),
-    mac_contention_resolution_timer: RACH_ConfigCommon_Ra_SupervisionInfo_Mac_ContentionResolutionTimer = @as(RACH_ConfigCommon_Ra_SupervisionInfo_Mac_ContentionResolutionTimer, .sf8),
+    ra_response_window_size: RACH_ConfigCommon_Ra_SupervisionInfo.Ra_ResponseWindowSizeEnum = .sf2,
+    mac_contention_resolution_timer: RACH_ConfigCommon_Ra_SupervisionInfo.Mac_ContentionResolutionTimerEnum = .sf8,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const RACH_ConfigCommon_Ra_SupervisionInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -77,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon_Ra_Superv
 
 pub fn validateImpl(v: *const RACH_ConfigCommon_Ra_SupervisionInfo) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -42,10 +42,18 @@ pub const Coverage_Modification_List_Item = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,18 +69,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Coverage_Modification_List_Item
     b.setPath("Coverage_Modification_List_Item.globalNG-RANCell-ID");
     try internal.encode_GlobalCell_ID(b, &v.global_ng_ran_cell_id);
     b.setPath("Coverage_Modification_List_Item.cellCoverageState");
-    try b.encodeExtensibleInt(@as(i64, v.cell_coverage_state), 0, 63);
+    try b.encodeExtensibleInt(v.cell_coverage_state, 0, 63);
     if (v.cell_deployment_status_indicator != null) {
         b.setPath("Coverage_Modification_List_Item.cellDeploymentStatusIndicator");
         if (v.cell_deployment_status_indicator) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellDeploymentStatusIndicator(b, &val.*);
         }
     }
     if (v.cell_replacing_info != null) {
         b.setPath("Coverage_Modification_List_Item.cellReplacingInfo");
         if (v.cell_replacing_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellReplacingInfo(b, &val.*);
         }
     }
@@ -81,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Coverage_Modification_List_Item
     if (v.ie_extension != null) {
         b.setPath("Coverage_Modification_List_Item.iE-Extension");
         if (v.ie_extension) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.Coverage_Modification_List_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_Coverage_Modification_List_Item_ExtIEs);
         }
     }
@@ -93,12 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Coverage_Modification_List_Item
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -154,7 +154,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Coverage_Modification_List_
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -164,7 +164,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Coverage_Modification_List_
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -176,12 +175,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Coverage_Modification_List_
 
 pub fn validateImpl(v: *const Coverage_Modification_List_Item) runtime.Error!void {
     if (v.ie_extension) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_Coverage_Modification_List_Item_ExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_Coverage_Modification_List_Item_ExtIEs);
     }
-    return;
 }

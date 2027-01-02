@@ -37,10 +37,18 @@ pub const GNBDUResourceConfigurationFailureIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const GNBDUResourceConfigurationFailureIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUResourceConfigurationFailureIEs) runtime.Error!void {
     b.setPath("GNBDUResourceConfigurationFailureIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUResourceConfigurationFailu
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TransactionID(child, payload);
+            try internal.encode_TransactionID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUResourceConfigurationFailu
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TimeToWait(child, payload);
+            try internal.encode_TimeToWait(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUResourceConfigurationF
     var v: GNBDUResourceConfigurationFailureIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             b.setPath("GNBDUResourceConfigurationFailureIEs.value.TransactionID");
@@ -111,11 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUResourceConfigurationF
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(child);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            v.value = .{ .transaction_id = ptr };
+            v.value = .{ .transaction_id = try internal.decode_TransactionID(child) };
         },
         root.ProtocolIEID_id_Cause => {
             b.setPath("GNBDUResourceConfigurationFailureIEs.value.Cause");
@@ -123,10 +127,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUResourceConfigurationF
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(child);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(child);
             v.value = .{ .cause = ptr };
         },
         root.ProtocolIEID_id_TimeToWait => {
@@ -135,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUResourceConfigurationF
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TimeToWait = undefined;
-            val_tmp = try internal.decode_TimeToWait(child);
-            const ptr = try b.create(root.TimeToWait);
-            ptr.* = val_tmp;
-            v.value = .{ .time_to_wait = ptr };
+            v.value = .{ .time_to_wait = try internal.decode_TimeToWait(child) };
         },
         root.ProtocolIEID_id_CriticalityDiagnostics => {
             b.setPath("GNBDUResourceConfigurationFailureIEs.value.CriticalityDiagnostics");
@@ -147,10 +145,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUResourceConfigurationF
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(child);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(child);
             v.value = .{ .criticality_diagnostics = ptr };
         },
         else => {
@@ -165,7 +161,7 @@ pub fn validateImpl(v: *const GNBDUResourceConfigurationFailureIEs) runtime.Erro
         root.ProtocolIEID_id_TransactionID => {
             switch (v.value) {
                 .transaction_id => |payload| {
-                    internal.validate_TransactionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransactionID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -185,7 +181,7 @@ pub fn validateImpl(v: *const GNBDUResourceConfigurationFailureIEs) runtime.Erro
         root.ProtocolIEID_id_TimeToWait => {
             switch (v.value) {
                 .time_to_wait => |payload| {
-                    internal.validate_TimeToWait(payload) catch return error.ConstraintViolation;
+                    internal.validate_TimeToWait(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

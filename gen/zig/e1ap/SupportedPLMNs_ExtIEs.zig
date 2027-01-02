@@ -37,10 +37,18 @@ pub const SupportedPLMNs_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const SupportedPLMNs_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedPLMNs_ExtIEs) runtime.Error!void {
     b.setPath("SupportedPLMNs_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedPLMNs_ExtIEs) runtime.
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ExtendedSliceSupportList(child, payload);
+            try internal.encode_ExtendedSliceSupportList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedPLMNs_ExtIEs) runtime.
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Extended_NR_CGI_Support_List(child, payload);
+            try internal.encode_Extended_NR_CGI_Support_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedPLMNs_ExtIEs) runtime.
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ECGI_Support_List(child, payload);
+            try internal.encode_ECGI_Support_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedPLMNs_ExtIEs {
     var v: SupportedPLMNs_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_NPNSupportInfo => {
             b.setPath("SupportedPLMNs_ExtIEs.extension.NPNSupportInfo");
@@ -111,10 +119,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedPLMNs_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NPNSupportInfo = undefined;
-            val_tmp = try internal.decode_NPNSupportInfo(child);
             const ptr = try b.create(root.NPNSupportInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NPNSupportInfo(child);
             v.extension = .{ .npn_support_info = ptr };
         },
         root.ProtocolIEID_id_ExtendedSliceSupportList => {
@@ -123,11 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedPLMNs_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ExtendedSliceSupportList = undefined;
-            val_tmp = try internal.decode_ExtendedSliceSupportList(child);
-            const ptr = try b.create(root.ExtendedSliceSupportList);
-            ptr.* = val_tmp;
-            v.extension = .{ .extended_slice_support_list = ptr };
+            v.extension = .{ .extended_slice_support_list = try internal.decode_ExtendedSliceSupportList(child) };
         },
         root.ProtocolIEID_id_Extended_NR_CGI_Support_List => {
             b.setPath("SupportedPLMNs_ExtIEs.extension.Extended_NR_CGI_Support_List");
@@ -135,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedPLMNs_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Extended_NR_CGI_Support_List = undefined;
-            val_tmp = try internal.decode_Extended_NR_CGI_Support_List(child);
-            const ptr = try b.create(root.Extended_NR_CGI_Support_List);
-            ptr.* = val_tmp;
-            v.extension = .{ .extended_nr_cgi_support_list = ptr };
+            v.extension = .{ .extended_nr_cgi_support_list = try internal.decode_Extended_NR_CGI_Support_List(child) };
         },
         root.ProtocolIEID_id_ECGI_Support_List => {
             b.setPath("SupportedPLMNs_ExtIEs.extension.ECGI_Support_List");
@@ -147,11 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedPLMNs_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ECGI_Support_List = undefined;
-            val_tmp = try internal.decode_ECGI_Support_List(child);
-            const ptr = try b.create(root.ECGI_Support_List);
-            ptr.* = val_tmp;
-            v.extension = .{ .ecgi_support_list = ptr };
+            v.extension = .{ .ecgi_support_list = try internal.decode_ECGI_Support_List(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -175,7 +169,7 @@ pub fn validateImpl(v: *const SupportedPLMNs_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_ExtendedSliceSupportList => {
             switch (v.extension) {
                 .extended_slice_support_list => |payload| {
-                    internal.validate_ExtendedSliceSupportList(payload) catch return error.ConstraintViolation;
+                    internal.validate_ExtendedSliceSupportList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -185,7 +179,7 @@ pub fn validateImpl(v: *const SupportedPLMNs_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_Extended_NR_CGI_Support_List => {
             switch (v.extension) {
                 .extended_nr_cgi_support_list => |payload| {
-                    internal.validate_Extended_NR_CGI_Support_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Extended_NR_CGI_Support_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -195,7 +189,7 @@ pub fn validateImpl(v: *const SupportedPLMNs_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_ECGI_Support_List => {
             switch (v.extension) {
                 .ecgi_support_list => |payload| {
-                    internal.validate_ECGI_Support_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_ECGI_Support_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

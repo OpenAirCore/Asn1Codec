@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PUSCH_ConfigCommon_v1310_Pusch_maxNumRepetitionCEmodeA_r13 = enum(i64) { r8 = 0, r16 = 1, r32 = 2, };
-pub const PUSCH_ConfigCommon_v1310_Pusch_maxNumRepetitionCEmodeB_r13 = enum(i64) { r192 = 0, r256 = 1, r384 = 2, r512 = 3, r768 = 4, r1024 = 5, r1536 = 6, r2048 = 7, };
 
 // PUSCH_ConfigCommon_v1310 is a SEQUENCE type
 pub const PUSCH_ConfigCommon_v1310 = struct {
-    pusch_max_num_repetition_c_emode_a_r13: ?PUSCH_ConfigCommon_v1310_Pusch_maxNumRepetitionCEmodeA_r13 = null,
-    pusch_max_num_repetition_c_emode_b_r13: ?PUSCH_ConfigCommon_v1310_Pusch_maxNumRepetitionCEmodeB_r13 = null,
+    pub const Pusch_maxNumRepetitionCEmodeA_r13Enum = enum(i64) { r8 = 0, r16 = 1, r32 = 2, };
+    pub const Pusch_maxNumRepetitionCEmodeB_r13Enum = enum(i64) { r192 = 0, r256 = 1, r384 = 2, r512 = 3, r768 = 4, r1024 = 5, r1536 = 6, r2048 = 7, };
+    pusch_max_num_repetition_c_emode_a_r13: ?PUSCH_ConfigCommon_v1310.Pusch_maxNumRepetitionCEmodeA_r13Enum = null,
+    pusch_max_num_repetition_c_emode_b_r13: ?PUSCH_ConfigCommon_v1310.Pusch_maxNumRepetitionCEmodeB_r13Enum = null,
     pusch_hopping_offset_v1310: ?i64 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +37,18 @@ pub const PUSCH_ConfigCommon_v1310 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigCommon_v1310) runti
     if (v.pusch_max_num_repetition_c_emode_a_r13 != null) {
         b.setPath("PUSCH_ConfigCommon_v1310.pusch-maxNumRepetitionCEmodeA-r13");
         if (v.pusch_max_num_repetition_c_emode_a_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_429: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_429, 3);
         }
@@ -64,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigCommon_v1310) runti
     if (v.pusch_max_num_repetition_c_emode_b_r13 != null) {
         b.setPath("PUSCH_ConfigCommon_v1310.pusch-maxNumRepetitionCEmodeB-r13");
         if (v.pusch_max_num_repetition_c_emode_b_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_430: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_430, 8);
         }
@@ -72,8 +76,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigCommon_v1310) runti
     if (v.pusch_hopping_offset_v1310 != null) {
         b.setPath("PUSCH_ConfigCommon_v1310.pusch-HoppingOffset-v1310");
         if (v.pusch_hopping_offset_v1310) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 16);
+            try b.encodeConstrainedInt(val.*, 1, 16);
         }
     }
 }
@@ -110,5 +113,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ConfigCommon_v1310 {
 
 pub fn validateImpl(v: *const PUSCH_ConfigCommon_v1310) runtime.Error!void {
     _ = v;
-    return;
 }

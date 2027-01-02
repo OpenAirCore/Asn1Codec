@@ -36,36 +36,34 @@ pub const ReportConfigInterRAT_TriggerType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ReportConfigInterRAT_TriggerTypeVariantIndex(v: *const ReportConfigInterRAT_TriggerType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .event => 0,
-        .periodical => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT_TriggerType) runtime.Error!void {
     b.setPath("ReportConfigInterRAT_TriggerType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .event => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("ReportConfigInterRAT_TriggerType.event");
             try internal.encode_ReportConfigInterRAT_TriggerType_Event(b, payload);
             return;
         },
         .periodical => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("ReportConfigInterRAT_TriggerType.periodical");
             try internal.encode_ReportConfigInterRAT_TriggerType_Periodical(b, payload);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT_Trigge
     switch (idx) {
         0 => {
             b.setPath("ReportConfigInterRAT_TriggerType.event");
-            var _val: root.ReportConfigInterRAT_TriggerType_Event = undefined;
-            _val = try internal.decode_ReportConfigInterRAT_TriggerType_Event(b);
+            const _val = try internal.decode_ReportConfigInterRAT_TriggerType_Event(b);
             const _ptr = try b.create(root.ReportConfigInterRAT_TriggerType_Event);
             _ptr.* = _val;
             return .{ .event = _ptr };
         },
         1 => {
             b.setPath("ReportConfigInterRAT_TriggerType.periodical");
-            var _val: root.ReportConfigInterRAT_TriggerType_Periodical = undefined;
-            _val = try internal.decode_ReportConfigInterRAT_TriggerType_Periodical(b);
+            const _val = try internal.decode_ReportConfigInterRAT_TriggerType_Periodical(b);
             const _ptr = try b.create(root.ReportConfigInterRAT_TriggerType_Periodical);
             _ptr.* = _val;
             return .{ .periodical = _ptr };

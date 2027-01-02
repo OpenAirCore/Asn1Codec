@@ -5,23 +5,22 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ServingCellConfigCommon_N_TimingAdvanceOffset = enum(i64) { n0 = 0, n25600 = 1, n39936 = 2, };
-pub const ServingCellConfigCommon_Ssb_periodicityServingCell = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, spare2 = 6, spare1 = 7, };
-pub const ServingCellConfigCommon_Dmrs_TypeA_Position = enum(i64) { pos2 = 0, pos3 = 1, };
-pub const ServingCellConfigCommon_DiscoveryBurstWindowLength_r16 = enum(i64) { ms0dot5 = 0, ms1 = 1, ms2 = 2, ms3 = 3, ms4 = 4, ms5 = 5, };
-pub const ServingCellConfigCommon_ChannelAccessMode2_r17 = enum(i64) { enabled = 0, };
-pub const ServingCellConfigCommon_DiscoveryBurstWindowLength_r17 = enum(i64) { ms0dot125 = 0, ms0dot25 = 1, ms0dot5 = 2, ms0dot75 = 3, ms1 = 4, ms1dot25 = 5, };
-
 // ServingCellConfigCommon is a SEQUENCE type
 pub const ServingCellConfigCommon = struct {
+    pub const N_TimingAdvanceOffsetEnum = enum(i64) { n0 = 0, n25600 = 1, n39936 = 2, };
+    pub const Ssb_periodicityServingCellEnum = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, spare2 = 6, spare1 = 7, };
+    pub const Dmrs_TypeA_PositionEnum = enum(i64) { pos2 = 0, pos3 = 1, };
+    pub const DiscoveryBurstWindowLength_r16Enum = enum(i64) { ms0dot5 = 0, ms1 = 1, ms2 = 2, ms3 = 3, ms4 = 4, ms5 = 5, };
+    pub const ChannelAccessMode2_r17Enum = enum(i64) { enabled = 0, };
+    pub const DiscoveryBurstWindowLength_r17Enum = enum(i64) { ms0dot125 = 0, ms0dot25 = 1, ms0dot5 = 2, ms0dot75 = 3, ms1 = 4, ms1dot25 = 5, };
     phys_cell_id: ?root.PhysCellId = null,
     downlink_config_common: ?root.DownlinkConfigCommon = null,
     uplink_config_common: ?root.UplinkConfigCommon = null,
     supplementary_uplink_config: ?root.UplinkConfigCommon = null,
-    n_timing_advance_offset: ?ServingCellConfigCommon_N_TimingAdvanceOffset = null,
+    n_timing_advance_offset: ?ServingCellConfigCommon.N_TimingAdvanceOffsetEnum = null,
     ssb_positions_in_burst: ?root.ServingCellConfigCommon_Ssb_PositionsInBurst = null,
-    ssb_periodicity_serving_cell: ?ServingCellConfigCommon_Ssb_periodicityServingCell = null,
-    dmrs_type_a_position: ServingCellConfigCommon_Dmrs_TypeA_Position = @as(ServingCellConfigCommon_Dmrs_TypeA_Position, .pos2),
+    ssb_periodicity_serving_cell: ?ServingCellConfigCommon.Ssb_periodicityServingCellEnum = null,
+    dmrs_type_a_position: ServingCellConfigCommon.Dmrs_TypeA_PositionEnum = .pos2,
     lte_crs_to_match_around: ?root.SetupRelease = null,
     rate_match_pattern_to_add_mod_list: ?[]root.RateMatchPattern = null,
     rate_match_pattern_to_release_list: ?[]root.RateMatchPatternId = null,
@@ -29,12 +28,12 @@ pub const ServingCellConfigCommon = struct {
     tdd_ul_dl_configuration_common: ?root.TDD_UL_DL_ConfigCommon = null,
     ss_pbch_block_power: i64 = 0,
     channel_access_mode_r16: ?root.ServingCellConfigCommon_ChannelAccessMode_r16 = null,
-    discovery_burst_window_length_r16: ?ServingCellConfigCommon_DiscoveryBurstWindowLength_r16 = null,
+    discovery_burst_window_length_r16: ?ServingCellConfigCommon.DiscoveryBurstWindowLength_r16Enum = null,
     ssb_position_qcl_r16: ?root.SSB_PositionQCL_Relation_r16 = null,
     high_speed_config_r16: ?root.HighSpeedConfig_r16 = null,
     high_speed_config_v1700: ?root.HighSpeedConfig_v1700 = null,
-    channel_access_mode2_r17: ?ServingCellConfigCommon_ChannelAccessMode2_r17 = null,
-    discovery_burst_window_length_r17: ?ServingCellConfigCommon_DiscoveryBurstWindowLength_r17 = null,
+    channel_access_mode2_r17: ?ServingCellConfigCommon.ChannelAccessMode2_r17Enum = null,
+    discovery_burst_window_length_r17: ?ServingCellConfigCommon.DiscoveryBurstWindowLength_r17Enum = null,
     ssb_position_qcl_r17: ?root.SSB_PositionQCL_Relation_r17 = null,
     high_speed_config_fr2_r17: ?root.HighSpeedConfigFR2_r17 = null,
     uplink_config_common_v1700: ?root.UplinkConfigCommon_v1700 = null,
@@ -69,10 +68,18 @@ pub const ServingCellConfigCommon = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -109,35 +116,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfigCommon) runtim
     if (v.phys_cell_id != null) {
         b.setPath("ServingCellConfigCommon.physCellId");
         if (v.phys_cell_id) |*val| {
-            runtime.ignore(val);
             try internal.encode_PhysCellId(b, &val.*);
         }
     }
     if (v.downlink_config_common != null) {
         b.setPath("ServingCellConfigCommon.downlinkConfigCommon");
         if (v.downlink_config_common) |*val| {
-            runtime.ignore(val);
             try internal.encode_DownlinkConfigCommon(b, &val.*);
         }
     }
     if (v.uplink_config_common != null) {
         b.setPath("ServingCellConfigCommon.uplinkConfigCommon");
         if (v.uplink_config_common) |*val| {
-            runtime.ignore(val);
             try internal.encode_UplinkConfigCommon(b, &val.*);
         }
     }
     if (v.supplementary_uplink_config != null) {
         b.setPath("ServingCellConfigCommon.supplementaryUplinkConfig");
         if (v.supplementary_uplink_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_UplinkConfigCommon(b, &val.*);
         }
     }
     if (v.n_timing_advance_offset != null) {
         b.setPath("ServingCellConfigCommon.n-TimingAdvanceOffset");
         if (v.n_timing_advance_offset) |*val| {
-            runtime.ignore(val);
             const _enum_int_642: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_642, 3);
         }
@@ -145,14 +147,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfigCommon) runtim
     if (v.ssb_positions_in_burst != null) {
         b.setPath("ServingCellConfigCommon.ssb-PositionsInBurst");
         if (v.ssb_positions_in_burst) |*val| {
-            runtime.ignore(val);
             try internal.encode_ServingCellConfigCommon_Ssb_PositionsInBurst(b, &val.*);
         }
     }
     if (v.ssb_periodicity_serving_cell != null) {
         b.setPath("ServingCellConfigCommon.ssb-periodicityServingCell");
         if (v.ssb_periodicity_serving_cell) |*val| {
-            runtime.ignore(val);
             const _enum_int_643: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_643, 8);
         }
@@ -163,45 +163,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfigCommon) runtim
     if (v.lte_crs_to_match_around != null) {
         b.setPath("ServingCellConfigCommon.lte-CRS-ToMatchAround");
         if (v.lte_crs_to_match_around) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.rate_match_pattern_to_add_mod_list != null) {
         b.setPath("ServingCellConfigCommon.rateMatchPatternToAddModList");
         if (v.rate_match_pattern_to_add_mod_list) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.RateMatchPattern, val.*, 1, root.maxNrofRateMatchPatterns, false, internal.encode_RateMatchPattern);
         }
     }
     if (v.rate_match_pattern_to_release_list != null) {
         b.setPath("ServingCellConfigCommon.rateMatchPatternToReleaseList");
         if (v.rate_match_pattern_to_release_list) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.RateMatchPatternId, val.*, 1, root.maxNrofRateMatchPatterns, false, internal.encode_RateMatchPatternId);
         }
     }
     if (v.ssb_subcarrier_spacing != null) {
         b.setPath("ServingCellConfigCommon.ssbSubcarrierSpacing");
         if (v.ssb_subcarrier_spacing) |*val| {
-            runtime.ignore(val);
             try internal.encode_SubcarrierSpacing(b, &val.*);
         }
     }
     if (v.tdd_ul_dl_configuration_common != null) {
         b.setPath("ServingCellConfigCommon.tdd-UL-DL-ConfigurationCommon");
         if (v.tdd_ul_dl_configuration_common) |*val| {
-            runtime.ignore(val);
             try internal.encode_TDD_UL_DL_ConfigCommon(b, &val.*);
         }
     }
     b.setPath("ServingCellConfigCommon.ss-PBCH-BlockPower");
-    try b.encodeConstrainedInt(@as(i64, v.ss_pbch_block_power), -60, 50);
+    try b.encodeConstrainedInt(v.ss_pbch_block_power, -60, 50);
     if (has_extensions) {
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -209,8 +206,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfigCommon) runtim
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -226,14 +221,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfigCommon) runtim
             if (v.channel_access_mode_r16 != null) {
                 group_payload_0.setPath("ServingCellConfigCommon.channelAccessMode-r16");
                 if (v.channel_access_mode_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ServingCellConfigCommon_ChannelAccessMode_r16(group_payload_0, &val.*);
                 }
             }
             if (v.discovery_burst_window_length_r16 != null) {
                 group_payload_0.setPath("ServingCellConfigCommon.discoveryBurstWindowLength-r16");
                 if (v.discovery_burst_window_length_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_645: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_645, 6);
                 }
@@ -241,14 +234,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfigCommon) runtim
             if (v.ssb_position_qcl_r16 != null) {
                 group_payload_0.setPath("ServingCellConfigCommon.ssb-PositionQCL-r16");
                 if (v.ssb_position_qcl_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SSB_PositionQCL_Relation_r16(group_payload_0, &val.*);
                 }
             }
             if (v.high_speed_config_r16 != null) {
                 group_payload_0.setPath("ServingCellConfigCommon.highSpeedConfig-r16");
                 if (v.high_speed_config_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_HighSpeedConfig_r16(group_payload_0, &val.*);
                 }
             }
@@ -275,14 +266,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfigCommon) runtim
             if (v.high_speed_config_v1700 != null) {
                 group_payload_1.setPath("ServingCellConfigCommon.highSpeedConfig-v1700");
                 if (v.high_speed_config_v1700) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_HighSpeedConfig_v1700(group_payload_1, &val.*);
                 }
             }
             if (v.channel_access_mode2_r17 != null) {
                 group_payload_1.setPath("ServingCellConfigCommon.channelAccessMode2-r17");
                 if (v.channel_access_mode2_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_646: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_646, 1);
                 }
@@ -290,7 +279,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfigCommon) runtim
             if (v.discovery_burst_window_length_r17 != null) {
                 group_payload_1.setPath("ServingCellConfigCommon.discoveryBurstWindowLength-r17");
                 if (v.discovery_burst_window_length_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_647: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_647, 6);
                 }
@@ -298,28 +286,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfigCommon) runtim
             if (v.ssb_position_qcl_r17 != null) {
                 group_payload_1.setPath("ServingCellConfigCommon.ssb-PositionQCL-r17");
                 if (v.ssb_position_qcl_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SSB_PositionQCL_Relation_r17(group_payload_1, &val.*);
                 }
             }
             if (v.high_speed_config_fr2_r17 != null) {
                 group_payload_1.setPath("ServingCellConfigCommon.highSpeedConfigFR2-r17");
                 if (v.high_speed_config_fr2_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_HighSpeedConfigFR2_r17(group_payload_1, &val.*);
                 }
             }
             if (v.uplink_config_common_v1700 != null) {
                 group_payload_1.setPath("ServingCellConfigCommon.uplinkConfigCommon-v1700");
                 if (v.uplink_config_common_v1700) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_UplinkConfigCommon_v1700(group_payload_1, &val.*);
                 }
             }
             if (v.ntn_config_r17 != null) {
                 group_payload_1.setPath("ServingCellConfigCommon.ntn-Config-r17");
                 if (v.ntn_config_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NTN_Config_r17(group_payload_1, &val.*);
                 }
             }
@@ -340,7 +324,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfigCommon) runtim
             if (v.feature_priorities_r17 != null) {
                 group_payload_2.setPath("ServingCellConfigCommon.featurePriorities-r17");
                 if (v.feature_priorities_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ServingCellConfigCommon_FeaturePriorities_r17(group_payload_2, &val.*);
                 }
             }
@@ -478,7 +461,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServingCellConfigCommon {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -591,5 +574,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServingCellConfigCommon {
 
 pub fn validateImpl(v: *const ServingCellConfigCommon) runtime.Error!void {
     _ = v;
-    return;
 }

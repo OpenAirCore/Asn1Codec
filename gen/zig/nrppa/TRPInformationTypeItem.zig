@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // TRPInformationTypeItem is an ENUMERATED type
 pub const TRPInformationTypeItem = enum(i64) {
@@ -46,18 +44,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationTypeItem {
         const _raw = std.math.add(i64, 8, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 7);
-    return switch (_raw) {
-        0 => .nr_pci,
-        1 => .ng_ran_cgi,
-        2 => .arfcn,
-        3 => .prs_config,
-        4 => .ssb_info,
-        5 => .sfn_init_time,
-        6 => .spatial_direct_info,
-        7 => .geo_coord,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 7));
 }
 
 pub fn validateImpl(v: *const TRPInformationTypeItem) runtime.Error!void { _ = v; }

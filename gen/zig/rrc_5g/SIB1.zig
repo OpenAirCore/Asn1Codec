@@ -5,22 +5,21 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SIB1_Ims_EmergencySupport = enum(i64) { true = 0, };
-pub const SIB1_ECallOverIMS_Support = enum(i64) { true = 0, };
-pub const SIB1_UseFullResumeID = enum(i64) { true = 0, };
-
 // SIB1 is a SEQUENCE type
 pub const SIB1 = struct {
+    pub const Ims_EmergencySupportEnum = enum(i64) { true = 0, };
+    pub const ECallOverIMS_SupportEnum = enum(i64) { true = 0, };
+    pub const UseFullResumeIDEnum = enum(i64) { true = 0, };
     cell_selection_info: ?root.SIB1_CellSelectionInfo = null,
     cell_access_related_info: root.CellAccessRelatedInfo = .{},
     conn_est_failure_control: ?root.ConnEstFailureControl = null,
     si_scheduling_info: ?root.SI_SchedulingInfo = null,
     serving_cell_config_common: ?root.ServingCellConfigCommonSIB = null,
-    ims_emergency_support: ?SIB1_Ims_EmergencySupport = null,
-    e_call_over_ims_support: ?SIB1_ECallOverIMS_Support = null,
+    ims_emergency_support: ?SIB1.Ims_EmergencySupportEnum = null,
+    e_call_over_ims_support: ?SIB1.ECallOverIMS_SupportEnum = null,
     ue_timers_and_constants: ?root.UE_TimersAndConstants = null,
     uac_barring_info: ?root.SIB1_Uac_BarringInfo = null,
-    use_full_resume_id: ?SIB1_UseFullResumeID = null,
+    use_full_resume_id: ?SIB1.UseFullResumeIDEnum = null,
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?root.SIB1_v1610_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
@@ -50,10 +49,18 @@ pub const SIB1 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -75,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB1) runtime.Error!void {
     if (v.cell_selection_info != null) {
         b.setPath("SIB1.cellSelectionInfo");
         if (v.cell_selection_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_SIB1_CellSelectionInfo(b, &val.*);
         }
     }
@@ -84,28 +90,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB1) runtime.Error!void {
     if (v.conn_est_failure_control != null) {
         b.setPath("SIB1.connEstFailureControl");
         if (v.conn_est_failure_control) |*val| {
-            runtime.ignore(val);
             try internal.encode_ConnEstFailureControl(b, &val.*);
         }
     }
     if (v.si_scheduling_info != null) {
         b.setPath("SIB1.si-SchedulingInfo");
         if (v.si_scheduling_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_SI_SchedulingInfo(b, &val.*);
         }
     }
     if (v.serving_cell_config_common != null) {
         b.setPath("SIB1.servingCellConfigCommon");
         if (v.serving_cell_config_common) |*val| {
-            runtime.ignore(val);
             try internal.encode_ServingCellConfigCommonSIB(b, &val.*);
         }
     }
     if (v.ims_emergency_support != null) {
         b.setPath("SIB1.ims-EmergencySupport");
         if (v.ims_emergency_support) |*val| {
-            runtime.ignore(val);
             const _enum_int_64: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_64, 1);
         }
@@ -113,7 +115,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB1) runtime.Error!void {
     if (v.e_call_over_ims_support != null) {
         b.setPath("SIB1.eCallOverIMS-Support");
         if (v.e_call_over_ims_support) |*val| {
-            runtime.ignore(val);
             const _enum_int_65: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_65, 1);
         }
@@ -121,21 +122,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB1) runtime.Error!void {
     if (v.ue_timers_and_constants != null) {
         b.setPath("SIB1.ue-TimersAndConstants");
         if (v.ue_timers_and_constants) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_TimersAndConstants(b, &val.*);
         }
     }
     if (v.uac_barring_info != null) {
         b.setPath("SIB1.uac-BarringInfo");
         if (v.uac_barring_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_SIB1_Uac_BarringInfo(b, &val.*);
         }
     }
     if (v.use_full_resume_id != null) {
         b.setPath("SIB1.useFullResumeID");
         if (v.use_full_resume_id) |*val| {
-            runtime.ignore(val);
             const _enum_int_66: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_66, 1);
         }
@@ -143,7 +141,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB1) runtime.Error!void {
     if (v.late_non_critical_extension != null) {
         b.setPath("SIB1.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -245,5 +242,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB1 {
 
 pub fn validateImpl(v: *const SIB1) runtime.Error!void {
     _ = v;
-    return;
 }

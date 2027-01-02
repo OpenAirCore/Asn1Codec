@@ -42,23 +42,22 @@ pub const EUTRA_Coex_Mode_Info = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn EUTRA_Coex_Mode_InfoVariantIndex(v: *const EUTRA_Coex_Mode_Info) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .fdd => 0,
-        .tdd => 1,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_Coex_Mode_Info) runtime.Error!void {
     b.setPath("EUTRA_Coex_Mode_Info");
@@ -71,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_Coex_Mode_Info) runtime.E
             return;
         },
         .fdd => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("EUTRA_Coex_Mode_Info.fDD");
@@ -79,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_Coex_Mode_Info) runtime.E
             return;
         },
         .tdd => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("EUTRA_Coex_Mode_Info.tDD");
@@ -103,16 +100,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_Coex_Mode_Info {
     switch (idx) {
         0 => {
             b.setPath("EUTRA_Coex_Mode_Info.fDD");
-            var _val: root.EUTRA_Coex_FDD_Info = undefined;
-            _val = try internal.decode_EUTRA_Coex_FDD_Info(b);
+            const _val = try internal.decode_EUTRA_Coex_FDD_Info(b);
             const _ptr = try b.create(root.EUTRA_Coex_FDD_Info);
             _ptr.* = _val;
             return .{ .fdd = _ptr };
         },
         1 => {
             b.setPath("EUTRA_Coex_Mode_Info.tDD");
-            var _val: root.EUTRA_Coex_TDD_Info = undefined;
-            _val = try internal.decode_EUTRA_Coex_TDD_Info(b);
+            const _val = try internal.decode_EUTRA_Coex_TDD_Info(b);
             const _ptr = try b.create(root.EUTRA_Coex_TDD_Info);
             _ptr.* = _val;
             return .{ .tdd = _ptr };

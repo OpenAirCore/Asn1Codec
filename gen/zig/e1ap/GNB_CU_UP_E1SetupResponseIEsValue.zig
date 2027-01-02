@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // GNB_CU_UP_E1SetupResponseIEsValue is a CHOICE type for GNB_CU_UP_E1SetupResponseIEs values
 pub const GNB_CU_UP_E1SetupResponseIEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
+    transaction_id: root.TransactionID,
     gnb_cu_cp_name: *root.GNB_CU_CP_Name,
     transport_layer_address_info: *root.Transport_Layer_Address_Info,
     extended_gnb_cu_cp_name: *root.Extended_GNB_CU_CP_Name,
@@ -39,10 +39,18 @@ pub const GNB_CU_UP_E1SetupResponseIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_CU_UP_E1SetupResponseIEsVal
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .gnb_cu_cp_name => |payload| {
             try internal.encode_GNB_CU_CP_Name(b, payload);
@@ -86,43 +94,26 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_CU_UP_E1SetupResponseIE
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_CP_Name = undefined;
-            val_tmp = try internal.decode_GNB_CU_CP_Name(b);
             const ptr = try b.create(root.GNB_CU_CP_Name);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_CP_Name(b);
             return .{ .gnb_cu_cp_name = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Transport_Layer_Address_Info = undefined;
-            val_tmp = try internal.decode_Transport_Layer_Address_Info(b);
             const ptr = try b.create(root.Transport_Layer_Address_Info);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Transport_Layer_Address_Info(b);
             return .{ .transport_layer_address_info = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Extended_GNB_CU_CP_Name = undefined;
-            val_tmp = try internal.decode_Extended_GNB_CU_CP_Name(b);
             const ptr = try b.create(root.Extended_GNB_CU_CP_Name);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Extended_GNB_CU_CP_Name(b);
             return .{ .extended_gnb_cu_cp_name = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

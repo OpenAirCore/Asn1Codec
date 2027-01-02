@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BWP_CyclicPrefix = enum(i64) { extended = 0, };
-
 // BWP is a SEQUENCE type
 pub const BWP = struct {
+    pub const CyclicPrefixEnum = enum(i64) { extended = 0, };
     location_and_bandwidth: i64 = 0,
     subcarrier_spacing: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
-    cyclic_prefix: ?BWP_CyclicPrefix = null,
+    cyclic_prefix: ?BWP.CyclicPrefixEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +37,18 @@ pub const BWP = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,13 +58,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BWP) runtime.Error!void {
     b.setPath("BWP");
     try b.encodeBoolean(v.cyclic_prefix != null);
     b.setPath("BWP.locationAndBandwidth");
-    try b.encodeConstrainedInt(@as(i64, v.location_and_bandwidth), 0, 37949);
+    try b.encodeConstrainedInt(v.location_and_bandwidth, 0, 37949);
     b.setPath("BWP.subcarrierSpacing");
     try internal.encode_SubcarrierSpacing(b, &v.subcarrier_spacing);
     if (v.cyclic_prefix != null) {
         b.setPath("BWP.cyclicPrefix");
         if (v.cyclic_prefix) |*val| {
-            runtime.ignore(val);
             const _enum_int_177: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_177, 1);
         }
@@ -86,5 +92,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BWP {
 
 pub fn validateImpl(v: *const BWP) runtime.Error!void {
     _ = v;
-    return;
 }

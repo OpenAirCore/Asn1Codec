@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FeatureSetUplinkPerCC_v1700_MTRP_PUSCH_RepetitionTypeB_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
-pub const FeatureSetUplinkPerCC_v1700_MTRP_PUSCH_TypeB_CB_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
-
 // FeatureSetUplinkPerCC_v1700 is a SEQUENCE type
 pub const FeatureSetUplinkPerCC_v1700 = struct {
+    pub const MTRP_PUSCH_RepetitionTypeB_r17Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
+    pub const MTRP_PUSCH_TypeB_CB_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
     supported_min_bandwidth_ul_r17: ?root.SupportedBandwidth_v1700 = null,
-    mtrp_pusch_repetition_type_b_r17: ?FeatureSetUplinkPerCC_v1700_MTRP_PUSCH_RepetitionTypeB_r17 = null,
-    mtrp_pusch_type_b_cb_r17: ?FeatureSetUplinkPerCC_v1700_MTRP_PUSCH_TypeB_CB_r17 = null,
+    mtrp_pusch_repetition_type_b_r17: ?FeatureSetUplinkPerCC_v1700.MTRP_PUSCH_RepetitionTypeB_r17Enum = null,
+    mtrp_pusch_type_b_cb_r17: ?FeatureSetUplinkPerCC_v1700.MTRP_PUSCH_TypeB_CB_r17Enum = null,
     supported_bandwidth_ul_v1710: ?root.SupportedBandwidth_v1700 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,10 +39,18 @@ pub const FeatureSetUplinkPerCC_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,14 +65,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplinkPerCC_v1700) ru
     if (v.supported_min_bandwidth_ul_r17 != null) {
         b.setPath("FeatureSetUplinkPerCC_v1700.supportedMinBandwidthUL-r17");
         if (v.supported_min_bandwidth_ul_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SupportedBandwidth_v1700(b, &val.*);
         }
     }
     if (v.mtrp_pusch_repetition_type_b_r17 != null) {
         b.setPath("FeatureSetUplinkPerCC_v1700.mTRP-PUSCH-RepetitionTypeB-r17");
         if (v.mtrp_pusch_repetition_type_b_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_947: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_947, 4);
         }
@@ -73,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplinkPerCC_v1700) ru
     if (v.mtrp_pusch_type_b_cb_r17 != null) {
         b.setPath("FeatureSetUplinkPerCC_v1700.mTRP-PUSCH-TypeB-CB-r17");
         if (v.mtrp_pusch_type_b_cb_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_948: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_948, 3);
         }
@@ -81,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplinkPerCC_v1700) ru
     if (v.supported_bandwidth_ul_v1710 != null) {
         b.setPath("FeatureSetUplinkPerCC_v1700.supportedBandwidthUL-v1710");
         if (v.supported_bandwidth_ul_v1710) |*val| {
-            runtime.ignore(val);
             try internal.encode_SupportedBandwidth_v1700(b, &val.*);
         }
     }
@@ -126,5 +129,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplinkPerCC_v1700
 
 pub fn validateImpl(v: *const FeatureSetUplinkPerCC_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

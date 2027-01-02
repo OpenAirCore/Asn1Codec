@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MeasReportAppLayer_r15_IEs_ServiceType_r15 = enum(i64) { qoe = 0, qoemtsi = 1, spare6 = 2, spare5 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
 
 // MeasReportAppLayer_r15_IEs is a SEQUENCE type
 pub const MeasReportAppLayer_r15_IEs = struct {
+    pub const ServiceType_r15Enum = enum(i64) { qoe = 0, qoemtsi = 1, spare6 = 2, spare5 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
     meas_report_app_layer_container_r15: ?[]u8 = null,
-    service_type_r15: ?MeasReportAppLayer_r15_IEs_ServiceType_r15 = null,
+    service_type_r15: ?MeasReportAppLayer_r15_IEs.ServiceType_r15Enum = null,
     non_critical_extension: ?root.MeasReportAppLayer_v1590_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
@@ -39,10 +37,18 @@ pub const MeasReportAppLayer_r15_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasReportAppLayer_r15_IEs) run
     if (v.meas_report_app_layer_container_r15 != null) {
         b.setPath("MeasReportAppLayer_r15_IEs.measReportAppLayerContainer-r15");
         if (v.meas_report_app_layer_container_r15) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 1, 8000);
         }
     }
     if (v.service_type_r15 != null) {
         b.setPath("MeasReportAppLayer_r15_IEs.serviceType-r15");
         if (v.service_type_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_29: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_29, 8);
         }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasReportAppLayer_r15_IEs 
 
 pub fn validateImpl(v: *const MeasReportAppLayer_r15_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

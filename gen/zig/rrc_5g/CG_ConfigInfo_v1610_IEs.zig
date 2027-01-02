@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CG_ConfigInfo_v1610_IEs_AlignedDRX_Indication = enum(i64) { true = 0, };
-
 // CG_ConfigInfo_v1610_IEs is a SEQUENCE type
 pub const CG_ConfigInfo_v1610_IEs = struct {
+    pub const AlignedDRX_IndicationEnum = enum(i64) { true = 0, };
     drx_info_mcg2: ?root.DRX_Info2 = null,
-    aligned_drx_indication: ?CG_ConfigInfo_v1610_IEs_AlignedDRX_Indication = null,
+    aligned_drx_indication: ?CG_ConfigInfo_v1610_IEs.AlignedDRX_IndicationEnum = null,
     scg_failure_info_r16: ?root.CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16 = null,
     dummy1: ?root.CG_ConfigInfo_v1610_IEs_Dummy1 = null,
     sidelink_ue_information_nr_r16: ?*root.SidelinkUEInformationNR_r16 = null,
@@ -50,10 +49,18 @@ pub const CG_ConfigInfo_v1610_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -71,14 +78,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_v1610_IEs) runtim
     if (v.drx_info_mcg2 != null) {
         b.setPath("CG_ConfigInfo_v1610_IEs.drx-InfoMCG2");
         if (v.drx_info_mcg2) |*val| {
-            runtime.ignore(val);
             try internal.encode_DRX_Info2(b, &val.*);
         }
     }
     if (v.aligned_drx_indication != null) {
         b.setPath("CG_ConfigInfo_v1610_IEs.alignedDRX-Indication");
         if (v.aligned_drx_indication) |*val| {
-            runtime.ignore(val);
             const _enum_int_1925: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1925, 1);
         }
@@ -86,14 +91,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_v1610_IEs) runtim
     if (v.scg_failure_info_r16 != null) {
         b.setPath("CG_ConfigInfo_v1610_IEs.scgFailureInfo-r16");
         if (v.scg_failure_info_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16(b, &val.*);
         }
     }
     if (v.dummy1 != null) {
         b.setPath("CG_ConfigInfo_v1610_IEs.dummy1");
         if (v.dummy1) |*val| {
-            runtime.ignore(val);
             try internal.encode_CG_ConfigInfo_v1610_IEs_Dummy1(b, &val.*);
         }
     }
@@ -113,14 +116,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_v1610_IEs) runtim
     if (v.sidelink_ue_information_eutra_r16 != null) {
         b.setPath("CG_ConfigInfo_v1610_IEs.sidelinkUEInformationEUTRA-r16");
         if (v.sidelink_ue_information_eutra_r16) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("CG_ConfigInfo_v1610_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_CG_ConfigInfo_v1620_IEs(b, &val.*);
         }
     }
@@ -203,5 +204,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_v1610_IEs {
 
 pub fn validateImpl(v: *const CG_ConfigInfo_v1610_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

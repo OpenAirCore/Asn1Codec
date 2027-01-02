@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PagingPriority is an ENUMERATED type
 pub const PagingPriority = enum(i64) {
@@ -40,18 +38,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingPriority {
         const _raw = std.math.add(i64, 8, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 7);
-    return switch (_raw) {
-        0 => .priolevel1,
-        1 => .priolevel2,
-        2 => .priolevel3,
-        3 => .priolevel4,
-        4 => .priolevel5,
-        5 => .priolevel6,
-        6 => .priolevel7,
-        7 => .priolevel8,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 7));
 }
 
 pub fn validateImpl(v: *const PagingPriority) runtime.Error!void { _ = v; }

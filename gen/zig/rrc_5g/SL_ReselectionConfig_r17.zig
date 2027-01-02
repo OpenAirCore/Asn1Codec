@@ -36,10 +36,18 @@ pub const SL_ReselectionConfig_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,21 +61,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ReselectionConfig_r17) runti
     if (v.sl_rsrp_thresh_r17 != null) {
         b.setPath("SL_ReselectionConfig_r17.sl-RSRP-Thresh-r17");
         if (v.sl_rsrp_thresh_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_RSRP_Range_r16(b, &val.*);
         }
     }
     if (v.sl_filter_coefficient_rsrp_r17 != null) {
         b.setPath("SL_ReselectionConfig_r17.sl-FilterCoefficientRSRP-r17");
         if (v.sl_filter_coefficient_rsrp_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_FilterCoefficient(b, &val.*);
         }
     }
     if (v.sl_hyst_min_r17 != null) {
         b.setPath("SL_ReselectionConfig_r17.sl-HystMin-r17");
         if (v.sl_hyst_min_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_Hysteresis(b, &val.*);
         }
     }
@@ -105,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ReselectionConfig_r17 {
 
 pub fn validateImpl(v: *const SL_ReselectionConfig_r17) runtime.Error!void {
     _ = v;
-    return;
 }

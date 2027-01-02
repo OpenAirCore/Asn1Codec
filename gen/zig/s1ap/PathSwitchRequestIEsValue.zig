@@ -8,19 +8,19 @@ const internal = @import("_internal.zig");
 // PathSwitchRequestIEsValue is a CHOICE type for PathSwitchRequestIEs values
 pub const PathSwitchRequestIEsValue = union(enum) {
     none: void,
-    enb_ue_s1_ap_id: *root.ENB_UE_S1AP_ID,
-    e_rab_to_be_switched_dl_list: *root.E_RABToBeSwitchedDLList,
-    mme_ue_s1_ap_id: *root.MME_UE_S1AP_ID,
+    enb_ue_s1_ap_id: root.ENB_UE_S1AP_ID,
+    e_rab_to_be_switched_dl_list: root.E_RABToBeSwitchedDLList,
+    mme_ue_s1_ap_id: root.MME_UE_S1AP_ID,
     eutran_cgi: *root.EUTRAN_CGI,
     tai: *root.TAI,
     ue_security_capabilities: *root.UESecurityCapabilities,
-    csg_id: *root.CSG_Id,
-    cell_access_mode: *root.CellAccessMode,
+    csg_id: root.CSG_Id,
+    cell_access_mode: root.CellAccessMode,
     gummei: *root.GUMMEI,
-    csg_membership_status: *root.CSGMembershipStatus,
+    csg_membership_status: root.CSGMembershipStatus,
     tunnel_information: *root.TunnelInformation,
-    lhn_id: *root.LHN_ID,
-    rrc_establishment_cause: *root.RRC_Establishment_Cause,
+    lhn_id: root.LHN_ID,
+    rrc_establishment_cause: root.RRC_Establishment_Cause,
     nrue_security_capabilities: *root.NRUESecurityCapabilities,
     ps_cell_information: *root.PSCellInformation,
     lte_ntn_tai_information: *root.LTE_NTN_TAI_Information,
@@ -50,10 +50,18 @@ pub const PathSwitchRequestIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -84,13 +92,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestIEsValue) runt
     switch (v.*) {
         .none => {},
         .enb_ue_s1_ap_id => |payload| {
-            try internal.encode_ENB_UE_S1AP_ID(b, payload);
+            try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .e_rab_to_be_switched_dl_list => |payload| {
-            try internal.encode_E_RABToBeSwitchedDLList(b, payload);
+            try internal.encode_E_RABToBeSwitchedDLList(b, &payload);
         },
         .mme_ue_s1_ap_id => |payload| {
-            try internal.encode_MME_UE_S1AP_ID(b, payload);
+            try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .eutran_cgi => |payload| {
             try internal.encode_EUTRAN_CGI(b, payload);
@@ -102,25 +110,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestIEsValue) runt
             try internal.encode_UESecurityCapabilities(b, payload);
         },
         .csg_id => |payload| {
-            try internal.encode_CSG_Id(b, payload);
+            try internal.encode_CSG_Id(b, &payload);
         },
         .cell_access_mode => |payload| {
-            try internal.encode_CellAccessMode(b, payload);
+            try internal.encode_CellAccessMode(b, &payload);
         },
         .gummei => |payload| {
             try internal.encode_GUMMEI(b, payload);
         },
         .csg_membership_status => |payload| {
-            try internal.encode_CSGMembershipStatus(b, payload);
+            try internal.encode_CSGMembershipStatus(b, &payload);
         },
         .tunnel_information => |payload| {
             try internal.encode_TunnelInformation(b, payload);
         },
         .lhn_id => |payload| {
-            try internal.encode_LHN_ID(b, payload);
+            try internal.encode_LHN_ID(b, &payload);
         },
         .rrc_establishment_cause => |payload| {
-            try internal.encode_RRC_Establishment_Cause(b, payload);
+            try internal.encode_RRC_Establishment_Cause(b, &payload);
         },
         .nrue_security_capabilities => |payload| {
             try internal.encode_NRUESecurityCapabilities(b, payload);
@@ -141,131 +149,67 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestIEsValue {
     const idx = try b.decodeEnumerated(16);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(b);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .enb_ue_s1_ap_id = ptr };
+            return .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_RABToBeSwitchedDLList = undefined;
-            val_tmp = try internal.decode_E_RABToBeSwitchedDLList(b);
-            const ptr = try b.create(root.E_RABToBeSwitchedDLList);
-            ptr.* = val_tmp;
-            return .{ .e_rab_to_be_switched_dl_list = ptr };
+            return .{ .e_rab_to_be_switched_dl_list = try internal.decode_E_RABToBeSwitchedDLList(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_MME_UE_S1AP_ID(b);
-            const ptr = try b.create(root.MME_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .mme_ue_s1_ap_id = ptr };
+            return .{ .mme_ue_s1_ap_id = try internal.decode_MME_UE_S1AP_ID(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EUTRAN_CGI = undefined;
-            val_tmp = try internal.decode_EUTRAN_CGI(b);
             const ptr = try b.create(root.EUTRAN_CGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EUTRAN_CGI(b);
             return .{ .eutran_cgi = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TAI = undefined;
-            val_tmp = try internal.decode_TAI(b);
             const ptr = try b.create(root.TAI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TAI(b);
             return .{ .tai = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UESecurityCapabilities = undefined;
-            val_tmp = try internal.decode_UESecurityCapabilities(b);
             const ptr = try b.create(root.UESecurityCapabilities);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UESecurityCapabilities(b);
             return .{ .ue_security_capabilities = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CSG_Id = undefined;
-            val_tmp = try internal.decode_CSG_Id(b);
-            const ptr = try b.create(root.CSG_Id);
-            ptr.* = val_tmp;
-            return .{ .csg_id = ptr };
+            return .{ .csg_id = try internal.decode_CSG_Id(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CellAccessMode = undefined;
-            val_tmp = try internal.decode_CellAccessMode(b);
-            const ptr = try b.create(root.CellAccessMode);
-            ptr.* = val_tmp;
-            return .{ .cell_access_mode = ptr };
+            return .{ .cell_access_mode = try internal.decode_CellAccessMode(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GUMMEI = undefined;
-            val_tmp = try internal.decode_GUMMEI(b);
             const ptr = try b.create(root.GUMMEI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GUMMEI(b);
             return .{ .gummei = ptr };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CSGMembershipStatus = undefined;
-            val_tmp = try internal.decode_CSGMembershipStatus(b);
-            const ptr = try b.create(root.CSGMembershipStatus);
-            ptr.* = val_tmp;
-            return .{ .csg_membership_status = ptr };
+            return .{ .csg_membership_status = try internal.decode_CSGMembershipStatus(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TunnelInformation = undefined;
-            val_tmp = try internal.decode_TunnelInformation(b);
             const ptr = try b.create(root.TunnelInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TunnelInformation(b);
             return .{ .tunnel_information = ptr };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LHN_ID = undefined;
-            val_tmp = try internal.decode_LHN_ID(b);
-            const ptr = try b.create(root.LHN_ID);
-            ptr.* = val_tmp;
-            return .{ .lhn_id = ptr };
+            return .{ .lhn_id = try internal.decode_LHN_ID(b) };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRC_Establishment_Cause = undefined;
-            val_tmp = try internal.decode_RRC_Establishment_Cause(b);
-            const ptr = try b.create(root.RRC_Establishment_Cause);
-            ptr.* = val_tmp;
-            return .{ .rrc_establishment_cause = ptr };
+            return .{ .rrc_establishment_cause = try internal.decode_RRC_Establishment_Cause(b) };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRUESecurityCapabilities = undefined;
-            val_tmp = try internal.decode_NRUESecurityCapabilities(b);
             const ptr = try b.create(root.NRUESecurityCapabilities);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRUESecurityCapabilities(b);
             return .{ .nrue_security_capabilities = ptr };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PSCellInformation = undefined;
-            val_tmp = try internal.decode_PSCellInformation(b);
             const ptr = try b.create(root.PSCellInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PSCellInformation(b);
             return .{ .ps_cell_information = ptr };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTE_NTN_TAI_Information = undefined;
-            val_tmp = try internal.decode_LTE_NTN_TAI_Information(b);
             const ptr = try b.create(root.LTE_NTN_TAI_Information);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTE_NTN_TAI_Information(b);
             return .{ .lte_ntn_tai_information = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

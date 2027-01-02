@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const UAC_BarringPerCat_NB_r16_Uac_BarringFactor_r16 = enum(i64) { p00 = 0, p05 = 1, p10 = 2, p15 = 3, p20 = 4, p25 = 5, p30 = 6, p40 = 7, p50 = 8, p60 = 9, p70 = 10, p75 = 11, p80 = 12, p85 = 13, p90 = 14, p95 = 15, };
-pub const UAC_BarringPerCat_NB_r16_Uac_BarringTime_r16 = enum(i64) { s4 = 0, s8 = 1, s16 = 2, s32 = 3, s64 = 4, s128 = 5, s256 = 6, s512 = 7, };
 
 // UAC_BarringPerCat_NB_r16 is a SEQUENCE type
 pub const UAC_BarringPerCat_NB_r16 = struct {
+    pub const Uac_BarringFactor_r16Enum = enum(i64) { p00 = 0, p05 = 1, p10 = 2, p15 = 3, p20 = 4, p25 = 5, p30 = 6, p40 = 7, p50 = 8, p60 = 9, p70 = 10, p75 = 11, p80 = 12, p85 = 13, p90 = 14, p95 = 15, };
+    pub const Uac_BarringTime_r16Enum = enum(i64) { s4 = 0, s8 = 1, s16 = 2, s32 = 3, s64 = 4, s128 = 5, s256 = 6, s512 = 7, };
     uac_access_category_r16: i64 = 0,
-    uac_barring_factor_r16: UAC_BarringPerCat_NB_r16_Uac_BarringFactor_r16 = @as(UAC_BarringPerCat_NB_r16_Uac_BarringFactor_r16, .p00),
-    uac_barring_time_r16: UAC_BarringPerCat_NB_r16_Uac_BarringTime_r16 = @as(UAC_BarringPerCat_NB_r16_Uac_BarringTime_r16, .s4),
+    uac_barring_factor_r16: UAC_BarringPerCat_NB_r16.Uac_BarringFactor_r16Enum = .p00,
+    uac_barring_time_r16: UAC_BarringPerCat_NB_r16.Uac_BarringTime_r16Enum = .s4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +37,18 @@ pub const UAC_BarringPerCat_NB_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +57,7 @@ pub const UAC_BarringPerCat_NB_r16 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UAC_BarringPerCat_NB_r16) runtime.Error!void {
     b.setPath("UAC_BarringPerCat_NB_r16");
     b.setPath("UAC_BarringPerCat_NB_r16.uac-accessCategory-r16");
-    try b.encodeConstrainedInt(@as(i64, v.uac_access_category_r16), 1, 63);
+    try b.encodeConstrainedInt(v.uac_access_category_r16, 1, 63);
     b.setPath("UAC_BarringPerCat_NB_r16.uac-BarringFactor-r16");
     const _enum_int_1396: i64 = @intFromEnum(v.uac_barring_factor_r16);
     try b.encodeEnumerated(_enum_int_1396, 16);
@@ -77,5 +83,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UAC_BarringPerCat_NB_r16 {
 
 pub fn validateImpl(v: *const UAC_BarringPerCat_NB_r16) runtime.Error!void {
     _ = v;
-    return;
 }

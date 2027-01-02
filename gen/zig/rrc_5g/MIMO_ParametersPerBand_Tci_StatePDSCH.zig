@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MIMO_ParametersPerBand_Tci_StatePDSCH_MaxNumberConfiguredTCIstatesPerCC = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, n128 = 5, };
-pub const MIMO_ParametersPerBand_Tci_StatePDSCH_MaxNumberActiveTCI_PerBWP = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
 
 // MIMO_ParametersPerBand_Tci_StatePDSCH is a SEQUENCE type
 pub const MIMO_ParametersPerBand_Tci_StatePDSCH = struct {
-    max_number_configured_tc_istates_per_cc: ?MIMO_ParametersPerBand_Tci_StatePDSCH_MaxNumberConfiguredTCIstatesPerCC = null,
-    max_number_active_tci_per_bwp: ?MIMO_ParametersPerBand_Tci_StatePDSCH_MaxNumberActiveTCI_PerBWP = null,
+    pub const MaxNumberConfiguredTCIstatesPerCCEnum = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, n128 = 5, };
+    pub const MaxNumberActiveTCI_PerBWPEnum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
+    max_number_configured_tc_istates_per_cc: ?MIMO_ParametersPerBand_Tci_StatePDSCH.MaxNumberConfiguredTCIstatesPerCCEnum = null,
+    max_number_active_tci_per_bwp: ?MIMO_ParametersPerBand_Tci_StatePDSCH.MaxNumberActiveTCI_PerBWPEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const MIMO_ParametersPerBand_Tci_StatePDSCH = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_Tci_Stat
     if (v.max_number_configured_tc_istates_per_cc != null) {
         b.setPath("MIMO_ParametersPerBand_Tci_StatePDSCH.maxNumberConfiguredTCIstatesPerCC");
         if (v.max_number_configured_tc_istates_per_cc) |*val| {
-            runtime.ignore(val);
             const _enum_int_2181: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2181, 6);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_Tci_Stat
     if (v.max_number_active_tci_per_bwp != null) {
         b.setPath("MIMO_ParametersPerBand_Tci_StatePDSCH.maxNumberActiveTCI-PerBWP");
         if (v.max_number_active_tci_per_bwp) |*val| {
-            runtime.ignore(val);
             const _enum_int_2182: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2182, 4);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_Tci_
 
 pub fn validateImpl(v: *const MIMO_ParametersPerBand_Tci_StatePDSCH) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -37,10 +37,18 @@ pub const NR_U_Channel_Item_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const NR_U_Channel_Item_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_U_Channel_Item_ExtIEs) runtime.Error!void {
     b.setPath("NR_U_Channel_Item_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_U_Channel_Item_ExtIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ChannelOccupancyTimePercentage(child, payload);
+            try internal.encode_ChannelOccupancyTimePercentage(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_U_Channel_Item_ExtIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_EnergyDetectionThreshold(child, payload);
+            try internal.encode_EnergyDetectionThreshold(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -94,7 +102,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_U_Channel_Item_ExtIEs {
     var v: NR_U_Channel_Item_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_ChannelOccupancyTimePercentageUL => {
             b.setPath("NR_U_Channel_Item_ExtIEs.extension.ChannelOccupancyTimePercentage");
@@ -102,11 +110,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_U_Channel_Item_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ChannelOccupancyTimePercentage = undefined;
-            val_tmp = try internal.decode_ChannelOccupancyTimePercentage(child);
-            const ptr = try b.create(root.ChannelOccupancyTimePercentage);
-            ptr.* = val_tmp;
-            v.extension = .{ .channel_occupancy_time_percentage = ptr };
+            v.extension = .{ .channel_occupancy_time_percentage = try internal.decode_ChannelOccupancyTimePercentage(child) };
         },
         root.ProtocolIEID_id_EnergyDetectionThresholdUL => {
             b.setPath("NR_U_Channel_Item_ExtIEs.extension.EnergyDetectionThreshold");
@@ -114,11 +118,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_U_Channel_Item_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.EnergyDetectionThreshold = undefined;
-            val_tmp = try internal.decode_EnergyDetectionThreshold(child);
-            const ptr = try b.create(root.EnergyDetectionThreshold);
-            ptr.* = val_tmp;
-            v.extension = .{ .energy_detection_threshold = ptr };
+            v.extension = .{ .energy_detection_threshold = try internal.decode_EnergyDetectionThreshold(child) };
         },
         root.ProtocolIEID_id_RadioResourceStatusNR_U => {
             b.setPath("NR_U_Channel_Item_ExtIEs.extension.RadioResourceStatusNR_U");
@@ -126,10 +126,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_U_Channel_Item_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RadioResourceStatusNR_U = undefined;
-            val_tmp = try internal.decode_RadioResourceStatusNR_U(child);
             const ptr = try b.create(root.RadioResourceStatusNR_U);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RadioResourceStatusNR_U(child);
             v.extension = .{ .radio_resource_status_nr_u = ptr };
         },
         else => {
@@ -144,7 +142,7 @@ pub fn validateImpl(v: *const NR_U_Channel_Item_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_ChannelOccupancyTimePercentageUL => {
             switch (v.extension) {
                 .channel_occupancy_time_percentage => |payload| {
-                    internal.validate_ChannelOccupancyTimePercentage(payload) catch return error.ConstraintViolation;
+                    internal.validate_ChannelOccupancyTimePercentage(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -154,7 +152,7 @@ pub fn validateImpl(v: *const NR_U_Channel_Item_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_EnergyDetectionThresholdUL => {
             switch (v.extension) {
                 .energy_detection_threshold => |payload| {
-                    internal.validate_EnergyDetectionThreshold(payload) catch return error.ConstraintViolation;
+                    internal.validate_EnergyDetectionThreshold(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

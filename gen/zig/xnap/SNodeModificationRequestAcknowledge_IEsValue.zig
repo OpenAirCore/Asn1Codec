@@ -8,25 +8,25 @@ const internal = @import("_internal.zig");
 // SNodeModificationRequestAcknowledge_IEsValue is a CHOICE type for SNodeModificationRequestAcknowledge_IEs values
 pub const SNodeModificationRequestAcknowledge_IEsValue = union(enum) {
     none: void,
-    ng_ra_nnode_ue_xn_apid: *root.NG_RANnodeUEXnAPID,
+    ng_ra_nnode_ue_xn_apid: root.NG_RANnodeUEXnAPID,
     pdu_session_admitted_sn_mod_response: *root.PDUSessionAdmitted_SNModResponse,
     pdu_session_not_admitted_sn_mod_response: *root.PDUSessionNotAdmitted_SNModResponse,
     octet_string: []u8,
-    split_sr_bs_types: *root.SplitSRBsTypes,
+    split_sr_bs_types: root.SplitSRBsTypes,
     criticality_diagnostics: *root.CriticalityDiagnostics,
     target_cgi: *root.Target_CGI,
     mr_dc_resource_coordination_info: *root.MR_DC_ResourceCoordinationInfo,
     pdu_session_data_forwarding_sn_mod_response: *root.PDUSessionDataForwarding_SNModResponse,
-    rrc_config_indication: *root.RRCConfigIndication,
-    available_fast_mcg_recovery_via_srb3: *root.AvailableFastMCGRecoveryViaSRB3,
-    release_fast_mcg_recovery_via_srb3: *root.ReleaseFastMCGRecoveryViaSRB3,
-    direct_forwarding_path_availability: *root.DirectForwardingPathAvailability,
+    rrc_config_indication: root.RRCConfigIndication,
+    available_fast_mcg_recovery_via_srb3: root.AvailableFastMCGRecoveryViaSRB3,
+    release_fast_mcg_recovery_via_srb3: root.ReleaseFastMCGRecoveryViaSRB3,
+    direct_forwarding_path_availability: root.DirectForwardingPathAvailability,
     scgue_history_information: *root.SCGUEHistoryInformation,
-    scg_activation_status: *root.SCGActivationStatus,
+    scg_activation_status: root.SCGActivationStatus,
     cpa_information_mod_req_ack: *root.CPAInformationModReqAck,
     qmc_coordination_response: *root.QMCCoordinationResponse,
     qmc_config_info: *root.QMCConfigInfo,
-    pdu_setbased_handling_indicator: *root.PDUSetbasedHandlingIndicator,
+    pdu_setbased_handling_indicator: root.PDUSetbasedHandlingIndicator,
     ltmps_cell_information_update_req_ack: *root.LTMPSCellInformation_UpdateReqAck,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -54,10 +54,18 @@ pub const SNodeModificationRequestAcknowledge_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -92,7 +100,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_admitted_sn_mod_response => |payload| {
             try internal.encode_PDUSessionAdmitted_SNModResponse(b, payload);
@@ -104,7 +112,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             try b.encodeOctetString(payload, 0, -1);
         },
         .split_sr_bs_types => |payload| {
-            try internal.encode_SplitSRBsTypes(b, payload);
+            try internal.encode_SplitSRBsTypes(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
@@ -119,22 +127,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             try internal.encode_PDUSessionDataForwarding_SNModResponse(b, payload);
         },
         .rrc_config_indication => |payload| {
-            try internal.encode_RRCConfigIndication(b, payload);
+            try internal.encode_RRCConfigIndication(b, &payload);
         },
         .available_fast_mcg_recovery_via_srb3 => |payload| {
-            try internal.encode_AvailableFastMCGRecoveryViaSRB3(b, payload);
+            try internal.encode_AvailableFastMCGRecoveryViaSRB3(b, &payload);
         },
         .release_fast_mcg_recovery_via_srb3 => |payload| {
-            try internal.encode_ReleaseFastMCGRecoveryViaSRB3(b, payload);
+            try internal.encode_ReleaseFastMCGRecoveryViaSRB3(b, &payload);
         },
         .direct_forwarding_path_availability => |payload| {
-            try internal.encode_DirectForwardingPathAvailability(b, payload);
+            try internal.encode_DirectForwardingPathAvailability(b, &payload);
         },
         .scgue_history_information => |payload| {
             try internal.encode_SCGUEHistoryInformation(b, payload);
         },
         .scg_activation_status => |payload| {
-            try internal.encode_SCGActivationStatus(b, payload);
+            try internal.encode_SCGActivationStatus(b, &payload);
         },
         .cpa_information_mod_req_ack => |payload| {
             try internal.encode_CPAInformationModReqAck(b, payload);
@@ -146,7 +154,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             try internal.encode_QMCConfigInfo(b, payload);
         },
         .pdu_setbased_handling_indicator => |payload| {
-            try internal.encode_PDUSetbasedHandlingIndicator(b, payload);
+            try internal.encode_PDUSetbasedHandlingIndicator(b, &payload);
         },
         .ltmps_cell_information_update_req_ack => |payload| {
             try internal.encode_LTMPSCellInformation_UpdateReqAck(b, payload);
@@ -161,158 +169,85 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
     const idx = try b.decodeEnumerated(20);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            return .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            return .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionAdmitted_SNModResponse = undefined;
-            val_tmp = try internal.decode_PDUSessionAdmitted_SNModResponse(b);
             const ptr = try b.create(root.PDUSessionAdmitted_SNModResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PDUSessionAdmitted_SNModResponse(b);
             return .{ .pdu_session_admitted_sn_mod_response = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionNotAdmitted_SNModResponse = undefined;
-            val_tmp = try internal.decode_PDUSessionNotAdmitted_SNModResponse(b);
             const ptr = try b.create(root.PDUSessionNotAdmitted_SNModResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PDUSessionNotAdmitted_SNModResponse(b);
             return .{ .pdu_session_not_admitted_sn_mod_response = ptr };
         },
         3 => {
             return .{ .octet_string = try b.decodeOctetString(0, -1) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SplitSRBsTypes = undefined;
-            val_tmp = try internal.decode_SplitSRBsTypes(b);
-            const ptr = try b.create(root.SplitSRBsTypes);
-            ptr.* = val_tmp;
-            return .{ .split_sr_bs_types = ptr };
+            return .{ .split_sr_bs_types = try internal.decode_SplitSRBsTypes(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Target_CGI = undefined;
-            val_tmp = try internal.decode_Target_CGI(b);
             const ptr = try b.create(root.Target_CGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Target_CGI(b);
             return .{ .target_cgi = ptr };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MR_DC_ResourceCoordinationInfo = undefined;
-            val_tmp = try internal.decode_MR_DC_ResourceCoordinationInfo(b);
             const ptr = try b.create(root.MR_DC_ResourceCoordinationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MR_DC_ResourceCoordinationInfo(b);
             return .{ .mr_dc_resource_coordination_info = ptr };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionDataForwarding_SNModResponse = undefined;
-            val_tmp = try internal.decode_PDUSessionDataForwarding_SNModResponse(b);
             const ptr = try b.create(root.PDUSessionDataForwarding_SNModResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PDUSessionDataForwarding_SNModResponse(b);
             return .{ .pdu_session_data_forwarding_sn_mod_response = ptr };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRCConfigIndication = undefined;
-            val_tmp = try internal.decode_RRCConfigIndication(b);
-            const ptr = try b.create(root.RRCConfigIndication);
-            ptr.* = val_tmp;
-            return .{ .rrc_config_indication = ptr };
+            return .{ .rrc_config_indication = try internal.decode_RRCConfigIndication(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AvailableFastMCGRecoveryViaSRB3 = undefined;
-            val_tmp = try internal.decode_AvailableFastMCGRecoveryViaSRB3(b);
-            const ptr = try b.create(root.AvailableFastMCGRecoveryViaSRB3);
-            ptr.* = val_tmp;
-            return .{ .available_fast_mcg_recovery_via_srb3 = ptr };
+            return .{ .available_fast_mcg_recovery_via_srb3 = try internal.decode_AvailableFastMCGRecoveryViaSRB3(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ReleaseFastMCGRecoveryViaSRB3 = undefined;
-            val_tmp = try internal.decode_ReleaseFastMCGRecoveryViaSRB3(b);
-            const ptr = try b.create(root.ReleaseFastMCGRecoveryViaSRB3);
-            ptr.* = val_tmp;
-            return .{ .release_fast_mcg_recovery_via_srb3 = ptr };
+            return .{ .release_fast_mcg_recovery_via_srb3 = try internal.decode_ReleaseFastMCGRecoveryViaSRB3(b) };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DirectForwardingPathAvailability = undefined;
-            val_tmp = try internal.decode_DirectForwardingPathAvailability(b);
-            const ptr = try b.create(root.DirectForwardingPathAvailability);
-            ptr.* = val_tmp;
-            return .{ .direct_forwarding_path_availability = ptr };
+            return .{ .direct_forwarding_path_availability = try internal.decode_DirectForwardingPathAvailability(b) };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SCGUEHistoryInformation = undefined;
-            val_tmp = try internal.decode_SCGUEHistoryInformation(b);
             const ptr = try b.create(root.SCGUEHistoryInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SCGUEHistoryInformation(b);
             return .{ .scgue_history_information = ptr };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SCGActivationStatus = undefined;
-            val_tmp = try internal.decode_SCGActivationStatus(b);
-            const ptr = try b.create(root.SCGActivationStatus);
-            ptr.* = val_tmp;
-            return .{ .scg_activation_status = ptr };
+            return .{ .scg_activation_status = try internal.decode_SCGActivationStatus(b) };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CPAInformationModReqAck = undefined;
-            val_tmp = try internal.decode_CPAInformationModReqAck(b);
             const ptr = try b.create(root.CPAInformationModReqAck);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CPAInformationModReqAck(b);
             return .{ .cpa_information_mod_req_ack = ptr };
         },
         16 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QMCCoordinationResponse = undefined;
-            val_tmp = try internal.decode_QMCCoordinationResponse(b);
             const ptr = try b.create(root.QMCCoordinationResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_QMCCoordinationResponse(b);
             return .{ .qmc_coordination_response = ptr };
         },
         17 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QMCConfigInfo = undefined;
-            val_tmp = try internal.decode_QMCConfigInfo(b);
             const ptr = try b.create(root.QMCConfigInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_QMCConfigInfo(b);
             return .{ .qmc_config_info = ptr };
         },
         18 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSetbasedHandlingIndicator = undefined;
-            val_tmp = try internal.decode_PDUSetbasedHandlingIndicator(b);
-            const ptr = try b.create(root.PDUSetbasedHandlingIndicator);
-            ptr.* = val_tmp;
-            return .{ .pdu_setbased_handling_indicator = ptr };
+            return .{ .pdu_setbased_handling_indicator = try internal.decode_PDUSetbasedHandlingIndicator(b) };
         },
         19 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMPSCellInformation_UpdateReqAck = undefined;
-            val_tmp = try internal.decode_LTMPSCellInformation_UpdateReqAck(b);
             const ptr = try b.create(root.LTMPSCellInformation_UpdateReqAck);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMPSCellInformation_UpdateReqAck(b);
             return .{ .ltmps_cell_information_update_req_ack = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

@@ -37,10 +37,18 @@ pub const DRB_To_Setup_Item_NG_RAN_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const DRB_To_Setup_Item_NG_RAN_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_To_Setup_Item_NG_RAN_ExtIEs) runtime.Error!void {
     b.setPath("DRB_To_Setup_Item_NG_RAN_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_To_Setup_Item_NG_RAN_ExtIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_IgnoreMappingRuleIndication(child, payload);
+            try internal.encode_IgnoreMappingRuleIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_To_Setup_Item_NG_RAN_ExtIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_QoS_Flows_DRB_Remapping(child, payload);
+            try internal.encode_QoS_Flows_DRB_Remapping(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_To_Setup_Item_NG_RAN_ExtIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SDTindicatorSetup(child, payload);
+            try internal.encode_SDTindicatorSetup(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_To_Setup_Item_NG_RAN_ExtIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SpecialTriggeringPurpose(child, payload);
+            try internal.encode_SpecialTriggeringPurpose(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -121,7 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Setup_Item_NG_RAN_Ex
     var v: DRB_To_Setup_Item_NG_RAN_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_DRB_QoS => {
             b.setPath("DRB_To_Setup_Item_NG_RAN_ExtIEs.extension.QoSFlowLevelQoSParameters");
@@ -129,10 +137,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Setup_Item_NG_RAN_Ex
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.QoSFlowLevelQoSParameters = undefined;
-            val_tmp = try internal.decode_QoSFlowLevelQoSParameters(child);
             const ptr = try b.create(root.QoSFlowLevelQoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_QoSFlowLevelQoSParameters(child);
             v.extension = .{ .qo_s_flow_level_qo_s_parameters = ptr };
         },
         root.ProtocolIEID_id_DAPSRequestInfo => {
@@ -141,10 +147,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Setup_Item_NG_RAN_Ex
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DAPSRequestInfo = undefined;
-            val_tmp = try internal.decode_DAPSRequestInfo(child);
             const ptr = try b.create(root.DAPSRequestInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DAPSRequestInfo(child);
             v.extension = .{ .daps_request_info = ptr };
         },
         root.ProtocolIEID_id_ignoreMappingRuleIndication => {
@@ -153,11 +157,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Setup_Item_NG_RAN_Ex
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.IgnoreMappingRuleIndication = undefined;
-            val_tmp = try internal.decode_IgnoreMappingRuleIndication(child);
-            const ptr = try b.create(root.IgnoreMappingRuleIndication);
-            ptr.* = val_tmp;
-            v.extension = .{ .ignore_mapping_rule_indication = ptr };
+            v.extension = .{ .ignore_mapping_rule_indication = try internal.decode_IgnoreMappingRuleIndication(child) };
         },
         root.ProtocolIEID_id_QoSFlowsDRBRemapping => {
             b.setPath("DRB_To_Setup_Item_NG_RAN_ExtIEs.extension.QoS_Flows_DRB_Remapping");
@@ -165,11 +165,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Setup_Item_NG_RAN_Ex
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.QoS_Flows_DRB_Remapping = undefined;
-            val_tmp = try internal.decode_QoS_Flows_DRB_Remapping(child);
-            const ptr = try b.create(root.QoS_Flows_DRB_Remapping);
-            ptr.* = val_tmp;
-            v.extension = .{ .qo_s_flows_drb_remapping = ptr };
+            v.extension = .{ .qo_s_flows_drb_remapping = try internal.decode_QoS_Flows_DRB_Remapping(child) };
         },
         root.ProtocolIEID_id_SDTindicatorSetup => {
             b.setPath("DRB_To_Setup_Item_NG_RAN_ExtIEs.extension.SDTindicatorSetup");
@@ -177,11 +173,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Setup_Item_NG_RAN_Ex
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SDTindicatorSetup = undefined;
-            val_tmp = try internal.decode_SDTindicatorSetup(child);
-            const ptr = try b.create(root.SDTindicatorSetup);
-            ptr.* = val_tmp;
-            v.extension = .{ .sd_tindicator_setup = ptr };
+            v.extension = .{ .sd_tindicator_setup = try internal.decode_SDTindicatorSetup(child) };
         },
         root.ProtocolIEID_id_SpecialTriggeringPurpose => {
             b.setPath("DRB_To_Setup_Item_NG_RAN_ExtIEs.extension.SpecialTriggeringPurpose");
@@ -189,11 +181,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Setup_Item_NG_RAN_Ex
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SpecialTriggeringPurpose = undefined;
-            val_tmp = try internal.decode_SpecialTriggeringPurpose(child);
-            const ptr = try b.create(root.SpecialTriggeringPurpose);
-            ptr.* = val_tmp;
-            v.extension = .{ .special_triggering_purpose = ptr };
+            v.extension = .{ .special_triggering_purpose = try internal.decode_SpecialTriggeringPurpose(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -227,7 +215,7 @@ pub fn validateImpl(v: *const DRB_To_Setup_Item_NG_RAN_ExtIEs) runtime.Error!voi
         root.ProtocolIEID_id_ignoreMappingRuleIndication => {
             switch (v.extension) {
                 .ignore_mapping_rule_indication => |payload| {
-                    internal.validate_IgnoreMappingRuleIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_IgnoreMappingRuleIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -237,7 +225,7 @@ pub fn validateImpl(v: *const DRB_To_Setup_Item_NG_RAN_ExtIEs) runtime.Error!voi
         root.ProtocolIEID_id_QoSFlowsDRBRemapping => {
             switch (v.extension) {
                 .qo_s_flows_drb_remapping => |payload| {
-                    internal.validate_QoS_Flows_DRB_Remapping(payload) catch return error.ConstraintViolation;
+                    internal.validate_QoS_Flows_DRB_Remapping(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -247,7 +235,7 @@ pub fn validateImpl(v: *const DRB_To_Setup_Item_NG_RAN_ExtIEs) runtime.Error!voi
         root.ProtocolIEID_id_SDTindicatorSetup => {
             switch (v.extension) {
                 .sd_tindicator_setup => |payload| {
-                    internal.validate_SDTindicatorSetup(payload) catch return error.ConstraintViolation;
+                    internal.validate_SDTindicatorSetup(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -257,7 +245,7 @@ pub fn validateImpl(v: *const DRB_To_Setup_Item_NG_RAN_ExtIEs) runtime.Error!voi
         root.ProtocolIEID_id_SpecialTriggeringPurpose => {
             switch (v.extension) {
                 .special_triggering_purpose => |payload| {
-                    internal.validate_SpecialTriggeringPurpose(payload) catch return error.ConstraintViolation;
+                    internal.validate_SpecialTriggeringPurpose(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

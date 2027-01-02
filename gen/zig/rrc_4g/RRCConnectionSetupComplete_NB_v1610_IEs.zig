@@ -5,24 +5,23 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCConnectionSetupComplete_NB_v1610_IEs_Gummei_Type_v1610 = enum(i64) { mapped_from5_g = 0, };
-pub const RRCConnectionSetupComplete_NB_v1610_IEs_Guami_Type_r16 = enum(i64) { native = 0, mapped = 1, };
-pub const RRCConnectionSetupComplete_NB_v1610_IEs_Ng_U_DataTransfer_r16 = enum(i64) { true = 0, };
-pub const RRCConnectionSetupComplete_NB_v1610_IEs_Up_CIoT_5GS_Optimisation_r16 = enum(i64) { true = 0, };
-pub const RRCConnectionSetupComplete_NB_v1610_IEs_Rlf_InfoAvailable_r16 = enum(i64) { true = 0, };
-pub const RRCConnectionSetupComplete_NB_v1610_IEs_Anr_InfoAvailable_r16 = enum(i64) { true = 0, };
-
 // RRCConnectionSetupComplete_NB_v1610_IEs is a SEQUENCE type
 pub const RRCConnectionSetupComplete_NB_v1610_IEs = struct {
+    pub const Gummei_Type_v1610Enum = enum(i64) { mapped_from5_g = 0, };
+    pub const Guami_Type_r16Enum = enum(i64) { native = 0, mapped = 1, };
+    pub const Ng_U_DataTransfer_r16Enum = enum(i64) { true = 0, };
+    pub const Up_CIoT_5GS_Optimisation_r16Enum = enum(i64) { true = 0, };
+    pub const Rlf_InfoAvailable_r16Enum = enum(i64) { true = 0, };
+    pub const Anr_InfoAvailable_r16Enum = enum(i64) { true = 0, };
     ng_5_g_s_tmsi_r16: ?root.NG_5G_S_TMSI_r15 = null,
     registered_amf_r16: ?root.RegisteredAMF_r15 = null,
-    gummei_type_v1610: ?RRCConnectionSetupComplete_NB_v1610_IEs_Gummei_Type_v1610 = null,
-    guami_type_r16: ?RRCConnectionSetupComplete_NB_v1610_IEs_Guami_Type_r16 = null,
+    gummei_type_v1610: ?RRCConnectionSetupComplete_NB_v1610_IEs.Gummei_Type_v1610Enum = null,
+    guami_type_r16: ?RRCConnectionSetupComplete_NB_v1610_IEs.Guami_Type_r16Enum = null,
     s_nssai_list_r16: ?[]root.S_NSSAI_r15 = null,
-    ng_u_data_transfer_r16: ?RRCConnectionSetupComplete_NB_v1610_IEs_Ng_U_DataTransfer_r16 = null,
-    up_c_io_t_5_gs_optimisation_r16: ?RRCConnectionSetupComplete_NB_v1610_IEs_Up_CIoT_5GS_Optimisation_r16 = null,
-    rlf_info_available_r16: ?RRCConnectionSetupComplete_NB_v1610_IEs_Rlf_InfoAvailable_r16 = null,
-    anr_info_available_r16: ?RRCConnectionSetupComplete_NB_v1610_IEs_Anr_InfoAvailable_r16 = null,
+    ng_u_data_transfer_r16: ?RRCConnectionSetupComplete_NB_v1610_IEs.Ng_U_DataTransfer_r16Enum = null,
+    up_c_io_t_5_gs_optimisation_r16: ?RRCConnectionSetupComplete_NB_v1610_IEs.Up_CIoT_5GS_Optimisation_r16Enum = null,
+    rlf_info_available_r16: ?RRCConnectionSetupComplete_NB_v1610_IEs.Rlf_InfoAvailable_r16Enum = null,
+    anr_info_available_r16: ?RRCConnectionSetupComplete_NB_v1610_IEs.Anr_InfoAvailable_r16Enum = null,
     pur_config_id_r16: ?root.PUR_ConfigID_NB_r16 = null,
     non_critical_extension: ?root.RRCConnectionSetupComplete_NB_v1710_IEs = null,
 
@@ -51,10 +50,18 @@ pub const RRCConnectionSetupComplete_NB_v1610_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -76,21 +83,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionSetupComplete_NB_v
     if (v.ng_5_g_s_tmsi_r16 != null) {
         b.setPath("RRCConnectionSetupComplete_NB_v1610_IEs.ng-5G-S-TMSI-r16");
         if (v.ng_5_g_s_tmsi_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_NG_5G_S_TMSI_r15(b, &val.*);
         }
     }
     if (v.registered_amf_r16 != null) {
         b.setPath("RRCConnectionSetupComplete_NB_v1610_IEs.registeredAMF-r16");
         if (v.registered_amf_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RegisteredAMF_r15(b, &val.*);
         }
     }
     if (v.gummei_type_v1610 != null) {
         b.setPath("RRCConnectionSetupComplete_NB_v1610_IEs.gummei-Type-v1610");
         if (v.gummei_type_v1610) |*val| {
-            runtime.ignore(val);
             const _enum_int_1343: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1343, 1);
         }
@@ -98,7 +102,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionSetupComplete_NB_v
     if (v.guami_type_r16 != null) {
         b.setPath("RRCConnectionSetupComplete_NB_v1610_IEs.guami-Type-r16");
         if (v.guami_type_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1344: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1344, 2);
         }
@@ -106,14 +109,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionSetupComplete_NB_v
     if (v.s_nssai_list_r16 != null) {
         b.setPath("RRCConnectionSetupComplete_NB_v1610_IEs.s-NSSAI-list-r16");
         if (v.s_nssai_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.S_NSSAI_r15, val.*, 1, 8, false, internal.encode_S_NSSAI_r15);
         }
     }
     if (v.ng_u_data_transfer_r16 != null) {
         b.setPath("RRCConnectionSetupComplete_NB_v1610_IEs.ng-U-DataTransfer-r16");
         if (v.ng_u_data_transfer_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1345: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1345, 1);
         }
@@ -121,7 +122,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionSetupComplete_NB_v
     if (v.up_c_io_t_5_gs_optimisation_r16 != null) {
         b.setPath("RRCConnectionSetupComplete_NB_v1610_IEs.up-CIoT-5GS-Optimisation-r16");
         if (v.up_c_io_t_5_gs_optimisation_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1346: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1346, 1);
         }
@@ -129,7 +129,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionSetupComplete_NB_v
     if (v.rlf_info_available_r16 != null) {
         b.setPath("RRCConnectionSetupComplete_NB_v1610_IEs.rlf-InfoAvailable-r16");
         if (v.rlf_info_available_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1347: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1347, 1);
         }
@@ -137,7 +136,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionSetupComplete_NB_v
     if (v.anr_info_available_r16 != null) {
         b.setPath("RRCConnectionSetupComplete_NB_v1610_IEs.anr-InfoAvailable-r16");
         if (v.anr_info_available_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1348: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1348, 1);
         }
@@ -145,14 +143,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionSetupComplete_NB_v
     if (v.pur_config_id_r16 != null) {
         b.setPath("RRCConnectionSetupComplete_NB_v1610_IEs.pur-ConfigID-r16");
         if (v.pur_config_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUR_ConfigID_NB_r16(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCConnectionSetupComplete_NB_v1610_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_RRCConnectionSetupComplete_NB_v1710_IEs(b, &val.*);
         }
     }
@@ -246,5 +242,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionSetupComplete_
 
 pub fn validateImpl(v: *const RRCConnectionSetupComplete_NB_v1610_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

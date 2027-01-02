@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MBMS_ROM_Info_r16_Mbms_ROM_SubcarrierSpacing_r16 = enum(i64) { k_hz2dot5 = 0, k_hz0dot37 = 1, };
-pub const MBMS_ROM_Info_r16_Mbms_Bandwidth_r16 = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, };
-
 // MBMS_ROM_Info_r16 is a SEQUENCE type
 pub const MBMS_ROM_Info_r16 = struct {
+    pub const Mbms_ROM_SubcarrierSpacing_r16Enum = enum(i64) { k_hz2dot5 = 0, k_hz0dot37 = 1, };
+    pub const Mbms_Bandwidth_r16Enum = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, };
     mbms_rom_freq_r16: root.ARFCN_ValueEUTRA_r9 = 0,
-    mbms_rom_subcarrier_spacing_r16: MBMS_ROM_Info_r16_Mbms_ROM_SubcarrierSpacing_r16 = @as(MBMS_ROM_Info_r16_Mbms_ROM_SubcarrierSpacing_r16, .k_hz2dot5),
-    mbms_bandwidth_r16: MBMS_ROM_Info_r16_Mbms_Bandwidth_r16 = @as(MBMS_ROM_Info_r16_Mbms_Bandwidth_r16, .n6),
+    mbms_rom_subcarrier_spacing_r16: MBMS_ROM_Info_r16.Mbms_ROM_SubcarrierSpacing_r16Enum = .k_hz2dot5,
+    mbms_bandwidth_r16: MBMS_ROM_Info_r16.Mbms_Bandwidth_r16Enum = .n6,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const MBMS_ROM_Info_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -77,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_ROM_Info_r16 {
 
 pub fn validateImpl(v: *const MBMS_ROM_Info_r16) runtime.Error!void {
     _ = v;
-    return;
 }

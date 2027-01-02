@@ -5,24 +5,23 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const LogicalChannelConfig_LogicalChannelSR_Mask_r9 = enum(i64) { setup = 0, };
-pub const LogicalChannelConfig_BitRateQueryProhibitTimer_r14 = enum(i64) { s0 = 0, s0dot4 = 1, s0dot8 = 2, s1dot6 = 3, s3 = 4, s6 = 5, s12 = 6, s30 = 7, };
-pub const LogicalChannelConfig_BitRateMultiplier_r16 = enum(i64) { x40 = 0, x70 = 1, x100 = 2, x200 = 3, };
-pub const LogicalChannelConfig_AllowedHARQ_Mode_r18 = enum(i64) { harq_mode_a = 0, harq_mode_b = 1, };
-
 // LogicalChannelConfig is a SEQUENCE type
 pub const LogicalChannelConfig = struct {
+    pub const LogicalChannelSR_Mask_r9Enum = enum(i64) { setup = 0, };
+    pub const BitRateQueryProhibitTimer_r14Enum = enum(i64) { s0 = 0, s0dot4 = 1, s0dot8 = 2, s1dot6 = 3, s3 = 4, s6 = 5, s12 = 6, s30 = 7, };
+    pub const BitRateMultiplier_r16Enum = enum(i64) { x40 = 0, x70 = 1, x100 = 2, x200 = 3, };
+    pub const AllowedHARQ_Mode_r18Enum = enum(i64) { harq_mode_a = 0, harq_mode_b = 1, };
     ul_specific_parameters: ?root.LogicalChannelConfig_Ul_SpecificParameters = null,
-    logical_channel_sr_mask_r9: ?LogicalChannelConfig_LogicalChannelSR_Mask_r9 = null,
+    logical_channel_sr_mask_r9: ?LogicalChannelConfig.LogicalChannelSR_Mask_r9Enum = null,
     logical_channel_sr_prohibit_r12: ?bool = null,
     laa_ul_allowed_r14: ?bool = null,
-    bit_rate_query_prohibit_timer_r14: ?LogicalChannelConfig_BitRateQueryProhibitTimer_r14 = null,
+    bit_rate_query_prohibit_timer_r14: ?LogicalChannelConfig.BitRateQueryProhibitTimer_r14Enum = null,
     allowed_tti_lengths_r15: ?root.LogicalChannelConfig_AllowedTTI_Lengths_r15 = null,
     logical_channel_sr_restriction_r15: ?root.LogicalChannelConfig_LogicalChannelSR_Restriction_r15 = null,
     channel_access_priority_r15: ?root.LogicalChannelConfig_ChannelAccessPriority_r15 = null,
     lch_cell_restriction_r15: ?runtime.BitString = null,
-    bit_rate_multiplier_r16: ?LogicalChannelConfig_BitRateMultiplier_r16 = null,
-    allowed_harq_mode_r18: ?LogicalChannelConfig_AllowedHARQ_Mode_r18 = null,
+    bit_rate_multiplier_r16: ?LogicalChannelConfig.BitRateMultiplier_r16Enum = null,
+    allowed_harq_mode_r18: ?LogicalChannelConfig.AllowedHARQ_Mode_r18Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -52,10 +51,18 @@ pub const LogicalChannelConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -79,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogicalChannelConfig) runtime.E
     if (v.ul_specific_parameters != null) {
         b.setPath("LogicalChannelConfig.ul-SpecificParameters");
         if (v.ul_specific_parameters) |*val| {
-            runtime.ignore(val);
             try internal.encode_LogicalChannelConfig_Ul_SpecificParameters(b, &val.*);
         }
     }
@@ -87,7 +93,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogicalChannelConfig) runtime.E
         var ext_count: usize = 6;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -95,8 +103,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogicalChannelConfig) runtime.E
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -109,7 +115,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogicalChannelConfig) runtime.E
             if (v.logical_channel_sr_mask_r9 != null) {
                 group_payload_0.setPath("LogicalChannelConfig.logicalChannelSR-Mask-r9");
                 if (v.logical_channel_sr_mask_r9) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_345: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_345, 1);
                 }
@@ -131,7 +136,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogicalChannelConfig) runtime.E
             if (v.logical_channel_sr_prohibit_r12 != null) {
                 group_payload_1.setPath("LogicalChannelConfig.logicalChannelSR-Prohibit-r12");
                 if (v.logical_channel_sr_prohibit_r12) |*val| {
-                    runtime.ignore(val);
                     try group_payload_1.encodeBoolean(val.*);
                 }
             }
@@ -153,14 +157,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogicalChannelConfig) runtime.E
             if (v.laa_ul_allowed_r14 != null) {
                 group_payload_2.setPath("LogicalChannelConfig.laa-UL-Allowed-r14");
                 if (v.laa_ul_allowed_r14) |*val| {
-                    runtime.ignore(val);
                     try group_payload_2.encodeBoolean(val.*);
                 }
             }
             if (v.bit_rate_query_prohibit_timer_r14 != null) {
                 group_payload_2.setPath("LogicalChannelConfig.bitRateQueryProhibitTimer-r14");
                 if (v.bit_rate_query_prohibit_timer_r14) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_346: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_346, 8);
                 }
@@ -185,28 +187,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogicalChannelConfig) runtime.E
             if (v.allowed_tti_lengths_r15 != null) {
                 group_payload_3.setPath("LogicalChannelConfig.allowedTTI-Lengths-r15");
                 if (v.allowed_tti_lengths_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_LogicalChannelConfig_AllowedTTI_Lengths_r15(group_payload_3, &val.*);
                 }
             }
             if (v.logical_channel_sr_restriction_r15 != null) {
                 group_payload_3.setPath("LogicalChannelConfig.logicalChannelSR-Restriction-r15");
                 if (v.logical_channel_sr_restriction_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_LogicalChannelConfig_LogicalChannelSR_Restriction_r15(group_payload_3, &val.*);
                 }
             }
             if (v.channel_access_priority_r15 != null) {
                 group_payload_3.setPath("LogicalChannelConfig.channelAccessPriority-r15");
                 if (v.channel_access_priority_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_LogicalChannelConfig_ChannelAccessPriority_r15(group_payload_3, &val.*);
                 }
             }
             if (v.lch_cell_restriction_r15 != null) {
                 group_payload_3.setPath("LogicalChannelConfig.lch-CellRestriction-r15");
                 if (v.lch_cell_restriction_r15) |*val| {
-                    runtime.ignore(val);
                     try group_payload_3.encodeBitString((val.*).data, 32, 32, 32);
                 }
             }
@@ -227,7 +225,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogicalChannelConfig) runtime.E
             if (v.bit_rate_multiplier_r16 != null) {
                 group_payload_4.setPath("LogicalChannelConfig.bitRateMultiplier-r16");
                 if (v.bit_rate_multiplier_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_347: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_347, 4);
                 }
@@ -249,7 +246,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogicalChannelConfig) runtime.E
             if (v.allowed_harq_mode_r18 != null) {
                 group_payload_5.setPath("LogicalChannelConfig.allowedHARQ-Mode-r18");
                 if (v.allowed_harq_mode_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_348: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_348, 2);
                 }
@@ -305,7 +301,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LogicalChannelConfig {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -410,5 +406,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LogicalChannelConfig {
 
 pub fn validateImpl(v: *const LogicalChannelConfig) runtime.Error!void {
     _ = v;
-    return;
 }

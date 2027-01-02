@@ -5,116 +5,115 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MeasAndMobParametersCommon_Ssb_RLM = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Ssb_AndCSI_RS_RLM = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_EventB_MeasAndReport = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_HandoverFDD_TDD = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Eutra_CGI_Reporting = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Nr_CGI_Reporting = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_IndependentGapConfig = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_PeriodicEUTRA_MeasAndReport = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_HandoverFR1_FR2 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_MaxNumberCSI_RS_RRM_RS_SINR = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, n96 = 5, };
-pub const MeasAndMobParametersCommon_Nr_CGI_Reporting_ENDC = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Eutra_CGI_Reporting_NEDC = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Eutra_CGI_Reporting_NRDC = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Nr_CGI_Reporting_NEDC = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Nr_CGI_Reporting_NRDC = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_ReportAddNeighMeasForPeriodic_r16 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Nr_NeedForGap_Reporting_r16 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_SupportedGapPattern_NRonly_NEDC_r16 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_MaxNumberCLI_RSSI_r16 = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, };
-pub const MeasAndMobParametersCommon_MaxNumberCLI_SRS_RSRP_r16 = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, };
-pub const MeasAndMobParametersCommon_MaxNumberPerSlotCLI_SRS_RSRP_r16 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, };
-pub const MeasAndMobParametersCommon_Mfbi_IAB_r16 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Dummy = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Nr_CGI_Reporting_NPN_r16 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_IdleInactiveEUTRA_MeasReport_r16 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_IdleInactive_ValidityArea_r16 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Eutra_AutonomousGaps_r16 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Eutra_AutonomousGaps_NEDC_r16 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Eutra_AutonomousGaps_NRDC_r16 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_PcellT312_r16 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Nr_NeedForGapNCSG_Reporting_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Eutra_NeedForGapNCSG_Reporting_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Ncsg_MeasGapPerFR_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_PreconfiguredUE_AutonomousMeasGap_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_PreconfiguredNW_ControlledMeasGap_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_HandoverFR1_FR2_2_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_HandoverFR2_1_FR2_2_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_IndependentGapConfigPRS_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Rrm_RelaxationRRC_ConnectedRedCap_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_ParallelMeasurementGap_r17 = enum(i64) { n2 = 0, };
-pub const MeasAndMobParametersCommon_CondHandoverWithSCG_NRDC_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_GNB_ID_LengthReporting_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_GNB_ID_LengthReporting_ENDC_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_GNB_ID_LengthReporting_NEDC_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_GNB_ID_LengthReporting_NRDC_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_GNB_ID_LengthReporting_NPN_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_ParallelSMTC_r17 = enum(i64) { n4 = 0, };
-pub const MeasAndMobParametersCommon_ConcurrentMeasGapEUTRA_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_ServiceLinkPropDelayDiffReporting_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersCommon_Ncsg_SymbolLevelScheduleRestrictionInter_r17 = enum(i64) { supported = 0, };
-
 // MeasAndMobParametersCommon is a SEQUENCE type
 pub const MeasAndMobParametersCommon = struct {
+    pub const Ssb_RLMEnum = enum(i64) { supported = 0, };
+    pub const Ssb_AndCSI_RS_RLMEnum = enum(i64) { supported = 0, };
+    pub const EventB_MeasAndReportEnum = enum(i64) { supported = 0, };
+    pub const HandoverFDD_TDDEnum = enum(i64) { supported = 0, };
+    pub const Eutra_CGI_ReportingEnum = enum(i64) { supported = 0, };
+    pub const Nr_CGI_ReportingEnum = enum(i64) { supported = 0, };
+    pub const IndependentGapConfigEnum = enum(i64) { supported = 0, };
+    pub const PeriodicEUTRA_MeasAndReportEnum = enum(i64) { supported = 0, };
+    pub const HandoverFR1_FR2Enum = enum(i64) { supported = 0, };
+    pub const MaxNumberCSI_RS_RRM_RS_SINREnum = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, n96 = 5, };
+    pub const Nr_CGI_Reporting_ENDCEnum = enum(i64) { supported = 0, };
+    pub const Eutra_CGI_Reporting_NEDCEnum = enum(i64) { supported = 0, };
+    pub const Eutra_CGI_Reporting_NRDCEnum = enum(i64) { supported = 0, };
+    pub const Nr_CGI_Reporting_NEDCEnum = enum(i64) { supported = 0, };
+    pub const Nr_CGI_Reporting_NRDCEnum = enum(i64) { supported = 0, };
+    pub const ReportAddNeighMeasForPeriodic_r16Enum = enum(i64) { supported = 0, };
+    pub const Nr_NeedForGap_Reporting_r16Enum = enum(i64) { supported = 0, };
+    pub const SupportedGapPattern_NRonly_NEDC_r16Enum = enum(i64) { supported = 0, };
+    pub const MaxNumberCLI_RSSI_r16Enum = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, };
+    pub const MaxNumberCLI_SRS_RSRP_r16Enum = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, };
+    pub const MaxNumberPerSlotCLI_SRS_RSRP_r16Enum = enum(i64) { n2 = 0, n4 = 1, n8 = 2, };
+    pub const Mfbi_IAB_r16Enum = enum(i64) { supported = 0, };
+    pub const DummyEnum = enum(i64) { supported = 0, };
+    pub const Nr_CGI_Reporting_NPN_r16Enum = enum(i64) { supported = 0, };
+    pub const IdleInactiveEUTRA_MeasReport_r16Enum = enum(i64) { supported = 0, };
+    pub const IdleInactive_ValidityArea_r16Enum = enum(i64) { supported = 0, };
+    pub const Eutra_AutonomousGaps_r16Enum = enum(i64) { supported = 0, };
+    pub const Eutra_AutonomousGaps_NEDC_r16Enum = enum(i64) { supported = 0, };
+    pub const Eutra_AutonomousGaps_NRDC_r16Enum = enum(i64) { supported = 0, };
+    pub const PcellT312_r16Enum = enum(i64) { supported = 0, };
+    pub const Nr_NeedForGapNCSG_Reporting_r17Enum = enum(i64) { supported = 0, };
+    pub const Eutra_NeedForGapNCSG_Reporting_r17Enum = enum(i64) { supported = 0, };
+    pub const Ncsg_MeasGapPerFR_r17Enum = enum(i64) { supported = 0, };
+    pub const PreconfiguredUE_AutonomousMeasGap_r17Enum = enum(i64) { supported = 0, };
+    pub const PreconfiguredNW_ControlledMeasGap_r17Enum = enum(i64) { supported = 0, };
+    pub const HandoverFR1_FR2_2_r17Enum = enum(i64) { supported = 0, };
+    pub const HandoverFR2_1_FR2_2_r17Enum = enum(i64) { supported = 0, };
+    pub const IndependentGapConfigPRS_r17Enum = enum(i64) { supported = 0, };
+    pub const Rrm_RelaxationRRC_ConnectedRedCap_r17Enum = enum(i64) { supported = 0, };
+    pub const ParallelMeasurementGap_r17Enum = enum(i64) { n2 = 0, };
+    pub const CondHandoverWithSCG_NRDC_r17Enum = enum(i64) { supported = 0, };
+    pub const GNB_ID_LengthReporting_r17Enum = enum(i64) { supported = 0, };
+    pub const GNB_ID_LengthReporting_ENDC_r17Enum = enum(i64) { supported = 0, };
+    pub const GNB_ID_LengthReporting_NEDC_r17Enum = enum(i64) { supported = 0, };
+    pub const GNB_ID_LengthReporting_NRDC_r17Enum = enum(i64) { supported = 0, };
+    pub const GNB_ID_LengthReporting_NPN_r17Enum = enum(i64) { supported = 0, };
+    pub const ParallelSMTC_r17Enum = enum(i64) { n4 = 0, };
+    pub const ConcurrentMeasGapEUTRA_r17Enum = enum(i64) { supported = 0, };
+    pub const ServiceLinkPropDelayDiffReporting_r17Enum = enum(i64) { supported = 0, };
+    pub const Ncsg_SymbolLevelScheduleRestrictionInter_r17Enum = enum(i64) { supported = 0, };
     supported_gap_pattern: ?runtime.BitString = null,
-    ssb_rlm: ?MeasAndMobParametersCommon_Ssb_RLM = null,
-    ssb_and_csi_rs_rlm: ?MeasAndMobParametersCommon_Ssb_AndCSI_RS_RLM = null,
-    event_b_meas_and_report: ?MeasAndMobParametersCommon_EventB_MeasAndReport = null,
-    handover_fdd_tdd: ?MeasAndMobParametersCommon_HandoverFDD_TDD = null,
-    eutra_cgi_reporting: ?MeasAndMobParametersCommon_Eutra_CGI_Reporting = null,
-    nr_cgi_reporting: ?MeasAndMobParametersCommon_Nr_CGI_Reporting = null,
-    independent_gap_config: ?MeasAndMobParametersCommon_IndependentGapConfig = null,
-    periodic_eutra_meas_and_report: ?MeasAndMobParametersCommon_PeriodicEUTRA_MeasAndReport = null,
-    handover_fr1_fr2: ?MeasAndMobParametersCommon_HandoverFR1_FR2 = null,
-    max_number_csi_rs_rrm_rs_sinr: ?MeasAndMobParametersCommon_MaxNumberCSI_RS_RRM_RS_SINR = null,
-    nr_cgi_reporting_endc: ?MeasAndMobParametersCommon_Nr_CGI_Reporting_ENDC = null,
-    eutra_cgi_reporting_nedc: ?MeasAndMobParametersCommon_Eutra_CGI_Reporting_NEDC = null,
-    eutra_cgi_reporting_nrdc: ?MeasAndMobParametersCommon_Eutra_CGI_Reporting_NRDC = null,
-    nr_cgi_reporting_nedc: ?MeasAndMobParametersCommon_Nr_CGI_Reporting_NEDC = null,
-    nr_cgi_reporting_nrdc: ?MeasAndMobParametersCommon_Nr_CGI_Reporting_NRDC = null,
-    report_add_neigh_meas_for_periodic_r16: ?MeasAndMobParametersCommon_ReportAddNeighMeasForPeriodic_r16 = null,
+    ssb_rlm: ?MeasAndMobParametersCommon.Ssb_RLMEnum = null,
+    ssb_and_csi_rs_rlm: ?MeasAndMobParametersCommon.Ssb_AndCSI_RS_RLMEnum = null,
+    event_b_meas_and_report: ?MeasAndMobParametersCommon.EventB_MeasAndReportEnum = null,
+    handover_fdd_tdd: ?MeasAndMobParametersCommon.HandoverFDD_TDDEnum = null,
+    eutra_cgi_reporting: ?MeasAndMobParametersCommon.Eutra_CGI_ReportingEnum = null,
+    nr_cgi_reporting: ?MeasAndMobParametersCommon.Nr_CGI_ReportingEnum = null,
+    independent_gap_config: ?MeasAndMobParametersCommon.IndependentGapConfigEnum = null,
+    periodic_eutra_meas_and_report: ?MeasAndMobParametersCommon.PeriodicEUTRA_MeasAndReportEnum = null,
+    handover_fr1_fr2: ?MeasAndMobParametersCommon.HandoverFR1_FR2Enum = null,
+    max_number_csi_rs_rrm_rs_sinr: ?MeasAndMobParametersCommon.MaxNumberCSI_RS_RRM_RS_SINREnum = null,
+    nr_cgi_reporting_endc: ?MeasAndMobParametersCommon.Nr_CGI_Reporting_ENDCEnum = null,
+    eutra_cgi_reporting_nedc: ?MeasAndMobParametersCommon.Eutra_CGI_Reporting_NEDCEnum = null,
+    eutra_cgi_reporting_nrdc: ?MeasAndMobParametersCommon.Eutra_CGI_Reporting_NRDCEnum = null,
+    nr_cgi_reporting_nedc: ?MeasAndMobParametersCommon.Nr_CGI_Reporting_NEDCEnum = null,
+    nr_cgi_reporting_nrdc: ?MeasAndMobParametersCommon.Nr_CGI_Reporting_NRDCEnum = null,
+    report_add_neigh_meas_for_periodic_r16: ?MeasAndMobParametersCommon.ReportAddNeighMeasForPeriodic_r16Enum = null,
     cond_handover_parameters_common_r16: ?root.MeasAndMobParametersCommon_CondHandoverParametersCommon_r16 = null,
-    nr_need_for_gap_reporting_r16: ?MeasAndMobParametersCommon_Nr_NeedForGap_Reporting_r16 = null,
+    nr_need_for_gap_reporting_r16: ?MeasAndMobParametersCommon.Nr_NeedForGap_Reporting_r16Enum = null,
     supported_gap_pattern_n_ronly_r16: ?runtime.BitString = null,
-    supported_gap_pattern_n_ronly_nedc_r16: ?MeasAndMobParametersCommon_SupportedGapPattern_NRonly_NEDC_r16 = null,
-    max_number_cli_rssi_r16: ?MeasAndMobParametersCommon_MaxNumberCLI_RSSI_r16 = null,
-    max_number_cli_srs_rsrp_r16: ?MeasAndMobParametersCommon_MaxNumberCLI_SRS_RSRP_r16 = null,
-    max_number_per_slot_cli_srs_rsrp_r16: ?MeasAndMobParametersCommon_MaxNumberPerSlotCLI_SRS_RSRP_r16 = null,
-    mfbi_iab_r16: ?MeasAndMobParametersCommon_Mfbi_IAB_r16 = null,
-    dummy: ?MeasAndMobParametersCommon_Dummy = null,
-    nr_cgi_reporting_npn_r16: ?MeasAndMobParametersCommon_Nr_CGI_Reporting_NPN_r16 = null,
-    idle_inactive_eutra_meas_report_r16: ?MeasAndMobParametersCommon_IdleInactiveEUTRA_MeasReport_r16 = null,
-    idle_inactive_validity_area_r16: ?MeasAndMobParametersCommon_IdleInactive_ValidityArea_r16 = null,
-    eutra_autonomous_gaps_r16: ?MeasAndMobParametersCommon_Eutra_AutonomousGaps_r16 = null,
-    eutra_autonomous_gaps_nedc_r16: ?MeasAndMobParametersCommon_Eutra_AutonomousGaps_NEDC_r16 = null,
-    eutra_autonomous_gaps_nrdc_r16: ?MeasAndMobParametersCommon_Eutra_AutonomousGaps_NRDC_r16 = null,
-    pcell_t312_r16: ?MeasAndMobParametersCommon_PcellT312_r16 = null,
+    supported_gap_pattern_n_ronly_nedc_r16: ?MeasAndMobParametersCommon.SupportedGapPattern_NRonly_NEDC_r16Enum = null,
+    max_number_cli_rssi_r16: ?MeasAndMobParametersCommon.MaxNumberCLI_RSSI_r16Enum = null,
+    max_number_cli_srs_rsrp_r16: ?MeasAndMobParametersCommon.MaxNumberCLI_SRS_RSRP_r16Enum = null,
+    max_number_per_slot_cli_srs_rsrp_r16: ?MeasAndMobParametersCommon.MaxNumberPerSlotCLI_SRS_RSRP_r16Enum = null,
+    mfbi_iab_r16: ?MeasAndMobParametersCommon.Mfbi_IAB_r16Enum = null,
+    dummy: ?MeasAndMobParametersCommon.DummyEnum = null,
+    nr_cgi_reporting_npn_r16: ?MeasAndMobParametersCommon.Nr_CGI_Reporting_NPN_r16Enum = null,
+    idle_inactive_eutra_meas_report_r16: ?MeasAndMobParametersCommon.IdleInactiveEUTRA_MeasReport_r16Enum = null,
+    idle_inactive_validity_area_r16: ?MeasAndMobParametersCommon.IdleInactive_ValidityArea_r16Enum = null,
+    eutra_autonomous_gaps_r16: ?MeasAndMobParametersCommon.Eutra_AutonomousGaps_r16Enum = null,
+    eutra_autonomous_gaps_nedc_r16: ?MeasAndMobParametersCommon.Eutra_AutonomousGaps_NEDC_r16Enum = null,
+    eutra_autonomous_gaps_nrdc_r16: ?MeasAndMobParametersCommon.Eutra_AutonomousGaps_NRDC_r16Enum = null,
+    pcell_t312_r16: ?MeasAndMobParametersCommon.PcellT312_r16Enum = null,
     supported_gap_pattern_r16: ?runtime.BitString = null,
     concurrent_meas_gap_r17: ?root.MeasAndMobParametersCommon_ConcurrentMeasGap_r17 = null,
-    nr_need_for_gap_ncsg_reporting_r17: ?MeasAndMobParametersCommon_Nr_NeedForGapNCSG_Reporting_r17 = null,
-    eutra_need_for_gap_ncsg_reporting_r17: ?MeasAndMobParametersCommon_Eutra_NeedForGapNCSG_Reporting_r17 = null,
-    ncsg_meas_gap_per_fr_r17: ?MeasAndMobParametersCommon_Ncsg_MeasGapPerFR_r17 = null,
+    nr_need_for_gap_ncsg_reporting_r17: ?MeasAndMobParametersCommon.Nr_NeedForGapNCSG_Reporting_r17Enum = null,
+    eutra_need_for_gap_ncsg_reporting_r17: ?MeasAndMobParametersCommon.Eutra_NeedForGapNCSG_Reporting_r17Enum = null,
+    ncsg_meas_gap_per_fr_r17: ?MeasAndMobParametersCommon.Ncsg_MeasGapPerFR_r17Enum = null,
     ncsg_meas_gap_patterns_r17: ?runtime.BitString = null,
     ncsg_meas_gap_nr_patterns_r17: ?runtime.BitString = null,
-    preconfigured_ue_autonomous_meas_gap_r17: ?MeasAndMobParametersCommon_PreconfiguredUE_AutonomousMeasGap_r17 = null,
-    preconfigured_nw_controlled_meas_gap_r17: ?MeasAndMobParametersCommon_PreconfiguredNW_ControlledMeasGap_r17 = null,
-    handover_fr1_fr2_2_r17: ?MeasAndMobParametersCommon_HandoverFR1_FR2_2_r17 = null,
-    handover_fr2_1_fr2_2_r17: ?MeasAndMobParametersCommon_HandoverFR2_1_FR2_2_r17 = null,
-    independent_gap_config_prs_r17: ?MeasAndMobParametersCommon_IndependentGapConfigPRS_r17 = null,
-    rrm_relaxation_rrc_connected_red_cap_r17: ?MeasAndMobParametersCommon_Rrm_RelaxationRRC_ConnectedRedCap_r17 = null,
-    parallel_measurement_gap_r17: ?MeasAndMobParametersCommon_ParallelMeasurementGap_r17 = null,
-    cond_handover_with_scg_nrdc_r17: ?MeasAndMobParametersCommon_CondHandoverWithSCG_NRDC_r17 = null,
-    gnb_id_length_reporting_r17: ?MeasAndMobParametersCommon_GNB_ID_LengthReporting_r17 = null,
-    gnb_id_length_reporting_endc_r17: ?MeasAndMobParametersCommon_GNB_ID_LengthReporting_ENDC_r17 = null,
-    gnb_id_length_reporting_nedc_r17: ?MeasAndMobParametersCommon_GNB_ID_LengthReporting_NEDC_r17 = null,
-    gnb_id_length_reporting_nrdc_r17: ?MeasAndMobParametersCommon_GNB_ID_LengthReporting_NRDC_r17 = null,
-    gnb_id_length_reporting_npn_r17: ?MeasAndMobParametersCommon_GNB_ID_LengthReporting_NPN_r17 = null,
-    parallel_smtc_r17: ?MeasAndMobParametersCommon_ParallelSMTC_r17 = null,
-    concurrent_meas_gap_eutra_r17: ?MeasAndMobParametersCommon_ConcurrentMeasGapEUTRA_r17 = null,
-    service_link_prop_delay_diff_reporting_r17: ?MeasAndMobParametersCommon_ServiceLinkPropDelayDiffReporting_r17 = null,
-    ncsg_symbol_level_schedule_restriction_inter_r17: ?MeasAndMobParametersCommon_Ncsg_SymbolLevelScheduleRestrictionInter_r17 = null,
+    preconfigured_ue_autonomous_meas_gap_r17: ?MeasAndMobParametersCommon.PreconfiguredUE_AutonomousMeasGap_r17Enum = null,
+    preconfigured_nw_controlled_meas_gap_r17: ?MeasAndMobParametersCommon.PreconfiguredNW_ControlledMeasGap_r17Enum = null,
+    handover_fr1_fr2_2_r17: ?MeasAndMobParametersCommon.HandoverFR1_FR2_2_r17Enum = null,
+    handover_fr2_1_fr2_2_r17: ?MeasAndMobParametersCommon.HandoverFR2_1_FR2_2_r17Enum = null,
+    independent_gap_config_prs_r17: ?MeasAndMobParametersCommon.IndependentGapConfigPRS_r17Enum = null,
+    rrm_relaxation_rrc_connected_red_cap_r17: ?MeasAndMobParametersCommon.Rrm_RelaxationRRC_ConnectedRedCap_r17Enum = null,
+    parallel_measurement_gap_r17: ?MeasAndMobParametersCommon.ParallelMeasurementGap_r17Enum = null,
+    cond_handover_with_scg_nrdc_r17: ?MeasAndMobParametersCommon.CondHandoverWithSCG_NRDC_r17Enum = null,
+    gnb_id_length_reporting_r17: ?MeasAndMobParametersCommon.GNB_ID_LengthReporting_r17Enum = null,
+    gnb_id_length_reporting_endc_r17: ?MeasAndMobParametersCommon.GNB_ID_LengthReporting_ENDC_r17Enum = null,
+    gnb_id_length_reporting_nedc_r17: ?MeasAndMobParametersCommon.GNB_ID_LengthReporting_NEDC_r17Enum = null,
+    gnb_id_length_reporting_nrdc_r17: ?MeasAndMobParametersCommon.GNB_ID_LengthReporting_NRDC_r17Enum = null,
+    gnb_id_length_reporting_npn_r17: ?MeasAndMobParametersCommon.GNB_ID_LengthReporting_NPN_r17Enum = null,
+    parallel_smtc_r17: ?MeasAndMobParametersCommon.ParallelSMTC_r17Enum = null,
+    concurrent_meas_gap_eutra_r17: ?MeasAndMobParametersCommon.ConcurrentMeasGapEUTRA_r17Enum = null,
+    service_link_prop_delay_diff_reporting_r17: ?MeasAndMobParametersCommon.ServiceLinkPropDelayDiffReporting_r17Enum = null,
+    ncsg_symbol_level_schedule_restriction_inter_r17: ?MeasAndMobParametersCommon.Ncsg_SymbolLevelScheduleRestrictionInter_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -144,10 +143,18 @@ pub const MeasAndMobParametersCommon = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -217,14 +224,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
     if (v.supported_gap_pattern != null) {
         b.setPath("MeasAndMobParametersCommon.supportedGapPattern");
         if (v.supported_gap_pattern) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 22, 22, 22);
         }
     }
     if (v.ssb_rlm != null) {
         b.setPath("MeasAndMobParametersCommon.ssb-RLM");
         if (v.ssb_rlm) |*val| {
-            runtime.ignore(val);
             const _enum_int_1040: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1040, 1);
         }
@@ -232,7 +237,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
     if (v.ssb_and_csi_rs_rlm != null) {
         b.setPath("MeasAndMobParametersCommon.ssb-AndCSI-RS-RLM");
         if (v.ssb_and_csi_rs_rlm) |*val| {
-            runtime.ignore(val);
             const _enum_int_1041: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1041, 1);
         }
@@ -241,7 +245,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
         var ext_count: usize = 7;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -249,8 +255,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -266,7 +270,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.event_b_meas_and_report != null) {
                 group_payload_0.setPath("MeasAndMobParametersCommon.eventB-MeasAndReport");
                 if (v.event_b_meas_and_report) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1042: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1042, 1);
                 }
@@ -274,7 +277,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.handover_fdd_tdd != null) {
                 group_payload_0.setPath("MeasAndMobParametersCommon.handoverFDD-TDD");
                 if (v.handover_fdd_tdd) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1043: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1043, 1);
                 }
@@ -282,7 +284,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.eutra_cgi_reporting != null) {
                 group_payload_0.setPath("MeasAndMobParametersCommon.eutra-CGI-Reporting");
                 if (v.eutra_cgi_reporting) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1044: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1044, 1);
                 }
@@ -290,7 +291,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.nr_cgi_reporting != null) {
                 group_payload_0.setPath("MeasAndMobParametersCommon.nr-CGI-Reporting");
                 if (v.nr_cgi_reporting) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1045: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1045, 1);
                 }
@@ -315,7 +315,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.independent_gap_config != null) {
                 group_payload_1.setPath("MeasAndMobParametersCommon.independentGapConfig");
                 if (v.independent_gap_config) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1046: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1046, 1);
                 }
@@ -323,7 +322,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.periodic_eutra_meas_and_report != null) {
                 group_payload_1.setPath("MeasAndMobParametersCommon.periodicEUTRA-MeasAndReport");
                 if (v.periodic_eutra_meas_and_report) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1047: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1047, 1);
                 }
@@ -331,7 +329,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.handover_fr1_fr2 != null) {
                 group_payload_1.setPath("MeasAndMobParametersCommon.handoverFR1-FR2");
                 if (v.handover_fr1_fr2) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1048: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1048, 1);
                 }
@@ -339,7 +336,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.max_number_csi_rs_rrm_rs_sinr != null) {
                 group_payload_1.setPath("MeasAndMobParametersCommon.maxNumberCSI-RS-RRM-RS-SINR");
                 if (v.max_number_csi_rs_rrm_rs_sinr) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1049: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1049, 6);
                 }
@@ -361,7 +357,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.nr_cgi_reporting_endc != null) {
                 group_payload_2.setPath("MeasAndMobParametersCommon.nr-CGI-Reporting-ENDC");
                 if (v.nr_cgi_reporting_endc) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1050: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1050, 1);
                 }
@@ -386,7 +381,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.eutra_cgi_reporting_nedc != null) {
                 group_payload_3.setPath("MeasAndMobParametersCommon.eutra-CGI-Reporting-NEDC");
                 if (v.eutra_cgi_reporting_nedc) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1051: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_1051, 1);
                 }
@@ -394,7 +388,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.eutra_cgi_reporting_nrdc != null) {
                 group_payload_3.setPath("MeasAndMobParametersCommon.eutra-CGI-Reporting-NRDC");
                 if (v.eutra_cgi_reporting_nrdc) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1052: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_1052, 1);
                 }
@@ -402,7 +395,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.nr_cgi_reporting_nedc != null) {
                 group_payload_3.setPath("MeasAndMobParametersCommon.nr-CGI-Reporting-NEDC");
                 if (v.nr_cgi_reporting_nedc) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1053: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_1053, 1);
                 }
@@ -410,7 +402,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.nr_cgi_reporting_nrdc != null) {
                 group_payload_3.setPath("MeasAndMobParametersCommon.nr-CGI-Reporting-NRDC");
                 if (v.nr_cgi_reporting_nrdc) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1054: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_1054, 1);
                 }
@@ -449,7 +440,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.report_add_neigh_meas_for_periodic_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.reportAddNeighMeasForPeriodic-r16");
                 if (v.report_add_neigh_meas_for_periodic_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1055: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1055, 1);
                 }
@@ -457,14 +447,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.cond_handover_parameters_common_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.condHandoverParametersCommon-r16");
                 if (v.cond_handover_parameters_common_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasAndMobParametersCommon_CondHandoverParametersCommon_r16(group_payload_4, &val.*);
                 }
             }
             if (v.nr_need_for_gap_reporting_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.nr-NeedForGap-Reporting-r16");
                 if (v.nr_need_for_gap_reporting_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1056: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1056, 1);
                 }
@@ -472,14 +460,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.supported_gap_pattern_n_ronly_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.supportedGapPattern-NRonly-r16");
                 if (v.supported_gap_pattern_n_ronly_r16) |*val| {
-                    runtime.ignore(val);
                     try group_payload_4.encodeBitString((val.*).data, 10, 10, 10);
                 }
             }
             if (v.supported_gap_pattern_n_ronly_nedc_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.supportedGapPattern-NRonly-NEDC-r16");
                 if (v.supported_gap_pattern_n_ronly_nedc_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1057: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1057, 1);
                 }
@@ -487,7 +473,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.max_number_cli_rssi_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.maxNumberCLI-RSSI-r16");
                 if (v.max_number_cli_rssi_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1058: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1058, 4);
                 }
@@ -495,7 +480,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.max_number_cli_srs_rsrp_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.maxNumberCLI-SRS-RSRP-r16");
                 if (v.max_number_cli_srs_rsrp_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1059: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1059, 4);
                 }
@@ -503,7 +487,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.max_number_per_slot_cli_srs_rsrp_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.maxNumberPerSlotCLI-SRS-RSRP-r16");
                 if (v.max_number_per_slot_cli_srs_rsrp_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1060: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1060, 3);
                 }
@@ -511,7 +494,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.mfbi_iab_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.mfbi-IAB-r16");
                 if (v.mfbi_iab_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1061: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1061, 1);
                 }
@@ -519,7 +501,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.dummy != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.dummy");
                 if (v.dummy) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1062: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1062, 1);
                 }
@@ -527,7 +508,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.nr_cgi_reporting_npn_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.nr-CGI-Reporting-NPN-r16");
                 if (v.nr_cgi_reporting_npn_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1063: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1063, 1);
                 }
@@ -535,7 +515,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.idle_inactive_eutra_meas_report_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.idleInactiveEUTRA-MeasReport-r16");
                 if (v.idle_inactive_eutra_meas_report_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1064: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1064, 1);
                 }
@@ -543,7 +522,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.idle_inactive_validity_area_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.idleInactive-ValidityArea-r16");
                 if (v.idle_inactive_validity_area_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1065: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1065, 1);
                 }
@@ -551,7 +529,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.eutra_autonomous_gaps_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.eutra-AutonomousGaps-r16");
                 if (v.eutra_autonomous_gaps_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1066: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1066, 1);
                 }
@@ -559,7 +536,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.eutra_autonomous_gaps_nedc_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.eutra-AutonomousGaps-NEDC-r16");
                 if (v.eutra_autonomous_gaps_nedc_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1067: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1067, 1);
                 }
@@ -567,7 +543,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.eutra_autonomous_gaps_nrdc_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.eutra-AutonomousGaps-NRDC-r16");
                 if (v.eutra_autonomous_gaps_nrdc_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1068: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1068, 1);
                 }
@@ -575,7 +550,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.pcell_t312_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.pcellT312-r16");
                 if (v.pcell_t312_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1069: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1069, 1);
                 }
@@ -583,7 +557,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.supported_gap_pattern_r16 != null) {
                 group_payload_4.setPath("MeasAndMobParametersCommon.supportedGapPattern-r16");
                 if (v.supported_gap_pattern_r16) |*val| {
-                    runtime.ignore(val);
                     try group_payload_4.encodeBitString((val.*).data, 2, 2, 2);
                 }
             }
@@ -622,14 +595,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.concurrent_meas_gap_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.concurrentMeasGap-r17");
                 if (v.concurrent_meas_gap_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasAndMobParametersCommon_ConcurrentMeasGap_r17(group_payload_5, &val.*);
                 }
             }
             if (v.nr_need_for_gap_ncsg_reporting_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.nr-NeedForGapNCSG-Reporting-r17");
                 if (v.nr_need_for_gap_ncsg_reporting_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1070: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1070, 1);
                 }
@@ -637,7 +608,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.eutra_need_for_gap_ncsg_reporting_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.eutra-NeedForGapNCSG-Reporting-r17");
                 if (v.eutra_need_for_gap_ncsg_reporting_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1071: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1071, 1);
                 }
@@ -645,7 +615,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.ncsg_meas_gap_per_fr_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.ncsg-MeasGapPerFR-r17");
                 if (v.ncsg_meas_gap_per_fr_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1072: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1072, 1);
                 }
@@ -653,21 +622,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.ncsg_meas_gap_patterns_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.ncsg-MeasGapPatterns-r17");
                 if (v.ncsg_meas_gap_patterns_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_5.encodeBitString((val.*).data, 24, 24, 24);
                 }
             }
             if (v.ncsg_meas_gap_nr_patterns_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.ncsg-MeasGapNR-Patterns-r17");
                 if (v.ncsg_meas_gap_nr_patterns_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_5.encodeBitString((val.*).data, 24, 24, 24);
                 }
             }
             if (v.preconfigured_ue_autonomous_meas_gap_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.preconfiguredUE-AutonomousMeasGap-r17");
                 if (v.preconfigured_ue_autonomous_meas_gap_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1073: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1073, 1);
                 }
@@ -675,7 +641,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.preconfigured_nw_controlled_meas_gap_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.preconfiguredNW-ControlledMeasGap-r17");
                 if (v.preconfigured_nw_controlled_meas_gap_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1074: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1074, 1);
                 }
@@ -683,7 +648,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.handover_fr1_fr2_2_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.handoverFR1-FR2-2-r17");
                 if (v.handover_fr1_fr2_2_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1075: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1075, 1);
                 }
@@ -691,7 +655,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.handover_fr2_1_fr2_2_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.handoverFR2-1-FR2-2-r17");
                 if (v.handover_fr2_1_fr2_2_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1076: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1076, 1);
                 }
@@ -699,7 +662,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.independent_gap_config_prs_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.independentGapConfigPRS-r17");
                 if (v.independent_gap_config_prs_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1077: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1077, 1);
                 }
@@ -707,7 +669,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.rrm_relaxation_rrc_connected_red_cap_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.rrm-RelaxationRRC-ConnectedRedCap-r17");
                 if (v.rrm_relaxation_rrc_connected_red_cap_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1078: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1078, 1);
                 }
@@ -715,7 +676,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.parallel_measurement_gap_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.parallelMeasurementGap-r17");
                 if (v.parallel_measurement_gap_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1079: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1079, 1);
                 }
@@ -723,7 +683,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.cond_handover_with_scg_nrdc_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.condHandoverWithSCG-NRDC-r17");
                 if (v.cond_handover_with_scg_nrdc_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1080: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1080, 1);
                 }
@@ -731,7 +690,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.gnb_id_length_reporting_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.gNB-ID-LengthReporting-r17");
                 if (v.gnb_id_length_reporting_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1081: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1081, 1);
                 }
@@ -739,7 +697,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.gnb_id_length_reporting_endc_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.gNB-ID-LengthReporting-ENDC-r17");
                 if (v.gnb_id_length_reporting_endc_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1082: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1082, 1);
                 }
@@ -747,7 +704,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.gnb_id_length_reporting_nedc_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.gNB-ID-LengthReporting-NEDC-r17");
                 if (v.gnb_id_length_reporting_nedc_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1083: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1083, 1);
                 }
@@ -755,7 +711,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.gnb_id_length_reporting_nrdc_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.gNB-ID-LengthReporting-NRDC-r17");
                 if (v.gnb_id_length_reporting_nrdc_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1084: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1084, 1);
                 }
@@ -763,7 +718,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.gnb_id_length_reporting_npn_r17 != null) {
                 group_payload_5.setPath("MeasAndMobParametersCommon.gNB-ID-LengthReporting-NPN-r17");
                 if (v.gnb_id_length_reporting_npn_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1085: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1085, 1);
                 }
@@ -788,7 +742,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.parallel_smtc_r17 != null) {
                 group_payload_6.setPath("MeasAndMobParametersCommon.parallelSMTC-r17");
                 if (v.parallel_smtc_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1086: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1086, 1);
                 }
@@ -796,7 +749,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.concurrent_meas_gap_eutra_r17 != null) {
                 group_payload_6.setPath("MeasAndMobParametersCommon.concurrentMeasGapEUTRA-r17");
                 if (v.concurrent_meas_gap_eutra_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1087: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1087, 1);
                 }
@@ -804,7 +756,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.service_link_prop_delay_diff_reporting_r17 != null) {
                 group_payload_6.setPath("MeasAndMobParametersCommon.serviceLinkPropDelayDiffReporting-r17");
                 if (v.service_link_prop_delay_diff_reporting_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1088: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1088, 1);
                 }
@@ -812,7 +763,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon) run
             if (v.ncsg_symbol_level_schedule_restriction_inter_r17 != null) {
                 group_payload_6.setPath("MeasAndMobParametersCommon.ncsg-SymbolLevelScheduleRestrictionInter-r17");
                 if (v.ncsg_symbol_level_schedule_restriction_inter_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1089: i64 = @intFromEnum(val.*);
                     try group_payload_6.encodeEnumerated(_enum_int_1089, 1);
                 }
@@ -926,7 +876,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersCommon 
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -1341,5 +1291,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersCommon 
 
 pub fn validateImpl(v: *const MeasAndMobParametersCommon) runtime.Error!void {
     _ = v;
-    return;
 }

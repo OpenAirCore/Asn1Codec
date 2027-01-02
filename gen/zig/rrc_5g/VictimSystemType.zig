@@ -3,23 +3,21 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const VictimSystemType_Gps = enum(i64) { true = 0, };
-pub const VictimSystemType_Glonass = enum(i64) { true = 0, };
-pub const VictimSystemType_Bds = enum(i64) { true = 0, };
-pub const VictimSystemType_Galileo = enum(i64) { true = 0, };
-pub const VictimSystemType_Wlan = enum(i64) { true = 0, };
-pub const VictimSystemType_Bluetooth = enum(i64) { true = 0, };
 
 // VictimSystemType is a SEQUENCE type
 pub const VictimSystemType = struct {
-    gps: ?VictimSystemType_Gps = null,
-    glonass: ?VictimSystemType_Glonass = null,
-    bds: ?VictimSystemType_Bds = null,
-    galileo: ?VictimSystemType_Galileo = null,
-    wlan: ?VictimSystemType_Wlan = null,
-    bluetooth: ?VictimSystemType_Bluetooth = null,
+    pub const GpsEnum = enum(i64) { true = 0, };
+    pub const GlonassEnum = enum(i64) { true = 0, };
+    pub const BdsEnum = enum(i64) { true = 0, };
+    pub const GalileoEnum = enum(i64) { true = 0, };
+    pub const WlanEnum = enum(i64) { true = 0, };
+    pub const BluetoothEnum = enum(i64) { true = 0, };
+    gps: ?VictimSystemType.GpsEnum = null,
+    glonass: ?VictimSystemType.GlonassEnum = null,
+    bds: ?VictimSystemType.BdsEnum = null,
+    galileo: ?VictimSystemType.GalileoEnum = null,
+    wlan: ?VictimSystemType.WlanEnum = null,
+    bluetooth: ?VictimSystemType.BluetoothEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -46,10 +44,18 @@ pub const VictimSystemType = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VictimSystemType) runtime.Error
     if (v.gps != null) {
         b.setPath("VictimSystemType.gps");
         if (v.gps) |*val| {
-            runtime.ignore(val);
             const _enum_int_1934: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1934, 1);
         }
@@ -74,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VictimSystemType) runtime.Error
     if (v.glonass != null) {
         b.setPath("VictimSystemType.glonass");
         if (v.glonass) |*val| {
-            runtime.ignore(val);
             const _enum_int_1935: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1935, 1);
         }
@@ -82,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VictimSystemType) runtime.Error
     if (v.bds != null) {
         b.setPath("VictimSystemType.bds");
         if (v.bds) |*val| {
-            runtime.ignore(val);
             const _enum_int_1936: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1936, 1);
         }
@@ -90,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VictimSystemType) runtime.Error
     if (v.galileo != null) {
         b.setPath("VictimSystemType.galileo");
         if (v.galileo) |*val| {
-            runtime.ignore(val);
             const _enum_int_1937: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1937, 1);
         }
@@ -98,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VictimSystemType) runtime.Error
     if (v.wlan != null) {
         b.setPath("VictimSystemType.wlan");
         if (v.wlan) |*val| {
-            runtime.ignore(val);
             const _enum_int_1938: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1938, 1);
         }
@@ -106,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VictimSystemType) runtime.Error
     if (v.bluetooth != null) {
         b.setPath("VictimSystemType.bluetooth");
         if (v.bluetooth) |*val| {
-            runtime.ignore(val);
             const _enum_int_1939: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1939, 1);
         }
@@ -166,5 +166,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VictimSystemType {
 
 pub fn validateImpl(v: *const VictimSystemType) runtime.Error!void {
     _ = v;
-    return;
 }

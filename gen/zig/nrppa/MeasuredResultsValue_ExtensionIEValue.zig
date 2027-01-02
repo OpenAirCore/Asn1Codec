@@ -8,14 +8,14 @@ const internal = @import("_internal.zig");
 // MeasuredResultsValue_ExtensionIEValue is a CHOICE type for MeasuredResultsValue_ExtensionIE values
 pub const MeasuredResultsValue_ExtensionIEValue = union(enum) {
     none: void,
-    result_ss_rsrp: *root.ResultSS_RSRP,
-    result_ss_rsrq: *root.ResultSS_RSRQ,
-    result_csi_rsrp: *root.ResultCSI_RSRP,
-    result_csi_rsrq: *root.ResultCSI_RSRQ,
+    result_ss_rsrp: root.ResultSS_RSRP,
+    result_ss_rsrq: root.ResultSS_RSRQ,
+    result_csi_rsrp: root.ResultCSI_RSRP,
+    result_csi_rsrq: root.ResultCSI_RSRQ,
     ul_ao_a: *root.UL_AoA,
-    nr_tadv: *root.NR_TADV,
-    ue_rx_tx_time_diff: *root.UE_Rx_Tx_Time_Diff,
-    e_cid_ao_a_nr_per_trp: *root.E_CID_AoA_NR_per_TRP,
+    nr_tadv: root.NR_TADV,
+    ue_rx_tx_time_diff: root.UE_Rx_Tx_Time_Diff,
+    e_cid_ao_a_nr_per_trp: root.E_CID_AoA_NR_per_TRP,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +42,18 @@ pub const MeasuredResultsValue_ExtensionIEValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,28 +76,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsValue_ExtensionI
     switch (v.*) {
         .none => {},
         .result_ss_rsrp => |payload| {
-            try internal.encode_ResultSS_RSRP(b, payload);
+            try internal.encode_ResultSS_RSRP(b, &payload);
         },
         .result_ss_rsrq => |payload| {
-            try internal.encode_ResultSS_RSRQ(b, payload);
+            try internal.encode_ResultSS_RSRQ(b, &payload);
         },
         .result_csi_rsrp => |payload| {
-            try internal.encode_ResultCSI_RSRP(b, payload);
+            try internal.encode_ResultCSI_RSRP(b, &payload);
         },
         .result_csi_rsrq => |payload| {
-            try internal.encode_ResultCSI_RSRQ(b, payload);
+            try internal.encode_ResultCSI_RSRQ(b, &payload);
         },
         .ul_ao_a => |payload| {
             try internal.encode_UL_AoA(b, payload);
         },
         .nr_tadv => |payload| {
-            try internal.encode_NR_TADV(b, payload);
+            try internal.encode_NR_TADV(b, &payload);
         },
         .ue_rx_tx_time_diff => |payload| {
-            try internal.encode_UE_Rx_Tx_Time_Diff(b, payload);
+            try internal.encode_UE_Rx_Tx_Time_Diff(b, &payload);
         },
         .e_cid_ao_a_nr_per_trp => |payload| {
-            try internal.encode_E_CID_AoA_NR_per_TRP(b, payload);
+            try internal.encode_E_CID_AoA_NR_per_TRP(b, &payload);
         },
     }
 }
@@ -101,68 +109,30 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_Extens
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ResultSS_RSRP = undefined;
-            val_tmp = try internal.decode_ResultSS_RSRP(b);
-            const ptr = try b.create(root.ResultSS_RSRP);
-            ptr.* = val_tmp;
-            return .{ .result_ss_rsrp = ptr };
+            return .{ .result_ss_rsrp = try internal.decode_ResultSS_RSRP(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ResultSS_RSRQ = undefined;
-            val_tmp = try internal.decode_ResultSS_RSRQ(b);
-            const ptr = try b.create(root.ResultSS_RSRQ);
-            ptr.* = val_tmp;
-            return .{ .result_ss_rsrq = ptr };
+            return .{ .result_ss_rsrq = try internal.decode_ResultSS_RSRQ(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ResultCSI_RSRP = undefined;
-            val_tmp = try internal.decode_ResultCSI_RSRP(b);
-            const ptr = try b.create(root.ResultCSI_RSRP);
-            ptr.* = val_tmp;
-            return .{ .result_csi_rsrp = ptr };
+            return .{ .result_csi_rsrp = try internal.decode_ResultCSI_RSRP(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ResultCSI_RSRQ = undefined;
-            val_tmp = try internal.decode_ResultCSI_RSRQ(b);
-            const ptr = try b.create(root.ResultCSI_RSRQ);
-            ptr.* = val_tmp;
-            return .{ .result_csi_rsrq = ptr };
+            return .{ .result_csi_rsrq = try internal.decode_ResultCSI_RSRQ(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UL_AoA = undefined;
-            val_tmp = try internal.decode_UL_AoA(b);
             const ptr = try b.create(root.UL_AoA);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UL_AoA(b);
             return .{ .ul_ao_a = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NR_TADV = undefined;
-            val_tmp = try internal.decode_NR_TADV(b);
-            const ptr = try b.create(root.NR_TADV);
-            ptr.* = val_tmp;
-            return .{ .nr_tadv = ptr };
+            return .{ .nr_tadv = try internal.decode_NR_TADV(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_Rx_Tx_Time_Diff = undefined;
-            val_tmp = try internal.decode_UE_Rx_Tx_Time_Diff(b);
-            const ptr = try b.create(root.UE_Rx_Tx_Time_Diff);
-            ptr.* = val_tmp;
-            return .{ .ue_rx_tx_time_diff = ptr };
+            return .{ .ue_rx_tx_time_diff = try internal.decode_UE_Rx_Tx_Time_Diff(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_CID_AoA_NR_per_TRP = undefined;
-            val_tmp = try internal.decode_E_CID_AoA_NR_per_TRP(b);
-            const ptr = try b.create(root.E_CID_AoA_NR_per_TRP);
-            ptr.* = val_tmp;
-            return .{ .e_cid_ao_a_nr_per_trp = ptr };
+            return .{ .e_cid_ao_a_nr_per_trp = try internal.decode_E_CID_AoA_NR_per_TRP(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

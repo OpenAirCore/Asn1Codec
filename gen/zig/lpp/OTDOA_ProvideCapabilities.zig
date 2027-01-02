@@ -5,48 +5,47 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const OTDOA_ProvideCapabilities_InterFreqRSTDmeasurement_r10 = enum(i64) { supported = 0, };
-pub const OTDOA_ProvideCapabilities_AdditionalNeighbourCellInfoList_r10 = enum(i64) { supported = 0, };
-pub const OTDOA_ProvideCapabilities_Prs_id_r14 = enum(i64) { supported = 0, };
-pub const OTDOA_ProvideCapabilities_Tp_separation_via_muting_r14 = enum(i64) { supported = 0, };
-pub const OTDOA_ProvideCapabilities_Additional_prs_config_r14 = enum(i64) { supported = 0, };
-pub const OTDOA_ProvideCapabilities_Prs_based_tbs_r14 = enum(i64) { supported = 0, };
-pub const OTDOA_ProvideCapabilities_AdditionalPathsReport_r14 = enum(i64) { supported = 0, };
-pub const OTDOA_ProvideCapabilities_DensePrsConfig_r14 = enum(i64) { supported = 0, };
-pub const OTDOA_ProvideCapabilities_MaxSupportedPrsBandwidth_r14 = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, _, };
-pub const OTDOA_ProvideCapabilities_PrsOccGroup_r14 = enum(i64) { supported = 0, };
-pub const OTDOA_ProvideCapabilities_PrsFrequencyHopping_r14 = enum(i64) { supported = 0, };
-pub const OTDOA_ProvideCapabilities_MaxSupportedPrsConfigs_r14 = enum(i64) { c2 = 0, c3 = 1, };
-pub const OTDOA_ProvideCapabilities_PeriodicalReporting_r14 = enum(i64) { supported = 0, };
-pub const OTDOA_ProvideCapabilities_MultiPrbNprs_r14 = enum(i64) { supported = 0, };
-pub const OTDOA_ProvideCapabilities_IdleStateForMeasurements_r14 = enum(i64) { required = 0, };
-pub const OTDOA_ProvideCapabilities_NumberOfRXantennas_r14 = enum(i64) { rx1 = 0, _, };
-pub const OTDOA_ProvideCapabilities_MotionMeasurements_r15 = enum(i64) { supported = 0, };
-pub const OTDOA_ProvideCapabilities_InterRAT_RSTDmeasurement_r15 = enum(i64) { supported = 0, };
-
 // OTDOA_ProvideCapabilities is a SEQUENCE type
 pub const OTDOA_ProvideCapabilities = struct {
+    pub const InterFreqRSTDmeasurement_r10Enum = enum(i64) { supported = 0, };
+    pub const AdditionalNeighbourCellInfoList_r10Enum = enum(i64) { supported = 0, };
+    pub const Prs_id_r14Enum = enum(i64) { supported = 0, };
+    pub const Tp_separation_via_muting_r14Enum = enum(i64) { supported = 0, };
+    pub const Additional_prs_config_r14Enum = enum(i64) { supported = 0, };
+    pub const Prs_based_tbs_r14Enum = enum(i64) { supported = 0, };
+    pub const AdditionalPathsReport_r14Enum = enum(i64) { supported = 0, };
+    pub const DensePrsConfig_r14Enum = enum(i64) { supported = 0, };
+    pub const MaxSupportedPrsBandwidth_r14Enum = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, _, };
+    pub const PrsOccGroup_r14Enum = enum(i64) { supported = 0, };
+    pub const PrsFrequencyHopping_r14Enum = enum(i64) { supported = 0, };
+    pub const MaxSupportedPrsConfigs_r14Enum = enum(i64) { c2 = 0, c3 = 1, };
+    pub const PeriodicalReporting_r14Enum = enum(i64) { supported = 0, };
+    pub const MultiPrbNprs_r14Enum = enum(i64) { supported = 0, };
+    pub const IdleStateForMeasurements_r14Enum = enum(i64) { required = 0, };
+    pub const NumberOfRXantennas_r14Enum = enum(i64) { rx1 = 0, _, };
+    pub const MotionMeasurements_r15Enum = enum(i64) { supported = 0, };
+    pub const InterRAT_RSTDmeasurement_r15Enum = enum(i64) { supported = 0, };
     otdoa_mode: runtime.BitString = .{},
     supported_band_list_eutra: ?[]root.SupportedBandEUTRA = null,
     supported_band_list_eutra_v9a0: ?[]root.SupportedBandEUTRA_v9a0 = null,
-    inter_freq_rst_dmeasurement_r10: ?OTDOA_ProvideCapabilities_InterFreqRSTDmeasurement_r10 = null,
-    additional_neighbour_cell_info_list_r10: ?OTDOA_ProvideCapabilities_AdditionalNeighbourCellInfoList_r10 = null,
-    prs_id_r14: ?OTDOA_ProvideCapabilities_Prs_id_r14 = null,
-    tp_separation_via_muting_r14: ?OTDOA_ProvideCapabilities_Tp_separation_via_muting_r14 = null,
-    additional_prs_config_r14: ?OTDOA_ProvideCapabilities_Additional_prs_config_r14 = null,
-    prs_based_tbs_r14: ?OTDOA_ProvideCapabilities_Prs_based_tbs_r14 = null,
-    additional_paths_report_r14: ?OTDOA_ProvideCapabilities_AdditionalPathsReport_r14 = null,
-    dense_prs_config_r14: ?OTDOA_ProvideCapabilities_DensePrsConfig_r14 = null,
-    max_supported_prs_bandwidth_r14: ?OTDOA_ProvideCapabilities_MaxSupportedPrsBandwidth_r14 = null,
-    prs_occ_group_r14: ?OTDOA_ProvideCapabilities_PrsOccGroup_r14 = null,
-    prs_frequency_hopping_r14: ?OTDOA_ProvideCapabilities_PrsFrequencyHopping_r14 = null,
-    max_supported_prs_configs_r14: ?OTDOA_ProvideCapabilities_MaxSupportedPrsConfigs_r14 = null,
-    periodical_reporting_r14: ?OTDOA_ProvideCapabilities_PeriodicalReporting_r14 = null,
-    multi_prb_nprs_r14: ?OTDOA_ProvideCapabilities_MultiPrbNprs_r14 = null,
-    idle_state_for_measurements_r14: ?OTDOA_ProvideCapabilities_IdleStateForMeasurements_r14 = null,
-    number_of_r_xantennas_r14: ?OTDOA_ProvideCapabilities_NumberOfRXantennas_r14 = null,
-    motion_measurements_r15: ?OTDOA_ProvideCapabilities_MotionMeasurements_r15 = null,
-    inter_rat_rst_dmeasurement_r15: ?OTDOA_ProvideCapabilities_InterRAT_RSTDmeasurement_r15 = null,
+    inter_freq_rst_dmeasurement_r10: ?OTDOA_ProvideCapabilities.InterFreqRSTDmeasurement_r10Enum = null,
+    additional_neighbour_cell_info_list_r10: ?OTDOA_ProvideCapabilities.AdditionalNeighbourCellInfoList_r10Enum = null,
+    prs_id_r14: ?OTDOA_ProvideCapabilities.Prs_id_r14Enum = null,
+    tp_separation_via_muting_r14: ?OTDOA_ProvideCapabilities.Tp_separation_via_muting_r14Enum = null,
+    additional_prs_config_r14: ?OTDOA_ProvideCapabilities.Additional_prs_config_r14Enum = null,
+    prs_based_tbs_r14: ?OTDOA_ProvideCapabilities.Prs_based_tbs_r14Enum = null,
+    additional_paths_report_r14: ?OTDOA_ProvideCapabilities.AdditionalPathsReport_r14Enum = null,
+    dense_prs_config_r14: ?OTDOA_ProvideCapabilities.DensePrsConfig_r14Enum = null,
+    max_supported_prs_bandwidth_r14: ?OTDOA_ProvideCapabilities.MaxSupportedPrsBandwidth_r14Enum = null,
+    prs_occ_group_r14: ?OTDOA_ProvideCapabilities.PrsOccGroup_r14Enum = null,
+    prs_frequency_hopping_r14: ?OTDOA_ProvideCapabilities.PrsFrequencyHopping_r14Enum = null,
+    max_supported_prs_configs_r14: ?OTDOA_ProvideCapabilities.MaxSupportedPrsConfigs_r14Enum = null,
+    periodical_reporting_r14: ?OTDOA_ProvideCapabilities.PeriodicalReporting_r14Enum = null,
+    multi_prb_nprs_r14: ?OTDOA_ProvideCapabilities.MultiPrbNprs_r14Enum = null,
+    idle_state_for_measurements_r14: ?OTDOA_ProvideCapabilities.IdleStateForMeasurements_r14Enum = null,
+    number_of_r_xantennas_r14: ?OTDOA_ProvideCapabilities.NumberOfRXantennas_r14Enum = null,
+    motion_measurements_r15: ?OTDOA_ProvideCapabilities.MotionMeasurements_r15Enum = null,
+    inter_rat_rst_dmeasurement_r15: ?OTDOA_ProvideCapabilities.InterRAT_RSTDmeasurement_r15Enum = null,
     scheduled_location_request_supported_r17: ?root.ScheduledLocationTimeSupport_r17 = null,
     periodic_reporting_interval_ms_support_r18: ?root.PeriodicReportingIntervalMsSupport_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -78,10 +77,18 @@ pub const OTDOA_ProvideCapabilities = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -119,7 +126,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
         var ext_count: usize = 22;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -127,8 +136,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -139,7 +146,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_0 = &group_payload_0_storage;
             group_payload_0.setPath("OTDOA_ProvideCapabilities.supportedBandListEUTRA");
             if (v.supported_band_list_eutra) |*val| {
-                runtime.ignore(val);
                 try runtime.encodeList(group_payload_0, root.SupportedBandEUTRA, val.*, 1, root.maxBands, false, internal.encode_SupportedBandEUTRA);
             }
             const _group_bytes = group_payload_0.bytes();
@@ -157,7 +163,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_1 = &group_payload_1_storage;
             group_payload_1.setPath("OTDOA_ProvideCapabilities.supportedBandListEUTRA-v9a0");
             if (v.supported_band_list_eutra_v9a0) |*val| {
-                runtime.ignore(val);
                 try runtime.encodeList(group_payload_1, root.SupportedBandEUTRA_v9a0, val.*, 1, root.maxBands, false, internal.encode_SupportedBandEUTRA_v9a0);
             }
             const _group_bytes = group_payload_1.bytes();
@@ -175,7 +180,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_2 = &group_payload_2_storage;
             group_payload_2.setPath("OTDOA_ProvideCapabilities.interFreqRSTDmeasurement-r10");
             if (v.inter_freq_rst_dmeasurement_r10) |*val| {
-                runtime.ignore(val);
                 const _enum_int_387: i64 = @intFromEnum(val.*);
                 try group_payload_2.encodeEnumerated(_enum_int_387, 1);
             }
@@ -194,7 +198,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_3 = &group_payload_3_storage;
             group_payload_3.setPath("OTDOA_ProvideCapabilities.additionalNeighbourCellInfoList-r10");
             if (v.additional_neighbour_cell_info_list_r10) |*val| {
-                runtime.ignore(val);
                 const _enum_int_388: i64 = @intFromEnum(val.*);
                 try group_payload_3.encodeEnumerated(_enum_int_388, 1);
             }
@@ -213,7 +216,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_4 = &group_payload_4_storage;
             group_payload_4.setPath("OTDOA_ProvideCapabilities.prs-id-r14");
             if (v.prs_id_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_389: i64 = @intFromEnum(val.*);
                 try group_payload_4.encodeEnumerated(_enum_int_389, 1);
             }
@@ -232,7 +234,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_5 = &group_payload_5_storage;
             group_payload_5.setPath("OTDOA_ProvideCapabilities.tp-separation-via-muting-r14");
             if (v.tp_separation_via_muting_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_390: i64 = @intFromEnum(val.*);
                 try group_payload_5.encodeEnumerated(_enum_int_390, 1);
             }
@@ -251,7 +252,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_6 = &group_payload_6_storage;
             group_payload_6.setPath("OTDOA_ProvideCapabilities.additional-prs-config-r14");
             if (v.additional_prs_config_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_391: i64 = @intFromEnum(val.*);
                 try group_payload_6.encodeEnumerated(_enum_int_391, 1);
             }
@@ -270,7 +270,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_7 = &group_payload_7_storage;
             group_payload_7.setPath("OTDOA_ProvideCapabilities.prs-based-tbs-r14");
             if (v.prs_based_tbs_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_392: i64 = @intFromEnum(val.*);
                 try group_payload_7.encodeEnumerated(_enum_int_392, 1);
             }
@@ -289,7 +288,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_8 = &group_payload_8_storage;
             group_payload_8.setPath("OTDOA_ProvideCapabilities.additionalPathsReport-r14");
             if (v.additional_paths_report_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_393: i64 = @intFromEnum(val.*);
                 try group_payload_8.encodeEnumerated(_enum_int_393, 1);
             }
@@ -308,7 +306,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_9 = &group_payload_9_storage;
             group_payload_9.setPath("OTDOA_ProvideCapabilities.densePrsConfig-r14");
             if (v.dense_prs_config_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_394: i64 = @intFromEnum(val.*);
                 try group_payload_9.encodeEnumerated(_enum_int_394, 1);
             }
@@ -327,7 +324,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_10 = &group_payload_10_storage;
             group_payload_10.setPath("OTDOA_ProvideCapabilities.maxSupportedPrsBandwidth-r14");
             if (v.max_supported_prs_bandwidth_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_395: i64 = @intFromEnum(val.*);
                 if (_enum_int_395 < 6) {
                     try group_payload_10.encodeBoolean(false);
@@ -352,7 +348,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_11 = &group_payload_11_storage;
             group_payload_11.setPath("OTDOA_ProvideCapabilities.prsOccGroup-r14");
             if (v.prs_occ_group_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_396: i64 = @intFromEnum(val.*);
                 try group_payload_11.encodeEnumerated(_enum_int_396, 1);
             }
@@ -371,7 +366,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_12 = &group_payload_12_storage;
             group_payload_12.setPath("OTDOA_ProvideCapabilities.prsFrequencyHopping-r14");
             if (v.prs_frequency_hopping_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_397: i64 = @intFromEnum(val.*);
                 try group_payload_12.encodeEnumerated(_enum_int_397, 1);
             }
@@ -390,7 +384,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_13 = &group_payload_13_storage;
             group_payload_13.setPath("OTDOA_ProvideCapabilities.maxSupportedPrsConfigs-r14");
             if (v.max_supported_prs_configs_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_398: i64 = @intFromEnum(val.*);
                 try group_payload_13.encodeEnumerated(_enum_int_398, 2);
             }
@@ -409,7 +402,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_14 = &group_payload_14_storage;
             group_payload_14.setPath("OTDOA_ProvideCapabilities.periodicalReporting-r14");
             if (v.periodical_reporting_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_399: i64 = @intFromEnum(val.*);
                 try group_payload_14.encodeEnumerated(_enum_int_399, 1);
             }
@@ -428,7 +420,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_15 = &group_payload_15_storage;
             group_payload_15.setPath("OTDOA_ProvideCapabilities.multiPrbNprs-r14");
             if (v.multi_prb_nprs_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_400: i64 = @intFromEnum(val.*);
                 try group_payload_15.encodeEnumerated(_enum_int_400, 1);
             }
@@ -447,7 +438,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_16 = &group_payload_16_storage;
             group_payload_16.setPath("OTDOA_ProvideCapabilities.idleStateForMeasurements-r14");
             if (v.idle_state_for_measurements_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_401: i64 = @intFromEnum(val.*);
                 try group_payload_16.encodeEnumerated(_enum_int_401, 1);
             }
@@ -466,7 +456,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_17 = &group_payload_17_storage;
             group_payload_17.setPath("OTDOA_ProvideCapabilities.numberOfRXantennas-r14");
             if (v.number_of_r_xantennas_r14) |*val| {
-                runtime.ignore(val);
                 const _enum_int_402: i64 = @intFromEnum(val.*);
                 if (_enum_int_402 < 1) {
                     try group_payload_17.encodeBoolean(false);
@@ -491,7 +480,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_18 = &group_payload_18_storage;
             group_payload_18.setPath("OTDOA_ProvideCapabilities.motionMeasurements-r15");
             if (v.motion_measurements_r15) |*val| {
-                runtime.ignore(val);
                 const _enum_int_403: i64 = @intFromEnum(val.*);
                 try group_payload_18.encodeEnumerated(_enum_int_403, 1);
             }
@@ -510,7 +498,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_19 = &group_payload_19_storage;
             group_payload_19.setPath("OTDOA_ProvideCapabilities.interRAT-RSTDmeasurement-r15");
             if (v.inter_rat_rst_dmeasurement_r15) |*val| {
-                runtime.ignore(val);
                 const _enum_int_404: i64 = @intFromEnum(val.*);
                 try group_payload_19.encodeEnumerated(_enum_int_404, 1);
             }
@@ -529,7 +516,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_20 = &group_payload_20_storage;
             group_payload_20.setPath("OTDOA_ProvideCapabilities.scheduledLocationRequestSupported-r17");
             if (v.scheduled_location_request_supported_r17) |*val| {
-                runtime.ignore(val);
                 try internal.encode_ScheduledLocationTimeSupport_r17(group_payload_20, &val.*);
             }
             const _group_bytes = group_payload_20.bytes();
@@ -547,7 +533,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ProvideCapabilities) runt
             const group_payload_21 = &group_payload_21_storage;
             group_payload_21.setPath("OTDOA_ProvideCapabilities.periodicReportingIntervalMsSupport-r18");
             if (v.periodic_reporting_interval_ms_support_r18) |*val| {
-                runtime.ignore(val);
                 try internal.encode_PeriodicReportingIntervalMsSupport_r18(group_payload_21, &val.*);
             }
             const _group_bytes = group_payload_21.bytes();
@@ -608,7 +593,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_ProvideCapabilities {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -733,5 +718,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_ProvideCapabilities {
 
 pub fn validateImpl(v: *const OTDOA_ProvideCapabilities) runtime.Error!void {
     _ = v;
-    return;
 }

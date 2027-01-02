@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // IAB_IP_Address_r16 is a CHOICE type
 pub const IAB_IP_Address_r16UnknownExtension = struct {
@@ -43,24 +42,22 @@ pub const IAB_IP_Address_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn IAB_IP_Address_r16VariantIndex(v: *const IAB_IP_Address_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .i_pv4_address_r16 => 0,
-        .i_pv6_address_r16 => 1,
-        .i_pv6_prefix_r16 => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_IP_Address_r16) runtime.Error!void {
     b.setPath("IAB_IP_Address_r16");
@@ -73,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_IP_Address_r16) runtime.Err
             return;
         },
         .i_pv4_address_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("IAB_IP_Address_r16.iPv4-Address-r16");
@@ -81,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_IP_Address_r16) runtime.Err
             return;
         },
         .i_pv6_address_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("IAB_IP_Address_r16.iPv6-Address-r16");
@@ -89,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_IP_Address_r16) runtime.Err
             return;
         },
         .i_pv6_prefix_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("IAB_IP_Address_r16.iPv6-Prefix-r16");
@@ -113,21 +107,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_IP_Address_r16 {
     switch (idx) {
         0 => {
             b.setPath("IAB_IP_Address_r16.iPv4-Address-r16");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(32, 32);
-            return .{ .i_pv4_address_r16 = _val };
+            return .{ .i_pv4_address_r16 = try b.decodeBitString(32, 32) };
         },
         1 => {
             b.setPath("IAB_IP_Address_r16.iPv6-Address-r16");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(128, 128);
-            return .{ .i_pv6_address_r16 = _val };
+            return .{ .i_pv6_address_r16 = try b.decodeBitString(128, 128) };
         },
         2 => {
             b.setPath("IAB_IP_Address_r16.iPv6-Prefix-r16");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(64, 64);
-            return .{ .i_pv6_prefix_r16 = _val };
+            return .{ .i_pv6_prefix_r16 = try b.decodeBitString(64, 64) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

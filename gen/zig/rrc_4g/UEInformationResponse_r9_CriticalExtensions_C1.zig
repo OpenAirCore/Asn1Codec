@@ -38,31 +38,28 @@ pub const UEInformationResponse_r9_CriticalExtensions_C1 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UEInformationResponse_r9_CriticalExtensions_C1VariantIndex(v: *const UEInformationResponse_r9_CriticalExtensions_C1) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ue_information_response_r9 => 0,
-        .spare3 => 1,
-        .spare2 => 2,
-        .spare1 => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationResponse_r9_CriticalExtensions_C1) runtime.Error!void {
     b.setPath("UEInformationResponse_r9_CriticalExtensions_C1");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ue_information_response_r9 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("UEInformationResponse_r9_CriticalExtensions_C1.ueInformationResponse-r9");
             try internal.encode_UEInformationResponse_r9_IEs(b, &payload.*);
@@ -97,8 +94,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationResponse_r9_Cr
     switch (idx) {
         0 => {
             b.setPath("UEInformationResponse_r9_CriticalExtensions_C1.ueInformationResponse-r9");
-            var _val: root.UEInformationResponse_r9_IEs = undefined;
-            _val = try internal.decode_UEInformationResponse_r9_IEs(b);
+            const _val = try internal.decode_UEInformationResponse_r9_IEs(b);
             const _ptr = try b.create(root.UEInformationResponse_r9_IEs);
             _ptr.* = _val;
             return .{ .ue_information_response_r9 = _ptr };

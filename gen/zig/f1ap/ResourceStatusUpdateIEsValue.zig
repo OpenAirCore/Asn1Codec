@@ -8,12 +8,12 @@ const internal = @import("_internal.zig");
 // ResourceStatusUpdateIEsValue is a CHOICE type for ResourceStatusUpdateIEs values
 pub const ResourceStatusUpdateIEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
-    gnbcu_measurement_id: *root.GNBCUMeasurementID,
-    gnbdu_measurement_id: *root.GNBDUMeasurementID,
+    transaction_id: root.TransactionID,
+    gnbcu_measurement_id: root.GNBCUMeasurementID,
+    gnbdu_measurement_id: root.GNBDUMeasurementID,
     hardware_load_indicator: *root.HardwareLoadIndicator,
     tnl_capacity_indicator: *root.TNLCapacityIndicator,
-    cell_measurement_result_list: *root.CellMeasurementResultList,
+    cell_measurement_result_list: root.CellMeasurementResultList,
     node_associated_info_result: *root.NodeAssociatedInfoResult,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -41,10 +41,18 @@ pub const ResourceStatusUpdateIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,13 +74,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceStatusUpdateIEsValue) r
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .gnbcu_measurement_id => |payload| {
-            try internal.encode_GNBCUMeasurementID(b, payload);
+            try internal.encode_GNBCUMeasurementID(b, &payload);
         },
         .gnbdu_measurement_id => |payload| {
-            try internal.encode_GNBDUMeasurementID(b, payload);
+            try internal.encode_GNBDUMeasurementID(b, &payload);
         },
         .hardware_load_indicator => |payload| {
             try internal.encode_HardwareLoadIndicator(b, payload);
@@ -81,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceStatusUpdateIEsValue) r
             try internal.encode_TNLCapacityIndicator(b, payload);
         },
         .cell_measurement_result_list => |payload| {
-            try internal.encode_CellMeasurementResultList(b, payload);
+            try internal.encode_CellMeasurementResultList(b, &payload);
         },
         .node_associated_info_result => |payload| {
             try internal.encode_NodeAssociatedInfoResult(b, payload);
@@ -96,59 +104,30 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEsValu
     const idx = try b.decodeEnumerated(7);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNBCUMeasurementID = undefined;
-            val_tmp = try internal.decode_GNBCUMeasurementID(b);
-            const ptr = try b.create(root.GNBCUMeasurementID);
-            ptr.* = val_tmp;
-            return .{ .gnbcu_measurement_id = ptr };
+            return .{ .gnbcu_measurement_id = try internal.decode_GNBCUMeasurementID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNBDUMeasurementID = undefined;
-            val_tmp = try internal.decode_GNBDUMeasurementID(b);
-            const ptr = try b.create(root.GNBDUMeasurementID);
-            ptr.* = val_tmp;
-            return .{ .gnbdu_measurement_id = ptr };
+            return .{ .gnbdu_measurement_id = try internal.decode_GNBDUMeasurementID(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.HardwareLoadIndicator = undefined;
-            val_tmp = try internal.decode_HardwareLoadIndicator(b);
             const ptr = try b.create(root.HardwareLoadIndicator);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_HardwareLoadIndicator(b);
             return .{ .hardware_load_indicator = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TNLCapacityIndicator = undefined;
-            val_tmp = try internal.decode_TNLCapacityIndicator(b);
             const ptr = try b.create(root.TNLCapacityIndicator);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TNLCapacityIndicator(b);
             return .{ .tnl_capacity_indicator = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CellMeasurementResultList = undefined;
-            val_tmp = try internal.decode_CellMeasurementResultList(b);
-            const ptr = try b.create(root.CellMeasurementResultList);
-            ptr.* = val_tmp;
-            return .{ .cell_measurement_result_list = ptr };
+            return .{ .cell_measurement_result_list = try internal.decode_CellMeasurementResultList(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NodeAssociatedInfoResult = undefined;
-            val_tmp = try internal.decode_NodeAssociatedInfoResult(b);
             const ptr = try b.create(root.NodeAssociatedInfoResult);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NodeAssociatedInfoResult(b);
             return .{ .node_associated_info_result = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

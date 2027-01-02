@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // DU_RX_MT_RX is an ENUMERATED type
 pub const DU_RX_MT_RX = enum(i64) {
@@ -35,13 +33,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DU_RX_MT_RX {
         const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 2);
-    return switch (_raw) {
-        0 => .supported,
-        1 => .not_supported,
-        2 => .supported_fdm_required,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 2));
 }
 
 pub fn validateImpl(v: *const DU_RX_MT_RX) runtime.Error!void { _ = v; }

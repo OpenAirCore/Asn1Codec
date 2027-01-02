@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // ServedCellInformation_E_UTRA_ExtIEsValue is a CHOICE type for ServedCellInformation_E_UTRA_ExtIEs values
 pub const ServedCellInformation_E_UTRA_ExtIEsValue = union(enum) {
     none: void,
-    bplmn_id_info_eutra: *root.BPLMN_ID_Info_EUTRA,
+    bplmn_id_info_eutra: root.BPLMN_ID_Info_EUTRA,
     nprach_configuration: *root.NPRACHConfiguration,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,10 +36,18 @@ pub const ServedCellInformation_E_UTRA_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +64,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellInformation_E_UTRA_Ex
     switch (v.*) {
         .none => {},
         .bplmn_id_info_eutra => |payload| {
-            try internal.encode_BPLMN_ID_Info_EUTRA(b, payload);
+            try internal.encode_BPLMN_ID_Info_EUTRA(b, &payload);
         },
         .nprach_configuration => |payload| {
             try internal.encode_NPRACHConfiguration(b, payload);
@@ -71,19 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedCellInformation_E_UTR
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BPLMN_ID_Info_EUTRA = undefined;
-            val_tmp = try internal.decode_BPLMN_ID_Info_EUTRA(b);
-            const ptr = try b.create(root.BPLMN_ID_Info_EUTRA);
-            ptr.* = val_tmp;
-            return .{ .bplmn_id_info_eutra = ptr };
+            return .{ .bplmn_id_info_eutra = try internal.decode_BPLMN_ID_Info_EUTRA(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NPRACHConfiguration = undefined;
-            val_tmp = try internal.decode_NPRACHConfiguration(b);
             const ptr = try b.create(root.NPRACHConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NPRACHConfiguration(b);
             return .{ .nprach_configuration = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

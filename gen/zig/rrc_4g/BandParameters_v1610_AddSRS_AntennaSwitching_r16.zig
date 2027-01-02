@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const BandParameters_v1610_AddSRS_AntennaSwitching_r16_AddSRS_1T2R_r16 = enum(i64) { supported = 0, };
-pub const BandParameters_v1610_AddSRS_AntennaSwitching_r16_AddSRS_1T4R_r16 = enum(i64) { supported = 0, };
-pub const BandParameters_v1610_AddSRS_AntennaSwitching_r16_AddSRS_2T4R_2pairs_r16 = enum(i64) { supported = 0, };
-pub const BandParameters_v1610_AddSRS_AntennaSwitching_r16_AddSRS_2T4R_3pairs_r16 = enum(i64) { supported = 0, };
 
 // BandParameters_v1610_AddSRS_AntennaSwitching_r16 is a SEQUENCE type
 pub const BandParameters_v1610_AddSRS_AntennaSwitching_r16 = struct {
-    add_srs_1_t2_r_r16: ?BandParameters_v1610_AddSRS_AntennaSwitching_r16_AddSRS_1T2R_r16 = null,
-    add_srs_1_t4_r_r16: ?BandParameters_v1610_AddSRS_AntennaSwitching_r16_AddSRS_1T4R_r16 = null,
-    add_srs_2_t4_r_2pairs_r16: ?BandParameters_v1610_AddSRS_AntennaSwitching_r16_AddSRS_2T4R_2pairs_r16 = null,
-    add_srs_2_t4_r_3pairs_r16: ?BandParameters_v1610_AddSRS_AntennaSwitching_r16_AddSRS_2T4R_3pairs_r16 = null,
+    pub const AddSRS_1T2R_r16Enum = enum(i64) { supported = 0, };
+    pub const AddSRS_1T4R_r16Enum = enum(i64) { supported = 0, };
+    pub const AddSRS_2T4R_2pairs_r16Enum = enum(i64) { supported = 0, };
+    pub const AddSRS_2T4R_3pairs_r16Enum = enum(i64) { supported = 0, };
+    add_srs_1_t2_r_r16: ?BandParameters_v1610_AddSRS_AntennaSwitching_r16.AddSRS_1T2R_r16Enum = null,
+    add_srs_1_t4_r_r16: ?BandParameters_v1610_AddSRS_AntennaSwitching_r16.AddSRS_1T4R_r16Enum = null,
+    add_srs_2_t4_r_2pairs_r16: ?BandParameters_v1610_AddSRS_AntennaSwitching_r16.AddSRS_2T4R_2pairs_r16Enum = null,
+    add_srs_2_t4_r_3pairs_r16: ?BandParameters_v1610_AddSRS_AntennaSwitching_r16.AddSRS_2T4R_3pairs_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const BandParameters_v1610_AddSRS_AntennaSwitching_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1610_AddSRS_Ant
     if (v.add_srs_1_t2_r_r16 != null) {
         b.setPath("BandParameters_v1610_AddSRS_AntennaSwitching_r16.addSRS-1T2R-r16");
         if (v.add_srs_1_t2_r_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1911: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1911, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1610_AddSRS_Ant
     if (v.add_srs_1_t4_r_r16 != null) {
         b.setPath("BandParameters_v1610_AddSRS_AntennaSwitching_r16.addSRS-1T4R-r16");
         if (v.add_srs_1_t4_r_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1912: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1912, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1610_AddSRS_Ant
     if (v.add_srs_2_t4_r_2pairs_r16 != null) {
         b.setPath("BandParameters_v1610_AddSRS_AntennaSwitching_r16.addSRS-2T4R-2pairs-r16");
         if (v.add_srs_2_t4_r_2pairs_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1913: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1913, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1610_AddSRS_Ant
     if (v.add_srs_2_t4_r_3pairs_r16 != null) {
         b.setPath("BandParameters_v1610_AddSRS_AntennaSwitching_r16.addSRS-2T4R-3pairs-r16");
         if (v.add_srs_2_t4_r_3pairs_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1914: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1914, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParameters_v1610_AddSRS
 
 pub fn validateImpl(v: *const BandParameters_v1610_AddSRS_AntennaSwitching_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ExcessDelay_DRB_IdentityInfo_r17_DelayThreshold = enum(i64) { ms0dot25 = 0, ms0dot5 = 1, ms1 = 2, ms2 = 3, ms4 = 4, ms5 = 5, ms10 = 6, ms20 = 7, ms30 = 8, ms40 = 9, ms50 = 10, ms60 = 11, ms70 = 12, ms80 = 13, ms90 = 14, ms100 = 15, ms150 = 16, ms300 = 17, ms500 = 18, };
-
 // ExcessDelay_DRB_IdentityInfo_r17 is a SEQUENCE type
 pub const ExcessDelay_DRB_IdentityInfo_r17 = struct {
+    pub const DelayThresholdEnum = enum(i64) { ms0dot25 = 0, ms0dot5 = 1, ms1 = 2, ms2 = 3, ms4 = 4, ms5 = 5, ms10 = 6, ms20 = 7, ms30 = 8, ms40 = 9, ms50 = 10, ms60 = 11, ms70 = 12, ms80 = 13, ms90 = 14, ms100 = 15, ms150 = 16, ms300 = 17, ms500 = 18, };
     drb_identity_list: []root.DRB_Identity = &.{},
-    delay_threshold: ExcessDelay_DRB_IdentityInfo_r17_DelayThreshold = @as(ExcessDelay_DRB_IdentityInfo_r17_DelayThreshold, .ms0dot25),
+    delay_threshold: ExcessDelay_DRB_IdentityInfo_r17.DelayThresholdEnum = .ms0dot25,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const ExcessDelay_DRB_IdentityInfo_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,5 +77,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ExcessDelay_DRB_IdentityInf
 
 pub fn validateImpl(v: *const ExcessDelay_DRB_IdentityInfo_r17) runtime.Error!void {
     _ = v;
-    return;
 }

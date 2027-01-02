@@ -35,10 +35,18 @@ pub const PUCCH_ConfigDedicated_v1130 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigDedicated_v1130) ru
     if (v.n1_pucch_an_cs_v1130 != null) {
         b.setPath("PUCCH_ConfigDedicated_v1130.n1PUCCH-AN-CS-v1130");
         if (v.n1_pucch_an_cs_v1130) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUCCH_ConfigDedicated_v1130_N1PUCCH_AN_CS_v1130(b, &val.*);
         }
     }
     if (v.npucch_param_r11 != null) {
         b.setPath("PUCCH_ConfigDedicated_v1130.nPUCCH-Param-r11");
         if (v.npucch_param_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUCCH_ConfigDedicated_v1130_NPUCCH_Param_r11(b, &val.*);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigDedicated_v1130
 
 pub fn validateImpl(v: *const PUCCH_ConfigDedicated_v1130) runtime.Error!void {
     _ = v;
-    return;
 }

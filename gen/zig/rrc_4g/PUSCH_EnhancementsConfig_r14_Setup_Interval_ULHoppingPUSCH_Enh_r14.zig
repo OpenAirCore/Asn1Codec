@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14_Interval_FDD_PUSCH_Enh_r14 = enum(i64) { int1 = 0, int2 = 1, int4 = 2, int8 = 3, };
-pub const PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14_Interval_TDD_PUSCH_Enh_r14 = enum(i64) { int1 = 0, int5 = 1, int10 = 2, int20 = 3, };
 
 // PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14 is a CHOICE type
 pub const PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14 = union(enum) {
+    pub const Interval_FDD_PUSCH_Enh_r14Enum = enum(i64) { int1 = 0, int2 = 1, int4 = 2, int8 = 3, };
+    pub const Interval_TDD_PUSCH_Enh_r14Enum = enum(i64) { int1 = 0, int5 = 1, int10 = 2, int20 = 3, };
     none: void,
-    interval_fdd_pusch_enh_r14: PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14_Interval_FDD_PUSCH_Enh_r14,
-    interval_tdd_pusch_enh_r14: PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14_Interval_TDD_PUSCH_Enh_r14,
+    interval_fdd_pusch_enh_r14: PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14.Interval_FDD_PUSCH_Enh_r14Enum,
+    interval_tdd_pusch_enh_r14: PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14.Interval_TDD_PUSCH_Enh_r14Enum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,29 +37,28 @@ pub const PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14 = u
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14VariantIndex(v: *const PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .interval_fdd_pusch_enh_r14 => 0,
-        .interval_tdd_pusch_enh_r14 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14) runtime.Error!void {
     b.setPath("PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .interval_fdd_pusch_enh_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14.interval-FDD-PUSCH-Enh-r14");
             const _enum_int_2076: i64 = @intFromEnum(payload);
@@ -69,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_EnhancementsConfig_r14_Se
             return;
         },
         .interval_tdd_pusch_enh_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14.interval-TDD-PUSCH-Enh-r14");
             const _enum_int_2077: i64 = @intFromEnum(payload);
@@ -87,15 +83,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_EnhancementsConfig_r1
     switch (idx) {
         0 => {
             b.setPath("PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14.interval-FDD-PUSCH-Enh-r14");
-            var _val: PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14_Interval_FDD_PUSCH_Enh_r14 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(4));
-            return .{ .interval_fdd_pusch_enh_r14 = _val };
+            return .{ .interval_fdd_pusch_enh_r14 = @enumFromInt(try b.decodeEnumerated(4)) };
         },
         1 => {
             b.setPath("PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14.interval-TDD-PUSCH-Enh-r14");
-            var _val: PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14_Interval_TDD_PUSCH_Enh_r14 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(4));
-            return .{ .interval_tdd_pusch_enh_r14 = _val };
+            return .{ .interval_tdd_pusch_enh_r14 = @enumFromInt(try b.decodeEnumerated(4)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

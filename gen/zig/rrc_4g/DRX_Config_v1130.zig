@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const DRX_Config_v1130_Drx_RetransmissionTimer_v1130 = enum(i64) { psf0_v1130 = 0, };
-pub const DRX_Config_v1130_ShortDRX_Cycle_v1130 = enum(i64) { sf4_v1130 = 0, };
-
 // DRX_Config_v1130 is a SEQUENCE type
 pub const DRX_Config_v1130 = struct {
-    drx_retransmission_timer_v1130: ?DRX_Config_v1130_Drx_RetransmissionTimer_v1130 = null,
+    pub const Drx_RetransmissionTimer_v1130Enum = enum(i64) { psf0_v1130 = 0, };
+    pub const ShortDRX_Cycle_v1130Enum = enum(i64) { sf4_v1130 = 0, };
+    drx_retransmission_timer_v1130: ?DRX_Config_v1130.Drx_RetransmissionTimer_v1130Enum = null,
     long_drx_cycle_start_offset_v1130: ?root.DRX_Config_v1130_LongDRX_CycleStartOffset_v1130 = null,
-    short_drx_cycle_v1130: ?DRX_Config_v1130_ShortDRX_Cycle_v1130 = null,
+    short_drx_cycle_v1130: ?DRX_Config_v1130.ShortDRX_Cycle_v1130Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const DRX_Config_v1130 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_Config_v1130) runtime.Error
     if (v.drx_retransmission_timer_v1130 != null) {
         b.setPath("DRX_Config_v1130.drx-RetransmissionTimer-v1130");
         if (v.drx_retransmission_timer_v1130) |*val| {
-            runtime.ignore(val);
             const _enum_int_351: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_351, 1);
         }
@@ -64,14 +70,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_Config_v1130) runtime.Error
     if (v.long_drx_cycle_start_offset_v1130 != null) {
         b.setPath("DRX_Config_v1130.longDRX-CycleStartOffset-v1130");
         if (v.long_drx_cycle_start_offset_v1130) |*val| {
-            runtime.ignore(val);
             try internal.encode_DRX_Config_v1130_LongDRX_CycleStartOffset_v1130(b, &val.*);
         }
     }
     if (v.short_drx_cycle_v1130 != null) {
         b.setPath("DRX_Config_v1130.shortDRX-Cycle-v1130");
         if (v.short_drx_cycle_v1130) |*val| {
-            runtime.ignore(val);
             const _enum_int_352: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_352, 1);
         }
@@ -110,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_Config_v1130 {
 
 pub fn validateImpl(v: *const DRX_Config_v1130) runtime.Error!void {
     _ = v;
-    return;
 }

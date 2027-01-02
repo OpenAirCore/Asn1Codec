@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SL_SelectionWindowConfig_r16_Sl_SelectionWindow_r16 = enum(i64) { n1 = 0, n5 = 1, n10 = 2, n20 = 3, };
 
 // SL_SelectionWindowConfig_r16 is a SEQUENCE type
 pub const SL_SelectionWindowConfig_r16 = struct {
+    pub const Sl_SelectionWindow_r16Enum = enum(i64) { n1 = 0, n5 = 1, n10 = 2, n20 = 3, };
     sl_priority_r16: i64 = 0,
-    sl_selection_window_r16: SL_SelectionWindowConfig_r16_Sl_SelectionWindow_r16 = @as(SL_SelectionWindowConfig_r16_Sl_SelectionWindow_r16, .n1),
+    sl_selection_window_r16: SL_SelectionWindowConfig_r16.Sl_SelectionWindow_r16Enum = .n1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +35,18 @@ pub const SL_SelectionWindowConfig_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +55,7 @@ pub const SL_SelectionWindowConfig_r16 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SelectionWindowConfig_r16) runtime.Error!void {
     b.setPath("SL_SelectionWindowConfig_r16");
     b.setPath("SL_SelectionWindowConfig_r16.sl-Priority-r16");
-    try b.encodeConstrainedInt(@as(i64, v.sl_priority_r16), 1, 8);
+    try b.encodeConstrainedInt(v.sl_priority_r16, 1, 8);
     b.setPath("SL_SelectionWindowConfig_r16.sl-SelectionWindow-r16");
     const _enum_int_1867: i64 = @intFromEnum(v.sl_selection_window_r16);
     try b.encodeEnumerated(_enum_int_1867, 4);
@@ -70,5 +76,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_SelectionWindowConfig_r1
 
 pub fn validateImpl(v: *const SL_SelectionWindowConfig_r16) runtime.Error!void {
     _ = v;
-    return;
 }

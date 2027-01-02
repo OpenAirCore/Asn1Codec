@@ -38,52 +38,46 @@ pub const SSBBurstPosition = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SSBBurstPositionVariantIndex(v: *const SSBBurstPosition) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .short_bitmap => 0,
-        .medium_bitmap => 1,
-        .long_bitmap => 2,
-        .choice_extension => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SSBBurstPosition) runtime.Error!void {
     b.setPath("SSBBurstPosition");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .short_bitmap => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("SSBBurstPosition.shortBitmap");
             try b.encodeBitString((payload).data, 4, 4, 4);
             return;
         },
         .medium_bitmap => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("SSBBurstPosition.mediumBitmap");
             try b.encodeBitString((payload).data, 8, 8, 8);
             return;
         },
         .long_bitmap => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("SSBBurstPosition.longBitmap");
             try b.encodeBitString((payload).data, 64, 64, 64);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("SSBBurstPosition.choice-extension");
             try runtime.encodeList(b, root.SSBBurstPosition_ExtIEs, payload, 0, -1, false, internal.encode_SSBBurstPosition_ExtIEs);
@@ -100,21 +94,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSBBurstPosition {
     switch (idx) {
         0 => {
             b.setPath("SSBBurstPosition.shortBitmap");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .short_bitmap = _val };
+            return .{ .short_bitmap = try b.decodeBitString(4, 4) };
         },
         1 => {
             b.setPath("SSBBurstPosition.mediumBitmap");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .medium_bitmap = _val };
+            return .{ .medium_bitmap = try b.decodeBitString(8, 8) };
         },
         2 => {
             b.setPath("SSBBurstPosition.longBitmap");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(64, 64);
-            return .{ .long_bitmap = _val };
+            return .{ .long_bitmap = try b.decodeBitString(64, 64) };
         },
         3 => {
             b.setPath("SSBBurstPosition.choice-extension");

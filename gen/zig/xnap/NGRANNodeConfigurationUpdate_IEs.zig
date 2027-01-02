@@ -37,10 +37,18 @@ pub const NGRANNodeConfigurationUpdate_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const NGRANNodeConfigurationUpdate_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdate_IEs) runtime.Error!void {
     b.setPath("NGRANNodeConfigurationUpdate_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdate_IE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TAISupport_List(child, payload);
+            try internal.encode_TAISupport_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdate_IE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TNLA_To_Add_List(child, payload);
+            try internal.encode_TNLA_To_Add_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdate_IE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TNLA_To_Remove_List(child, payload);
+            try internal.encode_TNLA_To_Remove_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdate_IE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TNLA_To_Update_List(child, payload);
+            try internal.encode_TNLA_To_Update_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdate_IE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AMF_Region_Information(child, payload);
+            try internal.encode_AMF_Region_Information(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdate_IE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_InterfaceInstanceIndication(child, payload);
+            try internal.encode_InterfaceInstanceIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdate_IE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Coverage_Modification_List(child, payload);
+            try internal.encode_Coverage_Modification_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdate_IE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Neighbour_NG_RAN_Node_List(child, payload);
+            try internal.encode_Neighbour_NG_RAN_Node_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -179,7 +187,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdate_IE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Future_Coverage_Modification_List(child, payload);
+            try internal.encode_Future_Coverage_Modification_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -193,7 +201,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
     var v: NGRANNodeConfigurationUpdate_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_TAISupport_list => {
             b.setPath("NGRANNodeConfigurationUpdate_IEs.value.TAISupport_List");
@@ -201,11 +209,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TAISupport_List = undefined;
-            val_tmp = try internal.decode_TAISupport_List(child);
-            const ptr = try b.create(root.TAISupport_List);
-            ptr.* = val_tmp;
-            v.value = .{ .tai_support_list = ptr };
+            v.value = .{ .tai_support_list = try internal.decode_TAISupport_List(child) };
         },
         root.ProtocolIEID_id_ConfigurationUpdateInitiatingNodeChoice => {
             b.setPath("NGRANNodeConfigurationUpdate_IEs.value.ConfigurationUpdateInitiatingNodeChoice");
@@ -213,10 +217,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ConfigurationUpdateInitiatingNodeChoice = undefined;
-            val_tmp = try internal.decode_ConfigurationUpdateInitiatingNodeChoice(child);
             const ptr = try b.create(root.ConfigurationUpdateInitiatingNodeChoice);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ConfigurationUpdateInitiatingNodeChoice(child);
             v.value = .{ .configuration_update_initiating_node_choice = ptr };
         },
         root.ProtocolIEID_id_TNLA_To_Add_List => {
@@ -225,11 +227,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TNLA_To_Add_List = undefined;
-            val_tmp = try internal.decode_TNLA_To_Add_List(child);
-            const ptr = try b.create(root.TNLA_To_Add_List);
-            ptr.* = val_tmp;
-            v.value = .{ .tnla_to_add_list = ptr };
+            v.value = .{ .tnla_to_add_list = try internal.decode_TNLA_To_Add_List(child) };
         },
         root.ProtocolIEID_id_TNLA_To_Remove_List => {
             b.setPath("NGRANNodeConfigurationUpdate_IEs.value.TNLA_To_Remove_List");
@@ -237,11 +235,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TNLA_To_Remove_List = undefined;
-            val_tmp = try internal.decode_TNLA_To_Remove_List(child);
-            const ptr = try b.create(root.TNLA_To_Remove_List);
-            ptr.* = val_tmp;
-            v.value = .{ .tnla_to_remove_list = ptr };
+            v.value = .{ .tnla_to_remove_list = try internal.decode_TNLA_To_Remove_List(child) };
         },
         root.ProtocolIEID_id_TNLA_To_Update_List => {
             b.setPath("NGRANNodeConfigurationUpdate_IEs.value.TNLA_To_Update_List");
@@ -249,11 +243,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TNLA_To_Update_List = undefined;
-            val_tmp = try internal.decode_TNLA_To_Update_List(child);
-            const ptr = try b.create(root.TNLA_To_Update_List);
-            ptr.* = val_tmp;
-            v.value = .{ .tnla_to_update_list = ptr };
+            v.value = .{ .tnla_to_update_list = try internal.decode_TNLA_To_Update_List(child) };
         },
         root.ProtocolIEID_id_GlobalNG_RAN_node_ID => {
             b.setPath("NGRANNodeConfigurationUpdate_IEs.value.GlobalNG_RANNode_ID");
@@ -261,10 +251,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GlobalNG_RANNode_ID = undefined;
-            val_tmp = try internal.decode_GlobalNG_RANNode_ID(child);
             const ptr = try b.create(root.GlobalNG_RANNode_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalNG_RANNode_ID(child);
             v.value = .{ .global_ng_ran_node_id = ptr };
         },
         root.ProtocolIEID_id_AMF_Region_Information_To_Add => {
@@ -273,11 +261,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMF_Region_Information = undefined;
-            val_tmp = try internal.decode_AMF_Region_Information(child);
-            const ptr = try b.create(root.AMF_Region_Information);
-            ptr.* = val_tmp;
-            v.value = .{ .amf_region_information = ptr };
+            v.value = .{ .amf_region_information = try internal.decode_AMF_Region_Information(child) };
         },
         root.ProtocolIEID_id_AMF_Region_Information_To_Delete => {
             b.setPath("NGRANNodeConfigurationUpdate_IEs.value.AMF_Region_Information");
@@ -285,11 +269,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMF_Region_Information = undefined;
-            val_tmp = try internal.decode_AMF_Region_Information(child);
-            const ptr = try b.create(root.AMF_Region_Information);
-            ptr.* = val_tmp;
-            v.value = .{ .amf_region_information = ptr };
+            v.value = .{ .amf_region_information = try internal.decode_AMF_Region_Information(child) };
         },
         root.ProtocolIEID_id_InterfaceInstanceIndication => {
             b.setPath("NGRANNodeConfigurationUpdate_IEs.value.InterfaceInstanceIndication");
@@ -297,11 +277,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.InterfaceInstanceIndication = undefined;
-            val_tmp = try internal.decode_InterfaceInstanceIndication(child);
-            const ptr = try b.create(root.InterfaceInstanceIndication);
-            ptr.* = val_tmp;
-            v.value = .{ .interface_instance_indication = ptr };
+            v.value = .{ .interface_instance_indication = try internal.decode_InterfaceInstanceIndication(child) };
         },
         root.ProtocolIEID_id_TNLConfigurationInfo => {
             b.setPath("NGRANNodeConfigurationUpdate_IEs.value.TNLConfigurationInfo");
@@ -309,10 +285,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TNLConfigurationInfo = undefined;
-            val_tmp = try internal.decode_TNLConfigurationInfo(child);
             const ptr = try b.create(root.TNLConfigurationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TNLConfigurationInfo(child);
             v.value = .{ .tnl_configuration_info = ptr };
         },
         root.ProtocolIEID_id_Coverage_Modification_List => {
@@ -321,11 +295,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Coverage_Modification_List = undefined;
-            val_tmp = try internal.decode_Coverage_Modification_List(child);
-            const ptr = try b.create(root.Coverage_Modification_List);
-            ptr.* = val_tmp;
-            v.value = .{ .coverage_modification_list = ptr };
+            v.value = .{ .coverage_modification_list = try internal.decode_Coverage_Modification_List(child) };
         },
         root.ProtocolIEID_id_Local_NG_RAN_Node_Identifier => {
             b.setPath("NGRANNodeConfigurationUpdate_IEs.value.Local_NG_RAN_Node_Identifier");
@@ -333,10 +303,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Local_NG_RAN_Node_Identifier = undefined;
-            val_tmp = try internal.decode_Local_NG_RAN_Node_Identifier(child);
             const ptr = try b.create(root.Local_NG_RAN_Node_Identifier);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Local_NG_RAN_Node_Identifier(child);
             v.value = .{ .local_ng_ran_node_identifier = ptr };
         },
         root.ProtocolIEID_id_Neighbour_NG_RAN_Node_List => {
@@ -345,11 +313,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Neighbour_NG_RAN_Node_List = undefined;
-            val_tmp = try internal.decode_Neighbour_NG_RAN_Node_List(child);
-            const ptr = try b.create(root.Neighbour_NG_RAN_Node_List);
-            ptr.* = val_tmp;
-            v.value = .{ .neighbour_ng_ran_node_list = ptr };
+            v.value = .{ .neighbour_ng_ran_node_list = try internal.decode_Neighbour_NG_RAN_Node_List(child) };
         },
         root.ProtocolIEID_id_Local_NG_RAN_Node_Identifier_Removal => {
             b.setPath("NGRANNodeConfigurationUpdate_IEs.value.Local_NG_RAN_Node_Identifier");
@@ -357,10 +321,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Local_NG_RAN_Node_Identifier = undefined;
-            val_tmp = try internal.decode_Local_NG_RAN_Node_Identifier(child);
             const ptr = try b.create(root.Local_NG_RAN_Node_Identifier);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Local_NG_RAN_Node_Identifier(child);
             v.value = .{ .local_ng_ran_node_identifier = ptr };
         },
         root.ProtocolIEID_id_WAB_MT_ID => {
@@ -369,10 +331,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.WAB_MT_ID = undefined;
-            val_tmp = try internal.decode_WAB_MT_ID(child);
             const ptr = try b.create(root.WAB_MT_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_WAB_MT_ID(child);
             v.value = .{ .wab_mt_id = ptr };
         },
         root.ProtocolIEID_id_Future_Coverage_Modification_List => {
@@ -381,11 +341,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Future_Coverage_Modification_List = undefined;
-            val_tmp = try internal.decode_Future_Coverage_Modification_List(child);
-            const ptr = try b.create(root.Future_Coverage_Modification_List);
-            ptr.* = val_tmp;
-            v.value = .{ .future_coverage_modification_list = ptr };
+            v.value = .{ .future_coverage_modification_list = try internal.decode_Future_Coverage_Modification_List(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -399,7 +355,7 @@ pub fn validateImpl(v: *const NGRANNodeConfigurationUpdate_IEs) runtime.Error!vo
         root.ProtocolIEID_id_TAISupport_list => {
             switch (v.value) {
                 .tai_support_list => |payload| {
-                    internal.validate_TAISupport_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_TAISupport_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -419,7 +375,7 @@ pub fn validateImpl(v: *const NGRANNodeConfigurationUpdate_IEs) runtime.Error!vo
         root.ProtocolIEID_id_TNLA_To_Add_List => {
             switch (v.value) {
                 .tnla_to_add_list => |payload| {
-                    internal.validate_TNLA_To_Add_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_TNLA_To_Add_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -429,7 +385,7 @@ pub fn validateImpl(v: *const NGRANNodeConfigurationUpdate_IEs) runtime.Error!vo
         root.ProtocolIEID_id_TNLA_To_Remove_List => {
             switch (v.value) {
                 .tnla_to_remove_list => |payload| {
-                    internal.validate_TNLA_To_Remove_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_TNLA_To_Remove_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -439,7 +395,7 @@ pub fn validateImpl(v: *const NGRANNodeConfigurationUpdate_IEs) runtime.Error!vo
         root.ProtocolIEID_id_TNLA_To_Update_List => {
             switch (v.value) {
                 .tnla_to_update_list => |payload| {
-                    internal.validate_TNLA_To_Update_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_TNLA_To_Update_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -459,7 +415,7 @@ pub fn validateImpl(v: *const NGRANNodeConfigurationUpdate_IEs) runtime.Error!vo
         root.ProtocolIEID_id_AMF_Region_Information_To_Add => {
             switch (v.value) {
                 .amf_region_information => |payload| {
-                    internal.validate_AMF_Region_Information(payload) catch return error.ConstraintViolation;
+                    internal.validate_AMF_Region_Information(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -469,7 +425,7 @@ pub fn validateImpl(v: *const NGRANNodeConfigurationUpdate_IEs) runtime.Error!vo
         root.ProtocolIEID_id_AMF_Region_Information_To_Delete => {
             switch (v.value) {
                 .amf_region_information => |payload| {
-                    internal.validate_AMF_Region_Information(payload) catch return error.ConstraintViolation;
+                    internal.validate_AMF_Region_Information(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -479,7 +435,7 @@ pub fn validateImpl(v: *const NGRANNodeConfigurationUpdate_IEs) runtime.Error!vo
         root.ProtocolIEID_id_InterfaceInstanceIndication => {
             switch (v.value) {
                 .interface_instance_indication => |payload| {
-                    internal.validate_InterfaceInstanceIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_InterfaceInstanceIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -499,7 +455,7 @@ pub fn validateImpl(v: *const NGRANNodeConfigurationUpdate_IEs) runtime.Error!vo
         root.ProtocolIEID_id_Coverage_Modification_List => {
             switch (v.value) {
                 .coverage_modification_list => |payload| {
-                    internal.validate_Coverage_Modification_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Coverage_Modification_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -519,7 +475,7 @@ pub fn validateImpl(v: *const NGRANNodeConfigurationUpdate_IEs) runtime.Error!vo
         root.ProtocolIEID_id_Neighbour_NG_RAN_Node_List => {
             switch (v.value) {
                 .neighbour_ng_ran_node_list => |payload| {
-                    internal.validate_Neighbour_NG_RAN_Node_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Neighbour_NG_RAN_Node_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -549,7 +505,7 @@ pub fn validateImpl(v: *const NGRANNodeConfigurationUpdate_IEs) runtime.Error!vo
         root.ProtocolIEID_id_Future_Coverage_Modification_List => {
             switch (v.value) {
                 .future_coverage_modification_list => |payload| {
-                    internal.validate_Future_Coverage_Modification_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Future_Coverage_Modification_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

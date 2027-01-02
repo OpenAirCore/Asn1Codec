@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const HandoverPreparationInformation_v1430_IEs_MakeBeforeBreakReq_r14 = enum(i64) { true = 0, };
-
 // HandoverPreparationInformation_v1430_IEs is a SEQUENCE type
 pub const HandoverPreparationInformation_v1430_IEs = struct {
+    pub const MakeBeforeBreakReq_r14Enum = enum(i64) { true = 0, };
     as_config_v1430: ?root.AS_Config_v1430 = null,
-    make_before_break_req_r14: ?HandoverPreparationInformation_v1430_IEs_MakeBeforeBreakReq_r14 = null,
+    make_before_break_req_r14: ?HandoverPreparationInformation_v1430_IEs.MakeBeforeBreakReq_r14Enum = null,
     non_critical_extension: ?root.HandoverPreparationInformation_v1530_IEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const HandoverPreparationInformation_v1430_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverPreparationInformation_
     if (v.as_config_v1430 != null) {
         b.setPath("HandoverPreparationInformation_v1430_IEs.as-Config-v1430");
         if (v.as_config_v1430) |*val| {
-            runtime.ignore(val);
             try internal.encode_AS_Config_v1430(b, &val.*);
         }
     }
     if (v.make_before_break_req_r14 != null) {
         b.setPath("HandoverPreparationInformation_v1430_IEs.makeBeforeBreakReq-r14");
         if (v.make_before_break_req_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1632: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1632, 1);
         }
@@ -70,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverPreparationInformation_
     if (v.non_critical_extension != null) {
         b.setPath("HandoverPreparationInformation_v1430_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_HandoverPreparationInformation_v1530_IEs(b, &val.*);
         }
     }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverPreparationInformat
 
 pub fn validateImpl(v: *const HandoverPreparationInformation_v1430_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

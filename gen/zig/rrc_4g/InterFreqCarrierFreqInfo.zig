@@ -53,10 +53,18 @@ pub const InterFreqCarrierFreqInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -82,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo) runti
     if (v.p_max != null) {
         b.setPath("InterFreqCarrierFreqInfo.p-Max");
         if (v.p_max) |*val| {
-            runtime.ignore(val);
             try internal.encode_P_Max(b, &val.*);
         }
     }
@@ -91,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo) runti
     if (v.t_reselection_eutra_sf != null) {
         b.setPath("InterFreqCarrierFreqInfo.t-ReselectionEUTRA-SF");
         if (v.t_reselection_eutra_sf) |*val| {
-            runtime.ignore(val);
             try internal.encode_SpeedStateScaleFactors(b, &val.*);
         }
     }
@@ -106,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo) runti
     if (v.cell_reselection_priority != null) {
         b.setPath("InterFreqCarrierFreqInfo.cellReselectionPriority");
         if (v.cell_reselection_priority) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellReselectionPriority(b, &val.*);
         }
     }
@@ -119,14 +124,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo) runti
     if (v.inter_freq_neigh_cell_list != null) {
         b.setPath("InterFreqCarrierFreqInfo.interFreqNeighCellList");
         if (v.inter_freq_neigh_cell_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_InterFreqNeighCellList(b, &val.*);
         }
     }
     if (v.inter_freq_excluded_cell_list != null) {
         b.setPath("InterFreqCarrierFreqInfo.interFreqExcludedCellList");
         if (v.inter_freq_excluded_cell_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_InterFreqExcludedCellList(b, &val.*);
         }
     }
@@ -134,7 +137,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo) runti
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -142,8 +147,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo) runti
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -157,14 +160,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo) runti
             if (v.q_qual_min_r9 != null) {
                 group_payload_0.setPath("InterFreqCarrierFreqInfo.q-QualMin-r9");
                 if (v.q_qual_min_r9) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_Q_QualMin_r9(group_payload_0, &val.*);
                 }
             }
             if (v.thresh_x_q_r9 != null) {
                 group_payload_0.setPath("InterFreqCarrierFreqInfo.threshX-Q-r9");
                 if (v.thresh_x_q_r9) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_InterFreqCarrierFreqInfo_ThreshX_Q_r9(group_payload_0, &val.*);
                 }
             }
@@ -185,7 +186,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo) runti
             if (v.q_qual_min_wb_r11 != null) {
                 group_payload_1.setPath("InterFreqCarrierFreqInfo.q-QualMinWB-r11");
                 if (v.q_qual_min_wb_r11) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_Q_QualMin_r9(group_payload_1, &val.*);
                 }
             }
@@ -284,7 +284,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -332,5 +332,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo {
 
 pub fn validateImpl(v: *const InterFreqCarrierFreqInfo) runtime.Error!void {
     _ = v;
-    return;
 }

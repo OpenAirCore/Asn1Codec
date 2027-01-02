@@ -10,7 +10,7 @@ pub const OTDOACell_Information_Item_ExtensionIEValue = union(enum) {
     none: void,
     tdd_config_eutra_item: *root.TDD_Config_EUTRA_Item,
     cgi_nr: *root.CGI_NR,
-    sfn_initialisation_time_eutra: *root.SFNInitialisationTime_EUTRA,
+    sfn_initialisation_time_eutra: root.SFNInitialisationTime_EUTRA,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const OTDOACell_Information_Item_ExtensionIEValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,7 +72,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOACell_Information_Item_Exte
             try internal.encode_CGI_NR(b, payload);
         },
         .sfn_initialisation_time_eutra => |payload| {
-            try internal.encode_SFNInitialisationTime_EUTRA(b, payload);
+            try internal.encode_SFNInitialisationTime_EUTRA(b, &payload);
         },
     }
 }
@@ -76,28 +84,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item_
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TDD_Config_EUTRA_Item = undefined;
-            val_tmp = try internal.decode_TDD_Config_EUTRA_Item(b);
             const ptr = try b.create(root.TDD_Config_EUTRA_Item);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TDD_Config_EUTRA_Item(b);
             return .{ .tdd_config_eutra_item = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CGI_NR = undefined;
-            val_tmp = try internal.decode_CGI_NR(b);
             const ptr = try b.create(root.CGI_NR);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CGI_NR(b);
             return .{ .cgi_nr = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SFNInitialisationTime_EUTRA = undefined;
-            val_tmp = try internal.decode_SFNInitialisationTime_EUTRA(b);
-            const ptr = try b.create(root.SFNInitialisationTime_EUTRA);
-            ptr.* = val_tmp;
-            return .{ .sfn_initialisation_time_eutra = ptr };
+            return .{ .sfn_initialisation_time_eutra = try internal.decode_SFNInitialisationTime_EUTRA(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -43,10 +43,18 @@ pub const SPUCCH_Elements_r15_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -67,10 +75,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPUCCH_Elements_r15_Setup) runt
     if (v.n1_subslot_spucch_an_list_r15 != null) {
         b.setPath("SPUCCH_Elements_r15_Setup.n1SubslotSPUCCH-AN-List-r15");
         if (v.n1_subslot_spucch_an_list_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 4, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 1319);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 1319);
                 }
             }.item);
         }
@@ -78,64 +85,55 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPUCCH_Elements_r15_Setup) runt
     if (v.n1_slot_spucch_fh_an_list_r15 != null) {
         b.setPath("SPUCCH_Elements_r15_Setup.n1SlotSPUCCH-FH-AN-List-r15");
         if (v.n1_slot_spucch_fh_an_list_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 1319);
+            try b.encodeConstrainedInt(val.*, 0, 1319);
         }
     }
     if (v.n1_slot_spucch_no_fh_an_list_r15 != null) {
         b.setPath("SPUCCH_Elements_r15_Setup.n1SlotSPUCCH-NoFH-AN-List-r15");
         if (v.n1_slot_spucch_no_fh_an_list_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 3959);
+            try b.encodeConstrainedInt(val.*, 0, 3959);
         }
     }
     if (v.n3_spucch_an_list_r15 != null) {
         b.setPath("SPUCCH_Elements_r15_Setup.n3SPUCCH-AN-List-r15");
         if (v.n3_spucch_an_list_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 549);
+            try b.encodeConstrainedInt(val.*, 0, 549);
         }
     }
     if (v.n4_spucch_slot_resource_r15 != null) {
         b.setPath("SPUCCH_Elements_r15_Setup.n4SPUCCHSlot-Resource-r15");
         if (v.n4_spucch_slot_resource_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.N4SPUCCH_Resource_r15, val.*, 1, 2, false, internal.encode_N4SPUCCH_Resource_r15);
         }
     }
     if (v.n4_spucch_subslot_resource_r15 != null) {
         b.setPath("SPUCCH_Elements_r15_Setup.n4SPUCCHSubslot-Resource-r15");
         if (v.n4_spucch_subslot_resource_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.N4SPUCCH_Resource_r15, val.*, 1, 2, false, internal.encode_N4SPUCCH_Resource_r15);
         }
     }
     if (v.n4max_coderate_slot_pucch_r15 != null) {
         b.setPath("SPUCCH_Elements_r15_Setup.n4maxCoderateSlotPUCCH-r15");
         if (v.n4max_coderate_slot_pucch_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 7);
+            try b.encodeConstrainedInt(val.*, 0, 7);
         }
     }
     if (v.n4max_coderate_subslot_pucch_r15 != null) {
         b.setPath("SPUCCH_Elements_r15_Setup.n4maxCoderateSubslotPUCCH-r15");
         if (v.n4max_coderate_subslot_pucch_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 7);
+            try b.encodeConstrainedInt(val.*, 0, 7);
         }
     }
     if (v.n4max_coderate_multi_resource_slot_pucch_r15 != null) {
         b.setPath("SPUCCH_Elements_r15_Setup.n4maxCoderateMultiResourceSlotPUCCH-r15");
         if (v.n4max_coderate_multi_resource_slot_pucch_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 7);
+            try b.encodeConstrainedInt(val.*, 0, 7);
         }
     }
     if (v.n4max_coderate_multi_resource_subslot_pucch_r15 != null) {
         b.setPath("SPUCCH_Elements_r15_Setup.n4maxCoderateMultiResourceSubslotPUCCH-r15");
         if (v.n4max_coderate_multi_resource_subslot_pucch_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 7);
+            try b.encodeConstrainedInt(val.*, 0, 7);
         }
     }
 }
@@ -157,9 +155,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPUCCH_Elements_r15_Setup {
     const _p_9 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SPUCCH_Elements_r15_Setup.n1SubslotSPUCCH-AN-List-r15");
-        v.n1_subslot_spucch_an_list_r15 =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+        v.n1_subslot_spucch_an_list_r15 = try runtime.decodeList(b, i64, 1, 4, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 1319);
+                return dec.decodeConstrainedInt(0, 1319);
             }
         }.item);
     } else {
@@ -225,5 +223,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPUCCH_Elements_r15_Setup {
 
 pub fn validateImpl(v: *const SPUCCH_Elements_r15_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

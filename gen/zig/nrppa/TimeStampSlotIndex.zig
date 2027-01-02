@@ -39,60 +39,52 @@ pub const TimeStampSlotIndex = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn TimeStampSlotIndexVariantIndex(v: *const TimeStampSlotIndex) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .scs_15 => 0,
-        .scs_30 => 1,
-        .scs_60 => 2,
-        .scs_120 => 3,
-        .choice_extension => 4,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TimeStampSlotIndex) runtime.Error!void {
     b.setPath("TimeStampSlotIndex");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .scs_15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 5);
             b.setPath("TimeStampSlotIndex.sCS-15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 9);
+            try b.encodeConstrainedInt(payload, 0, 9);
             return;
         },
         .scs_30 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 5);
             b.setPath("TimeStampSlotIndex.sCS-30");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try b.encodeConstrainedInt(payload, 0, 19);
             return;
         },
         .scs_60 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 5);
             b.setPath("TimeStampSlotIndex.sCS-60");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try b.encodeConstrainedInt(payload, 0, 39);
             return;
         },
         .scs_120 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 5);
             b.setPath("TimeStampSlotIndex.sCS-120");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try b.encodeConstrainedInt(payload, 0, 79);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 5);
             b.setPath("TimeStampSlotIndex.choice-extension");
             try runtime.encodeList(b, root.TimeStampSlotIndex_ExtIEs, payload, 0, -1, false, internal.encode_TimeStampSlotIndex_ExtIEs);
@@ -109,27 +101,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeStampSlotIndex {
     switch (idx) {
         0 => {
             b.setPath("TimeStampSlotIndex.sCS-15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 9);
-            return .{ .scs_15 = _val };
+            return .{ .scs_15 = try b.decodeConstrainedInt(0, 9) };
         },
         1 => {
             b.setPath("TimeStampSlotIndex.sCS-30");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 19);
-            return .{ .scs_30 = _val };
+            return .{ .scs_30 = try b.decodeConstrainedInt(0, 19) };
         },
         2 => {
             b.setPath("TimeStampSlotIndex.sCS-60");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 39);
-            return .{ .scs_60 = _val };
+            return .{ .scs_60 = try b.decodeConstrainedInt(0, 39) };
         },
         3 => {
             b.setPath("TimeStampSlotIndex.sCS-120");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 79);
-            return .{ .scs_120 = _val };
+            return .{ .scs_120 = try b.decodeConstrainedInt(0, 79) };
         },
         4 => {
             b.setPath("TimeStampSlotIndex.choice-extension");

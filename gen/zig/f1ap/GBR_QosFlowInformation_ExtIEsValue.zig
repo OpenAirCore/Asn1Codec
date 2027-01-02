@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // GBR_QosFlowInformation_ExtIEsValue is a CHOICE type for GBR_QosFlowInformation_ExtIEs values
 pub const GBR_QosFlowInformation_ExtIEsValue = union(enum) {
     none: void,
-    alternative_qo_s_para_set_list: *root.AlternativeQoSParaSetList,
+    alternative_qo_s_para_set_list: root.AlternativeQoSParaSetList,
     monitoring_requeston_available_bitrate: *root.MonitoringRequestonAvailableBitrate,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,10 +36,18 @@ pub const GBR_QosFlowInformation_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +64,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GBR_QosFlowInformation_ExtIEsVa
     switch (v.*) {
         .none => {},
         .alternative_qo_s_para_set_list => |payload| {
-            try internal.encode_AlternativeQoSParaSetList(b, payload);
+            try internal.encode_AlternativeQoSParaSetList(b, &payload);
         },
         .monitoring_requeston_available_bitrate => |payload| {
             try internal.encode_MonitoringRequestonAvailableBitrate(b, payload);
@@ -71,19 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GBR_QosFlowInformation_ExtI
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AlternativeQoSParaSetList = undefined;
-            val_tmp = try internal.decode_AlternativeQoSParaSetList(b);
-            const ptr = try b.create(root.AlternativeQoSParaSetList);
-            ptr.* = val_tmp;
-            return .{ .alternative_qo_s_para_set_list = ptr };
+            return .{ .alternative_qo_s_para_set_list = try internal.decode_AlternativeQoSParaSetList(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MonitoringRequestonAvailableBitrate = undefined;
-            val_tmp = try internal.decode_MonitoringRequestonAvailableBitrate(b);
             const ptr = try b.create(root.MonitoringRequestonAvailableBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MonitoringRequestonAvailableBitrate(b);
             return .{ .monitoring_requeston_available_bitrate = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

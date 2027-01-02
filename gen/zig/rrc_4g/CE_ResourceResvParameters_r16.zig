@@ -3,31 +3,29 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CE_ResourceResvParameters_r16_SubframeResourceResvDL_CE_ModeA_r16 = enum(i64) { supported = 0, };
-pub const CE_ResourceResvParameters_r16_SubframeResourceResvDL_CE_ModeB_r16 = enum(i64) { supported = 0, };
-pub const CE_ResourceResvParameters_r16_SubframeResourceResvUL_CE_ModeA_r16 = enum(i64) { supported = 0, };
-pub const CE_ResourceResvParameters_r16_SubframeResourceResvUL_CE_ModeB_r16 = enum(i64) { supported = 0, };
-pub const CE_ResourceResvParameters_r16_SlotSymbolResourceResvDL_CE_ModeA_r16 = enum(i64) { supported = 0, };
-pub const CE_ResourceResvParameters_r16_SlotSymbolResourceResvDL_CE_ModeB_r16 = enum(i64) { supported = 0, };
-pub const CE_ResourceResvParameters_r16_SlotSymbolResourceResvUL_CE_ModeA_r16 = enum(i64) { supported = 0, };
-pub const CE_ResourceResvParameters_r16_SlotSymbolResourceResvUL_CE_ModeB_r16 = enum(i64) { supported = 0, };
-pub const CE_ResourceResvParameters_r16_SubcarrierPuncturingCE_ModeA_r16 = enum(i64) { supported = 0, };
-pub const CE_ResourceResvParameters_r16_SubcarrierPuncturingCE_ModeB_r16 = enum(i64) { supported = 0, };
 
 // CE_ResourceResvParameters_r16 is a SEQUENCE type
 pub const CE_ResourceResvParameters_r16 = struct {
-    subframe_resource_resv_dl_ce_mode_a_r16: ?CE_ResourceResvParameters_r16_SubframeResourceResvDL_CE_ModeA_r16 = null,
-    subframe_resource_resv_dl_ce_mode_b_r16: ?CE_ResourceResvParameters_r16_SubframeResourceResvDL_CE_ModeB_r16 = null,
-    subframe_resource_resv_ul_ce_mode_a_r16: ?CE_ResourceResvParameters_r16_SubframeResourceResvUL_CE_ModeA_r16 = null,
-    subframe_resource_resv_ul_ce_mode_b_r16: ?CE_ResourceResvParameters_r16_SubframeResourceResvUL_CE_ModeB_r16 = null,
-    slot_symbol_resource_resv_dl_ce_mode_a_r16: ?CE_ResourceResvParameters_r16_SlotSymbolResourceResvDL_CE_ModeA_r16 = null,
-    slot_symbol_resource_resv_dl_ce_mode_b_r16: ?CE_ResourceResvParameters_r16_SlotSymbolResourceResvDL_CE_ModeB_r16 = null,
-    slot_symbol_resource_resv_ul_ce_mode_a_r16: ?CE_ResourceResvParameters_r16_SlotSymbolResourceResvUL_CE_ModeA_r16 = null,
-    slot_symbol_resource_resv_ul_ce_mode_b_r16: ?CE_ResourceResvParameters_r16_SlotSymbolResourceResvUL_CE_ModeB_r16 = null,
-    subcarrier_puncturing_ce_mode_a_r16: ?CE_ResourceResvParameters_r16_SubcarrierPuncturingCE_ModeA_r16 = null,
-    subcarrier_puncturing_ce_mode_b_r16: ?CE_ResourceResvParameters_r16_SubcarrierPuncturingCE_ModeB_r16 = null,
+    pub const SubframeResourceResvDL_CE_ModeA_r16Enum = enum(i64) { supported = 0, };
+    pub const SubframeResourceResvDL_CE_ModeB_r16Enum = enum(i64) { supported = 0, };
+    pub const SubframeResourceResvUL_CE_ModeA_r16Enum = enum(i64) { supported = 0, };
+    pub const SubframeResourceResvUL_CE_ModeB_r16Enum = enum(i64) { supported = 0, };
+    pub const SlotSymbolResourceResvDL_CE_ModeA_r16Enum = enum(i64) { supported = 0, };
+    pub const SlotSymbolResourceResvDL_CE_ModeB_r16Enum = enum(i64) { supported = 0, };
+    pub const SlotSymbolResourceResvUL_CE_ModeA_r16Enum = enum(i64) { supported = 0, };
+    pub const SlotSymbolResourceResvUL_CE_ModeB_r16Enum = enum(i64) { supported = 0, };
+    pub const SubcarrierPuncturingCE_ModeA_r16Enum = enum(i64) { supported = 0, };
+    pub const SubcarrierPuncturingCE_ModeB_r16Enum = enum(i64) { supported = 0, };
+    subframe_resource_resv_dl_ce_mode_a_r16: ?CE_ResourceResvParameters_r16.SubframeResourceResvDL_CE_ModeA_r16Enum = null,
+    subframe_resource_resv_dl_ce_mode_b_r16: ?CE_ResourceResvParameters_r16.SubframeResourceResvDL_CE_ModeB_r16Enum = null,
+    subframe_resource_resv_ul_ce_mode_a_r16: ?CE_ResourceResvParameters_r16.SubframeResourceResvUL_CE_ModeA_r16Enum = null,
+    subframe_resource_resv_ul_ce_mode_b_r16: ?CE_ResourceResvParameters_r16.SubframeResourceResvUL_CE_ModeB_r16Enum = null,
+    slot_symbol_resource_resv_dl_ce_mode_a_r16: ?CE_ResourceResvParameters_r16.SlotSymbolResourceResvDL_CE_ModeA_r16Enum = null,
+    slot_symbol_resource_resv_dl_ce_mode_b_r16: ?CE_ResourceResvParameters_r16.SlotSymbolResourceResvDL_CE_ModeB_r16Enum = null,
+    slot_symbol_resource_resv_ul_ce_mode_a_r16: ?CE_ResourceResvParameters_r16.SlotSymbolResourceResvUL_CE_ModeA_r16Enum = null,
+    slot_symbol_resource_resv_ul_ce_mode_b_r16: ?CE_ResourceResvParameters_r16.SlotSymbolResourceResvUL_CE_ModeB_r16Enum = null,
+    subcarrier_puncturing_ce_mode_a_r16: ?CE_ResourceResvParameters_r16.SubcarrierPuncturingCE_ModeA_r16Enum = null,
+    subcarrier_puncturing_ce_mode_b_r16: ?CE_ResourceResvParameters_r16.SubcarrierPuncturingCE_ModeB_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -54,10 +52,18 @@ pub const CE_ResourceResvParameters_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -78,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_ResourceResvParameters_r16) 
     if (v.subframe_resource_resv_dl_ce_mode_a_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.subframeResourceResvDL-CE-ModeA-r16");
         if (v.subframe_resource_resv_dl_ce_mode_a_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1152: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1152, 1);
         }
@@ -86,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_ResourceResvParameters_r16) 
     if (v.subframe_resource_resv_dl_ce_mode_b_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.subframeResourceResvDL-CE-ModeB-r16");
         if (v.subframe_resource_resv_dl_ce_mode_b_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1153: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1153, 1);
         }
@@ -94,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_ResourceResvParameters_r16) 
     if (v.subframe_resource_resv_ul_ce_mode_a_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.subframeResourceResvUL-CE-ModeA-r16");
         if (v.subframe_resource_resv_ul_ce_mode_a_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1154: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1154, 1);
         }
@@ -102,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_ResourceResvParameters_r16) 
     if (v.subframe_resource_resv_ul_ce_mode_b_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.subframeResourceResvUL-CE-ModeB-r16");
         if (v.subframe_resource_resv_ul_ce_mode_b_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1155: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1155, 1);
         }
@@ -110,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_ResourceResvParameters_r16) 
     if (v.slot_symbol_resource_resv_dl_ce_mode_a_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.slotSymbolResourceResvDL-CE-ModeA-r16");
         if (v.slot_symbol_resource_resv_dl_ce_mode_a_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1156: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1156, 1);
         }
@@ -118,7 +119,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_ResourceResvParameters_r16) 
     if (v.slot_symbol_resource_resv_dl_ce_mode_b_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.slotSymbolResourceResvDL-CE-ModeB-r16");
         if (v.slot_symbol_resource_resv_dl_ce_mode_b_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1157: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1157, 1);
         }
@@ -126,7 +126,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_ResourceResvParameters_r16) 
     if (v.slot_symbol_resource_resv_ul_ce_mode_a_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.slotSymbolResourceResvUL-CE-ModeA-r16");
         if (v.slot_symbol_resource_resv_ul_ce_mode_a_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1158: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1158, 1);
         }
@@ -134,7 +133,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_ResourceResvParameters_r16) 
     if (v.slot_symbol_resource_resv_ul_ce_mode_b_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.slotSymbolResourceResvUL-CE-ModeB-r16");
         if (v.slot_symbol_resource_resv_ul_ce_mode_b_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1159: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1159, 1);
         }
@@ -142,7 +140,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_ResourceResvParameters_r16) 
     if (v.subcarrier_puncturing_ce_mode_a_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.subcarrierPuncturingCE-ModeA-r16");
         if (v.subcarrier_puncturing_ce_mode_a_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1160: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1160, 1);
         }
@@ -150,7 +147,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_ResourceResvParameters_r16) 
     if (v.subcarrier_puncturing_ce_mode_b_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.subcarrierPuncturingCE-ModeB-r16");
         if (v.subcarrier_puncturing_ce_mode_b_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1161: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1161, 1);
         }
@@ -238,5 +234,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CE_ResourceResvParameters_r
 
 pub fn validateImpl(v: *const CE_ResourceResvParameters_r16) runtime.Error!void {
     _ = v;
-    return;
 }

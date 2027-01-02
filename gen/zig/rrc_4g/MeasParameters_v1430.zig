@@ -3,21 +3,19 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MeasParameters_v1430_CeMeasurements_r14 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1430_Ncsg_r14 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1430_ShortMeasurementGap_r14 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1430_PerServingCellMeasurementGap_r14 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1430_NonUniformGap_r14 = enum(i64) { supported = 0, };
 
 // MeasParameters_v1430 is a SEQUENCE type
 pub const MeasParameters_v1430 = struct {
-    ce_measurements_r14: ?MeasParameters_v1430_CeMeasurements_r14 = null,
-    ncsg_r14: ?MeasParameters_v1430_Ncsg_r14 = null,
-    short_measurement_gap_r14: ?MeasParameters_v1430_ShortMeasurementGap_r14 = null,
-    per_serving_cell_measurement_gap_r14: ?MeasParameters_v1430_PerServingCellMeasurementGap_r14 = null,
-    non_uniform_gap_r14: ?MeasParameters_v1430_NonUniformGap_r14 = null,
+    pub const CeMeasurements_r14Enum = enum(i64) { supported = 0, };
+    pub const Ncsg_r14Enum = enum(i64) { supported = 0, };
+    pub const ShortMeasurementGap_r14Enum = enum(i64) { supported = 0, };
+    pub const PerServingCellMeasurementGap_r14Enum = enum(i64) { supported = 0, };
+    pub const NonUniformGap_r14Enum = enum(i64) { supported = 0, };
+    ce_measurements_r14: ?MeasParameters_v1430.CeMeasurements_r14Enum = null,
+    ncsg_r14: ?MeasParameters_v1430.Ncsg_r14Enum = null,
+    short_measurement_gap_r14: ?MeasParameters_v1430.ShortMeasurementGap_r14Enum = null,
+    per_serving_cell_measurement_gap_r14: ?MeasParameters_v1430.PerServingCellMeasurementGap_r14Enum = null,
+    non_uniform_gap_r14: ?MeasParameters_v1430.NonUniformGap_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +42,18 @@ pub const MeasParameters_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1430) runtime.E
     if (v.ce_measurements_r14 != null) {
         b.setPath("MeasParameters_v1430.ceMeasurements-r14");
         if (v.ce_measurements_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_934: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_934, 1);
         }
@@ -71,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1430) runtime.E
     if (v.ncsg_r14 != null) {
         b.setPath("MeasParameters_v1430.ncsg-r14");
         if (v.ncsg_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_935: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_935, 1);
         }
@@ -79,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1430) runtime.E
     if (v.short_measurement_gap_r14 != null) {
         b.setPath("MeasParameters_v1430.shortMeasurementGap-r14");
         if (v.short_measurement_gap_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_936: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_936, 1);
         }
@@ -87,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1430) runtime.E
     if (v.per_serving_cell_measurement_gap_r14 != null) {
         b.setPath("MeasParameters_v1430.perServingCellMeasurementGap-r14");
         if (v.per_serving_cell_measurement_gap_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_937: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_937, 1);
         }
@@ -95,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1430) runtime.E
     if (v.non_uniform_gap_r14 != null) {
         b.setPath("MeasParameters_v1430.nonUniformGap-r14");
         if (v.non_uniform_gap_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_938: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_938, 1);
         }
@@ -148,5 +149,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasParameters_v1430 {
 
 pub fn validateImpl(v: *const MeasParameters_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

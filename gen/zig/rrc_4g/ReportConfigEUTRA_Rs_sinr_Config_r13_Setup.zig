@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ReportConfigEUTRA_Rs_sinr_Config_r13_Setup_TriggerQuantity_v1310 = enum(i64) { sinr = 0, };
-pub const ReportConfigEUTRA_Rs_sinr_Config_r13_Setup_ReportQuantity_v1310 = enum(i64) { rsrp_an_dsinr = 0, rsrq_an_dsinr = 1, all = 2, };
-
 // ReportConfigEUTRA_Rs_sinr_Config_r13_Setup is a SEQUENCE type
 pub const ReportConfigEUTRA_Rs_sinr_Config_r13_Setup = struct {
-    trigger_quantity_v1310: ?ReportConfigEUTRA_Rs_sinr_Config_r13_Setup_TriggerQuantity_v1310 = null,
+    pub const TriggerQuantity_v1310Enum = enum(i64) { sinr = 0, };
+    pub const ReportQuantity_v1310Enum = enum(i64) { rsrp_an_dsinr = 0, rsrq_an_dsinr = 1, all = 2, };
+    trigger_quantity_v1310: ?ReportConfigEUTRA_Rs_sinr_Config_r13_Setup.TriggerQuantity_v1310Enum = null,
     an_threshold1_r13: ?root.RS_SINR_Range_r13 = null,
     a5_threshold2_r13: ?root.RS_SINR_Range_r13 = null,
-    report_quantity_v1310: ReportConfigEUTRA_Rs_sinr_Config_r13_Setup_ReportQuantity_v1310 = @as(ReportConfigEUTRA_Rs_sinr_Config_r13_Setup_ReportQuantity_v1310, .rsrp_an_dsinr),
+    report_quantity_v1310: ReportConfigEUTRA_Rs_sinr_Config_r13_Setup.ReportQuantity_v1310Enum = .rsrp_an_dsinr,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +39,18 @@ pub const ReportConfigEUTRA_Rs_sinr_Config_r13_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_Rs_sinr_Confi
     if (v.trigger_quantity_v1310 != null) {
         b.setPath("ReportConfigEUTRA_Rs_sinr_Config_r13_Setup.triggerQuantity-v1310");
         if (v.trigger_quantity_v1310) |*val| {
-            runtime.ignore(val);
             const _enum_int_2088: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2088, 1);
         }
@@ -65,14 +71,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_Rs_sinr_Confi
     if (v.an_threshold1_r13 != null) {
         b.setPath("ReportConfigEUTRA_Rs_sinr_Config_r13_Setup.aN-Threshold1-r13");
         if (v.an_threshold1_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_RS_SINR_Range_r13(b, &val.*);
         }
     }
     if (v.a5_threshold2_r13 != null) {
         b.setPath("ReportConfigEUTRA_Rs_sinr_Config_r13_Setup.a5-Threshold2-r13");
         if (v.a5_threshold2_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_RS_SINR_Range_r13(b, &val.*);
         }
     }
@@ -115,5 +119,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_Rs_sinr_C
 
 pub fn validateImpl(v: *const ReportConfigEUTRA_Rs_sinr_Config_r13_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

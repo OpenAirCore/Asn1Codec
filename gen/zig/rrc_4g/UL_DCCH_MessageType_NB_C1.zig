@@ -50,106 +50,82 @@ pub const UL_DCCH_MessageType_NB_C1 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UL_DCCH_MessageType_NB_C1VariantIndex(v: *const UL_DCCH_MessageType_NB_C1) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rrc_connection_reconfiguration_complete_r13 => 0,
-        .rrc_connection_reestablishment_complete_r13 => 1,
-        .rrc_connection_setup_complete_r13 => 2,
-        .security_mode_complete_r13 => 3,
-        .security_mode_failure_r13 => 4,
-        .ue_capability_information_r13 => 5,
-        .ul_information_transfer_r13 => 6,
-        .rrc_connection_resume_complete_r13 => 7,
-        .ue_information_response_r16 => 8,
-        .pur_configuration_request_r16 => 9,
-        .spare6 => 10,
-        .spare5 => 11,
-        .spare4 => 12,
-        .spare3 => 13,
-        .spare2 => 14,
-        .spare1 => 15,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_DCCH_MessageType_NB_C1) runtime.Error!void {
     b.setPath("UL_DCCH_MessageType_NB_C1");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rrc_connection_reconfiguration_complete_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 16);
             b.setPath("UL_DCCH_MessageType_NB_C1.rrcConnectionReconfigurationComplete-r13");
             try internal.encode_RRCConnectionReconfigurationComplete_NB(b, &payload.*);
             return;
         },
         .rrc_connection_reestablishment_complete_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 16);
             b.setPath("UL_DCCH_MessageType_NB_C1.rrcConnectionReestablishmentComplete-r13");
             try internal.encode_RRCConnectionReestablishmentComplete_NB(b, &payload.*);
             return;
         },
         .rrc_connection_setup_complete_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 16);
             b.setPath("UL_DCCH_MessageType_NB_C1.rrcConnectionSetupComplete-r13");
             try internal.encode_RRCConnectionSetupComplete_NB(b, &payload.*);
             return;
         },
         .security_mode_complete_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 16);
             b.setPath("UL_DCCH_MessageType_NB_C1.securityModeComplete-r13");
             try internal.encode_SecurityModeComplete(b, &payload.*);
             return;
         },
         .security_mode_failure_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 16);
             b.setPath("UL_DCCH_MessageType_NB_C1.securityModeFailure-r13");
             try internal.encode_SecurityModeFailure(b, &payload.*);
             return;
         },
         .ue_capability_information_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 16);
             b.setPath("UL_DCCH_MessageType_NB_C1.ueCapabilityInformation-r13");
             try internal.encode_UECapabilityInformation_NB(b, &payload.*);
             return;
         },
         .ul_information_transfer_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 16);
             b.setPath("UL_DCCH_MessageType_NB_C1.ulInformationTransfer-r13");
             try internal.encode_ULInformationTransfer_NB(b, &payload.*);
             return;
         },
         .rrc_connection_resume_complete_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 16);
             b.setPath("UL_DCCH_MessageType_NB_C1.rrcConnectionResumeComplete-r13");
             try internal.encode_RRCConnectionResumeComplete_NB(b, &payload.*);
             return;
         },
         .ue_information_response_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 16);
             b.setPath("UL_DCCH_MessageType_NB_C1.ueInformationResponse-r16");
             try internal.encode_UEInformationResponse_NB_r16(b, &payload.*);
             return;
         },
         .pur_configuration_request_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(9, 16);
             b.setPath("UL_DCCH_MessageType_NB_C1.purConfigurationRequest-r16");
             try internal.encode_PURConfigurationRequest_NB_r16(b, &payload.*);
@@ -202,80 +178,70 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_DCCH_MessageType_NB_C1 {
     switch (idx) {
         0 => {
             b.setPath("UL_DCCH_MessageType_NB_C1.rrcConnectionReconfigurationComplete-r13");
-            var _val: root.RRCConnectionReconfigurationComplete_NB = undefined;
-            _val = try internal.decode_RRCConnectionReconfigurationComplete_NB(b);
+            const _val = try internal.decode_RRCConnectionReconfigurationComplete_NB(b);
             const _ptr = try b.create(root.RRCConnectionReconfigurationComplete_NB);
             _ptr.* = _val;
             return .{ .rrc_connection_reconfiguration_complete_r13 = _ptr };
         },
         1 => {
             b.setPath("UL_DCCH_MessageType_NB_C1.rrcConnectionReestablishmentComplete-r13");
-            var _val: root.RRCConnectionReestablishmentComplete_NB = undefined;
-            _val = try internal.decode_RRCConnectionReestablishmentComplete_NB(b);
+            const _val = try internal.decode_RRCConnectionReestablishmentComplete_NB(b);
             const _ptr = try b.create(root.RRCConnectionReestablishmentComplete_NB);
             _ptr.* = _val;
             return .{ .rrc_connection_reestablishment_complete_r13 = _ptr };
         },
         2 => {
             b.setPath("UL_DCCH_MessageType_NB_C1.rrcConnectionSetupComplete-r13");
-            var _val: root.RRCConnectionSetupComplete_NB = undefined;
-            _val = try internal.decode_RRCConnectionSetupComplete_NB(b);
+            const _val = try internal.decode_RRCConnectionSetupComplete_NB(b);
             const _ptr = try b.create(root.RRCConnectionSetupComplete_NB);
             _ptr.* = _val;
             return .{ .rrc_connection_setup_complete_r13 = _ptr };
         },
         3 => {
             b.setPath("UL_DCCH_MessageType_NB_C1.securityModeComplete-r13");
-            var _val: root.SecurityModeComplete = undefined;
-            _val = try internal.decode_SecurityModeComplete(b);
+            const _val = try internal.decode_SecurityModeComplete(b);
             const _ptr = try b.create(root.SecurityModeComplete);
             _ptr.* = _val;
             return .{ .security_mode_complete_r13 = _ptr };
         },
         4 => {
             b.setPath("UL_DCCH_MessageType_NB_C1.securityModeFailure-r13");
-            var _val: root.SecurityModeFailure = undefined;
-            _val = try internal.decode_SecurityModeFailure(b);
+            const _val = try internal.decode_SecurityModeFailure(b);
             const _ptr = try b.create(root.SecurityModeFailure);
             _ptr.* = _val;
             return .{ .security_mode_failure_r13 = _ptr };
         },
         5 => {
             b.setPath("UL_DCCH_MessageType_NB_C1.ueCapabilityInformation-r13");
-            var _val: root.UECapabilityInformation_NB = undefined;
-            _val = try internal.decode_UECapabilityInformation_NB(b);
+            const _val = try internal.decode_UECapabilityInformation_NB(b);
             const _ptr = try b.create(root.UECapabilityInformation_NB);
             _ptr.* = _val;
             return .{ .ue_capability_information_r13 = _ptr };
         },
         6 => {
             b.setPath("UL_DCCH_MessageType_NB_C1.ulInformationTransfer-r13");
-            var _val: root.ULInformationTransfer_NB = undefined;
-            _val = try internal.decode_ULInformationTransfer_NB(b);
+            const _val = try internal.decode_ULInformationTransfer_NB(b);
             const _ptr = try b.create(root.ULInformationTransfer_NB);
             _ptr.* = _val;
             return .{ .ul_information_transfer_r13 = _ptr };
         },
         7 => {
             b.setPath("UL_DCCH_MessageType_NB_C1.rrcConnectionResumeComplete-r13");
-            var _val: root.RRCConnectionResumeComplete_NB = undefined;
-            _val = try internal.decode_RRCConnectionResumeComplete_NB(b);
+            const _val = try internal.decode_RRCConnectionResumeComplete_NB(b);
             const _ptr = try b.create(root.RRCConnectionResumeComplete_NB);
             _ptr.* = _val;
             return .{ .rrc_connection_resume_complete_r13 = _ptr };
         },
         8 => {
             b.setPath("UL_DCCH_MessageType_NB_C1.ueInformationResponse-r16");
-            var _val: root.UEInformationResponse_NB_r16 = undefined;
-            _val = try internal.decode_UEInformationResponse_NB_r16(b);
+            const _val = try internal.decode_UEInformationResponse_NB_r16(b);
             const _ptr = try b.create(root.UEInformationResponse_NB_r16);
             _ptr.* = _val;
             return .{ .ue_information_response_r16 = _ptr };
         },
         9 => {
             b.setPath("UL_DCCH_MessageType_NB_C1.purConfigurationRequest-r16");
-            var _val: root.PURConfigurationRequest_NB_r16 = undefined;
-            _val = try internal.decode_PURConfigurationRequest_NB_r16(b);
+            const _val = try internal.decode_PURConfigurationRequest_NB_r16(b);
             const _ptr = try b.create(root.PURConfigurationRequest_NB_r16);
             _ptr.* = _val;
             return .{ .pur_configuration_request_r16 = _ptr };

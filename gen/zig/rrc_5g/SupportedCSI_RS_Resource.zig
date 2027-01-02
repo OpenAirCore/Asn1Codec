@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SupportedCSI_RS_Resource_MaxNumberTxPortsPerResource = enum(i64) { p2 = 0, p4 = 1, p8 = 2, p12 = 3, p16 = 4, p24 = 5, p32 = 6, };
 
 // SupportedCSI_RS_Resource is a SEQUENCE type
 pub const SupportedCSI_RS_Resource = struct {
-    max_number_tx_ports_per_resource: SupportedCSI_RS_Resource_MaxNumberTxPortsPerResource = @as(SupportedCSI_RS_Resource_MaxNumberTxPortsPerResource, .p2),
+    pub const MaxNumberTxPortsPerResourceEnum = enum(i64) { p2 = 0, p4 = 1, p8 = 2, p12 = 3, p16 = 4, p24 = 5, p32 = 6, };
+    max_number_tx_ports_per_resource: SupportedCSI_RS_Resource.MaxNumberTxPortsPerResourceEnum = .p2,
     max_number_resources_per_band: i64 = 0,
     total_number_tx_ports_per_band: i64 = 0,
 
@@ -38,10 +36,18 @@ pub const SupportedCSI_RS_Resource = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,9 +59,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedCSI_RS_Resource) runti
     const _enum_int_816: i64 = @intFromEnum(v.max_number_tx_ports_per_resource);
     try b.encodeEnumerated(_enum_int_816, 7);
     b.setPath("SupportedCSI_RS_Resource.maxNumberResourcesPerBand");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_resources_per_band), 1, 64);
+    try b.encodeConstrainedInt(v.max_number_resources_per_band, 1, 64);
     b.setPath("SupportedCSI_RS_Resource.totalNumberTxPortsPerBand");
-    try b.encodeConstrainedInt(@as(i64, v.total_number_tx_ports_per_band), 2, 256);
+    try b.encodeConstrainedInt(v.total_number_tx_ports_per_band, 2, 256);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedCSI_RS_Resource {
@@ -75,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedCSI_RS_Resource {
 
 pub fn validateImpl(v: *const SupportedCSI_RS_Resource) runtime.Error!void {
     _ = v;
-    return;
 }

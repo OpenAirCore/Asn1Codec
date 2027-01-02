@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CauseRadioNetwork is an ENUMERATED type
 pub const CauseRadioNetwork = enum(i64) {
@@ -72,35 +70,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseRadioNetwork {
         const _raw = std.math.add(i64, 25, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 24);
-    return switch (_raw) {
-        0 => .unspecified,
-        1 => .unknown_or_already_allocated_gnb_cu_cp_ue_e1ap_id,
-        2 => .unknown_or_already_allocated_gnb_cu_up_ue_e1ap_id,
-        3 => .unknown_or_inconsistent_pair_of_ue_e1ap_id,
-        4 => .interaction_with_other_procedure,
-        5 => .ppdcp_count_wrap_around,
-        6 => .not_supported_qci_value,
-        7 => .not_supported_5_qi_value,
-        8 => .encryption_algorithms_not_supported,
-        9 => .integrity_protection_algorithms_not_supported,
-        10 => .up_integrity_protection_not_possible,
-        11 => .up_confidentiality_protection_not_possible,
-        12 => .multiple_pdu_session_id_instances,
-        13 => .unknown_pdu_session_id,
-        14 => .multiple_qo_s_flow_id_instances,
-        15 => .unknown_qo_s_flow_id,
-        16 => .multiple_drb_id_instances,
-        17 => .unknown_drb_id,
-        18 => .invalid_qo_s_combination,
-        19 => .procedure_cancelled,
-        20 => .normal_release,
-        21 => .no_radio_resources_available,
-        22 => .action_desirable_for_radio_reasons,
-        23 => .resources_not_available_for_the_slice,
-        24 => .pdcp_configuration_not_supported,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 24));
 }
 
 pub fn validateImpl(v: *const CauseRadioNetwork) runtime.Error!void { _ = v; }

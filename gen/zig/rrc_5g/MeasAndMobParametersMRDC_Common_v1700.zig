@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MeasAndMobParametersMRDC_Common_v1700_CondHandoverWithSCG_ENDC_r17 = enum(i64) { supported = 0, };
-pub const MeasAndMobParametersMRDC_Common_v1700_CondHandoverWithSCG_NEDC_r17 = enum(i64) { supported = 0, };
-
 // MeasAndMobParametersMRDC_Common_v1700 is a SEQUENCE type
 pub const MeasAndMobParametersMRDC_Common_v1700 = struct {
+    pub const CondHandoverWithSCG_ENDC_r17Enum = enum(i64) { supported = 0, };
+    pub const CondHandoverWithSCG_NEDC_r17Enum = enum(i64) { supported = 0, };
     cond_ps_cell_change_parameters_r17: ?root.MeasAndMobParametersMRDC_Common_v1700_CondPSCellChangeParameters_r17 = null,
-    cond_handover_with_scg_endc_r17: ?MeasAndMobParametersMRDC_Common_v1700_CondHandoverWithSCG_ENDC_r17 = null,
-    cond_handover_with_scg_nedc_r17: ?MeasAndMobParametersMRDC_Common_v1700_CondHandoverWithSCG_NEDC_r17 = null,
+    cond_handover_with_scg_endc_r17: ?MeasAndMobParametersMRDC_Common_v1700.CondHandoverWithSCG_ENDC_r17Enum = null,
+    cond_handover_with_scg_nedc_r17: ?MeasAndMobParametersMRDC_Common_v1700.CondHandoverWithSCG_NEDC_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const MeasAndMobParametersMRDC_Common_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,14 +63,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersMRDC_Common
     if (v.cond_ps_cell_change_parameters_r17 != null) {
         b.setPath("MeasAndMobParametersMRDC_Common_v1700.condPSCellChangeParameters-r17");
         if (v.cond_ps_cell_change_parameters_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasAndMobParametersMRDC_Common_v1700_CondPSCellChangeParameters_r17(b, &val.*);
         }
     }
     if (v.cond_handover_with_scg_endc_r17 != null) {
         b.setPath("MeasAndMobParametersMRDC_Common_v1700.condHandoverWithSCG-ENDC-r17");
         if (v.cond_handover_with_scg_endc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1127: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1127, 1);
         }
@@ -71,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersMRDC_Common
     if (v.cond_handover_with_scg_nedc_r17 != null) {
         b.setPath("MeasAndMobParametersMRDC_Common_v1700.condHandoverWithSCG-NEDC-r17");
         if (v.cond_handover_with_scg_nedc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1128: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1128, 1);
         }
@@ -110,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersMRDC_Co
 
 pub fn validateImpl(v: *const MeasAndMobParametersMRDC_Common_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -9,13 +9,13 @@ const internal = @import("_internal.zig");
 pub const NGRANNodeConfigurationUpdateAcknowledge_IEsValue = union(enum) {
     none: void,
     responding_node_type_config_update_ack: *root.RespondingNodeTypeConfigUpdateAck,
-    tnla_setup_list: *root.TNLA_Setup_List,
-    tnla_failed_to_setup_list: *root.TNLA_Failed_To_Setup_List,
+    tnla_setup_list: root.TNLA_Setup_List,
+    tnla_failed_to_setup_list: root.TNLA_Failed_To_Setup_List,
     criticality_diagnostics: *root.CriticalityDiagnostics,
-    interface_instance_indication: *root.InterfaceInstanceIndication,
+    interface_instance_indication: root.InterfaceInstanceIndication,
     tnl_configuration_info: *root.TNLConfigurationInfo,
     local_ng_ran_node_identifier: *root.Local_NG_RAN_Node_Identifier,
-    neighbour_ng_ran_node_list: *root.Neighbour_NG_RAN_Node_List,
+    neighbour_ng_ran_node_list: root.Neighbour_NG_RAN_Node_List,
     wab_mt_id: *root.WAB_MT_ID,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -43,10 +43,18 @@ pub const NGRANNodeConfigurationUpdateAcknowledge_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -73,16 +81,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdateAck
             try internal.encode_RespondingNodeTypeConfigUpdateAck(b, payload);
         },
         .tnla_setup_list => |payload| {
-            try internal.encode_TNLA_Setup_List(b, payload);
+            try internal.encode_TNLA_Setup_List(b, &payload);
         },
         .tnla_failed_to_setup_list => |payload| {
-            try internal.encode_TNLA_Failed_To_Setup_List(b, payload);
+            try internal.encode_TNLA_Failed_To_Setup_List(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .interface_instance_indication => |payload| {
-            try internal.encode_InterfaceInstanceIndication(b, payload);
+            try internal.encode_InterfaceInstanceIndication(b, &payload);
         },
         .tnl_configuration_info => |payload| {
             try internal.encode_TNLConfigurationInfo(b, payload);
@@ -91,7 +99,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRANNodeConfigurationUpdateAck
             try internal.encode_Local_NG_RAN_Node_Identifier(b, payload);
         },
         .neighbour_ng_ran_node_list => |payload| {
-            try internal.encode_Neighbour_NG_RAN_Node_List(b, payload);
+            try internal.encode_Neighbour_NG_RAN_Node_List(b, &payload);
         },
         .wab_mt_id => |payload| {
             try internal.encode_WAB_MT_ID(b, payload);
@@ -106,75 +114,40 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRANNodeConfigurationUpdat
     const idx = try b.decodeEnumerated(9);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RespondingNodeTypeConfigUpdateAck = undefined;
-            val_tmp = try internal.decode_RespondingNodeTypeConfigUpdateAck(b);
             const ptr = try b.create(root.RespondingNodeTypeConfigUpdateAck);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RespondingNodeTypeConfigUpdateAck(b);
             return .{ .responding_node_type_config_update_ack = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TNLA_Setup_List = undefined;
-            val_tmp = try internal.decode_TNLA_Setup_List(b);
-            const ptr = try b.create(root.TNLA_Setup_List);
-            ptr.* = val_tmp;
-            return .{ .tnla_setup_list = ptr };
+            return .{ .tnla_setup_list = try internal.decode_TNLA_Setup_List(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TNLA_Failed_To_Setup_List = undefined;
-            val_tmp = try internal.decode_TNLA_Failed_To_Setup_List(b);
-            const ptr = try b.create(root.TNLA_Failed_To_Setup_List);
-            ptr.* = val_tmp;
-            return .{ .tnla_failed_to_setup_list = ptr };
+            return .{ .tnla_failed_to_setup_list = try internal.decode_TNLA_Failed_To_Setup_List(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.InterfaceInstanceIndication = undefined;
-            val_tmp = try internal.decode_InterfaceInstanceIndication(b);
-            const ptr = try b.create(root.InterfaceInstanceIndication);
-            ptr.* = val_tmp;
-            return .{ .interface_instance_indication = ptr };
+            return .{ .interface_instance_indication = try internal.decode_InterfaceInstanceIndication(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TNLConfigurationInfo = undefined;
-            val_tmp = try internal.decode_TNLConfigurationInfo(b);
             const ptr = try b.create(root.TNLConfigurationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TNLConfigurationInfo(b);
             return .{ .tnl_configuration_info = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Local_NG_RAN_Node_Identifier = undefined;
-            val_tmp = try internal.decode_Local_NG_RAN_Node_Identifier(b);
             const ptr = try b.create(root.Local_NG_RAN_Node_Identifier);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Local_NG_RAN_Node_Identifier(b);
             return .{ .local_ng_ran_node_identifier = ptr };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Neighbour_NG_RAN_Node_List = undefined;
-            val_tmp = try internal.decode_Neighbour_NG_RAN_Node_List(b);
-            const ptr = try b.create(root.Neighbour_NG_RAN_Node_List);
-            ptr.* = val_tmp;
-            return .{ .neighbour_ng_ran_node_list = ptr };
+            return .{ .neighbour_ng_ran_node_list = try internal.decode_Neighbour_NG_RAN_Node_List(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.WAB_MT_ID = undefined;
-            val_tmp = try internal.decode_WAB_MT_ID(b);
             const ptr = try b.create(root.WAB_MT_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_WAB_MT_ID(b);
             return .{ .wab_mt_id = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

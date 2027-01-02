@@ -3,25 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const Phy_ParametersXDD_Diff_DynamicSFI = enum(i64) { supported = 0, };
-pub const Phy_ParametersXDD_Diff_TwoPUCCH_F0_2_ConsecSymbols = enum(i64) { supported = 0, };
-pub const Phy_ParametersXDD_Diff_TwoDifferentTPC_Loop_PUSCH = enum(i64) { supported = 0, };
-pub const Phy_ParametersXDD_Diff_TwoDifferentTPC_Loop_PUCCH = enum(i64) { supported = 0, };
-pub const Phy_ParametersXDD_Diff_Dl_SchedulingOffset_PDSCH_TypeA = enum(i64) { supported = 0, };
-pub const Phy_ParametersXDD_Diff_Dl_SchedulingOffset_PDSCH_TypeB = enum(i64) { supported = 0, };
-pub const Phy_ParametersXDD_Diff_Ul_SchedulingOffset = enum(i64) { supported = 0, };
 
 // Phy_ParametersXDD_Diff is a SEQUENCE type
 pub const Phy_ParametersXDD_Diff = struct {
-    dynamic_sfi: ?Phy_ParametersXDD_Diff_DynamicSFI = null,
-    two_pucch_f0_2_consec_symbols: ?Phy_ParametersXDD_Diff_TwoPUCCH_F0_2_ConsecSymbols = null,
-    two_different_tpc_loop_pusch: ?Phy_ParametersXDD_Diff_TwoDifferentTPC_Loop_PUSCH = null,
-    two_different_tpc_loop_pucch: ?Phy_ParametersXDD_Diff_TwoDifferentTPC_Loop_PUCCH = null,
-    dl_scheduling_offset_pdsch_type_a: ?Phy_ParametersXDD_Diff_Dl_SchedulingOffset_PDSCH_TypeA = null,
-    dl_scheduling_offset_pdsch_type_b: ?Phy_ParametersXDD_Diff_Dl_SchedulingOffset_PDSCH_TypeB = null,
-    ul_scheduling_offset: ?Phy_ParametersXDD_Diff_Ul_SchedulingOffset = null,
+    pub const DynamicSFIEnum = enum(i64) { supported = 0, };
+    pub const TwoPUCCH_F0_2_ConsecSymbolsEnum = enum(i64) { supported = 0, };
+    pub const TwoDifferentTPC_Loop_PUSCHEnum = enum(i64) { supported = 0, };
+    pub const TwoDifferentTPC_Loop_PUCCHEnum = enum(i64) { supported = 0, };
+    pub const Dl_SchedulingOffset_PDSCH_TypeAEnum = enum(i64) { supported = 0, };
+    pub const Dl_SchedulingOffset_PDSCH_TypeBEnum = enum(i64) { supported = 0, };
+    pub const Ul_SchedulingOffsetEnum = enum(i64) { supported = 0, };
+    dynamic_sfi: ?Phy_ParametersXDD_Diff.DynamicSFIEnum = null,
+    two_pucch_f0_2_consec_symbols: ?Phy_ParametersXDD_Diff.TwoPUCCH_F0_2_ConsecSymbolsEnum = null,
+    two_different_tpc_loop_pusch: ?Phy_ParametersXDD_Diff.TwoDifferentTPC_Loop_PUSCHEnum = null,
+    two_different_tpc_loop_pucch: ?Phy_ParametersXDD_Diff.TwoDifferentTPC_Loop_PUCCHEnum = null,
+    dl_scheduling_offset_pdsch_type_a: ?Phy_ParametersXDD_Diff.Dl_SchedulingOffset_PDSCH_TypeAEnum = null,
+    dl_scheduling_offset_pdsch_type_b: ?Phy_ParametersXDD_Diff.Dl_SchedulingOffset_PDSCH_TypeBEnum = null,
+    ul_scheduling_offset: ?Phy_ParametersXDD_Diff.Ul_SchedulingOffsetEnum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -51,10 +49,18 @@ pub const Phy_ParametersXDD_Diff = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -74,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersXDD_Diff) runtime
     if (v.dynamic_sfi != null) {
         b.setPath("Phy_ParametersXDD_Diff.dynamicSFI");
         if (v.dynamic_sfi) |*val| {
-            runtime.ignore(val);
             const _enum_int_1363: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1363, 1);
         }
@@ -82,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersXDD_Diff) runtime
     if (v.two_pucch_f0_2_consec_symbols != null) {
         b.setPath("Phy_ParametersXDD_Diff.twoPUCCH-F0-2-ConsecSymbols");
         if (v.two_pucch_f0_2_consec_symbols) |*val| {
-            runtime.ignore(val);
             const _enum_int_1364: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1364, 1);
         }
@@ -90,7 +94,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersXDD_Diff) runtime
     if (v.two_different_tpc_loop_pusch != null) {
         b.setPath("Phy_ParametersXDD_Diff.twoDifferentTPC-Loop-PUSCH");
         if (v.two_different_tpc_loop_pusch) |*val| {
-            runtime.ignore(val);
             const _enum_int_1365: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1365, 1);
         }
@@ -98,7 +101,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersXDD_Diff) runtime
     if (v.two_different_tpc_loop_pucch != null) {
         b.setPath("Phy_ParametersXDD_Diff.twoDifferentTPC-Loop-PUCCH");
         if (v.two_different_tpc_loop_pucch) |*val| {
-            runtime.ignore(val);
             const _enum_int_1366: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1366, 1);
         }
@@ -107,7 +109,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersXDD_Diff) runtime
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -115,8 +119,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersXDD_Diff) runtime
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -131,7 +133,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersXDD_Diff) runtime
             if (v.dl_scheduling_offset_pdsch_type_a != null) {
                 group_payload_0.setPath("Phy_ParametersXDD_Diff.dl-SchedulingOffset-PDSCH-TypeA");
                 if (v.dl_scheduling_offset_pdsch_type_a) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1367: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1367, 1);
                 }
@@ -139,7 +140,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersXDD_Diff) runtime
             if (v.dl_scheduling_offset_pdsch_type_b != null) {
                 group_payload_0.setPath("Phy_ParametersXDD_Diff.dl-SchedulingOffset-PDSCH-TypeB");
                 if (v.dl_scheduling_offset_pdsch_type_b) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1368: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1368, 1);
                 }
@@ -147,7 +147,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersXDD_Diff) runtime
             if (v.ul_scheduling_offset != null) {
                 group_payload_0.setPath("Phy_ParametersXDD_Diff.ul-SchedulingOffset");
                 if (v.ul_scheduling_offset) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1369: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1369, 1);
                 }
@@ -217,7 +216,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersXDD_Diff {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -263,5 +262,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersXDD_Diff {
 
 pub fn validateImpl(v: *const Phy_ParametersXDD_Diff) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -44,25 +44,22 @@ pub const RLC_Config_NB_r13 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RLC_Config_NB_r13VariantIndex(v: *const RLC_Config_NB_r13) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .am => 0,
-        .um_bi_directional_r15 => 1,
-        .um_uni_directional_ul_r15 => 2,
-        .um_uni_directional_dl_r15 => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RLC_Config_NB_r13) runtime.Error!void {
     b.setPath("RLC_Config_NB_r13");
@@ -75,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLC_Config_NB_r13) runtime.Erro
             return;
         },
         .am => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 1);
             b.setPath("RLC_Config_NB_r13.am");
@@ -154,8 +150,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLC_Config_NB_r13 {
     switch (idx) {
         0 => {
             b.setPath("RLC_Config_NB_r13.am");
-            var _val: root.RLC_Config_NB_r13_Am = undefined;
-            _val = try internal.decode_RLC_Config_NB_r13_Am(b);
+            const _val = try internal.decode_RLC_Config_NB_r13_Am(b);
             const _ptr = try b.create(root.RLC_Config_NB_r13_Am);
             _ptr.* = _val;
             return .{ .am = _ptr };

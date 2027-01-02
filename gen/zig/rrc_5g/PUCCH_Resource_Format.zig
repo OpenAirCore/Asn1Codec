@@ -39,60 +39,52 @@ pub const PUCCH_Resource_Format = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PUCCH_Resource_FormatVariantIndex(v: *const PUCCH_Resource_Format) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .format0 => 0,
-        .format1 => 1,
-        .format2 => 2,
-        .format3 => 3,
-        .format4 => 4,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Resource_Format) runtime.Error!void {
     b.setPath("PUCCH_Resource_Format");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .format0 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 5);
             b.setPath("PUCCH_Resource_Format.format0");
             try internal.encode_PUCCH_format0(b, &payload.*);
             return;
         },
         .format1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 5);
             b.setPath("PUCCH_Resource_Format.format1");
             try internal.encode_PUCCH_format1(b, &payload.*);
             return;
         },
         .format2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 5);
             b.setPath("PUCCH_Resource_Format.format2");
             try internal.encode_PUCCH_format2(b, &payload.*);
             return;
         },
         .format3 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 5);
             b.setPath("PUCCH_Resource_Format.format3");
             try internal.encode_PUCCH_format3(b, &payload.*);
             return;
         },
         .format4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 5);
             b.setPath("PUCCH_Resource_Format.format4");
             try internal.encode_PUCCH_format4(b, &payload.*);
@@ -109,40 +101,35 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_Resource_Format {
     switch (idx) {
         0 => {
             b.setPath("PUCCH_Resource_Format.format0");
-            var _val: root.PUCCH_format0 = undefined;
-            _val = try internal.decode_PUCCH_format0(b);
+            const _val = try internal.decode_PUCCH_format0(b);
             const _ptr = try b.create(root.PUCCH_format0);
             _ptr.* = _val;
             return .{ .format0 = _ptr };
         },
         1 => {
             b.setPath("PUCCH_Resource_Format.format1");
-            var _val: root.PUCCH_format1 = undefined;
-            _val = try internal.decode_PUCCH_format1(b);
+            const _val = try internal.decode_PUCCH_format1(b);
             const _ptr = try b.create(root.PUCCH_format1);
             _ptr.* = _val;
             return .{ .format1 = _ptr };
         },
         2 => {
             b.setPath("PUCCH_Resource_Format.format2");
-            var _val: root.PUCCH_format2 = undefined;
-            _val = try internal.decode_PUCCH_format2(b);
+            const _val = try internal.decode_PUCCH_format2(b);
             const _ptr = try b.create(root.PUCCH_format2);
             _ptr.* = _val;
             return .{ .format2 = _ptr };
         },
         3 => {
             b.setPath("PUCCH_Resource_Format.format3");
-            var _val: root.PUCCH_format3 = undefined;
-            _val = try internal.decode_PUCCH_format3(b);
+            const _val = try internal.decode_PUCCH_format3(b);
             const _ptr = try b.create(root.PUCCH_format3);
             _ptr.* = _val;
             return .{ .format3 = _ptr };
         },
         4 => {
             b.setPath("PUCCH_Resource_Format.format4");
-            var _val: root.PUCCH_format4 = undefined;
-            _val = try internal.decode_PUCCH_format4(b);
+            const _val = try internal.decode_PUCCH_format4(b);
             const _ptr = try b.create(root.PUCCH_format4);
             _ptr.* = _val;
             return .{ .format4 = _ptr };

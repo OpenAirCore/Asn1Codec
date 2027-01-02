@@ -38,52 +38,46 @@ pub const CSI_ReportConfig_ReportConfigType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CSI_ReportConfig_ReportConfigTypeVariantIndex(v: *const CSI_ReportConfig_ReportConfigType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .periodic => 0,
-        .semi_persistent_on_pucch => 1,
-        .semi_persistent_on_pusch => 2,
-        .aperiodic => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportConfigType) runtime.Error!void {
     b.setPath("CSI_ReportConfig_ReportConfigType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .periodic => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("CSI_ReportConfig_ReportConfigType.periodic");
             try internal.encode_CSI_ReportConfig_ReportConfigType_Periodic(b, payload);
             return;
         },
         .semi_persistent_on_pucch => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("CSI_ReportConfig_ReportConfigType.semiPersistentOnPUCCH");
             try internal.encode_CSI_ReportConfig_ReportConfigType_SemiPersistentOnPUCCH(b, payload);
             return;
         },
         .semi_persistent_on_pusch => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("CSI_ReportConfig_ReportConfigType.semiPersistentOnPUSCH");
             try internal.encode_CSI_ReportConfig_ReportConfigType_SemiPersistentOnPUSCH(b, payload);
             return;
         },
         .aperiodic => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("CSI_ReportConfig_ReportConfigType.aperiodic");
             try internal.encode_CSI_ReportConfig_ReportConfigType_Aperiodic(b, payload);
@@ -100,32 +94,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig_ReportConf
     switch (idx) {
         0 => {
             b.setPath("CSI_ReportConfig_ReportConfigType.periodic");
-            var _val: root.CSI_ReportConfig_ReportConfigType_Periodic = undefined;
-            _val = try internal.decode_CSI_ReportConfig_ReportConfigType_Periodic(b);
+            const _val = try internal.decode_CSI_ReportConfig_ReportConfigType_Periodic(b);
             const _ptr = try b.create(root.CSI_ReportConfig_ReportConfigType_Periodic);
             _ptr.* = _val;
             return .{ .periodic = _ptr };
         },
         1 => {
             b.setPath("CSI_ReportConfig_ReportConfigType.semiPersistentOnPUCCH");
-            var _val: root.CSI_ReportConfig_ReportConfigType_SemiPersistentOnPUCCH = undefined;
-            _val = try internal.decode_CSI_ReportConfig_ReportConfigType_SemiPersistentOnPUCCH(b);
+            const _val = try internal.decode_CSI_ReportConfig_ReportConfigType_SemiPersistentOnPUCCH(b);
             const _ptr = try b.create(root.CSI_ReportConfig_ReportConfigType_SemiPersistentOnPUCCH);
             _ptr.* = _val;
             return .{ .semi_persistent_on_pucch = _ptr };
         },
         2 => {
             b.setPath("CSI_ReportConfig_ReportConfigType.semiPersistentOnPUSCH");
-            var _val: root.CSI_ReportConfig_ReportConfigType_SemiPersistentOnPUSCH = undefined;
-            _val = try internal.decode_CSI_ReportConfig_ReportConfigType_SemiPersistentOnPUSCH(b);
+            const _val = try internal.decode_CSI_ReportConfig_ReportConfigType_SemiPersistentOnPUSCH(b);
             const _ptr = try b.create(root.CSI_ReportConfig_ReportConfigType_SemiPersistentOnPUSCH);
             _ptr.* = _val;
             return .{ .semi_persistent_on_pusch = _ptr };
         },
         3 => {
             b.setPath("CSI_ReportConfig_ReportConfigType.aperiodic");
-            var _val: root.CSI_ReportConfig_ReportConfigType_Aperiodic = undefined;
-            _val = try internal.decode_CSI_ReportConfig_ReportConfigType_Aperiodic(b);
+            const _val = try internal.decode_CSI_ReportConfig_ReportConfigType_Aperiodic(b);
             const _ptr = try b.create(root.CSI_ReportConfig_ReportConfigType_Aperiodic);
             _ptr.* = _val;
             return .{ .aperiodic = _ptr };

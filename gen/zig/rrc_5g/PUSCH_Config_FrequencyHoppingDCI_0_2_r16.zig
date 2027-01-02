@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PUSCH_Config_FrequencyHoppingDCI_0_2_r16_Pusch_RepTypeA = enum(i64) { intra_slot = 0, inter_slot = 1, };
-pub const PUSCH_Config_FrequencyHoppingDCI_0_2_r16_Pusch_RepTypeB = enum(i64) { inter_repetition = 0, inter_slot = 1, };
 
 // PUSCH_Config_FrequencyHoppingDCI_0_2_r16 is a CHOICE type
 pub const PUSCH_Config_FrequencyHoppingDCI_0_2_r16 = union(enum) {
+    pub const Pusch_RepTypeAEnum = enum(i64) { intra_slot = 0, inter_slot = 1, };
+    pub const Pusch_RepTypeBEnum = enum(i64) { inter_repetition = 0, inter_slot = 1, };
     none: void,
-    pusch_rep_type_a: PUSCH_Config_FrequencyHoppingDCI_0_2_r16_Pusch_RepTypeA,
-    pusch_rep_type_b: PUSCH_Config_FrequencyHoppingDCI_0_2_r16_Pusch_RepTypeB,
+    pusch_rep_type_a: PUSCH_Config_FrequencyHoppingDCI_0_2_r16.Pusch_RepTypeAEnum,
+    pusch_rep_type_b: PUSCH_Config_FrequencyHoppingDCI_0_2_r16.Pusch_RepTypeBEnum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,29 +37,28 @@ pub const PUSCH_Config_FrequencyHoppingDCI_0_2_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PUSCH_Config_FrequencyHoppingDCI_0_2_r16VariantIndex(v: *const PUSCH_Config_FrequencyHoppingDCI_0_2_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .pusch_rep_type_a => 0,
-        .pusch_rep_type_b => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Config_FrequencyHoppingDCI_0_2_r16) runtime.Error!void {
     b.setPath("PUSCH_Config_FrequencyHoppingDCI_0_2_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .pusch_rep_type_a => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("PUSCH_Config_FrequencyHoppingDCI_0_2_r16.pusch-RepTypeA");
             const _enum_int_2018: i64 = @intFromEnum(payload);
@@ -69,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Config_FrequencyHoppingDC
             return;
         },
         .pusch_rep_type_b => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("PUSCH_Config_FrequencyHoppingDCI_0_2_r16.pusch-RepTypeB");
             const _enum_int_2019: i64 = @intFromEnum(payload);
@@ -87,15 +83,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Config_FrequencyHoppi
     switch (idx) {
         0 => {
             b.setPath("PUSCH_Config_FrequencyHoppingDCI_0_2_r16.pusch-RepTypeA");
-            var _val: PUSCH_Config_FrequencyHoppingDCI_0_2_r16_Pusch_RepTypeA = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(2));
-            return .{ .pusch_rep_type_a = _val };
+            return .{ .pusch_rep_type_a = @enumFromInt(try b.decodeEnumerated(2)) };
         },
         1 => {
             b.setPath("PUSCH_Config_FrequencyHoppingDCI_0_2_r16.pusch-RepTypeB");
-            var _val: PUSCH_Config_FrequencyHoppingDCI_0_2_r16_Pusch_RepTypeB = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(2));
-            return .{ .pusch_rep_type_b = _val };
+            return .{ .pusch_rep_type_b = @enumFromInt(try b.decodeEnumerated(2)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

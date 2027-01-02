@@ -5,33 +5,32 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610_Ce_CSI_RS_Feedback_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610_Ce_CSI_RS_FeedbackCodebookRestriction_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610_Crs_ChEstMPDCCH_CE_ModeA_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610_Crs_ChEstMPDCCH_CE_ModeB_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610_Crs_ChEstMPDCCH_CSI_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610_Crs_ChEstMPDCCH_ReciprocityTDD_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610_Etws_CMAS_RxInConnCE_ModeA_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610_Etws_CMAS_RxInConnCE_ModeB_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610_Mpdcch_InLteControlRegionCE_ModeA_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610_Mpdcch_InLteControlRegionCE_ModeB_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610_Pdsch_InLteControlRegionCE_ModeA_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610_Pdsch_InLteControlRegionCE_ModeB_r16 = enum(i64) { supported = 0, };
-
 // PhyLayerParameters_v1610_Ce_Capabilities_v1610 is a SEQUENCE type
 pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610 = struct {
-    ce_csi_rs_feedback_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610_Ce_CSI_RS_Feedback_r16 = null,
-    ce_csi_rs_feedback_codebook_restriction_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610_Ce_CSI_RS_FeedbackCodebookRestriction_r16 = null,
-    crs_ch_est_mpdcch_ce_mode_a_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610_Crs_ChEstMPDCCH_CE_ModeA_r16 = null,
-    crs_ch_est_mpdcch_ce_mode_b_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610_Crs_ChEstMPDCCH_CE_ModeB_r16 = null,
-    crs_ch_est_mpdcch_csi_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610_Crs_ChEstMPDCCH_CSI_r16 = null,
-    crs_ch_est_mpdcch_reciprocity_tdd_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610_Crs_ChEstMPDCCH_ReciprocityTDD_r16 = null,
-    etws_cmas_rx_in_conn_ce_mode_a_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610_Etws_CMAS_RxInConnCE_ModeA_r16 = null,
-    etws_cmas_rx_in_conn_ce_mode_b_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610_Etws_CMAS_RxInConnCE_ModeB_r16 = null,
-    mpdcch_in_lte_control_region_ce_mode_a_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610_Mpdcch_InLteControlRegionCE_ModeA_r16 = null,
-    mpdcch_in_lte_control_region_ce_mode_b_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610_Mpdcch_InLteControlRegionCE_ModeB_r16 = null,
-    pdsch_in_lte_control_region_ce_mode_a_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610_Pdsch_InLteControlRegionCE_ModeA_r16 = null,
-    pdsch_in_lte_control_region_ce_mode_b_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610_Pdsch_InLteControlRegionCE_ModeB_r16 = null,
+    pub const Ce_CSI_RS_Feedback_r16Enum = enum(i64) { supported = 0, };
+    pub const Ce_CSI_RS_FeedbackCodebookRestriction_r16Enum = enum(i64) { supported = 0, };
+    pub const Crs_ChEstMPDCCH_CE_ModeA_r16Enum = enum(i64) { supported = 0, };
+    pub const Crs_ChEstMPDCCH_CE_ModeB_r16Enum = enum(i64) { supported = 0, };
+    pub const Crs_ChEstMPDCCH_CSI_r16Enum = enum(i64) { supported = 0, };
+    pub const Crs_ChEstMPDCCH_ReciprocityTDD_r16Enum = enum(i64) { supported = 0, };
+    pub const Etws_CMAS_RxInConnCE_ModeA_r16Enum = enum(i64) { supported = 0, };
+    pub const Etws_CMAS_RxInConnCE_ModeB_r16Enum = enum(i64) { supported = 0, };
+    pub const Mpdcch_InLteControlRegionCE_ModeA_r16Enum = enum(i64) { supported = 0, };
+    pub const Mpdcch_InLteControlRegionCE_ModeB_r16Enum = enum(i64) { supported = 0, };
+    pub const Pdsch_InLteControlRegionCE_ModeA_r16Enum = enum(i64) { supported = 0, };
+    pub const Pdsch_InLteControlRegionCE_ModeB_r16Enum = enum(i64) { supported = 0, };
+    ce_csi_rs_feedback_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610.Ce_CSI_RS_Feedback_r16Enum = null,
+    ce_csi_rs_feedback_codebook_restriction_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610.Ce_CSI_RS_FeedbackCodebookRestriction_r16Enum = null,
+    crs_ch_est_mpdcch_ce_mode_a_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610.Crs_ChEstMPDCCH_CE_ModeA_r16Enum = null,
+    crs_ch_est_mpdcch_ce_mode_b_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610.Crs_ChEstMPDCCH_CE_ModeB_r16Enum = null,
+    crs_ch_est_mpdcch_csi_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610.Crs_ChEstMPDCCH_CSI_r16Enum = null,
+    crs_ch_est_mpdcch_reciprocity_tdd_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610.Crs_ChEstMPDCCH_ReciprocityTDD_r16Enum = null,
+    etws_cmas_rx_in_conn_ce_mode_a_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610.Etws_CMAS_RxInConnCE_ModeA_r16Enum = null,
+    etws_cmas_rx_in_conn_ce_mode_b_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610.Etws_CMAS_RxInConnCE_ModeB_r16Enum = null,
+    mpdcch_in_lte_control_region_ce_mode_a_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610.Mpdcch_InLteControlRegionCE_ModeA_r16Enum = null,
+    mpdcch_in_lte_control_region_ce_mode_b_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610.Mpdcch_InLteControlRegionCE_ModeB_r16Enum = null,
+    pdsch_in_lte_control_region_ce_mode_a_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610.Pdsch_InLteControlRegionCE_ModeA_r16Enum = null,
+    pdsch_in_lte_control_region_ce_mode_b_r16: ?PhyLayerParameters_v1610_Ce_Capabilities_v1610.Pdsch_InLteControlRegionCE_ModeB_r16Enum = null,
     multi_tb_parameters_r16: ?root.CE_MultiTB_Parameters_r16 = null,
     resource_resv_parameters_r16: ?root.CE_ResourceResvParameters_r16 = null,
 
@@ -60,10 +59,18 @@ pub const PhyLayerParameters_v1610_Ce_Capabilities_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -88,7 +95,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_Ce_Cap
     if (v.ce_csi_rs_feedback_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.ce-CSI-RS-Feedback-r16");
         if (v.ce_csi_rs_feedback_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1882: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1882, 1);
         }
@@ -96,7 +102,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_Ce_Cap
     if (v.ce_csi_rs_feedback_codebook_restriction_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.ce-CSI-RS-FeedbackCodebookRestriction-r16");
         if (v.ce_csi_rs_feedback_codebook_restriction_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1883: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1883, 1);
         }
@@ -104,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_Ce_Cap
     if (v.crs_ch_est_mpdcch_ce_mode_a_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.crs-ChEstMPDCCH-CE-ModeA-r16");
         if (v.crs_ch_est_mpdcch_ce_mode_a_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1884: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1884, 1);
         }
@@ -112,7 +116,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_Ce_Cap
     if (v.crs_ch_est_mpdcch_ce_mode_b_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.crs-ChEstMPDCCH-CE-ModeB-r16");
         if (v.crs_ch_est_mpdcch_ce_mode_b_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1885: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1885, 1);
         }
@@ -120,7 +123,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_Ce_Cap
     if (v.crs_ch_est_mpdcch_csi_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.crs-ChEstMPDCCH-CSI-r16");
         if (v.crs_ch_est_mpdcch_csi_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1886: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1886, 1);
         }
@@ -128,7 +130,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_Ce_Cap
     if (v.crs_ch_est_mpdcch_reciprocity_tdd_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.crs-ChEstMPDCCH-ReciprocityTDD-r16");
         if (v.crs_ch_est_mpdcch_reciprocity_tdd_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1887: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1887, 1);
         }
@@ -136,7 +137,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_Ce_Cap
     if (v.etws_cmas_rx_in_conn_ce_mode_a_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.etws-CMAS-RxInConnCE-ModeA-r16");
         if (v.etws_cmas_rx_in_conn_ce_mode_a_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1888: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1888, 1);
         }
@@ -144,7 +144,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_Ce_Cap
     if (v.etws_cmas_rx_in_conn_ce_mode_b_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.etws-CMAS-RxInConnCE-ModeB-r16");
         if (v.etws_cmas_rx_in_conn_ce_mode_b_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1889: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1889, 1);
         }
@@ -152,7 +151,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_Ce_Cap
     if (v.mpdcch_in_lte_control_region_ce_mode_a_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.mpdcch-InLteControlRegionCE-ModeA-r16");
         if (v.mpdcch_in_lte_control_region_ce_mode_a_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1890: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1890, 1);
         }
@@ -160,7 +158,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_Ce_Cap
     if (v.mpdcch_in_lte_control_region_ce_mode_b_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.mpdcch-InLteControlRegionCE-ModeB-r16");
         if (v.mpdcch_in_lte_control_region_ce_mode_b_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1891: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1891, 1);
         }
@@ -168,7 +165,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_Ce_Cap
     if (v.pdsch_in_lte_control_region_ce_mode_a_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.pdsch-InLteControlRegionCE-ModeA-r16");
         if (v.pdsch_in_lte_control_region_ce_mode_a_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1892: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1892, 1);
         }
@@ -176,7 +172,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_Ce_Cap
     if (v.pdsch_in_lte_control_region_ce_mode_b_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.pdsch-InLteControlRegionCE-ModeB-r16");
         if (v.pdsch_in_lte_control_region_ce_mode_b_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1893: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1893, 1);
         }
@@ -184,14 +179,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_Ce_Cap
     if (v.multi_tb_parameters_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.multiTB-Parameters-r16");
         if (v.multi_tb_parameters_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_CE_MultiTB_Parameters_r16(b, &val.*);
         }
     }
     if (v.resource_resv_parameters_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_Ce_Capabilities_v1610.resourceResvParameters-r16");
         if (v.resource_resv_parameters_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_CE_ResourceResvParameters_r16(b, &val.*);
         }
     }
@@ -306,5 +299,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1610_Ce
 
 pub fn validateImpl(v: *const PhyLayerParameters_v1610_Ce_Capabilities_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

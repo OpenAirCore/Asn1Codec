@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_EUTRA_CapabilityAddXDD_Mode_v1530_ReducedCP_Latency_r15 = enum(i64) { supported = 0, };
-
 // UE_EUTRA_CapabilityAddXDD_Mode_v1530 is a SEQUENCE type
 pub const UE_EUTRA_CapabilityAddXDD_Mode_v1530 = struct {
+    pub const ReducedCP_Latency_r15Enum = enum(i64) { supported = 0, };
     neigh_cell_si_acquisition_parameters_v1530: ?root.NeighCellSI_AcquisitionParameters_v1530 = null,
-    reduced_cp_latency_r15: ?UE_EUTRA_CapabilityAddXDD_Mode_v1530_ReducedCP_Latency_r15 = null,
+    reduced_cp_latency_r15: ?UE_EUTRA_CapabilityAddXDD_Mode_v1530.ReducedCP_Latency_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const UE_EUTRA_CapabilityAddXDD_Mode_v1530 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,14 +60,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_CapabilityAddXDD_Mode_
     if (v.neigh_cell_si_acquisition_parameters_v1530 != null) {
         b.setPath("UE_EUTRA_CapabilityAddXDD_Mode_v1530.neighCellSI-AcquisitionParameters-v1530");
         if (v.neigh_cell_si_acquisition_parameters_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_NeighCellSI_AcquisitionParameters_v1530(b, &val.*);
         }
     }
     if (v.reduced_cp_latency_r15 != null) {
         b.setPath("UE_EUTRA_CapabilityAddXDD_Mode_v1530.reducedCP-Latency-r15");
         if (v.reduced_cp_latency_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_662: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_662, 1);
         }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_CapabilityAddXDD_M
 
 pub fn validateImpl(v: *const UE_EUTRA_CapabilityAddXDD_Mode_v1530) runtime.Error!void {
     _ = v;
-    return;
 }

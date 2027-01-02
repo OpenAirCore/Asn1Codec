@@ -11,8 +11,8 @@ pub const RACH_Skip_r14_TargetTA_r14 = union(enum) {
     ta0_r14: void,
     mcg_ptag_r14: void,
     scg_ptag_r14: void,
-    mcg_stag_r14: *root.STAG_Id_r11,
-    scg_stag_r14: *root.STAG_Id_r11,
+    mcg_stag_r14: root.STAG_Id_r11,
+    scg_stag_r14: root.STAG_Id_r11,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,25 +39,22 @@ pub const RACH_Skip_r14_TargetTA_r14 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RACH_Skip_r14_TargetTA_r14VariantIndex(v: *const RACH_Skip_r14_TargetTA_r14) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ta0_r14 => 0,
-        .mcg_ptag_r14 => 1,
-        .scg_ptag_r14 => 2,
-        .mcg_stag_r14 => 3,
-        .scg_stag_r14 => 4,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_Skip_r14_TargetTA_r14) runtime.Error!void {
     b.setPath("RACH_Skip_r14_TargetTA_r14");
@@ -82,17 +79,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_Skip_r14_TargetTA_r14) run
             return;
         },
         .mcg_stag_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 5);
             b.setPath("RACH_Skip_r14_TargetTA_r14.mcg-STAG-r14");
-            try internal.encode_STAG_Id_r11(b, &payload.*);
+            try internal.encode_STAG_Id_r11(b, &payload);
             return;
         },
         .scg_stag_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 5);
             b.setPath("RACH_Skip_r14_TargetTA_r14.scg-STAG-r14");
-            try internal.encode_STAG_Id_r11(b, &payload.*);
+            try internal.encode_STAG_Id_r11(b, &payload);
             return;
         },
     }
@@ -121,19 +116,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_Skip_r14_TargetTA_r14 
         },
         3 => {
             b.setPath("RACH_Skip_r14_TargetTA_r14.mcg-STAG-r14");
-            var _val: root.STAG_Id_r11 = undefined;
-            _val = try internal.decode_STAG_Id_r11(b);
-            const _ptr = try b.create(root.STAG_Id_r11);
-            _ptr.* = _val;
-            return .{ .mcg_stag_r14 = _ptr };
+            return .{ .mcg_stag_r14 = try internal.decode_STAG_Id_r11(b) };
         },
         4 => {
             b.setPath("RACH_Skip_r14_TargetTA_r14.scg-STAG-r14");
-            var _val: root.STAG_Id_r11 = undefined;
-            _val = try internal.decode_STAG_Id_r11(b);
-            const _ptr = try b.create(root.STAG_Id_r11);
-            _ptr.* = _val;
-            return .{ .scg_stag_r14 = _ptr };
+            return .{ .scg_stag_r14 = try internal.decode_STAG_Id_r11(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

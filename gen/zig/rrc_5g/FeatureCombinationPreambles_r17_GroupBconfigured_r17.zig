@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const FeatureCombinationPreambles_r17_GroupBconfigured_r17_Ra_SizeGroupA_r17 = enum(i64) { b56 = 0, b144 = 1, b208 = 2, b256 = 3, b282 = 4, b480 = 5, b640 = 6, b800 = 7, b1000 = 8, b72 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-pub const FeatureCombinationPreambles_r17_GroupBconfigured_r17_MessagePowerOffsetGroupB_r17 = enum(i64) { minusinfinity = 0, db0 = 1, db5 = 2, db8 = 3, db10 = 4, db12 = 5, db15 = 6, db18 = 7, };
 
 // FeatureCombinationPreambles_r17_GroupBconfigured_r17 is a SEQUENCE type
 pub const FeatureCombinationPreambles_r17_GroupBconfigured_r17 = struct {
-    ra_size_group_a_r17: FeatureCombinationPreambles_r17_GroupBconfigured_r17_Ra_SizeGroupA_r17 = @as(FeatureCombinationPreambles_r17_GroupBconfigured_r17_Ra_SizeGroupA_r17, .b56),
-    message_power_offset_group_b_r17: FeatureCombinationPreambles_r17_GroupBconfigured_r17_MessagePowerOffsetGroupB_r17 = @as(FeatureCombinationPreambles_r17_GroupBconfigured_r17_MessagePowerOffsetGroupB_r17, .minusinfinity),
+    pub const Ra_SizeGroupA_r17Enum = enum(i64) { b56 = 0, b144 = 1, b208 = 2, b256 = 3, b282 = 4, b480 = 5, b640 = 6, b800 = 7, b1000 = 8, b72 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    pub const MessagePowerOffsetGroupB_r17Enum = enum(i64) { minusinfinity = 0, db0 = 1, db5 = 2, db8 = 3, db10 = 4, db12 = 5, db15 = 6, db18 = 7, };
+    ra_size_group_a_r17: FeatureCombinationPreambles_r17_GroupBconfigured_r17.Ra_SizeGroupA_r17Enum = .b56,
+    message_power_offset_group_b_r17: FeatureCombinationPreambles_r17_GroupBconfigured_r17.MessagePowerOffsetGroupB_r17Enum = .minusinfinity,
     number_of_ra_preambles_group_a_r17: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +37,18 @@ pub const FeatureCombinationPreambles_r17_GroupBconfigured_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureCombinationPreambles_r17
     const _enum_int_1991: i64 = @intFromEnum(v.message_power_offset_group_b_r17);
     try b.encodeEnumerated(_enum_int_1991, 8);
     b.setPath("FeatureCombinationPreambles_r17_GroupBconfigured_r17.numberOfRA-PreamblesGroupA-r17");
-    try b.encodeConstrainedInt(@as(i64, v.number_of_ra_preambles_group_a_r17), 1, 64);
+    try b.encodeConstrainedInt(v.number_of_ra_preambles_group_a_r17, 1, 64);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureCombinationPreambles_r17_GroupBconfigured_r17 {
@@ -77,5 +83,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureCombinationPreambles
 
 pub fn validateImpl(v: *const FeatureCombinationPreambles_r17_GroupBconfigured_r17) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CarrierBandwidthEUTRA_Dl_Bandwidth = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, spare10 = 6, spare9 = 7, spare8 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-pub const CarrierBandwidthEUTRA_Ul_Bandwidth = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, spare10 = 6, spare9 = 7, spare8 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
 
 // CarrierBandwidthEUTRA is a SEQUENCE type
 pub const CarrierBandwidthEUTRA = struct {
-    dl_bandwidth: CarrierBandwidthEUTRA_Dl_Bandwidth = @as(CarrierBandwidthEUTRA_Dl_Bandwidth, .n6),
-    ul_bandwidth: ?CarrierBandwidthEUTRA_Ul_Bandwidth = null,
+    pub const Dl_BandwidthEnum = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, spare10 = 6, spare9 = 7, spare8 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    pub const Ul_BandwidthEnum = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, spare10 = 6, spare9 = 7, spare8 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    dl_bandwidth: CarrierBandwidthEUTRA.Dl_BandwidthEnum = .n6,
+    ul_bandwidth: ?CarrierBandwidthEUTRA.Ul_BandwidthEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const CarrierBandwidthEUTRA = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierBandwidthEUTRA) runtime.
     if (v.ul_bandwidth != null) {
         b.setPath("CarrierBandwidthEUTRA.ul-Bandwidth");
         if (v.ul_bandwidth) |*val| {
-            runtime.ignore(val);
             const _enum_int_563: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_563, 16);
         }
@@ -83,5 +88,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierBandwidthEUTRA {
 
 pub fn validateImpl(v: *const CarrierBandwidthEUTRA) runtime.Error!void {
     _ = v;
-    return;
 }

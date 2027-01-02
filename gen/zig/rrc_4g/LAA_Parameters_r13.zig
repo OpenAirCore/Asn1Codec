@@ -3,25 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const LAA_Parameters_r13_CrossCarrierSchedulingLAA_DL_r13 = enum(i64) { supported = 0, };
-pub const LAA_Parameters_r13_Csi_RS_DRS_RRM_MeasurementsLAA_r13 = enum(i64) { supported = 0, };
-pub const LAA_Parameters_r13_DownlinkLAA_r13 = enum(i64) { supported = 0, };
-pub const LAA_Parameters_r13_EndingDwPTS_r13 = enum(i64) { supported = 0, };
-pub const LAA_Parameters_r13_SecondSlotStartingPosition_r13 = enum(i64) { supported = 0, };
-pub const LAA_Parameters_r13_Tm9_LAA_r13 = enum(i64) { supported = 0, };
-pub const LAA_Parameters_r13_Tm10_LAA_r13 = enum(i64) { supported = 0, };
 
 // LAA_Parameters_r13 is a SEQUENCE type
 pub const LAA_Parameters_r13 = struct {
-    cross_carrier_scheduling_laa_dl_r13: ?LAA_Parameters_r13_CrossCarrierSchedulingLAA_DL_r13 = null,
-    csi_rs_drs_rrm_measurements_laa_r13: ?LAA_Parameters_r13_Csi_RS_DRS_RRM_MeasurementsLAA_r13 = null,
-    downlink_laa_r13: ?LAA_Parameters_r13_DownlinkLAA_r13 = null,
-    ending_dw_pts_r13: ?LAA_Parameters_r13_EndingDwPTS_r13 = null,
-    second_slot_starting_position_r13: ?LAA_Parameters_r13_SecondSlotStartingPosition_r13 = null,
-    tm9_laa_r13: ?LAA_Parameters_r13_Tm9_LAA_r13 = null,
-    tm10_laa_r13: ?LAA_Parameters_r13_Tm10_LAA_r13 = null,
+    pub const CrossCarrierSchedulingLAA_DL_r13Enum = enum(i64) { supported = 0, };
+    pub const Csi_RS_DRS_RRM_MeasurementsLAA_r13Enum = enum(i64) { supported = 0, };
+    pub const DownlinkLAA_r13Enum = enum(i64) { supported = 0, };
+    pub const EndingDwPTS_r13Enum = enum(i64) { supported = 0, };
+    pub const SecondSlotStartingPosition_r13Enum = enum(i64) { supported = 0, };
+    pub const Tm9_LAA_r13Enum = enum(i64) { supported = 0, };
+    pub const Tm10_LAA_r13Enum = enum(i64) { supported = 0, };
+    cross_carrier_scheduling_laa_dl_r13: ?LAA_Parameters_r13.CrossCarrierSchedulingLAA_DL_r13Enum = null,
+    csi_rs_drs_rrm_measurements_laa_r13: ?LAA_Parameters_r13.Csi_RS_DRS_RRM_MeasurementsLAA_r13Enum = null,
+    downlink_laa_r13: ?LAA_Parameters_r13.DownlinkLAA_r13Enum = null,
+    ending_dw_pts_r13: ?LAA_Parameters_r13.EndingDwPTS_r13Enum = null,
+    second_slot_starting_position_r13: ?LAA_Parameters_r13.SecondSlotStartingPosition_r13Enum = null,
+    tm9_laa_r13: ?LAA_Parameters_r13.Tm9_LAA_r13Enum = null,
+    tm10_laa_r13: ?LAA_Parameters_r13.Tm10_LAA_r13Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -48,10 +46,18 @@ pub const LAA_Parameters_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_r13) runtime.Err
     if (v.cross_carrier_scheduling_laa_dl_r13 != null) {
         b.setPath("LAA_Parameters_r13.crossCarrierSchedulingLAA-DL-r13");
         if (v.cross_carrier_scheduling_laa_dl_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1162: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1162, 1);
         }
@@ -77,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_r13) runtime.Err
     if (v.csi_rs_drs_rrm_measurements_laa_r13 != null) {
         b.setPath("LAA_Parameters_r13.csi-RS-DRS-RRM-MeasurementsLAA-r13");
         if (v.csi_rs_drs_rrm_measurements_laa_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1163: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1163, 1);
         }
@@ -85,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_r13) runtime.Err
     if (v.downlink_laa_r13 != null) {
         b.setPath("LAA_Parameters_r13.downlinkLAA-r13");
         if (v.downlink_laa_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1164: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1164, 1);
         }
@@ -93,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_r13) runtime.Err
     if (v.ending_dw_pts_r13 != null) {
         b.setPath("LAA_Parameters_r13.endingDwPTS-r13");
         if (v.ending_dw_pts_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1165: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1165, 1);
         }
@@ -101,7 +103,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_r13) runtime.Err
     if (v.second_slot_starting_position_r13 != null) {
         b.setPath("LAA_Parameters_r13.secondSlotStartingPosition-r13");
         if (v.second_slot_starting_position_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1166: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1166, 1);
         }
@@ -109,7 +110,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_r13) runtime.Err
     if (v.tm9_laa_r13 != null) {
         b.setPath("LAA_Parameters_r13.tm9-LAA-r13");
         if (v.tm9_laa_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1167: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1167, 1);
         }
@@ -117,7 +117,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_r13) runtime.Err
     if (v.tm10_laa_r13 != null) {
         b.setPath("LAA_Parameters_r13.tm10-LAA-r13");
         if (v.tm10_laa_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1168: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1168, 1);
         }
@@ -184,5 +183,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LAA_Parameters_r13 {
 
 pub fn validateImpl(v: *const LAA_Parameters_r13) runtime.Error!void {
     _ = v;
-    return;
 }

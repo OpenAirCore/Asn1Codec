@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SIB_TypeInfo_v1700_SibType_r17_Type2_r17_PosSibType_r17 = enum(i64) { pos_sib_type1_9 = 0, pos_sib_type1_10 = 1, pos_sib_type2_24 = 2, pos_sib_type2_25 = 3, pos_sib_type6_4 = 4, pos_sib_type6_5 = 5, pos_sib_type6_6 = 6, spare9 = 7, spare8 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, _, };
-pub const SIB_TypeInfo_v1700_SibType_r17_Type2_r17_Encrypted_r17 = enum(i64) { true = 0, };
-
 // SIB_TypeInfo_v1700_SibType_r17_Type2_r17 is a SEQUENCE type
 pub const SIB_TypeInfo_v1700_SibType_r17_Type2_r17 = struct {
-    pos_sib_type_r17: SIB_TypeInfo_v1700_SibType_r17_Type2_r17_PosSibType_r17 = @as(SIB_TypeInfo_v1700_SibType_r17_Type2_r17_PosSibType_r17, .pos_sib_type1_9),
-    encrypted_r17: ?SIB_TypeInfo_v1700_SibType_r17_Type2_r17_Encrypted_r17 = null,
+    pub const PosSibType_r17Enum = enum(i64) { pos_sib_type1_9 = 0, pos_sib_type1_10 = 1, pos_sib_type2_24 = 2, pos_sib_type2_25 = 3, pos_sib_type6_4 = 4, pos_sib_type6_5 = 5, pos_sib_type6_6 = 6, spare9 = 7, spare8 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, _, };
+    pub const Encrypted_r17Enum = enum(i64) { true = 0, };
+    pos_sib_type_r17: SIB_TypeInfo_v1700_SibType_r17_Type2_r17.PosSibType_r17Enum = .pos_sib_type1_9,
+    encrypted_r17: ?SIB_TypeInfo_v1700_SibType_r17_Type2_r17.Encrypted_r17Enum = null,
     gnss_id_r17: ?root.GNSS_ID_r16 = null,
     sbas_id_r17: ?root.SBAS_ID_r16 = null,
 
@@ -40,10 +39,18 @@ pub const SIB_TypeInfo_v1700_SibType_r17_Type2_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB_TypeInfo_v1700_SibType_r17_
     if (v.encrypted_r17 != null) {
         b.setPath("SIB_TypeInfo_v1700_SibType_r17_Type2_r17.encrypted-r17");
         if (v.encrypted_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2385: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2385, 1);
         }
@@ -74,14 +80,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB_TypeInfo_v1700_SibType_r17_
     if (v.gnss_id_r17 != null) {
         b.setPath("SIB_TypeInfo_v1700_SibType_r17_Type2_r17.gnss-id-r17");
         if (v.gnss_id_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_GNSS_ID_r16(b, &val.*);
         }
     }
     if (v.sbas_id_r17 != null) {
         b.setPath("SIB_TypeInfo_v1700_SibType_r17_Type2_r17.sbas-id-r17");
         if (v.sbas_id_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SBAS_ID_r16(b, &val.*);
         }
     }
@@ -128,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB_TypeInfo_v1700_SibType_
 
 pub fn validateImpl(v: *const SIB_TypeInfo_v1700_SibType_r17_Type2_r17) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,18 +5,17 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FeatureSetUplink_v1540_ZeroSlotOffsetAperiodicSRS = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_v1540_Pa_PhaseDiscontinuityImpacts = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_v1540_Pusch_SeparationWithGap = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_v1540_Ul_MCS_TableAlt_DynamicIndication = enum(i64) { supported = 0, };
-
 // FeatureSetUplink_v1540 is a SEQUENCE type
 pub const FeatureSetUplink_v1540 = struct {
-    zero_slot_offset_aperiodic_srs: ?FeatureSetUplink_v1540_ZeroSlotOffsetAperiodicSRS = null,
-    pa_phase_discontinuity_impacts: ?FeatureSetUplink_v1540_Pa_PhaseDiscontinuityImpacts = null,
-    pusch_separation_with_gap: ?FeatureSetUplink_v1540_Pusch_SeparationWithGap = null,
+    pub const ZeroSlotOffsetAperiodicSRSEnum = enum(i64) { supported = 0, };
+    pub const Pa_PhaseDiscontinuityImpactsEnum = enum(i64) { supported = 0, };
+    pub const Pusch_SeparationWithGapEnum = enum(i64) { supported = 0, };
+    pub const Ul_MCS_TableAlt_DynamicIndicationEnum = enum(i64) { supported = 0, };
+    zero_slot_offset_aperiodic_srs: ?FeatureSetUplink_v1540.ZeroSlotOffsetAperiodicSRSEnum = null,
+    pa_phase_discontinuity_impacts: ?FeatureSetUplink_v1540.Pa_PhaseDiscontinuityImpactsEnum = null,
+    pusch_separation_with_gap: ?FeatureSetUplink_v1540.Pusch_SeparationWithGapEnum = null,
     pusch_processing_type2: ?root.FeatureSetUplink_v1540_Pusch_ProcessingType2 = null,
-    ul_mcs_table_alt_dynamic_indication: ?FeatureSetUplink_v1540_Ul_MCS_TableAlt_DynamicIndication = null,
+    ul_mcs_table_alt_dynamic_indication: ?FeatureSetUplink_v1540.Ul_MCS_TableAlt_DynamicIndicationEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -43,10 +42,18 @@ pub const FeatureSetUplink_v1540 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1540) runtime
     if (v.zero_slot_offset_aperiodic_srs != null) {
         b.setPath("FeatureSetUplink_v1540.zeroSlotOffsetAperiodicSRS");
         if (v.zero_slot_offset_aperiodic_srs) |*val| {
-            runtime.ignore(val);
             const _enum_int_888: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_888, 1);
         }
@@ -70,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1540) runtime
     if (v.pa_phase_discontinuity_impacts != null) {
         b.setPath("FeatureSetUplink_v1540.pa-PhaseDiscontinuityImpacts");
         if (v.pa_phase_discontinuity_impacts) |*val| {
-            runtime.ignore(val);
             const _enum_int_889: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_889, 1);
         }
@@ -78,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1540) runtime
     if (v.pusch_separation_with_gap != null) {
         b.setPath("FeatureSetUplink_v1540.pusch-SeparationWithGap");
         if (v.pusch_separation_with_gap) |*val| {
-            runtime.ignore(val);
             const _enum_int_890: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_890, 1);
         }
@@ -86,14 +90,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1540) runtime
     if (v.pusch_processing_type2 != null) {
         b.setPath("FeatureSetUplink_v1540.pusch-ProcessingType2");
         if (v.pusch_processing_type2) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeatureSetUplink_v1540_Pusch_ProcessingType2(b, &val.*);
         }
     }
     if (v.ul_mcs_table_alt_dynamic_indication != null) {
         b.setPath("FeatureSetUplink_v1540.ul-MCS-TableAlt-DynamicIndication");
         if (v.ul_mcs_table_alt_dynamic_indication) |*val| {
-            runtime.ignore(val);
             const _enum_int_891: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_891, 1);
         }
@@ -146,5 +148,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_v1540 {
 
 pub fn validateImpl(v: *const FeatureSetUplink_v1540) runtime.Error!void {
     _ = v;
-    return;
 }

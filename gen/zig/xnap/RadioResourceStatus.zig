@@ -37,44 +37,40 @@ pub const RadioResourceStatus = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RadioResourceStatusVariantIndex(v: *const RadioResourceStatus) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ng_e_nb_radio_resource_status => 0,
-        .gnb_radio_resource_status => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceStatus) runtime.Error!void {
     b.setPath("RadioResourceStatus");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ng_e_nb_radio_resource_status => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("RadioResourceStatus.ng-eNB-RadioResourceStatus");
             try internal.encode_NG_eNB_RadioResourceStatus(b, &payload.*);
             return;
         },
         .gnb_radio_resource_status => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("RadioResourceStatus.gNB-RadioResourceStatus");
             try internal.encode_GNB_RadioResourceStatus(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("RadioResourceStatus.choice-extension");
             try runtime.encodeList(b, root.RadioResourceStatus_ExtIEs, payload, 0, -1, false, internal.encode_RadioResourceStatus_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceStatus {
     switch (idx) {
         0 => {
             b.setPath("RadioResourceStatus.ng-eNB-RadioResourceStatus");
-            var _val: root.NG_eNB_RadioResourceStatus = undefined;
-            _val = try internal.decode_NG_eNB_RadioResourceStatus(b);
+            const _val = try internal.decode_NG_eNB_RadioResourceStatus(b);
             const _ptr = try b.create(root.NG_eNB_RadioResourceStatus);
             _ptr.* = _val;
             return .{ .ng_e_nb_radio_resource_status = _ptr };
         },
         1 => {
             b.setPath("RadioResourceStatus.gNB-RadioResourceStatus");
-            var _val: root.GNB_RadioResourceStatus = undefined;
-            _val = try internal.decode_GNB_RadioResourceStatus(b);
+            const _val = try internal.decode_GNB_RadioResourceStatus(b);
             const _ptr = try b.create(root.GNB_RadioResourceStatus);
             _ptr.* = _val;
             return .{ .gnb_radio_resource_status = _ptr };

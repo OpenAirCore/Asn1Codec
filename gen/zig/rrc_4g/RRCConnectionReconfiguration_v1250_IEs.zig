@@ -39,10 +39,18 @@ pub const RRCConnectionReconfiguration_v1250_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,42 +67,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionReconfiguration_v1
     if (v.wlan_offload_info_r12 != null) {
         b.setPath("RRCConnectionReconfiguration_v1250_IEs.wlan-OffloadInfo-r12");
         if (v.wlan_offload_info_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_RRCConnectionReconfiguration_v1250_IEs_Wlan_OffloadInfo_r12(b, &val.*);
         }
     }
     if (v.scg_configuration_r12 != null) {
         b.setPath("RRCConnectionReconfiguration_v1250_IEs.scg-Configuration-r12");
         if (v.scg_configuration_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCG_Configuration_r12(b, &val.*);
         }
     }
     if (v.sl_sync_tx_control_r12 != null) {
         b.setPath("RRCConnectionReconfiguration_v1250_IEs.sl-SyncTxControl-r12");
         if (v.sl_sync_tx_control_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_SyncTxControl_r12(b, &val.*);
         }
     }
     if (v.sl_disc_config_r12 != null) {
         b.setPath("RRCConnectionReconfiguration_v1250_IEs.sl-DiscConfig-r12");
         if (v.sl_disc_config_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_DiscConfig_r12(b, &val.*);
         }
     }
     if (v.sl_comm_config_r12 != null) {
         b.setPath("RRCConnectionReconfiguration_v1250_IEs.sl-CommConfig-r12");
         if (v.sl_comm_config_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CommConfig_r12(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCConnectionReconfiguration_v1250_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_RRCConnectionReconfiguration_v1310_IEs(b, &val.*);
         }
     }
@@ -153,5 +155,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionReconfiguratio
 
 pub fn validateImpl(v: *const RRCConnectionReconfiguration_v1250_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

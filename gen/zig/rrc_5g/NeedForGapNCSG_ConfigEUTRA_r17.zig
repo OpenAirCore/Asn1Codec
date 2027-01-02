@@ -34,10 +34,18 @@ pub const NeedForGapNCSG_ConfigEUTRA_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeedForGapNCSG_ConfigEUTRA_r17)
     if (v.requested_target_band_filter_ncsg_eutra_r17 != null) {
         b.setPath("NeedForGapNCSG_ConfigEUTRA_r17.requestedTargetBandFilterNCSG-EUTRA-r17");
         if (v.requested_target_band_filter_ncsg_eutra_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.FreqBandIndicatorEUTRA, val.*, 1, root.maxBandsEUTRA, false, internal.encode_FreqBandIndicatorEUTRA);
         }
     }
@@ -73,5 +80,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeedForGapNCSG_ConfigEUTRA_
 
 pub fn validateImpl(v: *const NeedForGapNCSG_ConfigEUTRA_r17) runtime.Error!void {
     _ = v;
-    return;
 }

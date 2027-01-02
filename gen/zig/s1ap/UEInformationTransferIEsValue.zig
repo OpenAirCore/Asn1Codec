@@ -10,10 +10,10 @@ pub const UEInformationTransferIEsValue = union(enum) {
     none: void,
     s_tmsi: *root.S_TMSI,
     e_rab_level_qo_s_parameters: *root.E_RABLevelQoSParameters,
-    ue_radio_capability: *root.UERadioCapability,
+    ue_radio_capability: root.UERadioCapability,
     subscription_based_ue_differentiation_info: *root.Subscription_Based_UE_DifferentiationInfo,
-    pending_data_indication: *root.PendingDataIndication,
-    masked_imeisv: *root.Masked_IMEISV,
+    pending_data_indication: root.PendingDataIndication,
+    masked_imeisv: root.Masked_IMEISV,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +40,18 @@ pub const UEInformationTransferIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,16 +78,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEsValue) 
             try internal.encode_E_RABLevelQoSParameters(b, payload);
         },
         .ue_radio_capability => |payload| {
-            try internal.encode_UERadioCapability(b, payload);
+            try internal.encode_UERadioCapability(b, &payload);
         },
         .subscription_based_ue_differentiation_info => |payload| {
             try internal.encode_Subscription_Based_UE_DifferentiationInfo(b, payload);
         },
         .pending_data_indication => |payload| {
-            try internal.encode_PendingDataIndication(b, payload);
+            try internal.encode_PendingDataIndication(b, &payload);
         },
         .masked_imeisv => |payload| {
-            try internal.encode_Masked_IMEISV(b, payload);
+            try internal.encode_Masked_IMEISV(b, &payload);
         },
     }
 }
@@ -91,52 +99,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEsVal
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.S_TMSI = undefined;
-            val_tmp = try internal.decode_S_TMSI(b);
             const ptr = try b.create(root.S_TMSI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_S_TMSI(b);
             return .{ .s_tmsi = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_RABLevelQoSParameters = undefined;
-            val_tmp = try internal.decode_E_RABLevelQoSParameters(b);
             const ptr = try b.create(root.E_RABLevelQoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_E_RABLevelQoSParameters(b);
             return .{ .e_rab_level_qo_s_parameters = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UERadioCapability = undefined;
-            val_tmp = try internal.decode_UERadioCapability(b);
-            const ptr = try b.create(root.UERadioCapability);
-            ptr.* = val_tmp;
-            return .{ .ue_radio_capability = ptr };
+            return .{ .ue_radio_capability = try internal.decode_UERadioCapability(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Subscription_Based_UE_DifferentiationInfo = undefined;
-            val_tmp = try internal.decode_Subscription_Based_UE_DifferentiationInfo(b);
             const ptr = try b.create(root.Subscription_Based_UE_DifferentiationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Subscription_Based_UE_DifferentiationInfo(b);
             return .{ .subscription_based_ue_differentiation_info = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PendingDataIndication = undefined;
-            val_tmp = try internal.decode_PendingDataIndication(b);
-            const ptr = try b.create(root.PendingDataIndication);
-            ptr.* = val_tmp;
-            return .{ .pending_data_indication = ptr };
+            return .{ .pending_data_indication = try internal.decode_PendingDataIndication(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Masked_IMEISV = undefined;
-            val_tmp = try internal.decode_Masked_IMEISV(b);
-            const ptr = try b.create(root.Masked_IMEISV);
-            ptr.* = val_tmp;
-            return .{ .masked_imeisv = ptr };
+            return .{ .masked_imeisv = try internal.decode_Masked_IMEISV(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

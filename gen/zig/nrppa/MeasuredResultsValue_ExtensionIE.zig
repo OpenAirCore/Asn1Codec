@@ -37,10 +37,18 @@ pub const MeasuredResultsValue_ExtensionIE = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const MeasuredResultsValue_ExtensionIE = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsValue_ExtensionIE) runtime.Error!void {
     b.setPath("MeasuredResultsValue_ExtensionIE");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsValue_ExtensionI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ResultSS_RSRP(child, payload);
+            try internal.encode_ResultSS_RSRP(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsValue_ExtensionI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ResultSS_RSRQ(child, payload);
+            try internal.encode_ResultSS_RSRQ(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsValue_ExtensionI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ResultCSI_RSRP(child, payload);
+            try internal.encode_ResultCSI_RSRP(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsValue_ExtensionI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ResultCSI_RSRQ(child, payload);
+            try internal.encode_ResultCSI_RSRQ(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsValue_ExtensionI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NR_TADV(child, payload);
+            try internal.encode_NR_TADV(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsValue_ExtensionI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UE_Rx_Tx_Time_Diff(child, payload);
+            try internal.encode_UE_Rx_Tx_Time_Diff(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsValue_ExtensionI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_E_CID_AoA_NR_per_TRP(child, payload);
+            try internal.encode_E_CID_AoA_NR_per_TRP(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -139,7 +147,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_Extens
     var v: MeasuredResultsValue_ExtensionIE = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_ResultSS_RSRP => {
             b.setPath("MeasuredResultsValue_ExtensionIE.value.ResultSS_RSRP");
@@ -147,11 +155,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_Extens
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ResultSS_RSRP = undefined;
-            val_tmp = try internal.decode_ResultSS_RSRP(child);
-            const ptr = try b.create(root.ResultSS_RSRP);
-            ptr.* = val_tmp;
-            v.value = .{ .result_ss_rsrp = ptr };
+            v.value = .{ .result_ss_rsrp = try internal.decode_ResultSS_RSRP(child) };
         },
         root.ProtocolIEID_id_ResultSS_RSRQ => {
             b.setPath("MeasuredResultsValue_ExtensionIE.value.ResultSS_RSRQ");
@@ -159,11 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_Extens
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ResultSS_RSRQ = undefined;
-            val_tmp = try internal.decode_ResultSS_RSRQ(child);
-            const ptr = try b.create(root.ResultSS_RSRQ);
-            ptr.* = val_tmp;
-            v.value = .{ .result_ss_rsrq = ptr };
+            v.value = .{ .result_ss_rsrq = try internal.decode_ResultSS_RSRQ(child) };
         },
         root.ProtocolIEID_id_ResultCSI_RSRP => {
             b.setPath("MeasuredResultsValue_ExtensionIE.value.ResultCSI_RSRP");
@@ -171,11 +171,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_Extens
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ResultCSI_RSRP = undefined;
-            val_tmp = try internal.decode_ResultCSI_RSRP(child);
-            const ptr = try b.create(root.ResultCSI_RSRP);
-            ptr.* = val_tmp;
-            v.value = .{ .result_csi_rsrp = ptr };
+            v.value = .{ .result_csi_rsrp = try internal.decode_ResultCSI_RSRP(child) };
         },
         root.ProtocolIEID_id_ResultCSI_RSRQ => {
             b.setPath("MeasuredResultsValue_ExtensionIE.value.ResultCSI_RSRQ");
@@ -183,11 +179,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_Extens
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ResultCSI_RSRQ = undefined;
-            val_tmp = try internal.decode_ResultCSI_RSRQ(child);
-            const ptr = try b.create(root.ResultCSI_RSRQ);
-            ptr.* = val_tmp;
-            v.value = .{ .result_csi_rsrq = ptr };
+            v.value = .{ .result_csi_rsrq = try internal.decode_ResultCSI_RSRQ(child) };
         },
         root.ProtocolIEID_id_AngleOfArrivalNR => {
             b.setPath("MeasuredResultsValue_ExtensionIE.value.UL_AoA");
@@ -195,10 +187,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_Extens
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UL_AoA = undefined;
-            val_tmp = try internal.decode_UL_AoA(child);
             const ptr = try b.create(root.UL_AoA);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UL_AoA(child);
             v.value = .{ .ul_ao_a = ptr };
         },
         root.ProtocolIEID_id_NR_TADV => {
@@ -207,11 +197,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_Extens
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NR_TADV = undefined;
-            val_tmp = try internal.decode_NR_TADV(child);
-            const ptr = try b.create(root.NR_TADV);
-            ptr.* = val_tmp;
-            v.value = .{ .nr_tadv = ptr };
+            v.value = .{ .nr_tadv = try internal.decode_NR_TADV(child) };
         },
         root.ProtocolIEID_id_UE_Rx_Tx_Time_Diff => {
             b.setPath("MeasuredResultsValue_ExtensionIE.value.UE_Rx_Tx_Time_Diff");
@@ -219,11 +205,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_Extens
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_Rx_Tx_Time_Diff = undefined;
-            val_tmp = try internal.decode_UE_Rx_Tx_Time_Diff(child);
-            const ptr = try b.create(root.UE_Rx_Tx_Time_Diff);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_rx_tx_time_diff = ptr };
+            v.value = .{ .ue_rx_tx_time_diff = try internal.decode_UE_Rx_Tx_Time_Diff(child) };
         },
         root.ProtocolIEID_id_E_CID_AoA_NR_per_TRP => {
             b.setPath("MeasuredResultsValue_ExtensionIE.value.E_CID_AoA_NR_per_TRP");
@@ -231,11 +213,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_Extens
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.E_CID_AoA_NR_per_TRP = undefined;
-            val_tmp = try internal.decode_E_CID_AoA_NR_per_TRP(child);
-            const ptr = try b.create(root.E_CID_AoA_NR_per_TRP);
-            ptr.* = val_tmp;
-            v.value = .{ .e_cid_ao_a_nr_per_trp = ptr };
+            v.value = .{ .e_cid_ao_a_nr_per_trp = try internal.decode_E_CID_AoA_NR_per_TRP(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -249,7 +227,7 @@ pub fn validateImpl(v: *const MeasuredResultsValue_ExtensionIE) runtime.Error!vo
         root.ProtocolIEID_id_ResultSS_RSRP => {
             switch (v.value) {
                 .result_ss_rsrp => |payload| {
-                    internal.validate_ResultSS_RSRP(payload) catch return error.ConstraintViolation;
+                    internal.validate_ResultSS_RSRP(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -259,7 +237,7 @@ pub fn validateImpl(v: *const MeasuredResultsValue_ExtensionIE) runtime.Error!vo
         root.ProtocolIEID_id_ResultSS_RSRQ => {
             switch (v.value) {
                 .result_ss_rsrq => |payload| {
-                    internal.validate_ResultSS_RSRQ(payload) catch return error.ConstraintViolation;
+                    internal.validate_ResultSS_RSRQ(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -269,7 +247,7 @@ pub fn validateImpl(v: *const MeasuredResultsValue_ExtensionIE) runtime.Error!vo
         root.ProtocolIEID_id_ResultCSI_RSRP => {
             switch (v.value) {
                 .result_csi_rsrp => |payload| {
-                    internal.validate_ResultCSI_RSRP(payload) catch return error.ConstraintViolation;
+                    internal.validate_ResultCSI_RSRP(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -279,7 +257,7 @@ pub fn validateImpl(v: *const MeasuredResultsValue_ExtensionIE) runtime.Error!vo
         root.ProtocolIEID_id_ResultCSI_RSRQ => {
             switch (v.value) {
                 .result_csi_rsrq => |payload| {
-                    internal.validate_ResultCSI_RSRQ(payload) catch return error.ConstraintViolation;
+                    internal.validate_ResultCSI_RSRQ(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -299,7 +277,7 @@ pub fn validateImpl(v: *const MeasuredResultsValue_ExtensionIE) runtime.Error!vo
         root.ProtocolIEID_id_NR_TADV => {
             switch (v.value) {
                 .nr_tadv => |payload| {
-                    internal.validate_NR_TADV(payload) catch return error.ConstraintViolation;
+                    internal.validate_NR_TADV(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -309,7 +287,7 @@ pub fn validateImpl(v: *const MeasuredResultsValue_ExtensionIE) runtime.Error!vo
         root.ProtocolIEID_id_UE_Rx_Tx_Time_Diff => {
             switch (v.value) {
                 .ue_rx_tx_time_diff => |payload| {
-                    internal.validate_UE_Rx_Tx_Time_Diff(payload) catch return error.ConstraintViolation;
+                    internal.validate_UE_Rx_Tx_Time_Diff(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -319,7 +297,7 @@ pub fn validateImpl(v: *const MeasuredResultsValue_ExtensionIE) runtime.Error!vo
         root.ProtocolIEID_id_E_CID_AoA_NR_per_TRP => {
             switch (v.value) {
                 .e_cid_ao_a_nr_per_trp => |payload| {
-                    internal.validate_E_CID_AoA_NR_per_TRP(payload) catch return error.ConstraintViolation;
+                    internal.validate_E_CID_AoA_NR_per_TRP(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

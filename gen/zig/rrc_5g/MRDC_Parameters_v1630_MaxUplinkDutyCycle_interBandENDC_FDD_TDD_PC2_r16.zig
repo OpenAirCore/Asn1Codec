@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16_MaxUplinkDutyCycle_FDD_TDD_EN_DC1_r16 = enum(i64) { n30 = 0, n40 = 1, n50 = 2, n60 = 3, n70 = 4, n80 = 5, n90 = 6, n100 = 7, };
-pub const MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16_MaxUplinkDutyCycle_FDD_TDD_EN_DC2_r16 = enum(i64) { n30 = 0, n40 = 1, n50 = 2, n60 = 3, n70 = 4, n80 = 5, n90 = 6, n100 = 7, };
 
 // MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16 is a SEQUENCE type
 pub const MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16 = struct {
-    max_uplink_duty_cycle_fdd_tdd_en_dc1_r16: ?MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16_MaxUplinkDutyCycle_FDD_TDD_EN_DC1_r16 = null,
-    max_uplink_duty_cycle_fdd_tdd_en_dc2_r16: ?MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16_MaxUplinkDutyCycle_FDD_TDD_EN_DC2_r16 = null,
+    pub const MaxUplinkDutyCycle_FDD_TDD_EN_DC1_r16Enum = enum(i64) { n30 = 0, n40 = 1, n50 = 2, n60 = 3, n70 = 4, n80 = 5, n90 = 6, n100 = 7, };
+    pub const MaxUplinkDutyCycle_FDD_TDD_EN_DC2_r16Enum = enum(i64) { n30 = 0, n40 = 1, n50 = 2, n60 = 3, n70 = 4, n80 = 5, n90 = 6, n100 = 7, };
+    max_uplink_duty_cycle_fdd_tdd_en_dc1_r16: ?MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16.MaxUplinkDutyCycle_FDD_TDD_EN_DC1_r16Enum = null,
+    max_uplink_duty_cycle_fdd_tdd_en_dc2_r16: ?MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16.MaxUplinkDutyCycle_FDD_TDD_EN_DC2_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters_v1630_MaxUplink
     if (v.max_uplink_duty_cycle_fdd_tdd_en_dc1_r16 != null) {
         b.setPath("MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16.maxUplinkDutyCycle-FDD-TDD-EN-DC1-r16");
         if (v.max_uplink_duty_cycle_fdd_tdd_en_dc1_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2260: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2260, 8);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters_v1630_MaxUplink
     if (v.max_uplink_duty_cycle_fdd_tdd_en_dc2_r16 != null) {
         b.setPath("MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16.maxUplinkDutyCycle-FDD-TDD-EN-DC2-r16");
         if (v.max_uplink_duty_cycle_fdd_tdd_en_dc2_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2261: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2261, 8);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRDC_Parameters_v1630_MaxUp
 
 pub fn validateImpl(v: *const MRDC_Parameters_v1630_MaxUplinkDutyCycle_interBandENDC_FDD_TDD_PC2_r16) runtime.Error!void {
     _ = v;
-    return;
 }

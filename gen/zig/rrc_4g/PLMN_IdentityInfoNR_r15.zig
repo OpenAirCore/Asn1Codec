@@ -37,10 +37,18 @@ pub const PLMN_IdentityInfoNR_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,14 +63,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PLMN_IdentityInfoNR_r15) runtim
     if (v.tracking_area_code_r15 != null) {
         b.setPath("PLMN_IdentityInfoNR_r15.trackingAreaCode-r15");
         if (v.tracking_area_code_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_TrackingAreaCodeNR_r15(b, &val.*);
         }
     }
     if (v.ran_area_code_r15 != null) {
         b.setPath("PLMN_IdentityInfoNR_r15.ran-AreaCode-r15");
         if (v.ran_area_code_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_RAN_AreaCode_r15(b, &val.*);
         }
     }
@@ -99,5 +105,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMN_IdentityInfoNR_r15 {
 
 pub fn validateImpl(v: *const PLMN_IdentityInfoNR_r15) runtime.Error!void {
     _ = v;
-    return;
 }

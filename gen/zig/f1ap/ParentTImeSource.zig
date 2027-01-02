@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // ParentTImeSource is an ENUMERATED type
 pub const ParentTImeSource = enum(i64) {
@@ -41,19 +39,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ParentTImeSource {
         const _raw = std.math.add(i64, 9, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 8);
-    return switch (_raw) {
-        0 => .synce,
-        1 => .ptp,
-        2 => .gnss,
-        3 => .atomicclock,
-        4 => .terrestrialradio,
-        5 => .serialtimecode,
-        6 => .ntp,
-        7 => .handset,
-        8 => .other,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 8));
 }
 
 pub fn validateImpl(v: *const ParentTImeSource) runtime.Error!void { _ = v; }

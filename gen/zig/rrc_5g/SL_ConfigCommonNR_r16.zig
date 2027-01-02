@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_ConfigCommonNR_r16_Sl_CSI_Acquisition_r16 = enum(i64) { enabled = 0, };
-pub const SL_ConfigCommonNR_r16_T400_r16 = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
-pub const SL_ConfigCommonNR_r16_Sl_MaxNumConsecutiveDTX_r16 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n16 = 6, n32 = 7, };
-
 // SL_ConfigCommonNR_r16 is a SEQUENCE type
 pub const SL_ConfigCommonNR_r16 = struct {
+    pub const Sl_CSI_Acquisition_r16Enum = enum(i64) { enabled = 0, };
+    pub const T400_r16Enum = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
+    pub const Sl_MaxNumConsecutiveDTX_r16Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n16 = 6, n32 = 7, };
     sl_freq_info_list_r16: ?[]root.SL_FreqConfigCommon_r16 = null,
     sl_ue_selected_config_r16: ?root.SL_UE_SelectedConfig_r16 = null,
     sl_nr_anchor_carrier_freq_list_r16: ?root.SL_NR_AnchorCarrierFreqList_r16 = null,
@@ -18,10 +17,10 @@ pub const SL_ConfigCommonNR_r16 = struct {
     sl_radio_bearer_config_list_r16: ?[]root.SL_RadioBearerConfig_r16 = null,
     sl_rlc_bearer_config_list_r16: ?[]root.SL_RLC_BearerConfig_r16 = null,
     sl_meas_config_common_r16: ?root.SL_MeasConfigCommon_r16 = null,
-    sl_csi_acquisition_r16: ?SL_ConfigCommonNR_r16_Sl_CSI_Acquisition_r16 = null,
+    sl_csi_acquisition_r16: ?SL_ConfigCommonNR_r16.Sl_CSI_Acquisition_r16Enum = null,
     sl_offset_dfn_r16: ?i64 = null,
-    t400_r16: ?SL_ConfigCommonNR_r16_T400_r16 = null,
-    sl_max_num_consecutive_dtx_r16: ?SL_ConfigCommonNR_r16_Sl_MaxNumConsecutiveDTX_r16 = null,
+    t400_r16: ?SL_ConfigCommonNR_r16.T400_r16Enum = null,
+    sl_max_num_consecutive_dtx_r16: ?SL_ConfigCommonNR_r16.Sl_MaxNumConsecutiveDTX_r16Enum = null,
     sl_ssb_priority_nr_r16: ?i64 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -49,10 +48,18 @@ pub const SL_ConfigCommonNR_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -75,56 +82,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ConfigCommonNR_r16) runtime.
     if (v.sl_freq_info_list_r16 != null) {
         b.setPath("SL_ConfigCommonNR_r16.sl-FreqInfoList-r16");
         if (v.sl_freq_info_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_FreqConfigCommon_r16, val.*, 1, 8, false, internal.encode_SL_FreqConfigCommon_r16);
         }
     }
     if (v.sl_ue_selected_config_r16 != null) {
         b.setPath("SL_ConfigCommonNR_r16.sl-UE-SelectedConfig-r16");
         if (v.sl_ue_selected_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_UE_SelectedConfig_r16(b, &val.*);
         }
     }
     if (v.sl_nr_anchor_carrier_freq_list_r16 != null) {
         b.setPath("SL_ConfigCommonNR_r16.sl-NR-AnchorCarrierFreqList-r16");
         if (v.sl_nr_anchor_carrier_freq_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_NR_AnchorCarrierFreqList_r16(b, &val.*);
         }
     }
     if (v.sl_eutra_anchor_carrier_freq_list_r16 != null) {
         b.setPath("SL_ConfigCommonNR_r16.sl-EUTRA-AnchorCarrierFreqList-r16");
         if (v.sl_eutra_anchor_carrier_freq_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_EUTRA_AnchorCarrierFreqList_r16(b, &val.*);
         }
     }
     if (v.sl_radio_bearer_config_list_r16 != null) {
         b.setPath("SL_ConfigCommonNR_r16.sl-RadioBearerConfigList-r16");
         if (v.sl_radio_bearer_config_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_RadioBearerConfig_r16, val.*, 1, 512, false, internal.encode_SL_RadioBearerConfig_r16);
         }
     }
     if (v.sl_rlc_bearer_config_list_r16 != null) {
         b.setPath("SL_ConfigCommonNR_r16.sl-RLC-BearerConfigList-r16");
         if (v.sl_rlc_bearer_config_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_RLC_BearerConfig_r16, val.*, 1, 512, false, internal.encode_SL_RLC_BearerConfig_r16);
         }
     }
     if (v.sl_meas_config_common_r16 != null) {
         b.setPath("SL_ConfigCommonNR_r16.sl-MeasConfigCommon-r16");
         if (v.sl_meas_config_common_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_MeasConfigCommon_r16(b, &val.*);
         }
     }
     if (v.sl_csi_acquisition_r16 != null) {
         b.setPath("SL_ConfigCommonNR_r16.sl-CSI-Acquisition-r16");
         if (v.sl_csi_acquisition_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_144: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_144, 1);
         }
@@ -132,14 +131,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ConfigCommonNR_r16) runtime.
     if (v.sl_offset_dfn_r16 != null) {
         b.setPath("SL_ConfigCommonNR_r16.sl-OffsetDFN-r16");
         if (v.sl_offset_dfn_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 1000);
+            try b.encodeConstrainedInt(val.*, 1, 1000);
         }
     }
     if (v.t400_r16 != null) {
         b.setPath("SL_ConfigCommonNR_r16.t400-r16");
         if (v.t400_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_145: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_145, 8);
         }
@@ -147,7 +144,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ConfigCommonNR_r16) runtime.
     if (v.sl_max_num_consecutive_dtx_r16 != null) {
         b.setPath("SL_ConfigCommonNR_r16.sl-MaxNumConsecutiveDTX-r16");
         if (v.sl_max_num_consecutive_dtx_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_146: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_146, 8);
         }
@@ -155,8 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ConfigCommonNR_r16) runtime.
     if (v.sl_ssb_priority_nr_r16 != null) {
         b.setPath("SL_ConfigCommonNR_r16.sl-SSB-PriorityNR-r16");
         if (v.sl_ssb_priority_nr_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 8);
+            try b.encodeConstrainedInt(val.*, 1, 8);
         }
     }
 }
@@ -256,5 +251,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ConfigCommonNR_r16 {
 
 pub fn validateImpl(v: *const SL_ConfigCommonNR_r16) runtime.Error!void {
     _ = v;
-    return;
 }

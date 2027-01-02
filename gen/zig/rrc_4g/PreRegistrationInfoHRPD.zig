@@ -36,10 +36,18 @@ pub const PreRegistrationInfoHRPD = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PreRegistrationInfoHRPD) runtim
     if (v.pre_registration_zone_id != null) {
         b.setPath("PreRegistrationInfoHRPD.preRegistrationZoneId");
         if (v.pre_registration_zone_id) |*val| {
-            runtime.ignore(val);
             try internal.encode_PreRegistrationZoneIdHRPD(b, &val.*);
         }
     }
     if (v.secondary_pre_registration_zone_id_list != null) {
         b.setPath("PreRegistrationInfoHRPD.secondaryPreRegistrationZoneIdList");
         if (v.secondary_pre_registration_zone_id_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_SecondaryPreRegistrationZoneIdListHRPD(b, &val.*);
         }
     }
@@ -94,5 +100,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PreRegistrationInfoHRPD {
 
 pub fn validateImpl(v: *const PreRegistrationInfoHRPD) runtime.Error!void {
     _ = v;
-    return;
 }

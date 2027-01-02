@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PMCH_SoftBufferSizeParameters_r19_ScalingFactorBeta_r19 = enum(i64) { one32nd = 0, one5th = 1, one3rd = 2, three8th = 3, five12th = 4, onehalf = 5, five8th = 6, two3rd = 7, five6th = 8, one = 9, };
 
 // PMCH_SoftBufferSizeParameters_r19 is a SEQUENCE type
 pub const PMCH_SoftBufferSizeParameters_r19 = struct {
+    pub const ScalingFactorBeta_r19Enum = enum(i64) { one32nd = 0, one5th = 1, one3rd = 2, three8th = 3, five12th = 4, onehalf = 5, five8th = 6, two3rd = 7, five6th = 8, one = 9, };
     ref_ue_category_dl_r19: i64 = 0,
-    scaling_factor_beta_r19: PMCH_SoftBufferSizeParameters_r19_ScalingFactorBeta_r19 = @as(PMCH_SoftBufferSizeParameters_r19_ScalingFactorBeta_r19, .one32nd),
+    scaling_factor_beta_r19: PMCH_SoftBufferSizeParameters_r19.ScalingFactorBeta_r19Enum = .one32nd,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +35,18 @@ pub const PMCH_SoftBufferSizeParameters_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +55,7 @@ pub const PMCH_SoftBufferSizeParameters_r19 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PMCH_SoftBufferSizeParameters_r19) runtime.Error!void {
     b.setPath("PMCH_SoftBufferSizeParameters_r19");
     b.setPath("PMCH_SoftBufferSizeParameters_r19.refUE-CategoryDL-r19");
-    try b.encodeConstrainedInt(@as(i64, v.ref_ue_category_dl_r19), 4, 26);
+    try b.encodeConstrainedInt(v.ref_ue_category_dl_r19, 4, 26);
     b.setPath("PMCH_SoftBufferSizeParameters_r19.scalingFactorBeta-r19");
     const _enum_int_1269: i64 = @intFromEnum(v.scaling_factor_beta_r19);
     try b.encodeEnumerated(_enum_int_1269, 10);
@@ -70,5 +76,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PMCH_SoftBufferSizeParamete
 
 pub fn validateImpl(v: *const PMCH_SoftBufferSizeParameters_r19) runtime.Error!void {
     _ = v;
-    return;
 }

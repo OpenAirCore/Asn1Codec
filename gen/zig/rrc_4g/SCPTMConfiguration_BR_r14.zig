@@ -39,10 +39,18 @@ pub const SCPTMConfiguration_BR_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,21 +67,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCPTMConfiguration_BR_r14) runt
     if (v.scptm_neighbour_cell_list_r14 != null) {
         b.setPath("SCPTMConfiguration_BR_r14.scptm-NeighbourCellList-r14");
         if (v.scptm_neighbour_cell_list_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCPTM_NeighbourCellList_r13(b, &val.*);
         }
     }
     if (v.p_b_r14 != null) {
         b.setPath("SCPTMConfiguration_BR_r14.p-b-r14");
         if (v.p_b_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 3);
+            try b.encodeConstrainedInt(val.*, 0, 3);
         }
     }
     if (v.late_non_critical_extension != null) {
         b.setPath("SCPTMConfiguration_BR_r14.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -126,5 +131,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCPTMConfiguration_BR_r14 {
 
 pub fn validateImpl(v: *const SCPTMConfiguration_BR_r14) runtime.Error!void {
     _ = v;
-    return;
 }

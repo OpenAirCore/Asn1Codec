@@ -37,10 +37,18 @@ pub const LTMInformation_Setup_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const LTMInformation_Setup_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMInformation_Setup_ExtIEs) runtime.Error!void {
     b.setPath("LTMInformation_Setup_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMInformation_Setup_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RequestforCSI_RSResourceConfig(child, payload);
+            try internal.encode_RequestforCSI_RSResourceConfig(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMInformation_Setup_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RequestedforL1ExecutionCondition(child, payload);
+            try internal.encode_RequestedforL1ExecutionCondition(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMInformation_Setup_ExtIEs
     var v: LTMInformation_Setup_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_RequestforCSI_RSResourceConfigforL1Measure => {
             b.setPath("LTMInformation_Setup_ExtIEs.extension.RequestforCSI_RSResourceConfig");
@@ -93,11 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMInformation_Setup_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RequestforCSI_RSResourceConfig = undefined;
-            val_tmp = try internal.decode_RequestforCSI_RSResourceConfig(child);
-            const ptr = try b.create(root.RequestforCSI_RSResourceConfig);
-            ptr.* = val_tmp;
-            v.extension = .{ .requestfor_csi_rs_resource_config = ptr };
+            v.extension = .{ .requestfor_csi_rs_resource_config = try internal.decode_RequestforCSI_RSResourceConfig(child) };
         },
         root.ProtocolIEID_id_RequestforL1ExecutionCondition => {
             b.setPath("LTMInformation_Setup_ExtIEs.extension.RequestedforL1ExecutionCondition");
@@ -105,11 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMInformation_Setup_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RequestedforL1ExecutionCondition = undefined;
-            val_tmp = try internal.decode_RequestedforL1ExecutionCondition(child);
-            const ptr = try b.create(root.RequestedforL1ExecutionCondition);
-            ptr.* = val_tmp;
-            v.extension = .{ .requestedfor_l1_execution_condition = ptr };
+            v.extension = .{ .requestedfor_l1_execution_condition = try internal.decode_RequestedforL1ExecutionCondition(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -123,7 +123,7 @@ pub fn validateImpl(v: *const LTMInformation_Setup_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_RequestforCSI_RSResourceConfigforL1Measure => {
             switch (v.extension) {
                 .requestfor_csi_rs_resource_config => |payload| {
-                    internal.validate_RequestforCSI_RSResourceConfig(payload) catch return error.ConstraintViolation;
+                    internal.validate_RequestforCSI_RSResourceConfig(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -133,7 +133,7 @@ pub fn validateImpl(v: *const LTMInformation_Setup_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_RequestforL1ExecutionCondition => {
             switch (v.extension) {
                 .requestedfor_l1_execution_condition => |payload| {
-                    internal.validate_RequestedforL1ExecutionCondition(payload) catch return error.ConstraintViolation;
+                    internal.validate_RequestedforL1ExecutionCondition(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

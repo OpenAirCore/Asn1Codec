@@ -36,10 +36,18 @@ pub const BandCombination_v15g0 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,21 +61,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombination_v15g0) runtime.
     if (v.ca_parameters_nr_v15g0 != null) {
         b.setPath("BandCombination_v15g0.ca-ParametersNR-v15g0");
         if (v.ca_parameters_nr_v15g0) |*val| {
-            runtime.ignore(val);
             try internal.encode_CA_ParametersNR_v15g0(b, &val.*);
         }
     }
     if (v.ca_parameters_nrdc_v15g0 != null) {
         b.setPath("BandCombination_v15g0.ca-ParametersNRDC-v15g0");
         if (v.ca_parameters_nrdc_v15g0) |*val| {
-            runtime.ignore(val);
             try internal.encode_CA_ParametersNRDC_v15g0(b, &val.*);
         }
     }
     if (v.mrdc_parameters_v15g0 != null) {
         b.setPath("BandCombination_v15g0.mrdc-Parameters-v15g0");
         if (v.mrdc_parameters_v15g0) |*val| {
-            runtime.ignore(val);
             try internal.encode_MRDC_Parameters_v15g0(b, &val.*);
         }
     }
@@ -105,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombination_v15g0 {
 
 pub fn validateImpl(v: *const BandCombination_v15g0) runtime.Error!void {
     _ = v;
-    return;
 }

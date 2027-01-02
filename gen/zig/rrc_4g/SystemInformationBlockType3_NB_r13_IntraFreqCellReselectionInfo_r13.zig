@@ -38,10 +38,18 @@ pub const SystemInformationBlockType3_NB_r13_IntraFreqCellReselectionInfo_r13 = 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,14 +64,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3_NB_
     if (v.q_qual_min_r13 != null) {
         b.setPath("SystemInformationBlockType3_NB_r13_IntraFreqCellReselectionInfo_r13.q-QualMin-r13");
         if (v.q_qual_min_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_Q_QualMin_r9(b, &val.*);
         }
     }
     if (v.p_max_r13 != null) {
         b.setPath("SystemInformationBlockType3_NB_r13_IntraFreqCellReselectionInfo_r13.p-Max-r13");
         if (v.p_max_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_P_Max(b, &val.*);
         }
     }
@@ -104,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType3
 
 pub fn validateImpl(v: *const SystemInformationBlockType3_NB_r13_IntraFreqCellReselectionInfo_r13) runtime.Error!void {
     _ = v;
-    return;
 }

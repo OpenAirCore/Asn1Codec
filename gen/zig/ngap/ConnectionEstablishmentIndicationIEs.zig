@@ -37,10 +37,18 @@ pub const ConnectionEstablishmentIndicationIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const ConnectionEstablishmentIndicationIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicationIEs) runtime.Error!void {
     b.setPath("ConnectionEstablishmentIndicationIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AMF_UE_NGAP_ID(child, payload);
+            try internal.encode_AMF_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RAN_UE_NGAP_ID(child, payload);
+            try internal.encode_RAN_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UERadioCapability(child, payload);
+            try internal.encode_UERadioCapability(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_EndIndication(child, payload);
+            try internal.encode_EndIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AllowedNSSAI(child, payload);
+            try internal.encode_AllowedNSSAI(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +142,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NB_IoT_UEPriority(child, payload);
+            try internal.encode_NB_IoT_UEPriority(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Enhanced_CoverageRestriction(child, payload);
+            try internal.encode_Enhanced_CoverageRestriction(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -152,7 +160,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CEmodeBrestricted(child, payload);
+            try internal.encode_CEmodeBrestricted(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UERadioCapabilityID(child, payload);
+            try internal.encode_UERadioCapabilityID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -170,7 +178,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MaskedIMEISV(child, payload);
+            try internal.encode_MaskedIMEISV(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -184,7 +192,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
     var v: ConnectionEstablishmentIndicationIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             b.setPath("ConnectionEstablishmentIndicationIEs.value.AMF_UE_NGAP_ID");
@@ -192,11 +200,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(child);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .amf_ue_ngap_id = ptr };
+            v.value = .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             b.setPath("ConnectionEstablishmentIndicationIEs.value.RAN_UE_NGAP_ID");
@@ -204,11 +208,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(child);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .ran_ue_ngap_id = ptr };
+            v.value = .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_UERadioCapability => {
             b.setPath("ConnectionEstablishmentIndicationIEs.value.UERadioCapability");
@@ -216,11 +216,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UERadioCapability = undefined;
-            val_tmp = try internal.decode_UERadioCapability(child);
-            const ptr = try b.create(root.UERadioCapability);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_radio_capability = ptr };
+            v.value = .{ .ue_radio_capability = try internal.decode_UERadioCapability(child) };
         },
         root.ProtocolIEID_id_EndIndication => {
             b.setPath("ConnectionEstablishmentIndicationIEs.value.EndIndication");
@@ -228,11 +224,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.EndIndication = undefined;
-            val_tmp = try internal.decode_EndIndication(child);
-            const ptr = try b.create(root.EndIndication);
-            ptr.* = val_tmp;
-            v.value = .{ .end_indication = ptr };
+            v.value = .{ .end_indication = try internal.decode_EndIndication(child) };
         },
         root.ProtocolIEID_id_S_NSSAI => {
             b.setPath("ConnectionEstablishmentIndicationIEs.value.S_NSSAI");
@@ -240,10 +232,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.S_NSSAI = undefined;
-            val_tmp = try internal.decode_S_NSSAI(child);
             const ptr = try b.create(root.S_NSSAI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_S_NSSAI(child);
             v.value = .{ .s_nssai = ptr };
         },
         root.ProtocolIEID_id_AllowedNSSAI => {
@@ -252,11 +242,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AllowedNSSAI = undefined;
-            val_tmp = try internal.decode_AllowedNSSAI(child);
-            const ptr = try b.create(root.AllowedNSSAI);
-            ptr.* = val_tmp;
-            v.value = .{ .allowed_nssai = ptr };
+            v.value = .{ .allowed_nssai = try internal.decode_AllowedNSSAI(child) };
         },
         root.ProtocolIEID_id_UE_DifferentiationInfo => {
             b.setPath("ConnectionEstablishmentIndicationIEs.value.UE_DifferentiationInfo");
@@ -264,10 +250,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_DifferentiationInfo = undefined;
-            val_tmp = try internal.decode_UE_DifferentiationInfo(child);
             const ptr = try b.create(root.UE_DifferentiationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UE_DifferentiationInfo(child);
             v.value = .{ .ue_differentiation_info = ptr };
         },
         root.ProtocolIEID_id_DL_CP_SecurityInformation => {
@@ -276,10 +260,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DL_CP_SecurityInformation = undefined;
-            val_tmp = try internal.decode_DL_CP_SecurityInformation(child);
             const ptr = try b.create(root.DL_CP_SecurityInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DL_CP_SecurityInformation(child);
             v.value = .{ .dl_cp_security_information = ptr };
         },
         root.ProtocolIEID_id_NB_IoT_UEPriority => {
@@ -288,11 +270,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NB_IoT_UEPriority = undefined;
-            val_tmp = try internal.decode_NB_IoT_UEPriority(child);
-            const ptr = try b.create(root.NB_IoT_UEPriority);
-            ptr.* = val_tmp;
-            v.value = .{ .nb_io_t_ue_priority = ptr };
+            v.value = .{ .nb_io_t_ue_priority = try internal.decode_NB_IoT_UEPriority(child) };
         },
         root.ProtocolIEID_id_Enhanced_CoverageRestriction => {
             b.setPath("ConnectionEstablishmentIndicationIEs.value.Enhanced_CoverageRestriction");
@@ -300,11 +278,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Enhanced_CoverageRestriction = undefined;
-            val_tmp = try internal.decode_Enhanced_CoverageRestriction(child);
-            const ptr = try b.create(root.Enhanced_CoverageRestriction);
-            ptr.* = val_tmp;
-            v.value = .{ .enhanced_coverage_restriction = ptr };
+            v.value = .{ .enhanced_coverage_restriction = try internal.decode_Enhanced_CoverageRestriction(child) };
         },
         root.ProtocolIEID_id_CEmodeBrestricted => {
             b.setPath("ConnectionEstablishmentIndicationIEs.value.CEmodeBrestricted");
@@ -312,11 +286,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CEmodeBrestricted = undefined;
-            val_tmp = try internal.decode_CEmodeBrestricted(child);
-            const ptr = try b.create(root.CEmodeBrestricted);
-            ptr.* = val_tmp;
-            v.value = .{ .c_emode_brestricted = ptr };
+            v.value = .{ .c_emode_brestricted = try internal.decode_CEmodeBrestricted(child) };
         },
         root.ProtocolIEID_id_UERadioCapabilityID => {
             b.setPath("ConnectionEstablishmentIndicationIEs.value.UERadioCapabilityID");
@@ -324,11 +294,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try internal.decode_UERadioCapabilityID(child);
-            const ptr = try b.create(root.UERadioCapabilityID);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_radio_capability_id = ptr };
+            v.value = .{ .ue_radio_capability_id = try internal.decode_UERadioCapabilityID(child) };
         },
         root.ProtocolIEID_id_MaskedIMEISV => {
             b.setPath("ConnectionEstablishmentIndicationIEs.value.MaskedIMEISV");
@@ -336,11 +302,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MaskedIMEISV = undefined;
-            val_tmp = try internal.decode_MaskedIMEISV(child);
-            const ptr = try b.create(root.MaskedIMEISV);
-            ptr.* = val_tmp;
-            v.value = .{ .masked_imeisv = ptr };
+            v.value = .{ .masked_imeisv = try internal.decode_MaskedIMEISV(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -354,7 +316,7 @@ pub fn validateImpl(v: *const ConnectionEstablishmentIndicationIEs) runtime.Erro
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             switch (v.value) {
                 .amf_ue_ngap_id => |payload| {
-                    internal.validate_AMF_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_AMF_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -364,7 +326,7 @@ pub fn validateImpl(v: *const ConnectionEstablishmentIndicationIEs) runtime.Erro
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             switch (v.value) {
                 .ran_ue_ngap_id => |payload| {
-                    internal.validate_RAN_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAN_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -374,7 +336,7 @@ pub fn validateImpl(v: *const ConnectionEstablishmentIndicationIEs) runtime.Erro
         root.ProtocolIEID_id_UERadioCapability => {
             switch (v.value) {
                 .ue_radio_capability => |payload| {
-                    internal.validate_UERadioCapability(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERadioCapability(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -384,7 +346,7 @@ pub fn validateImpl(v: *const ConnectionEstablishmentIndicationIEs) runtime.Erro
         root.ProtocolIEID_id_EndIndication => {
             switch (v.value) {
                 .end_indication => |payload| {
-                    internal.validate_EndIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_EndIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -404,7 +366,7 @@ pub fn validateImpl(v: *const ConnectionEstablishmentIndicationIEs) runtime.Erro
         root.ProtocolIEID_id_AllowedNSSAI => {
             switch (v.value) {
                 .allowed_nssai => |payload| {
-                    internal.validate_AllowedNSSAI(payload) catch return error.ConstraintViolation;
+                    internal.validate_AllowedNSSAI(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -434,7 +396,7 @@ pub fn validateImpl(v: *const ConnectionEstablishmentIndicationIEs) runtime.Erro
         root.ProtocolIEID_id_NB_IoT_UEPriority => {
             switch (v.value) {
                 .nb_io_t_ue_priority => |payload| {
-                    internal.validate_NB_IoT_UEPriority(payload) catch return error.ConstraintViolation;
+                    internal.validate_NB_IoT_UEPriority(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -444,7 +406,7 @@ pub fn validateImpl(v: *const ConnectionEstablishmentIndicationIEs) runtime.Erro
         root.ProtocolIEID_id_Enhanced_CoverageRestriction => {
             switch (v.value) {
                 .enhanced_coverage_restriction => |payload| {
-                    internal.validate_Enhanced_CoverageRestriction(payload) catch return error.ConstraintViolation;
+                    internal.validate_Enhanced_CoverageRestriction(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -454,7 +416,7 @@ pub fn validateImpl(v: *const ConnectionEstablishmentIndicationIEs) runtime.Erro
         root.ProtocolIEID_id_CEmodeBrestricted => {
             switch (v.value) {
                 .c_emode_brestricted => |payload| {
-                    internal.validate_CEmodeBrestricted(payload) catch return error.ConstraintViolation;
+                    internal.validate_CEmodeBrestricted(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -464,7 +426,7 @@ pub fn validateImpl(v: *const ConnectionEstablishmentIndicationIEs) runtime.Erro
         root.ProtocolIEID_id_UERadioCapabilityID => {
             switch (v.value) {
                 .ue_radio_capability_id => |payload| {
-                    internal.validate_UERadioCapabilityID(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERadioCapabilityID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -474,7 +436,7 @@ pub fn validateImpl(v: *const ConnectionEstablishmentIndicationIEs) runtime.Erro
         root.ProtocolIEID_id_MaskedIMEISV => {
             switch (v.value) {
                 .masked_imeisv => |payload| {
-                    internal.validate_MaskedIMEISV(payload) catch return error.ConstraintViolation;
+                    internal.validate_MaskedIMEISV(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

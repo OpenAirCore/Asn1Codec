@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // Coverage_Modification_List_Item_ExtIEsValue is a CHOICE type for Coverage_Modification_List_Item_ExtIEs values
 pub const Coverage_Modification_List_Item_ExtIEsValue = union(enum) {
     none: void,
-    coverage_modification_cause: *root.CoverageModificationCause,
+    coverage_modification_cause: root.CoverageModificationCause,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -35,10 +35,18 @@ pub const Coverage_Modification_List_Item_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Coverage_Modification_List_Item
     switch (v.*) {
         .none => {},
         .coverage_modification_cause => |payload| {
-            try internal.encode_CoverageModificationCause(b, payload);
+            try internal.encode_CoverageModificationCause(b, &payload);
         },
     }
 }
@@ -66,12 +74,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Coverage_Modification_List_
     const idx = try b.decodeEnumerated(1);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CoverageModificationCause = undefined;
-            val_tmp = try internal.decode_CoverageModificationCause(b);
-            const ptr = try b.create(root.CoverageModificationCause);
-            ptr.* = val_tmp;
-            return .{ .coverage_modification_cause = ptr };
+            return .{ .coverage_modification_cause = try internal.decode_CoverageModificationCause(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

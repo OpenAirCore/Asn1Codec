@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PDSCH_ConfigBroadcast_r17_Mcs_Table_r17 = enum(i64) { qam256 = 0, qam64_low_se = 1, };
-pub const PDSCH_ConfigBroadcast_r17_XOverhead_r17 = enum(i64) { x_oh6 = 0, x_oh12 = 1, x_oh18 = 2, };
-
 // PDSCH_ConfigBroadcast_r17 is a SEQUENCE type
 pub const PDSCH_ConfigBroadcast_r17 = struct {
+    pub const Mcs_Table_r17Enum = enum(i64) { qam256 = 0, qam64_low_se = 1, };
+    pub const XOverhead_r17Enum = enum(i64) { x_oh6 = 0, x_oh12 = 1, x_oh18 = 2, };
     pdsch_config_list_r17: []root.PDSCH_ConfigPTM_r17 = &.{},
     pdsch_time_domain_allocation_list_r17: ?root.PDSCH_TimeDomainResourceAllocationList_r16 = null,
     rate_match_pattern_to_add_mod_list_r17: ?[]root.RateMatchPattern = null,
     lte_crs_to_match_around_r17: ?root.RateMatchPatternLTE_CRS = null,
-    mcs_table_r17: ?PDSCH_ConfigBroadcast_r17_Mcs_Table_r17 = null,
-    x_overhead_r17: ?PDSCH_ConfigBroadcast_r17_XOverhead_r17 = null,
+    mcs_table_r17: ?PDSCH_ConfigBroadcast_r17.Mcs_Table_r17Enum = null,
+    x_overhead_r17: ?PDSCH_ConfigBroadcast_r17.XOverhead_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const PDSCH_ConfigBroadcast_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,28 +70,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ConfigBroadcast_r17) runt
     if (v.pdsch_time_domain_allocation_list_r17 != null) {
         b.setPath("PDSCH_ConfigBroadcast_r17.pdsch-TimeDomainAllocationList-r17");
         if (v.pdsch_time_domain_allocation_list_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDSCH_TimeDomainResourceAllocationList_r16(b, &val.*);
         }
     }
     if (v.rate_match_pattern_to_add_mod_list_r17 != null) {
         b.setPath("PDSCH_ConfigBroadcast_r17.rateMatchPatternToAddModList-r17");
         if (v.rate_match_pattern_to_add_mod_list_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.RateMatchPattern, val.*, 1, root.maxNrofRateMatchPatterns, false, internal.encode_RateMatchPattern);
         }
     }
     if (v.lte_crs_to_match_around_r17 != null) {
         b.setPath("PDSCH_ConfigBroadcast_r17.lte-CRS-ToMatchAround-r17");
         if (v.lte_crs_to_match_around_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_RateMatchPatternLTE_CRS(b, &val.*);
         }
     }
     if (v.mcs_table_r17 != null) {
         b.setPath("PDSCH_ConfigBroadcast_r17.mcs-Table-r17");
         if (v.mcs_table_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1887: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1887, 2);
         }
@@ -92,7 +95,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ConfigBroadcast_r17) runt
     if (v.x_overhead_r17 != null) {
         b.setPath("PDSCH_ConfigBroadcast_r17.xOverhead-r17");
         if (v.x_overhead_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1888: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1888, 3);
         }
@@ -147,5 +149,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDSCH_ConfigBroadcast_r17 {
 
 pub fn validateImpl(v: *const PDSCH_ConfigBroadcast_r17) runtime.Error!void {
     _ = v;
-    return;
 }

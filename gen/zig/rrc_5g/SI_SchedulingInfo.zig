@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SI_SchedulingInfo_Si_WindowLength = enum(i64) { s5 = 0, s10 = 1, s20 = 2, s40 = 3, s80 = 4, s160 = 5, s320 = 6, s640 = 7, s1280 = 8, s2560_v1710 = 9, s5120_v1710 = 10, };
-
 // SI_SchedulingInfo is a SEQUENCE type
 pub const SI_SchedulingInfo = struct {
+    pub const Si_WindowLengthEnum = enum(i64) { s5 = 0, s10 = 1, s20 = 2, s40 = 3, s80 = 4, s160 = 5, s320 = 6, s640 = 7, s1280 = 8, s2560_v1710 = 9, s5120_v1710 = 10, };
     scheduling_info_list: []root.SchedulingInfo = &.{},
-    si_window_length: SI_SchedulingInfo_Si_WindowLength = @as(SI_SchedulingInfo_Si_WindowLength, .s5),
+    si_window_length: SI_SchedulingInfo.Si_WindowLengthEnum = .s5,
     si_request_config: ?root.SI_RequestConfig = null,
     si_request_config_sul: ?root.SI_RequestConfig = null,
     system_information_area_id: ?runtime.BitString = null,
@@ -43,10 +42,18 @@ pub const SI_SchedulingInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -67,21 +74,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SI_SchedulingInfo) runtime.Erro
     if (v.si_request_config != null) {
         b.setPath("SI_SchedulingInfo.si-RequestConfig");
         if (v.si_request_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_SI_RequestConfig(b, &val.*);
         }
     }
     if (v.si_request_config_sul != null) {
         b.setPath("SI_SchedulingInfo.si-RequestConfigSUL");
         if (v.si_request_config_sul) |*val| {
-            runtime.ignore(val);
             try internal.encode_SI_RequestConfig(b, &val.*);
         }
     }
     if (v.system_information_area_id != null) {
         b.setPath("SI_SchedulingInfo.systemInformationAreaID");
         if (v.system_information_area_id) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 24, 24, 24);
         }
     }
@@ -93,12 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SI_SchedulingInfo) runtime.Erro
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -152,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SI_SchedulingInfo {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -162,7 +161,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SI_SchedulingInfo {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -174,5 +172,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SI_SchedulingInfo {
 
 pub fn validateImpl(v: *const SI_SchedulingInfo) runtime.Error!void {
     _ = v;
-    return;
 }

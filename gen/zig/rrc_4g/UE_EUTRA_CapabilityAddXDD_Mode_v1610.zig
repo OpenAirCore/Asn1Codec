@@ -40,10 +40,18 @@ pub const UE_EUTRA_CapabilityAddXDD_Mode_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,49 +69,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_CapabilityAddXDD_Mode_
     if (v.phy_layer_parameters_v1610 != null) {
         b.setPath("UE_EUTRA_CapabilityAddXDD_Mode_v1610.phyLayerParameters-v1610");
         if (v.phy_layer_parameters_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_PhyLayerParameters_v1610(b, &val.*);
         }
     }
     if (v.pur_parameters_r16 != null) {
         b.setPath("UE_EUTRA_CapabilityAddXDD_Mode_v1610.pur-Parameters-r16");
         if (v.pur_parameters_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUR_Parameters_r16(b, &val.*);
         }
     }
     if (v.meas_parameters_v1610 != null) {
         b.setPath("UE_EUTRA_CapabilityAddXDD_Mode_v1610.measParameters-v1610");
         if (v.meas_parameters_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasParameters_v1610(b, &val.*);
         }
     }
     if (v.eutra_5_gc_parameters_v1610 != null) {
         b.setPath("UE_EUTRA_CapabilityAddXDD_Mode_v1610.eutra-5GC-Parameters-v1610");
         if (v.eutra_5_gc_parameters_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_EUTRA_5GC_Parameters_v1610(b, &val.*);
         }
     }
     if (v.irat_parameters_nr_v1610 != null) {
         b.setPath("UE_EUTRA_CapabilityAddXDD_Mode_v1610.irat-ParametersNR-v1610");
         if (v.irat_parameters_nr_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_IRAT_ParametersNR_v1610(b, &val.*);
         }
     }
     if (v.neigh_cell_si_acquisition_parameters_v1610 != null) {
         b.setPath("UE_EUTRA_CapabilityAddXDD_Mode_v1610.neighCellSI-AcquisitionParameters-v1610");
         if (v.neigh_cell_si_acquisition_parameters_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_NeighCellSI_AcquisitionParameters_v1610(b, &val.*);
         }
     }
     if (v.mobility_parameters_v1610 != null) {
         b.setPath("UE_EUTRA_CapabilityAddXDD_Mode_v1610.mobilityParameters-v1610");
         if (v.mobility_parameters_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_MobilityParameters_v1610(b, &val.*);
         }
     }
@@ -169,5 +170,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_CapabilityAddXDD_M
 
 pub fn validateImpl(v: *const UE_EUTRA_CapabilityAddXDD_Mode_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const EDT_PRACH_ParametersCE_r15_Edt_PRACH_ParametersCE_r15_Prach_StartingSubframe_r15 = enum(i64) { sf2 = 0, sf4 = 1, sf8 = 2, sf16 = 3, sf32 = 4, sf64 = 5, sf128 = 6, sf256 = 7, };
 
 // EDT_PRACH_ParametersCE_r15_Edt_PRACH_ParametersCE_r15 is a SEQUENCE type
 pub const EDT_PRACH_ParametersCE_r15_Edt_PRACH_ParametersCE_r15 = struct {
+    pub const Prach_StartingSubframe_r15Enum = enum(i64) { sf2 = 0, sf4 = 1, sf8 = 2, sf16 = 3, sf32 = 4, sf64 = 5, sf128 = 6, sf256 = 7, };
     prach_config_index_r15: i64 = 0,
     prach_freq_offset_r15: i64 = 0,
-    prach_starting_subframe_r15: ?EDT_PRACH_ParametersCE_r15_Edt_PRACH_ParametersCE_r15_Prach_StartingSubframe_r15 = null,
+    prach_starting_subframe_r15: ?EDT_PRACH_ParametersCE_r15_Edt_PRACH_ParametersCE_r15.Prach_StartingSubframe_r15Enum = null,
     mpdcch_narrowbands_to_monitor_r15: []i64 = &.{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +37,18 @@ pub const EDT_PRACH_ParametersCE_r15_Edt_PRACH_ParametersCE_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,13 +58,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EDT_PRACH_ParametersCE_r15_Edt_
     b.setPath("EDT_PRACH_ParametersCE_r15_Edt_PRACH_ParametersCE_r15");
     try b.encodeBoolean(v.prach_starting_subframe_r15 != null);
     b.setPath("EDT_PRACH_ParametersCE_r15_Edt_PRACH_ParametersCE_r15.prach-ConfigIndex-r15");
-    try b.encodeConstrainedInt(@as(i64, v.prach_config_index_r15), 0, 63);
+    try b.encodeConstrainedInt(v.prach_config_index_r15, 0, 63);
     b.setPath("EDT_PRACH_ParametersCE_r15_Edt_PRACH_ParametersCE_r15.prach-FreqOffset-r15");
-    try b.encodeConstrainedInt(@as(i64, v.prach_freq_offset_r15), 0, 94);
+    try b.encodeConstrainedInt(v.prach_freq_offset_r15, 0, 94);
     if (v.prach_starting_subframe_r15 != null) {
         b.setPath("EDT_PRACH_ParametersCE_r15_Edt_PRACH_ParametersCE_r15.prach-StartingSubframe-r15");
         if (v.prach_starting_subframe_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1722: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1722, 8);
         }
@@ -66,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EDT_PRACH_ParametersCE_r15_Edt_
     b.setPath("EDT_PRACH_ParametersCE_r15_Edt_PRACH_ParametersCE_r15.mpdcch-NarrowbandsToMonitor-r15");
     try runtime.encodeList(b, i64, v.mpdcch_narrowbands_to_monitor_r15, 1, 2, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-            try enc.encodeConstrainedInt(@as(i64, item_val.*), 1, 16);
+            try enc.encodeConstrainedInt(item_val.*, 1, 16);
         }
     }.item);
 }
@@ -88,9 +93,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EDT_PRACH_ParametersCE_r15_
         v.prach_starting_subframe_r15 = null;
     }
     b.setPath("EDT_PRACH_ParametersCE_r15_Edt_PRACH_ParametersCE_r15.mpdcch-NarrowbandsToMonitor-r15");
-    v.mpdcch_narrowbands_to_monitor_r15 =  try runtime.decodeList(b, i64, 1, 2, false, struct {
+    v.mpdcch_narrowbands_to_monitor_r15 = try runtime.decodeList(b, i64, 1, 2, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-            return try dec.decodeConstrainedInt(1, 16);
+            return dec.decodeConstrainedInt(1, 16);
         }
     }.item);
     return v;
@@ -99,5 +104,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EDT_PRACH_ParametersCE_r15_
 
 pub fn validateImpl(v: *const EDT_PRACH_ParametersCE_r15_Edt_PRACH_ParametersCE_r15) runtime.Error!void {
     _ = v;
-    return;
 }

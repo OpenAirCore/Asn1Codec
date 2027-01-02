@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CFRA_TwoStep_r16_OccasionsTwoStepRA_r16_Ssb_PerRACH_OccasionTwoStepRA_r16 = enum(i64) { one_eighth = 0, one_fourth = 1, one_half = 2, one = 3, two = 4, four = 5, eight = 6, sixteen = 7, };
-
 // CFRA_TwoStep_r16_OccasionsTwoStepRA_r16 is a SEQUENCE type
 pub const CFRA_TwoStep_r16_OccasionsTwoStepRA_r16 = struct {
+    pub const Ssb_PerRACH_OccasionTwoStepRA_r16Enum = enum(i64) { one_eighth = 0, one_fourth = 1, one_half = 2, one = 3, two = 4, four = 5, eight = 6, sixteen = 7, };
     rach_config_generic_two_step_ra_r16: root.RACH_ConfigGenericTwoStepRA_r16 = .{},
-    ssb_per_rach_occasion_two_step_ra_r16: CFRA_TwoStep_r16_OccasionsTwoStepRA_r16_Ssb_PerRACH_OccasionTwoStepRA_r16 = @as(CFRA_TwoStep_r16_OccasionsTwoStepRA_r16_Ssb_PerRACH_OccasionTwoStepRA_r16, .one_eighth),
+    ssb_per_rach_occasion_two_step_ra_r16: CFRA_TwoStep_r16_OccasionsTwoStepRA_r16.Ssb_PerRACH_OccasionTwoStepRA_r16Enum = .one_eighth,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const CFRA_TwoStep_r16_OccasionsTwoStepRA_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,5 +77,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CFRA_TwoStep_r16_OccasionsT
 
 pub fn validateImpl(v: *const CFRA_TwoStep_r16_OccasionsTwoStepRA_r16) runtime.Error!void {
     _ = v;
-    return;
 }

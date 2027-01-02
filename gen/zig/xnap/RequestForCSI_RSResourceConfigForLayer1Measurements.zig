@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RequestForCSI_RSResourceConfigForLayer1Measurements is an ENUMERATED type
 pub const RequestForCSI_RSResourceConfigForLayer1Measurements = enum(i64) {
@@ -33,11 +31,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestForCSI_RSResourceCon
         const _raw = std.math.add(i64, 1, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 0);
-    return switch (_raw) {
-        0 => .true,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 0));
 }
 
 pub fn validateImpl(v: *const RequestForCSI_RSResourceConfigForLayer1Measurements) runtime.Error!void { _ = v; }

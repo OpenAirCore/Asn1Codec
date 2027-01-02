@@ -37,10 +37,18 @@ pub const CoreNetworkAssistanceInformationForInactive_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const CoreNetworkAssistanceInformationForInactive_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CoreNetworkAssistanceInformationForInactive_ExtIEs) runtime.Error!void {
     b.setPath("CoreNetworkAssistanceInformationForInactive_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CoreNetworkAssistanceInformatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ExtendedUEIdentityIndexValue(child, payload);
+            try internal.encode_ExtendedUEIdentityIndexValue(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CoreNetworkAssistanceInformatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MicoAllPLMN(child, payload);
+            try internal.encode_MicoAllPLMN(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CoreNetworkAssistanceInformatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PagingCauseIndicationForVoiceService(child, payload);
+            try internal.encode_PagingCauseIndicationForVoiceService(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -130,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
     var v: CoreNetworkAssistanceInformationForInactive_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_EUTRA_PagingeDRXInformation => {
             b.setPath("CoreNetworkAssistanceInformationForInactive_ExtIEs.extension.EUTRA_PagingeDRXInformation");
@@ -138,10 +146,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.EUTRA_PagingeDRXInformation = undefined;
-            val_tmp = try internal.decode_EUTRA_PagingeDRXInformation(child);
             const ptr = try b.create(root.EUTRA_PagingeDRXInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EUTRA_PagingeDRXInformation(child);
             v.extension = .{ .eutra_paginge_drx_information = ptr };
         },
         root.ProtocolIEID_id_ExtendedUEIdentityIndexValue => {
@@ -150,11 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ExtendedUEIdentityIndexValue = undefined;
-            val_tmp = try internal.decode_ExtendedUEIdentityIndexValue(child);
-            const ptr = try b.create(root.ExtendedUEIdentityIndexValue);
-            ptr.* = val_tmp;
-            v.extension = .{ .extended_ue_identity_index_value = ptr };
+            v.extension = .{ .extended_ue_identity_index_value = try internal.decode_ExtendedUEIdentityIndexValue(child) };
         },
         root.ProtocolIEID_id_UERadioCapabilityForPaging => {
             b.setPath("CoreNetworkAssistanceInformationForInactive_ExtIEs.extension.UERadioCapabilityForPaging");
@@ -162,10 +164,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UERadioCapabilityForPaging = undefined;
-            val_tmp = try internal.decode_UERadioCapabilityForPaging(child);
             const ptr = try b.create(root.UERadioCapabilityForPaging);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UERadioCapabilityForPaging(child);
             v.extension = .{ .ue_radio_capability_for_paging = ptr };
         },
         root.ProtocolIEID_id_MicoAllPLMN => {
@@ -174,11 +174,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MicoAllPLMN = undefined;
-            val_tmp = try internal.decode_MicoAllPLMN(child);
-            const ptr = try b.create(root.MicoAllPLMN);
-            ptr.* = val_tmp;
-            v.extension = .{ .mico_all_plmn = ptr };
+            v.extension = .{ .mico_all_plmn = try internal.decode_MicoAllPLMN(child) };
         },
         root.ProtocolIEID_id_NR_PagingeDRXInformation => {
             b.setPath("CoreNetworkAssistanceInformationForInactive_ExtIEs.extension.NR_PagingeDRXInformation");
@@ -186,10 +182,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NR_PagingeDRXInformation = undefined;
-            val_tmp = try internal.decode_NR_PagingeDRXInformation(child);
             const ptr = try b.create(root.NR_PagingeDRXInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NR_PagingeDRXInformation(child);
             v.extension = .{ .nr_paginge_drx_information = ptr };
         },
         root.ProtocolIEID_id_PagingCauseIndicationForVoiceService => {
@@ -198,11 +192,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PagingCauseIndicationForVoiceService = undefined;
-            val_tmp = try internal.decode_PagingCauseIndicationForVoiceService(child);
-            const ptr = try b.create(root.PagingCauseIndicationForVoiceService);
-            ptr.* = val_tmp;
-            v.extension = .{ .paging_cause_indication_for_voice_service = ptr };
+            v.extension = .{ .paging_cause_indication_for_voice_service = try internal.decode_PagingCauseIndicationForVoiceService(child) };
         },
         root.ProtocolIEID_id_PEIPSassistanceInformation => {
             b.setPath("CoreNetworkAssistanceInformationForInactive_ExtIEs.extension.PEIPSassistanceInformation");
@@ -210,10 +200,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PEIPSassistanceInformation = undefined;
-            val_tmp = try internal.decode_PEIPSassistanceInformation(child);
             const ptr = try b.create(root.PEIPSassistanceInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PEIPSassistanceInformation(child);
             v.extension = .{ .peip_sassistance_information = ptr };
         },
         else => {
@@ -238,7 +226,7 @@ pub fn validateImpl(v: *const CoreNetworkAssistanceInformationForInactive_ExtIEs
         root.ProtocolIEID_id_ExtendedUEIdentityIndexValue => {
             switch (v.extension) {
                 .extended_ue_identity_index_value => |payload| {
-                    internal.validate_ExtendedUEIdentityIndexValue(payload) catch return error.ConstraintViolation;
+                    internal.validate_ExtendedUEIdentityIndexValue(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -258,7 +246,7 @@ pub fn validateImpl(v: *const CoreNetworkAssistanceInformationForInactive_ExtIEs
         root.ProtocolIEID_id_MicoAllPLMN => {
             switch (v.extension) {
                 .mico_all_plmn => |payload| {
-                    internal.validate_MicoAllPLMN(payload) catch return error.ConstraintViolation;
+                    internal.validate_MicoAllPLMN(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -278,7 +266,7 @@ pub fn validateImpl(v: *const CoreNetworkAssistanceInformationForInactive_ExtIEs
         root.ProtocolIEID_id_PagingCauseIndicationForVoiceService => {
             switch (v.extension) {
                 .paging_cause_indication_for_voice_service => |payload| {
-                    internal.validate_PagingCauseIndicationForVoiceService(payload) catch return error.ConstraintViolation;
+                    internal.validate_PagingCauseIndicationForVoiceService(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

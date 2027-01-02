@@ -3,23 +3,21 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const IRAT_ParametersUTRA_v9c0_VoiceOverPS_HS_UTRA_FDD_r9 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersUTRA_v9c0_VoiceOverPS_HS_UTRA_TDD128_r9 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersUTRA_v9c0_Srvcc_FromUTRA_FDD_ToUTRA_FDD_r9 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersUTRA_v9c0_Srvcc_FromUTRA_FDD_ToGERAN_r9 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersUTRA_v9c0_Srvcc_FromUTRA_TDD128_ToUTRA_TDD128_r9 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersUTRA_v9c0_Srvcc_FromUTRA_TDD128_ToGERAN_r9 = enum(i64) { supported = 0, };
 
 // IRAT_ParametersUTRA_v9c0 is a SEQUENCE type
 pub const IRAT_ParametersUTRA_v9c0 = struct {
-    voice_over_ps_hs_utra_fdd_r9: ?IRAT_ParametersUTRA_v9c0_VoiceOverPS_HS_UTRA_FDD_r9 = null,
-    voice_over_ps_hs_utra_tdd128_r9: ?IRAT_ParametersUTRA_v9c0_VoiceOverPS_HS_UTRA_TDD128_r9 = null,
-    srvcc_from_utra_fdd_to_utra_fdd_r9: ?IRAT_ParametersUTRA_v9c0_Srvcc_FromUTRA_FDD_ToUTRA_FDD_r9 = null,
-    srvcc_from_utra_fdd_to_geran_r9: ?IRAT_ParametersUTRA_v9c0_Srvcc_FromUTRA_FDD_ToGERAN_r9 = null,
-    srvcc_from_utra_tdd128_to_utra_tdd128_r9: ?IRAT_ParametersUTRA_v9c0_Srvcc_FromUTRA_TDD128_ToUTRA_TDD128_r9 = null,
-    srvcc_from_utra_tdd128_to_geran_r9: ?IRAT_ParametersUTRA_v9c0_Srvcc_FromUTRA_TDD128_ToGERAN_r9 = null,
+    pub const VoiceOverPS_HS_UTRA_FDD_r9Enum = enum(i64) { supported = 0, };
+    pub const VoiceOverPS_HS_UTRA_TDD128_r9Enum = enum(i64) { supported = 0, };
+    pub const Srvcc_FromUTRA_FDD_ToUTRA_FDD_r9Enum = enum(i64) { supported = 0, };
+    pub const Srvcc_FromUTRA_FDD_ToGERAN_r9Enum = enum(i64) { supported = 0, };
+    pub const Srvcc_FromUTRA_TDD128_ToUTRA_TDD128_r9Enum = enum(i64) { supported = 0, };
+    pub const Srvcc_FromUTRA_TDD128_ToGERAN_r9Enum = enum(i64) { supported = 0, };
+    voice_over_ps_hs_utra_fdd_r9: ?IRAT_ParametersUTRA_v9c0.VoiceOverPS_HS_UTRA_FDD_r9Enum = null,
+    voice_over_ps_hs_utra_tdd128_r9: ?IRAT_ParametersUTRA_v9c0.VoiceOverPS_HS_UTRA_TDD128_r9Enum = null,
+    srvcc_from_utra_fdd_to_utra_fdd_r9: ?IRAT_ParametersUTRA_v9c0.Srvcc_FromUTRA_FDD_ToUTRA_FDD_r9Enum = null,
+    srvcc_from_utra_fdd_to_geran_r9: ?IRAT_ParametersUTRA_v9c0.Srvcc_FromUTRA_FDD_ToGERAN_r9Enum = null,
+    srvcc_from_utra_tdd128_to_utra_tdd128_r9: ?IRAT_ParametersUTRA_v9c0.Srvcc_FromUTRA_TDD128_ToUTRA_TDD128_r9Enum = null,
+    srvcc_from_utra_tdd128_to_geran_r9: ?IRAT_ParametersUTRA_v9c0.Srvcc_FromUTRA_TDD128_ToGERAN_r9Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -46,10 +44,18 @@ pub const IRAT_ParametersUTRA_v9c0 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersUTRA_v9c0) runti
     if (v.voice_over_ps_hs_utra_fdd_r9 != null) {
         b.setPath("IRAT_ParametersUTRA_v9c0.voiceOverPS-HS-UTRA-FDD-r9");
         if (v.voice_over_ps_hs_utra_fdd_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_1013: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1013, 1);
         }
@@ -74,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersUTRA_v9c0) runti
     if (v.voice_over_ps_hs_utra_tdd128_r9 != null) {
         b.setPath("IRAT_ParametersUTRA_v9c0.voiceOverPS-HS-UTRA-TDD128-r9");
         if (v.voice_over_ps_hs_utra_tdd128_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_1014: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1014, 1);
         }
@@ -82,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersUTRA_v9c0) runti
     if (v.srvcc_from_utra_fdd_to_utra_fdd_r9 != null) {
         b.setPath("IRAT_ParametersUTRA_v9c0.srvcc-FromUTRA-FDD-ToUTRA-FDD-r9");
         if (v.srvcc_from_utra_fdd_to_utra_fdd_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_1015: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1015, 1);
         }
@@ -90,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersUTRA_v9c0) runti
     if (v.srvcc_from_utra_fdd_to_geran_r9 != null) {
         b.setPath("IRAT_ParametersUTRA_v9c0.srvcc-FromUTRA-FDD-ToGERAN-r9");
         if (v.srvcc_from_utra_fdd_to_geran_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_1016: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1016, 1);
         }
@@ -98,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersUTRA_v9c0) runti
     if (v.srvcc_from_utra_tdd128_to_utra_tdd128_r9 != null) {
         b.setPath("IRAT_ParametersUTRA_v9c0.srvcc-FromUTRA-TDD128-ToUTRA-TDD128-r9");
         if (v.srvcc_from_utra_tdd128_to_utra_tdd128_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_1017: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1017, 1);
         }
@@ -106,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersUTRA_v9c0) runti
     if (v.srvcc_from_utra_tdd128_to_geran_r9 != null) {
         b.setPath("IRAT_ParametersUTRA_v9c0.srvcc-FromUTRA-TDD128-ToGERAN-r9");
         if (v.srvcc_from_utra_tdd128_to_geran_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_1018: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1018, 1);
         }
@@ -166,5 +166,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IRAT_ParametersUTRA_v9c0 {
 
 pub fn validateImpl(v: *const IRAT_ParametersUTRA_v9c0) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_RequestedNumOccasions_r16 = enum(i64) { one = 0, infinite = 1, };
-pub const PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_RequestedTBS_r16 = enum(i64) { b328 = 0, b344 = 1, b376 = 2, b392 = 3, b408 = 4, b424 = 5, b440 = 6, b456 = 7, b472 = 8, b488 = 9, b504 = 10, b536 = 11, b568 = 12, b584 = 13, b616 = 14, b648 = 15, b680 = 16, b712 = 17, b744 = 18, b776 = 19, b808 = 20, b840 = 21, b872 = 22, b904 = 23, b936 = 24, b968 = 25, b1000 = 26, b1032 = 27, b1064 = 28, b1096 = 29, b1128 = 30, b1160 = 31, b1192 = 32, b1224 = 33, b1256 = 34, b1288 = 35, b1320 = 36, b1352 = 37, b1384 = 38, b1416 = 39, b1480 = 40, b1544 = 41, b1608 = 42, b1672 = 43, b1736 = 44, b1800 = 45, b1864 = 46, b1928 = 47, b1992 = 48, b2024 = 49, b2088 = 50, b2152 = 51, b2216 = 52, b2280 = 53, b2344 = 54, b2408 = 55, b2472 = 56, b2536 = 57, b2600 = 58, b2664 = 59, b2728 = 60, b2792 = 61, b2856 = 62, b2984 = 63, };
-pub const PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_Rrc_ACK_r16 = enum(i64) { true = 0, };
-
 // PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest is a SEQUENCE type
 pub const PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest = struct {
-    requested_num_occasions_r16: PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_RequestedNumOccasions_r16 = @as(PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_RequestedNumOccasions_r16, .one),
+    pub const RequestedNumOccasions_r16Enum = enum(i64) { one = 0, infinite = 1, };
+    pub const RequestedTBS_r16Enum = enum(i64) { b328 = 0, b344 = 1, b376 = 2, b392 = 3, b408 = 4, b424 = 5, b440 = 6, b456 = 7, b472 = 8, b488 = 9, b504 = 10, b536 = 11, b568 = 12, b584 = 13, b616 = 14, b648 = 15, b680 = 16, b712 = 17, b744 = 18, b776 = 19, b808 = 20, b840 = 21, b872 = 22, b904 = 23, b936 = 24, b968 = 25, b1000 = 26, b1032 = 27, b1064 = 28, b1096 = 29, b1128 = 30, b1160 = 31, b1192 = 32, b1224 = 33, b1256 = 34, b1288 = 35, b1320 = 36, b1352 = 37, b1384 = 38, b1416 = 39, b1480 = 40, b1544 = 41, b1608 = 42, b1672 = 43, b1736 = 44, b1800 = 45, b1864 = 46, b1928 = 47, b1992 = 48, b2024 = 49, b2088 = 50, b2152 = 51, b2216 = 52, b2280 = 53, b2344 = 54, b2408 = 55, b2472 = 56, b2536 = 57, b2600 = 58, b2664 = 59, b2728 = 60, b2792 = 61, b2856 = 62, b2984 = 63, };
+    pub const Rrc_ACK_r16Enum = enum(i64) { true = 0, };
+    requested_num_occasions_r16: PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest.RequestedNumOccasions_r16Enum = .one,
     requested_periodicity_and_offset_r16: ?root.PUR_PeriodicityAndOffset_r16 = null,
-    requested_tbs_r16: PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_RequestedTBS_r16 = @as(PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_RequestedTBS_r16, .b328),
-    rrc_ack_r16: ?PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_Rrc_ACK_r16 = null,
+    requested_tbs_r16: PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest.RequestedTBS_r16Enum = .b328,
+    rrc_ack_r16: ?PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest.Rrc_ACK_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +40,18 @@ pub const PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PURConfigurationRequest_r16_IEs
     if (v.requested_periodicity_and_offset_r16 != null) {
         b.setPath("PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest.requestedPeriodicityAndOffset-r16");
         if (v.requested_periodicity_and_offset_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUR_PeriodicityAndOffset_r16(b, &val.*);
         }
     }
@@ -70,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PURConfigurationRequest_r16_IEs
     if (v.rrc_ack_r16 != null) {
         b.setPath("PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest.rrc-ACK-r16");
         if (v.rrc_ack_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2023: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2023, 1);
         }
@@ -106,5 +111,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PURConfigurationRequest_r16
 
 pub fn validateImpl(v: *const PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest) runtime.Error!void {
     _ = v;
-    return;
 }

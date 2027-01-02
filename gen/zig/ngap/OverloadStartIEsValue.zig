@@ -9,8 +9,8 @@ const internal = @import("_internal.zig");
 pub const OverloadStartIEsValue = union(enum) {
     none: void,
     overload_response: *root.OverloadResponse,
-    traffic_load_reduction_indication: *root.TrafficLoadReductionIndication,
-    overload_start_nssai_list: *root.OverloadStartNSSAIList,
+    traffic_load_reduction_indication: root.TrafficLoadReductionIndication,
+    overload_start_nssai_list: root.OverloadStartNSSAIList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const OverloadStartIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,10 +69,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OverloadStartIEsValue) runtime.
             try internal.encode_OverloadResponse(b, payload);
         },
         .traffic_load_reduction_indication => |payload| {
-            try internal.encode_TrafficLoadReductionIndication(b, payload);
+            try internal.encode_TrafficLoadReductionIndication(b, &payload);
         },
         .overload_start_nssai_list => |payload| {
-            try internal.encode_OverloadStartNSSAIList(b, payload);
+            try internal.encode_OverloadStartNSSAIList(b, &payload);
         },
     }
 }
@@ -76,28 +84,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OverloadStartIEsValue {
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.OverloadResponse = undefined;
-            val_tmp = try internal.decode_OverloadResponse(b);
             const ptr = try b.create(root.OverloadResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_OverloadResponse(b);
             return .{ .overload_response = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TrafficLoadReductionIndication = undefined;
-            val_tmp = try internal.decode_TrafficLoadReductionIndication(b);
-            const ptr = try b.create(root.TrafficLoadReductionIndication);
-            ptr.* = val_tmp;
-            return .{ .traffic_load_reduction_indication = ptr };
+            return .{ .traffic_load_reduction_indication = try internal.decode_TrafficLoadReductionIndication(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.OverloadStartNSSAIList = undefined;
-            val_tmp = try internal.decode_OverloadStartNSSAIList(b);
-            const ptr = try b.create(root.OverloadStartNSSAIList);
-            ptr.* = val_tmp;
-            return .{ .overload_start_nssai_list = ptr };
+            return .{ .overload_start_nssai_list = try internal.decode_OverloadStartNSSAIList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

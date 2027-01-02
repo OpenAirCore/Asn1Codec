@@ -37,10 +37,18 @@ pub const Neighbour_Cell_Information_ItemExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const Neighbour_Cell_Information_ItemExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Neighbour_Cell_Information_ItemExtIEs) runtime.Error!void {
     b.setPath("Neighbour_Cell_Information_ItemExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Neighbour_Cell_Information_Item
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SSB_resource_config(child, payload);
+            try internal.encode_SSB_resource_config(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Neighbour_Cell_Information_Item
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TDD_UL_DLConfigCommonNR(child, payload);
+            try internal.encode_TDD_UL_DLConfigCommonNR(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Neighbour_Cell_Information_Item
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NRCarrierList(child, payload);
+            try internal.encode_NRCarrierList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -112,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Cell_Information_
     var v: Neighbour_Cell_Information_ItemExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_SSB_resource_config => {
             b.setPath("Neighbour_Cell_Information_ItemExtIEs.extension.SSB_resource_config");
@@ -120,11 +128,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Cell_Information_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SSB_resource_config = undefined;
-            val_tmp = try internal.decode_SSB_resource_config(child);
-            const ptr = try b.create(root.SSB_resource_config);
-            ptr.* = val_tmp;
-            v.extension = .{ .ssb_resource_config = ptr };
+            v.extension = .{ .ssb_resource_config = try internal.decode_SSB_resource_config(child) };
         },
         root.ProtocolIEID_id_NZP_CSI_RS_Resources_Config => {
             b.setPath("Neighbour_Cell_Information_ItemExtIEs.extension.NZP_CSI_RS_Resources_Config");
@@ -132,10 +136,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Cell_Information_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NZP_CSI_RS_Resources_Config = undefined;
-            val_tmp = try internal.decode_NZP_CSI_RS_Resources_Config(child);
             const ptr = try b.create(root.NZP_CSI_RS_Resources_Config);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NZP_CSI_RS_Resources_Config(child);
             v.extension = .{ .nzp_csi_rs_resources_config = ptr };
         },
         root.ProtocolIEID_id_SRS_Resource_Configuration => {
@@ -144,10 +146,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Cell_Information_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRS_Resource_Configuration = undefined;
-            val_tmp = try internal.decode_SRS_Resource_Configuration(child);
             const ptr = try b.create(root.SRS_Resource_Configuration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SRS_Resource_Configuration(child);
             v.extension = .{ .srs_resource_configuration = ptr };
         },
         root.ProtocolIEID_id_TDD_UL_DLConfigCommonNR => {
@@ -156,11 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Cell_Information_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TDD_UL_DLConfigCommonNR = undefined;
-            val_tmp = try internal.decode_TDD_UL_DLConfigCommonNR(child);
-            const ptr = try b.create(root.TDD_UL_DLConfigCommonNR);
-            ptr.* = val_tmp;
-            v.extension = .{ .tdd_ul_dl_config_common_nr = ptr };
+            v.extension = .{ .tdd_ul_dl_config_common_nr = try internal.decode_TDD_UL_DLConfigCommonNR(child) };
         },
         root.ProtocolIEID_id_CarrierList => {
             b.setPath("Neighbour_Cell_Information_ItemExtIEs.extension.NRCarrierList");
@@ -168,11 +164,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Cell_Information_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NRCarrierList = undefined;
-            val_tmp = try internal.decode_NRCarrierList(child);
-            const ptr = try b.create(root.NRCarrierList);
-            ptr.* = val_tmp;
-            v.extension = .{ .nr_carrier_list = ptr };
+            v.extension = .{ .nr_carrier_list = try internal.decode_NRCarrierList(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -186,7 +178,7 @@ pub fn validateImpl(v: *const Neighbour_Cell_Information_ItemExtIEs) runtime.Err
         root.ProtocolIEID_id_SSB_resource_config => {
             switch (v.extension) {
                 .ssb_resource_config => |payload| {
-                    internal.validate_SSB_resource_config(payload) catch return error.ConstraintViolation;
+                    internal.validate_SSB_resource_config(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -216,7 +208,7 @@ pub fn validateImpl(v: *const Neighbour_Cell_Information_ItemExtIEs) runtime.Err
         root.ProtocolIEID_id_TDD_UL_DLConfigCommonNR => {
             switch (v.extension) {
                 .tdd_ul_dl_config_common_nr => |payload| {
-                    internal.validate_TDD_UL_DLConfigCommonNR(payload) catch return error.ConstraintViolation;
+                    internal.validate_TDD_UL_DLConfigCommonNR(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -226,7 +218,7 @@ pub fn validateImpl(v: *const Neighbour_Cell_Information_ItemExtIEs) runtime.Err
         root.ProtocolIEID_id_CarrierList => {
             switch (v.extension) {
                 .nr_carrier_list => |payload| {
-                    internal.validate_NRCarrierList(payload) catch return error.ConstraintViolation;
+                    internal.validate_NRCarrierList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

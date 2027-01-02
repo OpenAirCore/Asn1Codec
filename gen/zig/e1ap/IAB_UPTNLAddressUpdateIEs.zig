@@ -37,10 +37,18 @@ pub const IAB_UPTNLAddressUpdateIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const IAB_UPTNLAddressUpdateIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_UPTNLAddressUpdateIEs) runtime.Error!void {
     b.setPath("IAB_UPTNLAddressUpdateIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_UPTNLAddressUpdateIEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TransactionID(child, payload);
+            try internal.encode_TransactionID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_UPTNLAddressUpdateIEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DLUPTNLAddressToUpdateList(child, payload);
+            try internal.encode_DLUPTNLAddressToUpdateList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_UPTNLAddressUpdateIEs {
     var v: IAB_UPTNLAddressUpdateIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             b.setPath("IAB_UPTNLAddressUpdateIEs.value.TransactionID");
@@ -93,11 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_UPTNLAddressUpdateIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(child);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            v.value = .{ .transaction_id = ptr };
+            v.value = .{ .transaction_id = try internal.decode_TransactionID(child) };
         },
         root.ProtocolIEID_id_DLUPTNLAddressToUpdateList => {
             b.setPath("IAB_UPTNLAddressUpdateIEs.value.DLUPTNLAddressToUpdateList");
@@ -105,11 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_UPTNLAddressUpdateIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DLUPTNLAddressToUpdateList = undefined;
-            val_tmp = try internal.decode_DLUPTNLAddressToUpdateList(child);
-            const ptr = try b.create(root.DLUPTNLAddressToUpdateList);
-            ptr.* = val_tmp;
-            v.value = .{ .dluptnl_address_to_update_list = ptr };
+            v.value = .{ .dluptnl_address_to_update_list = try internal.decode_DLUPTNLAddressToUpdateList(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -123,7 +123,7 @@ pub fn validateImpl(v: *const IAB_UPTNLAddressUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_TransactionID => {
             switch (v.value) {
                 .transaction_id => |payload| {
-                    internal.validate_TransactionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransactionID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -133,7 +133,7 @@ pub fn validateImpl(v: *const IAB_UPTNLAddressUpdateIEs) runtime.Error!void {
         root.ProtocolIEID_id_DLUPTNLAddressToUpdateList => {
             switch (v.value) {
                 .dluptnl_address_to_update_list => |payload| {
-                    internal.validate_DLUPTNLAddressToUpdateList(payload) catch return error.ConstraintViolation;
+                    internal.validate_DLUPTNLAddressToUpdateList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

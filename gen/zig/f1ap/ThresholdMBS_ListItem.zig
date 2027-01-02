@@ -37,30 +37,28 @@ pub const ThresholdMBS_ListItem = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ThresholdMBS_ListItemVariantIndex(v: *const ThresholdMBS_ListItem) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .threshold_mbs_list_informationprovided => 0,
-        .nothreshold_mbs_list_informationprovided => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ThresholdMBS_ListItem) runtime.Error!void {
     b.setPath("ThresholdMBS_ListItem");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .threshold_mbs_list_informationprovided => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("ThresholdMBS_ListItem.thresholdMBS-ListInformationprovided");
             try internal.encode_UpdateThresholdMBS_ListInformation(b, &payload.*);
@@ -73,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ThresholdMBS_ListItem) runtime.
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("ThresholdMBS_ListItem.choice-extension");
             try runtime.encodeList(b, root.ThresholdMBS_ListItem_ExtIEs, payload, 0, -1, false, internal.encode_ThresholdMBS_ListItem_ExtIEs);
@@ -90,8 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ThresholdMBS_ListItem {
     switch (idx) {
         0 => {
             b.setPath("ThresholdMBS_ListItem.thresholdMBS-ListInformationprovided");
-            var _val: root.UpdateThresholdMBS_ListInformation = undefined;
-            _val = try internal.decode_UpdateThresholdMBS_ListInformation(b);
+            const _val = try internal.decode_UpdateThresholdMBS_ListInformation(b);
             const _ptr = try b.create(root.UpdateThresholdMBS_ListInformation);
             _ptr.* = _val;
             return .{ .threshold_mbs_list_informationprovided = _ptr };

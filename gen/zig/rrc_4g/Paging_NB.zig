@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const Paging_NB_SystemInfoModification_r13 = enum(i64) { true = 0, };
-pub const Paging_NB_SystemInfoModification_eDRX_r13 = enum(i64) { true = 0, };
-
 // Paging_NB is a SEQUENCE type
 pub const Paging_NB = struct {
+    pub const SystemInfoModification_r13Enum = enum(i64) { true = 0, };
+    pub const SystemInfoModification_eDRX_r13Enum = enum(i64) { true = 0, };
     paging_record_list_r13: ?root.PagingRecordList_NB_r13 = null,
-    system_info_modification_r13: ?Paging_NB_SystemInfoModification_r13 = null,
-    system_info_modification_e_drx_r13: ?Paging_NB_SystemInfoModification_eDRX_r13 = null,
+    system_info_modification_r13: ?Paging_NB.SystemInfoModification_r13Enum = null,
+    system_info_modification_e_drx_r13: ?Paging_NB.SystemInfoModification_eDRX_r13Enum = null,
     non_critical_extension: ?root.Paging_NB_v1610_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
@@ -41,10 +40,18 @@ pub const Paging_NB = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,14 +66,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Paging_NB) runtime.Error!void {
     if (v.paging_record_list_r13 != null) {
         b.setPath("Paging_NB.pagingRecordList-r13");
         if (v.paging_record_list_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_PagingRecordList_NB_r13(b, &val.*);
         }
     }
     if (v.system_info_modification_r13 != null) {
         b.setPath("Paging_NB.systemInfoModification-r13");
         if (v.system_info_modification_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1318: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1318, 1);
         }
@@ -74,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Paging_NB) runtime.Error!void {
     if (v.system_info_modification_e_drx_r13 != null) {
         b.setPath("Paging_NB.systemInfoModification-eDRX-r13");
         if (v.system_info_modification_e_drx_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1319: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1319, 1);
         }
@@ -126,5 +130,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Paging_NB {
 
 pub fn validateImpl(v: *const Paging_NB) runtime.Error!void {
     _ = v;
-    return;
 }

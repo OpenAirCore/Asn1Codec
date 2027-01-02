@@ -36,10 +36,18 @@ pub const CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16 = 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16 = 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16) runtime.Error!void {
     b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16");
     b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16.a3-Offset-r16");
-    try b.encodeConstrainedInt(@as(i64, v.a3_offset_r16), -30, 30);
+    try b.encodeConstrainedInt(v.a3_offset_r16, -30, 30);
     b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16.hysteresis-r16");
     try internal.encode_Hysteresis(b, &v.hysteresis_r16);
     b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16.timeToTrigger-r16");
@@ -72,5 +80,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondReconfigurationTriggerE
 
 pub fn validateImpl(v: *const CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventA3_r16) runtime.Error!void {
     _ = v;
-    return;
 }

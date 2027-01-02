@@ -5,31 +5,30 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PhyLayerParameters_v1310_CrossCarrierScheduling_B5C_r13 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1310_Fdd_HARQ_TimingTDD_r13 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1310_Pucch_Format4_r13 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1310_Pucch_Format5_r13 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1310_Pucch_SCell_r13 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1310_SpatialBundling_HARQ_ACK_r13 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1310_Uci_PUSCH_Ext_r13 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1310_Crs_InterfMitigationTM10_r13 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1310_Pdsch_CollisionHandling_r13 = enum(i64) { supported = 0, };
-
 // PhyLayerParameters_v1310 is a SEQUENCE type
 pub const PhyLayerParameters_v1310 = struct {
+    pub const CrossCarrierScheduling_B5C_r13Enum = enum(i64) { supported = 0, };
+    pub const Fdd_HARQ_TimingTDD_r13Enum = enum(i64) { supported = 0, };
+    pub const Pucch_Format4_r13Enum = enum(i64) { supported = 0, };
+    pub const Pucch_Format5_r13Enum = enum(i64) { supported = 0, };
+    pub const Pucch_SCell_r13Enum = enum(i64) { supported = 0, };
+    pub const SpatialBundling_HARQ_ACK_r13Enum = enum(i64) { supported = 0, };
+    pub const Uci_PUSCH_Ext_r13Enum = enum(i64) { supported = 0, };
+    pub const Crs_InterfMitigationTM10_r13Enum = enum(i64) { supported = 0, };
+    pub const Pdsch_CollisionHandling_r13Enum = enum(i64) { supported = 0, };
     aperiodic_csi_reporting_r13: ?runtime.BitString = null,
     codebook_harq_ack_r13: ?runtime.BitString = null,
-    cross_carrier_scheduling_b5_c_r13: ?PhyLayerParameters_v1310_CrossCarrierScheduling_B5C_r13 = null,
-    fdd_harq_timing_tdd_r13: ?PhyLayerParameters_v1310_Fdd_HARQ_TimingTDD_r13 = null,
+    cross_carrier_scheduling_b5_c_r13: ?PhyLayerParameters_v1310.CrossCarrierScheduling_B5C_r13Enum = null,
+    fdd_harq_timing_tdd_r13: ?PhyLayerParameters_v1310.Fdd_HARQ_TimingTDD_r13Enum = null,
     max_number_updated_csi_proc_r13: ?i64 = null,
-    pucch_format4_r13: ?PhyLayerParameters_v1310_Pucch_Format4_r13 = null,
-    pucch_format5_r13: ?PhyLayerParameters_v1310_Pucch_Format5_r13 = null,
-    pucch_s_cell_r13: ?PhyLayerParameters_v1310_Pucch_SCell_r13 = null,
-    spatial_bundling_harq_ack_r13: ?PhyLayerParameters_v1310_SpatialBundling_HARQ_ACK_r13 = null,
+    pucch_format4_r13: ?PhyLayerParameters_v1310.Pucch_Format4_r13Enum = null,
+    pucch_format5_r13: ?PhyLayerParameters_v1310.Pucch_Format5_r13Enum = null,
+    pucch_s_cell_r13: ?PhyLayerParameters_v1310.Pucch_SCell_r13Enum = null,
+    spatial_bundling_harq_ack_r13: ?PhyLayerParameters_v1310.SpatialBundling_HARQ_ACK_r13Enum = null,
     supported_blind_decoding_r13: ?root.PhyLayerParameters_v1310_SupportedBlindDecoding_r13 = null,
-    uci_pusch_ext_r13: ?PhyLayerParameters_v1310_Uci_PUSCH_Ext_r13 = null,
-    crs_interf_mitigation_tm10_r13: ?PhyLayerParameters_v1310_Crs_InterfMitigationTM10_r13 = null,
-    pdsch_collision_handling_r13: ?PhyLayerParameters_v1310_Pdsch_CollisionHandling_r13 = null,
+    uci_pusch_ext_r13: ?PhyLayerParameters_v1310.Uci_PUSCH_Ext_r13Enum = null,
+    crs_interf_mitigation_tm10_r13: ?PhyLayerParameters_v1310.Crs_InterfMitigationTM10_r13Enum = null,
+    pdsch_collision_handling_r13: ?PhyLayerParameters_v1310.Pdsch_CollisionHandling_r13Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -56,10 +55,18 @@ pub const PhyLayerParameters_v1310 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -83,21 +90,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1310) runti
     if (v.aperiodic_csi_reporting_r13 != null) {
         b.setPath("PhyLayerParameters_v1310.aperiodicCSI-Reporting-r13");
         if (v.aperiodic_csi_reporting_r13) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 2, 2, 2);
         }
     }
     if (v.codebook_harq_ack_r13 != null) {
         b.setPath("PhyLayerParameters_v1310.codebook-HARQ-ACK-r13");
         if (v.codebook_harq_ack_r13) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 2, 2, 2);
         }
     }
     if (v.cross_carrier_scheduling_b5_c_r13 != null) {
         b.setPath("PhyLayerParameters_v1310.crossCarrierScheduling-B5C-r13");
         if (v.cross_carrier_scheduling_b5_c_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_776: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_776, 1);
         }
@@ -105,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1310) runti
     if (v.fdd_harq_timing_tdd_r13 != null) {
         b.setPath("PhyLayerParameters_v1310.fdd-HARQ-TimingTDD-r13");
         if (v.fdd_harq_timing_tdd_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_777: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_777, 1);
         }
@@ -113,14 +116,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1310) runti
     if (v.max_number_updated_csi_proc_r13 != null) {
         b.setPath("PhyLayerParameters_v1310.maxNumberUpdatedCSI-Proc-r13");
         if (v.max_number_updated_csi_proc_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 5, 32);
+            try b.encodeConstrainedInt(val.*, 5, 32);
         }
     }
     if (v.pucch_format4_r13 != null) {
         b.setPath("PhyLayerParameters_v1310.pucch-Format4-r13");
         if (v.pucch_format4_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_778: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_778, 1);
         }
@@ -128,7 +129,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1310) runti
     if (v.pucch_format5_r13 != null) {
         b.setPath("PhyLayerParameters_v1310.pucch-Format5-r13");
         if (v.pucch_format5_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_779: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_779, 1);
         }
@@ -136,7 +136,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1310) runti
     if (v.pucch_s_cell_r13 != null) {
         b.setPath("PhyLayerParameters_v1310.pucch-SCell-r13");
         if (v.pucch_s_cell_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_780: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_780, 1);
         }
@@ -144,7 +143,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1310) runti
     if (v.spatial_bundling_harq_ack_r13 != null) {
         b.setPath("PhyLayerParameters_v1310.spatialBundling-HARQ-ACK-r13");
         if (v.spatial_bundling_harq_ack_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_781: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_781, 1);
         }
@@ -152,14 +150,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1310) runti
     if (v.supported_blind_decoding_r13 != null) {
         b.setPath("PhyLayerParameters_v1310.supportedBlindDecoding-r13");
         if (v.supported_blind_decoding_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_PhyLayerParameters_v1310_SupportedBlindDecoding_r13(b, &val.*);
         }
     }
     if (v.uci_pusch_ext_r13 != null) {
         b.setPath("PhyLayerParameters_v1310.uci-PUSCH-Ext-r13");
         if (v.uci_pusch_ext_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_782: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_782, 1);
         }
@@ -167,7 +163,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1310) runti
     if (v.crs_interf_mitigation_tm10_r13 != null) {
         b.setPath("PhyLayerParameters_v1310.crs-InterfMitigationTM10-r13");
         if (v.crs_interf_mitigation_tm10_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_783: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_783, 1);
         }
@@ -175,7 +170,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1310) runti
     if (v.pdsch_collision_handling_r13 != null) {
         b.setPath("PhyLayerParameters_v1310.pdsch-CollisionHandling-r13");
         if (v.pdsch_collision_handling_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_784: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_784, 1);
         }
@@ -284,5 +278,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1310 {
 
 pub fn validateImpl(v: *const PhyLayerParameters_v1310) runtime.Error!void {
     _ = v;
-    return;
 }

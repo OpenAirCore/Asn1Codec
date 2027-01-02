@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SIB9_TimeInfo is a SEQUENCE type
 pub const SIB9_TimeInfo = struct {
@@ -37,10 +36,18 @@ pub const SIB9_TimeInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,26 +59,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB9_TimeInfo) runtime.Error!vo
     try b.encodeBoolean(v.leap_seconds != null);
     try b.encodeBoolean(v.local_time_offset != null);
     b.setPath("SIB9_TimeInfo.timeInfoUTC");
-    try b.encodeConstrainedInt(@as(i64, v.time_info_utc), 0, 549755813887);
+    try b.encodeConstrainedInt(v.time_info_utc, 0, 549755813887);
     if (v.day_light_saving_time != null) {
         b.setPath("SIB9_TimeInfo.dayLightSavingTime");
         if (v.day_light_saving_time) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 2, 2, 2);
         }
     }
     if (v.leap_seconds != null) {
         b.setPath("SIB9_TimeInfo.leapSeconds");
         if (v.leap_seconds) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -127, 128);
+            try b.encodeConstrainedInt(val.*, -127, 128);
         }
     }
     if (v.local_time_offset != null) {
         b.setPath("SIB9_TimeInfo.localTimeOffset");
         if (v.local_time_offset) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -63, 64);
+            try b.encodeConstrainedInt(val.*, -63, 64);
         }
     }
 }
@@ -110,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB9_TimeInfo {
 
 pub fn validateImpl(v: *const SIB9_TimeInfo) runtime.Error!void {
     _ = v;
-    return;
 }

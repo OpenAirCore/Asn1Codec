@@ -37,10 +37,18 @@ pub const UEInformationTransferIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const UEInformationTransferIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEs) runtime.Error!void {
     b.setPath("UEInformationTransferIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UERadioCapability(child, payload);
+            try internal.encode_UERadioCapability(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PendingDataIndication(child, payload);
+            try internal.encode_PendingDataIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Masked_IMEISV(child, payload);
+            try internal.encode_Masked_IMEISV(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -121,7 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
     var v: UEInformationTransferIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_S_TMSI => {
             b.setPath("UEInformationTransferIEs.value.S_TMSI");
@@ -129,10 +137,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.S_TMSI = undefined;
-            val_tmp = try internal.decode_S_TMSI(child);
             const ptr = try b.create(root.S_TMSI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_S_TMSI(child);
             v.value = .{ .s_tmsi = ptr };
         },
         root.ProtocolIEID_id_UE_Level_QoS_Parameters => {
@@ -141,10 +147,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.E_RABLevelQoSParameters = undefined;
-            val_tmp = try internal.decode_E_RABLevelQoSParameters(child);
             const ptr = try b.create(root.E_RABLevelQoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_E_RABLevelQoSParameters(child);
             v.value = .{ .e_rab_level_qo_s_parameters = ptr };
         },
         root.ProtocolIEID_id_UERadioCapability => {
@@ -153,11 +157,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UERadioCapability = undefined;
-            val_tmp = try internal.decode_UERadioCapability(child);
-            const ptr = try b.create(root.UERadioCapability);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_radio_capability = ptr };
+            v.value = .{ .ue_radio_capability = try internal.decode_UERadioCapability(child) };
         },
         root.ProtocolIEID_id_Subscription_Based_UE_DifferentiationInfo => {
             b.setPath("UEInformationTransferIEs.value.Subscription_Based_UE_DifferentiationInfo");
@@ -165,10 +165,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Subscription_Based_UE_DifferentiationInfo = undefined;
-            val_tmp = try internal.decode_Subscription_Based_UE_DifferentiationInfo(child);
             const ptr = try b.create(root.Subscription_Based_UE_DifferentiationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Subscription_Based_UE_DifferentiationInfo(child);
             v.value = .{ .subscription_based_ue_differentiation_info = ptr };
         },
         root.ProtocolIEID_id_PendingDataIndication => {
@@ -177,11 +175,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PendingDataIndication = undefined;
-            val_tmp = try internal.decode_PendingDataIndication(child);
-            const ptr = try b.create(root.PendingDataIndication);
-            ptr.* = val_tmp;
-            v.value = .{ .pending_data_indication = ptr };
+            v.value = .{ .pending_data_indication = try internal.decode_PendingDataIndication(child) };
         },
         root.ProtocolIEID_id_Masked_IMEISV => {
             b.setPath("UEInformationTransferIEs.value.Masked_IMEISV");
@@ -189,11 +183,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Masked_IMEISV = undefined;
-            val_tmp = try internal.decode_Masked_IMEISV(child);
-            const ptr = try b.create(root.Masked_IMEISV);
-            ptr.* = val_tmp;
-            v.value = .{ .masked_imeisv = ptr };
+            v.value = .{ .masked_imeisv = try internal.decode_Masked_IMEISV(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -227,7 +217,7 @@ pub fn validateImpl(v: *const UEInformationTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_UERadioCapability => {
             switch (v.value) {
                 .ue_radio_capability => |payload| {
-                    internal.validate_UERadioCapability(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERadioCapability(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -247,7 +237,7 @@ pub fn validateImpl(v: *const UEInformationTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_PendingDataIndication => {
             switch (v.value) {
                 .pending_data_indication => |payload| {
-                    internal.validate_PendingDataIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_PendingDataIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -257,7 +247,7 @@ pub fn validateImpl(v: *const UEInformationTransferIEs) runtime.Error!void {
         root.ProtocolIEID_id_Masked_IMEISV => {
             switch (v.value) {
                 .masked_imeisv => |payload| {
-                    internal.validate_Masked_IMEISV(payload) catch return error.ConstraintViolation;
+                    internal.validate_Masked_IMEISV(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

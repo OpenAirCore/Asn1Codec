@@ -9,9 +9,9 @@ const internal = @import("_internal.zig");
 pub const MCBearerContextToSetup_ExtIEsValue = union(enum) {
     none: void,
     mbs_session_associated_info_non_support_to_support: *root.MBSSessionAssociatedInfoNonSupportToSupport,
-    mbs_area_session_id: *root.MBSAreaSessionID,
-    inactivity_timer: *root.Inactivity_Timer,
-    mc_bearer_context_status_change: *root.MCBearerContextStatusChange,
+    mbs_area_session_id: root.MBSAreaSessionID,
+    inactivity_timer: root.Inactivity_Timer,
+    mc_bearer_context_status_change: root.MCBearerContextStatusChange,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +38,18 @@ pub const MCBearerContextToSetup_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,13 +71,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MCBearerContextToSetup_ExtIEsVa
             try internal.encode_MBSSessionAssociatedInfoNonSupportToSupport(b, payload);
         },
         .mbs_area_session_id => |payload| {
-            try internal.encode_MBSAreaSessionID(b, payload);
+            try internal.encode_MBSAreaSessionID(b, &payload);
         },
         .inactivity_timer => |payload| {
-            try internal.encode_Inactivity_Timer(b, payload);
+            try internal.encode_Inactivity_Timer(b, &payload);
         },
         .mc_bearer_context_status_change => |payload| {
-            try internal.encode_MCBearerContextStatusChange(b, payload);
+            try internal.encode_MCBearerContextStatusChange(b, &payload);
         },
     }
 }
@@ -81,36 +89,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextToSetup_ExtI
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBSSessionAssociatedInfoNonSupportToSupport = undefined;
-            val_tmp = try internal.decode_MBSSessionAssociatedInfoNonSupportToSupport(b);
             const ptr = try b.create(root.MBSSessionAssociatedInfoNonSupportToSupport);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBSSessionAssociatedInfoNonSupportToSupport(b);
             return .{ .mbs_session_associated_info_non_support_to_support = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBSAreaSessionID = undefined;
-            val_tmp = try internal.decode_MBSAreaSessionID(b);
-            const ptr = try b.create(root.MBSAreaSessionID);
-            ptr.* = val_tmp;
-            return .{ .mbs_area_session_id = ptr };
+            return .{ .mbs_area_session_id = try internal.decode_MBSAreaSessionID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Inactivity_Timer = undefined;
-            val_tmp = try internal.decode_Inactivity_Timer(b);
-            const ptr = try b.create(root.Inactivity_Timer);
-            ptr.* = val_tmp;
-            return .{ .inactivity_timer = ptr };
+            return .{ .inactivity_timer = try internal.decode_Inactivity_Timer(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MCBearerContextStatusChange = undefined;
-            val_tmp = try internal.decode_MCBearerContextStatusChange(b);
-            const ptr = try b.create(root.MCBearerContextStatusChange);
-            ptr.* = val_tmp;
-            return .{ .mc_bearer_context_status_change = ptr };
+            return .{ .mc_bearer_context_status_change = try internal.decode_MCBearerContextStatusChange(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

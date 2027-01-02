@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const AngleMeasurementQuality_Resolution = enum(i64) { deg0dot1 = 0, _, };
-
 // AngleMeasurementQuality is a SEQUENCE type
 pub const AngleMeasurementQuality = struct {
+    pub const ResolutionEnum = enum(i64) { deg0dot1 = 0, _, };
     azimuth_quality: i64 = 0,
     zenith_quality: ?i64 = null,
-    resolution: AngleMeasurementQuality_Resolution = @as(AngleMeasurementQuality_Resolution, .deg0dot1),
+    resolution: AngleMeasurementQuality.ResolutionEnum = .deg0dot1,
     ie_extensions: ?[]root.AngleMeasurementQuality_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +38,18 @@ pub const AngleMeasurementQuality = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,12 +60,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AngleMeasurementQuality) runtim
     try b.encodeBoolean(v.zenith_quality != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("AngleMeasurementQuality.azimuthQuality");
-    try b.encodeConstrainedInt(@as(i64, v.azimuth_quality), 0, 255);
+    try b.encodeConstrainedInt(v.azimuth_quality, 0, 255);
     if (v.zenith_quality != null) {
         b.setPath("AngleMeasurementQuality.zenithQuality");
         if (v.zenith_quality) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 255);
+            try b.encodeConstrainedInt(val.*, 0, 255);
         }
     }
     b.setPath("AngleMeasurementQuality.resolution");
@@ -73,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AngleMeasurementQuality) runtim
     if (v.ie_extensions != null) {
         b.setPath("AngleMeasurementQuality.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.AngleMeasurementQuality_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_AngleMeasurementQuality_ExtIEs);
         }
     }
@@ -115,5 +120,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AngleMeasurementQuality {
 
 pub fn validateImpl(v: *const AngleMeasurementQuality) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -35,10 +35,18 @@ pub const CrossCarrierSchedulingConfig_r10_SchedulingCellInfo_r10_Other_r10 = st
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +57,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CrossCarrierSchedulingConfig_r1
     b.setPath("CrossCarrierSchedulingConfig_r10_SchedulingCellInfo_r10_Other_r10.schedulingCellId-r10");
     try internal.encode_ServCellIndex_r10(b, &v.scheduling_cell_id_r10);
     b.setPath("CrossCarrierSchedulingConfig_r10_SchedulingCellInfo_r10_Other_r10.pdsch-Start-r10");
-    try b.encodeConstrainedInt(@as(i64, v.pdsch_start_r10), 1, 4);
+    try b.encodeConstrainedInt(v.pdsch_start_r10, 1, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CrossCarrierSchedulingConfig_r10_SchedulingCellInfo_r10_Other_r10 {
@@ -67,5 +75,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CrossCarrierSchedulingConfi
 
 pub fn validateImpl(v: *const CrossCarrierSchedulingConfig_r10_SchedulingCellInfo_r10_Other_r10) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MPE_Config_FR2_r16_Mpe_ProhibitTimer_r16 = enum(i64) { sf0 = 0, sf10 = 1, sf20 = 2, sf50 = 3, sf100 = 4, sf200 = 5, sf500 = 6, sf1000 = 7, };
-pub const MPE_Config_FR2_r16_Mpe_Threshold_r16 = enum(i64) { db3 = 0, db6 = 1, db9 = 2, db12 = 3, };
 
 // MPE_Config_FR2_r16 is a SEQUENCE type
 pub const MPE_Config_FR2_r16 = struct {
-    mpe_prohibit_timer_r16: MPE_Config_FR2_r16_Mpe_ProhibitTimer_r16 = @as(MPE_Config_FR2_r16_Mpe_ProhibitTimer_r16, .sf0),
-    mpe_threshold_r16: MPE_Config_FR2_r16_Mpe_Threshold_r16 = @as(MPE_Config_FR2_r16_Mpe_Threshold_r16, .db3),
+    pub const Mpe_ProhibitTimer_r16Enum = enum(i64) { sf0 = 0, sf10 = 1, sf20 = 2, sf50 = 3, sf100 = 4, sf200 = 5, sf500 = 6, sf1000 = 7, };
+    pub const Mpe_Threshold_r16Enum = enum(i64) { db3 = 0, db6 = 1, db9 = 2, db12 = 3, };
+    mpe_prohibit_timer_r16: MPE_Config_FR2_r16.Mpe_ProhibitTimer_r16Enum = .sf0,
+    mpe_threshold_r16: MPE_Config_FR2_r16.Mpe_Threshold_r16Enum = .db3,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const MPE_Config_FR2_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,5 +78,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MPE_Config_FR2_r16 {
 
 pub fn validateImpl(v: *const MPE_Config_FR2_r16) runtime.Error!void {
     _ = v;
-    return;
 }

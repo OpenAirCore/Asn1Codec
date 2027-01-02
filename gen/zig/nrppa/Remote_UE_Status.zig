@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // Remote_UE_Status is an ENUMERATED type
 pub const Remote_UE_Status = enum(i64) {
@@ -34,12 +32,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Remote_UE_Status {
         const _raw = std.math.add(i64, 2, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 1);
-    return switch (_raw) {
-        0 => .l2_u2n_remote_ue,
-        1 => .no,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 1));
 }
 
 pub fn validateImpl(v: *const Remote_UE_Status) runtime.Error!void { _ = v; }

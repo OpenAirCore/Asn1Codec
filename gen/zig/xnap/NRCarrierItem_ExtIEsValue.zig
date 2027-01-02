@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // NRCarrierItem_ExtIEsValue is a CHOICE type for NRCarrierItem_ExtIEs values
 pub const NRCarrierItem_ExtIEsValue = union(enum) {
     none: void,
-    sbfd_frequency_configuration: *root.SBFD_Frequency_Configuration,
+    sbfd_frequency_configuration: root.SBFD_Frequency_Configuration,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -35,10 +35,18 @@ pub const NRCarrierItem_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRCarrierItem_ExtIEsValue) runt
     switch (v.*) {
         .none => {},
         .sbfd_frequency_configuration => |payload| {
-            try internal.encode_SBFD_Frequency_Configuration(b, payload);
+            try internal.encode_SBFD_Frequency_Configuration(b, &payload);
         },
     }
 }
@@ -66,12 +74,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRCarrierItem_ExtIEsValue {
     const idx = try b.decodeEnumerated(1);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SBFD_Frequency_Configuration = undefined;
-            val_tmp = try internal.decode_SBFD_Frequency_Configuration(b);
-            const ptr = try b.create(root.SBFD_Frequency_Configuration);
-            ptr.* = val_tmp;
-            return .{ .sbfd_frequency_configuration = ptr };
+            return .{ .sbfd_frequency_configuration = try internal.decode_SBFD_Frequency_Configuration(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -38,52 +38,46 @@ pub const IABTNLAddress = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn IABTNLAddressVariantIndex(v: *const IABTNLAddress) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .i_pv4_address => 0,
-        .i_pv6_address => 1,
-        .i_pv6_prefix => 2,
-        .choice_extension => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTNLAddress) runtime.Error!void {
     b.setPath("IABTNLAddress");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .i_pv4_address => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("IABTNLAddress.iPv4Address");
             try b.encodeBitString((payload).data, 32, 32, 32);
             return;
         },
         .i_pv6_address => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("IABTNLAddress.iPv6Address");
             try b.encodeBitString((payload).data, 128, 128, 128);
             return;
         },
         .i_pv6_prefix => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("IABTNLAddress.iPv6Prefix");
             try b.encodeBitString((payload).data, 64, 64, 64);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("IABTNLAddress.choice-extension");
             try runtime.encodeList(b, root.IABTNLAddress_ExtIEs, payload, 0, -1, false, internal.encode_IABTNLAddress_ExtIEs);
@@ -100,21 +94,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTNLAddress {
     switch (idx) {
         0 => {
             b.setPath("IABTNLAddress.iPv4Address");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(32, 32);
-            return .{ .i_pv4_address = _val };
+            return .{ .i_pv4_address = try b.decodeBitString(32, 32) };
         },
         1 => {
             b.setPath("IABTNLAddress.iPv6Address");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(128, 128);
-            return .{ .i_pv6_address = _val };
+            return .{ .i_pv6_address = try b.decodeBitString(128, 128) };
         },
         2 => {
             b.setPath("IABTNLAddress.iPv6Prefix");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(64, 64);
-            return .{ .i_pv6_prefix = _val };
+            return .{ .i_pv6_prefix = try b.decodeBitString(64, 64) };
         },
         3 => {
             b.setPath("IABTNLAddress.choice-extension");

@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PDCP_Config_Ul_DataSplitThreshold_r13_Setup = enum(i64) { b0 = 0, b100 = 1, b200 = 2, b400 = 3, b800 = 4, b1600 = 5, b3200 = 6, b6400 = 7, b12800 = 8, b25600 = 9, b51200 = 10, b102400 = 11, b204800 = 12, b409600 = 13, b819200 = 14, spare1 = 15, };
 
 // PDCP_Config_Ul_DataSplitThreshold_r13 is a CHOICE type
 pub const PDCP_Config_Ul_DataSplitThreshold_r13 = union(enum) {
+    pub const SetupEnum = enum(i64) { b0 = 0, b100 = 1, b200 = 2, b400 = 3, b800 = 4, b1600 = 5, b3200 = 6, b6400 = 7, b12800 = 8, b25600 = 9, b51200 = 10, b102400 = 11, b204800 = 12, b409600 = 13, b819200 = 14, spare1 = 15, };
     none: void,
     release: void,
-    setup: PDCP_Config_Ul_DataSplitThreshold_r13_Setup,
+    setup: PDCP_Config_Ul_DataSplitThreshold_r13.SetupEnum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,22 +36,22 @@ pub const PDCP_Config_Ul_DataSplitThreshold_r13 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PDCP_Config_Ul_DataSplitThreshold_r13VariantIndex(v: *const PDCP_Config_Ul_DataSplitThreshold_r13) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .release => 0,
-        .setup => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config_Ul_DataSplitThreshold_r13) runtime.Error!void {
     b.setPath("PDCP_Config_Ul_DataSplitThreshold_r13");
@@ -66,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config_Ul_DataSplitThresho
             return;
         },
         .setup => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("PDCP_Config_Ul_DataSplitThreshold_r13.setup");
             const _enum_int_1709: i64 = @intFromEnum(payload);
@@ -89,9 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Config_Ul_DataSplitThr
         },
         1 => {
             b.setPath("PDCP_Config_Ul_DataSplitThreshold_r13.setup");
-            var _val: PDCP_Config_Ul_DataSplitThreshold_r13_Setup = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(16));
-            return .{ .setup = _val };
+            return .{ .setup = @enumFromInt(try b.decodeEnumerated(16)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

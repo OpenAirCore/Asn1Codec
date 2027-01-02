@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RLF_TimersAndConstants_T310 = enum(i64) { ms0 = 0, ms50 = 1, ms100 = 2, ms200 = 3, ms500 = 4, ms1000 = 5, ms2000 = 6, ms4000 = 7, ms6000 = 8, };
-pub const RLF_TimersAndConstants_N310 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n10 = 6, n20 = 7, };
-pub const RLF_TimersAndConstants_N311 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, };
-pub const RLF_TimersAndConstants_T311 = enum(i64) { ms1000 = 0, ms3000 = 1, ms5000 = 2, ms10000 = 3, ms15000 = 4, ms20000 = 5, ms30000 = 6, };
 
 // RLF_TimersAndConstants is a SEQUENCE type
 pub const RLF_TimersAndConstants = struct {
-    t310: RLF_TimersAndConstants_T310 = @as(RLF_TimersAndConstants_T310, .ms0),
-    n310: RLF_TimersAndConstants_N310 = @as(RLF_TimersAndConstants_N310, .n1),
-    n311: RLF_TimersAndConstants_N311 = @as(RLF_TimersAndConstants_N311, .n1),
-    t311: RLF_TimersAndConstants_T311 = @as(RLF_TimersAndConstants_T311, .ms1000),
+    pub const T310Enum = enum(i64) { ms0 = 0, ms50 = 1, ms100 = 2, ms200 = 3, ms500 = 4, ms1000 = 5, ms2000 = 6, ms4000 = 7, ms6000 = 8, };
+    pub const N310Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n10 = 6, n20 = 7, };
+    pub const N311Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, };
+    pub const T311Enum = enum(i64) { ms1000 = 0, ms3000 = 1, ms5000 = 2, ms10000 = 3, ms15000 = 4, ms20000 = 5, ms30000 = 6, };
+    t310: RLF_TimersAndConstants.T310Enum = .ms0,
+    n310: RLF_TimersAndConstants.N310Enum = .n1,
+    n311: RLF_TimersAndConstants.N311Enum = .n1,
+    t311: RLF_TimersAndConstants.T311Enum = .ms1000,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -45,10 +43,18 @@ pub const RLF_TimersAndConstants = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,8 +62,7 @@ pub const RLF_TimersAndConstants = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_TimersAndConstants) runtime.Error!void {
     b.setPath("RLF_TimersAndConstants");
-    var has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
-    if (!has_extensions) has_extensions = true;
+    const has_extensions: bool = true;
     try b.encodeBoolean(has_extensions);
     b.setPath("RLF_TimersAndConstants.t310");
     const _enum_int_599: i64 = @intFromEnum(v.t310);
@@ -72,7 +77,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_TimersAndConstants) runtime
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -80,13 +87,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_TimersAndConstants) runtime
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
         }
-        if (true) {
+        {
             var group_payload_0_storage = b.newChild();
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
@@ -133,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_TimersAndConstants {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -160,5 +165,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_TimersAndConstants {
 
 pub fn validateImpl(v: *const RLF_TimersAndConstants) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17 is a CHOICE type
 pub const PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17 = union(enum) {
@@ -44,141 +43,123 @@ pub const PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPE
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17VariantIndex(v: *const PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .scs15_kh_zone_t => 0,
-        .scs30_kh_zone_t_scs15_kh_zhalf_t => 1,
-        .scs60_kh_zone_t_scs30_kh_zhalf_t_scs15_kh_zquarter_t => 2,
-        .scs120_kh_zone_t_scs60_kh_zhalf_t_scs30_kh_zquarter_t_scs15_kh_zone_eighth_t => 3,
-        .scs120_kh_zhalf_t_scs60_kh_zquarter_t_scs30_kh_zone_eighth_t_scs15_kh_zone_sixteenth_t => 4,
-        .scs480_kh_zone_t_scs120_kh_zquarter_t_scs60_kh_zone_eighth_t_scs30_kh_zone_sixteenth_t => 5,
-        .scs480_kh_zhalf_t_scs120_kh_zone_eighth_t_scs60_kh_zone_sixteenth_t => 6,
-        .scs480_kh_zquarter_t_scs120_kh_zone_sixteenth_t => 7,
-        .scs480_kh_zone_eighth_t => 8,
-        .scs480_kh_zone_sixteenth_t => 9,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17) runtime.Error!void {
     b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .scs15_kh_zone_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 10);
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS15KHZoneT");
             try runtime.encodeList(b, i64, payload, 1, 4, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 139);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 139);
                 }
             }.item);
             return;
         },
         .scs30_kh_zone_t_scs15_kh_zhalf_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 10);
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS30KHZoneT-SCS15KHZhalfT");
             try runtime.encodeList(b, i64, payload, 1, 4, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 279);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 279);
                 }
             }.item);
             return;
         },
         .scs60_kh_zone_t_scs30_kh_zhalf_t_scs15_kh_zquarter_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 10);
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS60KHZoneT-SCS30KHZhalfT-SCS15KHZquarterT");
             try runtime.encodeList(b, i64, payload, 1, 4, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 559);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 559);
                 }
             }.item);
             return;
         },
         .scs120_kh_zone_t_scs60_kh_zhalf_t_scs30_kh_zquarter_t_scs15_kh_zone_eighth_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 10);
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS120KHZoneT-SCS60KHZhalfT-SCS30KHZquarterT-SCS15KHZoneEighthT");
             try runtime.encodeList(b, i64, payload, 1, 4, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 1119);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 1119);
                 }
             }.item);
             return;
         },
         .scs120_kh_zhalf_t_scs60_kh_zquarter_t_scs30_kh_zone_eighth_t_scs15_kh_zone_sixteenth_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 10);
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS120KHZhalfT-SCS60KHZquarterT-SCS30KHZoneEighthT-SCS15KHZoneSixteenthT");
             try runtime.encodeList(b, i64, payload, 1, 4, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 2239);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 2239);
                 }
             }.item);
             return;
         },
         .scs480_kh_zone_t_scs120_kh_zquarter_t_scs60_kh_zone_eighth_t_scs30_kh_zone_sixteenth_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 10);
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS480KHZoneT-SCS120KHZquarterT-SCS60KHZoneEighthT-SCS30KHZoneSixteenthT");
             try runtime.encodeList(b, i64, payload, 1, 4, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 4479);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 4479);
                 }
             }.item);
             return;
         },
         .scs480_kh_zhalf_t_scs120_kh_zone_eighth_t_scs60_kh_zone_sixteenth_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 10);
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS480KHZhalfT-SCS120KHZoneEighthT-SCS60KHZoneSixteenthT");
             try runtime.encodeList(b, i64, payload, 1, 4, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 8959);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 8959);
                 }
             }.item);
             return;
         },
         .scs480_kh_zquarter_t_scs120_kh_zone_sixteenth_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 10);
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS480KHZquarterT-SCS120KHZoneSixteenthT");
             try runtime.encodeList(b, i64, payload, 1, 4, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 17919);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 17919);
                 }
             }.item);
             return;
         },
         .scs480_kh_zone_eighth_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 10);
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS480KHZoneEighthT");
             try runtime.encodeList(b, i64, payload, 1, 4, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 35839);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 35839);
                 }
             }.item);
             return;
         },
         .scs480_kh_zone_sixteenth_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(9, 10);
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS480KHZoneSixteenthT");
             try runtime.encodeList(b, i64, payload, 1, 4, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 71679);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 71679);
                 }
             }.item);
             return;
@@ -195,9 +176,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_ConfigCommon_Pei_Conf
         0 => {
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS15KHZoneT");
             var _val: []i64 = undefined;
-            _val =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+            _val = try runtime.decodeList(b, i64, 1, 4, false, struct {
                 fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                    return try dec.decodeConstrainedInt(0, 139);
+                    return dec.decodeConstrainedInt(0, 139);
                 }
             }.item);
             return .{ .scs15_kh_zone_t = _val };
@@ -205,9 +186,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_ConfigCommon_Pei_Conf
         1 => {
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS30KHZoneT-SCS15KHZhalfT");
             var _val: []i64 = undefined;
-            _val =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+            _val = try runtime.decodeList(b, i64, 1, 4, false, struct {
                 fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                    return try dec.decodeConstrainedInt(0, 279);
+                    return dec.decodeConstrainedInt(0, 279);
                 }
             }.item);
             return .{ .scs30_kh_zone_t_scs15_kh_zhalf_t = _val };
@@ -215,9 +196,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_ConfigCommon_Pei_Conf
         2 => {
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS60KHZoneT-SCS30KHZhalfT-SCS15KHZquarterT");
             var _val: []i64 = undefined;
-            _val =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+            _val = try runtime.decodeList(b, i64, 1, 4, false, struct {
                 fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                    return try dec.decodeConstrainedInt(0, 559);
+                    return dec.decodeConstrainedInt(0, 559);
                 }
             }.item);
             return .{ .scs60_kh_zone_t_scs30_kh_zhalf_t_scs15_kh_zquarter_t = _val };
@@ -225,9 +206,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_ConfigCommon_Pei_Conf
         3 => {
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS120KHZoneT-SCS60KHZhalfT-SCS30KHZquarterT-SCS15KHZoneEighthT");
             var _val: []i64 = undefined;
-            _val =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+            _val = try runtime.decodeList(b, i64, 1, 4, false, struct {
                 fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                    return try dec.decodeConstrainedInt(0, 1119);
+                    return dec.decodeConstrainedInt(0, 1119);
                 }
             }.item);
             return .{ .scs120_kh_zone_t_scs60_kh_zhalf_t_scs30_kh_zquarter_t_scs15_kh_zone_eighth_t = _val };
@@ -235,9 +216,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_ConfigCommon_Pei_Conf
         4 => {
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS120KHZhalfT-SCS60KHZquarterT-SCS30KHZoneEighthT-SCS15KHZoneSixteenthT");
             var _val: []i64 = undefined;
-            _val =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+            _val = try runtime.decodeList(b, i64, 1, 4, false, struct {
                 fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                    return try dec.decodeConstrainedInt(0, 2239);
+                    return dec.decodeConstrainedInt(0, 2239);
                 }
             }.item);
             return .{ .scs120_kh_zhalf_t_scs60_kh_zquarter_t_scs30_kh_zone_eighth_t_scs15_kh_zone_sixteenth_t = _val };
@@ -245,9 +226,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_ConfigCommon_Pei_Conf
         5 => {
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS480KHZoneT-SCS120KHZquarterT-SCS60KHZoneEighthT-SCS30KHZoneSixteenthT");
             var _val: []i64 = undefined;
-            _val =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+            _val = try runtime.decodeList(b, i64, 1, 4, false, struct {
                 fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                    return try dec.decodeConstrainedInt(0, 4479);
+                    return dec.decodeConstrainedInt(0, 4479);
                 }
             }.item);
             return .{ .scs480_kh_zone_t_scs120_kh_zquarter_t_scs60_kh_zone_eighth_t_scs30_kh_zone_sixteenth_t = _val };
@@ -255,9 +236,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_ConfigCommon_Pei_Conf
         6 => {
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS480KHZhalfT-SCS120KHZoneEighthT-SCS60KHZoneSixteenthT");
             var _val: []i64 = undefined;
-            _val =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+            _val = try runtime.decodeList(b, i64, 1, 4, false, struct {
                 fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                    return try dec.decodeConstrainedInt(0, 8959);
+                    return dec.decodeConstrainedInt(0, 8959);
                 }
             }.item);
             return .{ .scs480_kh_zhalf_t_scs120_kh_zone_eighth_t_scs60_kh_zone_sixteenth_t = _val };
@@ -265,9 +246,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_ConfigCommon_Pei_Conf
         7 => {
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS480KHZquarterT-SCS120KHZoneSixteenthT");
             var _val: []i64 = undefined;
-            _val =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+            _val = try runtime.decodeList(b, i64, 1, 4, false, struct {
                 fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                    return try dec.decodeConstrainedInt(0, 17919);
+                    return dec.decodeConstrainedInt(0, 17919);
                 }
             }.item);
             return .{ .scs480_kh_zquarter_t_scs120_kh_zone_sixteenth_t = _val };
@@ -275,9 +256,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_ConfigCommon_Pei_Conf
         8 => {
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS480KHZoneEighthT");
             var _val: []i64 = undefined;
-            _val =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+            _val = try runtime.decodeList(b, i64, 1, 4, false, struct {
                 fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                    return try dec.decodeConstrainedInt(0, 35839);
+                    return dec.decodeConstrainedInt(0, 35839);
                 }
             }.item);
             return .{ .scs480_kh_zone_eighth_t = _val };
@@ -285,9 +266,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_ConfigCommon_Pei_Conf
         9 => {
             b.setPath("PDCCH_ConfigCommon_Pei_ConfigBWP_r17_FirstPDCCH_MonitoringOccasionOfPEI_O_r17.sCS480KHZoneSixteenthT");
             var _val: []i64 = undefined;
-            _val =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+            _val = try runtime.decodeList(b, i64, 1, 4, false, struct {
                 fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                    return try dec.decodeConstrainedInt(0, 71679);
+                    return dec.decodeConstrainedInt(0, 71679);
                 }
             }.item);
             return .{ .scs480_kh_zone_sixteenth_t = _val };

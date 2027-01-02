@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PDCP_SN_Size is an ENUMERATED type
 pub const PDCP_SN_Size = enum(i64) {
@@ -37,12 +35,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_SN_Size {
         const _raw = std.math.add(i64, 2, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 1);
-    return switch (_raw) {
-        0 => .s_12,
-        1 => .s_18,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 1));
 }
 
 pub fn validateImpl(v: *const PDCP_SN_Size) runtime.Error!void { _ = v; }

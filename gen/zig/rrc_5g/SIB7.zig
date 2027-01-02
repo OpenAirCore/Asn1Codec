@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SIB7_WarningMessageSegmentType = enum(i64) { not_last_segment = 0, last_segment = 1, };
 
 // SIB7 is a SEQUENCE type
 pub const SIB7 = struct {
+    pub const WarningMessageSegmentTypeEnum = enum(i64) { not_last_segment = 0, last_segment = 1, };
     message_identifier: runtime.BitString = .{},
     serial_number: runtime.BitString = .{},
-    warning_message_segment_type: SIB7_WarningMessageSegmentType = @as(SIB7_WarningMessageSegmentType, .not_last_segment),
+    warning_message_segment_type: SIB7.WarningMessageSegmentTypeEnum = .not_last_segment,
     warning_message_segment_number: i64 = 0,
     warning_message_segment: []u8 = &.{},
     data_coding_scheme: ?[]u8 = null,
@@ -45,10 +43,18 @@ pub const SIB7 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,20 +74,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB7) runtime.Error!void {
     const _enum_int_138: i64 = @intFromEnum(v.warning_message_segment_type);
     try b.encodeEnumerated(_enum_int_138, 2);
     b.setPath("SIB7.warningMessageSegmentNumber");
-    try b.encodeConstrainedInt(@as(i64, v.warning_message_segment_number), 0, 63);
+    try b.encodeConstrainedInt(v.warning_message_segment_number, 0, 63);
     b.setPath("SIB7.warningMessageSegment");
     try b.encodeOctetString(v.warning_message_segment, 0, -1);
     if (v.data_coding_scheme != null) {
         b.setPath("SIB7.dataCodingScheme");
         if (v.data_coding_scheme) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 1, 1);
         }
     }
     if (v.late_non_critical_extension != null) {
         b.setPath("SIB7.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -93,12 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB7) runtime.Error!void {
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -151,7 +150,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB7 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -161,7 +160,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB7 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -173,5 +171,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB7 {
 
 pub fn validateImpl(v: *const SIB7) runtime.Error!void {
     _ = v;
-    return;
 }

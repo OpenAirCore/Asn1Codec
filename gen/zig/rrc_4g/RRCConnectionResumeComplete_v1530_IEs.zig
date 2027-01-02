@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCConnectionResumeComplete_v1530_IEs_LogMeasAvailableBT_r15 = enum(i64) { true = 0, };
-pub const RRCConnectionResumeComplete_v1530_IEs_LogMeasAvailableWLAN_r15 = enum(i64) { true = 0, };
-pub const RRCConnectionResumeComplete_v1530_IEs_IdleMeasAvailable_r15 = enum(i64) { true = 0, };
-pub const RRCConnectionResumeComplete_v1530_IEs_FlightPathInfoAvailable_r15 = enum(i64) { true = 0, };
-
 // RRCConnectionResumeComplete_v1530_IEs is a SEQUENCE type
 pub const RRCConnectionResumeComplete_v1530_IEs = struct {
-    log_meas_available_bt_r15: ?RRCConnectionResumeComplete_v1530_IEs_LogMeasAvailableBT_r15 = null,
-    log_meas_available_wlan_r15: ?RRCConnectionResumeComplete_v1530_IEs_LogMeasAvailableWLAN_r15 = null,
-    idle_meas_available_r15: ?RRCConnectionResumeComplete_v1530_IEs_IdleMeasAvailable_r15 = null,
-    flight_path_info_available_r15: ?RRCConnectionResumeComplete_v1530_IEs_FlightPathInfoAvailable_r15 = null,
+    pub const LogMeasAvailableBT_r15Enum = enum(i64) { true = 0, };
+    pub const LogMeasAvailableWLAN_r15Enum = enum(i64) { true = 0, };
+    pub const IdleMeasAvailable_r15Enum = enum(i64) { true = 0, };
+    pub const FlightPathInfoAvailable_r15Enum = enum(i64) { true = 0, };
+    log_meas_available_bt_r15: ?RRCConnectionResumeComplete_v1530_IEs.LogMeasAvailableBT_r15Enum = null,
+    log_meas_available_wlan_r15: ?RRCConnectionResumeComplete_v1530_IEs.LogMeasAvailableWLAN_r15Enum = null,
+    idle_meas_available_r15: ?RRCConnectionResumeComplete_v1530_IEs.IdleMeasAvailable_r15Enum = null,
+    flight_path_info_available_r15: ?RRCConnectionResumeComplete_v1530_IEs.FlightPathInfoAvailable_r15Enum = null,
     non_critical_extension: ?root.RRCConnectionResumeComplete_v1610_IEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -43,10 +42,18 @@ pub const RRCConnectionResumeComplete_v1530_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionResumeComplete_v15
     if (v.log_meas_available_bt_r15 != null) {
         b.setPath("RRCConnectionResumeComplete_v1530_IEs.logMeasAvailableBT-r15");
         if (v.log_meas_available_bt_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_99: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_99, 1);
         }
@@ -70,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionResumeComplete_v15
     if (v.log_meas_available_wlan_r15 != null) {
         b.setPath("RRCConnectionResumeComplete_v1530_IEs.logMeasAvailableWLAN-r15");
         if (v.log_meas_available_wlan_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_100: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_100, 1);
         }
@@ -78,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionResumeComplete_v15
     if (v.idle_meas_available_r15 != null) {
         b.setPath("RRCConnectionResumeComplete_v1530_IEs.idleMeasAvailable-r15");
         if (v.idle_meas_available_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_101: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_101, 1);
         }
@@ -86,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionResumeComplete_v15
     if (v.flight_path_info_available_r15 != null) {
         b.setPath("RRCConnectionResumeComplete_v1530_IEs.flightPathInfoAvailable-r15");
         if (v.flight_path_info_available_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_102: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_102, 1);
         }
@@ -94,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionResumeComplete_v15
     if (v.non_critical_extension != null) {
         b.setPath("RRCConnectionResumeComplete_v1530_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_RRCConnectionResumeComplete_v1610_IEs(b, &val.*);
         }
     }
@@ -146,5 +148,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionResumeComplete
 
 pub fn validateImpl(v: *const RRCConnectionResumeComplete_v1530_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

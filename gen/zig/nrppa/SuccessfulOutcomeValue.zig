@@ -42,10 +42,18 @@ pub const SuccessfulOutcomeValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -105,59 +113,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuccessfulOutcomeValue {
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            var val_tmp: root.E_CIDMeasurementInitiationResponse = undefined;
-            val_tmp = try internal.decode_E_CIDMeasurementInitiationResponse(b);
             const ptr = try b.create(root.E_CIDMeasurementInitiationResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_E_CIDMeasurementInitiationResponse(b);
             return .{ .e_cid_measurement_initiation_response = ptr };
         },
         1 => {
-            var val_tmp: root.OTDOAInformationResponse = undefined;
-            val_tmp = try internal.decode_OTDOAInformationResponse(b);
             const ptr = try b.create(root.OTDOAInformationResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_OTDOAInformationResponse(b);
             return .{ .otdoa_information_response = ptr };
         },
         2 => {
-            var val_tmp: root.PositioningInformationResponse = undefined;
-            val_tmp = try internal.decode_PositioningInformationResponse(b);
             const ptr = try b.create(root.PositioningInformationResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PositioningInformationResponse(b);
             return .{ .positioning_information_response = ptr };
         },
         3 => {
-            var val_tmp: root.MeasurementResponse = undefined;
-            val_tmp = try internal.decode_MeasurementResponse(b);
             const ptr = try b.create(root.MeasurementResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MeasurementResponse(b);
             return .{ .measurement_response = ptr };
         },
         4 => {
-            var val_tmp: root.TRPInformationResponse = undefined;
-            val_tmp = try internal.decode_TRPInformationResponse(b);
             const ptr = try b.create(root.TRPInformationResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TRPInformationResponse(b);
             return .{ .trp_information_response = ptr };
         },
         5 => {
-            var val_tmp: root.PositioningActivationResponse = undefined;
-            val_tmp = try internal.decode_PositioningActivationResponse(b);
             const ptr = try b.create(root.PositioningActivationResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PositioningActivationResponse(b);
             return .{ .positioning_activation_response = ptr };
         },
         6 => {
-            var val_tmp: root.PRSConfigurationResponse = undefined;
-            val_tmp = try internal.decode_PRSConfigurationResponse(b);
             const ptr = try b.create(root.PRSConfigurationResponse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PRSConfigurationResponse(b);
             return .{ .prs_configuration_response = ptr };
         },
         7 => {
-            var val_tmp: root.MeasurementPreconfigurationConfirm = undefined;
-            val_tmp = try internal.decode_MeasurementPreconfigurationConfirm(b);
             const ptr = try b.create(root.MeasurementPreconfigurationConfirm);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MeasurementPreconfigurationConfirm(b);
             return .{ .measurement_preconfiguration_confirm = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

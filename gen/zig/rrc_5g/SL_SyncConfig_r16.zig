@@ -5,21 +5,20 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_SyncConfig_r16_Sl_SyncRefMinHyst_r16 = enum(i64) { db0 = 0, db3 = 1, db6 = 2, db9 = 3, db12 = 4, };
-pub const SL_SyncConfig_r16_Sl_SyncRefDiffHyst_r16 = enum(i64) { db0 = 0, db3 = 1, db6 = 2, db9 = 3, db12 = 4, d_binf = 5, };
-pub const SL_SyncConfig_r16_Gnss_Sync_r16 = enum(i64) { true = 0, };
-
 // SL_SyncConfig_r16 is a SEQUENCE type
 pub const SL_SyncConfig_r16 = struct {
-    sl_sync_ref_min_hyst_r16: ?SL_SyncConfig_r16_Sl_SyncRefMinHyst_r16 = null,
-    sl_sync_ref_diff_hyst_r16: ?SL_SyncConfig_r16_Sl_SyncRefDiffHyst_r16 = null,
+    pub const Sl_SyncRefMinHyst_r16Enum = enum(i64) { db0 = 0, db3 = 1, db6 = 2, db9 = 3, db12 = 4, };
+    pub const Sl_SyncRefDiffHyst_r16Enum = enum(i64) { db0 = 0, db3 = 1, db6 = 2, db9 = 3, db12 = 4, d_binf = 5, };
+    pub const Gnss_Sync_r16Enum = enum(i64) { true = 0, };
+    sl_sync_ref_min_hyst_r16: ?SL_SyncConfig_r16.Sl_SyncRefMinHyst_r16Enum = null,
+    sl_sync_ref_diff_hyst_r16: ?SL_SyncConfig_r16.Sl_SyncRefDiffHyst_r16Enum = null,
     sl_filter_coefficient_r16: ?root.FilterCoefficient = null,
     sl_ssb_time_allocation1_r16: ?root.SL_SSB_TimeAllocation_r16 = null,
     sl_ssb_time_allocation2_r16: ?root.SL_SSB_TimeAllocation_r16 = null,
     sl_ssb_time_allocation3_r16: ?root.SL_SSB_TimeAllocation_r16 = null,
     sl_ssid_r16: ?i64 = null,
     tx_parameters_r16: root.SL_SyncConfig_r16_TxParameters_r16 = .{},
-    gnss_sync_r16: ?SL_SyncConfig_r16_Gnss_Sync_r16 = null,
+    gnss_sync_r16: ?SL_SyncConfig_r16.Gnss_Sync_r16Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -49,10 +48,18 @@ pub const SL_SyncConfig_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -73,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SyncConfig_r16) runtime.Erro
     if (v.sl_sync_ref_min_hyst_r16 != null) {
         b.setPath("SL_SyncConfig_r16.sl-SyncRefMinHyst-r16");
         if (v.sl_sync_ref_min_hyst_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1875: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1875, 5);
         }
@@ -81,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SyncConfig_r16) runtime.Erro
     if (v.sl_sync_ref_diff_hyst_r16 != null) {
         b.setPath("SL_SyncConfig_r16.sl-SyncRefDiffHyst-r16");
         if (v.sl_sync_ref_diff_hyst_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1876: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1876, 6);
         }
@@ -89,36 +94,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SyncConfig_r16) runtime.Erro
     if (v.sl_filter_coefficient_r16 != null) {
         b.setPath("SL_SyncConfig_r16.sl-filterCoefficient-r16");
         if (v.sl_filter_coefficient_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_FilterCoefficient(b, &val.*);
         }
     }
     if (v.sl_ssb_time_allocation1_r16 != null) {
         b.setPath("SL_SyncConfig_r16.sl-SSB-TimeAllocation1-r16");
         if (v.sl_ssb_time_allocation1_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_SSB_TimeAllocation_r16(b, &val.*);
         }
     }
     if (v.sl_ssb_time_allocation2_r16 != null) {
         b.setPath("SL_SyncConfig_r16.sl-SSB-TimeAllocation2-r16");
         if (v.sl_ssb_time_allocation2_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_SSB_TimeAllocation_r16(b, &val.*);
         }
     }
     if (v.sl_ssb_time_allocation3_r16 != null) {
         b.setPath("SL_SyncConfig_r16.sl-SSB-TimeAllocation3-r16");
         if (v.sl_ssb_time_allocation3_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_SSB_TimeAllocation_r16(b, &val.*);
         }
     }
     if (v.sl_ssid_r16 != null) {
         b.setPath("SL_SyncConfig_r16.sl-SSID-r16");
         if (v.sl_ssid_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 671);
+            try b.encodeConstrainedInt(val.*, 0, 671);
         }
     }
     b.setPath("SL_SyncConfig_r16.txParameters-r16");
@@ -126,7 +126,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SyncConfig_r16) runtime.Erro
     if (v.gnss_sync_r16 != null) {
         b.setPath("SL_SyncConfig_r16.gnss-Sync-r16");
         if (v.gnss_sync_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1877: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1877, 1);
         }
@@ -139,12 +138,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SyncConfig_r16) runtime.Erro
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -231,7 +225,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_SyncConfig_r16 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -241,7 +235,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_SyncConfig_r16 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -253,5 +246,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_SyncConfig_r16 {
 
 pub fn validateImpl(v: *const SL_SyncConfig_r16) runtime.Error!void {
     _ = v;
-    return;
 }

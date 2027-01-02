@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_MulticastMRBs_RequiredToBeModified_Item_Mrb_type_reconfiguration = enum(i64) { true = 0, _, };
-pub const UE_MulticastMRBs_RequiredToBeModified_Item_Mrb_reconfigured_RLCtype = enum(i64) { rlc_um_ptp = 0, rlc_am_ptp = 1, rlc_um_dl_ptm = 2, two_rlc_um_dl_ptp_and_dl_ptm = 3, three_rlc_um_dl_ptp_ul_ptp_dl_ptm = 4, two_rlc_am_ptp_um_dl_ptm = 5, _, };
-
 // UE_MulticastMRBs_RequiredToBeModified_Item is a SEQUENCE type
 pub const UE_MulticastMRBs_RequiredToBeModified_Item = struct {
+    pub const Mrb_type_reconfigurationEnum = enum(i64) { true = 0, _, };
+    pub const Mrb_reconfigured_RLCtypeEnum = enum(i64) { rlc_um_ptp = 0, rlc_am_ptp = 1, rlc_um_dl_ptm = 2, two_rlc_um_dl_ptp_and_dl_ptm = 3, three_rlc_um_dl_ptp_ul_ptp_dl_ptm = 4, two_rlc_am_ptp_um_dl_ptm = 5, _, };
     mrb_id: root.MRB_ID = 0,
-    mrb_type_reconfiguration: ?UE_MulticastMRBs_RequiredToBeModified_Item_Mrb_type_reconfiguration = null,
-    mrb_reconfigured_rl_ctype: ?UE_MulticastMRBs_RequiredToBeModified_Item_Mrb_reconfigured_RLCtype = null,
+    mrb_type_reconfiguration: ?UE_MulticastMRBs_RequiredToBeModified_Item.Mrb_type_reconfigurationEnum = null,
+    mrb_reconfigured_rl_ctype: ?UE_MulticastMRBs_RequiredToBeModified_Item.Mrb_reconfigured_RLCtypeEnum = null,
     ie_extensions: ?[]root.UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,10 +39,18 @@ pub const UE_MulticastMRBs_RequiredToBeModified_Item = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_MulticastMRBs_RequiredToBeMo
     if (v.mrb_type_reconfiguration != null) {
         b.setPath("UE_MulticastMRBs_RequiredToBeModified_Item.mrb-type-reconfiguration");
         if (v.mrb_type_reconfiguration) |*val| {
-            runtime.ignore(val);
             const _enum_int_309: i64 = @intFromEnum(val.*);
             if (_enum_int_309 < 1) {
                 try b.encodeBoolean(false);
@@ -73,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_MulticastMRBs_RequiredToBeMo
     if (v.mrb_reconfigured_rl_ctype != null) {
         b.setPath("UE_MulticastMRBs_RequiredToBeModified_Item.mrb-reconfigured-RLCtype");
         if (v.mrb_reconfigured_rl_ctype) |*val| {
-            runtime.ignore(val);
             const _enum_int_310: i64 = @intFromEnum(val.*);
             if (_enum_int_310 < 6) {
                 try b.encodeBoolean(false);
@@ -87,7 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_MulticastMRBs_RequiredToBeMo
     if (v.ie_extensions != null) {
         b.setPath("UE_MulticastMRBs_RequiredToBeModified_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEs);
         }
     }
@@ -141,12 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_MulticastMRBs_RequiredTo
 
 pub fn validateImpl(v: *const UE_MulticastMRBs_RequiredToBeModified_Item) runtime.Error!void {
     if (v.ie_extensions) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_UE_MulticastMRBs_RequiredToBeModified_Item_ExtIEs);
     }
-    return;
 }

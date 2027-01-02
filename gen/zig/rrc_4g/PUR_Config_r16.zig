@@ -5,20 +5,19 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUR_Config_r16_Pur_ImplicitReleaseAfter_r16 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, spare = 3, };
-pub const PUR_Config_r16_Pur_NumOccasions_r16 = enum(i64) { one = 0, infinite = 1, };
-pub const PUR_Config_r16_Pur_ResponseWindowTimer_r16 = enum(i64) { sf240 = 0, sf480 = 1, sf960 = 2, sf1920 = 3, sf3840 = 4, sf5760 = 5, sf7680 = 6, sf10240 = 7, };
-
 // PUR_Config_r16 is a SEQUENCE type
 pub const PUR_Config_r16 = struct {
+    pub const Pur_ImplicitReleaseAfter_r16Enum = enum(i64) { n2 = 0, n4 = 1, n8 = 2, spare = 3, };
+    pub const Pur_NumOccasions_r16Enum = enum(i64) { one = 0, infinite = 1, };
+    pub const Pur_ResponseWindowTimer_r16Enum = enum(i64) { sf240 = 0, sf480 = 1, sf960 = 2, sf1920 = 3, sf3840 = 4, sf5760 = 5, sf7680 = 6, sf10240 = 7, };
     pur_config_id_r16: ?root.PUR_ConfigID_r16 = null,
-    pur_implicit_release_after_r16: ?PUR_Config_r16_Pur_ImplicitReleaseAfter_r16 = null,
+    pur_implicit_release_after_r16: ?PUR_Config_r16.Pur_ImplicitReleaseAfter_r16Enum = null,
     pur_start_time_parameters_r16: ?root.PUR_Config_r16_Pur_StartTimeParameters_r16 = null,
-    pur_num_occasions_r16: PUR_Config_r16_Pur_NumOccasions_r16 = @as(PUR_Config_r16_Pur_NumOccasions_r16, .one),
+    pur_num_occasions_r16: PUR_Config_r16.Pur_NumOccasions_r16Enum = .one,
     pur_rnti_r16: ?root.C_RNTI = null,
     pur_time_alignment_timer_r16: ?i64 = null,
     pur_rsrp_change_threshold_r16: ?root.SetupRelease = null,
-    pur_response_window_timer_r16: ?PUR_Config_r16_Pur_ResponseWindowTimer_r16 = null,
+    pur_response_window_timer_r16: ?PUR_Config_r16.Pur_ResponseWindowTimer_r16Enum = null,
     pur_mpdcch_config_r16: ?root.PUR_MPDCCH_Config_r16 = null,
     pur_pdsch_freq_hopping_r16: bool = false,
     pur_pucch_config_r16: ?root.PUR_PUCCH_Config_r16 = null,
@@ -53,10 +52,18 @@ pub const PUR_Config_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -80,14 +87,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_r16) runtime.Error!v
     if (v.pur_config_id_r16 != null) {
         b.setPath("PUR_Config_r16.pur-ConfigID-r16");
         if (v.pur_config_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUR_ConfigID_r16(b, &val.*);
         }
     }
     if (v.pur_implicit_release_after_r16 != null) {
         b.setPath("PUR_Config_r16.pur-ImplicitReleaseAfter-r16");
         if (v.pur_implicit_release_after_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_421: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_421, 4);
         }
@@ -95,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_r16) runtime.Error!v
     if (v.pur_start_time_parameters_r16 != null) {
         b.setPath("PUR_Config_r16.pur-StartTimeParameters-r16");
         if (v.pur_start_time_parameters_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUR_Config_r16_Pur_StartTimeParameters_r16(b, &val.*);
         }
     }
@@ -105,28 +109,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_r16) runtime.Error!v
     if (v.pur_rnti_r16 != null) {
         b.setPath("PUR_Config_r16.pur-RNTI-r16");
         if (v.pur_rnti_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_C_RNTI(b, &val.*);
         }
     }
     if (v.pur_time_alignment_timer_r16 != null) {
         b.setPath("PUR_Config_r16.pur-TimeAlignmentTimer-r16");
         if (v.pur_time_alignment_timer_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 8);
+            try b.encodeConstrainedInt(val.*, 1, 8);
         }
     }
     if (v.pur_rsrp_change_threshold_r16 != null) {
         b.setPath("PUR_Config_r16.pur-RSRP-ChangeThreshold-r16");
         if (v.pur_rsrp_change_threshold_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.pur_response_window_timer_r16 != null) {
         b.setPath("PUR_Config_r16.pur-ResponseWindowTimer-r16");
         if (v.pur_response_window_timer_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_423: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_423, 8);
         }
@@ -134,7 +134,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_r16) runtime.Error!v
     if (v.pur_mpdcch_config_r16 != null) {
         b.setPath("PUR_Config_r16.pur-MPDCCH-Config-r16");
         if (v.pur_mpdcch_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUR_MPDCCH_Config_r16(b, &val.*);
         }
     }
@@ -143,14 +142,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_r16) runtime.Error!v
     if (v.pur_pucch_config_r16 != null) {
         b.setPath("PUR_Config_r16.pur-PUCCH-Config-r16");
         if (v.pur_pucch_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUR_PUCCH_Config_r16(b, &val.*);
         }
     }
     if (v.pur_pusch_config_r16 != null) {
         b.setPath("PUR_Config_r16.pur-PUSCH-Config-r16");
         if (v.pur_pusch_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUR_PUSCH_Config_r16(b, &val.*);
         }
     }
@@ -158,7 +155,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_r16) runtime.Error!v
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -166,8 +165,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_r16) runtime.Error!v
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -180,7 +177,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_r16) runtime.Error!v
             if (v.pur_pdsch_max_tbs_r17 != null) {
                 group_payload_0.setPath("PUR_Config_r16.pur-PDSCH-maxTBS-r17");
                 if (v.pur_pdsch_max_tbs_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_0.encodeBoolean(val.*);
                 }
             }
@@ -293,7 +289,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_Config_r16 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -325,5 +321,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_Config_r16 {
 
 pub fn validateImpl(v: *const PUR_Config_r16) runtime.Error!void {
     _ = v;
-    return;
 }

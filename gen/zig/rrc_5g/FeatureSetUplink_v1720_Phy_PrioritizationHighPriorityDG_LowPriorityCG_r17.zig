@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_Pusch_PreparationLowPriority_r17 = enum(i64) { sym0 = 0, sym1 = 1, sym2 = 2, };
-
 // FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17 is a SEQUENCE type
 pub const FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17 = struct {
-    pusch_preparation_low_priority_r17: FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_Pusch_PreparationLowPriority_r17 = @as(FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_Pusch_PreparationLowPriority_r17, .sym0),
+    pub const Pusch_PreparationLowPriority_r17Enum = enum(i64) { sym0 = 0, sym1 = 1, sym2 = 2, };
+    pusch_preparation_low_priority_r17: FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17.Pusch_PreparationLowPriority_r17Enum = .sym0,
     additional_cancellation_time_r17: root.FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17 = .{},
     max_number_carriers_r17: i64 = 0,
 
@@ -38,10 +37,18 @@ pub const FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1720_Phy_Prio
     b.setPath("FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17.additionalCancellationTime-r17");
     try internal.encode_FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17(b, &v.additional_cancellation_time_r17);
     b.setPath("FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17.maxNumberCarriers-r17");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_carriers_r17), 1, 16);
+    try b.encodeConstrainedInt(v.max_number_carriers_r17, 1, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17 {
@@ -75,5 +82,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_v1720_Phy_
 
 pub fn validateImpl(v: *const FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17) runtime.Error!void {
     _ = v;
-    return;
 }

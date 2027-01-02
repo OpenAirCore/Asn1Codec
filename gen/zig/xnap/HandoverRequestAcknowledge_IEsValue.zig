@@ -8,21 +8,21 @@ const internal = @import("_internal.zig");
 // HandoverRequestAcknowledge_IEsValue is a CHOICE type for HandoverRequestAcknowledge_IEs values
 pub const HandoverRequestAcknowledge_IEsValue = union(enum) {
     none: void,
-    ng_ra_nnode_ue_xn_apid: *root.NG_RANnodeUEXnAPID,
-    pdu_session_resources_admitted_list: *root.PDUSessionResourcesAdmitted_List,
-    pdu_session_resources_not_admitted_list: *root.PDUSessionResourcesNotAdmitted_List,
+    ng_ra_nnode_ue_xn_apid: root.NG_RANnodeUEXnAPID,
+    pdu_session_resources_admitted_list: root.PDUSessionResourcesAdmitted_List,
+    pdu_session_resources_not_admitted_list: root.PDUSessionResourcesNotAdmitted_List,
     octet_string: []u8,
-    ue_context_kept_indicator: *root.UEContextKeptIndicator,
+    ue_context_kept_indicator: root.UEContextKeptIndicator,
     criticality_diagnostics: *root.CriticalityDiagnostics,
-    drb_list: *root.DRB_List,
-    daps_response_info_list: *root.DAPSResponseInfo_List,
+    drb_list: root.DRB_List,
+    daps_response_info_list: root.DAPSResponseInfo_List,
     ch_oinformation_ack: *root.CHOinformation_Ack,
-    mbs_session_information_response_list: *root.MBS_SessionInformationResponse_List,
-    rrc_config_indication: *root.RRCConfigIndication,
-    pdu_setbased_handling_indicator: *root.PDUSetbasedHandlingIndicator,
+    mbs_session_information_response_list: root.MBS_SessionInformationResponse_List,
+    rrc_config_indication: root.RRCConfigIndication,
+    pdu_setbased_handling_indicator: root.PDUSetbasedHandlingIndicator,
     ltm_handover_information_request_acknowledge: *root.LTMHandoverInformationRequestAcknowledge,
     early_sync_information: *root.EarlySyncInformation,
-    ltm_kept_candidate_cell_list: *root.LTMKeptCandidateCell_List,
+    ltm_kept_candidate_cell_list: root.LTMKeptCandidateCell_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -49,10 +49,18 @@ pub const HandoverRequestAcknowledge_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -82,40 +90,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEsV
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_resources_admitted_list => |payload| {
-            try internal.encode_PDUSessionResourcesAdmitted_List(b, payload);
+            try internal.encode_PDUSessionResourcesAdmitted_List(b, &payload);
         },
         .pdu_session_resources_not_admitted_list => |payload| {
-            try internal.encode_PDUSessionResourcesNotAdmitted_List(b, payload);
+            try internal.encode_PDUSessionResourcesNotAdmitted_List(b, &payload);
         },
         .octet_string => |payload| {
             try b.encodeOctetString(payload, 0, -1);
         },
         .ue_context_kept_indicator => |payload| {
-            try internal.encode_UEContextKeptIndicator(b, payload);
+            try internal.encode_UEContextKeptIndicator(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .drb_list => |payload| {
-            try internal.encode_DRB_List(b, payload);
+            try internal.encode_DRB_List(b, &payload);
         },
         .daps_response_info_list => |payload| {
-            try internal.encode_DAPSResponseInfo_List(b, payload);
+            try internal.encode_DAPSResponseInfo_List(b, &payload);
         },
         .ch_oinformation_ack => |payload| {
             try internal.encode_CHOinformation_Ack(b, payload);
         },
         .mbs_session_information_response_list => |payload| {
-            try internal.encode_MBS_SessionInformationResponse_List(b, payload);
+            try internal.encode_MBS_SessionInformationResponse_List(b, &payload);
         },
         .rrc_config_indication => |payload| {
-            try internal.encode_RRCConfigIndication(b, payload);
+            try internal.encode_RRCConfigIndication(b, &payload);
         },
         .pdu_setbased_handling_indicator => |payload| {
-            try internal.encode_PDUSetbasedHandlingIndicator(b, payload);
+            try internal.encode_PDUSetbasedHandlingIndicator(b, &payload);
         },
         .ltm_handover_information_request_acknowledge => |payload| {
             try internal.encode_LTMHandoverInformationRequestAcknowledge(b, payload);
@@ -124,7 +132,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledge_IEsV
             try internal.encode_EarlySyncInformation(b, payload);
         },
         .ltm_kept_candidate_cell_list => |payload| {
-            try internal.encode_LTMKeptCandidateCell_List(b, payload);
+            try internal.encode_LTMKeptCandidateCell_List(b, &payload);
         },
     }
 }
@@ -136,119 +144,57 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledge_
     const idx = try b.decodeEnumerated(15);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            return .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            return .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionResourcesAdmitted_List = undefined;
-            val_tmp = try internal.decode_PDUSessionResourcesAdmitted_List(b);
-            const ptr = try b.create(root.PDUSessionResourcesAdmitted_List);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resources_admitted_list = ptr };
+            return .{ .pdu_session_resources_admitted_list = try internal.decode_PDUSessionResourcesAdmitted_List(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionResourcesNotAdmitted_List = undefined;
-            val_tmp = try internal.decode_PDUSessionResourcesNotAdmitted_List(b);
-            const ptr = try b.create(root.PDUSessionResourcesNotAdmitted_List);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resources_not_admitted_list = ptr };
+            return .{ .pdu_session_resources_not_admitted_list = try internal.decode_PDUSessionResourcesNotAdmitted_List(b) };
         },
         3 => {
             return .{ .octet_string = try b.decodeOctetString(0, -1) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEContextKeptIndicator = undefined;
-            val_tmp = try internal.decode_UEContextKeptIndicator(b);
-            const ptr = try b.create(root.UEContextKeptIndicator);
-            ptr.* = val_tmp;
-            return .{ .ue_context_kept_indicator = ptr };
+            return .{ .ue_context_kept_indicator = try internal.decode_UEContextKeptIndicator(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRB_List = undefined;
-            val_tmp = try internal.decode_DRB_List(b);
-            const ptr = try b.create(root.DRB_List);
-            ptr.* = val_tmp;
-            return .{ .drb_list = ptr };
+            return .{ .drb_list = try internal.decode_DRB_List(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DAPSResponseInfo_List = undefined;
-            val_tmp = try internal.decode_DAPSResponseInfo_List(b);
-            const ptr = try b.create(root.DAPSResponseInfo_List);
-            ptr.* = val_tmp;
-            return .{ .daps_response_info_list = ptr };
+            return .{ .daps_response_info_list = try internal.decode_DAPSResponseInfo_List(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CHOinformation_Ack = undefined;
-            val_tmp = try internal.decode_CHOinformation_Ack(b);
             const ptr = try b.create(root.CHOinformation_Ack);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CHOinformation_Ack(b);
             return .{ .ch_oinformation_ack = ptr };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_SessionInformationResponse_List = undefined;
-            val_tmp = try internal.decode_MBS_SessionInformationResponse_List(b);
-            const ptr = try b.create(root.MBS_SessionInformationResponse_List);
-            ptr.* = val_tmp;
-            return .{ .mbs_session_information_response_list = ptr };
+            return .{ .mbs_session_information_response_list = try internal.decode_MBS_SessionInformationResponse_List(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRCConfigIndication = undefined;
-            val_tmp = try internal.decode_RRCConfigIndication(b);
-            const ptr = try b.create(root.RRCConfigIndication);
-            ptr.* = val_tmp;
-            return .{ .rrc_config_indication = ptr };
+            return .{ .rrc_config_indication = try internal.decode_RRCConfigIndication(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSetbasedHandlingIndicator = undefined;
-            val_tmp = try internal.decode_PDUSetbasedHandlingIndicator(b);
-            const ptr = try b.create(root.PDUSetbasedHandlingIndicator);
-            ptr.* = val_tmp;
-            return .{ .pdu_setbased_handling_indicator = ptr };
+            return .{ .pdu_setbased_handling_indicator = try internal.decode_PDUSetbasedHandlingIndicator(b) };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMHandoverInformationRequestAcknowledge = undefined;
-            val_tmp = try internal.decode_LTMHandoverInformationRequestAcknowledge(b);
             const ptr = try b.create(root.LTMHandoverInformationRequestAcknowledge);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMHandoverInformationRequestAcknowledge(b);
             return .{ .ltm_handover_information_request_acknowledge = ptr };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EarlySyncInformation = undefined;
-            val_tmp = try internal.decode_EarlySyncInformation(b);
             const ptr = try b.create(root.EarlySyncInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EarlySyncInformation(b);
             return .{ .early_sync_information = ptr };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMKeptCandidateCell_List = undefined;
-            val_tmp = try internal.decode_LTMKeptCandidateCell_List(b);
-            const ptr = try b.create(root.LTMKeptCandidateCell_List);
-            ptr.* = val_tmp;
-            return .{ .ltm_kept_candidate_cell_list = ptr };
+            return .{ .ltm_kept_candidate_cell_list = try internal.decode_LTMKeptCandidateCell_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

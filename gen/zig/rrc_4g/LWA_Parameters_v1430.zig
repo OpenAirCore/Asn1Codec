@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const LWA_Parameters_v1430_Lwa_HO_WithoutWT_Change_r14 = enum(i64) { supported = 0, };
-pub const LWA_Parameters_v1430_Lwa_UL_r14 = enum(i64) { supported = 0, };
-pub const LWA_Parameters_v1430_Wlan_PeriodicMeas_r14 = enum(i64) { supported = 0, };
-pub const LWA_Parameters_v1430_Wlan_ReportAnyWLAN_r14 = enum(i64) { supported = 0, };
 
 // LWA_Parameters_v1430 is a SEQUENCE type
 pub const LWA_Parameters_v1430 = struct {
-    lwa_ho_without_wt_change_r14: ?LWA_Parameters_v1430_Lwa_HO_WithoutWT_Change_r14 = null,
-    lwa_ul_r14: ?LWA_Parameters_v1430_Lwa_UL_r14 = null,
-    wlan_periodic_meas_r14: ?LWA_Parameters_v1430_Wlan_PeriodicMeas_r14 = null,
-    wlan_report_any_wlan_r14: ?LWA_Parameters_v1430_Wlan_ReportAnyWLAN_r14 = null,
+    pub const Lwa_HO_WithoutWT_Change_r14Enum = enum(i64) { supported = 0, };
+    pub const Lwa_UL_r14Enum = enum(i64) { supported = 0, };
+    pub const Wlan_PeriodicMeas_r14Enum = enum(i64) { supported = 0, };
+    pub const Wlan_ReportAnyWLAN_r14Enum = enum(i64) { supported = 0, };
+    lwa_ho_without_wt_change_r14: ?LWA_Parameters_v1430.Lwa_HO_WithoutWT_Change_r14Enum = null,
+    lwa_ul_r14: ?LWA_Parameters_v1430.Lwa_UL_r14Enum = null,
+    wlan_periodic_meas_r14: ?LWA_Parameters_v1430.Wlan_PeriodicMeas_r14Enum = null,
+    wlan_report_any_wlan_r14: ?LWA_Parameters_v1430.Wlan_ReportAnyWLAN_r14Enum = null,
     wlan_supported_data_rate_r14: ?i64 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -43,10 +41,18 @@ pub const LWA_Parameters_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +68,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LWA_Parameters_v1430) runtime.E
     if (v.lwa_ho_without_wt_change_r14 != null) {
         b.setPath("LWA_Parameters_v1430.lwa-HO-WithoutWT-Change-r14");
         if (v.lwa_ho_without_wt_change_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1184: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1184, 1);
         }
@@ -70,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LWA_Parameters_v1430) runtime.E
     if (v.lwa_ul_r14 != null) {
         b.setPath("LWA_Parameters_v1430.lwa-UL-r14");
         if (v.lwa_ul_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1185: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1185, 1);
         }
@@ -78,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LWA_Parameters_v1430) runtime.E
     if (v.wlan_periodic_meas_r14 != null) {
         b.setPath("LWA_Parameters_v1430.wlan-PeriodicMeas-r14");
         if (v.wlan_periodic_meas_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1186: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1186, 1);
         }
@@ -86,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LWA_Parameters_v1430) runtime.E
     if (v.wlan_report_any_wlan_r14 != null) {
         b.setPath("LWA_Parameters_v1430.wlan-ReportAnyWLAN-r14");
         if (v.wlan_report_any_wlan_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1187: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1187, 1);
         }
@@ -94,8 +96,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LWA_Parameters_v1430) runtime.E
     if (v.wlan_supported_data_rate_r14 != null) {
         b.setPath("LWA_Parameters_v1430.wlan-SupportedDataRate-r14");
         if (v.wlan_supported_data_rate_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 2048);
+            try b.encodeConstrainedInt(val.*, 1, 2048);
         }
     }
 }
@@ -146,5 +147,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LWA_Parameters_v1430 {
 
 pub fn validateImpl(v: *const LWA_Parameters_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

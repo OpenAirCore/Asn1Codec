@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CA_ParametersNR_v1630_BeamManagementType_r16 = enum(i64) { ibm = 0, dummy = 1, };
-pub const CA_ParametersNR_v1630_IntraBandFreqSeparationUL_AggBW_GapBW_r16 = enum(i64) { class_i = 0, class_ii = 1, class_iii = 2, };
-pub const CA_ParametersNR_v1630_InterCA_NonAlignedFrame_B_r16 = enum(i64) { supported = 0, };
-
 // CA_ParametersNR_v1630 is a SEQUENCE type
 pub const CA_ParametersNR_v1630 = struct {
+    pub const BeamManagementType_r16Enum = enum(i64) { ibm = 0, dummy = 1, };
+    pub const IntraBandFreqSeparationUL_AggBW_GapBW_r16Enum = enum(i64) { class_i = 0, class_ii = 1, class_iii = 2, };
+    pub const InterCA_NonAlignedFrame_B_r16Enum = enum(i64) { supported = 0, };
     simul_tx_srs_ant_switching_inter_band_ul_ca_r16: ?root.SimulSRS_ForAntennaSwitching_r16 = null,
-    beam_management_type_r16: ?CA_ParametersNR_v1630_BeamManagementType_r16 = null,
-    intra_band_freq_separation_ul_agg_bw_gap_bw_r16: ?CA_ParametersNR_v1630_IntraBandFreqSeparationUL_AggBW_GapBW_r16 = null,
-    inter_ca_non_aligned_frame_b_r16: ?CA_ParametersNR_v1630_InterCA_NonAlignedFrame_B_r16 = null,
+    beam_management_type_r16: ?CA_ParametersNR_v1630.BeamManagementType_r16Enum = null,
+    intra_band_freq_separation_ul_agg_bw_gap_bw_r16: ?CA_ParametersNR_v1630.IntraBandFreqSeparationUL_AggBW_GapBW_r16Enum = null,
+    inter_ca_non_aligned_frame_b_r16: ?CA_ParametersNR_v1630.InterCA_NonAlignedFrame_B_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +40,18 @@ pub const CA_ParametersNR_v1630 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,14 +66,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1630) runtime.
     if (v.simul_tx_srs_ant_switching_inter_band_ul_ca_r16 != null) {
         b.setPath("CA_ParametersNR_v1630.simulTX-SRS-AntSwitchingInterBandUL-CA-r16");
         if (v.simul_tx_srs_ant_switching_inter_band_ul_ca_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SimulSRS_ForAntennaSwitching_r16(b, &val.*);
         }
     }
     if (v.beam_management_type_r16 != null) {
         b.setPath("CA_ParametersNR_v1630.beamManagementType-r16");
         if (v.beam_management_type_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_759: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_759, 2);
         }
@@ -74,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1630) runtime.
     if (v.intra_band_freq_separation_ul_agg_bw_gap_bw_r16 != null) {
         b.setPath("CA_ParametersNR_v1630.intraBandFreqSeparationUL-AggBW-GapBW-r16");
         if (v.intra_band_freq_separation_ul_agg_bw_gap_bw_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_760: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_760, 3);
         }
@@ -82,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1630) runtime.
     if (v.inter_ca_non_aligned_frame_b_r16 != null) {
         b.setPath("CA_ParametersNR_v1630.interCA-NonAlignedFrame-B-r16");
         if (v.inter_ca_non_aligned_frame_b_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_761: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_761, 1);
         }
@@ -128,5 +131,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR_v1630 {
 
 pub fn validateImpl(v: *const CA_ParametersNR_v1630) runtime.Error!void {
     _ = v;
-    return;
 }

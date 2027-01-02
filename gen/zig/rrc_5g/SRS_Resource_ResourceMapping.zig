@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SRS_Resource_ResourceMapping_NrofSymbols = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
-pub const SRS_Resource_ResourceMapping_RepetitionFactor = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
 
 // SRS_Resource_ResourceMapping is a SEQUENCE type
 pub const SRS_Resource_ResourceMapping = struct {
+    pub const NrofSymbolsEnum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+    pub const RepetitionFactorEnum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
     start_position: i64 = 0,
-    nrof_symbols: SRS_Resource_ResourceMapping_NrofSymbols = @as(SRS_Resource_ResourceMapping_NrofSymbols, .n1),
-    repetition_factor: SRS_Resource_ResourceMapping_RepetitionFactor = @as(SRS_Resource_ResourceMapping_RepetitionFactor, .n1),
+    nrof_symbols: SRS_Resource_ResourceMapping.NrofSymbolsEnum = .n1,
+    repetition_factor: SRS_Resource_ResourceMapping.RepetitionFactorEnum = .n1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +37,18 @@ pub const SRS_Resource_ResourceMapping = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +57,7 @@ pub const SRS_Resource_ResourceMapping = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resource_ResourceMapping) runtime.Error!void {
     b.setPath("SRS_Resource_ResourceMapping");
     b.setPath("SRS_Resource_ResourceMapping.startPosition");
-    try b.encodeConstrainedInt(@as(i64, v.start_position), 0, 5);
+    try b.encodeConstrainedInt(v.start_position, 0, 5);
     b.setPath("SRS_Resource_ResourceMapping.nrofSymbols");
     const _enum_int_2044: i64 = @intFromEnum(v.nrof_symbols);
     try b.encodeEnumerated(_enum_int_2044, 3);
@@ -77,5 +83,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Resource_ResourceMappin
 
 pub fn validateImpl(v: *const SRS_Resource_ResourceMapping) runtime.Error!void {
     _ = v;
-    return;
 }

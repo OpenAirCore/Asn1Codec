@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const HighSpeedParameters_r16_MeasurementEnhancement_r16 = enum(i64) { supported = 0, };
-pub const HighSpeedParameters_r16_DemodulationEnhancement_r16 = enum(i64) { supported = 0, };
 
 // HighSpeedParameters_r16 is a SEQUENCE type
 pub const HighSpeedParameters_r16 = struct {
-    measurement_enhancement_r16: ?HighSpeedParameters_r16_MeasurementEnhancement_r16 = null,
-    demodulation_enhancement_r16: ?HighSpeedParameters_r16_DemodulationEnhancement_r16 = null,
+    pub const MeasurementEnhancement_r16Enum = enum(i64) { supported = 0, };
+    pub const DemodulationEnhancement_r16Enum = enum(i64) { supported = 0, };
+    measurement_enhancement_r16: ?HighSpeedParameters_r16.MeasurementEnhancement_r16Enum = null,
+    demodulation_enhancement_r16: ?HighSpeedParameters_r16.DemodulationEnhancement_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const HighSpeedParameters_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HighSpeedParameters_r16) runtim
     if (v.measurement_enhancement_r16 != null) {
         b.setPath("HighSpeedParameters_r16.measurementEnhancement-r16");
         if (v.measurement_enhancement_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_969: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_969, 1);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HighSpeedParameters_r16) runtim
     if (v.demodulation_enhancement_r16 != null) {
         b.setPath("HighSpeedParameters_r16.demodulationEnhancement-r16");
         if (v.demodulation_enhancement_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_970: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_970, 1);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HighSpeedParameters_r16 {
 
 pub fn validateImpl(v: *const HighSpeedParameters_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // ActivatedServedCells_ExtIEsValue is a CHOICE type for ActivatedServedCells_ExtIEs values
 pub const ActivatedServedCells_ExtIEsValue = union(enum) {
     none: void,
-    activated_nr_cells_and_ss_bs_list: *root.ActivatedNRCellsAndSSBsList,
+    activated_nr_cells_and_ss_bs_list: root.ActivatedNRCellsAndSSBsList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -35,10 +35,18 @@ pub const ActivatedServedCells_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ActivatedServedCells_ExtIEsValu
     switch (v.*) {
         .none => {},
         .activated_nr_cells_and_ss_bs_list => |payload| {
-            try internal.encode_ActivatedNRCellsAndSSBsList(b, payload);
+            try internal.encode_ActivatedNRCellsAndSSBsList(b, &payload);
         },
     }
 }
@@ -66,12 +74,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ActivatedServedCells_ExtIEs
     const idx = try b.decodeEnumerated(1);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ActivatedNRCellsAndSSBsList = undefined;
-            val_tmp = try internal.decode_ActivatedNRCellsAndSSBsList(b);
-            const ptr = try b.create(root.ActivatedNRCellsAndSSBsList);
-            ptr.* = val_tmp;
-            return .{ .activated_nr_cells_and_ss_bs_list = ptr };
+            return .{ .activated_nr_cells_and_ss_bs_list = try internal.decode_ActivatedNRCellsAndSSBsList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

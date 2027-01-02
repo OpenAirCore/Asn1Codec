@@ -41,10 +41,18 @@ pub const NRDC_Parameters = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,56 +71,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRDC_Parameters) runtime.Error!
     if (v.meas_and_mob_parameters_nrdc != null) {
         b.setPath("NRDC_Parameters.measAndMobParametersNRDC");
         if (v.meas_and_mob_parameters_nrdc) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasAndMobParametersMRDC(b, &val.*);
         }
     }
     if (v.general_parameters_nrdc != null) {
         b.setPath("NRDC_Parameters.generalParametersNRDC");
         if (v.general_parameters_nrdc) |*val| {
-            runtime.ignore(val);
             try internal.encode_GeneralParametersMRDC_XDD_Diff(b, &val.*);
         }
     }
     if (v.fdd_add_ue_nrdc_capabilities != null) {
         b.setPath("NRDC_Parameters.fdd-Add-UE-NRDC-Capabilities");
         if (v.fdd_add_ue_nrdc_capabilities) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_MRDC_CapabilityAddXDD_Mode(b, &val.*);
         }
     }
     if (v.tdd_add_ue_nrdc_capabilities != null) {
         b.setPath("NRDC_Parameters.tdd-Add-UE-NRDC-Capabilities");
         if (v.tdd_add_ue_nrdc_capabilities) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_MRDC_CapabilityAddXDD_Mode(b, &val.*);
         }
     }
     if (v.fr1_add_ue_nrdc_capabilities != null) {
         b.setPath("NRDC_Parameters.fr1-Add-UE-NRDC-Capabilities");
         if (v.fr1_add_ue_nrdc_capabilities) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_MRDC_CapabilityAddFRX_Mode(b, &val.*);
         }
     }
     if (v.fr2_add_ue_nrdc_capabilities != null) {
         b.setPath("NRDC_Parameters.fr2-Add-UE-NRDC-Capabilities");
         if (v.fr2_add_ue_nrdc_capabilities) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_MRDC_CapabilityAddFRX_Mode(b, &val.*);
         }
     }
     if (v.dummy2 != null) {
         b.setPath("NRDC_Parameters.dummy2");
         if (v.dummy2) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.dummy != null) {
         b.setPath("NRDC_Parameters.dummy");
         if (v.dummy) |*val| {
-            runtime.ignore(val);
             _ = val.*;
         }
     }
@@ -185,5 +185,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRDC_Parameters {
 
 pub fn validateImpl(v: *const NRDC_Parameters) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10 is a CHOICE type
 pub const RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10 = union(enum) {
@@ -40,68 +39,58 @@ pub const RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Ty
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10VariantIndex(v: *const RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .nrb6_r10 => 0,
-        .nrb15_r10 => 1,
-        .nrb25_r10 => 2,
-        .nrb50_r10 => 3,
-        .nrb75_r10 => 4,
-        .nrb100_r10 => 5,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10) runtime.Error!void {
     b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .nrb6_r10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 6);
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10.nrb6-r10");
             try b.encodeBitString((payload).data, 5, 5, 5);
             return;
         },
         .nrb15_r10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 6);
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10.nrb15-r10");
             try b.encodeBitString((payload).data, 7, 7, 7);
             return;
         },
         .nrb25_r10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 6);
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10.nrb25-r10");
             try b.encodeBitString((payload).data, 9, 9, 9);
             return;
         },
         .nrb50_r10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 6);
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10.nrb50-r10");
             try b.encodeBitString((payload).data, 11, 11, 11);
             return;
         },
         .nrb75_r10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 6);
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10.nrb75-r10");
             try b.encodeBitString((payload).data, 12, 12, 12);
             return;
         },
         .nrb100_r10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 6);
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10.nrb100-r10");
             try b.encodeBitString((payload).data, 13, 13, 13);
@@ -118,39 +107,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RN_SubframeConfig_r10_Rpdcc
     switch (idx) {
         0 => {
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10.nrb6-r10");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(5, 5);
-            return .{ .nrb6_r10 = _val };
+            return .{ .nrb6_r10 = try b.decodeBitString(5, 5) };
         },
         1 => {
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10.nrb15-r10");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(7, 7);
-            return .{ .nrb15_r10 = _val };
+            return .{ .nrb15_r10 = try b.decodeBitString(7, 7) };
         },
         2 => {
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10.nrb25-r10");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(9, 9);
-            return .{ .nrb25_r10 = _val };
+            return .{ .nrb25_r10 = try b.decodeBitString(9, 9) };
         },
         3 => {
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10.nrb50-r10");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(11, 11);
-            return .{ .nrb50_r10 = _val };
+            return .{ .nrb50_r10 = try b.decodeBitString(11, 11) };
         },
         4 => {
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10.nrb75-r10");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(12, 12);
-            return .{ .nrb75_r10 = _val };
+            return .{ .nrb75_r10 = try b.decodeBitString(12, 12) };
         },
         5 => {
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10_Type2_r10.nrb100-r10");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(13, 13);
-            return .{ .nrb100_r10 = _val };
+            return .{ .nrb100_r10 = try b.decodeBitString(13, 13) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -5,21 +5,20 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const GapConfig_Mgl = enum(i64) { ms1dot5 = 0, ms3 = 1, ms3dot5 = 2, ms4 = 3, ms5dot5 = 4, ms6 = 5, };
-pub const GapConfig_Mgrp = enum(i64) { ms20 = 0, ms40 = 1, ms80 = 2, ms160 = 3, };
-pub const GapConfig_Mgta = enum(i64) { ms0 = 0, ms0dot25 = 1, ms0dot5 = 2, };
-pub const GapConfig_RefServCellIndicator = enum(i64) { p_cell = 0, ps_cell = 1, mcg_fr2 = 2, };
-pub const GapConfig_Mgl_r16 = enum(i64) { ms10 = 0, ms20 = 1, };
-
 // GapConfig is a SEQUENCE type
 pub const GapConfig = struct {
+    pub const MglEnum = enum(i64) { ms1dot5 = 0, ms3 = 1, ms3dot5 = 2, ms4 = 3, ms5dot5 = 4, ms6 = 5, };
+    pub const MgrpEnum = enum(i64) { ms20 = 0, ms40 = 1, ms80 = 2, ms160 = 3, };
+    pub const MgtaEnum = enum(i64) { ms0 = 0, ms0dot25 = 1, ms0dot5 = 2, };
+    pub const RefServCellIndicatorEnum = enum(i64) { p_cell = 0, ps_cell = 1, mcg_fr2 = 2, };
+    pub const Mgl_r16Enum = enum(i64) { ms10 = 0, ms20 = 1, };
     gap_offset: i64 = 0,
-    mgl: GapConfig_Mgl = @as(GapConfig_Mgl, .ms1dot5),
-    mgrp: GapConfig_Mgrp = @as(GapConfig_Mgrp, .ms20),
-    mgta: GapConfig_Mgta = @as(GapConfig_Mgta, .ms0),
-    ref_serv_cell_indicator: ?GapConfig_RefServCellIndicator = null,
+    mgl: GapConfig.MglEnum = .ms1dot5,
+    mgrp: GapConfig.MgrpEnum = .ms20,
+    mgta: GapConfig.MgtaEnum = .ms0,
+    ref_serv_cell_indicator: ?GapConfig.RefServCellIndicatorEnum = null,
     ref_fr2_serv_cell_async_ca_r16: ?root.ServCellIndex = null,
-    mgl_r16: ?GapConfig_Mgl_r16 = null,
+    mgl_r16: ?GapConfig.Mgl_r16Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -49,10 +48,18 @@ pub const GapConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +73,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GapConfig) runtime.Error!void {
     if (!has_extensions) has_extensions = v.mgl_r16 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("GapConfig.gapOffset");
-    try b.encodeConstrainedInt(@as(i64, v.gap_offset), 0, 159);
+    try b.encodeConstrainedInt(v.gap_offset, 0, 159);
     b.setPath("GapConfig.mgl");
     const _enum_int_308: i64 = @intFromEnum(v.mgl);
     try b.encodeEnumerated(_enum_int_308, 6);
@@ -80,7 +87,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GapConfig) runtime.Error!void {
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -88,8 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GapConfig) runtime.Error!void {
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -102,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GapConfig) runtime.Error!void {
             if (v.ref_serv_cell_indicator != null) {
                 group_payload_0.setPath("GapConfig.refServCellIndicator");
                 if (v.ref_serv_cell_indicator) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_311: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_311, 3);
                 }
@@ -125,14 +131,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GapConfig) runtime.Error!void {
             if (v.ref_fr2_serv_cell_async_ca_r16 != null) {
                 group_payload_1.setPath("GapConfig.refFR2ServCellAsyncCA-r16");
                 if (v.ref_fr2_serv_cell_async_ca_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ServCellIndex(group_payload_1, &val.*);
                 }
             }
             if (v.mgl_r16 != null) {
                 group_payload_1.setPath("GapConfig.mgl-r16");
                 if (v.mgl_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_312: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_312, 2);
                 }
@@ -182,7 +186,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GapConfig {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -230,5 +234,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GapConfig {
 
 pub fn validateImpl(v: *const GapConfig) runtime.Error!void {
     _ = v;
-    return;
 }

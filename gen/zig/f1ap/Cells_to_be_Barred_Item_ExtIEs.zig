@@ -37,10 +37,18 @@ pub const Cells_to_be_Barred_Item_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const Cells_to_be_Barred_Item_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_to_be_Barred_Item_ExtIEs) runtime.Error!void {
     b.setPath("Cells_to_be_Barred_Item_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_to_be_Barred_Item_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_IAB_Barred(child, payload);
+            try internal.encode_IAB_Barred(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_to_be_Barred_Item_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MobileIAB_Barred(child, payload);
+            try internal.encode_MobileIAB_Barred(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_to_be_Barred_Item_Ext
     var v: Cells_to_be_Barred_Item_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_IAB_Barred => {
             b.setPath("Cells_to_be_Barred_Item_ExtIEs.extension.IAB_Barred");
@@ -93,11 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_to_be_Barred_Item_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.IAB_Barred = undefined;
-            val_tmp = try internal.decode_IAB_Barred(child);
-            const ptr = try b.create(root.IAB_Barred);
-            ptr.* = val_tmp;
-            v.extension = .{ .iab_barred = ptr };
+            v.extension = .{ .iab_barred = try internal.decode_IAB_Barred(child) };
         },
         root.ProtocolIEID_id_MobileIAB_Barred => {
             b.setPath("Cells_to_be_Barred_Item_ExtIEs.extension.MobileIAB_Barred");
@@ -105,11 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_to_be_Barred_Item_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MobileIAB_Barred = undefined;
-            val_tmp = try internal.decode_MobileIAB_Barred(child);
-            const ptr = try b.create(root.MobileIAB_Barred);
-            ptr.* = val_tmp;
-            v.extension = .{ .mobile_iab_barred = ptr };
+            v.extension = .{ .mobile_iab_barred = try internal.decode_MobileIAB_Barred(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -123,7 +123,7 @@ pub fn validateImpl(v: *const Cells_to_be_Barred_Item_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_IAB_Barred => {
             switch (v.extension) {
                 .iab_barred => |payload| {
-                    internal.validate_IAB_Barred(payload) catch return error.ConstraintViolation;
+                    internal.validate_IAB_Barred(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -133,7 +133,7 @@ pub fn validateImpl(v: *const Cells_to_be_Barred_Item_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_MobileIAB_Barred => {
             switch (v.extension) {
                 .mobile_iab_barred => |payload| {
-                    internal.validate_MobileIAB_Barred(payload) catch return error.ConstraintViolation;
+                    internal.validate_MobileIAB_Barred(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -37,10 +37,18 @@ pub const UE_TxTEG_Association_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_TxTEG_Association_r17) runti
     b.setPath("UE_TxTEG_Association_r17");
     try b.encodeBoolean(v.serv_cell_id_r17 != null);
     b.setPath("UE_TxTEG_Association_r17.ue-TxTEG-ID-r17");
-    try b.encodeConstrainedInt(@as(i64, v.ue_tx_teg_id_r17), 0, 7);
+    try b.encodeConstrainedInt(v.ue_tx_teg_id_r17, 0, 7);
     b.setPath("UE_TxTEG_Association_r17.nr-TimeStamp-r17");
     try internal.encode_NR_TimeStamp_r17(b, &v.nr_time_stamp_r17);
     b.setPath("UE_TxTEG_Association_r17.associatedSRS-PosResourceIdList-r17");
@@ -58,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_TxTEG_Association_r17) runti
     if (v.serv_cell_id_r17 != null) {
         b.setPath("UE_TxTEG_Association_r17.servCellId-r17");
         if (v.serv_cell_id_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_ServCellIndex(b, &val.*);
         }
     }
@@ -88,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_TxTEG_Association_r17 {
 
 pub fn validateImpl(v: *const UE_TxTEG_Association_r17) runtime.Error!void {
     _ = v;
-    return;
 }

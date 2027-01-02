@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CFI_PatternConfig_r15 is a SEQUENCE type
 pub const CFI_PatternConfig_r15 = struct {
@@ -35,10 +34,18 @@ pub const CFI_PatternConfig_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,10 +58,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CFI_PatternConfig_r15) runtime.
     if (v.cfi_pattern_subframe_r15 != null) {
         b.setPath("CFI_PatternConfig_r15.cfi-PatternSubframe-r15");
         if (v.cfi_pattern_subframe_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 10, 10, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 1, 4);
+                    try enc.encodeConstrainedInt(item_val.*, 1, 4);
                 }
             }.item);
         }
@@ -62,10 +68,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CFI_PatternConfig_r15) runtime.
     if (v.cfi_pattern_slot_subslot_r15 != null) {
         b.setPath("CFI_PatternConfig_r15.cfi-PatternSlotSubslot-r15");
         if (v.cfi_pattern_slot_subslot_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 10, 10, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 1, 3);
+                    try enc.encodeConstrainedInt(item_val.*, 1, 3);
                 }
             }.item);
         }
@@ -81,9 +86,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CFI_PatternConfig_r15 {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CFI_PatternConfig_r15.cfi-PatternSubframe-r15");
-        v.cfi_pattern_subframe_r15 =  try runtime.decodeList(b, i64, 10, 10, false, struct {
+        v.cfi_pattern_subframe_r15 = try runtime.decodeList(b, i64, 10, 10, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(1, 4);
+                return dec.decodeConstrainedInt(1, 4);
             }
         }.item);
     } else {
@@ -91,9 +96,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CFI_PatternConfig_r15 {
     }
     if (_p_1) {
         b.setPath("CFI_PatternConfig_r15.cfi-PatternSlotSubslot-r15");
-        v.cfi_pattern_slot_subslot_r15 =  try runtime.decodeList(b, i64, 10, 10, false, struct {
+        v.cfi_pattern_slot_subslot_r15 = try runtime.decodeList(b, i64, 10, 10, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(1, 3);
+                return dec.decodeConstrainedInt(1, 3);
             }
         }.item);
     } else {
@@ -105,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CFI_PatternConfig_r15 {
 
 pub fn validateImpl(v: *const CFI_PatternConfig_r15) runtime.Error!void {
     _ = v;
-    return;
 }

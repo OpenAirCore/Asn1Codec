@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // NG_RAN_GNB_CU_UP_CounterCheckRequestValue is a CHOICE type for NG_RAN_GNB_CU_UP_CounterCheckRequest values
 pub const NG_RAN_GNB_CU_UP_CounterCheckRequestValue = union(enum) {
     none: void,
-    dr_bs_subject_to_counter_check_list_ng_ran: *root.DRBs_Subject_To_Counter_Check_List_NG_RAN,
+    dr_bs_subject_to_counter_check_list_ng_ran: root.DRBs_Subject_To_Counter_Check_List_NG_RAN,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -35,10 +35,18 @@ pub const NG_RAN_GNB_CU_UP_CounterCheckRequestValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NG_RAN_GNB_CU_UP_CounterCheckRe
     switch (v.*) {
         .none => {},
         .dr_bs_subject_to_counter_check_list_ng_ran => |payload| {
-            try internal.encode_DRBs_Subject_To_Counter_Check_List_NG_RAN(b, payload);
+            try internal.encode_DRBs_Subject_To_Counter_Check_List_NG_RAN(b, &payload);
         },
     }
 }
@@ -66,12 +74,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NG_RAN_GNB_CU_UP_CounterChe
     const idx = try b.decodeEnumerated(1);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRBs_Subject_To_Counter_Check_List_NG_RAN = undefined;
-            val_tmp = try internal.decode_DRBs_Subject_To_Counter_Check_List_NG_RAN(b);
-            const ptr = try b.create(root.DRBs_Subject_To_Counter_Check_List_NG_RAN);
-            ptr.* = val_tmp;
-            return .{ .dr_bs_subject_to_counter_check_list_ng_ran = ptr };
+            return .{ .dr_bs_subject_to_counter_check_list_ng_ran = try internal.decode_DRBs_Subject_To_Counter_Check_List_NG_RAN(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

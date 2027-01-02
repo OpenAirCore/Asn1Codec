@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PMCH_Config_r12_Mch_SchedulingPeriod_r12 = enum(i64) { rf4 = 0, rf8 = 1, rf16 = 2, rf32 = 3, rf64 = 4, rf128 = 5, rf256 = 6, rf512 = 7, rf1024 = 8, };
-pub const PMCH_Config_r12_Mch_SchedulingPeriod_v1430 = enum(i64) { rf1 = 0, rf2 = 1, };
-
 // PMCH_Config_r12 is a SEQUENCE type
 pub const PMCH_Config_r12 = struct {
+    pub const Mch_SchedulingPeriod_r12Enum = enum(i64) { rf4 = 0, rf8 = 1, rf16 = 2, rf32 = 3, rf64 = 4, rf128 = 5, rf256 = 6, rf512 = 7, rf1024 = 8, };
+    pub const Mch_SchedulingPeriod_v1430Enum = enum(i64) { rf1 = 0, rf2 = 1, };
     sf_alloc_end_r12: i64 = 0,
     data_mcs_r12: root.PMCH_Config_r12_DataMCS_r12 = .{ .none = {} },
-    mch_scheduling_period_r12: PMCH_Config_r12_Mch_SchedulingPeriod_r12 = @as(PMCH_Config_r12_Mch_SchedulingPeriod_r12, .rf4),
-    mch_scheduling_period_v1430: ?PMCH_Config_r12_Mch_SchedulingPeriod_v1430 = null,
+    mch_scheduling_period_r12: PMCH_Config_r12.Mch_SchedulingPeriod_r12Enum = .rf4,
+    mch_scheduling_period_v1430: ?PMCH_Config_r12.Mch_SchedulingPeriod_v1430Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -43,10 +42,18 @@ pub const PMCH_Config_r12 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,7 +65,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PMCH_Config_r12) runtime.Error!
     if (!has_extensions) has_extensions = v.mch_scheduling_period_v1430 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("PMCH_Config_r12.sf-AllocEnd-r12");
-    try b.encodeConstrainedInt(@as(i64, v.sf_alloc_end_r12), 0, 1535);
+    try b.encodeConstrainedInt(v.sf_alloc_end_r12, 0, 1535);
     b.setPath("PMCH_Config_r12.dataMCS-r12");
     try internal.encode_PMCH_Config_r12_DataMCS_r12(b, &v.data_mcs_r12);
     b.setPath("PMCH_Config_r12.mch-SchedulingPeriod-r12");
@@ -68,7 +75,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PMCH_Config_r12) runtime.Error!
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -76,8 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PMCH_Config_r12) runtime.Error!
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -90,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PMCH_Config_r12) runtime.Error!
             if (v.mch_scheduling_period_v1430 != null) {
                 group_payload_0.setPath("PMCH_Config_r12.mch-SchedulingPeriod-v1430");
                 if (v.mch_scheduling_period_v1430) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1266: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1266, 2);
                 }
@@ -136,7 +142,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PMCH_Config_r12 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -168,5 +174,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PMCH_Config_r12 {
 
 pub fn validateImpl(v: *const PMCH_Config_r12) runtime.Error!void {
     _ = v;
-    return;
 }

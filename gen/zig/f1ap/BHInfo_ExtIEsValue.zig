@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // BHInfo_ExtIEsValue is a CHOICE type for BHInfo_ExtIEs values
 pub const BHInfo_ExtIEsValue = union(enum) {
     none: void,
-    non_f1terminating_topology_indicator: *root.NonF1terminatingTopologyIndicator,
+    non_f1terminating_topology_indicator: root.NonF1terminatingTopologyIndicator,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -35,10 +35,18 @@ pub const BHInfo_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BHInfo_ExtIEsValue) runtime.Err
     switch (v.*) {
         .none => {},
         .non_f1terminating_topology_indicator => |payload| {
-            try internal.encode_NonF1terminatingTopologyIndicator(b, payload);
+            try internal.encode_NonF1terminatingTopologyIndicator(b, &payload);
         },
     }
 }
@@ -66,12 +74,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BHInfo_ExtIEsValue {
     const idx = try b.decodeEnumerated(1);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NonF1terminatingTopologyIndicator = undefined;
-            val_tmp = try internal.decode_NonF1terminatingTopologyIndicator(b);
-            const ptr = try b.create(root.NonF1terminatingTopologyIndicator);
-            ptr.* = val_tmp;
-            return .{ .non_f1terminating_topology_indicator = ptr };
+            return .{ .non_f1terminating_topology_indicator = try internal.decode_NonF1terminatingTopologyIndicator(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

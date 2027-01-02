@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_PSSCH_TxParameters_r14_AllowedRetxNumberPSSCH_r14 = enum(i64) { n0 = 0, n1 = 1, both = 2, spare1 = 3, };
-
 // SL_PSSCH_TxParameters_r14 is a SEQUENCE type
 pub const SL_PSSCH_TxParameters_r14 = struct {
+    pub const AllowedRetxNumberPSSCH_r14Enum = enum(i64) { n0 = 0, n1 = 1, both = 2, spare1 = 3, };
     min_mcs_pssch_r14: i64 = 0,
     max_mcs_pssch_r14: i64 = 0,
     min_sub_channel_number_pssch_r14: i64 = 0,
     max_subchannel_number_pssch_r14: i64 = 0,
-    allowed_retx_number_pssch_r14: SL_PSSCH_TxParameters_r14_AllowedRetxNumberPSSCH_r14 = @as(SL_PSSCH_TxParameters_r14_AllowedRetxNumberPSSCH_r14, .n0),
+    allowed_retx_number_pssch_r14: SL_PSSCH_TxParameters_r14.AllowedRetxNumberPSSCH_r14Enum = .n0,
     max_tx_power_r14: ?root.SL_TxPower_r14 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -41,10 +40,18 @@ pub const SL_PSSCH_TxParameters_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,20 +61,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PSSCH_TxParameters_r14) runt
     b.setPath("SL_PSSCH_TxParameters_r14");
     try b.encodeBoolean(v.max_tx_power_r14 != null);
     b.setPath("SL_PSSCH_TxParameters_r14.minMCS-PSSCH-r14");
-    try b.encodeConstrainedInt(@as(i64, v.min_mcs_pssch_r14), 0, 31);
+    try b.encodeConstrainedInt(v.min_mcs_pssch_r14, 0, 31);
     b.setPath("SL_PSSCH_TxParameters_r14.maxMCS-PSSCH-r14");
-    try b.encodeConstrainedInt(@as(i64, v.max_mcs_pssch_r14), 0, 31);
+    try b.encodeConstrainedInt(v.max_mcs_pssch_r14, 0, 31);
     b.setPath("SL_PSSCH_TxParameters_r14.minSubChannel-NumberPSSCH-r14");
-    try b.encodeConstrainedInt(@as(i64, v.min_sub_channel_number_pssch_r14), 1, 20);
+    try b.encodeConstrainedInt(v.min_sub_channel_number_pssch_r14, 1, 20);
     b.setPath("SL_PSSCH_TxParameters_r14.maxSubchannel-NumberPSSCH-r14");
-    try b.encodeConstrainedInt(@as(i64, v.max_subchannel_number_pssch_r14), 1, 20);
+    try b.encodeConstrainedInt(v.max_subchannel_number_pssch_r14, 1, 20);
     b.setPath("SL_PSSCH_TxParameters_r14.allowedRetxNumberPSSCH-r14");
     const _enum_int_1294: i64 = @intFromEnum(v.allowed_retx_number_pssch_r14);
     try b.encodeEnumerated(_enum_int_1294, 4);
     if (v.max_tx_power_r14 != null) {
         b.setPath("SL_PSSCH_TxParameters_r14.maxTxPower-r14");
         if (v.max_tx_power_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_TxPower_r14(b, &val.*);
         }
     }
@@ -101,5 +107,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PSSCH_TxParameters_r14 {
 
 pub fn validateImpl(v: *const SL_PSSCH_TxParameters_r14) runtime.Error!void {
     _ = v;
-    return;
 }

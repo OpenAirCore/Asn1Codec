@@ -37,10 +37,18 @@ pub const DataCollectionRequest_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const DataCollectionRequest_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DataCollectionRequest_IEs) runtime.Error!void {
     b.setPath("DataCollectionRequest_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataCollectionRequest_IEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TransactionID(child, payload);
+            try internal.encode_TransactionID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataCollectionRequest_IEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Measurement_ID(child, payload);
+            try internal.encode_Measurement_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataCollectionRequest_IEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RegistrationRequestForDataCollection(child, payload);
+            try internal.encode_RegistrationRequestForDataCollection(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataCollectionRequest_IEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ReportCharacteristicsForDataCollection(child, payload);
+            try internal.encode_ReportCharacteristicsForDataCollection(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataCollectionRequest_IEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ReportingPeriodicityForDataCollection(child, payload);
+            try internal.encode_ReportingPeriodicityForDataCollection(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -121,7 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEs {
     var v: DataCollectionRequest_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             b.setPath("DataCollectionRequest_IEs.value.TransactionID");
@@ -129,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(child);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            v.value = .{ .transaction_id = ptr };
+            v.value = .{ .transaction_id = try internal.decode_TransactionID(child) };
         },
         root.ProtocolIEID_id_gNB_CU_CP_Measurement_ID => {
             b.setPath("DataCollectionRequest_IEs.value.Measurement_ID");
@@ -141,11 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Measurement_ID = undefined;
-            val_tmp = try internal.decode_Measurement_ID(child);
-            const ptr = try b.create(root.Measurement_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .measurement_id = ptr };
+            v.value = .{ .measurement_id = try internal.decode_Measurement_ID(child) };
         },
         root.ProtocolIEID_id_gNB_CU_UP_Measurement_ID => {
             b.setPath("DataCollectionRequest_IEs.value.Measurement_ID");
@@ -153,11 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Measurement_ID = undefined;
-            val_tmp = try internal.decode_Measurement_ID(child);
-            const ptr = try b.create(root.Measurement_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .measurement_id = ptr };
+            v.value = .{ .measurement_id = try internal.decode_Measurement_ID(child) };
         },
         root.ProtocolIEID_id_RegistrationRequestForDataCollection => {
             b.setPath("DataCollectionRequest_IEs.value.RegistrationRequestForDataCollection");
@@ -165,11 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RegistrationRequestForDataCollection = undefined;
-            val_tmp = try internal.decode_RegistrationRequestForDataCollection(child);
-            const ptr = try b.create(root.RegistrationRequestForDataCollection);
-            ptr.* = val_tmp;
-            v.value = .{ .registration_request_for_data_collection = ptr };
+            v.value = .{ .registration_request_for_data_collection = try internal.decode_RegistrationRequestForDataCollection(child) };
         },
         root.ProtocolIEID_id_ReportCharacteristicsForDataCollection => {
             b.setPath("DataCollectionRequest_IEs.value.ReportCharacteristicsForDataCollection");
@@ -177,11 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ReportCharacteristicsForDataCollection = undefined;
-            val_tmp = try internal.decode_ReportCharacteristicsForDataCollection(child);
-            const ptr = try b.create(root.ReportCharacteristicsForDataCollection);
-            ptr.* = val_tmp;
-            v.value = .{ .report_characteristics_for_data_collection = ptr };
+            v.value = .{ .report_characteristics_for_data_collection = try internal.decode_ReportCharacteristicsForDataCollection(child) };
         },
         root.ProtocolIEID_id_ReportingPeriodicityForDataCollection => {
             b.setPath("DataCollectionRequest_IEs.value.ReportingPeriodicityForDataCollection");
@@ -189,11 +177,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ReportingPeriodicityForDataCollection = undefined;
-            val_tmp = try internal.decode_ReportingPeriodicityForDataCollection(child);
-            const ptr = try b.create(root.ReportingPeriodicityForDataCollection);
-            ptr.* = val_tmp;
-            v.value = .{ .reporting_periodicity_for_data_collection = ptr };
+            v.value = .{ .reporting_periodicity_for_data_collection = try internal.decode_ReportingPeriodicityForDataCollection(child) };
         },
         root.ProtocolIEID_id_UEPerformanceCollectionConfiguration => {
             b.setPath("DataCollectionRequest_IEs.value.UEPerformanceCollectionConfiguration");
@@ -201,10 +185,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEPerformanceCollectionConfiguration = undefined;
-            val_tmp = try internal.decode_UEPerformanceCollectionConfiguration(child);
             const ptr = try b.create(root.UEPerformanceCollectionConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEPerformanceCollectionConfiguration(child);
             v.value = .{ .ue_performance_collection_configuration = ptr };
         },
         else => {
@@ -219,7 +201,7 @@ pub fn validateImpl(v: *const DataCollectionRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_TransactionID => {
             switch (v.value) {
                 .transaction_id => |payload| {
-                    internal.validate_TransactionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransactionID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -229,7 +211,7 @@ pub fn validateImpl(v: *const DataCollectionRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_gNB_CU_CP_Measurement_ID => {
             switch (v.value) {
                 .measurement_id => |payload| {
-                    internal.validate_Measurement_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_Measurement_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -239,7 +221,7 @@ pub fn validateImpl(v: *const DataCollectionRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_gNB_CU_UP_Measurement_ID => {
             switch (v.value) {
                 .measurement_id => |payload| {
-                    internal.validate_Measurement_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_Measurement_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -249,7 +231,7 @@ pub fn validateImpl(v: *const DataCollectionRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_RegistrationRequestForDataCollection => {
             switch (v.value) {
                 .registration_request_for_data_collection => |payload| {
-                    internal.validate_RegistrationRequestForDataCollection(payload) catch return error.ConstraintViolation;
+                    internal.validate_RegistrationRequestForDataCollection(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -259,7 +241,7 @@ pub fn validateImpl(v: *const DataCollectionRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_ReportCharacteristicsForDataCollection => {
             switch (v.value) {
                 .report_characteristics_for_data_collection => |payload| {
-                    internal.validate_ReportCharacteristicsForDataCollection(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportCharacteristicsForDataCollection(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -269,7 +251,7 @@ pub fn validateImpl(v: *const DataCollectionRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_ReportingPeriodicityForDataCollection => {
             switch (v.value) {
                 .reporting_periodicity_for_data_collection => |payload| {
-                    internal.validate_ReportingPeriodicityForDataCollection(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportingPeriodicityForDataCollection(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

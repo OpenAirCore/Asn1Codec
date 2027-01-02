@@ -3,25 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PhyLayerParameters_v1130_Crs_InterfHandl_r11 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1130_EPDCCH_r11 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1130_MultiACK_CSI_Reporting_r11 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1130_Ss_CCH_InterfHandl_r11 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1130_Tdd_SpecialSubframe_r11 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1130_TxDiv_PUCCH1b_ChSelect_r11 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1130_Ul_CoMP_r11 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_v1130 is a SEQUENCE type
 pub const PhyLayerParameters_v1130 = struct {
-    crs_interf_handl_r11: ?PhyLayerParameters_v1130_Crs_InterfHandl_r11 = null,
-    epdcch_r11: ?PhyLayerParameters_v1130_EPDCCH_r11 = null,
-    multi_ack_csi_reporting_r11: ?PhyLayerParameters_v1130_MultiACK_CSI_Reporting_r11 = null,
-    ss_cch_interf_handl_r11: ?PhyLayerParameters_v1130_Ss_CCH_InterfHandl_r11 = null,
-    tdd_special_subframe_r11: ?PhyLayerParameters_v1130_Tdd_SpecialSubframe_r11 = null,
-    tx_div_pucch1b_ch_select_r11: ?PhyLayerParameters_v1130_TxDiv_PUCCH1b_ChSelect_r11 = null,
-    ul_co_mp_r11: ?PhyLayerParameters_v1130_Ul_CoMP_r11 = null,
+    pub const Crs_InterfHandl_r11Enum = enum(i64) { supported = 0, };
+    pub const EPDCCH_r11Enum = enum(i64) { supported = 0, };
+    pub const MultiACK_CSI_Reporting_r11Enum = enum(i64) { supported = 0, };
+    pub const Ss_CCH_InterfHandl_r11Enum = enum(i64) { supported = 0, };
+    pub const Tdd_SpecialSubframe_r11Enum = enum(i64) { supported = 0, };
+    pub const TxDiv_PUCCH1b_ChSelect_r11Enum = enum(i64) { supported = 0, };
+    pub const Ul_CoMP_r11Enum = enum(i64) { supported = 0, };
+    crs_interf_handl_r11: ?PhyLayerParameters_v1130.Crs_InterfHandl_r11Enum = null,
+    epdcch_r11: ?PhyLayerParameters_v1130.EPDCCH_r11Enum = null,
+    multi_ack_csi_reporting_r11: ?PhyLayerParameters_v1130.MultiACK_CSI_Reporting_r11Enum = null,
+    ss_cch_interf_handl_r11: ?PhyLayerParameters_v1130.Ss_CCH_InterfHandl_r11Enum = null,
+    tdd_special_subframe_r11: ?PhyLayerParameters_v1130.Tdd_SpecialSubframe_r11Enum = null,
+    tx_div_pucch1b_ch_select_r11: ?PhyLayerParameters_v1130.TxDiv_PUCCH1b_ChSelect_r11Enum = null,
+    ul_co_mp_r11: ?PhyLayerParameters_v1130.Ul_CoMP_r11Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -48,10 +46,18 @@ pub const PhyLayerParameters_v1130 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1130) runti
     if (v.crs_interf_handl_r11 != null) {
         b.setPath("PhyLayerParameters_v1130.crs-InterfHandl-r11");
         if (v.crs_interf_handl_r11) |*val| {
-            runtime.ignore(val);
             const _enum_int_759: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_759, 1);
         }
@@ -77,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1130) runti
     if (v.epdcch_r11 != null) {
         b.setPath("PhyLayerParameters_v1130.ePDCCH-r11");
         if (v.epdcch_r11) |*val| {
-            runtime.ignore(val);
             const _enum_int_760: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_760, 1);
         }
@@ -85,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1130) runti
     if (v.multi_ack_csi_reporting_r11 != null) {
         b.setPath("PhyLayerParameters_v1130.multiACK-CSI-Reporting-r11");
         if (v.multi_ack_csi_reporting_r11) |*val| {
-            runtime.ignore(val);
             const _enum_int_761: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_761, 1);
         }
@@ -93,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1130) runti
     if (v.ss_cch_interf_handl_r11 != null) {
         b.setPath("PhyLayerParameters_v1130.ss-CCH-InterfHandl-r11");
         if (v.ss_cch_interf_handl_r11) |*val| {
-            runtime.ignore(val);
             const _enum_int_762: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_762, 1);
         }
@@ -101,7 +103,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1130) runti
     if (v.tdd_special_subframe_r11 != null) {
         b.setPath("PhyLayerParameters_v1130.tdd-SpecialSubframe-r11");
         if (v.tdd_special_subframe_r11) |*val| {
-            runtime.ignore(val);
             const _enum_int_763: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_763, 1);
         }
@@ -109,7 +110,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1130) runti
     if (v.tx_div_pucch1b_ch_select_r11 != null) {
         b.setPath("PhyLayerParameters_v1130.txDiv-PUCCH1b-ChSelect-r11");
         if (v.tx_div_pucch1b_ch_select_r11) |*val| {
-            runtime.ignore(val);
             const _enum_int_764: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_764, 1);
         }
@@ -117,7 +117,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1130) runti
     if (v.ul_co_mp_r11 != null) {
         b.setPath("PhyLayerParameters_v1130.ul-CoMP-r11");
         if (v.ul_co_mp_r11) |*val| {
-            runtime.ignore(val);
             const _enum_int_765: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_765, 1);
         }
@@ -184,5 +183,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1130 {
 
 pub fn validateImpl(v: *const PhyLayerParameters_v1130) runtime.Error!void {
     _ = v;
-    return;
 }

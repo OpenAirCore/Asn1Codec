@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // KillRequestIEsValue is a CHOICE type for KillRequestIEs values
 pub const KillRequestIEsValue = union(enum) {
     none: void,
-    message_identifier: *root.MessageIdentifier,
-    serial_number: *root.SerialNumber,
+    message_identifier: root.MessageIdentifier,
+    serial_number: root.SerialNumber,
     warning_area_list: *root.WarningAreaList,
-    kill_all_warning_messages: *root.KillAllWarningMessages,
+    kill_all_warning_messages: root.KillAllWarningMessages,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +38,18 @@ pub const KillRequestIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,16 +68,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const KillRequestIEsValue) runtime.Er
     switch (v.*) {
         .none => {},
         .message_identifier => |payload| {
-            try internal.encode_MessageIdentifier(b, payload);
+            try internal.encode_MessageIdentifier(b, &payload);
         },
         .serial_number => |payload| {
-            try internal.encode_SerialNumber(b, payload);
+            try internal.encode_SerialNumber(b, &payload);
         },
         .warning_area_list => |payload| {
             try internal.encode_WarningAreaList(b, payload);
         },
         .kill_all_warning_messages => |payload| {
-            try internal.encode_KillAllWarningMessages(b, payload);
+            try internal.encode_KillAllWarningMessages(b, &payload);
         },
     }
 }
@@ -81,36 +89,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!KillRequestIEsValue {
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MessageIdentifier = undefined;
-            val_tmp = try internal.decode_MessageIdentifier(b);
-            const ptr = try b.create(root.MessageIdentifier);
-            ptr.* = val_tmp;
-            return .{ .message_identifier = ptr };
+            return .{ .message_identifier = try internal.decode_MessageIdentifier(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SerialNumber = undefined;
-            val_tmp = try internal.decode_SerialNumber(b);
-            const ptr = try b.create(root.SerialNumber);
-            ptr.* = val_tmp;
-            return .{ .serial_number = ptr };
+            return .{ .serial_number = try internal.decode_SerialNumber(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.WarningAreaList = undefined;
-            val_tmp = try internal.decode_WarningAreaList(b);
             const ptr = try b.create(root.WarningAreaList);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_WarningAreaList(b);
             return .{ .warning_area_list = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.KillAllWarningMessages = undefined;
-            val_tmp = try internal.decode_KillAllWarningMessages(b);
-            const ptr = try b.create(root.KillAllWarningMessages);
-            ptr.* = val_tmp;
-            return .{ .kill_all_warning_messages = ptr };
+            return .{ .kill_all_warning_messages = try internal.decode_KillAllWarningMessages(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

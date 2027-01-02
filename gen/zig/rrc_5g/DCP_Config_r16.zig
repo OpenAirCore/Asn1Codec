@@ -5,19 +5,18 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const DCP_Config_r16_Ps_WakeUp_r16 = enum(i64) { true = 0, };
-pub const DCP_Config_r16_Ps_TransmitPeriodicL1_RSRP_r16 = enum(i64) { true = 0, };
-pub const DCP_Config_r16_Ps_TransmitOtherPeriodicCSI_r16 = enum(i64) { true = 0, };
-
 // DCP_Config_r16 is a SEQUENCE type
 pub const DCP_Config_r16 = struct {
+    pub const Ps_WakeUp_r16Enum = enum(i64) { true = 0, };
+    pub const Ps_TransmitPeriodicL1_RSRP_r16Enum = enum(i64) { true = 0, };
+    pub const Ps_TransmitOtherPeriodicCSI_r16Enum = enum(i64) { true = 0, };
     ps_rnti_r16: root.RNTI_Value = 0,
     ps_offset_r16: i64 = 0,
     size_dci_2_6_r16: i64 = 0,
     ps_position_dci_2_6_r16: i64 = 0,
-    ps_wake_up_r16: ?DCP_Config_r16_Ps_WakeUp_r16 = null,
-    ps_transmit_periodic_l1_rsrp_r16: ?DCP_Config_r16_Ps_TransmitPeriodicL1_RSRP_r16 = null,
-    ps_transmit_other_periodic_csi_r16: ?DCP_Config_r16_Ps_TransmitOtherPeriodicCSI_r16 = null,
+    ps_wake_up_r16: ?DCP_Config_r16.Ps_WakeUp_r16Enum = null,
+    ps_transmit_periodic_l1_rsrp_r16: ?DCP_Config_r16.Ps_TransmitPeriodicL1_RSRP_r16Enum = null,
+    ps_transmit_other_periodic_csi_r16: ?DCP_Config_r16.Ps_TransmitOtherPeriodicCSI_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +43,18 @@ pub const DCP_Config_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,15 +68,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DCP_Config_r16) runtime.Error!v
     b.setPath("DCP_Config_r16.ps-RNTI-r16");
     try internal.encode_RNTI_Value(b, &v.ps_rnti_r16);
     b.setPath("DCP_Config_r16.ps-Offset-r16");
-    try b.encodeConstrainedInt(@as(i64, v.ps_offset_r16), 1, 120);
+    try b.encodeConstrainedInt(v.ps_offset_r16, 1, 120);
     b.setPath("DCP_Config_r16.sizeDCI-2-6-r16");
-    try b.encodeConstrainedInt(@as(i64, v.size_dci_2_6_r16), 1, 140);
+    try b.encodeConstrainedInt(v.size_dci_2_6_r16, 1, 140);
     b.setPath("DCP_Config_r16.ps-PositionDCI-2-6-r16");
-    try b.encodeConstrainedInt(@as(i64, v.ps_position_dci_2_6_r16), 0, 139);
+    try b.encodeConstrainedInt(v.ps_position_dci_2_6_r16, 0, 139);
     if (v.ps_wake_up_r16 != null) {
         b.setPath("DCP_Config_r16.ps-WakeUp-r16");
         if (v.ps_wake_up_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_456: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_456, 1);
         }
@@ -77,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DCP_Config_r16) runtime.Error!v
     if (v.ps_transmit_periodic_l1_rsrp_r16 != null) {
         b.setPath("DCP_Config_r16.ps-TransmitPeriodicL1-RSRP-r16");
         if (v.ps_transmit_periodic_l1_rsrp_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_457: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_457, 1);
         }
@@ -85,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DCP_Config_r16) runtime.Error!v
     if (v.ps_transmit_other_periodic_csi_r16 != null) {
         b.setPath("DCP_Config_r16.ps-TransmitOtherPeriodicCSI-r16");
         if (v.ps_transmit_other_periodic_csi_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_458: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_458, 1);
         }
@@ -132,5 +136,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DCP_Config_r16 {
 
 pub fn validateImpl(v: *const DCP_Config_r16) runtime.Error!void {
     _ = v;
-    return;
 }

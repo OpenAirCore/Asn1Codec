@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUR_PUSCH_Config_r16_Pusch_CyclicShift_r16 = enum(i64) { n0 = 0, n6 = 1, };
-
 // PUR_PUSCH_Config_r16 is a SEQUENCE type
 pub const PUR_PUSCH_Config_r16 = struct {
+    pub const Pusch_CyclicShift_r16Enum = enum(i64) { n0 = 0, n6 = 1, };
     pur_grant_info_r16: ?root.PUR_PUSCH_Config_r16_Pur_GrantInfo_r16 = null,
     pur_pusch_freq_hopping_r16: bool = false,
     p0_ue_pusch_r16: i64 = 0,
     alpha_r16: root.Alpha_r12 = @as(root.Alpha_r12, .al0),
-    pusch_cyclic_shift_r16: PUR_PUSCH_Config_r16_Pusch_CyclicShift_r16 = @as(PUR_PUSCH_Config_r16_Pusch_CyclicShift_r16, .n0),
+    pusch_cyclic_shift_r16: PUR_PUSCH_Config_r16.Pusch_CyclicShift_r16Enum = .n0,
     pusch_nb_max_tbs_r16: bool = false,
     location_ce_mode_b_r16: ?i64 = null,
 
@@ -42,10 +41,18 @@ pub const PUR_PUSCH_Config_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,14 +65,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_PUSCH_Config_r16) runtime.E
     if (v.pur_grant_info_r16 != null) {
         b.setPath("PUR_PUSCH_Config_r16.pur-GrantInfo-r16");
         if (v.pur_grant_info_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUR_PUSCH_Config_r16_Pur_GrantInfo_r16(b, &val.*);
         }
     }
     b.setPath("PUR_PUSCH_Config_r16.pur-PUSCH-FreqHopping-r16");
     try b.encodeBoolean(v.pur_pusch_freq_hopping_r16);
     b.setPath("PUR_PUSCH_Config_r16.p0-UE-PUSCH-r16");
-    try b.encodeConstrainedInt(@as(i64, v.p0_ue_pusch_r16), -8, 7);
+    try b.encodeConstrainedInt(v.p0_ue_pusch_r16, -8, 7);
     b.setPath("PUR_PUSCH_Config_r16.alpha-r16");
     try internal.encode_Alpha_r12(b, &v.alpha_r16);
     b.setPath("PUR_PUSCH_Config_r16.pusch-CyclicShift-r16");
@@ -76,8 +82,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_PUSCH_Config_r16) runtime.E
     if (v.location_ce_mode_b_r16 != null) {
         b.setPath("PUR_PUSCH_Config_r16.locationCE-ModeB-r16");
         if (v.location_ce_mode_b_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 5);
+            try b.encodeConstrainedInt(val.*, 0, 5);
         }
     }
 }
@@ -117,5 +122,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_PUSCH_Config_r16 {
 
 pub fn validateImpl(v: *const PUR_PUSCH_Config_r16) runtime.Error!void {
     _ = v;
-    return;
 }

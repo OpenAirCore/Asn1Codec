@@ -8,13 +8,13 @@ const internal = @import("_internal.zig");
 // HandoverRequestAcknowledgeTransfer_ExtIEsValue is a CHOICE type for HandoverRequestAcknowledgeTransfer_ExtIEs values
 pub const HandoverRequestAcknowledgeTransfer_ExtIEsValue = union(enum) {
     none: void,
-    additional_dluptnl_information_for_ho_list: *root.AdditionalDLUPTNLInformationForHOList,
+    additional_dluptnl_information_for_ho_list: root.AdditionalDLUPTNLInformationForHOList,
     up_transport_layer_information: *root.UPTransportLayerInformation,
-    up_transport_layer_information_list: *root.UPTransportLayerInformationList,
-    data_forwarding_response_erab_list: *root.DataForwardingResponseERABList,
+    up_transport_layer_information_list: root.UPTransportLayerInformationList,
+    data_forwarding_response_erab_list: root.DataForwardingResponseERABList,
     redundant_pdu_session_information: *root.RedundantPDUSessionInformation,
     global_ran_node_id: *root.GlobalRANNodeID,
-    mbs_support_indicator: *root.MBS_SupportIndicator,
+    mbs_support_indicator: root.MBS_SupportIndicator,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +41,18 @@ pub const HandoverRequestAcknowledgeTransfer_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,16 +74,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledgeTrans
     switch (v.*) {
         .none => {},
         .additional_dluptnl_information_for_ho_list => |payload| {
-            try internal.encode_AdditionalDLUPTNLInformationForHOList(b, payload);
+            try internal.encode_AdditionalDLUPTNLInformationForHOList(b, &payload);
         },
         .up_transport_layer_information => |payload| {
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .up_transport_layer_information_list => |payload| {
-            try internal.encode_UPTransportLayerInformationList(b, payload);
+            try internal.encode_UPTransportLayerInformationList(b, &payload);
         },
         .data_forwarding_response_erab_list => |payload| {
-            try internal.encode_DataForwardingResponseERABList(b, payload);
+            try internal.encode_DataForwardingResponseERABList(b, &payload);
         },
         .redundant_pdu_session_information => |payload| {
             try internal.encode_RedundantPDUSessionInformation(b, payload);
@@ -84,7 +92,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequestAcknowledgeTrans
             try internal.encode_GlobalRANNodeID(b, payload);
         },
         .mbs_support_indicator => |payload| {
-            try internal.encode_MBS_SupportIndicator(b, payload);
+            try internal.encode_MBS_SupportIndicator(b, &payload);
         },
     }
 }
@@ -96,60 +104,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequestAcknowledgeT
     const idx = try b.decodeEnumerated(7);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AdditionalDLUPTNLInformationForHOList = undefined;
-            val_tmp = try internal.decode_AdditionalDLUPTNLInformationForHOList(b);
-            const ptr = try b.create(root.AdditionalDLUPTNLInformationForHOList);
-            ptr.* = val_tmp;
-            return .{ .additional_dluptnl_information_for_ho_list = ptr };
+            return .{ .additional_dluptnl_information_for_ho_list = try internal.decode_AdditionalDLUPTNLInformationForHOList(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UPTransportLayerInformation = undefined;
-            val_tmp = try internal.decode_UPTransportLayerInformation(b);
             const ptr = try b.create(root.UPTransportLayerInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UPTransportLayerInformation(b);
             return .{ .up_transport_layer_information = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UPTransportLayerInformationList = undefined;
-            val_tmp = try internal.decode_UPTransportLayerInformationList(b);
-            const ptr = try b.create(root.UPTransportLayerInformationList);
-            ptr.* = val_tmp;
-            return .{ .up_transport_layer_information_list = ptr };
+            return .{ .up_transport_layer_information_list = try internal.decode_UPTransportLayerInformationList(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DataForwardingResponseERABList = undefined;
-            val_tmp = try internal.decode_DataForwardingResponseERABList(b);
-            const ptr = try b.create(root.DataForwardingResponseERABList);
-            ptr.* = val_tmp;
-            return .{ .data_forwarding_response_erab_list = ptr };
+            return .{ .data_forwarding_response_erab_list = try internal.decode_DataForwardingResponseERABList(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RedundantPDUSessionInformation = undefined;
-            val_tmp = try internal.decode_RedundantPDUSessionInformation(b);
             const ptr = try b.create(root.RedundantPDUSessionInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RedundantPDUSessionInformation(b);
             return .{ .redundant_pdu_session_information = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GlobalRANNodeID = undefined;
-            val_tmp = try internal.decode_GlobalRANNodeID(b);
             const ptr = try b.create(root.GlobalRANNodeID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalRANNodeID(b);
             return .{ .global_ran_node_id = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_SupportIndicator = undefined;
-            val_tmp = try internal.decode_MBS_SupportIndicator(b);
-            const ptr = try b.create(root.MBS_SupportIndicator);
-            ptr.* = val_tmp;
-            return .{ .mbs_support_indicator = ptr };
+            return .{ .mbs_support_indicator = try internal.decode_MBS_SupportIndicator(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

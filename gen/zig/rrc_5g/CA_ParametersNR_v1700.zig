@@ -5,35 +5,34 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CA_ParametersNR_v1700_DemodulationEnhancementCA_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1700_MaxUplinkDutyCycle_interBandCA_PC2_r17 = enum(i64) { n50 = 0, n60 = 1, n70 = 2, n80 = 3, n90 = 4, n100 = 5, };
-pub const CA_ParametersNR_v1700_MaxUplinkDutyCycle_SULcombination_PC2_r17 = enum(i64) { n50 = 0, n60 = 1, n70 = 2, n80 = 3, n90 = 4, n100 = 5, };
-pub const CA_ParametersNR_v1700_BeamManagementType_CBM_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1700_ParallelTxPUCCH_PUSCH_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1700_MaxCC_32_DL_HARQ_ProcessFR2_2_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n16 = 6, n32 = 7, };
-pub const CA_ParametersNR_v1700_MaxCC_32_UL_HARQ_ProcessFR2_2_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n8 = 5, n16 = 6, n32 = 7, };
-pub const CA_ParametersNR_v1700_Dci_FormatsPCellPSCellUSS_Sets_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1700_DisablingScalingFactorDeactSCell_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1700_DisablingScalingFactorDormantSCell_r17 = enum(i64) { supported = 0, };
-
 // CA_ParametersNR_v1700 is a SEQUENCE type
 pub const CA_ParametersNR_v1700 = struct {
+    pub const DemodulationEnhancementCA_r17Enum = enum(i64) { supported = 0, };
+    pub const MaxUplinkDutyCycle_interBandCA_PC2_r17Enum = enum(i64) { n50 = 0, n60 = 1, n70 = 2, n80 = 3, n90 = 4, n100 = 5, };
+    pub const MaxUplinkDutyCycle_SULcombination_PC2_r17Enum = enum(i64) { n50 = 0, n60 = 1, n70 = 2, n80 = 3, n90 = 4, n100 = 5, };
+    pub const BeamManagementType_CBM_r17Enum = enum(i64) { supported = 0, };
+    pub const ParallelTxPUCCH_PUSCH_r17Enum = enum(i64) { supported = 0, };
+    pub const MaxCC_32_DL_HARQ_ProcessFR2_2_r17Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n16 = 6, n32 = 7, };
+    pub const MaxCC_32_UL_HARQ_ProcessFR2_2_r17Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n8 = 5, n16 = 6, n32 = 7, };
+    pub const Dci_FormatsPCellPSCellUSS_Sets_r17Enum = enum(i64) { supported = 0, };
+    pub const DisablingScalingFactorDeactSCell_r17Enum = enum(i64) { supported = 0, };
+    pub const DisablingScalingFactorDormantSCell_r17Enum = enum(i64) { supported = 0, };
     codebook_parametersfetype2_per_bc_r17: ?root.CodebookParametersfetype2PerBC_r17 = null,
-    demodulation_enhancement_ca_r17: ?CA_ParametersNR_v1700_DemodulationEnhancementCA_r17 = null,
-    max_uplink_duty_cycle_inter_band_ca_pc2_r17: ?CA_ParametersNR_v1700_MaxUplinkDutyCycle_interBandCA_PC2_r17 = null,
-    max_uplink_duty_cycle_su_lcombination_pc2_r17: ?CA_ParametersNR_v1700_MaxUplinkDutyCycle_SULcombination_PC2_r17 = null,
-    beam_management_type_cbm_r17: ?CA_ParametersNR_v1700_BeamManagementType_CBM_r17 = null,
-    parallel_tx_pucch_pusch_r17: ?CA_ParametersNR_v1700_ParallelTxPUCCH_PUSCH_r17 = null,
+    demodulation_enhancement_ca_r17: ?CA_ParametersNR_v1700.DemodulationEnhancementCA_r17Enum = null,
+    max_uplink_duty_cycle_inter_band_ca_pc2_r17: ?CA_ParametersNR_v1700.MaxUplinkDutyCycle_interBandCA_PC2_r17Enum = null,
+    max_uplink_duty_cycle_su_lcombination_pc2_r17: ?CA_ParametersNR_v1700.MaxUplinkDutyCycle_SULcombination_PC2_r17Enum = null,
+    beam_management_type_cbm_r17: ?CA_ParametersNR_v1700.BeamManagementType_CBM_r17Enum = null,
+    parallel_tx_pucch_pusch_r17: ?CA_ParametersNR_v1700.ParallelTxPUCCH_PUSCH_r17Enum = null,
     codebook_combo_parameter_mixed_type_per_bc_r17: ?root.CodebookComboParameterMixedTypePerBC_r17 = null,
     mtrp_csi_enhancement_per_bc_r17: ?root.CA_ParametersNR_v1700_MTRP_CSI_EnhancementPerBC_r17 = null,
     codebook_combo_parameter_multi_trp_per_bc_r17: ?root.CodebookComboParameterMultiTRP_PerBC_r17 = null,
-    max_cc_32_dl_harq_process_fr2_2_r17: ?CA_ParametersNR_v1700_MaxCC_32_DL_HARQ_ProcessFR2_2_r17 = null,
-    max_cc_32_ul_harq_process_fr2_2_r17: ?CA_ParametersNR_v1700_MaxCC_32_UL_HARQ_ProcessFR2_2_r17 = null,
+    max_cc_32_dl_harq_process_fr2_2_r17: ?CA_ParametersNR_v1700.MaxCC_32_DL_HARQ_ProcessFR2_2_r17Enum = null,
+    max_cc_32_ul_harq_process_fr2_2_r17: ?CA_ParametersNR_v1700.MaxCC_32_UL_HARQ_ProcessFR2_2_r17Enum = null,
     cross_carrier_scheduling_s_cell_sp_cell_type_b_r17: ?root.CrossCarrierSchedulingSCell_SpCell_r17 = null,
     cross_carrier_scheduling_s_cell_sp_cell_type_a_r17: ?root.CrossCarrierSchedulingSCell_SpCell_r17 = null,
-    dci_formats_p_cell_ps_cell_uss_sets_r17: ?CA_ParametersNR_v1700_Dci_FormatsPCellPSCellUSS_Sets_r17 = null,
-    disabling_scaling_factor_deact_s_cell_r17: ?CA_ParametersNR_v1700_DisablingScalingFactorDeactSCell_r17 = null,
-    disabling_scaling_factor_dormant_s_cell_r17: ?CA_ParametersNR_v1700_DisablingScalingFactorDormantSCell_r17 = null,
+    dci_formats_p_cell_ps_cell_uss_sets_r17: ?CA_ParametersNR_v1700.Dci_FormatsPCellPSCellUSS_Sets_r17Enum = null,
+    disabling_scaling_factor_deact_s_cell_r17: ?CA_ParametersNR_v1700.DisablingScalingFactorDeactSCell_r17Enum = null,
+    disabling_scaling_factor_dormant_s_cell_r17: ?CA_ParametersNR_v1700.DisablingScalingFactorDormantSCell_r17Enum = null,
     non_aligned_frame_boundaries_r17: ?root.CA_ParametersNR_v1700_Non_AlignedFrameBoundaries_r17 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -61,10 +60,18 @@ pub const CA_ParametersNR_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -92,14 +99,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1700) runtime.
     if (v.codebook_parametersfetype2_per_bc_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.codebookParametersfetype2PerBC-r17");
         if (v.codebook_parametersfetype2_per_bc_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CodebookParametersfetype2PerBC_r17(b, &val.*);
         }
     }
     if (v.demodulation_enhancement_ca_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.demodulationEnhancementCA-r17");
         if (v.demodulation_enhancement_ca_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_766: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_766, 1);
         }
@@ -107,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1700) runtime.
     if (v.max_uplink_duty_cycle_inter_band_ca_pc2_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.maxUplinkDutyCycle-interBandCA-PC2-r17");
         if (v.max_uplink_duty_cycle_inter_band_ca_pc2_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_767: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_767, 6);
         }
@@ -115,7 +119,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1700) runtime.
     if (v.max_uplink_duty_cycle_su_lcombination_pc2_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.maxUplinkDutyCycle-SULcombination-PC2-r17");
         if (v.max_uplink_duty_cycle_su_lcombination_pc2_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_768: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_768, 6);
         }
@@ -123,7 +126,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1700) runtime.
     if (v.beam_management_type_cbm_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.beamManagementType-CBM-r17");
         if (v.beam_management_type_cbm_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_769: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_769, 1);
         }
@@ -131,7 +133,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1700) runtime.
     if (v.parallel_tx_pucch_pusch_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.parallelTxPUCCH-PUSCH-r17");
         if (v.parallel_tx_pucch_pusch_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_770: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_770, 1);
         }
@@ -139,28 +140,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1700) runtime.
     if (v.codebook_combo_parameter_mixed_type_per_bc_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.codebookComboParameterMixedTypePerBC-r17");
         if (v.codebook_combo_parameter_mixed_type_per_bc_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CodebookComboParameterMixedTypePerBC_r17(b, &val.*);
         }
     }
     if (v.mtrp_csi_enhancement_per_bc_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.mTRP-CSI-EnhancementPerBC-r17");
         if (v.mtrp_csi_enhancement_per_bc_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CA_ParametersNR_v1700_MTRP_CSI_EnhancementPerBC_r17(b, &val.*);
         }
     }
     if (v.codebook_combo_parameter_multi_trp_per_bc_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.codebookComboParameterMultiTRP-PerBC-r17");
         if (v.codebook_combo_parameter_multi_trp_per_bc_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CodebookComboParameterMultiTRP_PerBC_r17(b, &val.*);
         }
     }
     if (v.max_cc_32_dl_harq_process_fr2_2_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.maxCC-32-DL-HARQ-ProcessFR2-2-r17");
         if (v.max_cc_32_dl_harq_process_fr2_2_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_771: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_771, 8);
         }
@@ -168,7 +165,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1700) runtime.
     if (v.max_cc_32_ul_harq_process_fr2_2_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.maxCC-32-UL-HARQ-ProcessFR2-2-r17");
         if (v.max_cc_32_ul_harq_process_fr2_2_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_772: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_772, 8);
         }
@@ -176,21 +172,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1700) runtime.
     if (v.cross_carrier_scheduling_s_cell_sp_cell_type_b_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.crossCarrierSchedulingSCell-SpCellTypeB-r17");
         if (v.cross_carrier_scheduling_s_cell_sp_cell_type_b_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CrossCarrierSchedulingSCell_SpCell_r17(b, &val.*);
         }
     }
     if (v.cross_carrier_scheduling_s_cell_sp_cell_type_a_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.crossCarrierSchedulingSCell-SpCellTypeA-r17");
         if (v.cross_carrier_scheduling_s_cell_sp_cell_type_a_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CrossCarrierSchedulingSCell_SpCell_r17(b, &val.*);
         }
     }
     if (v.dci_formats_p_cell_ps_cell_uss_sets_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.dci-FormatsPCellPSCellUSS-Sets-r17");
         if (v.dci_formats_p_cell_ps_cell_uss_sets_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_773: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_773, 1);
         }
@@ -198,7 +191,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1700) runtime.
     if (v.disabling_scaling_factor_deact_s_cell_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.disablingScalingFactorDeactSCell-r17");
         if (v.disabling_scaling_factor_deact_s_cell_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_774: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_774, 1);
         }
@@ -206,7 +198,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1700) runtime.
     if (v.disabling_scaling_factor_dormant_s_cell_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.disablingScalingFactorDormantSCell-r17");
         if (v.disabling_scaling_factor_dormant_s_cell_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_775: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_775, 1);
         }
@@ -214,7 +205,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1700) runtime.
     if (v.non_aligned_frame_boundaries_r17 != null) {
         b.setPath("CA_ParametersNR_v1700.non-AlignedFrameBoundaries-r17");
         if (v.non_aligned_frame_boundaries_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CA_ParametersNR_v1700_Non_AlignedFrameBoundaries_r17(b, &val.*);
         }
     }
@@ -350,5 +340,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR_v1700 {
 
 pub fn validateImpl(v: *const CA_ParametersNR_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

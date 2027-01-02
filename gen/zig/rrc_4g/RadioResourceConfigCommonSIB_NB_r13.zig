@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RadioResourceConfigCommonSIB_NB_r13_Nrs_NonAnchorConfig_r16 = enum(i64) { true = 0, };
-pub const RadioResourceConfigCommonSIB_NB_r13_Ue_SpecificDRX_CycleMin_r16 = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, rf512 = 4, rf1024 = 5, };
-
 // RadioResourceConfigCommonSIB_NB_r13 is a SEQUENCE type
 pub const RadioResourceConfigCommonSIB_NB_r13 = struct {
+    pub const Nrs_NonAnchorConfig_r16Enum = enum(i64) { true = 0, };
+    pub const Ue_SpecificDRX_CycleMin_r16Enum = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, rf512 = 4, rf1024 = 5, };
     rach_config_common_r13: root.RACH_ConfigCommon_NB_r13 = .{},
     bcch_config_r13: root.BCCH_Config_NB_r13 = .{},
     pcch_config_r13: root.PCCH_Config_NB_r13 = .{},
@@ -25,8 +24,8 @@ pub const RadioResourceConfigCommonSIB_NB_r13 = struct {
     wus_config_r15: ?root.WUS_Config_NB_r15 = null,
     nprach_config_v1550: ?root.NPRACH_ConfigSIB_NB_v1550 = null,
     gwus_config_r16: ?root.GWUS_Config_NB_r16 = null,
-    nrs_non_anchor_config_r16: ?RadioResourceConfigCommonSIB_NB_r13_Nrs_NonAnchorConfig_r16 = null,
-    ue_specific_drx_cycle_min_r16: ?RadioResourceConfigCommonSIB_NB_r13_Ue_SpecificDRX_CycleMin_r16 = null,
+    nrs_non_anchor_config_r16: ?RadioResourceConfigCommonSIB_NB_r13.Nrs_NonAnchorConfig_r16Enum = null,
+    ue_specific_drx_cycle_min_r16: ?RadioResourceConfigCommonSIB_NB_r13.Ue_SpecificDRX_CycleMin_r16Enum = null,
     ntn_config_common_r17: ?root.RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17 = null,
     cb_msg3_config_sib_nb_r19: ?root.CB_Msg3_ConfigSIB_NB_r19 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -58,10 +57,18 @@ pub const RadioResourceConfigCommonSIB_NB_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -98,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB_NB
     if (v.dl_gap_r13 != null) {
         b.setPath("RadioResourceConfigCommonSIB_NB_r13.dl-Gap-r13");
         if (v.dl_gap_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_DL_GapConfig_NB_r13(b, &val.*);
         }
     }
@@ -108,7 +114,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB_NB
         var ext_count: usize = 7;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -116,8 +124,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB_NB
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -130,7 +136,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB_NB
             if (v.nprach_config_v1330 != null) {
                 group_payload_0.setPath("RadioResourceConfigCommonSIB_NB_r13.nprach-Config-v1330");
                 if (v.nprach_config_v1330) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NPRACH_ConfigSIB_NB_v1330(group_payload_0, &val.*);
                 }
             }
@@ -151,7 +156,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB_NB
             if (v.nprach_config_v1450 != null) {
                 group_payload_1.setPath("RadioResourceConfigCommonSIB_NB_r13.nprach-Config-v1450");
                 if (v.nprach_config_v1450) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NPRACH_ConfigSIB_NB_v1450(group_payload_1, &val.*);
                 }
             }
@@ -174,21 +178,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB_NB
             if (v.nprach_config_v1530 != null) {
                 group_payload_2.setPath("RadioResourceConfigCommonSIB_NB_r13.nprach-Config-v1530");
                 if (v.nprach_config_v1530) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NPRACH_ConfigSIB_NB_v1530(group_payload_2, &val.*);
                 }
             }
             if (v.dl_gap_v1530 != null) {
                 group_payload_2.setPath("RadioResourceConfigCommonSIB_NB_r13.dl-Gap-v1530");
                 if (v.dl_gap_v1530) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_DL_GapConfig_NB_v1530(group_payload_2, &val.*);
                 }
             }
             if (v.wus_config_r15 != null) {
                 group_payload_2.setPath("RadioResourceConfigCommonSIB_NB_r13.wus-Config-r15");
                 if (v.wus_config_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_WUS_Config_NB_r15(group_payload_2, &val.*);
                 }
             }
@@ -209,7 +210,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB_NB
             if (v.nprach_config_v1550 != null) {
                 group_payload_3.setPath("RadioResourceConfigCommonSIB_NB_r13.nprach-Config-v1550");
                 if (v.nprach_config_v1550) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NPRACH_ConfigSIB_NB_v1550(group_payload_3, &val.*);
                 }
             }
@@ -232,14 +232,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB_NB
             if (v.gwus_config_r16 != null) {
                 group_payload_4.setPath("RadioResourceConfigCommonSIB_NB_r13.gwus-Config-r16");
                 if (v.gwus_config_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_GWUS_Config_NB_r16(group_payload_4, &val.*);
                 }
             }
             if (v.nrs_non_anchor_config_r16 != null) {
                 group_payload_4.setPath("RadioResourceConfigCommonSIB_NB_r13.nrs-NonAnchorConfig-r16");
                 if (v.nrs_non_anchor_config_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1481: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1481, 1);
                 }
@@ -247,7 +245,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB_NB
             if (v.ue_specific_drx_cycle_min_r16 != null) {
                 group_payload_4.setPath("RadioResourceConfigCommonSIB_NB_r13.ue-SpecificDRX-CycleMin-r16");
                 if (v.ue_specific_drx_cycle_min_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1482: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1482, 6);
                 }
@@ -269,7 +266,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB_NB
             if (v.ntn_config_common_r17 != null) {
                 group_payload_5.setPath("RadioResourceConfigCommonSIB_NB_r13.ntn-ConfigCommon-r17");
                 if (v.ntn_config_common_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17(group_payload_5, &val.*);
                 }
             }
@@ -290,7 +286,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB_NB
             if (v.cb_msg3_config_sib_nb_r19 != null) {
                 group_payload_6.setPath("RadioResourceConfigCommonSIB_NB_r13.cb-Msg3-ConfigSIB-NB-r19");
                 if (v.cb_msg3_config_sib_nb_r19) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CB_Msg3_ConfigSIB_NB_r19(group_payload_6, &val.*);
                 }
             }
@@ -360,7 +355,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -474,5 +469,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
 
 pub fn validateImpl(v: *const RadioResourceConfigCommonSIB_NB_r13) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,13 +8,13 @@ const internal = @import("_internal.zig");
 // F1SetupRequestIEsValue is a CHOICE type for F1SetupRequestIEs values
 pub const F1SetupRequestIEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
-    gnb_du_id: *root.GNB_DU_ID,
+    transaction_id: root.TransactionID,
+    gnb_du_id: root.GNB_DU_ID,
     gnb_du_name: *root.GNB_DU_Name,
-    gnb_du_served_cells_list: *root.GNB_DU_Served_Cells_List,
+    gnb_du_served_cells_list: root.GNB_DU_Served_Cells_List,
     rrc_version: *root.RRC_Version,
     transport_layer_address_info: *root.Transport_Layer_Address_Info,
-    bap_address: *root.BAPAddress,
+    bap_address: root.BAPAddress,
     extended_gnb_du_name: *root.Extended_GNB_DU_Name,
     global_gnb_id: *root.GlobalGNB_ID,
     mobile_iab_mt_user_location_information: *root.Mobile_IAB_MTUserLocationInformation,
@@ -44,10 +44,18 @@ pub const F1SetupRequestIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,16 +80,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const F1SetupRequestIEsValue) runtime
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .gnb_du_id => |payload| {
-            try internal.encode_GNB_DU_ID(b, payload);
+            try internal.encode_GNB_DU_ID(b, &payload);
         },
         .gnb_du_name => |payload| {
             try internal.encode_GNB_DU_Name(b, payload);
         },
         .gnb_du_served_cells_list => |payload| {
-            try internal.encode_GNB_DU_Served_Cells_List(b, payload);
+            try internal.encode_GNB_DU_Served_Cells_List(b, &payload);
         },
         .rrc_version => |payload| {
             try internal.encode_RRC_Version(b, payload);
@@ -90,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const F1SetupRequestIEsValue) runtime
             try internal.encode_Transport_Layer_Address_Info(b, payload);
         },
         .bap_address => |payload| {
-            try internal.encode_BAPAddress(b, payload);
+            try internal.encode_BAPAddress(b, &payload);
         },
         .extended_gnb_du_name => |payload| {
             try internal.encode_Extended_GNB_DU_Name(b, payload);
@@ -111,83 +119,45 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!F1SetupRequestIEsValue {
     const idx = try b.decodeEnumerated(10);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_ID(b);
-            const ptr = try b.create(root.GNB_DU_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_id = ptr };
+            return .{ .gnb_du_id = try internal.decode_GNB_DU_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_Name = undefined;
-            val_tmp = try internal.decode_GNB_DU_Name(b);
             const ptr = try b.create(root.GNB_DU_Name);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_DU_Name(b);
             return .{ .gnb_du_name = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_Served_Cells_List = undefined;
-            val_tmp = try internal.decode_GNB_DU_Served_Cells_List(b);
-            const ptr = try b.create(root.GNB_DU_Served_Cells_List);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_served_cells_list = ptr };
+            return .{ .gnb_du_served_cells_list = try internal.decode_GNB_DU_Served_Cells_List(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRC_Version = undefined;
-            val_tmp = try internal.decode_RRC_Version(b);
             const ptr = try b.create(root.RRC_Version);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RRC_Version(b);
             return .{ .rrc_version = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Transport_Layer_Address_Info = undefined;
-            val_tmp = try internal.decode_Transport_Layer_Address_Info(b);
             const ptr = try b.create(root.Transport_Layer_Address_Info);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Transport_Layer_Address_Info(b);
             return .{ .transport_layer_address_info = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BAPAddress = undefined;
-            val_tmp = try internal.decode_BAPAddress(b);
-            const ptr = try b.create(root.BAPAddress);
-            ptr.* = val_tmp;
-            return .{ .bap_address = ptr };
+            return .{ .bap_address = try internal.decode_BAPAddress(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Extended_GNB_DU_Name = undefined;
-            val_tmp = try internal.decode_Extended_GNB_DU_Name(b);
             const ptr = try b.create(root.Extended_GNB_DU_Name);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Extended_GNB_DU_Name(b);
             return .{ .extended_gnb_du_name = ptr };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GlobalGNB_ID = undefined;
-            val_tmp = try internal.decode_GlobalGNB_ID(b);
             const ptr = try b.create(root.GlobalGNB_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalGNB_ID(b);
             return .{ .global_gnb_id = ptr };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Mobile_IAB_MTUserLocationInformation = undefined;
-            val_tmp = try internal.decode_Mobile_IAB_MTUserLocationInformation(b);
             const ptr = try b.create(root.Mobile_IAB_MTUserLocationInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Mobile_IAB_MTUserLocationInformation(b);
             return .{ .mobile_iab_mt_user_location_information = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

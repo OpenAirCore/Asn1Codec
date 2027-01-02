@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16_Scs_15kHz_r16 = enum(i64) { set1 = 0, set2 = 1, set3 = 2, };
-pub const FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16_Scs_30kHz_r16 = enum(i64) { set1 = 0, set2 = 1, set3 = 2, };
-pub const FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16_Scs_60kHz_r16 = enum(i64) { set1 = 0, set2 = 1, set3 = 2, };
 
 // FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16 is a SEQUENCE type
 pub const FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16 = struct {
-    scs_15k_hz_r16: ?FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16_Scs_15kHz_r16 = null,
-    scs_30k_hz_r16: ?FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16_Scs_30kHz_r16 = null,
-    scs_60k_hz_r16: ?FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16_Scs_60kHz_r16 = null,
+    pub const Scs_15kHz_r16Enum = enum(i64) { set1 = 0, set2 = 1, set3 = 2, };
+    pub const Scs_30kHz_r16Enum = enum(i64) { set1 = 0, set2 = 1, set3 = 2, };
+    pub const Scs_60kHz_r16Enum = enum(i64) { set1 = 0, set2 = 1, set3 = 2, };
+    scs_15k_hz_r16: ?FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16.Scs_15kHz_r16Enum = null,
+    scs_30k_hz_r16: ?FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16.Scs_30kHz_r16Enum = null,
+    scs_60k_hz_r16: ?FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16.Scs_60kHz_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanG
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1640_OffsetSR
     if (v.scs_15k_hz_r16 != null) {
         b.setPath("FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16.scs-15kHz-r16");
         if (v.scs_15k_hz_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2152: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2152, 3);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1640_OffsetSR
     if (v.scs_30k_hz_r16 != null) {
         b.setPath("FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16.scs-30kHz-r16");
         if (v.scs_30k_hz_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2153: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2153, 3);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1640_OffsetSR
     if (v.scs_60k_hz_r16 != null) {
         b.setPath("FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16.scs-60kHz-r16");
         if (v.scs_60k_hz_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2154: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2154, 3);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_v1640_Offs
 
 pub fn validateImpl(v: *const FeatureSetUplink_v1640_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithSpanGap_fr1_r16) runtime.Error!void {
     _ = v;
-    return;
 }

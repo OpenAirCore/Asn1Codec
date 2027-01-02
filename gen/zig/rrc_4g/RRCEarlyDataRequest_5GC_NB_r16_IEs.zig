@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCEarlyDataRequest_5GC_NB_r16_IEs_EstablishmentCause_r16 = enum(i64) { mo_data = 0, mo_exception_data = 1, mt_access = 2, spare1 = 3, };
-
 // RRCEarlyDataRequest_5GC_NB_r16_IEs is a SEQUENCE type
 pub const RRCEarlyDataRequest_5GC_NB_r16_IEs = struct {
+    pub const EstablishmentCause_r16Enum = enum(i64) { mo_data = 0, mo_exception_data = 1, mt_access = 2, spare1 = 3, };
     ng_5_g_s_tmsi_r16: root.NG_5G_S_TMSI_r15 = .{},
-    establishment_cause_r16: RRCEarlyDataRequest_5GC_NB_r16_IEs_EstablishmentCause_r16 = @as(RRCEarlyDataRequest_5GC_NB_r16_IEs_EstablishmentCause_r16, .mo_data),
+    establishment_cause_r16: RRCEarlyDataRequest_5GC_NB_r16_IEs.EstablishmentCause_r16Enum = .mo_data,
     cqi_npdcch_r16: ?root.CQI_NPDCCH_NB_r14 = null,
     dedicated_info_nas_r16: root.DedicatedInfoNAS = &.{},
     late_non_critical_extension: ?[]u8 = null,
@@ -42,10 +41,18 @@ pub const RRCEarlyDataRequest_5GC_NB_r16_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCEarlyDataRequest_5GC_NB_r16_
     if (v.cqi_npdcch_r16 != null) {
         b.setPath("RRCEarlyDataRequest_5GC_NB_r16_IEs.cqi-NPDCCH-r16");
         if (v.cqi_npdcch_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_NPDCCH_NB_r14(b, &val.*);
         }
     }
@@ -73,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCEarlyDataRequest_5GC_NB_r16_
     if (v.late_non_critical_extension != null) {
         b.setPath("RRCEarlyDataRequest_5GC_NB_r16_IEs.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -123,5 +128,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCEarlyDataRequest_5GC_NB_
 
 pub fn validateImpl(v: *const RRCEarlyDataRequest_5GC_NB_r16_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

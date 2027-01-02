@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MAC_MainConfig_Phr_Config_Setup_PeriodicPHR_Timer = enum(i64) { sf10 = 0, sf20 = 1, sf50 = 2, sf100 = 3, sf200 = 4, sf500 = 5, sf1000 = 6, infinity = 7, };
-pub const MAC_MainConfig_Phr_Config_Setup_ProhibitPHR_Timer = enum(i64) { sf0 = 0, sf10 = 1, sf20 = 2, sf50 = 3, sf100 = 4, sf200 = 5, sf500 = 6, sf1000 = 7, };
-pub const MAC_MainConfig_Phr_Config_Setup_Dl_PathlossChange = enum(i64) { db1 = 0, db3 = 1, db6 = 2, infinity = 3, };
 
 // MAC_MainConfig_Phr_Config_Setup is a SEQUENCE type
 pub const MAC_MainConfig_Phr_Config_Setup = struct {
-    periodic_phr_timer: MAC_MainConfig_Phr_Config_Setup_PeriodicPHR_Timer = @as(MAC_MainConfig_Phr_Config_Setup_PeriodicPHR_Timer, .sf10),
-    prohibit_phr_timer: MAC_MainConfig_Phr_Config_Setup_ProhibitPHR_Timer = @as(MAC_MainConfig_Phr_Config_Setup_ProhibitPHR_Timer, .sf0),
-    dl_pathloss_change: MAC_MainConfig_Phr_Config_Setup_Dl_PathlossChange = @as(MAC_MainConfig_Phr_Config_Setup_Dl_PathlossChange, .db1),
+    pub const PeriodicPHR_TimerEnum = enum(i64) { sf10 = 0, sf20 = 1, sf50 = 2, sf100 = 3, sf200 = 4, sf500 = 5, sf1000 = 6, infinity = 7, };
+    pub const ProhibitPHR_TimerEnum = enum(i64) { sf0 = 0, sf10 = 1, sf20 = 2, sf50 = 3, sf100 = 4, sf200 = 5, sf500 = 6, sf1000 = 7, };
+    pub const Dl_PathlossChangeEnum = enum(i64) { db1 = 0, db3 = 1, db6 = 2, infinity = 3, };
+    periodic_phr_timer: MAC_MainConfig_Phr_Config_Setup.PeriodicPHR_TimerEnum = .sf10,
+    prohibit_phr_timer: MAC_MainConfig_Phr_Config_Setup.ProhibitPHR_TimerEnum = .sf0,
+    dl_pathloss_change: MAC_MainConfig_Phr_Config_Setup.Dl_PathlossChangeEnum = .db1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const MAC_MainConfig_Phr_Config_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -79,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig_Phr_Config_S
 
 pub fn validateImpl(v: *const MAC_MainConfig_Phr_Config_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

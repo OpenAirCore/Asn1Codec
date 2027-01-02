@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SRS_PeriodicityAndOffset is a CHOICE type
 pub const SRS_PeriodicityAndOffset = union(enum) {
@@ -51,37 +50,22 @@ pub const SRS_PeriodicityAndOffset = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SRS_PeriodicityAndOffsetVariantIndex(v: *const SRS_PeriodicityAndOffset) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .sl1 => 0,
-        .sl2 => 1,
-        .sl4 => 2,
-        .sl5 => 3,
-        .sl8 => 4,
-        .sl10 => 5,
-        .sl16 => 6,
-        .sl20 => 7,
-        .sl32 => 8,
-        .sl40 => 9,
-        .sl64 => 10,
-        .sl80 => 11,
-        .sl160 => 12,
-        .sl320 => 13,
-        .sl640 => 14,
-        .sl1280 => 15,
-        .sl2560 => 16,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_PeriodicityAndOffset) runtime.Error!void {
     b.setPath("SRS_PeriodicityAndOffset");
@@ -94,115 +78,99 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_PeriodicityAndOffset) runti
             return;
         },
         .sl2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl2");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1);
+            try b.encodeConstrainedInt(payload, 0, 1);
             return;
         },
         .sl4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl4");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 3);
+            try b.encodeConstrainedInt(payload, 0, 3);
             return;
         },
         .sl5 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl5");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 4);
+            try b.encodeConstrainedInt(payload, 0, 4);
             return;
         },
         .sl8 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl8");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 7);
+            try b.encodeConstrainedInt(payload, 0, 7);
             return;
         },
         .sl10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl10");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 9);
+            try b.encodeConstrainedInt(payload, 0, 9);
             return;
         },
         .sl16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl16");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 15);
+            try b.encodeConstrainedInt(payload, 0, 15);
             return;
         },
         .sl20 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl20");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try b.encodeConstrainedInt(payload, 0, 19);
             return;
         },
         .sl32 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl32");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 31);
+            try b.encodeConstrainedInt(payload, 0, 31);
             return;
         },
         .sl40 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(9, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl40");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try b.encodeConstrainedInt(payload, 0, 39);
             return;
         },
         .sl64 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(10, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl64");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 63);
+            try b.encodeConstrainedInt(payload, 0, 63);
             return;
         },
         .sl80 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(11, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl80");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try b.encodeConstrainedInt(payload, 0, 79);
             return;
         },
         .sl160 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(12, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl160");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try b.encodeConstrainedInt(payload, 0, 159);
             return;
         },
         .sl320 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(13, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl320");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 319);
+            try b.encodeConstrainedInt(payload, 0, 319);
             return;
         },
         .sl640 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(14, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl640");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
         .sl1280 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(15, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl1280");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1279);
+            try b.encodeConstrainedInt(payload, 0, 1279);
             return;
         },
         .sl2560 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(16, 17);
             b.setPath("SRS_PeriodicityAndOffset.sl2560");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 2559);
+            try b.encodeConstrainedInt(payload, 0, 2559);
             return;
         },
     }
@@ -221,99 +189,67 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_PeriodicityAndOffset {
         },
         1 => {
             b.setPath("SRS_PeriodicityAndOffset.sl2");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1);
-            return .{ .sl2 = _val };
+            return .{ .sl2 = try b.decodeConstrainedInt(0, 1) };
         },
         2 => {
             b.setPath("SRS_PeriodicityAndOffset.sl4");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 3);
-            return .{ .sl4 = _val };
+            return .{ .sl4 = try b.decodeConstrainedInt(0, 3) };
         },
         3 => {
             b.setPath("SRS_PeriodicityAndOffset.sl5");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 4);
-            return .{ .sl5 = _val };
+            return .{ .sl5 = try b.decodeConstrainedInt(0, 4) };
         },
         4 => {
             b.setPath("SRS_PeriodicityAndOffset.sl8");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 7);
-            return .{ .sl8 = _val };
+            return .{ .sl8 = try b.decodeConstrainedInt(0, 7) };
         },
         5 => {
             b.setPath("SRS_PeriodicityAndOffset.sl10");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 9);
-            return .{ .sl10 = _val };
+            return .{ .sl10 = try b.decodeConstrainedInt(0, 9) };
         },
         6 => {
             b.setPath("SRS_PeriodicityAndOffset.sl16");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 15);
-            return .{ .sl16 = _val };
+            return .{ .sl16 = try b.decodeConstrainedInt(0, 15) };
         },
         7 => {
             b.setPath("SRS_PeriodicityAndOffset.sl20");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 19);
-            return .{ .sl20 = _val };
+            return .{ .sl20 = try b.decodeConstrainedInt(0, 19) };
         },
         8 => {
             b.setPath("SRS_PeriodicityAndOffset.sl32");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 31);
-            return .{ .sl32 = _val };
+            return .{ .sl32 = try b.decodeConstrainedInt(0, 31) };
         },
         9 => {
             b.setPath("SRS_PeriodicityAndOffset.sl40");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 39);
-            return .{ .sl40 = _val };
+            return .{ .sl40 = try b.decodeConstrainedInt(0, 39) };
         },
         10 => {
             b.setPath("SRS_PeriodicityAndOffset.sl64");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 63);
-            return .{ .sl64 = _val };
+            return .{ .sl64 = try b.decodeConstrainedInt(0, 63) };
         },
         11 => {
             b.setPath("SRS_PeriodicityAndOffset.sl80");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 79);
-            return .{ .sl80 = _val };
+            return .{ .sl80 = try b.decodeConstrainedInt(0, 79) };
         },
         12 => {
             b.setPath("SRS_PeriodicityAndOffset.sl160");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 159);
-            return .{ .sl160 = _val };
+            return .{ .sl160 = try b.decodeConstrainedInt(0, 159) };
         },
         13 => {
             b.setPath("SRS_PeriodicityAndOffset.sl320");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 319);
-            return .{ .sl320 = _val };
+            return .{ .sl320 = try b.decodeConstrainedInt(0, 319) };
         },
         14 => {
             b.setPath("SRS_PeriodicityAndOffset.sl640");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .sl640 = _val };
+            return .{ .sl640 = try b.decodeConstrainedInt(0, 639) };
         },
         15 => {
             b.setPath("SRS_PeriodicityAndOffset.sl1280");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1279);
-            return .{ .sl1280 = _val };
+            return .{ .sl1280 = try b.decodeConstrainedInt(0, 1279) };
         },
         16 => {
             b.setPath("SRS_PeriodicityAndOffset.sl2560");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 2559);
-            return .{ .sl2560 = _val };
+            return .{ .sl2560 = try b.decodeConstrainedInt(0, 2559) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

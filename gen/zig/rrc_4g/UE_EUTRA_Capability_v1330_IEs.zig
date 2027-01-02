@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_EUTRA_Capability_v1330_IEs_Ue_CE_NeedULGaps_r13 = enum(i64) { true = 0, };
-
 // UE_EUTRA_Capability_v1330_IEs is a SEQUENCE type
 pub const UE_EUTRA_Capability_v1330_IEs = struct {
+    pub const Ue_CE_NeedULGaps_r13Enum = enum(i64) { true = 0, };
     ue_category_dl_v1330: ?i64 = null,
     phy_layer_parameters_v1330: ?root.PhyLayerParameters_v1330 = null,
-    ue_ce_need_ul_gaps_r13: ?UE_EUTRA_Capability_v1330_IEs_Ue_CE_NeedULGaps_r13 = null,
+    ue_ce_need_ul_gaps_r13: ?UE_EUTRA_Capability_v1330_IEs.Ue_CE_NeedULGaps_r13Enum = null,
     non_critical_extension: ?root.UE_EUTRA_Capability_v1340_IEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +38,18 @@ pub const UE_EUTRA_Capability_v1330_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,21 +64,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1330_IEs) 
     if (v.ue_category_dl_v1330 != null) {
         b.setPath("UE_EUTRA_Capability_v1330_IEs.ue-CategoryDL-v1330");
         if (v.ue_category_dl_v1330) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 18, 19);
+            try b.encodeConstrainedInt(val.*, 18, 19);
         }
     }
     if (v.phy_layer_parameters_v1330 != null) {
         b.setPath("UE_EUTRA_Capability_v1330_IEs.phyLayerParameters-v1330");
         if (v.phy_layer_parameters_v1330) |*val| {
-            runtime.ignore(val);
             try internal.encode_PhyLayerParameters_v1330(b, &val.*);
         }
     }
     if (v.ue_ce_need_ul_gaps_r13 != null) {
         b.setPath("UE_EUTRA_Capability_v1330_IEs.ue-CE-NeedULGaps-r13");
         if (v.ue_ce_need_ul_gaps_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_651: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_651, 1);
         }
@@ -79,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1330_IEs) 
     if (v.non_critical_extension != null) {
         b.setPath("UE_EUTRA_Capability_v1330_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_EUTRA_Capability_v1340_IEs(b, &val.*);
         }
     }
@@ -124,5 +127,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_Capability_v1330_I
 
 pub fn validateImpl(v: *const UE_EUTRA_Capability_v1330_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

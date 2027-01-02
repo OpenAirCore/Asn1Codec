@@ -37,10 +37,18 @@ pub const Data_Forwarding_Information_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const Data_Forwarding_Information_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Data_Forwarding_Information_ExtIEs) runtime.Error!void {
     b.setPath("Data_Forwarding_Information_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Data_Forwarding_Information_Ext
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DataForwardingtoNG_RANQoSFlowInformationList(child, payload);
+            try internal.encode_DataForwardingtoNG_RANQoSFlowInformationList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Data_Forwarding_Information_Ext
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSetbasedHandlingIndicator(child, payload);
+            try internal.encode_PDUSetbasedHandlingIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Data_Forwarding_Information
     var v: Data_Forwarding_Information_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_DataForwardingtoNG_RANQoSFlowInformationList => {
             b.setPath("Data_Forwarding_Information_ExtIEs.extension.DataForwardingtoNG_RANQoSFlowInformationList");
@@ -93,11 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Data_Forwarding_Information
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DataForwardingtoNG_RANQoSFlowInformationList = undefined;
-            val_tmp = try internal.decode_DataForwardingtoNG_RANQoSFlowInformationList(child);
-            const ptr = try b.create(root.DataForwardingtoNG_RANQoSFlowInformationList);
-            ptr.* = val_tmp;
-            v.extension = .{ .data_forwardingto_ng_ran_qo_s_flow_information_list = ptr };
+            v.extension = .{ .data_forwardingto_ng_ran_qo_s_flow_information_list = try internal.decode_DataForwardingtoNG_RANQoSFlowInformationList(child) };
         },
         root.ProtocolIEID_id_PDUSetbasedHandlingIndicator => {
             b.setPath("Data_Forwarding_Information_ExtIEs.extension.PDUSetbasedHandlingIndicator");
@@ -105,11 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Data_Forwarding_Information
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSetbasedHandlingIndicator = undefined;
-            val_tmp = try internal.decode_PDUSetbasedHandlingIndicator(child);
-            const ptr = try b.create(root.PDUSetbasedHandlingIndicator);
-            ptr.* = val_tmp;
-            v.extension = .{ .pdu_setbased_handling_indicator = ptr };
+            v.extension = .{ .pdu_setbased_handling_indicator = try internal.decode_PDUSetbasedHandlingIndicator(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -123,7 +123,7 @@ pub fn validateImpl(v: *const Data_Forwarding_Information_ExtIEs) runtime.Error!
         root.ProtocolIEID_id_DataForwardingtoNG_RANQoSFlowInformationList => {
             switch (v.extension) {
                 .data_forwardingto_ng_ran_qo_s_flow_information_list => |payload| {
-                    internal.validate_DataForwardingtoNG_RANQoSFlowInformationList(payload) catch return error.ConstraintViolation;
+                    internal.validate_DataForwardingtoNG_RANQoSFlowInformationList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -133,7 +133,7 @@ pub fn validateImpl(v: *const Data_Forwarding_Information_ExtIEs) runtime.Error!
         root.ProtocolIEID_id_PDUSetbasedHandlingIndicator => {
             switch (v.extension) {
                 .pdu_setbased_handling_indicator => |payload| {
-                    internal.validate_PDUSetbasedHandlingIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSetbasedHandlingIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

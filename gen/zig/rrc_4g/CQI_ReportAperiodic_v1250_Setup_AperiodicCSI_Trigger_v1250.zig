@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CQI_ReportAperiodic_v1250_Setup_AperiodicCSI_Trigger_v1250_Trigger_SubframeSetIndicator_r12 = enum(i64) { s1 = 0, s2 = 1, };
 
 // CQI_ReportAperiodic_v1250_Setup_AperiodicCSI_Trigger_v1250 is a SEQUENCE type
 pub const CQI_ReportAperiodic_v1250_Setup_AperiodicCSI_Trigger_v1250 = struct {
-    trigger_subframe_set_indicator_r12: CQI_ReportAperiodic_v1250_Setup_AperiodicCSI_Trigger_v1250_Trigger_SubframeSetIndicator_r12 = @as(CQI_ReportAperiodic_v1250_Setup_AperiodicCSI_Trigger_v1250_Trigger_SubframeSetIndicator_r12, .s1),
+    pub const Trigger_SubframeSetIndicator_r12Enum = enum(i64) { s1 = 0, s2 = 1, };
+    trigger_subframe_set_indicator_r12: CQI_ReportAperiodic_v1250_Setup_AperiodicCSI_Trigger_v1250.Trigger_SubframeSetIndicator_r12Enum = .s1,
     trigger1_subframe_set_indicator_r12: runtime.BitString = .{},
     trigger2_subframe_set_indicator_r12: runtime.BitString = .{},
 
@@ -38,10 +36,18 @@ pub const CQI_ReportAperiodic_v1250_Setup_AperiodicCSI_Trigger_v1250 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -75,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportAperiodic_v1250_S
 
 pub fn validateImpl(v: *const CQI_ReportAperiodic_v1250_Setup_AperiodicCSI_Trigger_v1250) runtime.Error!void {
     _ = v;
-    return;
 }

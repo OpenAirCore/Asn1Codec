@@ -5,20 +5,19 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const LTE_NeighCellsCRS_AssistInfo_r17_NeighCarrierBandwidthDL_r17 = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, spare2 = 6, spare1 = 7, };
-pub const LTE_NeighCellsCRS_AssistInfo_r17_NeighCRS_muting_r17 = enum(i64) { enabled = 0, };
-pub const LTE_NeighCellsCRS_AssistInfo_r17_NeighNrofCRS_Ports_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
-pub const LTE_NeighCellsCRS_AssistInfo_r17_NeighV_Shift_r17 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, };
-
 // LTE_NeighCellsCRS_AssistInfo_r17 is a SEQUENCE type
 pub const LTE_NeighCellsCRS_AssistInfo_r17 = struct {
-    neigh_carrier_bandwidth_dl_r17: ?LTE_NeighCellsCRS_AssistInfo_r17_NeighCarrierBandwidthDL_r17 = null,
+    pub const NeighCarrierBandwidthDL_r17Enum = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, spare2 = 6, spare1 = 7, };
+    pub const NeighCRS_muting_r17Enum = enum(i64) { enabled = 0, };
+    pub const NeighNrofCRS_Ports_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+    pub const NeighV_Shift_r17Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, };
+    neigh_carrier_bandwidth_dl_r17: ?LTE_NeighCellsCRS_AssistInfo_r17.NeighCarrierBandwidthDL_r17Enum = null,
     neigh_carrier_freq_dl_r17: ?i64 = null,
     neigh_cell_id_r17: ?root.EUTRA_PhysCellId = null,
-    neigh_crs_muting_r17: ?LTE_NeighCellsCRS_AssistInfo_r17_NeighCRS_muting_r17 = null,
+    neigh_crs_muting_r17: ?LTE_NeighCellsCRS_AssistInfo_r17.NeighCRS_muting_r17Enum = null,
     neigh_mbsfn_subframe_config_list_r17: ?root.EUTRA_MBSFN_SubframeConfigList = null,
-    neigh_nrof_crs_ports_r17: ?LTE_NeighCellsCRS_AssistInfo_r17_NeighNrofCRS_Ports_r17 = null,
-    neigh_v_shift_r17: ?LTE_NeighCellsCRS_AssistInfo_r17_NeighV_Shift_r17 = null,
+    neigh_nrof_crs_ports_r17: ?LTE_NeighCellsCRS_AssistInfo_r17.NeighNrofCRS_Ports_r17Enum = null,
+    neigh_v_shift_r17: ?LTE_NeighCellsCRS_AssistInfo_r17.NeighV_Shift_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -45,10 +44,18 @@ pub const LTE_NeighCellsCRS_AssistInfo_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTE_NeighCellsCRS_AssistInfo_r1
     if (v.neigh_carrier_bandwidth_dl_r17 != null) {
         b.setPath("LTE_NeighCellsCRS_AssistInfo_r17.neighCarrierBandwidthDL-r17");
         if (v.neigh_carrier_bandwidth_dl_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_294: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_294, 8);
         }
@@ -74,21 +80,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTE_NeighCellsCRS_AssistInfo_r1
     if (v.neigh_carrier_freq_dl_r17 != null) {
         b.setPath("LTE_NeighCellsCRS_AssistInfo_r17.neighCarrierFreqDL-r17");
         if (v.neigh_carrier_freq_dl_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 16383);
+            try b.encodeConstrainedInt(val.*, 0, 16383);
         }
     }
     if (v.neigh_cell_id_r17 != null) {
         b.setPath("LTE_NeighCellsCRS_AssistInfo_r17.neighCellId-r17");
         if (v.neigh_cell_id_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_EUTRA_PhysCellId(b, &val.*);
         }
     }
     if (v.neigh_crs_muting_r17 != null) {
         b.setPath("LTE_NeighCellsCRS_AssistInfo_r17.neighCRS-muting-r17");
         if (v.neigh_crs_muting_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_295: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_295, 1);
         }
@@ -96,14 +99,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTE_NeighCellsCRS_AssistInfo_r1
     if (v.neigh_mbsfn_subframe_config_list_r17 != null) {
         b.setPath("LTE_NeighCellsCRS_AssistInfo_r17.neighMBSFN-SubframeConfigList-r17");
         if (v.neigh_mbsfn_subframe_config_list_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_EUTRA_MBSFN_SubframeConfigList(b, &val.*);
         }
     }
     if (v.neigh_nrof_crs_ports_r17 != null) {
         b.setPath("LTE_NeighCellsCRS_AssistInfo_r17.neighNrofCRS-Ports-r17");
         if (v.neigh_nrof_crs_ports_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_296: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_296, 3);
         }
@@ -111,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTE_NeighCellsCRS_AssistInfo_r1
     if (v.neigh_v_shift_r17 != null) {
         b.setPath("LTE_NeighCellsCRS_AssistInfo_r17.neighV-Shift-r17");
         if (v.neigh_v_shift_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_297: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_297, 6);
         }
@@ -178,5 +178,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTE_NeighCellsCRS_AssistInf
 
 pub fn validateImpl(v: *const LTE_NeighCellsCRS_AssistInfo_r17) runtime.Error!void {
     _ = v;
-    return;
 }

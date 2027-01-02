@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17 is a SEQUENCE type
 pub const MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17 = struct {
@@ -38,10 +37,18 @@ pub const MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,15 +57,15 @@ pub const MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17) runtime.Error!void {
     b.setPath("MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17");
     b.setPath("MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17.maxNumPeriodicSRS-r17");
-    try b.encodeConstrainedInt(@as(i64, v.max_num_periodic_srs_r17), 1, 8);
+    try b.encodeConstrainedInt(v.max_num_periodic_srs_r17, 1, 8);
     b.setPath("MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17.maxNumAperiodicSRS-r17");
-    try b.encodeConstrainedInt(@as(i64, v.max_num_aperiodic_srs_r17), 1, 8);
+    try b.encodeConstrainedInt(v.max_num_aperiodic_srs_r17, 1, 8);
     b.setPath("MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17.maxNumSP-SRS-r17");
-    try b.encodeConstrainedInt(@as(i64, v.max_num_sp_srs_r17), 0, 8);
+    try b.encodeConstrainedInt(v.max_num_sp_srs_r17, 0, 8);
     b.setPath("MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17.numSRS-ResourcePerCC-r17");
-    try b.encodeConstrainedInt(@as(i64, v.num_srs_resource_per_cc_r17), 1, 16);
+    try b.encodeConstrainedInt(v.num_srs_resource_per_cc_r17, 1, 16);
     b.setPath("MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17.numSRS-ResourceNonCodebook-r17");
-    try b.encodeConstrainedInt(@as(i64, v.num_srs_resource_non_codebook_r17), 1, 2);
+    try b.encodeConstrainedInt(v.num_srs_resource_non_codebook_r17, 1, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17 {
@@ -82,5 +89,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_MTRP
 
 pub fn validateImpl(v: *const MIMO_ParametersPerBand_MTRP_PUSCH_CSI_RS_r17) runtime.Error!void {
     _ = v;
-    return;
 }

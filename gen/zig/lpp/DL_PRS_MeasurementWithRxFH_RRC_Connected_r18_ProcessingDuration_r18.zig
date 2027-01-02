@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18_ProcessingPRS_SymbolsDurationN3_r18 = enum(i64) { ms_dot125 = 0, ms_dot25 = 1, ms_dot5 = 2, ms1 = 3, ms2 = 4, ms4 = 5, ms6 = 6, ms8 = 7, ms12 = 8, ms16 = 9, ms20 = 10, ms25 = 11, ms30 = 12, ms32 = 13, ms35 = 14, ms40 = 15, ms45 = 16, ms50 = 17, };
-pub const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18_ProcessingDurationT3_r18 = enum(i64) { ms8 = 0, ms16 = 1, ms20 = 2, ms30 = 3, ms40 = 4, ms80 = 5, ms160 = 6, ms320 = 7, ms640 = 8, ms1280 = 9, };
 
 // DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18 is a SEQUENCE type
 pub const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18 = struct {
-    processing_prs_symbols_duration_n3_r18: DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18_ProcessingPRS_SymbolsDurationN3_r18 = @as(DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18_ProcessingPRS_SymbolsDurationN3_r18, .ms_dot125),
-    processing_duration_t3_r18: DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18_ProcessingDurationT3_r18 = @as(DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18_ProcessingDurationT3_r18, .ms8),
+    pub const ProcessingPRS_SymbolsDurationN3_r18Enum = enum(i64) { ms_dot125 = 0, ms_dot25 = 1, ms_dot5 = 2, ms1 = 3, ms2 = 4, ms4 = 5, ms6 = 6, ms8 = 7, ms12 = 8, ms16 = 9, ms20 = 10, ms25 = 11, ms30 = 12, ms32 = 13, ms35 = 14, ms40 = 15, ms45 = 16, ms50 = 17, };
+    pub const ProcessingDurationT3_r18Enum = enum(i64) { ms8 = 0, ms16 = 1, ms20 = 2, ms30 = 3, ms40 = 4, ms80 = 5, ms160 = 6, ms320 = 7, ms640 = 8, ms1280 = 9, };
+    processing_prs_symbols_duration_n3_r18: DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18.ProcessingPRS_SymbolsDurationN3_r18Enum = .ms_dot125,
+    processing_duration_t3_r18: DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18.ProcessingDurationT3_r18Enum = .ms8,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18 = 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,5 +78,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_PRS_MeasurementWithRxFH_
 
 pub fn validateImpl(v: *const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18) runtime.Error!void {
     _ = v;
-    return;
 }

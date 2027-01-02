@@ -41,22 +41,22 @@ pub const CellChangeOrder_TargetRAT_Type = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CellChangeOrder_TargetRAT_TypeVariantIndex(v: *const CellChangeOrder_TargetRAT_Type) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .geran => 0,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellChangeOrder_TargetRAT_Type) runtime.Error!void {
     b.setPath("CellChangeOrder_TargetRAT_Type");
@@ -69,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellChangeOrder_TargetRAT_Type)
             return;
         },
         .geran => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 1);
             b.setPath("CellChangeOrder_TargetRAT_Type.geran");
@@ -93,8 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellChangeOrder_TargetRAT_T
     switch (idx) {
         0 => {
             b.setPath("CellChangeOrder_TargetRAT_Type.geran");
-            var _val: root.CellChangeOrder_TargetRAT_Type_Geran = undefined;
-            _val = try internal.decode_CellChangeOrder_TargetRAT_Type_Geran(b);
+            const _val = try internal.decode_CellChangeOrder_TargetRAT_Type_Geran(b);
             const _ptr = try b.create(root.CellChangeOrder_TargetRAT_Type_Geran);
             _ptr.* = _val;
             return .{ .geran = _ptr };

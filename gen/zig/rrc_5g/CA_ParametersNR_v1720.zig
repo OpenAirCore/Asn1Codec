@@ -5,35 +5,34 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CA_ParametersNR_v1720_ParallelTxSRS_PUCCH_PUSCH_intraBand_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1720_ParallelTxPRACH_SRS_PUCCH_PUSCH_intraBand_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1720_Ack_NACK_FeedbackForMulticast_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1720_Ptp_Retx_Multicast_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1720_Nack_OnlyFeedbackForMulticast_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1720_Nack_OnlyFeedbackSpecificResourceForMulticast_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1720_Ack_NACK_FeedbackForSPS_Multicast_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1720_Ptp_Retx_SPS_Multicast_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1720_HigherPowerLimit_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1720_ParallelTxMsgA_SRS_PUCCH_PUSCH_intraBand_r17 = enum(i64) { supported = 0, };
-
 // CA_ParametersNR_v1720 is a SEQUENCE type
 pub const CA_ParametersNR_v1720 = struct {
-    parallel_tx_srs_pucch_pusch_intra_band_r17: ?CA_ParametersNR_v1720_ParallelTxSRS_PUCCH_PUSCH_intraBand_r17 = null,
-    parallel_tx_prach_srs_pucch_pusch_intra_band_r17: ?CA_ParametersNR_v1720_ParallelTxPRACH_SRS_PUCCH_PUSCH_intraBand_r17 = null,
+    pub const ParallelTxSRS_PUCCH_PUSCH_intraBand_r17Enum = enum(i64) { supported = 0, };
+    pub const ParallelTxPRACH_SRS_PUCCH_PUSCH_intraBand_r17Enum = enum(i64) { supported = 0, };
+    pub const Ack_NACK_FeedbackForMulticast_r17Enum = enum(i64) { supported = 0, };
+    pub const Ptp_Retx_Multicast_r17Enum = enum(i64) { supported = 0, };
+    pub const Nack_OnlyFeedbackForMulticast_r17Enum = enum(i64) { supported = 0, };
+    pub const Nack_OnlyFeedbackSpecificResourceForMulticast_r17Enum = enum(i64) { supported = 0, };
+    pub const Ack_NACK_FeedbackForSPS_Multicast_r17Enum = enum(i64) { supported = 0, };
+    pub const Ptp_Retx_SPS_Multicast_r17Enum = enum(i64) { supported = 0, };
+    pub const HigherPowerLimit_r17Enum = enum(i64) { supported = 0, };
+    pub const ParallelTxMsgA_SRS_PUCCH_PUSCH_intraBand_r17Enum = enum(i64) { supported = 0, };
+    parallel_tx_srs_pucch_pusch_intra_band_r17: ?CA_ParametersNR_v1720.ParallelTxSRS_PUCCH_PUSCH_intraBand_r17Enum = null,
+    parallel_tx_prach_srs_pucch_pusch_intra_band_r17: ?CA_ParametersNR_v1720.ParallelTxPRACH_SRS_PUCCH_PUSCH_intraBand_r17Enum = null,
     semi_static_pucch_cell_switch_single_group_r17: ?root.CA_ParametersNR_v1720_SemiStaticPUCCH_CellSwitchSingleGroup_r17 = null,
     semi_static_pucch_cell_switch_two_groups_r17: ?[]root.TwoPUCCH_Grp_Configurations_r17 = null,
     dynamic_pucch_cell_switch_same_length_single_group_r17: ?root.CA_ParametersNR_v1720_DynamicPUCCH_CellSwitchSameLengthSingleGroup_r17 = null,
     dynamic_pucch_cell_switch_diff_length_single_group_r17: ?root.CA_ParametersNR_v1720_DynamicPUCCH_CellSwitchDiffLengthSingleGroup_r17 = null,
     dynamic_pucch_cell_switch_same_length_two_groups_r17: ?[]root.TwoPUCCH_Grp_Configurations_r17 = null,
     dynamic_pucch_cell_switch_diff_length_two_groups_r17: ?[]root.TwoPUCCH_Grp_Configurations_r17 = null,
-    ack_nack_feedback_for_multicast_r17: ?CA_ParametersNR_v1720_Ack_NACK_FeedbackForMulticast_r17 = null,
-    ptp_retx_multicast_r17: ?CA_ParametersNR_v1720_Ptp_Retx_Multicast_r17 = null,
-    nack_only_feedback_for_multicast_r17: ?CA_ParametersNR_v1720_Nack_OnlyFeedbackForMulticast_r17 = null,
-    nack_only_feedback_specific_resource_for_multicast_r17: ?CA_ParametersNR_v1720_Nack_OnlyFeedbackSpecificResourceForMulticast_r17 = null,
-    ack_nack_feedback_for_sps_multicast_r17: ?CA_ParametersNR_v1720_Ack_NACK_FeedbackForSPS_Multicast_r17 = null,
-    ptp_retx_sps_multicast_r17: ?CA_ParametersNR_v1720_Ptp_Retx_SPS_Multicast_r17 = null,
-    higher_power_limit_r17: ?CA_ParametersNR_v1720_HigherPowerLimit_r17 = null,
-    parallel_tx_msg_a_srs_pucch_pusch_intra_band_r17: ?CA_ParametersNR_v1720_ParallelTxMsgA_SRS_PUCCH_PUSCH_intraBand_r17 = null,
+    ack_nack_feedback_for_multicast_r17: ?CA_ParametersNR_v1720.Ack_NACK_FeedbackForMulticast_r17Enum = null,
+    ptp_retx_multicast_r17: ?CA_ParametersNR_v1720.Ptp_Retx_Multicast_r17Enum = null,
+    nack_only_feedback_for_multicast_r17: ?CA_ParametersNR_v1720.Nack_OnlyFeedbackForMulticast_r17Enum = null,
+    nack_only_feedback_specific_resource_for_multicast_r17: ?CA_ParametersNR_v1720.Nack_OnlyFeedbackSpecificResourceForMulticast_r17Enum = null,
+    ack_nack_feedback_for_sps_multicast_r17: ?CA_ParametersNR_v1720.Ack_NACK_FeedbackForSPS_Multicast_r17Enum = null,
+    ptp_retx_sps_multicast_r17: ?CA_ParametersNR_v1720.Ptp_Retx_SPS_Multicast_r17Enum = null,
+    higher_power_limit_r17: ?CA_ParametersNR_v1720.HigherPowerLimit_r17Enum = null,
+    parallel_tx_msg_a_srs_pucch_pusch_intra_band_r17: ?CA_ParametersNR_v1720.ParallelTxMsgA_SRS_PUCCH_PUSCH_intraBand_r17Enum = null,
     pdcch_monitoring_ca_r17: ?i64 = null,
     pdcch_blind_detection_mcg_scg_list_r17: ?[]root.PDCCH_BlindDetectionMCG_SCG_r17 = null,
     pdcch_blind_detection_mixed_list1_r17: ?[]root.PDCCH_BlindDetectionMixed_r17 = null,
@@ -65,10 +64,18 @@ pub const CA_ParametersNR_v1720 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -100,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1720) runtime.
     if (v.parallel_tx_srs_pucch_pusch_intra_band_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.parallelTxSRS-PUCCH-PUSCH-intraBand-r17");
         if (v.parallel_tx_srs_pucch_pusch_intra_band_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_776: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_776, 1);
         }
@@ -108,7 +114,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1720) runtime.
     if (v.parallel_tx_prach_srs_pucch_pusch_intra_band_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.parallelTxPRACH-SRS-PUCCH-PUSCH-intraBand-r17");
         if (v.parallel_tx_prach_srs_pucch_pusch_intra_band_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_777: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_777, 1);
         }
@@ -116,49 +121,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1720) runtime.
     if (v.semi_static_pucch_cell_switch_single_group_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.semiStaticPUCCH-CellSwitchSingleGroup-r17");
         if (v.semi_static_pucch_cell_switch_single_group_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CA_ParametersNR_v1720_SemiStaticPUCCH_CellSwitchSingleGroup_r17(b, &val.*);
         }
     }
     if (v.semi_static_pucch_cell_switch_two_groups_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.semiStaticPUCCH-CellSwitchTwoGroups-r17");
         if (v.semi_static_pucch_cell_switch_two_groups_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.TwoPUCCH_Grp_Configurations_r17, val.*, 1, 16, false, internal.encode_TwoPUCCH_Grp_Configurations_r17);
         }
     }
     if (v.dynamic_pucch_cell_switch_same_length_single_group_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.dynamicPUCCH-CellSwitchSameLengthSingleGroup-r17");
         if (v.dynamic_pucch_cell_switch_same_length_single_group_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CA_ParametersNR_v1720_DynamicPUCCH_CellSwitchSameLengthSingleGroup_r17(b, &val.*);
         }
     }
     if (v.dynamic_pucch_cell_switch_diff_length_single_group_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.dynamicPUCCH-CellSwitchDiffLengthSingleGroup-r17");
         if (v.dynamic_pucch_cell_switch_diff_length_single_group_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CA_ParametersNR_v1720_DynamicPUCCH_CellSwitchDiffLengthSingleGroup_r17(b, &val.*);
         }
     }
     if (v.dynamic_pucch_cell_switch_same_length_two_groups_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.dynamicPUCCH-CellSwitchSameLengthTwoGroups-r17");
         if (v.dynamic_pucch_cell_switch_same_length_two_groups_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.TwoPUCCH_Grp_Configurations_r17, val.*, 1, 16, false, internal.encode_TwoPUCCH_Grp_Configurations_r17);
         }
     }
     if (v.dynamic_pucch_cell_switch_diff_length_two_groups_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.dynamicPUCCH-CellSwitchDiffLengthTwoGroups-r17");
         if (v.dynamic_pucch_cell_switch_diff_length_two_groups_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.TwoPUCCH_Grp_Configurations_r17, val.*, 1, 16, false, internal.encode_TwoPUCCH_Grp_Configurations_r17);
         }
     }
     if (v.ack_nack_feedback_for_multicast_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.ack-NACK-FeedbackForMulticast-r17");
         if (v.ack_nack_feedback_for_multicast_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_778: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_778, 1);
         }
@@ -166,7 +164,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1720) runtime.
     if (v.ptp_retx_multicast_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.ptp-Retx-Multicast-r17");
         if (v.ptp_retx_multicast_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_779: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_779, 1);
         }
@@ -174,7 +171,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1720) runtime.
     if (v.nack_only_feedback_for_multicast_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.nack-OnlyFeedbackForMulticast-r17");
         if (v.nack_only_feedback_for_multicast_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_780: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_780, 1);
         }
@@ -182,7 +178,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1720) runtime.
     if (v.nack_only_feedback_specific_resource_for_multicast_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.nack-OnlyFeedbackSpecificResourceForMulticast-r17");
         if (v.nack_only_feedback_specific_resource_for_multicast_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_781: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_781, 1);
         }
@@ -190,7 +185,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1720) runtime.
     if (v.ack_nack_feedback_for_sps_multicast_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.ack-NACK-FeedbackForSPS-Multicast-r17");
         if (v.ack_nack_feedback_for_sps_multicast_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_782: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_782, 1);
         }
@@ -198,7 +192,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1720) runtime.
     if (v.ptp_retx_sps_multicast_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.ptp-Retx-SPS-Multicast-r17");
         if (v.ptp_retx_sps_multicast_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_783: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_783, 1);
         }
@@ -206,7 +199,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1720) runtime.
     if (v.higher_power_limit_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.higherPowerLimit-r17");
         if (v.higher_power_limit_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_784: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_784, 1);
         }
@@ -214,7 +206,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1720) runtime.
     if (v.parallel_tx_msg_a_srs_pucch_pusch_intra_band_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.parallelTxMsgA-SRS-PUCCH-PUSCH-intraBand-r17");
         if (v.parallel_tx_msg_a_srs_pucch_pusch_intra_band_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_785: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_785, 1);
         }
@@ -222,35 +213,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1720) runtime.
     if (v.pdcch_monitoring_ca_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.pdcch-MonitoringCA-r17");
         if (v.pdcch_monitoring_ca_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 4, 16);
+            try b.encodeConstrainedInt(val.*, 4, 16);
         }
     }
     if (v.pdcch_blind_detection_mcg_scg_list_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.pdcch-BlindDetectionMCG-SCG-List-r17");
         if (v.pdcch_blind_detection_mcg_scg_list_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PDCCH_BlindDetectionMCG_SCG_r17, val.*, 1, 16, false, internal.encode_PDCCH_BlindDetectionMCG_SCG_r17);
         }
     }
     if (v.pdcch_blind_detection_mixed_list1_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.pdcch-BlindDetectionMixedList1-r17");
         if (v.pdcch_blind_detection_mixed_list1_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PDCCH_BlindDetectionMixed_r17, val.*, 1, 16, false, internal.encode_PDCCH_BlindDetectionMixed_r17);
         }
     }
     if (v.pdcch_blind_detection_mixed_list2_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.pdcch-BlindDetectionMixedList2-r17");
         if (v.pdcch_blind_detection_mixed_list2_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PDCCH_BlindDetectionMixed_r17, val.*, 1, 16, false, internal.encode_PDCCH_BlindDetectionMixed_r17);
         }
     }
     if (v.pdcch_blind_detection_mixed_list3_r17 != null) {
         b.setPath("CA_ParametersNR_v1720.pdcch-BlindDetectionMixedList3-r17");
         if (v.pdcch_blind_detection_mixed_list3_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PDCCH_BlindDetectionMixed1_r17, val.*, 1, 16, false, internal.encode_PDCCH_BlindDetectionMixed1_r17);
         }
     }
@@ -414,5 +400,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR_v1720 {
 
 pub fn validateImpl(v: *const CA_ParametersNR_v1720) runtime.Error!void {
     _ = v;
-    return;
 }

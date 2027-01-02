@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MIMO_ParametersPerBand_SpatialRelations_v1640_MaxNumberConfiguredSpatialRelations_v1640 = enum(i64) { n96 = 0, n128 = 1, n160 = 2, n192 = 3, n224 = 4, n256 = 5, n288 = 6, n320 = 7, };
 
 // MIMO_ParametersPerBand_SpatialRelations_v1640 is a SEQUENCE type
 pub const MIMO_ParametersPerBand_SpatialRelations_v1640 = struct {
-    max_number_configured_spatial_relations_v1640: MIMO_ParametersPerBand_SpatialRelations_v1640_MaxNumberConfiguredSpatialRelations_v1640 = @as(MIMO_ParametersPerBand_SpatialRelations_v1640_MaxNumberConfiguredSpatialRelations_v1640, .n96),
+    pub const MaxNumberConfiguredSpatialRelations_v1640Enum = enum(i64) { n96 = 0, n128 = 1, n160 = 2, n192 = 3, n224 = 4, n256 = 5, n288 = 6, n320 = 7, };
+    max_number_configured_spatial_relations_v1640: MIMO_ParametersPerBand_SpatialRelations_v1640.MaxNumberConfiguredSpatialRelations_v1640Enum = .n96,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const MIMO_ParametersPerBand_SpatialRelations_v1640 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,5 +71,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_Spat
 
 pub fn validateImpl(v: *const MIMO_ParametersPerBand_SpatialRelations_v1640) runtime.Error!void {
     _ = v;
-    return;
 }

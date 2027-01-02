@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const DLDedicatedMessageSegment_r16_IEs_Rrc_MessageSegmentType_r16 = enum(i64) { not_last_segment = 0, last_segment = 1, };
 
 // DLDedicatedMessageSegment_r16_IEs is a SEQUENCE type
 pub const DLDedicatedMessageSegment_r16_IEs = struct {
+    pub const Rrc_MessageSegmentType_r16Enum = enum(i64) { not_last_segment = 0, last_segment = 1, };
     segment_number_r16: i64 = 0,
     rrc_message_segment_container_r16: []u8 = &.{},
-    rrc_message_segment_type_r16: DLDedicatedMessageSegment_r16_IEs_Rrc_MessageSegmentType_r16 = @as(DLDedicatedMessageSegment_r16_IEs_Rrc_MessageSegmentType_r16, .not_last_segment),
+    rrc_message_segment_type_r16: DLDedicatedMessageSegment_r16_IEs.Rrc_MessageSegmentType_r16Enum = .not_last_segment,
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
@@ -41,10 +39,18 @@ pub const DLDedicatedMessageSegment_r16_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,7 +61,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDedicatedMessageSegment_r16_I
     try b.encodeBoolean(v.late_non_critical_extension != null);
     try b.encodeBoolean(v.non_critical_extension_trailing_raw != null);
     b.setPath("DLDedicatedMessageSegment_r16_IEs.segmentNumber-r16");
-    try b.encodeConstrainedInt(@as(i64, v.segment_number_r16), 0, 4);
+    try b.encodeConstrainedInt(v.segment_number_r16, 0, 4);
     b.setPath("DLDedicatedMessageSegment_r16_IEs.rrc-MessageSegmentContainer-r16");
     try b.encodeOctetString(v.rrc_message_segment_container_r16, 0, -1);
     b.setPath("DLDedicatedMessageSegment_r16_IEs.rrc-MessageSegmentType-r16");
@@ -64,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDedicatedMessageSegment_r16_I
     if (v.late_non_critical_extension != null) {
         b.setPath("DLDedicatedMessageSegment_r16_IEs.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -107,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLDedicatedMessageSegment_r
 
 pub fn validateImpl(v: *const DLDedicatedMessageSegment_r16_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

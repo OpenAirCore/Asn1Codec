@@ -5,30 +5,29 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const Multi_RTT_MeasCapabilityPerBand_r17_SupportOfDL_PRS_FirstPathRSRP_r17 = enum(i64) { supported = 0, };
-pub const Multi_RTT_MeasCapabilityPerBand_r17_Dl_PRS_MeasRRC_Inactive_r17 = enum(i64) { supported = 0, };
-pub const Multi_RTT_MeasCapabilityPerBand_r17_SupportOfDL_PRS_BWA_RRC_Connected_r18 = enum(i64) { supported = 0, };
-pub const Multi_RTT_MeasCapabilityPerBand_r17_SupportOfDL_PRS_BWA_RRC_Inactive_r18 = enum(i64) { supported = 0, };
-pub const Multi_RTT_MeasCapabilityPerBand_r17_Nr_NTN_MeasAndReport_r18 = enum(i64) { supported = 0, };
-pub const Multi_RTT_MeasCapabilityPerBand_r17_Nr_DL_PRS_RSCP_RRC_Connected_r18 = enum(i64) { supported = 0, };
-pub const Multi_RTT_MeasCapabilityPerBand_r17_Nr_DL_PRS_RSCP_RRC_Inactive_r18 = enum(i64) { supported = 0, };
-pub const Multi_RTT_MeasCapabilityPerBand_r17_AssocSingleRx_Tx_WithUpToNsampleRSCP_r18 = enum(i64) { supported = 0, };
-pub const Multi_RTT_MeasCapabilityPerBand_r17_SupportOfSymbolTimeStampForRSCP_r18 = enum(i64) { supported = 0, };
-pub const Multi_RTT_MeasCapabilityPerBand_r17_SupportOfFinerTimingReportGranularityForPRS_Meas_r18 = enum(i64) { minus1 = 0, minus2 = 1, minus3 = 2, minus4 = 3, minus5 = 4, minus6 = 5, };
-
 // Multi_RTT_MeasCapabilityPerBand_r17 is a SEQUENCE type
 pub const Multi_RTT_MeasCapabilityPerBand_r17 = struct {
+    pub const SupportOfDL_PRS_FirstPathRSRP_r17Enum = enum(i64) { supported = 0, };
+    pub const Dl_PRS_MeasRRC_Inactive_r17Enum = enum(i64) { supported = 0, };
+    pub const SupportOfDL_PRS_BWA_RRC_Connected_r18Enum = enum(i64) { supported = 0, };
+    pub const SupportOfDL_PRS_BWA_RRC_Inactive_r18Enum = enum(i64) { supported = 0, };
+    pub const Nr_NTN_MeasAndReport_r18Enum = enum(i64) { supported = 0, };
+    pub const Nr_DL_PRS_RSCP_RRC_Connected_r18Enum = enum(i64) { supported = 0, };
+    pub const Nr_DL_PRS_RSCP_RRC_Inactive_r18Enum = enum(i64) { supported = 0, };
+    pub const AssocSingleRx_Tx_WithUpToNsampleRSCP_r18Enum = enum(i64) { supported = 0, };
+    pub const SupportOfSymbolTimeStampForRSCP_r18Enum = enum(i64) { supported = 0, };
+    pub const SupportOfFinerTimingReportGranularityForPRS_Meas_r18Enum = enum(i64) { minus1 = 0, minus2 = 1, minus3 = 2, minus4 = 3, minus5 = 4, minus6 = 5, };
     freq_band_indicator_nr_r17: root.FreqBandIndicatorNR_r16 = 0,
-    support_of_dl_prs_first_path_rsrp_r17: ?Multi_RTT_MeasCapabilityPerBand_r17_SupportOfDL_PRS_FirstPathRSRP_r17 = null,
-    dl_prs_meas_rrc_inactive_r17: ?Multi_RTT_MeasCapabilityPerBand_r17_Dl_PRS_MeasRRC_Inactive_r17 = null,
-    support_of_dl_prs_bwa_rrc_connected_r18: ?Multi_RTT_MeasCapabilityPerBand_r17_SupportOfDL_PRS_BWA_RRC_Connected_r18 = null,
-    support_of_dl_prs_bwa_rrc_inactive_r18: ?Multi_RTT_MeasCapabilityPerBand_r17_SupportOfDL_PRS_BWA_RRC_Inactive_r18 = null,
-    nr_ntn_meas_and_report_r18: ?Multi_RTT_MeasCapabilityPerBand_r17_Nr_NTN_MeasAndReport_r18 = null,
-    nr_dl_prs_rscp_rrc_connected_r18: ?Multi_RTT_MeasCapabilityPerBand_r17_Nr_DL_PRS_RSCP_RRC_Connected_r18 = null,
-    nr_dl_prs_rscp_rrc_inactive_r18: ?Multi_RTT_MeasCapabilityPerBand_r17_Nr_DL_PRS_RSCP_RRC_Inactive_r18 = null,
-    assoc_single_rx_tx_with_up_to_nsample_rscp_r18: ?Multi_RTT_MeasCapabilityPerBand_r17_AssocSingleRx_Tx_WithUpToNsampleRSCP_r18 = null,
-    support_of_symbol_time_stamp_for_rscp_r18: ?Multi_RTT_MeasCapabilityPerBand_r17_SupportOfSymbolTimeStampForRSCP_r18 = null,
-    support_of_finer_timing_report_granularity_for_prs_meas_r18: ?Multi_RTT_MeasCapabilityPerBand_r17_SupportOfFinerTimingReportGranularityForPRS_Meas_r18 = null,
+    support_of_dl_prs_first_path_rsrp_r17: ?Multi_RTT_MeasCapabilityPerBand_r17.SupportOfDL_PRS_FirstPathRSRP_r17Enum = null,
+    dl_prs_meas_rrc_inactive_r17: ?Multi_RTT_MeasCapabilityPerBand_r17.Dl_PRS_MeasRRC_Inactive_r17Enum = null,
+    support_of_dl_prs_bwa_rrc_connected_r18: ?Multi_RTT_MeasCapabilityPerBand_r17.SupportOfDL_PRS_BWA_RRC_Connected_r18Enum = null,
+    support_of_dl_prs_bwa_rrc_inactive_r18: ?Multi_RTT_MeasCapabilityPerBand_r17.SupportOfDL_PRS_BWA_RRC_Inactive_r18Enum = null,
+    nr_ntn_meas_and_report_r18: ?Multi_RTT_MeasCapabilityPerBand_r17.Nr_NTN_MeasAndReport_r18Enum = null,
+    nr_dl_prs_rscp_rrc_connected_r18: ?Multi_RTT_MeasCapabilityPerBand_r17.Nr_DL_PRS_RSCP_RRC_Connected_r18Enum = null,
+    nr_dl_prs_rscp_rrc_inactive_r18: ?Multi_RTT_MeasCapabilityPerBand_r17.Nr_DL_PRS_RSCP_RRC_Inactive_r18Enum = null,
+    assoc_single_rx_tx_with_up_to_nsample_rscp_r18: ?Multi_RTT_MeasCapabilityPerBand_r17.AssocSingleRx_Tx_WithUpToNsampleRSCP_r18Enum = null,
+    support_of_symbol_time_stamp_for_rscp_r18: ?Multi_RTT_MeasCapabilityPerBand_r17.SupportOfSymbolTimeStampForRSCP_r18Enum = null,
+    support_of_finer_timing_report_granularity_for_prs_meas_r18: ?Multi_RTT_MeasCapabilityPerBand_r17.SupportOfFinerTimingReportGranularityForPRS_Meas_r18Enum = null,
     support_of_measurements_in_time_window_r18: ?runtime.BitString = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -59,10 +58,18 @@ pub const Multi_RTT_MeasCapabilityPerBand_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -88,7 +95,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Multi_RTT_MeasCapabilityPerBand
     if (v.support_of_dl_prs_first_path_rsrp_r17 != null) {
         b.setPath("Multi_RTT_MeasCapabilityPerBand_r17.supportOfDL-PRS-FirstPathRSRP-r17");
         if (v.support_of_dl_prs_first_path_rsrp_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_714: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_714, 1);
         }
@@ -96,7 +102,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Multi_RTT_MeasCapabilityPerBand
     if (v.dl_prs_meas_rrc_inactive_r17 != null) {
         b.setPath("Multi_RTT_MeasCapabilityPerBand_r17.dl-PRS-MeasRRC-Inactive-r17");
         if (v.dl_prs_meas_rrc_inactive_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_715: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_715, 1);
         }
@@ -105,7 +110,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Multi_RTT_MeasCapabilityPerBand
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -113,8 +120,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Multi_RTT_MeasCapabilityPerBand
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -135,7 +140,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Multi_RTT_MeasCapabilityPerBand
             if (v.support_of_dl_prs_bwa_rrc_connected_r18 != null) {
                 group_payload_0.setPath("Multi_RTT_MeasCapabilityPerBand_r17.supportOfDL-PRS-BWA-RRC-Connected-r18");
                 if (v.support_of_dl_prs_bwa_rrc_connected_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_716: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_716, 1);
                 }
@@ -143,7 +147,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Multi_RTT_MeasCapabilityPerBand
             if (v.support_of_dl_prs_bwa_rrc_inactive_r18 != null) {
                 group_payload_0.setPath("Multi_RTT_MeasCapabilityPerBand_r17.supportOfDL-PRS-BWA-RRC-Inactive-r18");
                 if (v.support_of_dl_prs_bwa_rrc_inactive_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_717: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_717, 1);
                 }
@@ -151,7 +154,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Multi_RTT_MeasCapabilityPerBand
             if (v.nr_ntn_meas_and_report_r18 != null) {
                 group_payload_0.setPath("Multi_RTT_MeasCapabilityPerBand_r17.nr-NTN-MeasAndReport-r18");
                 if (v.nr_ntn_meas_and_report_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_718: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_718, 1);
                 }
@@ -159,7 +161,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Multi_RTT_MeasCapabilityPerBand
             if (v.nr_dl_prs_rscp_rrc_connected_r18 != null) {
                 group_payload_0.setPath("Multi_RTT_MeasCapabilityPerBand_r17.nr-DL-PRS-RSCP-RRC-Connected-r18");
                 if (v.nr_dl_prs_rscp_rrc_connected_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_719: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_719, 1);
                 }
@@ -167,7 +168,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Multi_RTT_MeasCapabilityPerBand
             if (v.nr_dl_prs_rscp_rrc_inactive_r18 != null) {
                 group_payload_0.setPath("Multi_RTT_MeasCapabilityPerBand_r17.nr-DL-PRS-RSCP-RRC-Inactive-r18");
                 if (v.nr_dl_prs_rscp_rrc_inactive_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_720: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_720, 1);
                 }
@@ -175,7 +175,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Multi_RTT_MeasCapabilityPerBand
             if (v.assoc_single_rx_tx_with_up_to_nsample_rscp_r18 != null) {
                 group_payload_0.setPath("Multi_RTT_MeasCapabilityPerBand_r17.assocSingleRx-Tx-WithUpToNsampleRSCP-r18");
                 if (v.assoc_single_rx_tx_with_up_to_nsample_rscp_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_721: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_721, 1);
                 }
@@ -183,7 +182,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Multi_RTT_MeasCapabilityPerBand
             if (v.support_of_symbol_time_stamp_for_rscp_r18 != null) {
                 group_payload_0.setPath("Multi_RTT_MeasCapabilityPerBand_r17.supportOfSymbolTimeStampForRSCP-r18");
                 if (v.support_of_symbol_time_stamp_for_rscp_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_722: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_722, 1);
                 }
@@ -191,7 +189,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Multi_RTT_MeasCapabilityPerBand
             if (v.support_of_finer_timing_report_granularity_for_prs_meas_r18 != null) {
                 group_payload_0.setPath("Multi_RTT_MeasCapabilityPerBand_r17.supportOfFinerTimingReportGranularityForPRS-Meas-r18");
                 if (v.support_of_finer_timing_report_granularity_for_prs_meas_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_723: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_723, 6);
                 }
@@ -199,7 +196,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Multi_RTT_MeasCapabilityPerBand
             if (v.support_of_measurements_in_time_window_r18 != null) {
                 group_payload_0.setPath("Multi_RTT_MeasCapabilityPerBand_r17.supportOfMeasurementsInTimeWindow-r18");
                 if (v.support_of_measurements_in_time_window_r18) |*val| {
-                    runtime.ignore(val);
                     try group_payload_0.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 8);
                 }
             }
@@ -262,7 +258,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Multi_RTT_MeasCapabilityPer
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -350,5 +346,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Multi_RTT_MeasCapabilityPer
 
 pub fn validateImpl(v: *const Multi_RTT_MeasCapabilityPerBand_r17) runtime.Error!void {
     _ = v;
-    return;
 }

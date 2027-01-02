@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CauseRadioNetwork is an ENUMERATED type
 pub const CauseRadioNetwork = enum(i64) {
@@ -77,46 +75,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseRadioNetwork {
         const _raw = std.math.add(i64, 36, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 35);
-    return switch (_raw) {
-        0 => .unspecified,
-        1 => .tx2relocoverall_expiry,
-        2 => .successful_handover,
-        3 => .release_due_to_eutran_generated_reason,
-        4 => .handover_cancelled,
-        5 => .partial_handover,
-        6 => .ho_failure_in_target_epc_e_nb_or_target_system,
-        7 => .ho_target_not_allowed,
-        8 => .ts1relocoverall_expiry,
-        9 => .ts1relocprep_expiry,
-        10 => .cell_not_available,
-        11 => .unknown_target_id,
-        12 => .no_radio_resources_available_in_target_cell,
-        13 => .unknown_mme_ue_s1ap_id,
-        14 => .unknown_enb_ue_s1ap_id,
-        15 => .unknown_pair_ue_s1ap_id,
-        16 => .handover_desirable_for_radio_reason,
-        17 => .time_critical_handover,
-        18 => .resource_optimisation_handover,
-        19 => .reduce_load_in_serving_cell,
-        20 => .user_inactivity,
-        21 => .radio_connection_with_ue_lost,
-        22 => .load_balancing_tau_required,
-        23 => .cs_fallback_triggered,
-        24 => .ue_not_available_for_ps_service,
-        25 => .radio_resources_not_available,
-        26 => .failure_in_radio_interface_procedure,
-        27 => .invalid_qos_combination,
-        28 => .interrat_redirection,
-        29 => .interaction_with_other_procedure,
-        30 => .unknown_e_rab_id,
-        31 => .multiple_e_rab_id_instances,
-        32 => .encryption_and_or_integrity_protection_algorithms_not_supported,
-        33 => .s1_intra_system_handover_triggered,
-        34 => .s1_inter_system_handover_triggered,
-        35 => .x2_handover_triggered,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 35));
 }
 
 pub fn validateImpl(v: *const CauseRadioNetwork) runtime.Error!void { _ = v; }

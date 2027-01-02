@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BandCombination_PowerClass_v1530 = enum(i64) { pc2 = 0, };
-
 // BandCombination is a SEQUENCE type
 pub const BandCombination = struct {
+    pub const PowerClass_v1530Enum = enum(i64) { pc2 = 0, };
     band_list: []root.BandParameters = &.{},
     feature_set_combination: root.FeatureSetCombinationId = 0,
     ca_parameters_eutra: ?root.CA_ParametersEUTRA = null,
     ca_parameters_nr: ?root.CA_ParametersNR = null,
     mrdc_parameters: ?root.MRDC_Parameters = null,
     supported_bandwidth_combination_set: ?runtime.BitString = null,
-    power_class_v1530: ?BandCombination_PowerClass_v1530 = null,
+    power_class_v1530: ?BandCombination.PowerClass_v1530Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const BandCombination = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,35 +72,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombination) runtime.Error!
     if (v.ca_parameters_eutra != null) {
         b.setPath("BandCombination.ca-ParametersEUTRA");
         if (v.ca_parameters_eutra) |*val| {
-            runtime.ignore(val);
             try internal.encode_CA_ParametersEUTRA(b, &val.*);
         }
     }
     if (v.ca_parameters_nr != null) {
         b.setPath("BandCombination.ca-ParametersNR");
         if (v.ca_parameters_nr) |*val| {
-            runtime.ignore(val);
             try internal.encode_CA_ParametersNR(b, &val.*);
         }
     }
     if (v.mrdc_parameters != null) {
         b.setPath("BandCombination.mrdc-Parameters");
         if (v.mrdc_parameters) |*val| {
-            runtime.ignore(val);
             try internal.encode_MRDC_Parameters(b, &val.*);
         }
     }
     if (v.supported_bandwidth_combination_set != null) {
         b.setPath("BandCombination.supportedBandwidthCombinationSet");
         if (v.supported_bandwidth_combination_set) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 32);
         }
     }
     if (v.power_class_v1530 != null) {
         b.setPath("BandCombination.powerClass-v1530");
         if (v.power_class_v1530) |*val| {
-            runtime.ignore(val);
             const _enum_int_719: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_719, 1);
         }
@@ -150,5 +152,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombination {
 
 pub fn validateImpl(v: *const BandCombination) runtime.Error!void {
     _ = v;
-    return;
 }

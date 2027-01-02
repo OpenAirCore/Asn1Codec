@@ -8,11 +8,11 @@ const internal = @import("_internal.zig");
 // CellSwitchNotification_IEsValue is a CHOICE type for CellSwitchNotification_IEs values
 pub const CellSwitchNotification_IEsValue = union(enum) {
     none: void,
-    ng_ra_nnode_ue_xn_apid: *root.NG_RANnodeUEXnAPID,
+    ng_ra_nnode_ue_xn_apid: root.NG_RANnodeUEXnAPID,
     target_cgi: *root.Target_CGI,
     ltm_cell_switch_information: *root.LTMCellSwitchInformation,
-    ltmue_association_information_list: *root.LTMUEAssociationInformation_List,
-    cell_switch_ta_information_list: *root.CellSwitchTAInformation_List,
+    ltmue_association_information_list: root.LTMUEAssociationInformation_List,
+    cell_switch_ta_information_list: root.CellSwitchTAInformation_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +39,18 @@ pub const CellSwitchNotification_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellSwitchNotification_IEsValue
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .target_cgi => |payload| {
             try internal.encode_Target_CGI(b, payload);
@@ -71,10 +79,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellSwitchNotification_IEsValue
             try internal.encode_LTMCellSwitchInformation(b, payload);
         },
         .ltmue_association_information_list => |payload| {
-            try internal.encode_LTMUEAssociationInformation_List(b, payload);
+            try internal.encode_LTMUEAssociationInformation_List(b, &payload);
         },
         .cell_switch_ta_information_list => |payload| {
-            try internal.encode_CellSwitchTAInformation_List(b, payload);
+            try internal.encode_CellSwitchTAInformation_List(b, &payload);
         },
     }
 }
@@ -86,44 +94,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSwitchNotification_IEsV
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            return .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            return .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Target_CGI = undefined;
-            val_tmp = try internal.decode_Target_CGI(b);
             const ptr = try b.create(root.Target_CGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Target_CGI(b);
             return .{ .target_cgi = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMCellSwitchInformation = undefined;
-            val_tmp = try internal.decode_LTMCellSwitchInformation(b);
             const ptr = try b.create(root.LTMCellSwitchInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMCellSwitchInformation(b);
             return .{ .ltm_cell_switch_information = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMUEAssociationInformation_List = undefined;
-            val_tmp = try internal.decode_LTMUEAssociationInformation_List(b);
-            const ptr = try b.create(root.LTMUEAssociationInformation_List);
-            ptr.* = val_tmp;
-            return .{ .ltmue_association_information_list = ptr };
+            return .{ .ltmue_association_information_list = try internal.decode_LTMUEAssociationInformation_List(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CellSwitchTAInformation_List = undefined;
-            val_tmp = try internal.decode_CellSwitchTAInformation_List(b);
-            const ptr = try b.create(root.CellSwitchTAInformation_List);
-            ptr.* = val_tmp;
-            return .{ .cell_switch_ta_information_list = ptr };
+            return .{ .cell_switch_ta_information_list = try internal.decode_CellSwitchTAInformation_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

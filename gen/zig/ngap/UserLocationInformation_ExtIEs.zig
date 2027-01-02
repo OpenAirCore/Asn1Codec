@@ -37,10 +37,18 @@ pub const UserLocationInformation_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const UserLocationInformation_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UserLocationInformation_ExtIEs) runtime.Error!void {
     b.setPath("UserLocationInformation_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -94,7 +102,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UserLocationInformation_Ext
     var v: UserLocationInformation_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_UserLocationInformationTNGF => {
             b.setPath("UserLocationInformation_ExtIEs.value.UserLocationInformationTNGF");
@@ -102,10 +110,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UserLocationInformation_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UserLocationInformationTNGF = undefined;
-            val_tmp = try internal.decode_UserLocationInformationTNGF(child);
             const ptr = try b.create(root.UserLocationInformationTNGF);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UserLocationInformationTNGF(child);
             v.value = .{ .user_location_information_tngf = ptr };
         },
         root.ProtocolIEID_id_UserLocationInformationTWIF => {
@@ -114,10 +120,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UserLocationInformation_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UserLocationInformationTWIF = undefined;
-            val_tmp = try internal.decode_UserLocationInformationTWIF(child);
             const ptr = try b.create(root.UserLocationInformationTWIF);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UserLocationInformationTWIF(child);
             v.value = .{ .user_location_information_twif = ptr };
         },
         root.ProtocolIEID_id_UserLocationInformationW_AGF => {
@@ -126,10 +130,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UserLocationInformation_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UserLocationInformationW_AGF = undefined;
-            val_tmp = try internal.decode_UserLocationInformationW_AGF(child);
             const ptr = try b.create(root.UserLocationInformationW_AGF);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UserLocationInformationW_AGF(child);
             v.value = .{ .user_location_information_w_agf = ptr };
         },
         else => {

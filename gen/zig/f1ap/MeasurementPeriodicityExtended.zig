@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MeasurementPeriodicityExtended is an ENUMERATED type
 pub const MeasurementPeriodicityExtended = enum(i64) {
@@ -41,19 +39,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementPeriodicityExten
         const _raw = std.math.add(i64, 9, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 8);
-    return switch (_raw) {
-        0 => .ms160,
-        1 => .ms320,
-        2 => .ms1280,
-        3 => .ms2560,
-        4 => .ms61440,
-        5 => .ms81920,
-        6 => .ms368640,
-        7 => .ms737280,
-        8 => .ms1843200,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 8));
 }
 
 pub fn validateImpl(v: *const MeasurementPeriodicityExtended) runtime.Error!void { _ = v; }

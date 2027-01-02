@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const FeatureSetDownlinkPerCC_v1720_MaxModulationOrderForMulticastDataRateCalculation_r17 = enum(i64) { qam64 = 0, qam256 = 1, qam1024 = 2, };
-pub const FeatureSetDownlinkPerCC_v1720_Fdm_BroadcastUnicast_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlinkPerCC_v1720_Fdm_MulticastUnicast_r17 = enum(i64) { supported = 0, };
 
 // FeatureSetDownlinkPerCC_v1720 is a SEQUENCE type
 pub const FeatureSetDownlinkPerCC_v1720 = struct {
-    max_modulation_order_for_multicast_data_rate_calculation_r17: ?FeatureSetDownlinkPerCC_v1720_MaxModulationOrderForMulticastDataRateCalculation_r17 = null,
-    fdm_broadcast_unicast_r17: ?FeatureSetDownlinkPerCC_v1720_Fdm_BroadcastUnicast_r17 = null,
-    fdm_multicast_unicast_r17: ?FeatureSetDownlinkPerCC_v1720_Fdm_MulticastUnicast_r17 = null,
+    pub const MaxModulationOrderForMulticastDataRateCalculation_r17Enum = enum(i64) { qam64 = 0, qam256 = 1, qam1024 = 2, };
+    pub const Fdm_BroadcastUnicast_r17Enum = enum(i64) { supported = 0, };
+    pub const Fdm_MulticastUnicast_r17Enum = enum(i64) { supported = 0, };
+    max_modulation_order_for_multicast_data_rate_calculation_r17: ?FeatureSetDownlinkPerCC_v1720.MaxModulationOrderForMulticastDataRateCalculation_r17Enum = null,
+    fdm_broadcast_unicast_r17: ?FeatureSetDownlinkPerCC_v1720.Fdm_BroadcastUnicast_r17Enum = null,
+    fdm_multicast_unicast_r17: ?FeatureSetDownlinkPerCC_v1720.Fdm_MulticastUnicast_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const FeatureSetDownlinkPerCC_v1720 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlinkPerCC_v1720) 
     if (v.max_modulation_order_for_multicast_data_rate_calculation_r17 != null) {
         b.setPath("FeatureSetDownlinkPerCC_v1720.maxModulationOrderForMulticastDataRateCalculation-r17");
         if (v.max_modulation_order_for_multicast_data_rate_calculation_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_872: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_872, 3);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlinkPerCC_v1720) 
     if (v.fdm_broadcast_unicast_r17 != null) {
         b.setPath("FeatureSetDownlinkPerCC_v1720.fdm-BroadcastUnicast-r17");
         if (v.fdm_broadcast_unicast_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_873: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_873, 1);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlinkPerCC_v1720) 
     if (v.fdm_multicast_unicast_r17 != null) {
         b.setPath("FeatureSetDownlinkPerCC_v1720.fdm-MulticastUnicast-r17");
         if (v.fdm_multicast_unicast_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_874: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_874, 1);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDownlinkPerCC_v17
 
 pub fn validateImpl(v: *const FeatureSetDownlinkPerCC_v1720) runtime.Error!void {
     _ = v;
-    return;
 }

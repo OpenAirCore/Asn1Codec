@@ -37,10 +37,18 @@ pub const UEContextReleaseCommandIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const UEContextReleaseCommandIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEs) runtime.Error!void {
     b.setPath("UEContextReleaseCommandIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_UE_F1AP_ID(child, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_DU_UE_F1AP_ID(child, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RRCContainer(child, payload);
+            try internal.encode_RRCContainer(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SRBID(child, payload);
+            try internal.encode_SRBID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ExecuteDuplication(child, payload);
+            try internal.encode_ExecuteDuplication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RRCDeliveryStatusRequest(child, payload);
+            try internal.encode_RRCDeliveryStatusRequest(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TargetCellList(child, payload);
+            try internal.encode_TargetCellList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +142,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PosContextRevIndication(child, payload);
+            try internal.encode_PosContextRevIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CG_SDTKeptIndicator(child, payload);
+            try internal.encode_CG_SDTKeptIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -152,7 +160,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_LTMCells_ToBeReleased_List(child, payload);
+            try internal.encode_LTMCells_ToBeReleased_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DLLBTFailureInformationRequest(child, payload);
+            try internal.encode_DLLBTFailureInformationRequest(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -175,7 +183,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
     var v: UEContextReleaseCommandIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_gNB_CU_UE_F1AP_ID => {
             b.setPath("UEContextReleaseCommandIEs.value.GNB_CU_UE_F1AP_ID");
@@ -183,11 +191,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_ue_f1_ap_id = ptr };
+            v.value = .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_gNB_DU_UE_F1AP_ID => {
             b.setPath("UEContextReleaseCommandIEs.value.GNB_DU_UE_F1AP_ID");
@@ -195,11 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_du_ue_f1_ap_id = ptr };
+            v.value = .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_Cause => {
             b.setPath("UEContextReleaseCommandIEs.value.Cause");
@@ -207,10 +207,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(child);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(child);
             v.value = .{ .cause = ptr };
         },
         root.ProtocolIEID_id_RRCContainer => {
@@ -219,11 +217,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RRCContainer = undefined;
-            val_tmp = try internal.decode_RRCContainer(child);
-            const ptr = try b.create(root.RRCContainer);
-            ptr.* = val_tmp;
-            v.value = .{ .rrc_container = ptr };
+            v.value = .{ .rrc_container = try internal.decode_RRCContainer(child) };
         },
         root.ProtocolIEID_id_SRBID => {
             b.setPath("UEContextReleaseCommandIEs.value.SRBID");
@@ -231,11 +225,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRBID = undefined;
-            val_tmp = try internal.decode_SRBID(child);
-            const ptr = try b.create(root.SRBID);
-            ptr.* = val_tmp;
-            v.value = .{ .srbid = ptr };
+            v.value = .{ .srbid = try internal.decode_SRBID(child) };
         },
         root.ProtocolIEID_id_oldgNB_DU_UE_F1AP_ID => {
             b.setPath("UEContextReleaseCommandIEs.value.GNB_DU_UE_F1AP_ID");
@@ -243,11 +233,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_du_ue_f1_ap_id = ptr };
+            v.value = .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_ExecuteDuplication => {
             b.setPath("UEContextReleaseCommandIEs.value.ExecuteDuplication");
@@ -255,11 +241,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ExecuteDuplication = undefined;
-            val_tmp = try internal.decode_ExecuteDuplication(child);
-            const ptr = try b.create(root.ExecuteDuplication);
-            ptr.* = val_tmp;
-            v.value = .{ .execute_duplication = ptr };
+            v.value = .{ .execute_duplication = try internal.decode_ExecuteDuplication(child) };
         },
         root.ProtocolIEID_id_RRCDeliveryStatusRequest => {
             b.setPath("UEContextReleaseCommandIEs.value.RRCDeliveryStatusRequest");
@@ -267,11 +249,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RRCDeliveryStatusRequest = undefined;
-            val_tmp = try internal.decode_RRCDeliveryStatusRequest(child);
-            const ptr = try b.create(root.RRCDeliveryStatusRequest);
-            ptr.* = val_tmp;
-            v.value = .{ .rrc_delivery_status_request = ptr };
+            v.value = .{ .rrc_delivery_status_request = try internal.decode_RRCDeliveryStatusRequest(child) };
         },
         root.ProtocolIEID_id_targetCellsToCancel => {
             b.setPath("UEContextReleaseCommandIEs.value.TargetCellList");
@@ -279,11 +257,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TargetCellList = undefined;
-            val_tmp = try internal.decode_TargetCellList(child);
-            const ptr = try b.create(root.TargetCellList);
-            ptr.* = val_tmp;
-            v.value = .{ .target_cell_list = ptr };
+            v.value = .{ .target_cell_list = try internal.decode_TargetCellList(child) };
         },
         root.ProtocolIEID_id_PosContextRevIndication => {
             b.setPath("UEContextReleaseCommandIEs.value.PosContextRevIndication");
@@ -291,11 +265,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PosContextRevIndication = undefined;
-            val_tmp = try internal.decode_PosContextRevIndication(child);
-            const ptr = try b.create(root.PosContextRevIndication);
-            ptr.* = val_tmp;
-            v.value = .{ .pos_context_rev_indication = ptr };
+            v.value = .{ .pos_context_rev_indication = try internal.decode_PosContextRevIndication(child) };
         },
         root.ProtocolIEID_id_CG_SDTKeptIndicator => {
             b.setPath("UEContextReleaseCommandIEs.value.CG_SDTKeptIndicator");
@@ -303,11 +273,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CG_SDTKeptIndicator = undefined;
-            val_tmp = try internal.decode_CG_SDTKeptIndicator(child);
-            const ptr = try b.create(root.CG_SDTKeptIndicator);
-            ptr.* = val_tmp;
-            v.value = .{ .cg_sdt_kept_indicator = ptr };
+            v.value = .{ .cg_sdt_kept_indicator = try internal.decode_CG_SDTKeptIndicator(child) };
         },
         root.ProtocolIEID_id_LTMCells_ToBeReleased_List => {
             b.setPath("UEContextReleaseCommandIEs.value.LTMCells_ToBeReleased_List");
@@ -315,11 +281,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTMCells_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_LTMCells_ToBeReleased_List(child);
-            const ptr = try b.create(root.LTMCells_ToBeReleased_List);
-            ptr.* = val_tmp;
-            v.value = .{ .ltm_cells_to_be_released_list = ptr };
+            v.value = .{ .ltm_cells_to_be_released_list = try internal.decode_LTMCells_ToBeReleased_List(child) };
         },
         root.ProtocolIEID_id_DLLBTFailureInformationRequest => {
             b.setPath("UEContextReleaseCommandIEs.value.DLLBTFailureInformationRequest");
@@ -327,11 +289,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DLLBTFailureInformationRequest = undefined;
-            val_tmp = try internal.decode_DLLBTFailureInformationRequest(child);
-            const ptr = try b.create(root.DLLBTFailureInformationRequest);
-            ptr.* = val_tmp;
-            v.value = .{ .dllbt_failure_information_request = ptr };
+            v.value = .{ .dllbt_failure_information_request = try internal.decode_DLLBTFailureInformationRequest(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -345,7 +303,7 @@ pub fn validateImpl(v: *const UEContextReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_gNB_CU_UE_F1AP_ID => {
             switch (v.value) {
                 .gnb_cu_ue_f1_ap_id => |payload| {
-                    internal.validate_GNB_CU_UE_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_UE_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -355,7 +313,7 @@ pub fn validateImpl(v: *const UEContextReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_gNB_DU_UE_F1AP_ID => {
             switch (v.value) {
                 .gnb_du_ue_f1_ap_id => |payload| {
-                    internal.validate_GNB_DU_UE_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_DU_UE_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -375,7 +333,7 @@ pub fn validateImpl(v: *const UEContextReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_RRCContainer => {
             switch (v.value) {
                 .rrc_container => |payload| {
-                    internal.validate_RRCContainer(payload) catch return error.ConstraintViolation;
+                    internal.validate_RRCContainer(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -385,7 +343,7 @@ pub fn validateImpl(v: *const UEContextReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_SRBID => {
             switch (v.value) {
                 .srbid => |payload| {
-                    internal.validate_SRBID(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRBID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -395,7 +353,7 @@ pub fn validateImpl(v: *const UEContextReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_oldgNB_DU_UE_F1AP_ID => {
             switch (v.value) {
                 .gnb_du_ue_f1_ap_id => |payload| {
-                    internal.validate_GNB_DU_UE_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_DU_UE_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -405,7 +363,7 @@ pub fn validateImpl(v: *const UEContextReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_ExecuteDuplication => {
             switch (v.value) {
                 .execute_duplication => |payload| {
-                    internal.validate_ExecuteDuplication(payload) catch return error.ConstraintViolation;
+                    internal.validate_ExecuteDuplication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -415,7 +373,7 @@ pub fn validateImpl(v: *const UEContextReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_RRCDeliveryStatusRequest => {
             switch (v.value) {
                 .rrc_delivery_status_request => |payload| {
-                    internal.validate_RRCDeliveryStatusRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_RRCDeliveryStatusRequest(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -425,7 +383,7 @@ pub fn validateImpl(v: *const UEContextReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_targetCellsToCancel => {
             switch (v.value) {
                 .target_cell_list => |payload| {
-                    internal.validate_TargetCellList(payload) catch return error.ConstraintViolation;
+                    internal.validate_TargetCellList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -435,7 +393,7 @@ pub fn validateImpl(v: *const UEContextReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_PosContextRevIndication => {
             switch (v.value) {
                 .pos_context_rev_indication => |payload| {
-                    internal.validate_PosContextRevIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_PosContextRevIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -445,7 +403,7 @@ pub fn validateImpl(v: *const UEContextReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_CG_SDTKeptIndicator => {
             switch (v.value) {
                 .cg_sdt_kept_indicator => |payload| {
-                    internal.validate_CG_SDTKeptIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_CG_SDTKeptIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -455,7 +413,7 @@ pub fn validateImpl(v: *const UEContextReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_LTMCells_ToBeReleased_List => {
             switch (v.value) {
                 .ltm_cells_to_be_released_list => |payload| {
-                    internal.validate_LTMCells_ToBeReleased_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_LTMCells_ToBeReleased_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -465,7 +423,7 @@ pub fn validateImpl(v: *const UEContextReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_DLLBTFailureInformationRequest => {
             switch (v.value) {
                 .dllbt_failure_information_request => |payload| {
-                    internal.validate_DLLBTFailureInformationRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_DLLBTFailureInformationRequest(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

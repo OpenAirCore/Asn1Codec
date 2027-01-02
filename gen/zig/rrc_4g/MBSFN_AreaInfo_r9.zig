@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MBSFN_AreaInfo_r9_Non_MBSFNregionLength = enum(i64) { s1 = 0, s2 = 1, };
-pub const MBSFN_AreaInfo_r9_SubcarrierSpacingMBMS_r14 = enum(i64) { k_hz7dot5 = 0, k_hz1dot25 = 1, };
-
 // MBSFN_AreaInfo_r9 is a SEQUENCE type
 pub const MBSFN_AreaInfo_r9 = struct {
+    pub const Non_MBSFNregionLengthEnum = enum(i64) { s1 = 0, s2 = 1, };
+    pub const SubcarrierSpacingMBMS_r14Enum = enum(i64) { k_hz7dot5 = 0, k_hz1dot25 = 1, };
     mbsfn_area_id_r9: root.MBSFN_AreaId_r12 = 0,
-    non_mbsf_nregion_length: MBSFN_AreaInfo_r9_Non_MBSFNregionLength = @as(MBSFN_AreaInfo_r9_Non_MBSFNregionLength, .s1),
+    non_mbsf_nregion_length: MBSFN_AreaInfo_r9.Non_MBSFNregionLengthEnum = .s1,
     notification_indicator_r9: i64 = 0,
     mcch_config_r9: root.MBSFN_AreaInfo_r9_Mcch_Config_r9 = .{},
     mcch_config_r14: ?root.MBSFN_AreaInfo_r9_Mcch_Config_r14 = null,
-    subcarrier_spacing_mbms_r14: ?MBSFN_AreaInfo_r9_SubcarrierSpacingMBMS_r14 = null,
+    subcarrier_spacing_mbms_r14: ?MBSFN_AreaInfo_r9.SubcarrierSpacingMBMS_r14Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -45,10 +44,18 @@ pub const MBSFN_AreaInfo_r9 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,14 +73,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSFN_AreaInfo_r9) runtime.Erro
     const _enum_int_1258: i64 = @intFromEnum(v.non_mbsf_nregion_length);
     try b.encodeEnumerated(_enum_int_1258, 2);
     b.setPath("MBSFN_AreaInfo_r9.notificationIndicator-r9");
-    try b.encodeConstrainedInt(@as(i64, v.notification_indicator_r9), 0, 7);
+    try b.encodeConstrainedInt(v.notification_indicator_r9, 0, 7);
     b.setPath("MBSFN_AreaInfo_r9.mcch-Config-r9");
     try internal.encode_MBSFN_AreaInfo_r9_Mcch_Config_r9(b, &v.mcch_config_r9);
     if (has_extensions) {
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -81,8 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSFN_AreaInfo_r9) runtime.Erro
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -96,14 +103,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSFN_AreaInfo_r9) runtime.Erro
             if (v.mcch_config_r14 != null) {
                 group_payload_0.setPath("MBSFN_AreaInfo_r9.mcch-Config-r14");
                 if (v.mcch_config_r14) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MBSFN_AreaInfo_r9_Mcch_Config_r14(group_payload_0, &val.*);
                 }
             }
             if (v.subcarrier_spacing_mbms_r14 != null) {
                 group_payload_0.setPath("MBSFN_AreaInfo_r9.subcarrierSpacingMBMS-r14");
                 if (v.subcarrier_spacing_mbms_r14) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1259: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1259, 2);
                 }
@@ -152,7 +157,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFN_AreaInfo_r9 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -191,5 +196,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFN_AreaInfo_r9 {
 
 pub fn validateImpl(v: *const MBSFN_AreaInfo_r9) runtime.Error!void {
     _ = v;
-    return;
 }

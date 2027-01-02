@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NeighSatelliteInfo_IoT_TDD_v1900 is a SEQUENCE type
 pub const NeighSatelliteInfo_IoT_TDD_v1900 = struct {
@@ -34,10 +33,18 @@ pub const NeighSatelliteInfo_IoT_TDD_v1900 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,8 +56,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeighSatelliteInfo_IoT_TDD_v190
     if (v.k_mac_r19 != null) {
         b.setPath("NeighSatelliteInfo_IoT_TDD_v1900.k-Mac-r19");
         if (v.k_mac_r19) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 1024);
+            try b.encodeConstrainedInt(val.*, 1, 1024);
         }
     }
 }
@@ -73,5 +79,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeighSatelliteInfo_IoT_TDD_
 
 pub fn validateImpl(v: *const NeighSatelliteInfo_IoT_TDD_v1900) runtime.Error!void {
     _ = v;
-    return;
 }

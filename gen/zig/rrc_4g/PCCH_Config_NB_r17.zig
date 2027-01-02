@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PCCH_Config_NB_r17_Npdcch_NumRepetitionPaging_r17 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, };
-
 // PCCH_Config_NB_r17 is a SEQUENCE type
 pub const PCCH_Config_NB_r17 = struct {
+    pub const Npdcch_NumRepetitionPaging_r17Enum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, };
     cbp_index_r17: i64 = 0,
-    npdcch_num_repetition_paging_r17: PCCH_Config_NB_r17_Npdcch_NumRepetitionPaging_r17 = @as(PCCH_Config_NB_r17_Npdcch_NumRepetitionPaging_r17, .r1),
+    npdcch_num_repetition_paging_r17: PCCH_Config_NB_r17.Npdcch_NumRepetitionPaging_r17Enum = .r1,
     paging_weight_r17: root.PagingWeight_NB_r14 = @as(root.PagingWeight_NB_r14, .w1),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -41,10 +40,18 @@ pub const PCCH_Config_NB_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +63,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PCCH_Config_NB_r17) runtime.Err
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.paging_weight_r17 != @as(root.PagingWeight_NB_r14, .w1));
     b.setPath("PCCH_Config_NB_r17.cbp-Index-r17");
-    try b.encodeConstrainedInt(@as(i64, v.cbp_index_r17), 1, 2);
+    try b.encodeConstrainedInt(v.cbp_index_r17, 1, 2);
     b.setPath("PCCH_Config_NB_r17.npdcch-NumRepetitionPaging-r17");
     const _enum_int_1409: i64 = @intFromEnum(v.npdcch_num_repetition_paging_r17);
     try b.encodeEnumerated(_enum_int_1409, 8);
@@ -72,12 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PCCH_Config_NB_r17) runtime.Err
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -117,7 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCCH_Config_NB_r17 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -127,7 +129,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCCH_Config_NB_r17 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -139,5 +140,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCCH_Config_NB_r17 {
 
 pub fn validateImpl(v: *const PCCH_Config_NB_r17) runtime.Error!void {
     _ = v;
-    return;
 }

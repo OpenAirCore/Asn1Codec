@@ -8,11 +8,11 @@ const internal = @import("_internal.zig");
 // RerouteNASRequest_IEsValue is a CHOICE type for RerouteNASRequest_IEs values
 pub const RerouteNASRequest_IEsValue = union(enum) {
     none: void,
-    ran_ue_ngap_id: *root.RAN_UE_NGAP_ID,
-    amf_ue_ngap_id: *root.AMF_UE_NGAP_ID,
+    ran_ue_ngap_id: root.RAN_UE_NGAP_ID,
+    amf_ue_ngap_id: root.AMF_UE_NGAP_ID,
     octet_string: []u8,
-    amf_set_id: *root.AMFSetID,
-    allowed_nssai: *root.AllowedNSSAI,
+    amf_set_id: root.AMFSetID,
+    allowed_nssai: root.AllowedNSSAI,
     source_to_target_amf_information_reroute: *root.SourceToTarget_AMFInformationReroute,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,10 +40,18 @@ pub const RerouteNASRequest_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,19 +72,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RerouteNASRequest_IEsValue) run
     switch (v.*) {
         .none => {},
         .ran_ue_ngap_id => |payload| {
-            try internal.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .amf_ue_ngap_id => |payload| {
-            try internal.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .octet_string => |payload| {
             try b.encodeOctetString(payload, 0, -1);
         },
         .amf_set_id => |payload| {
-            try internal.encode_AMFSetID(b, payload);
+            try internal.encode_AMFSetID(b, &payload);
         },
         .allowed_nssai => |payload| {
-            try internal.encode_AllowedNSSAI(b, payload);
+            try internal.encode_AllowedNSSAI(b, &payload);
         },
         .source_to_target_amf_information_reroute => |payload| {
             try internal.encode_SourceToTarget_AMFInformationReroute(b, payload);
@@ -91,46 +99,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RerouteNASRequest_IEsValue 
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .ran_ue_ngap_id = ptr };
+            return .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .amf_ue_ngap_id = ptr };
+            return .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(b) };
         },
         2 => {
             return .{ .octet_string = try b.decodeOctetString(0, -1) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMFSetID = undefined;
-            val_tmp = try internal.decode_AMFSetID(b);
-            const ptr = try b.create(root.AMFSetID);
-            ptr.* = val_tmp;
-            return .{ .amf_set_id = ptr };
+            return .{ .amf_set_id = try internal.decode_AMFSetID(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AllowedNSSAI = undefined;
-            val_tmp = try internal.decode_AllowedNSSAI(b);
-            const ptr = try b.create(root.AllowedNSSAI);
-            ptr.* = val_tmp;
-            return .{ .allowed_nssai = ptr };
+            return .{ .allowed_nssai = try internal.decode_AllowedNSSAI(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SourceToTarget_AMFInformationReroute = undefined;
-            val_tmp = try internal.decode_SourceToTarget_AMFInformationReroute(b);
             const ptr = try b.create(root.SourceToTarget_AMFInformationReroute);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SourceToTarget_AMFInformationReroute(b);
             return .{ .source_to_target_amf_information_reroute = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

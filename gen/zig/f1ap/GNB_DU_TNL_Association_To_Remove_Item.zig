@@ -36,10 +36,18 @@ pub const GNB_DU_TNL_Association_To_Remove_Item = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_TNL_Association_To_Remov
     if (v.tnl_association_transport_layer_addressg_nbcu != null) {
         b.setPath("GNB_DU_TNL_Association_To_Remove_Item.tNLAssociationTransportLayerAddressgNBCU");
         if (v.tnl_association_transport_layer_addressg_nbcu) |*val| {
-            runtime.ignore(val);
             try internal.encode_CP_TransportLayerAddress(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("GNB_DU_TNL_Association_To_Remove_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.GNB_DU_TNL_Association_To_Remove_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_GNB_DU_TNL_Association_To_Remove_Item_ExtIEs);
         }
     }
@@ -94,5 +100,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_TNL_Association_To_R
 
 pub fn validateImpl(v: *const GNB_DU_TNL_Association_To_Remove_Item) runtime.Error!void {
     _ = v;
-    return;
 }

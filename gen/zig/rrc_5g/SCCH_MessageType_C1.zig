@@ -42,84 +42,70 @@ pub const SCCH_MessageType_C1 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SCCH_MessageType_C1VariantIndex(v: *const SCCH_MessageType_C1) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .measurement_report_sidelink => 0,
-        .rrc_reconfiguration_sidelink => 1,
-        .rrc_reconfiguration_complete_sidelink => 2,
-        .rrc_reconfiguration_failure_sidelink => 3,
-        .ue_capability_enquiry_sidelink => 4,
-        .ue_capability_information_sidelink => 5,
-        .uu_message_transfer_sidelink_r17 => 6,
-        .remote_ue_information_sidelink_r17 => 7,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SCCH_MessageType_C1) runtime.Error!void {
     b.setPath("SCCH_MessageType_C1");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .measurement_report_sidelink => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 8);
             b.setPath("SCCH_MessageType_C1.measurementReportSidelink");
             try internal.encode_MeasurementReportSidelink(b, &payload.*);
             return;
         },
         .rrc_reconfiguration_sidelink => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 8);
             b.setPath("SCCH_MessageType_C1.rrcReconfigurationSidelink");
             try internal.encode_RRCReconfigurationSidelink(b, &payload.*);
             return;
         },
         .rrc_reconfiguration_complete_sidelink => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 8);
             b.setPath("SCCH_MessageType_C1.rrcReconfigurationCompleteSidelink");
             try internal.encode_RRCReconfigurationCompleteSidelink(b, &payload.*);
             return;
         },
         .rrc_reconfiguration_failure_sidelink => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 8);
             b.setPath("SCCH_MessageType_C1.rrcReconfigurationFailureSidelink");
             try internal.encode_RRCReconfigurationFailureSidelink(b, &payload.*);
             return;
         },
         .ue_capability_enquiry_sidelink => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 8);
             b.setPath("SCCH_MessageType_C1.ueCapabilityEnquirySidelink");
             try internal.encode_UECapabilityEnquirySidelink(b, &payload.*);
             return;
         },
         .ue_capability_information_sidelink => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 8);
             b.setPath("SCCH_MessageType_C1.ueCapabilityInformationSidelink");
             try internal.encode_UECapabilityInformationSidelink(b, &payload.*);
             return;
         },
         .uu_message_transfer_sidelink_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 8);
             b.setPath("SCCH_MessageType_C1.uuMessageTransferSidelink-r17");
             try internal.encode_UuMessageTransferSidelink_r17(b, &payload.*);
             return;
         },
         .remote_ue_information_sidelink_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 8);
             b.setPath("SCCH_MessageType_C1.remoteUEInformationSidelink-r17");
             try internal.encode_RemoteUEInformationSidelink_r17(b, &payload.*);
@@ -136,64 +122,56 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCCH_MessageType_C1 {
     switch (idx) {
         0 => {
             b.setPath("SCCH_MessageType_C1.measurementReportSidelink");
-            var _val: root.MeasurementReportSidelink = undefined;
-            _val = try internal.decode_MeasurementReportSidelink(b);
+            const _val = try internal.decode_MeasurementReportSidelink(b);
             const _ptr = try b.create(root.MeasurementReportSidelink);
             _ptr.* = _val;
             return .{ .measurement_report_sidelink = _ptr };
         },
         1 => {
             b.setPath("SCCH_MessageType_C1.rrcReconfigurationSidelink");
-            var _val: root.RRCReconfigurationSidelink = undefined;
-            _val = try internal.decode_RRCReconfigurationSidelink(b);
+            const _val = try internal.decode_RRCReconfigurationSidelink(b);
             const _ptr = try b.create(root.RRCReconfigurationSidelink);
             _ptr.* = _val;
             return .{ .rrc_reconfiguration_sidelink = _ptr };
         },
         2 => {
             b.setPath("SCCH_MessageType_C1.rrcReconfigurationCompleteSidelink");
-            var _val: root.RRCReconfigurationCompleteSidelink = undefined;
-            _val = try internal.decode_RRCReconfigurationCompleteSidelink(b);
+            const _val = try internal.decode_RRCReconfigurationCompleteSidelink(b);
             const _ptr = try b.create(root.RRCReconfigurationCompleteSidelink);
             _ptr.* = _val;
             return .{ .rrc_reconfiguration_complete_sidelink = _ptr };
         },
         3 => {
             b.setPath("SCCH_MessageType_C1.rrcReconfigurationFailureSidelink");
-            var _val: root.RRCReconfigurationFailureSidelink = undefined;
-            _val = try internal.decode_RRCReconfigurationFailureSidelink(b);
+            const _val = try internal.decode_RRCReconfigurationFailureSidelink(b);
             const _ptr = try b.create(root.RRCReconfigurationFailureSidelink);
             _ptr.* = _val;
             return .{ .rrc_reconfiguration_failure_sidelink = _ptr };
         },
         4 => {
             b.setPath("SCCH_MessageType_C1.ueCapabilityEnquirySidelink");
-            var _val: root.UECapabilityEnquirySidelink = undefined;
-            _val = try internal.decode_UECapabilityEnquirySidelink(b);
+            const _val = try internal.decode_UECapabilityEnquirySidelink(b);
             const _ptr = try b.create(root.UECapabilityEnquirySidelink);
             _ptr.* = _val;
             return .{ .ue_capability_enquiry_sidelink = _ptr };
         },
         5 => {
             b.setPath("SCCH_MessageType_C1.ueCapabilityInformationSidelink");
-            var _val: root.UECapabilityInformationSidelink = undefined;
-            _val = try internal.decode_UECapabilityInformationSidelink(b);
+            const _val = try internal.decode_UECapabilityInformationSidelink(b);
             const _ptr = try b.create(root.UECapabilityInformationSidelink);
             _ptr.* = _val;
             return .{ .ue_capability_information_sidelink = _ptr };
         },
         6 => {
             b.setPath("SCCH_MessageType_C1.uuMessageTransferSidelink-r17");
-            var _val: root.UuMessageTransferSidelink_r17 = undefined;
-            _val = try internal.decode_UuMessageTransferSidelink_r17(b);
+            const _val = try internal.decode_UuMessageTransferSidelink_r17(b);
             const _ptr = try b.create(root.UuMessageTransferSidelink_r17);
             _ptr.* = _val;
             return .{ .uu_message_transfer_sidelink_r17 = _ptr };
         },
         7 => {
             b.setPath("SCCH_MessageType_C1.remoteUEInformationSidelink-r17");
-            var _val: root.RemoteUEInformationSidelink_r17 = undefined;
-            _val = try internal.decode_RemoteUEInformationSidelink_r17(b);
+            const _val = try internal.decode_RemoteUEInformationSidelink_r17(b);
             const _ptr = try b.create(root.RemoteUEInformationSidelink_r17);
             _ptr.* = _val;
             return .{ .remote_ue_information_sidelink_r17 = _ptr };

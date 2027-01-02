@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // PositioningMeasurementFailureIEsValue is a CHOICE type for PositioningMeasurementFailureIEs values
 pub const PositioningMeasurementFailureIEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
-    lmf_measurement_id: *root.LMF_MeasurementID,
-    ran_measurement_id: *root.RAN_MeasurementID,
+    transaction_id: root.TransactionID,
+    lmf_measurement_id: root.LMF_MeasurementID,
+    ran_measurement_id: root.RAN_MeasurementID,
     cause: *root.Cause,
     criticality_diagnostics: *root.CriticalityDiagnostics,
 
@@ -39,10 +39,18 @@ pub const PositioningMeasurementFailureIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,13 +70,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementFailureIE
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .lmf_measurement_id => |payload| {
-            try internal.encode_LMF_MeasurementID(b, payload);
+            try internal.encode_LMF_MeasurementID(b, &payload);
         },
         .ran_measurement_id => |payload| {
-            try internal.encode_RAN_MeasurementID(b, payload);
+            try internal.encode_RAN_MeasurementID(b, &payload);
         },
         .cause => |payload| {
             try internal.encode_Cause(b, payload);
@@ -86,43 +94,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementFailu
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LMF_MeasurementID = undefined;
-            val_tmp = try internal.decode_LMF_MeasurementID(b);
-            const ptr = try b.create(root.LMF_MeasurementID);
-            ptr.* = val_tmp;
-            return .{ .lmf_measurement_id = ptr };
+            return .{ .lmf_measurement_id = try internal.decode_LMF_MeasurementID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAN_MeasurementID = undefined;
-            val_tmp = try internal.decode_RAN_MeasurementID(b);
-            const ptr = try b.create(root.RAN_MeasurementID);
-            ptr.* = val_tmp;
-            return .{ .ran_measurement_id = ptr };
+            return .{ .ran_measurement_id = try internal.decode_RAN_MeasurementID(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(b);
             return .{ .cause = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

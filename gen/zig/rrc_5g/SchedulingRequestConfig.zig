@@ -35,10 +35,18 @@ pub const SchedulingRequestConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SchedulingRequestConfig) runtim
     if (v.scheduling_request_to_add_mod_list != null) {
         b.setPath("SchedulingRequestConfig.schedulingRequestToAddModList");
         if (v.scheduling_request_to_add_mod_list) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SchedulingRequestToAddMod, val.*, 1, 8, false, internal.encode_SchedulingRequestToAddMod);
         }
     }
     if (v.scheduling_request_to_release_list != null) {
         b.setPath("SchedulingRequestConfig.schedulingRequestToReleaseList");
         if (v.scheduling_request_to_release_list) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SchedulingRequestId, val.*, 1, 8, false, internal.encode_SchedulingRequestId);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SchedulingRequestConfig {
 
 pub fn validateImpl(v: *const SchedulingRequestConfig) runtime.Error!void {
     _ = v;
-    return;
 }

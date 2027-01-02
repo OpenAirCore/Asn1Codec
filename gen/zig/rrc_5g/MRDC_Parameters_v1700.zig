@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MRDC_Parameters_v1700_CondPSCellAdditionENDC_r17 = enum(i64) { supported = 0, };
-pub const MRDC_Parameters_v1700_Scg_ActivationDeactivationENDC_r17 = enum(i64) { supported = 0, };
-pub const MRDC_Parameters_v1700_Scg_ActivationDeactivationResumeENDC_r17 = enum(i64) { supported = 0, };
 
 // MRDC_Parameters_v1700 is a SEQUENCE type
 pub const MRDC_Parameters_v1700 = struct {
-    cond_ps_cell_addition_endc_r17: ?MRDC_Parameters_v1700_CondPSCellAdditionENDC_r17 = null,
-    scg_activation_deactivation_endc_r17: ?MRDC_Parameters_v1700_Scg_ActivationDeactivationENDC_r17 = null,
-    scg_activation_deactivation_resume_endc_r17: ?MRDC_Parameters_v1700_Scg_ActivationDeactivationResumeENDC_r17 = null,
+    pub const CondPSCellAdditionENDC_r17Enum = enum(i64) { supported = 0, };
+    pub const Scg_ActivationDeactivationENDC_r17Enum = enum(i64) { supported = 0, };
+    pub const Scg_ActivationDeactivationResumeENDC_r17Enum = enum(i64) { supported = 0, };
+    cond_ps_cell_addition_endc_r17: ?MRDC_Parameters_v1700.CondPSCellAdditionENDC_r17Enum = null,
+    scg_activation_deactivation_endc_r17: ?MRDC_Parameters_v1700.Scg_ActivationDeactivationENDC_r17Enum = null,
+    scg_activation_deactivation_resume_endc_r17: ?MRDC_Parameters_v1700.Scg_ActivationDeactivationResumeENDC_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const MRDC_Parameters_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters_v1700) runtime.
     if (v.cond_ps_cell_addition_endc_r17 != null) {
         b.setPath("MRDC_Parameters_v1700.condPSCellAdditionENDC-r17");
         if (v.cond_ps_cell_addition_endc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1243: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1243, 1);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters_v1700) runtime.
     if (v.scg_activation_deactivation_endc_r17 != null) {
         b.setPath("MRDC_Parameters_v1700.scg-ActivationDeactivationENDC-r17");
         if (v.scg_activation_deactivation_endc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1244: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1244, 1);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters_v1700) runtime.
     if (v.scg_activation_deactivation_resume_endc_r17 != null) {
         b.setPath("MRDC_Parameters_v1700.scg-ActivationDeactivationResumeENDC-r17");
         if (v.scg_activation_deactivation_resume_endc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1245: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1245, 1);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRDC_Parameters_v1700 {
 
 pub fn validateImpl(v: *const MRDC_Parameters_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

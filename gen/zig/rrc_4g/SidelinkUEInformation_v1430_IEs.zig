@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SidelinkUEInformation_v1430_IEs_P2x_CommTxType_r14 = enum(i64) { true = 0, };
-
 // SidelinkUEInformation_v1430_IEs is a SEQUENCE type
 pub const SidelinkUEInformation_v1430_IEs = struct {
+    pub const P2x_CommTxType_r14Enum = enum(i64) { true = 0, };
     v2x_comm_rx_interested_freq_list_r14: ?root.SL_V2X_CommFreqList_r14 = null,
-    p2x_comm_tx_type_r14: ?SidelinkUEInformation_v1430_IEs_P2x_CommTxType_r14 = null,
+    p2x_comm_tx_type_r14: ?SidelinkUEInformation_v1430_IEs.P2x_CommTxType_r14Enum = null,
     v2x_comm_tx_resource_req_r14: ?root.SL_V2X_CommTxFreqList_r14 = null,
     non_critical_extension: ?root.SidelinkUEInformation_v1530_IEs = null,
 
@@ -39,10 +38,18 @@ pub const SidelinkUEInformation_v1430_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,14 +64,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SidelinkUEInformation_v1430_IEs
     if (v.v2x_comm_rx_interested_freq_list_r14 != null) {
         b.setPath("SidelinkUEInformation_v1430_IEs.v2x-CommRxInterestedFreqList-r14");
         if (v.v2x_comm_rx_interested_freq_list_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_V2X_CommFreqList_r14(b, &val.*);
         }
     }
     if (v.p2x_comm_tx_type_r14 != null) {
         b.setPath("SidelinkUEInformation_v1430_IEs.p2x-CommTxType-r14");
         if (v.p2x_comm_tx_type_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_139: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_139, 1);
         }
@@ -72,14 +77,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SidelinkUEInformation_v1430_IEs
     if (v.v2x_comm_tx_resource_req_r14 != null) {
         b.setPath("SidelinkUEInformation_v1430_IEs.v2x-CommTxResourceReq-r14");
         if (v.v2x_comm_tx_resource_req_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_V2X_CommTxFreqList_r14(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("SidelinkUEInformation_v1430_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_SidelinkUEInformation_v1530_IEs(b, &val.*);
         }
     }
@@ -124,5 +127,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SidelinkUEInformation_v1430
 
 pub fn validateImpl(v: *const SidelinkUEInformation_v1430_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

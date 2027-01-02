@@ -40,10 +40,18 @@ pub const LCStoGCSTranslation = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,36 +64,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LCStoGCSTranslation) runtime.Er
     try b.encodeBoolean(v.gamma_fine != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("LCStoGCSTranslation.alpha");
-    try b.encodeConstrainedInt(@as(i64, v.alpha), 0, 359);
+    try b.encodeConstrainedInt(v.alpha, 0, 359);
     if (v.alpha_fine != null) {
         b.setPath("LCStoGCSTranslation.alpha-fine");
         if (v.alpha_fine) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 9);
+            try b.encodeConstrainedInt(val.*, 0, 9);
         }
     }
     b.setPath("LCStoGCSTranslation.beta");
-    try b.encodeConstrainedInt(@as(i64, v.beta), 0, 359);
+    try b.encodeConstrainedInt(v.beta, 0, 359);
     if (v.beta_fine != null) {
         b.setPath("LCStoGCSTranslation.beta-fine");
         if (v.beta_fine) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 9);
+            try b.encodeConstrainedInt(val.*, 0, 9);
         }
     }
     b.setPath("LCStoGCSTranslation.gamma");
-    try b.encodeConstrainedInt(@as(i64, v.gamma), 0, 359);
+    try b.encodeConstrainedInt(v.gamma, 0, 359);
     if (v.gamma_fine != null) {
         b.setPath("LCStoGCSTranslation.gamma-fine");
         if (v.gamma_fine) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 9);
+            try b.encodeConstrainedInt(val.*, 0, 9);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("LCStoGCSTranslation.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.LCStoGCSTranslation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LCStoGCSTranslation_ExtIEs);
         }
     }
@@ -136,5 +140,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LCStoGCSTranslation {
 
 pub fn validateImpl(v: *const LCStoGCSTranslation) runtime.Error!void {
     _ = v;
-    return;
 }

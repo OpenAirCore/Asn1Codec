@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // Bandwidth is an ENUMERATED type
 pub const Bandwidth = enum(i64) {
@@ -38,15 +36,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Bandwidth {
         const _raw = std.math.add(i64, 5, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 4);
-    return switch (_raw) {
-        0 => .mhz10,
-        1 => .mhz20,
-        2 => .mhz40,
-        3 => .mhz60,
-        4 => .mhz80,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 4));
 }
 
 pub fn validateImpl(v: *const Bandwidth) runtime.Error!void { _ = v; }

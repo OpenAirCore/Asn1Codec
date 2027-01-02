@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NR_DL_AIML_RequestAssistanceData_r19_Nr_DL_PRS_AssistanceDataReq_r19 = enum(i64) { requested = 0, };
-pub const NR_DL_AIML_RequestAssistanceData_r19_Nr_DL_PRS_ExpectedAoD_or_AoA_Req_r19 = enum(i64) { e_ao_d = 0, e_ao_a = 1, };
-pub const NR_DL_AIML_RequestAssistanceData_r19_Pre_configured_AssistanceDataReq_r19 = enum(i64) { true = 0, };
-
 // NR_DL_AIML_RequestAssistanceData_r19 is a SEQUENCE type
 pub const NR_DL_AIML_RequestAssistanceData_r19 = struct {
+    pub const Nr_DL_PRS_AssistanceDataReq_r19Enum = enum(i64) { requested = 0, };
+    pub const Nr_DL_PRS_ExpectedAoD_or_AoA_Req_r19Enum = enum(i64) { e_ao_d = 0, e_ao_a = 1, };
+    pub const Pre_configured_AssistanceDataReq_r19Enum = enum(i64) { true = 0, };
     nr_phys_cell_id_r19: ?root.NR_PhysCellID_r16 = null,
-    nr_dl_prs_assistance_data_req_r19: ?NR_DL_AIML_RequestAssistanceData_r19_Nr_DL_PRS_AssistanceDataReq_r19 = null,
-    nr_dl_prs_expected_ao_d_or_ao_a_req_r19: ?NR_DL_AIML_RequestAssistanceData_r19_Nr_DL_PRS_ExpectedAoD_or_AoA_Req_r19 = null,
+    nr_dl_prs_assistance_data_req_r19: ?NR_DL_AIML_RequestAssistanceData_r19.Nr_DL_PRS_AssistanceDataReq_r19Enum = null,
+    nr_dl_prs_expected_ao_d_or_ao_a_req_r19: ?NR_DL_AIML_RequestAssistanceData_r19.Nr_DL_PRS_ExpectedAoD_or_AoA_Req_r19Enum = null,
     nr_on_demand_dl_prs_req_r19: ?root.NR_On_Demand_DL_PRS_Request_r17 = null,
-    pre_configured_assistance_data_req_r19: ?NR_DL_AIML_RequestAssistanceData_r19_Pre_configured_AssistanceDataReq_r19 = null,
+    pre_configured_assistance_data_req_r19: ?NR_DL_AIML_RequestAssistanceData_r19.Pre_configured_AssistanceDataReq_r19Enum = null,
     nr_position_calculation_assistance_req_r19: ?runtime.BitString = null,
     nr_integrity_assistance_req_r19: ?runtime.BitString = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -47,10 +46,18 @@ pub const NR_DL_AIML_RequestAssistanceData_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,14 +77,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_RequestAssistanceDat
     if (v.nr_phys_cell_id_r19 != null) {
         b.setPath("NR_DL_AIML_RequestAssistanceData_r19.nr-PhysCellID-r19");
         if (v.nr_phys_cell_id_r19) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_PhysCellID_r16(b, &val.*);
         }
     }
     if (v.nr_dl_prs_assistance_data_req_r19 != null) {
         b.setPath("NR_DL_AIML_RequestAssistanceData_r19.nr-DL-PRS-AssistanceDataReq-r19");
         if (v.nr_dl_prs_assistance_data_req_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_733: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_733, 1);
         }
@@ -85,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_RequestAssistanceDat
     if (v.nr_dl_prs_expected_ao_d_or_ao_a_req_r19 != null) {
         b.setPath("NR_DL_AIML_RequestAssistanceData_r19.nr-DL-PRS-ExpectedAoD-or-AoA-Req-r19");
         if (v.nr_dl_prs_expected_ao_d_or_ao_a_req_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_734: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_734, 2);
         }
@@ -93,14 +97,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_RequestAssistanceDat
     if (v.nr_on_demand_dl_prs_req_r19 != null) {
         b.setPath("NR_DL_AIML_RequestAssistanceData_r19.nr-on-demand-DL-PRS-Req-r19");
         if (v.nr_on_demand_dl_prs_req_r19) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_On_Demand_DL_PRS_Request_r17(b, &val.*);
         }
     }
     if (v.pre_configured_assistance_data_req_r19 != null) {
         b.setPath("NR_DL_AIML_RequestAssistanceData_r19.pre-configured-AssistanceDataReq-r19");
         if (v.pre_configured_assistance_data_req_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_735: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_735, 1);
         }
@@ -108,14 +110,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_RequestAssistanceDat
     if (v.nr_position_calculation_assistance_req_r19 != null) {
         b.setPath("NR_DL_AIML_RequestAssistanceData_r19.nr-PositionCalculationAssistanceReq-r19");
         if (v.nr_position_calculation_assistance_req_r19) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 8);
         }
     }
     if (v.nr_integrity_assistance_req_r19 != null) {
         b.setPath("NR_DL_AIML_RequestAssistanceData_r19.nr-IntegrityAssistanceReq-r19");
         if (v.nr_integrity_assistance_req_r19) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 8);
         }
     }
@@ -127,12 +127,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_RequestAssistanceDat
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -210,7 +205,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_RequestAssistanc
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -220,7 +215,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_RequestAssistanc
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -232,5 +226,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_RequestAssistanc
 
 pub fn validateImpl(v: *const NR_DL_AIML_RequestAssistanceData_r19) runtime.Error!void {
     _ = v;
-    return;
 }

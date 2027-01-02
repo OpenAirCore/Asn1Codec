@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // CellIDListForRestart is a CHOICE type
 pub const CellIDListForRestart = union(enum) {
     none: void,
-    eutra_cgi_listfor_restart: *root.EUTRA_CGIList,
-    nr_cgi_listfor_restart: *root.NR_CGIList,
+    eutra_cgi_listfor_restart: root.EUTRA_CGIList,
+    nr_cgi_listfor_restart: root.NR_CGIList,
     choice_extensions: []root.CellIDListForRestart_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,44 +37,40 @@ pub const CellIDListForRestart = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CellIDListForRestartVariantIndex(v: *const CellIDListForRestart) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .eutra_cgi_listfor_restart => 0,
-        .nr_cgi_listfor_restart => 1,
-        .choice_extensions => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellIDListForRestart) runtime.Error!void {
     b.setPath("CellIDListForRestart");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .eutra_cgi_listfor_restart => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("CellIDListForRestart.eUTRA-CGIListforRestart");
-            try internal.encode_EUTRA_CGIList(b, &payload.*);
+            try internal.encode_EUTRA_CGIList(b, &payload);
             return;
         },
         .nr_cgi_listfor_restart => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("CellIDListForRestart.nR-CGIListforRestart");
-            try internal.encode_NR_CGIList(b, &payload.*);
+            try internal.encode_NR_CGIList(b, &payload);
             return;
         },
         .choice_extensions => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("CellIDListForRestart.choice-Extensions");
             try runtime.encodeList(b, root.CellIDListForRestart_ExtIEs, payload, 0, -1, false, internal.encode_CellIDListForRestart_ExtIEs);
@@ -91,19 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellIDListForRestart {
     switch (idx) {
         0 => {
             b.setPath("CellIDListForRestart.eUTRA-CGIListforRestart");
-            var _val: root.EUTRA_CGIList = undefined;
-            _val = try internal.decode_EUTRA_CGIList(b);
-            const _ptr = try b.create(root.EUTRA_CGIList);
-            _ptr.* = _val;
-            return .{ .eutra_cgi_listfor_restart = _ptr };
+            return .{ .eutra_cgi_listfor_restart = try internal.decode_EUTRA_CGIList(b) };
         },
         1 => {
             b.setPath("CellIDListForRestart.nR-CGIListforRestart");
-            var _val: root.NR_CGIList = undefined;
-            _val = try internal.decode_NR_CGIList(b);
-            const _ptr = try b.create(root.NR_CGIList);
-            _ptr.* = _val;
-            return .{ .nr_cgi_listfor_restart = _ptr };
+            return .{ .nr_cgi_listfor_restart = try internal.decode_NR_CGIList(b) };
         },
         2 => {
             b.setPath("CellIDListForRestart.choice-Extensions");

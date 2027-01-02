@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SidelinkUEInformation_v1310_IEs_CommTxResourceInfoReqRelay_r13_Ue_Type_r13 = enum(i64) { relay_ue = 0, remote_ue = 1, };
-
 // SidelinkUEInformation_v1310_IEs_CommTxResourceInfoReqRelay_r13 is a SEQUENCE type
 pub const SidelinkUEInformation_v1310_IEs_CommTxResourceInfoReqRelay_r13 = struct {
+    pub const Ue_Type_r13Enum = enum(i64) { relay_ue = 0, remote_ue = 1, };
     comm_tx_resource_req_relay_r13: ?root.SL_CommTxResourceReq_r12 = null,
     comm_tx_resource_req_relay_uc_r13: ?root.SL_CommTxResourceReq_r12 = null,
-    ue_type_r13: SidelinkUEInformation_v1310_IEs_CommTxResourceInfoReqRelay_r13_Ue_Type_r13 = @as(SidelinkUEInformation_v1310_IEs_CommTxResourceInfoReqRelay_r13_Ue_Type_r13, .relay_ue),
+    ue_type_r13: SidelinkUEInformation_v1310_IEs_CommTxResourceInfoReqRelay_r13.Ue_Type_r13Enum = .relay_ue,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +37,18 @@ pub const SidelinkUEInformation_v1310_IEs_CommTxResourceInfoReqRelay_r13 = struc
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,14 +61,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SidelinkUEInformation_v1310_IEs
     if (v.comm_tx_resource_req_relay_r13 != null) {
         b.setPath("SidelinkUEInformation_v1310_IEs_CommTxResourceInfoReqRelay_r13.commTxResourceReqRelay-r13");
         if (v.comm_tx_resource_req_relay_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CommTxResourceReq_r12(b, &val.*);
         }
     }
     if (v.comm_tx_resource_req_relay_uc_r13 != null) {
         b.setPath("SidelinkUEInformation_v1310_IEs_CommTxResourceInfoReqRelay_r13.commTxResourceReqRelayUC-r13");
         if (v.comm_tx_resource_req_relay_uc_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CommTxResourceReq_r12(b, &val.*);
         }
     }
@@ -97,5 +102,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SidelinkUEInformation_v1310
 
 pub fn validateImpl(v: *const SidelinkUEInformation_v1310_IEs_CommTxResourceInfoReqRelay_r13) runtime.Error!void {
     _ = v;
-    return;
 }

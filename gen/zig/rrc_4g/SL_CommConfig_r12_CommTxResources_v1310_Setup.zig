@@ -36,36 +36,34 @@ pub const SL_CommConfig_r12_CommTxResources_v1310_Setup = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SL_CommConfig_r12_CommTxResources_v1310_SetupVariantIndex(v: *const SL_CommConfig_r12_CommTxResources_v1310_Setup) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .scheduled_v1310 => 0,
-        .ue_selected_v1310 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_CommConfig_r12_CommTxResources_v1310_Setup) runtime.Error!void {
     b.setPath("SL_CommConfig_r12_CommTxResources_v1310_Setup");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .scheduled_v1310 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SL_CommConfig_r12_CommTxResources_v1310_Setup.scheduled-v1310");
             try internal.encode_SL_CommConfig_r12_CommTxResources_v1310_Setup_Scheduled_v1310(b, payload);
             return;
         },
         .ue_selected_v1310 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SL_CommConfig_r12_CommTxResources_v1310_Setup.ue-Selected-v1310");
             try internal.encode_SL_CommConfig_r12_CommTxResources_v1310_Setup_Ue_Selected_v1310(b, payload);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_CommConfig_r12_CommTxRes
     switch (idx) {
         0 => {
             b.setPath("SL_CommConfig_r12_CommTxResources_v1310_Setup.scheduled-v1310");
-            var _val: root.SL_CommConfig_r12_CommTxResources_v1310_Setup_Scheduled_v1310 = undefined;
-            _val = try internal.decode_SL_CommConfig_r12_CommTxResources_v1310_Setup_Scheduled_v1310(b);
+            const _val = try internal.decode_SL_CommConfig_r12_CommTxResources_v1310_Setup_Scheduled_v1310(b);
             const _ptr = try b.create(root.SL_CommConfig_r12_CommTxResources_v1310_Setup_Scheduled_v1310);
             _ptr.* = _val;
             return .{ .scheduled_v1310 = _ptr };
         },
         1 => {
             b.setPath("SL_CommConfig_r12_CommTxResources_v1310_Setup.ue-Selected-v1310");
-            var _val: root.SL_CommConfig_r12_CommTxResources_v1310_Setup_Ue_Selected_v1310 = undefined;
-            _val = try internal.decode_SL_CommConfig_r12_CommTxResources_v1310_Setup_Ue_Selected_v1310(b);
+            const _val = try internal.decode_SL_CommConfig_r12_CommTxResources_v1310_Setup_Ue_Selected_v1310(b);
             const _ptr = try b.create(root.SL_CommConfig_r12_CommTxResources_v1310_Setup_Ue_Selected_v1310);
             _ptr.* = _val;
             return .{ .ue_selected_v1310 = _ptr };

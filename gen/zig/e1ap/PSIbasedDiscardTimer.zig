@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PSIbasedDiscardTimer is an ENUMERATED type
 pub const PSIbasedDiscardTimer = enum(i64) {
@@ -48,26 +46,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PSIbasedDiscardTimer {
         const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 15);
-    return switch (_raw) {
-        0 => .ms0,
-        1 => .ms2,
-        2 => .ms4,
-        3 => .ms6,
-        4 => .ms8,
-        5 => .ms10,
-        6 => .ms12,
-        7 => .ms14,
-        8 => .ms18,
-        9 => .ms22,
-        10 => .ms26,
-        11 => .ms30,
-        12 => .ms40,
-        13 => .ms50,
-        14 => .ms75,
-        15 => .ms100,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 15));
 }
 
 pub fn validateImpl(v: *const PSIbasedDiscardTimer) runtime.Error!void { _ = v; }

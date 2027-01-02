@@ -36,36 +36,34 @@ pub const Enable256QAM_r14_Setup = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn Enable256QAM_r14_SetupVariantIndex(v: *const Enable256QAM_r14_Setup) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .tpc_subframe_set_configured_r14 => 0,
-        .tpc_subframe_set_not_configured_r14 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Enable256QAM_r14_Setup) runtime.Error!void {
     b.setPath("Enable256QAM_r14_Setup");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .tpc_subframe_set_configured_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("Enable256QAM_r14_Setup.tpc-SubframeSet-Configured-r14");
             try internal.encode_Enable256QAM_r14_Setup_Tpc_SubframeSet_Configured_r14(b, payload);
             return;
         },
         .tpc_subframe_set_not_configured_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("Enable256QAM_r14_Setup.tpc-SubframeSet-NotConfigured-r14");
             try internal.encode_Enable256QAM_r14_Setup_Tpc_SubframeSet_NotConfigured_r14(b, payload);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Enable256QAM_r14_Setup {
     switch (idx) {
         0 => {
             b.setPath("Enable256QAM_r14_Setup.tpc-SubframeSet-Configured-r14");
-            var _val: root.Enable256QAM_r14_Setup_Tpc_SubframeSet_Configured_r14 = undefined;
-            _val = try internal.decode_Enable256QAM_r14_Setup_Tpc_SubframeSet_Configured_r14(b);
+            const _val = try internal.decode_Enable256QAM_r14_Setup_Tpc_SubframeSet_Configured_r14(b);
             const _ptr = try b.create(root.Enable256QAM_r14_Setup_Tpc_SubframeSet_Configured_r14);
             _ptr.* = _val;
             return .{ .tpc_subframe_set_configured_r14 = _ptr };
         },
         1 => {
             b.setPath("Enable256QAM_r14_Setup.tpc-SubframeSet-NotConfigured-r14");
-            var _val: root.Enable256QAM_r14_Setup_Tpc_SubframeSet_NotConfigured_r14 = undefined;
-            _val = try internal.decode_Enable256QAM_r14_Setup_Tpc_SubframeSet_NotConfigured_r14(b);
+            const _val = try internal.decode_Enable256QAM_r14_Setup_Tpc_SubframeSet_NotConfigured_r14(b);
             const _ptr = try b.create(root.Enable256QAM_r14_Setup_Tpc_SubframeSet_NotConfigured_r14);
             _ptr.* = _val;
             return .{ .tpc_subframe_set_not_configured_r14 = _ptr };

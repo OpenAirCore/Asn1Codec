@@ -3,23 +3,21 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PhyLayerParameters_NB_v1530_MixedOperationMode_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_NB_v1530_Sr_WithHARQ_ACK_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_NB_v1530_Sr_WithoutHARQ_ACK_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_NB_v1530_Nprach_Format2_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_NB_v1530_AdditionalTransmissionSIB1_r15 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_NB_v1530_Npusch_3dot75kHz_SCS_TDD_r15 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_NB_v1530 is a SEQUENCE type
 pub const PhyLayerParameters_NB_v1530 = struct {
-    mixed_operation_mode_r15: ?PhyLayerParameters_NB_v1530_MixedOperationMode_r15 = null,
-    sr_with_harq_ack_r15: ?PhyLayerParameters_NB_v1530_Sr_WithHARQ_ACK_r15 = null,
-    sr_without_harq_ack_r15: ?PhyLayerParameters_NB_v1530_Sr_WithoutHARQ_ACK_r15 = null,
-    nprach_format2_r15: ?PhyLayerParameters_NB_v1530_Nprach_Format2_r15 = null,
-    additional_transmission_sib1_r15: ?PhyLayerParameters_NB_v1530_AdditionalTransmissionSIB1_r15 = null,
-    npusch_3dot75k_hz_scs_tdd_r15: ?PhyLayerParameters_NB_v1530_Npusch_3dot75kHz_SCS_TDD_r15 = null,
+    pub const MixedOperationMode_r15Enum = enum(i64) { supported = 0, };
+    pub const Sr_WithHARQ_ACK_r15Enum = enum(i64) { supported = 0, };
+    pub const Sr_WithoutHARQ_ACK_r15Enum = enum(i64) { supported = 0, };
+    pub const Nprach_Format2_r15Enum = enum(i64) { supported = 0, };
+    pub const AdditionalTransmissionSIB1_r15Enum = enum(i64) { supported = 0, };
+    pub const Npusch_3dot75kHz_SCS_TDD_r15Enum = enum(i64) { supported = 0, };
+    mixed_operation_mode_r15: ?PhyLayerParameters_NB_v1530.MixedOperationMode_r15Enum = null,
+    sr_with_harq_ack_r15: ?PhyLayerParameters_NB_v1530.Sr_WithHARQ_ACK_r15Enum = null,
+    sr_without_harq_ack_r15: ?PhyLayerParameters_NB_v1530.Sr_WithoutHARQ_ACK_r15Enum = null,
+    nprach_format2_r15: ?PhyLayerParameters_NB_v1530.Nprach_Format2_r15Enum = null,
+    additional_transmission_sib1_r15: ?PhyLayerParameters_NB_v1530.AdditionalTransmissionSIB1_r15Enum = null,
+    npusch_3dot75k_hz_scs_tdd_r15: ?PhyLayerParameters_NB_v1530.Npusch_3dot75kHz_SCS_TDD_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -46,10 +44,18 @@ pub const PhyLayerParameters_NB_v1530 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1530) ru
     if (v.mixed_operation_mode_r15 != null) {
         b.setPath("PhyLayerParameters_NB_v1530.mixedOperationMode-r15");
         if (v.mixed_operation_mode_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1561: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1561, 1);
         }
@@ -74,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1530) ru
     if (v.sr_with_harq_ack_r15 != null) {
         b.setPath("PhyLayerParameters_NB_v1530.sr-WithHARQ-ACK-r15");
         if (v.sr_with_harq_ack_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1562: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1562, 1);
         }
@@ -82,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1530) ru
     if (v.sr_without_harq_ack_r15 != null) {
         b.setPath("PhyLayerParameters_NB_v1530.sr-WithoutHARQ-ACK-r15");
         if (v.sr_without_harq_ack_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1563: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1563, 1);
         }
@@ -90,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1530) ru
     if (v.nprach_format2_r15 != null) {
         b.setPath("PhyLayerParameters_NB_v1530.nprach-Format2-r15");
         if (v.nprach_format2_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1564: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1564, 1);
         }
@@ -98,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1530) ru
     if (v.additional_transmission_sib1_r15 != null) {
         b.setPath("PhyLayerParameters_NB_v1530.additionalTransmissionSIB1-r15");
         if (v.additional_transmission_sib1_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1565: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1565, 1);
         }
@@ -106,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1530) ru
     if (v.npusch_3dot75k_hz_scs_tdd_r15 != null) {
         b.setPath("PhyLayerParameters_NB_v1530.npusch-3dot75kHz-SCS-TDD-r15");
         if (v.npusch_3dot75k_hz_scs_tdd_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1566: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1566, 1);
         }
@@ -166,5 +166,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_NB_v1530
 
 pub fn validateImpl(v: *const PhyLayerParameters_NB_v1530) runtime.Error!void {
     _ = v;
-    return;
 }

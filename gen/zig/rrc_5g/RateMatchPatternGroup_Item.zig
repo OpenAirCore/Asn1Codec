@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // RateMatchPatternGroup_Item is a CHOICE type
 pub const RateMatchPatternGroup_Item = union(enum) {
     none: void,
-    cell_level: *root.RateMatchPatternId,
-    bwp_level: *root.RateMatchPatternId,
+    cell_level: root.RateMatchPatternId,
+    bwp_level: root.RateMatchPatternId,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,39 +36,37 @@ pub const RateMatchPatternGroup_Item = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RateMatchPatternGroup_ItemVariantIndex(v: *const RateMatchPatternGroup_Item) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cell_level => 0,
-        .bwp_level => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RateMatchPatternGroup_Item) runtime.Error!void {
     b.setPath("RateMatchPatternGroup_Item");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .cell_level => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("RateMatchPatternGroup_Item.cellLevel");
-            try internal.encode_RateMatchPatternId(b, &payload.*);
+            try internal.encode_RateMatchPatternId(b, &payload);
             return;
         },
         .bwp_level => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("RateMatchPatternGroup_Item.bwpLevel");
-            try internal.encode_RateMatchPatternId(b, &payload.*);
+            try internal.encode_RateMatchPatternId(b, &payload);
             return;
         },
     }
@@ -82,19 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RateMatchPatternGroup_Item 
     switch (idx) {
         0 => {
             b.setPath("RateMatchPatternGroup_Item.cellLevel");
-            var _val: root.RateMatchPatternId = undefined;
-            _val = try internal.decode_RateMatchPatternId(b);
-            const _ptr = try b.create(root.RateMatchPatternId);
-            _ptr.* = _val;
-            return .{ .cell_level = _ptr };
+            return .{ .cell_level = try internal.decode_RateMatchPatternId(b) };
         },
         1 => {
             b.setPath("RateMatchPatternGroup_Item.bwpLevel");
-            var _val: root.RateMatchPatternId = undefined;
-            _val = try internal.decode_RateMatchPatternId(b);
-            const _ptr = try b.create(root.RateMatchPatternId);
-            _ptr.* = _val;
-            return .{ .bwp_level = _ptr };
+            return .{ .bwp_level = try internal.decode_RateMatchPatternId(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

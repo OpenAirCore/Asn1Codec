@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CauseProtocol is an ENUMERATED type
 pub const CauseProtocol = enum(i64) {
@@ -39,17 +37,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseProtocol {
         const _raw = std.math.add(i64, 7, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 6);
-    return switch (_raw) {
-        0 => .transfer_syntax_error,
-        1 => .abstract_syntax_error_reject,
-        2 => .abstract_syntax_error_ignore_and_notify,
-        3 => .message_not_compatible_with_receiver_state,
-        4 => .semantic_error,
-        5 => .abstract_syntax_error_falsely_constructed_message,
-        6 => .unspecified,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 6));
 }
 
 pub fn validateImpl(v: *const CauseProtocol) runtime.Error!void { _ = v; }

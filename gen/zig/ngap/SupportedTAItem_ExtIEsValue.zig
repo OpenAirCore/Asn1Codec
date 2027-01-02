@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // SupportedTAItem_ExtIEsValue is a CHOICE type for SupportedTAItem_ExtIEs values
 pub const SupportedTAItem_ExtIEsValue = union(enum) {
     none: void,
-    configured_tac_indication: *root.ConfiguredTACIndication,
-    rat_information: *root.RAT_Information,
+    configured_tac_indication: root.ConfiguredTACIndication,
+    rat_information: root.RAT_Information,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const SupportedTAItem_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,10 +64,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedTAItem_ExtIEsValue) ru
     switch (v.*) {
         .none => {},
         .configured_tac_indication => |payload| {
-            try internal.encode_ConfiguredTACIndication(b, payload);
+            try internal.encode_ConfiguredTACIndication(b, &payload);
         },
         .rat_information => |payload| {
-            try internal.encode_RAT_Information(b, payload);
+            try internal.encode_RAT_Information(b, &payload);
         },
     }
 }
@@ -71,20 +79,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedTAItem_ExtIEsValue
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ConfiguredTACIndication = undefined;
-            val_tmp = try internal.decode_ConfiguredTACIndication(b);
-            const ptr = try b.create(root.ConfiguredTACIndication);
-            ptr.* = val_tmp;
-            return .{ .configured_tac_indication = ptr };
+            return .{ .configured_tac_indication = try internal.decode_ConfiguredTACIndication(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAT_Information = undefined;
-            val_tmp = try internal.decode_RAT_Information(b);
-            const ptr = try b.create(root.RAT_Information);
-            ptr.* = val_tmp;
-            return .{ .rat_information = ptr };
+            return .{ .rat_information = try internal.decode_RAT_Information(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

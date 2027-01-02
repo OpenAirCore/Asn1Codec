@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SystemInformationBlockType1_NB_v1920_Pws_Support_r19 = enum(i64) { true = 0, };
 
 // SystemInformationBlockType1_NB_v1920 is a SEQUENCE type
 pub const SystemInformationBlockType1_NB_v1920 = struct {
-    pws_support_r19: ?SystemInformationBlockType1_NB_v1920_Pws_Support_r19 = null,
+    pub const Pws_Support_r19Enum = enum(i64) { true = 0, };
+    pws_support_r19: ?SystemInformationBlockType1_NB_v1920.Pws_Support_r19Enum = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
@@ -38,10 +36,18 @@ pub const SystemInformationBlockType1_NB_v1920 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_NB_
     if (v.pws_support_r19 != null) {
         b.setPath("SystemInformationBlockType1_NB_v1920.pws-Support-r19");
         if (v.pws_support_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_1357: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1357, 1);
         }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType1_NB_v1920) runtime.Error!void {
     _ = v;
-    return;
 }

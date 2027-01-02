@@ -36,36 +36,34 @@ pub const NR_PRU_RSCP_MeasElement_r18_Nr_los_nlos_Indicator_r18 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NR_PRU_RSCP_MeasElement_r18_Nr_los_nlos_Indicator_r18VariantIndex(v: *const NR_PRU_RSCP_MeasElement_r18_Nr_los_nlos_Indicator_r18) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .per_trp => 0,
-        .per_resource => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_PRU_RSCP_MeasElement_r18_Nr_los_nlos_Indicator_r18) runtime.Error!void {
     b.setPath("NR_PRU_RSCP_MeasElement_r18_Nr_los_nlos_Indicator_r18");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .per_trp => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("NR_PRU_RSCP_MeasElement_r18_Nr_los_nlos_Indicator_r18.perTRP");
             try internal.encode_LOS_NLOS_Indicator_r17(b, &payload.*);
             return;
         },
         .per_resource => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("NR_PRU_RSCP_MeasElement_r18_Nr_los_nlos_Indicator_r18.perResource");
             try internal.encode_LOS_NLOS_Indicator_r17(b, &payload.*);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_PRU_RSCP_MeasElement_r18
     switch (idx) {
         0 => {
             b.setPath("NR_PRU_RSCP_MeasElement_r18_Nr_los_nlos_Indicator_r18.perTRP");
-            var _val: root.LOS_NLOS_Indicator_r17 = undefined;
-            _val = try internal.decode_LOS_NLOS_Indicator_r17(b);
+            const _val = try internal.decode_LOS_NLOS_Indicator_r17(b);
             const _ptr = try b.create(root.LOS_NLOS_Indicator_r17);
             _ptr.* = _val;
             return .{ .per_trp = _ptr };
         },
         1 => {
             b.setPath("NR_PRU_RSCP_MeasElement_r18_Nr_los_nlos_Indicator_r18.perResource");
-            var _val: root.LOS_NLOS_Indicator_r17 = undefined;
-            _val = try internal.decode_LOS_NLOS_Indicator_r17(b);
+            const _val = try internal.decode_LOS_NLOS_Indicator_r17(b);
             const _ptr = try b.create(root.LOS_NLOS_Indicator_r17);
             _ptr.* = _val;
             return .{ .per_resource = _ptr };

@@ -37,10 +37,18 @@ pub const S1SetupRequestIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const S1SetupRequestIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupRequestIEs) runtime.Error!void {
     b.setPath("S1SetupRequestIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupRequestIEs) runtime.Erro
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SupportedTAs(child, payload);
+            try internal.encode_SupportedTAs(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupRequestIEs) runtime.Erro
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PagingDRX(child, payload);
+            try internal.encode_PagingDRX(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupRequestIEs) runtime.Erro
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CSG_IdList(child, payload);
+            try internal.encode_CSG_IdList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupRequestIEs) runtime.Erro
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UE_RetentionInformation(child, payload);
+            try internal.encode_UE_RetentionInformation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupRequestIEs) runtime.Erro
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NB_IoT_DefaultPagingDRX(child, payload);
+            try internal.encode_NB_IoT_DefaultPagingDRX(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupRequestIEs) runtime.Erro
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ConnectedengNBList(child, payload);
+            try internal.encode_ConnectedengNBList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -139,7 +147,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupRequestIEs {
     var v: S1SetupRequestIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_Global_ENB_ID => {
             b.setPath("S1SetupRequestIEs.value.Global_ENB_ID");
@@ -147,10 +155,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupRequestIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Global_ENB_ID = undefined;
-            val_tmp = try internal.decode_Global_ENB_ID(child);
             const ptr = try b.create(root.Global_ENB_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Global_ENB_ID(child);
             v.value = .{ .global_enb_id = ptr };
         },
         root.ProtocolIEID_id_eNBname => {
@@ -159,10 +165,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupRequestIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ENBname = undefined;
-            val_tmp = try internal.decode_ENBname(child);
             const ptr = try b.create(root.ENBname);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ENBname(child);
             v.value = .{ .en_bname = ptr };
         },
         root.ProtocolIEID_id_SupportedTAs => {
@@ -171,11 +175,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupRequestIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SupportedTAs = undefined;
-            val_tmp = try internal.decode_SupportedTAs(child);
-            const ptr = try b.create(root.SupportedTAs);
-            ptr.* = val_tmp;
-            v.value = .{ .supported_t_as = ptr };
+            v.value = .{ .supported_t_as = try internal.decode_SupportedTAs(child) };
         },
         root.ProtocolIEID_id_DefaultPagingDRX => {
             b.setPath("S1SetupRequestIEs.value.PagingDRX");
@@ -183,11 +183,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupRequestIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PagingDRX = undefined;
-            val_tmp = try internal.decode_PagingDRX(child);
-            const ptr = try b.create(root.PagingDRX);
-            ptr.* = val_tmp;
-            v.value = .{ .paging_drx = ptr };
+            v.value = .{ .paging_drx = try internal.decode_PagingDRX(child) };
         },
         root.ProtocolIEID_id_CSG_IdList => {
             b.setPath("S1SetupRequestIEs.value.CSG_IdList");
@@ -195,11 +191,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupRequestIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CSG_IdList = undefined;
-            val_tmp = try internal.decode_CSG_IdList(child);
-            const ptr = try b.create(root.CSG_IdList);
-            ptr.* = val_tmp;
-            v.value = .{ .csg_id_list = ptr };
+            v.value = .{ .csg_id_list = try internal.decode_CSG_IdList(child) };
         },
         root.ProtocolIEID_id_UE_RetentionInformation => {
             b.setPath("S1SetupRequestIEs.value.UE_RetentionInformation");
@@ -207,11 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupRequestIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_RetentionInformation = undefined;
-            val_tmp = try internal.decode_UE_RetentionInformation(child);
-            const ptr = try b.create(root.UE_RetentionInformation);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_retention_information = ptr };
+            v.value = .{ .ue_retention_information = try internal.decode_UE_RetentionInformation(child) };
         },
         root.ProtocolIEID_id_NB_IoT_DefaultPagingDRX => {
             b.setPath("S1SetupRequestIEs.value.NB_IoT_DefaultPagingDRX");
@@ -219,11 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupRequestIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NB_IoT_DefaultPagingDRX = undefined;
-            val_tmp = try internal.decode_NB_IoT_DefaultPagingDRX(child);
-            const ptr = try b.create(root.NB_IoT_DefaultPagingDRX);
-            ptr.* = val_tmp;
-            v.value = .{ .nb_io_t_default_paging_drx = ptr };
+            v.value = .{ .nb_io_t_default_paging_drx = try internal.decode_NB_IoT_DefaultPagingDRX(child) };
         },
         root.ProtocolIEID_id_ConnectedengNBList => {
             b.setPath("S1SetupRequestIEs.value.ConnectedengNBList");
@@ -231,11 +215,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupRequestIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ConnectedengNBList = undefined;
-            val_tmp = try internal.decode_ConnectedengNBList(child);
-            const ptr = try b.create(root.ConnectedengNBList);
-            ptr.* = val_tmp;
-            v.value = .{ .connectedeng_nb_list = ptr };
+            v.value = .{ .connectedeng_nb_list = try internal.decode_ConnectedengNBList(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -269,7 +249,7 @@ pub fn validateImpl(v: *const S1SetupRequestIEs) runtime.Error!void {
         root.ProtocolIEID_id_SupportedTAs => {
             switch (v.value) {
                 .supported_t_as => |payload| {
-                    internal.validate_SupportedTAs(payload) catch return error.ConstraintViolation;
+                    internal.validate_SupportedTAs(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -279,7 +259,7 @@ pub fn validateImpl(v: *const S1SetupRequestIEs) runtime.Error!void {
         root.ProtocolIEID_id_DefaultPagingDRX => {
             switch (v.value) {
                 .paging_drx => |payload| {
-                    internal.validate_PagingDRX(payload) catch return error.ConstraintViolation;
+                    internal.validate_PagingDRX(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -289,7 +269,7 @@ pub fn validateImpl(v: *const S1SetupRequestIEs) runtime.Error!void {
         root.ProtocolIEID_id_CSG_IdList => {
             switch (v.value) {
                 .csg_id_list => |payload| {
-                    internal.validate_CSG_IdList(payload) catch return error.ConstraintViolation;
+                    internal.validate_CSG_IdList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -299,7 +279,7 @@ pub fn validateImpl(v: *const S1SetupRequestIEs) runtime.Error!void {
         root.ProtocolIEID_id_UE_RetentionInformation => {
             switch (v.value) {
                 .ue_retention_information => |payload| {
-                    internal.validate_UE_RetentionInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_UE_RetentionInformation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -309,7 +289,7 @@ pub fn validateImpl(v: *const S1SetupRequestIEs) runtime.Error!void {
         root.ProtocolIEID_id_NB_IoT_DefaultPagingDRX => {
             switch (v.value) {
                 .nb_io_t_default_paging_drx => |payload| {
-                    internal.validate_NB_IoT_DefaultPagingDRX(payload) catch return error.ConstraintViolation;
+                    internal.validate_NB_IoT_DefaultPagingDRX(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -319,7 +299,7 @@ pub fn validateImpl(v: *const S1SetupRequestIEs) runtime.Error!void {
         root.ProtocolIEID_id_ConnectedengNBList => {
             switch (v.value) {
                 .connectedeng_nb_list => |payload| {
-                    internal.validate_ConnectedengNBList(payload) catch return error.ConstraintViolation;
+                    internal.validate_ConnectedengNBList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

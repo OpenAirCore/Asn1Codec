@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PDCCH_RepetitionParameters_r17_SupportedMode_r17 = enum(i64) { intra_span = 0, inter_span = 1, both = 2, };
-pub const PDCCH_RepetitionParameters_r17_LimitX_PerCC_r17 = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n44 = 4, n64 = 5, nolimit = 6, };
-pub const PDCCH_RepetitionParameters_r17_LimitX_AcrossCC_r17 = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n44 = 4, n64 = 5, n128 = 6, n256 = 7, n512 = 8, nolimit = 9, };
 
 // PDCCH_RepetitionParameters_r17 is a SEQUENCE type
 pub const PDCCH_RepetitionParameters_r17 = struct {
-    supported_mode_r17: PDCCH_RepetitionParameters_r17_SupportedMode_r17 = @as(PDCCH_RepetitionParameters_r17_SupportedMode_r17, .intra_span),
-    limit_x_per_cc_r17: ?PDCCH_RepetitionParameters_r17_LimitX_PerCC_r17 = null,
-    limit_x_across_cc_r17: ?PDCCH_RepetitionParameters_r17_LimitX_AcrossCC_r17 = null,
+    pub const SupportedMode_r17Enum = enum(i64) { intra_span = 0, inter_span = 1, both = 2, };
+    pub const LimitX_PerCC_r17Enum = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n44 = 4, n64 = 5, nolimit = 6, };
+    pub const LimitX_AcrossCC_r17Enum = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n44 = 4, n64 = 5, n128 = 6, n256 = 7, n512 = 8, nolimit = 9, };
+    supported_mode_r17: PDCCH_RepetitionParameters_r17.SupportedMode_r17Enum = .intra_span,
+    limit_x_per_cc_r17: ?PDCCH_RepetitionParameters_r17.LimitX_PerCC_r17Enum = null,
+    limit_x_across_cc_r17: ?PDCCH_RepetitionParameters_r17.LimitX_AcrossCC_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const PDCCH_RepetitionParameters_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,7 +65,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCCH_RepetitionParameters_r17)
     if (v.limit_x_per_cc_r17 != null) {
         b.setPath("PDCCH_RepetitionParameters_r17.limitX-PerCC-r17");
         if (v.limit_x_per_cc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_851: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_851, 7);
         }
@@ -67,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCCH_RepetitionParameters_r17)
     if (v.limit_x_across_cc_r17 != null) {
         b.setPath("PDCCH_RepetitionParameters_r17.limitX-AcrossCC-r17");
         if (v.limit_x_across_cc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_852: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_852, 10);
         }
@@ -101,5 +105,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_RepetitionParameters_
 
 pub fn validateImpl(v: *const PDCCH_RepetitionParameters_r17) runtime.Error!void {
     _ = v;
-    return;
 }

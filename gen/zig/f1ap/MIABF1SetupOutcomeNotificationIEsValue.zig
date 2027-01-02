@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // MIABF1SetupOutcomeNotificationIEsValue is a CHOICE type for MIABF1SetupOutcomeNotificationIEs values
 pub const MIABF1SetupOutcomeNotificationIEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
-    f1_setup_outcome: *root.F1SetupOutcome,
-    activated_cells_mapping_list: *root.Activated_Cells_Mapping_List,
+    transaction_id: root.TransactionID,
+    f1_setup_outcome: root.F1SetupOutcome,
+    activated_cells_mapping_list: root.Activated_Cells_Mapping_List,
     global_gnb_id: *root.GlobalGNB_ID,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +38,18 @@ pub const MIABF1SetupOutcomeNotificationIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,13 +68,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIABF1SetupOutcomeNotificationI
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .f1_setup_outcome => |payload| {
-            try internal.encode_F1SetupOutcome(b, payload);
+            try internal.encode_F1SetupOutcome(b, &payload);
         },
         .activated_cells_mapping_list => |payload| {
-            try internal.encode_Activated_Cells_Mapping_List(b, payload);
+            try internal.encode_Activated_Cells_Mapping_List(b, &payload);
         },
         .global_gnb_id => |payload| {
             try internal.encode_GlobalGNB_ID(b, payload);
@@ -81,35 +89,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIABF1SetupOutcomeNotificat
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.F1SetupOutcome = undefined;
-            val_tmp = try internal.decode_F1SetupOutcome(b);
-            const ptr = try b.create(root.F1SetupOutcome);
-            ptr.* = val_tmp;
-            return .{ .f1_setup_outcome = ptr };
+            return .{ .f1_setup_outcome = try internal.decode_F1SetupOutcome(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Activated_Cells_Mapping_List = undefined;
-            val_tmp = try internal.decode_Activated_Cells_Mapping_List(b);
-            const ptr = try b.create(root.Activated_Cells_Mapping_List);
-            ptr.* = val_tmp;
-            return .{ .activated_cells_mapping_list = ptr };
+            return .{ .activated_cells_mapping_list = try internal.decode_Activated_Cells_Mapping_List(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GlobalGNB_ID = undefined;
-            val_tmp = try internal.decode_GlobalGNB_ID(b);
             const ptr = try b.create(root.GlobalGNB_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalGNB_ID(b);
             return .{ .global_gnb_id = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

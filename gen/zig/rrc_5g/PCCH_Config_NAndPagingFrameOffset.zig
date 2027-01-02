@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PCCH_Config_NAndPagingFrameOffset is a CHOICE type
 pub const PCCH_Config_NAndPagingFrameOffset = union(enum) {
@@ -39,25 +38,22 @@ pub const PCCH_Config_NAndPagingFrameOffset = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PCCH_Config_NAndPagingFrameOffsetVariantIndex(v: *const PCCH_Config_NAndPagingFrameOffset) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .one_t => 0,
-        .half_t => 1,
-        .quarter_t => 2,
-        .one_eighth_t => 3,
-        .one_sixteenth_t => 4,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PCCH_Config_NAndPagingFrameOffset) runtime.Error!void {
     b.setPath("PCCH_Config_NAndPagingFrameOffset");
@@ -70,31 +66,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PCCH_Config_NAndPagingFrameOffs
             return;
         },
         .half_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 5);
             b.setPath("PCCH_Config_NAndPagingFrameOffset.halfT");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1);
+            try b.encodeConstrainedInt(payload, 0, 1);
             return;
         },
         .quarter_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 5);
             b.setPath("PCCH_Config_NAndPagingFrameOffset.quarterT");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 3);
+            try b.encodeConstrainedInt(payload, 0, 3);
             return;
         },
         .one_eighth_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 5);
             b.setPath("PCCH_Config_NAndPagingFrameOffset.oneEighthT");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 7);
+            try b.encodeConstrainedInt(payload, 0, 7);
             return;
         },
         .one_sixteenth_t => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 5);
             b.setPath("PCCH_Config_NAndPagingFrameOffset.oneSixteenthT");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 15);
+            try b.encodeConstrainedInt(payload, 0, 15);
             return;
         },
     }
@@ -113,27 +105,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCCH_Config_NAndPagingFrame
         },
         1 => {
             b.setPath("PCCH_Config_NAndPagingFrameOffset.halfT");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1);
-            return .{ .half_t = _val };
+            return .{ .half_t = try b.decodeConstrainedInt(0, 1) };
         },
         2 => {
             b.setPath("PCCH_Config_NAndPagingFrameOffset.quarterT");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 3);
-            return .{ .quarter_t = _val };
+            return .{ .quarter_t = try b.decodeConstrainedInt(0, 3) };
         },
         3 => {
             b.setPath("PCCH_Config_NAndPagingFrameOffset.oneEighthT");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 7);
-            return .{ .one_eighth_t = _val };
+            return .{ .one_eighth_t = try b.decodeConstrainedInt(0, 7) };
         },
         4 => {
             b.setPath("PCCH_Config_NAndPagingFrameOffset.oneSixteenthT");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 15);
-            return .{ .one_sixteenth_t = _val };
+            return .{ .one_sixteenth_t = try b.decodeConstrainedInt(0, 15) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

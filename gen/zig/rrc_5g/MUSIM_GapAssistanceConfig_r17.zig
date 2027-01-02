@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MUSIM_GapAssistanceConfig_r17_Musim_GapProhibitTimer_r17 = enum(i64) { s0 = 0, s0dot1 = 1, s0dot2 = 2, s0dot3 = 3, s0dot4 = 4, s0dot5 = 5, s1 = 6, s2 = 7, s3 = 8, s4 = 9, s5 = 10, s6 = 11, s7 = 12, s8 = 13, s9 = 14, s10 = 15, };
 
 // MUSIM_GapAssistanceConfig_r17 is a SEQUENCE type
 pub const MUSIM_GapAssistanceConfig_r17 = struct {
-    musim_gap_prohibit_timer_r17: MUSIM_GapAssistanceConfig_r17_Musim_GapProhibitTimer_r17 = @as(MUSIM_GapAssistanceConfig_r17_Musim_GapProhibitTimer_r17, .s0),
+    pub const Musim_GapProhibitTimer_r17Enum = enum(i64) { s0 = 0, s0dot1 = 1, s0dot2 = 2, s0dot3 = 3, s0dot4 = 4, s0dot5 = 5, s1 = 6, s2 = 7, s3 = 8, s4 = 9, s5 = 10, s6 = 11, s7 = 12, s8 = 13, s9 = 14, s10 = 15, };
+    musim_gap_prohibit_timer_r17: MUSIM_GapAssistanceConfig_r17.Musim_GapProhibitTimer_r17Enum = .s0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const MUSIM_GapAssistanceConfig_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,5 +71,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MUSIM_GapAssistanceConfig_r
 
 pub fn validateImpl(v: *const MUSIM_GapAssistanceConfig_r17) runtime.Error!void {
     _ = v;
-    return;
 }

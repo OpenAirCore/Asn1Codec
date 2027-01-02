@@ -5,19 +5,18 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Alpha_r16 = enum(i64) { al0 = 0, al04 = 1, al05 = 2, al06 = 3, al07 = 4, al08 = 5, al09 = 6, al1 = 7, };
-pub const PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_CyclicShift_r16 = enum(i64) { n0 = 0, n6 = 1, };
-
 // PUR_Config_NB_r16_Pur_PhysicalConfig_r16 is a SEQUENCE type
 pub const PUR_Config_NB_r16_Pur_PhysicalConfig_r16 = struct {
+    pub const Alpha_r16Enum = enum(i64) { al0 = 0, al04 = 1, al05 = 2, al06 = 3, al07 = 4, al08 = 5, al09 = 6, al1 = 7, };
+    pub const Npusch_CyclicShift_r16Enum = enum(i64) { n0 = 0, n6 = 1, };
     carrier_config_r16: root.CarrierConfigDedicated_NB_r13 = .{},
     npusch_num_r_us_index_r16: i64 = 0,
     npusch_num_repetitions_index_r16: i64 = 0,
     npusch_sub_carrier_set_index_r16: root.PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16 = .{ .none = {} },
     npusch_mcs_r16: root.PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_MCS_r16 = .{ .none = {} },
     p0_ue_npusch_r16: i64 = 0,
-    alpha_r16: PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Alpha_r16 = @as(PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Alpha_r16, .al0),
-    npusch_cyclic_shift_r16: PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_CyclicShift_r16 = @as(PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_CyclicShift_r16, .n0),
+    alpha_r16: PUR_Config_NB_r16_Pur_PhysicalConfig_r16.Alpha_r16Enum = .al0,
+    npusch_cyclic_shift_r16: PUR_Config_NB_r16_Pur_PhysicalConfig_r16.Npusch_CyclicShift_r16Enum = .n0,
     npdcch_config_r16: root.NPDCCH_ConfigDedicated_NB_r13 = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -45,10 +44,18 @@ pub const PUR_Config_NB_r16_Pur_PhysicalConfig_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,15 +66,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_NB_r16_Pur_PhysicalC
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.carrierConfig-r16");
     try internal.encode_CarrierConfigDedicated_NB_r13(b, &v.carrier_config_r16);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-NumRUsIndex-r16");
-    try b.encodeConstrainedInt(@as(i64, v.npusch_num_r_us_index_r16), 0, 7);
+    try b.encodeConstrainedInt(v.npusch_num_r_us_index_r16, 0, 7);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-NumRepetitionsIndex-r16");
-    try b.encodeConstrainedInt(@as(i64, v.npusch_num_repetitions_index_r16), 0, 7);
+    try b.encodeConstrainedInt(v.npusch_num_repetitions_index_r16, 0, 7);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-SubCarrierSetIndex-r16");
     try internal.encode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16(b, &v.npusch_sub_carrier_set_index_r16);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-MCS-r16");
     try internal.encode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_MCS_r16(b, &v.npusch_mcs_r16);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.p0-UE-NPUSCH-r16");
-    try b.encodeConstrainedInt(@as(i64, v.p0_ue_npusch_r16), -8, 7);
+    try b.encodeConstrainedInt(v.p0_ue_npusch_r16, -8, 7);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.alpha-r16");
     const _enum_int_2005: i64 = @intFromEnum(v.alpha_r16);
     try b.encodeEnumerated(_enum_int_2005, 8);
@@ -107,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_Config_NB_r16_Pur_Physi
 
 pub fn validateImpl(v: *const PUR_Config_NB_r16_Pur_PhysicalConfig_r16) runtime.Error!void {
     _ = v;
-    return;
 }

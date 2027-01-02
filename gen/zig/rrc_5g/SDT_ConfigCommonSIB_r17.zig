@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SDT_ConfigCommonSIB_r17_Sdt_LogicalChannelSR_DelayTimer_r17 = enum(i64) { sf20 = 0, sf40 = 1, sf64 = 2, sf128 = 3, sf512 = 4, sf1024 = 5, sf2560 = 6, spare1 = 7, };
-pub const SDT_ConfigCommonSIB_r17_Sdt_DataVolumeThreshold_r17 = enum(i64) { byte32 = 0, byte100 = 1, byte200 = 2, byte400 = 3, byte600 = 4, byte800 = 5, byte1000 = 6, byte2000 = 7, byte4000 = 8, byte8000 = 9, byte9000 = 10, byte10000 = 11, byte12000 = 12, byte24000 = 13, byte48000 = 14, byte96000 = 15, };
-pub const SDT_ConfigCommonSIB_r17_T319a_r17 = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms2000 = 6, ms3000 = 7, ms4000 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-
 // SDT_ConfigCommonSIB_r17 is a SEQUENCE type
 pub const SDT_ConfigCommonSIB_r17 = struct {
+    pub const Sdt_LogicalChannelSR_DelayTimer_r17Enum = enum(i64) { sf20 = 0, sf40 = 1, sf64 = 2, sf128 = 3, sf512 = 4, sf1024 = 5, sf2560 = 6, spare1 = 7, };
+    pub const Sdt_DataVolumeThreshold_r17Enum = enum(i64) { byte32 = 0, byte100 = 1, byte200 = 2, byte400 = 3, byte600 = 4, byte800 = 5, byte1000 = 6, byte2000 = 7, byte4000 = 8, byte8000 = 9, byte9000 = 10, byte10000 = 11, byte12000 = 12, byte24000 = 13, byte48000 = 14, byte96000 = 15, };
+    pub const T319a_r17Enum = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms2000 = 6, ms3000 = 7, ms4000 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
     sdt_rsrp_threshold_r17: ?root.RSRP_Range = null,
-    sdt_logical_channel_sr_delay_timer_r17: ?SDT_ConfigCommonSIB_r17_Sdt_LogicalChannelSR_DelayTimer_r17 = null,
-    sdt_data_volume_threshold_r17: SDT_ConfigCommonSIB_r17_Sdt_DataVolumeThreshold_r17 = @as(SDT_ConfigCommonSIB_r17_Sdt_DataVolumeThreshold_r17, .byte32),
-    t319a_r17: SDT_ConfigCommonSIB_r17_T319a_r17 = @as(SDT_ConfigCommonSIB_r17_T319a_r17, .ms100),
+    sdt_logical_channel_sr_delay_timer_r17: ?SDT_ConfigCommonSIB_r17.Sdt_LogicalChannelSR_DelayTimer_r17Enum = null,
+    sdt_data_volume_threshold_r17: SDT_ConfigCommonSIB_r17.Sdt_DataVolumeThreshold_r17Enum = .byte32,
+    t319a_r17: SDT_ConfigCommonSIB_r17.T319a_r17Enum = .ms100,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +40,18 @@ pub const SDT_ConfigCommonSIB_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,14 +64,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDT_ConfigCommonSIB_r17) runtim
     if (v.sdt_rsrp_threshold_r17 != null) {
         b.setPath("SDT_ConfigCommonSIB_r17.sdt-RSRP-Threshold-r17");
         if (v.sdt_rsrp_threshold_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.sdt_logical_channel_sr_delay_timer_r17 != null) {
         b.setPath("SDT_ConfigCommonSIB_r17.sdt-LogicalChannelSR-DelayTimer-r17");
         if (v.sdt_logical_channel_sr_delay_timer_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_74: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_74, 8);
         }
@@ -106,5 +111,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDT_ConfigCommonSIB_r17 {
 
 pub fn validateImpl(v: *const SDT_ConfigCommonSIB_r17) runtime.Error!void {
     _ = v;
-    return;
 }

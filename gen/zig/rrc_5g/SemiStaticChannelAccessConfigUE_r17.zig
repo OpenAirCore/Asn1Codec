@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SemiStaticChannelAccessConfigUE_r17_PeriodUE_r17 = enum(i64) { ms1 = 0, ms2 = 1, ms2dot5 = 2, ms4 = 3, ms5 = 4, ms10 = 5, spare2 = 6, spare1 = 7, };
 
 // SemiStaticChannelAccessConfigUE_r17 is a SEQUENCE type
 pub const SemiStaticChannelAccessConfigUE_r17 = struct {
-    period_ue_r17: SemiStaticChannelAccessConfigUE_r17_PeriodUE_r17 = @as(SemiStaticChannelAccessConfigUE_r17_PeriodUE_r17, .ms1),
+    pub const PeriodUE_r17Enum = enum(i64) { ms1 = 0, ms2 = 1, ms2dot5 = 2, ms4 = 3, ms5 = 4, ms10 = 5, spare2 = 6, spare1 = 7, };
+    period_ue_r17: SemiStaticChannelAccessConfigUE_r17.PeriodUE_r17Enum = .ms1,
     offset_ue_r17: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +35,18 @@ pub const SemiStaticChannelAccessConfigUE_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SemiStaticChannelAccessConfigUE
     const _enum_int_610: i64 = @intFromEnum(v.period_ue_r17);
     try b.encodeEnumerated(_enum_int_610, 8);
     b.setPath("SemiStaticChannelAccessConfigUE_r17.offsetUE-r17");
-    try b.encodeConstrainedInt(@as(i64, v.offset_ue_r17), 0, 559);
+    try b.encodeConstrainedInt(v.offset_ue_r17, 0, 559);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SemiStaticChannelAccessConfigUE_r17 {
@@ -70,5 +76,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SemiStaticChannelAccessConf
 
 pub fn validateImpl(v: *const SemiStaticChannelAccessConfigUE_r17) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -35,10 +35,18 @@ pub const CodebookConfig_CodebookType_Type1 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +57,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookConfig_CodebookType_Typ
     b.setPath("CodebookConfig_CodebookType_Type1.subType");
     try internal.encode_CodebookConfig_CodebookType_Type1_SubType(b, &v.sub_type);
     b.setPath("CodebookConfig_CodebookType_Type1.codebookMode");
-    try b.encodeConstrainedInt(@as(i64, v.codebook_mode), 1, 2);
+    try b.encodeConstrainedInt(v.codebook_mode, 1, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookConfig_CodebookType_Type1 {
@@ -67,5 +75,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookConfig_CodebookType
 
 pub fn validateImpl(v: *const CodebookConfig_CodebookType_Type1) runtime.Error!void {
     _ = v;
-    return;
 }

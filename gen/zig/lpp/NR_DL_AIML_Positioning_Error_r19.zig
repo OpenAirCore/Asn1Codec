@@ -42,23 +42,22 @@ pub const NR_DL_AIML_Positioning_Error_r19 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NR_DL_AIML_Positioning_Error_r19VariantIndex(v: *const NR_DL_AIML_Positioning_Error_r19) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .location_server_error_causes_r19 => 0,
-        .target_device_error_causes_r19 => 1,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_Positioning_Error_r19) runtime.Error!void {
     b.setPath("NR_DL_AIML_Positioning_Error_r19");
@@ -71,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_Positioning_Error_r1
             return;
         },
         .location_server_error_causes_r19 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("NR_DL_AIML_Positioning_Error_r19.locationServerErrorCauses-r19");
@@ -79,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_Positioning_Error_r1
             return;
         },
         .target_device_error_causes_r19 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("NR_DL_AIML_Positioning_Error_r19.targetDeviceErrorCauses-r19");
@@ -103,16 +100,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_Positioning_Erro
     switch (idx) {
         0 => {
             b.setPath("NR_DL_AIML_Positioning_Error_r19.locationServerErrorCauses-r19");
-            var _val: root.NR_DL_AIML_LocationServerErrorCauses_r19 = undefined;
-            _val = try internal.decode_NR_DL_AIML_LocationServerErrorCauses_r19(b);
+            const _val = try internal.decode_NR_DL_AIML_LocationServerErrorCauses_r19(b);
             const _ptr = try b.create(root.NR_DL_AIML_LocationServerErrorCauses_r19);
             _ptr.* = _val;
             return .{ .location_server_error_causes_r19 = _ptr };
         },
         1 => {
             b.setPath("NR_DL_AIML_Positioning_Error_r19.targetDeviceErrorCauses-r19");
-            var _val: root.NR_DL_AIML_TargetDeviceErrorCauses_r19 = undefined;
-            _val = try internal.decode_NR_DL_AIML_TargetDeviceErrorCauses_r19(b);
+            const _val = try internal.decode_NR_DL_AIML_TargetDeviceErrorCauses_r19(b);
             const _ptr = try b.create(root.NR_DL_AIML_TargetDeviceErrorCauses_r19);
             _ptr.* = _val;
             return .{ .target_device_error_causes_r19 = _ptr };

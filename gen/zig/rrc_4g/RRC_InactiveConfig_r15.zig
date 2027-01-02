@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRC_InactiveConfig_r15_Ran_PagingCycle_r15 = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, };
-pub const RRC_InactiveConfig_r15_Periodic_RNAU_timer_r15 = enum(i64) { min5 = 0, min10 = 1, min20 = 2, min30 = 3, min60 = 4, min120 = 5, min360 = 6, min720 = 7, };
-
 // RRC_InactiveConfig_r15 is a SEQUENCE type
 pub const RRC_InactiveConfig_r15 = struct {
+    pub const Ran_PagingCycle_r15Enum = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, };
+    pub const Periodic_RNAU_timer_r15Enum = enum(i64) { min5 = 0, min10 = 1, min20 = 2, min30 = 3, min60 = 4, min120 = 5, min360 = 6, min720 = 7, };
     full_i_rnti_r15: root.I_RNTI_r15 = .{},
     short_i_rnti_r15: root.ShortI_RNTI_r15 = .{},
-    ran_paging_cycle_r15: ?RRC_InactiveConfig_r15_Ran_PagingCycle_r15 = null,
+    ran_paging_cycle_r15: ?RRC_InactiveConfig_r15.Ran_PagingCycle_r15Enum = null,
     ran_notification_area_info_r15: ?root.RAN_NotificationAreaInfo_r15 = null,
-    periodic_rnau_timer_r15: ?RRC_InactiveConfig_r15_Periodic_RNAU_timer_r15 = null,
+    periodic_rnau_timer_r15: ?RRC_InactiveConfig_r15.Periodic_RNAU_timer_r15Enum = null,
     next_hop_chaining_count_r15: ?root.NextHopChainingCount = null,
     dummy: ?void = null,
 
@@ -43,10 +42,18 @@ pub const RRC_InactiveConfig_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRC_InactiveConfig_r15) runtime
     if (v.ran_paging_cycle_r15 != null) {
         b.setPath("RRC_InactiveConfig_r15.ran-PagingCycle-r15");
         if (v.ran_paging_cycle_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_79: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_79, 4);
         }
@@ -74,14 +80,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRC_InactiveConfig_r15) runtime
     if (v.ran_notification_area_info_r15 != null) {
         b.setPath("RRC_InactiveConfig_r15.ran-NotificationAreaInfo-r15");
         if (v.ran_notification_area_info_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_RAN_NotificationAreaInfo_r15(b, &val.*);
         }
     }
     if (v.periodic_rnau_timer_r15 != null) {
         b.setPath("RRC_InactiveConfig_r15.periodic-RNAU-timer-r15");
         if (v.periodic_rnau_timer_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_80: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_80, 8);
         }
@@ -89,14 +93,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRC_InactiveConfig_r15) runtime
     if (v.next_hop_chaining_count_r15 != null) {
         b.setPath("RRC_InactiveConfig_r15.nextHopChainingCount-r15");
         if (v.next_hop_chaining_count_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_NextHopChainingCount(b, &val.*);
         }
     }
     if (v.dummy != null) {
         b.setPath("RRC_InactiveConfig_r15.dummy");
         if (v.dummy) |*val| {
-            runtime.ignore(val);
             _ = val.*;
         }
     }
@@ -152,5 +154,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRC_InactiveConfig_r15 {
 
 pub fn validateImpl(v: *const RRC_InactiveConfig_r15) runtime.Error!void {
     _ = v;
-    return;
 }

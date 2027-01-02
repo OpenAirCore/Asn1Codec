@@ -41,10 +41,18 @@ pub const SidelinkUEInformation_v1310_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,56 +71,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SidelinkUEInformation_v1310_IEs
     if (v.comm_tx_resource_req_uc_r13 != null) {
         b.setPath("SidelinkUEInformation_v1310_IEs.commTxResourceReqUC-r13");
         if (v.comm_tx_resource_req_uc_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CommTxResourceReq_r12(b, &val.*);
         }
     }
     if (v.comm_tx_resource_info_req_relay_r13 != null) {
         b.setPath("SidelinkUEInformation_v1310_IEs.commTxResourceInfoReqRelay-r13");
         if (v.comm_tx_resource_info_req_relay_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SidelinkUEInformation_v1310_IEs_CommTxResourceInfoReqRelay_r13(b, &val.*);
         }
     }
     if (v.disc_tx_resource_req_v1310 != null) {
         b.setPath("SidelinkUEInformation_v1310_IEs.discTxResourceReq-v1310");
         if (v.disc_tx_resource_req_v1310) |*val| {
-            runtime.ignore(val);
             try internal.encode_SidelinkUEInformation_v1310_IEs_DiscTxResourceReq_v1310(b, &val.*);
         }
     }
     if (v.disc_tx_resource_req_ps_r13 != null) {
         b.setPath("SidelinkUEInformation_v1310_IEs.discTxResourceReqPS-r13");
         if (v.disc_tx_resource_req_ps_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_DiscTxResourceReq_r13(b, &val.*);
         }
     }
     if (v.disc_rx_gap_req_r13 != null) {
         b.setPath("SidelinkUEInformation_v1310_IEs.discRxGapReq-r13");
         if (v.disc_rx_gap_req_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_GapRequest_r13(b, &val.*);
         }
     }
     if (v.disc_tx_gap_req_r13 != null) {
         b.setPath("SidelinkUEInformation_v1310_IEs.discTxGapReq-r13");
         if (v.disc_tx_gap_req_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_GapRequest_r13(b, &val.*);
         }
     }
     if (v.disc_sys_info_report_freq_list_r13 != null) {
         b.setPath("SidelinkUEInformation_v1310_IEs.discSysInfoReportFreqList-r13");
         if (v.disc_sys_info_report_freq_list_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_DiscSysInfoReportFreqList_r13(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("SidelinkUEInformation_v1310_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_SidelinkUEInformation_v1430_IEs(b, &val.*);
         }
     }
@@ -185,5 +185,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SidelinkUEInformation_v1310
 
 pub fn validateImpl(v: *const SidelinkUEInformation_v1310_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FeatureSetUL_PerCC_r15_Ul_256QAM_r15 = enum(i64) { supported = 0, };
-
 // FeatureSetUL_PerCC_r15 is a SEQUENCE type
 pub const FeatureSetUL_PerCC_r15 = struct {
+    pub const Ul_256QAM_r15Enum = enum(i64) { supported = 0, };
     supported_mimo_capability_ul_r15: ?root.MIMO_CapabilityUL_r10 = null,
-    ul_256_qam_r15: ?FeatureSetUL_PerCC_r15_Ul_256QAM_r15 = null,
+    ul_256_qam_r15: ?FeatureSetUL_PerCC_r15.Ul_256QAM_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const FeatureSetUL_PerCC_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,14 +60,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUL_PerCC_r15) runtime
     if (v.supported_mimo_capability_ul_r15 != null) {
         b.setPath("FeatureSetUL_PerCC_r15.supportedMIMO-CapabilityUL-r15");
         if (v.supported_mimo_capability_ul_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_CapabilityUL_r10(b, &val.*);
         }
     }
     if (v.ul_256_qam_r15 != null) {
         b.setPath("FeatureSetUL_PerCC_r15.ul-256QAM-r15");
         if (v.ul_256_qam_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_900: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_900, 1);
         }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUL_PerCC_r15 {
 
 pub fn validateImpl(v: *const FeatureSetUL_PerCC_r15) runtime.Error!void {
     _ = v;
-    return;
 }

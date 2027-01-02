@@ -40,10 +40,18 @@ pub const RRCConnectionReconfiguration_v1530_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,49 +69,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionReconfiguration_v1
     if (v.security_config_ho_v1530 != null) {
         b.setPath("RRCConnectionReconfiguration_v1530_IEs.securityConfigHO-v1530");
         if (v.security_config_ho_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_SecurityConfigHO_v1530(b, &val.*);
         }
     }
     if (v.s_cell_group_to_release_list_r15 != null) {
         b.setPath("RRCConnectionReconfiguration_v1530_IEs.sCellGroupToReleaseList-r15");
         if (v.s_cell_group_to_release_list_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellGroupToReleaseList_r15(b, &val.*);
         }
     }
     if (v.s_cell_group_to_add_mod_list_r15 != null) {
         b.setPath("RRCConnectionReconfiguration_v1530_IEs.sCellGroupToAddModList-r15");
         if (v.s_cell_group_to_add_mod_list_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellGroupToAddModList_r15(b, &val.*);
         }
     }
     if (v.dedicated_info_nas_list_r15 != null) {
         b.setPath("RRCConnectionReconfiguration_v1530_IEs.dedicatedInfoNASList-r15");
         if (v.dedicated_info_nas_list_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.DedicatedInfoNAS, val.*, 1, 15, false, internal.encode_DedicatedInfoNAS);
         }
     }
     if (v.p_max_ue_fr1_r15 != null) {
         b.setPath("RRCConnectionReconfiguration_v1530_IEs.p-MaxUE-FR1-r15");
         if (v.p_max_ue_fr1_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_P_Max(b, &val.*);
         }
     }
     if (v.smtc_r15 != null) {
         b.setPath("RRCConnectionReconfiguration_v1530_IEs.smtc-r15");
         if (v.smtc_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_MTC_SSB_NR_r15(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCConnectionReconfiguration_v1530_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_RRCConnectionReconfiguration_v1610_IEs(b, &val.*);
         }
     }
@@ -169,5 +170,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionReconfiguratio
 
 pub fn validateImpl(v: *const RRCConnectionReconfiguration_v1530_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

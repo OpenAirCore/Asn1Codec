@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SystemInformationBlockType1_MBMS_v1900_Cas_MutingConfig_r19_N_CAS_r19 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n16 = 3, };
 
 // SystemInformationBlockType1_MBMS_v1900_Cas_MutingConfig_r19 is a SEQUENCE type
 pub const SystemInformationBlockType1_MBMS_v1900_Cas_MutingConfig_r19 = struct {
+    pub const N_CAS_r19Enum = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n16 = 3, };
     k_cas_r19: i64 = 0,
-    n_cas_r19: SystemInformationBlockType1_MBMS_v1900_Cas_MutingConfig_r19_N_CAS_r19 = @as(SystemInformationBlockType1_MBMS_v1900_Cas_MutingConfig_r19_N_CAS_r19, .n2),
+    n_cas_r19: SystemInformationBlockType1_MBMS_v1900_Cas_MutingConfig_r19.N_CAS_r19Enum = .n2,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +35,18 @@ pub const SystemInformationBlockType1_MBMS_v1900_Cas_MutingConfig_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +55,7 @@ pub const SystemInformationBlockType1_MBMS_v1900_Cas_MutingConfig_r19 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_MBMS_v1900_Cas_MutingConfig_r19) runtime.Error!void {
     b.setPath("SystemInformationBlockType1_MBMS_v1900_Cas_MutingConfig_r19");
     b.setPath("SystemInformationBlockType1_MBMS_v1900_Cas_MutingConfig_r19.k-CAS-r19");
-    try b.encodeConstrainedInt(@as(i64, v.k_cas_r19), 4, 63);
+    try b.encodeConstrainedInt(v.k_cas_r19, 4, 63);
     b.setPath("SystemInformationBlockType1_MBMS_v1900_Cas_MutingConfig_r19.n-CAS-r19");
     const _enum_int_1658: i64 = @intFromEnum(v.n_cas_r19);
     try b.encodeEnumerated(_enum_int_1658, 4);
@@ -70,5 +76,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType1_MBMS_v1900_Cas_MutingConfig_r19) runtime.Error!void {
     _ = v;
-    return;
 }

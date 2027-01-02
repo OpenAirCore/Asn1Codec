@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ReferenceTimeInfo_r16_TimeInfoType_r16 = enum(i64) { local_clock = 0, };
-
 // ReferenceTimeInfo_r16 is a SEQUENCE type
 pub const ReferenceTimeInfo_r16 = struct {
+    pub const TimeInfoType_r16Enum = enum(i64) { local_clock = 0, };
     time_r16: root.ReferenceTime_r16 = .{},
     uncertainty_r16: ?i64 = null,
-    time_info_type_r16: ?ReferenceTimeInfo_r16_TimeInfoType_r16 = null,
+    time_info_type_r16: ?ReferenceTimeInfo_r16.TimeInfoType_r16Enum = null,
     reference_sfn_r16: ?i64 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +38,18 @@ pub const ReferenceTimeInfo_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,14 +65,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferenceTimeInfo_r16) runtime.
     if (v.uncertainty_r16 != null) {
         b.setPath("ReferenceTimeInfo_r16.uncertainty-r16");
         if (v.uncertainty_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 32767);
+            try b.encodeConstrainedInt(val.*, 0, 32767);
         }
     }
     if (v.time_info_type_r16 != null) {
         b.setPath("ReferenceTimeInfo_r16.timeInfoType-r16");
         if (v.time_info_type_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_571: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_571, 1);
         }
@@ -73,8 +78,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferenceTimeInfo_r16) runtime.
     if (v.reference_sfn_r16 != null) {
         b.setPath("ReferenceTimeInfo_r16.referenceSFN-r16");
         if (v.reference_sfn_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 1023);
+            try b.encodeConstrainedInt(val.*, 0, 1023);
         }
     }
 }
@@ -113,5 +117,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReferenceTimeInfo_r16 {
 
 pub fn validateImpl(v: *const ReferenceTimeInfo_r16) runtime.Error!void {
     _ = v;
-    return;
 }

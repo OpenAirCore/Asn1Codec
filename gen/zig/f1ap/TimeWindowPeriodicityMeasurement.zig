@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // TimeWindowPeriodicityMeasurement is an ENUMERATED type
 pub const TimeWindowPeriodicityMeasurement = enum(i64) {
@@ -46,24 +44,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeWindowPeriodicityMeasur
         const _raw = std.math.add(i64, 14, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 13);
-    return switch (_raw) {
-        0 => .ms160,
-        1 => .ms320,
-        2 => .ms640,
-        3 => .ms1280,
-        4 => .ms2560,
-        5 => .ms5120,
-        6 => .ms10240,
-        7 => .ms20480,
-        8 => .ms40960,
-        9 => .ms61440,
-        10 => .ms81920,
-        11 => .ms368640,
-        12 => .ms737280,
-        13 => .ms1843200,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 13));
 }
 
 pub fn validateImpl(v: *const TimeWindowPeriodicityMeasurement) runtime.Error!void { _ = v; }

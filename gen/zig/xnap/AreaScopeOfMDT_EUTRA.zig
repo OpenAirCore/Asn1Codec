@@ -44,25 +44,22 @@ pub const AreaScopeOfMDT_EUTRA = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn AreaScopeOfMDT_EUTRAVariantIndex(v: *const AreaScopeOfMDT_EUTRA) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cell_based => 0,
-        .ta_based => 1,
-        .tai_based => 2,
-        .choice_extension => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScopeOfMDT_EUTRA) runtime.Error!void {
     b.setPath("AreaScopeOfMDT_EUTRA");
@@ -75,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScopeOfMDT_EUTRA) runtime.E
             return;
         },
         .cell_based => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("AreaScopeOfMDT_EUTRA.cellBased");
@@ -83,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScopeOfMDT_EUTRA) runtime.E
             return;
         },
         .ta_based => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("AreaScopeOfMDT_EUTRA.tABased");
@@ -91,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScopeOfMDT_EUTRA) runtime.E
             return;
         },
         .tai_based => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("AreaScopeOfMDT_EUTRA.tAIBased");
@@ -99,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScopeOfMDT_EUTRA) runtime.E
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("AreaScopeOfMDT_EUTRA.choice-extension");
@@ -140,24 +133,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaScopeOfMDT_EUTRA {
     switch (idx) {
         0 => {
             b.setPath("AreaScopeOfMDT_EUTRA.cellBased");
-            var _val: root.CellBasedMDT_EUTRA = undefined;
-            _val = try internal.decode_CellBasedMDT_EUTRA(b);
+            const _val = try internal.decode_CellBasedMDT_EUTRA(b);
             const _ptr = try b.create(root.CellBasedMDT_EUTRA);
             _ptr.* = _val;
             return .{ .cell_based = _ptr };
         },
         1 => {
             b.setPath("AreaScopeOfMDT_EUTRA.tABased");
-            var _val: root.TABasedMDT = undefined;
-            _val = try internal.decode_TABasedMDT(b);
+            const _val = try internal.decode_TABasedMDT(b);
             const _ptr = try b.create(root.TABasedMDT);
             _ptr.* = _val;
             return .{ .ta_based = _ptr };
         },
         2 => {
             b.setPath("AreaScopeOfMDT_EUTRA.tAIBased");
-            var _val: root.TAIBasedMDT = undefined;
-            _val = try internal.decode_TAIBasedMDT(b);
+            const _val = try internal.decode_TAIBasedMDT(b);
             const _ptr = try b.create(root.TAIBasedMDT);
             _ptr.* = _val;
             return .{ .tai_based = _ptr };

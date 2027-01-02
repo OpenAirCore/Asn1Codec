@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NB_IoT_PagingDRX is an ENUMERATED type
 pub const NB_IoT_PagingDRX = enum(i64) {
@@ -38,16 +36,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NB_IoT_PagingDRX {
         const _raw = std.math.add(i64, 6, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 5);
-    return switch (_raw) {
-        0 => .v32,
-        1 => .v64,
-        2 => .v128,
-        3 => .v256,
-        4 => .v512,
-        5 => .v1024,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 5));
 }
 
 pub fn validateImpl(v: *const NB_IoT_PagingDRX) runtime.Error!void { _ = v; }

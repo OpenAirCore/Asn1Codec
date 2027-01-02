@@ -5,34 +5,33 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BandSidelinkPC5_r16_Sl_Tx_256QAM_r16 = enum(i64) { supported = 0, };
-pub const BandSidelinkPC5_r16_LowSE_64QAM_MCS_TableSidelink_r16 = enum(i64) { supported = 0, };
-pub const BandSidelinkPC5_r16_RankTwoReception_r16 = enum(i64) { supported = 0, };
-pub const BandSidelinkPC5_r16_Sl_openLoopPC_RSRP_ReportSidelink_r16 = enum(i64) { supported = 0, };
-pub const BandSidelinkPC5_r16_Sl_Rx_256QAM_r16 = enum(i64) { supported = 0, };
-pub const BandSidelinkPC5_r16_Rx_IUC_Scheme1_PreferredMode2Sidelink_r17 = enum(i64) { supported = 0, };
-pub const BandSidelinkPC5_r16_Rx_IUC_Scheme1_NonPreferredMode2Sidelink_r17 = enum(i64) { supported = 0, };
-pub const BandSidelinkPC5_r16_Rx_IUC_Scheme2_Mode2Sidelink_r17 = enum(i64) { n5 = 0, n15 = 1, n25 = 2, n32 = 3, n35 = 4, n45 = 5, n50 = 6, n64 = 7, };
-pub const BandSidelinkPC5_r16_Rx_IUC_Scheme1_SCI_r17 = enum(i64) { supported = 0, };
-pub const BandSidelinkPC5_r16_Rx_IUC_Scheme1_SCI_ExplicitReq_r17 = enum(i64) { supported = 0, };
-pub const BandSidelinkPC5_r16_Scheme2_ConflictDeterminationRSRP_r17 = enum(i64) { supported = 0, };
-
 // BandSidelinkPC5_r16 is a SEQUENCE type
 pub const BandSidelinkPC5_r16 = struct {
+    pub const Sl_Tx_256QAM_r16Enum = enum(i64) { supported = 0, };
+    pub const LowSE_64QAM_MCS_TableSidelink_r16Enum = enum(i64) { supported = 0, };
+    pub const RankTwoReception_r16Enum = enum(i64) { supported = 0, };
+    pub const Sl_openLoopPC_RSRP_ReportSidelink_r16Enum = enum(i64) { supported = 0, };
+    pub const Sl_Rx_256QAM_r16Enum = enum(i64) { supported = 0, };
+    pub const Rx_IUC_Scheme1_PreferredMode2Sidelink_r17Enum = enum(i64) { supported = 0, };
+    pub const Rx_IUC_Scheme1_NonPreferredMode2Sidelink_r17Enum = enum(i64) { supported = 0, };
+    pub const Rx_IUC_Scheme2_Mode2Sidelink_r17Enum = enum(i64) { n5 = 0, n15 = 1, n25 = 2, n32 = 3, n35 = 4, n45 = 5, n50 = 6, n64 = 7, };
+    pub const Rx_IUC_Scheme1_SCI_r17Enum = enum(i64) { supported = 0, };
+    pub const Rx_IUC_Scheme1_SCI_ExplicitReq_r17Enum = enum(i64) { supported = 0, };
+    pub const Scheme2_ConflictDeterminationRSRP_r17Enum = enum(i64) { supported = 0, };
     freq_band_sidelink_r16: root.FreqBandIndicatorNR = 0,
     sl_reception_r16: ?root.BandSidelinkPC5_r16_Sl_Reception_r16 = null,
-    sl_tx_256_qam_r16: ?BandSidelinkPC5_r16_Sl_Tx_256QAM_r16 = null,
-    low_se_64_qam_mcs_table_sidelink_r16: ?BandSidelinkPC5_r16_LowSE_64QAM_MCS_TableSidelink_r16 = null,
+    sl_tx_256_qam_r16: ?BandSidelinkPC5_r16.Sl_Tx_256QAM_r16Enum = null,
+    low_se_64_qam_mcs_table_sidelink_r16: ?BandSidelinkPC5_r16.LowSE_64QAM_MCS_TableSidelink_r16Enum = null,
     csi_report_sidelink_r16: ?root.BandSidelinkPC5_r16_Csi_ReportSidelink_r16 = null,
-    rank_two_reception_r16: ?BandSidelinkPC5_r16_RankTwoReception_r16 = null,
-    sl_open_loop_pc_rsrp_report_sidelink_r16: ?BandSidelinkPC5_r16_Sl_openLoopPC_RSRP_ReportSidelink_r16 = null,
-    sl_rx_256_qam_r16: ?BandSidelinkPC5_r16_Sl_Rx_256QAM_r16 = null,
-    rx_iuc_scheme1_preferred_mode2_sidelink_r17: ?BandSidelinkPC5_r16_Rx_IUC_Scheme1_PreferredMode2Sidelink_r17 = null,
-    rx_iuc_scheme1_non_preferred_mode2_sidelink_r17: ?BandSidelinkPC5_r16_Rx_IUC_Scheme1_NonPreferredMode2Sidelink_r17 = null,
-    rx_iuc_scheme2_mode2_sidelink_r17: ?BandSidelinkPC5_r16_Rx_IUC_Scheme2_Mode2Sidelink_r17 = null,
-    rx_iuc_scheme1_sci_r17: ?BandSidelinkPC5_r16_Rx_IUC_Scheme1_SCI_r17 = null,
-    rx_iuc_scheme1_sci_explicit_req_r17: ?BandSidelinkPC5_r16_Rx_IUC_Scheme1_SCI_ExplicitReq_r17 = null,
-    scheme2_conflict_determination_rsrp_r17: ?BandSidelinkPC5_r16_Scheme2_ConflictDeterminationRSRP_r17 = null,
+    rank_two_reception_r16: ?BandSidelinkPC5_r16.RankTwoReception_r16Enum = null,
+    sl_open_loop_pc_rsrp_report_sidelink_r16: ?BandSidelinkPC5_r16.Sl_openLoopPC_RSRP_ReportSidelink_r16Enum = null,
+    sl_rx_256_qam_r16: ?BandSidelinkPC5_r16.Sl_Rx_256QAM_r16Enum = null,
+    rx_iuc_scheme1_preferred_mode2_sidelink_r17: ?BandSidelinkPC5_r16.Rx_IUC_Scheme1_PreferredMode2Sidelink_r17Enum = null,
+    rx_iuc_scheme1_non_preferred_mode2_sidelink_r17: ?BandSidelinkPC5_r16.Rx_IUC_Scheme1_NonPreferredMode2Sidelink_r17Enum = null,
+    rx_iuc_scheme2_mode2_sidelink_r17: ?BandSidelinkPC5_r16.Rx_IUC_Scheme2_Mode2Sidelink_r17Enum = null,
+    rx_iuc_scheme1_sci_r17: ?BandSidelinkPC5_r16.Rx_IUC_Scheme1_SCI_r17Enum = null,
+    rx_iuc_scheme1_sci_explicit_req_r17: ?BandSidelinkPC5_r16.Rx_IUC_Scheme1_SCI_ExplicitReq_r17Enum = null,
+    scheme2_conflict_determination_rsrp_r17: ?BandSidelinkPC5_r16.Scheme2_ConflictDeterminationRSRP_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -62,10 +61,18 @@ pub const BandSidelinkPC5_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -93,14 +100,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16) runtime.Er
     if (v.sl_reception_r16 != null) {
         b.setPath("BandSidelinkPC5_r16.sl-Reception-r16");
         if (v.sl_reception_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_BandSidelinkPC5_r16_Sl_Reception_r16(b, &val.*);
         }
     }
     if (v.sl_tx_256_qam_r16 != null) {
         b.setPath("BandSidelinkPC5_r16.sl-Tx-256QAM-r16");
         if (v.sl_tx_256_qam_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1901: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1901, 1);
         }
@@ -108,7 +113,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16) runtime.Er
     if (v.low_se_64_qam_mcs_table_sidelink_r16 != null) {
         b.setPath("BandSidelinkPC5_r16.lowSE-64QAM-MCS-TableSidelink-r16");
         if (v.low_se_64_qam_mcs_table_sidelink_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1902: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1902, 1);
         }
@@ -117,7 +121,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16) runtime.Er
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -125,8 +131,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16) runtime.Er
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -142,14 +146,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16) runtime.Er
             if (v.csi_report_sidelink_r16 != null) {
                 group_payload_0.setPath("BandSidelinkPC5_r16.csi-ReportSidelink-r16");
                 if (v.csi_report_sidelink_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandSidelinkPC5_r16_Csi_ReportSidelink_r16(group_payload_0, &val.*);
                 }
             }
             if (v.rank_two_reception_r16 != null) {
                 group_payload_0.setPath("BandSidelinkPC5_r16.rankTwoReception-r16");
                 if (v.rank_two_reception_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1903: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1903, 1);
                 }
@@ -157,7 +159,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16) runtime.Er
             if (v.sl_open_loop_pc_rsrp_report_sidelink_r16 != null) {
                 group_payload_0.setPath("BandSidelinkPC5_r16.sl-openLoopPC-RSRP-ReportSidelink-r16");
                 if (v.sl_open_loop_pc_rsrp_report_sidelink_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1904: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1904, 1);
                 }
@@ -165,7 +166,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16) runtime.Er
             if (v.sl_rx_256_qam_r16 != null) {
                 group_payload_0.setPath("BandSidelinkPC5_r16.sl-Rx-256QAM-r16");
                 if (v.sl_rx_256_qam_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1905: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1905, 1);
                 }
@@ -192,7 +192,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16) runtime.Er
             if (v.rx_iuc_scheme1_preferred_mode2_sidelink_r17 != null) {
                 group_payload_1.setPath("BandSidelinkPC5_r16.rx-IUC-Scheme1-PreferredMode2Sidelink-r17");
                 if (v.rx_iuc_scheme1_preferred_mode2_sidelink_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1906: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1906, 1);
                 }
@@ -200,7 +199,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16) runtime.Er
             if (v.rx_iuc_scheme1_non_preferred_mode2_sidelink_r17 != null) {
                 group_payload_1.setPath("BandSidelinkPC5_r16.rx-IUC-Scheme1-NonPreferredMode2Sidelink-r17");
                 if (v.rx_iuc_scheme1_non_preferred_mode2_sidelink_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1907: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1907, 1);
                 }
@@ -208,7 +206,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16) runtime.Er
             if (v.rx_iuc_scheme2_mode2_sidelink_r17 != null) {
                 group_payload_1.setPath("BandSidelinkPC5_r16.rx-IUC-Scheme2-Mode2Sidelink-r17");
                 if (v.rx_iuc_scheme2_mode2_sidelink_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1908: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1908, 8);
                 }
@@ -216,7 +213,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16) runtime.Er
             if (v.rx_iuc_scheme1_sci_r17 != null) {
                 group_payload_1.setPath("BandSidelinkPC5_r16.rx-IUC-Scheme1-SCI-r17");
                 if (v.rx_iuc_scheme1_sci_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1909: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1909, 1);
                 }
@@ -224,7 +220,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16) runtime.Er
             if (v.rx_iuc_scheme1_sci_explicit_req_r17 != null) {
                 group_payload_1.setPath("BandSidelinkPC5_r16.rx-IUC-Scheme1-SCI-ExplicitReq-r17");
                 if (v.rx_iuc_scheme1_sci_explicit_req_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1910: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1910, 1);
                 }
@@ -232,7 +227,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16) runtime.Er
             if (v.scheme2_conflict_determination_rsrp_r17 != null) {
                 group_payload_1.setPath("BandSidelinkPC5_r16.scheme2-ConflictDeterminationRSRP-r17");
                 if (v.scheme2_conflict_determination_rsrp_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1911: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1911, 1);
                 }
@@ -304,7 +298,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelinkPC5_r16 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -401,5 +395,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelinkPC5_r16 {
 
 pub fn validateImpl(v: *const BandSidelinkPC5_r16) runtime.Error!void {
     _ = v;
-    return;
 }

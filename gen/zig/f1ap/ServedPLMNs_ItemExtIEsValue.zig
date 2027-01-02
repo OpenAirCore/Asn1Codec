@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // ServedPLMNs_ItemExtIEsValue is a CHOICE type for ServedPLMNs_ItemExtIEs values
 pub const ServedPLMNs_ItemExtIEsValue = union(enum) {
     none: void,
-    slice_support_list: *root.SliceSupportList,
+    slice_support_list: root.SliceSupportList,
     npn_support_info: *root.NPNSupportInfo,
-    extended_slice_support_list: *root.ExtendedSliceSupportList,
-    nsag_support_list: *root.NSAGSupportList,
+    extended_slice_support_list: root.ExtendedSliceSupportList,
+    nsag_support_list: root.NSAGSupportList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +38,18 @@ pub const ServedPLMNs_ItemExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,16 +68,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedPLMNs_ItemExtIEsValue) ru
     switch (v.*) {
         .none => {},
         .slice_support_list => |payload| {
-            try internal.encode_SliceSupportList(b, payload);
+            try internal.encode_SliceSupportList(b, &payload);
         },
         .npn_support_info => |payload| {
             try internal.encode_NPNSupportInfo(b, payload);
         },
         .extended_slice_support_list => |payload| {
-            try internal.encode_ExtendedSliceSupportList(b, payload);
+            try internal.encode_ExtendedSliceSupportList(b, &payload);
         },
         .nsag_support_list => |payload| {
-            try internal.encode_NSAGSupportList(b, payload);
+            try internal.encode_NSAGSupportList(b, &payload);
         },
     }
 }
@@ -81,36 +89,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedPLMNs_ItemExtIEsValue
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SliceSupportList = undefined;
-            val_tmp = try internal.decode_SliceSupportList(b);
-            const ptr = try b.create(root.SliceSupportList);
-            ptr.* = val_tmp;
-            return .{ .slice_support_list = ptr };
+            return .{ .slice_support_list = try internal.decode_SliceSupportList(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NPNSupportInfo = undefined;
-            val_tmp = try internal.decode_NPNSupportInfo(b);
             const ptr = try b.create(root.NPNSupportInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NPNSupportInfo(b);
             return .{ .npn_support_info = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ExtendedSliceSupportList = undefined;
-            val_tmp = try internal.decode_ExtendedSliceSupportList(b);
-            const ptr = try b.create(root.ExtendedSliceSupportList);
-            ptr.* = val_tmp;
-            return .{ .extended_slice_support_list = ptr };
+            return .{ .extended_slice_support_list = try internal.decode_ExtendedSliceSupportList(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NSAGSupportList = undefined;
-            val_tmp = try internal.decode_NSAGSupportList(b);
-            const ptr = try b.create(root.NSAGSupportList);
-            ptr.* = val_tmp;
-            return .{ .nsag_support_list = ptr };
+            return .{ .nsag_support_list = try internal.decode_NSAGSupportList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -37,10 +37,18 @@ pub const PositioningAssistanceInformationFeedbackIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PositioningAssistanceInformationFeedbackIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningAssistanceInformationFeedbackIEs) runtime.Error!void {
     b.setPath("PositioningAssistanceInformationFeedbackIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningAssistanceInformatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TransactionID(child, payload);
+            try internal.encode_TransactionID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningAssistanceInformatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PosAssistanceInformationFailureList(child, payload);
+            try internal.encode_PosAssistanceInformationFailureList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningAssistanceInformatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PositioningBroadcastCells(child, payload);
+            try internal.encode_PositioningBroadcastCells(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningAssistanceInformatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RoutingID(child, payload);
+            try internal.encode_RoutingID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -112,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningAssistanceInform
     var v: PositioningAssistanceInformationFeedbackIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             b.setPath("PositioningAssistanceInformationFeedbackIEs.value.TransactionID");
@@ -120,11 +128,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningAssistanceInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(child);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            v.value = .{ .transaction_id = ptr };
+            v.value = .{ .transaction_id = try internal.decode_TransactionID(child) };
         },
         root.ProtocolIEID_id_PosAssistanceInformationFailureList => {
             b.setPath("PositioningAssistanceInformationFeedbackIEs.value.PosAssistanceInformationFailureList");
@@ -132,11 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningAssistanceInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PosAssistanceInformationFailureList = undefined;
-            val_tmp = try internal.decode_PosAssistanceInformationFailureList(child);
-            const ptr = try b.create(root.PosAssistanceInformationFailureList);
-            ptr.* = val_tmp;
-            v.value = .{ .pos_assistance_information_failure_list = ptr };
+            v.value = .{ .pos_assistance_information_failure_list = try internal.decode_PosAssistanceInformationFailureList(child) };
         },
         root.ProtocolIEID_id_PositioningBroadcastCells => {
             b.setPath("PositioningAssistanceInformationFeedbackIEs.value.PositioningBroadcastCells");
@@ -144,11 +144,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningAssistanceInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PositioningBroadcastCells = undefined;
-            val_tmp = try internal.decode_PositioningBroadcastCells(child);
-            const ptr = try b.create(root.PositioningBroadcastCells);
-            ptr.* = val_tmp;
-            v.value = .{ .positioning_broadcast_cells = ptr };
+            v.value = .{ .positioning_broadcast_cells = try internal.decode_PositioningBroadcastCells(child) };
         },
         root.ProtocolIEID_id_RoutingID => {
             b.setPath("PositioningAssistanceInformationFeedbackIEs.value.RoutingID");
@@ -156,11 +152,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningAssistanceInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RoutingID = undefined;
-            val_tmp = try internal.decode_RoutingID(child);
-            const ptr = try b.create(root.RoutingID);
-            ptr.* = val_tmp;
-            v.value = .{ .routing_id = ptr };
+            v.value = .{ .routing_id = try internal.decode_RoutingID(child) };
         },
         root.ProtocolIEID_id_CriticalityDiagnostics => {
             b.setPath("PositioningAssistanceInformationFeedbackIEs.value.CriticalityDiagnostics");
@@ -168,10 +160,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningAssistanceInform
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(child);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(child);
             v.value = .{ .criticality_diagnostics = ptr };
         },
         else => {
@@ -186,7 +176,7 @@ pub fn validateImpl(v: *const PositioningAssistanceInformationFeedbackIEs) runti
         root.ProtocolIEID_id_TransactionID => {
             switch (v.value) {
                 .transaction_id => |payload| {
-                    internal.validate_TransactionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransactionID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -196,7 +186,7 @@ pub fn validateImpl(v: *const PositioningAssistanceInformationFeedbackIEs) runti
         root.ProtocolIEID_id_PosAssistanceInformationFailureList => {
             switch (v.value) {
                 .pos_assistance_information_failure_list => |payload| {
-                    internal.validate_PosAssistanceInformationFailureList(payload) catch return error.ConstraintViolation;
+                    internal.validate_PosAssistanceInformationFailureList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -206,7 +196,7 @@ pub fn validateImpl(v: *const PositioningAssistanceInformationFeedbackIEs) runti
         root.ProtocolIEID_id_PositioningBroadcastCells => {
             switch (v.value) {
                 .positioning_broadcast_cells => |payload| {
-                    internal.validate_PositioningBroadcastCells(payload) catch return error.ConstraintViolation;
+                    internal.validate_PositioningBroadcastCells(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -216,7 +206,7 @@ pub fn validateImpl(v: *const PositioningAssistanceInformationFeedbackIEs) runti
         root.ProtocolIEID_id_RoutingID => {
             switch (v.value) {
                 .routing_id => |payload| {
-                    internal.validate_RoutingID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RoutingID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

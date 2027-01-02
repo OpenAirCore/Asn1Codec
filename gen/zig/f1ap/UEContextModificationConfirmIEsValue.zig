@@ -8,18 +8,18 @@ const internal = @import("_internal.zig");
 // UEContextModificationConfirmIEsValue is a CHOICE type for UEContextModificationConfirmIEs values
 pub const UEContextModificationConfirmIEsValue = union(enum) {
     none: void,
-    gnb_cu_ue_f1_ap_id: *root.GNB_CU_UE_F1AP_ID,
-    gnb_du_ue_f1_ap_id: *root.GNB_DU_UE_F1AP_ID,
-    resource_coordination_transfer_container: *root.ResourceCoordinationTransferContainer,
-    dr_bs_modified_conf_list: *root.DRBs_ModifiedConf_List,
-    rrc_container: *root.RRCContainer,
+    gnb_cu_ue_f1_ap_id: root.GNB_CU_UE_F1AP_ID,
+    gnb_du_ue_f1_ap_id: root.GNB_DU_UE_F1AP_ID,
+    resource_coordination_transfer_container: root.ResourceCoordinationTransferContainer,
+    dr_bs_modified_conf_list: root.DRBs_ModifiedConf_List,
+    rrc_container: root.RRCContainer,
     criticality_diagnostics: *root.CriticalityDiagnostics,
-    execute_duplication: *root.ExecuteDuplication,
+    execute_duplication: root.ExecuteDuplication,
     resource_coordination_transfer_information: *root.ResourceCoordinationTransferInformation,
-    sldr_bs_modified_conf_list: *root.SLDRBs_ModifiedConf_List,
-    uu_rlc_channel_modified_list: *root.UuRLCChannelModifiedList,
-    pc5_rlc_channel_modified_list: *root.PC5RLCChannelModifiedList,
-    ue_multicast_mr_bs_confirmed_to_be_modified_list: *root.UE_MulticastMRBs_ConfirmedToBeModified_List,
+    sldr_bs_modified_conf_list: root.SLDRBs_ModifiedConf_List,
+    uu_rlc_channel_modified_list: root.UuRLCChannelModifiedList,
+    pc5_rlc_channel_modified_list: root.PC5RLCChannelModifiedList,
+    ue_multicast_mr_bs_confirmed_to_be_modified_list: root.UE_MulticastMRBs_ConfirmedToBeModified_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -46,10 +46,18 @@ pub const UEContextModificationConfirmIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -76,40 +84,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationConfirmIEs
     switch (v.*) {
         .none => {},
         .gnb_cu_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_CU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_DU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .resource_coordination_transfer_container => |payload| {
-            try internal.encode_ResourceCoordinationTransferContainer(b, payload);
+            try internal.encode_ResourceCoordinationTransferContainer(b, &payload);
         },
         .dr_bs_modified_conf_list => |payload| {
-            try internal.encode_DRBs_ModifiedConf_List(b, payload);
+            try internal.encode_DRBs_ModifiedConf_List(b, &payload);
         },
         .rrc_container => |payload| {
-            try internal.encode_RRCContainer(b, payload);
+            try internal.encode_RRCContainer(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .execute_duplication => |payload| {
-            try internal.encode_ExecuteDuplication(b, payload);
+            try internal.encode_ExecuteDuplication(b, &payload);
         },
         .resource_coordination_transfer_information => |payload| {
             try internal.encode_ResourceCoordinationTransferInformation(b, payload);
         },
         .sldr_bs_modified_conf_list => |payload| {
-            try internal.encode_SLDRBs_ModifiedConf_List(b, payload);
+            try internal.encode_SLDRBs_ModifiedConf_List(b, &payload);
         },
         .uu_rlc_channel_modified_list => |payload| {
-            try internal.encode_UuRLCChannelModifiedList(b, payload);
+            try internal.encode_UuRLCChannelModifiedList(b, &payload);
         },
         .pc5_rlc_channel_modified_list => |payload| {
-            try internal.encode_PC5RLCChannelModifiedList(b, payload);
+            try internal.encode_PC5RLCChannelModifiedList(b, &payload);
         },
         .ue_multicast_mr_bs_confirmed_to_be_modified_list => |payload| {
-            try internal.encode_UE_MulticastMRBs_ConfirmedToBeModified_List(b, payload);
+            try internal.encode_UE_MulticastMRBs_ConfirmedToBeModified_List(b, &payload);
         },
     }
 }
@@ -121,100 +129,44 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationConfir
     const idx = try b.decodeEnumerated(12);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_ue_f1_ap_id = ptr };
+            return .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_ue_f1_ap_id = ptr };
+            return .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ResourceCoordinationTransferContainer = undefined;
-            val_tmp = try internal.decode_ResourceCoordinationTransferContainer(b);
-            const ptr = try b.create(root.ResourceCoordinationTransferContainer);
-            ptr.* = val_tmp;
-            return .{ .resource_coordination_transfer_container = ptr };
+            return .{ .resource_coordination_transfer_container = try internal.decode_ResourceCoordinationTransferContainer(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRBs_ModifiedConf_List = undefined;
-            val_tmp = try internal.decode_DRBs_ModifiedConf_List(b);
-            const ptr = try b.create(root.DRBs_ModifiedConf_List);
-            ptr.* = val_tmp;
-            return .{ .dr_bs_modified_conf_list = ptr };
+            return .{ .dr_bs_modified_conf_list = try internal.decode_DRBs_ModifiedConf_List(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRCContainer = undefined;
-            val_tmp = try internal.decode_RRCContainer(b);
-            const ptr = try b.create(root.RRCContainer);
-            ptr.* = val_tmp;
-            return .{ .rrc_container = ptr };
+            return .{ .rrc_container = try internal.decode_RRCContainer(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ExecuteDuplication = undefined;
-            val_tmp = try internal.decode_ExecuteDuplication(b);
-            const ptr = try b.create(root.ExecuteDuplication);
-            ptr.* = val_tmp;
-            return .{ .execute_duplication = ptr };
+            return .{ .execute_duplication = try internal.decode_ExecuteDuplication(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ResourceCoordinationTransferInformation = undefined;
-            val_tmp = try internal.decode_ResourceCoordinationTransferInformation(b);
             const ptr = try b.create(root.ResourceCoordinationTransferInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ResourceCoordinationTransferInformation(b);
             return .{ .resource_coordination_transfer_information = ptr };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SLDRBs_ModifiedConf_List = undefined;
-            val_tmp = try internal.decode_SLDRBs_ModifiedConf_List(b);
-            const ptr = try b.create(root.SLDRBs_ModifiedConf_List);
-            ptr.* = val_tmp;
-            return .{ .sldr_bs_modified_conf_list = ptr };
+            return .{ .sldr_bs_modified_conf_list = try internal.decode_SLDRBs_ModifiedConf_List(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UuRLCChannelModifiedList = undefined;
-            val_tmp = try internal.decode_UuRLCChannelModifiedList(b);
-            const ptr = try b.create(root.UuRLCChannelModifiedList);
-            ptr.* = val_tmp;
-            return .{ .uu_rlc_channel_modified_list = ptr };
+            return .{ .uu_rlc_channel_modified_list = try internal.decode_UuRLCChannelModifiedList(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PC5RLCChannelModifiedList = undefined;
-            val_tmp = try internal.decode_PC5RLCChannelModifiedList(b);
-            const ptr = try b.create(root.PC5RLCChannelModifiedList);
-            ptr.* = val_tmp;
-            return .{ .pc5_rlc_channel_modified_list = ptr };
+            return .{ .pc5_rlc_channel_modified_list = try internal.decode_PC5RLCChannelModifiedList(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_MulticastMRBs_ConfirmedToBeModified_List = undefined;
-            val_tmp = try internal.decode_UE_MulticastMRBs_ConfirmedToBeModified_List(b);
-            const ptr = try b.create(root.UE_MulticastMRBs_ConfirmedToBeModified_List);
-            ptr.* = val_tmp;
-            return .{ .ue_multicast_mr_bs_confirmed_to_be_modified_list = ptr };
+            return .{ .ue_multicast_mr_bs_confirmed_to_be_modified_list = try internal.decode_UE_MulticastMRBs_ConfirmedToBeModified_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

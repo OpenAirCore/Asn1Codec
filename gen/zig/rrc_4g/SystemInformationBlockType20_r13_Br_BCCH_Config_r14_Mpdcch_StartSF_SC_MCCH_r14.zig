@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14_Fdd_r14 = enum(i64) { v1 = 0, v1dot5 = 1, v2 = 2, v2dot5 = 3, v4 = 4, v5 = 5, v8 = 6, v10 = 7, };
-pub const SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14_Tdd_r14 = enum(i64) { v1 = 0, v2 = 1, v4 = 2, v5 = 3, v8 = 4, v10 = 5, v20 = 6, };
 
 // SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14 is a CHOICE type
 pub const SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14 = union(enum) {
+    pub const Fdd_r14Enum = enum(i64) { v1 = 0, v1dot5 = 1, v2 = 2, v2dot5 = 3, v4 = 4, v5 = 5, v8 = 6, v10 = 7, };
+    pub const Tdd_r14Enum = enum(i64) { v1 = 0, v2 = 1, v4 = 2, v5 = 3, v8 = 4, v10 = 5, v20 = 6, };
     none: void,
-    fdd_r14: SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14_Fdd_r14,
-    tdd_r14: SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14_Tdd_r14,
+    fdd_r14: SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14.Fdd_r14Enum,
+    tdd_r14: SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14.Tdd_r14Enum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,29 +37,28 @@ pub const SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14VariantIndex(v: *const SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .fdd_r14 => 0,
-        .tdd_r14 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14) runtime.Error!void {
     b.setPath("SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .fdd_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14.fdd-r14");
             const _enum_int_2029: i64 = @intFromEnum(payload);
@@ -69,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_r1
             return;
         },
         .tdd_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14.tdd-r14");
             const _enum_int_2030: i64 = @intFromEnum(payload);
@@ -87,15 +83,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
     switch (idx) {
         0 => {
             b.setPath("SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14.fdd-r14");
-            var _val: SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14_Fdd_r14 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(8));
-            return .{ .fdd_r14 = _val };
+            return .{ .fdd_r14 = @enumFromInt(try b.decodeEnumerated(8)) };
         },
         1 => {
             b.setPath("SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14.tdd-r14");
-            var _val: SystemInformationBlockType20_r13_Br_BCCH_Config_r14_Mpdcch_StartSF_SC_MCCH_r14_Tdd_r14 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(7));
-            return .{ .tdd_r14 = _val };
+            return .{ .tdd_r14 = @enumFromInt(try b.decodeEnumerated(7)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

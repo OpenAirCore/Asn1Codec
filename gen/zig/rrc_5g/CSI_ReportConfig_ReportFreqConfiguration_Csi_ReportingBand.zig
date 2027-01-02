@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand is a CHOICE type
 pub const CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBandUnknownExtension = struct {
@@ -57,38 +56,22 @@ pub const CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand = union(enu
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBandVariantIndex(v: *const CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .subbands3 => 0,
-        .subbands4 => 1,
-        .subbands5 => 2,
-        .subbands6 => 3,
-        .subbands7 => 4,
-        .subbands8 => 5,
-        .subbands9 => 6,
-        .subbands10 => 7,
-        .subbands11 => 8,
-        .subbands12 => 9,
-        .subbands13 => 10,
-        .subbands14 => 11,
-        .subbands15 => 12,
-        .subbands16 => 13,
-        .subbands17 => 14,
-        .subbands18 => 15,
-        .subbands19_v1530 => 16,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand) runtime.Error!void {
     b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand");
@@ -101,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands3 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands3");
@@ -109,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands4");
@@ -117,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands5 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands5");
@@ -125,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands6 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands6");
@@ -133,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands7 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(4, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands7");
@@ -141,7 +119,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands8 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(5, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands8");
@@ -149,7 +126,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands9 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(6, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands9");
@@ -157,7 +133,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(7, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands10");
@@ -165,7 +140,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands11 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(8, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands11");
@@ -173,7 +147,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(9, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands12");
@@ -181,7 +154,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(10, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands13");
@@ -189,7 +161,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(11, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands14");
@@ -197,7 +168,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(12, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands15");
@@ -205,7 +175,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(13, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands16");
@@ -213,7 +182,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(14, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands17");
@@ -221,7 +189,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(15, 16);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands18");
@@ -229,7 +196,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
             return;
         },
         .subbands19_v1530 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands19-v1530");
@@ -259,9 +225,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig_ReportFreq
         switch (ext_idx) {
             0 => {
                 b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands19-v1530");
-                var _val: runtime.BitString = undefined;
-                _val = try payload.decodeBitString(19, 19);
-                return .{ .subbands19_v1530 = _val };
+                return .{ .subbands19_v1530 = try payload.decodeBitString(19, 19) };
             },
             else => return .{ .unknown_extension = .{ .index = ext_idx, .value = data } },
         }
@@ -270,99 +234,67 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig_ReportFreq
     switch (idx) {
         0 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands3");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(3, 3);
-            return .{ .subbands3 = _val };
+            return .{ .subbands3 = try b.decodeBitString(3, 3) };
         },
         1 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands4");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .subbands4 = _val };
+            return .{ .subbands4 = try b.decodeBitString(4, 4) };
         },
         2 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands5");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(5, 5);
-            return .{ .subbands5 = _val };
+            return .{ .subbands5 = try b.decodeBitString(5, 5) };
         },
         3 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands6");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(6, 6);
-            return .{ .subbands6 = _val };
+            return .{ .subbands6 = try b.decodeBitString(6, 6) };
         },
         4 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands7");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(7, 7);
-            return .{ .subbands7 = _val };
+            return .{ .subbands7 = try b.decodeBitString(7, 7) };
         },
         5 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands8");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .subbands8 = _val };
+            return .{ .subbands8 = try b.decodeBitString(8, 8) };
         },
         6 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands9");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(9, 9);
-            return .{ .subbands9 = _val };
+            return .{ .subbands9 = try b.decodeBitString(9, 9) };
         },
         7 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands10");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(10, 10);
-            return .{ .subbands10 = _val };
+            return .{ .subbands10 = try b.decodeBitString(10, 10) };
         },
         8 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands11");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(11, 11);
-            return .{ .subbands11 = _val };
+            return .{ .subbands11 = try b.decodeBitString(11, 11) };
         },
         9 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands12");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(12, 12);
-            return .{ .subbands12 = _val };
+            return .{ .subbands12 = try b.decodeBitString(12, 12) };
         },
         10 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands13");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(13, 13);
-            return .{ .subbands13 = _val };
+            return .{ .subbands13 = try b.decodeBitString(13, 13) };
         },
         11 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands14");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(14, 14);
-            return .{ .subbands14 = _val };
+            return .{ .subbands14 = try b.decodeBitString(14, 14) };
         },
         12 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands15");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(15, 15);
-            return .{ .subbands15 = _val };
+            return .{ .subbands15 = try b.decodeBitString(15, 15) };
         },
         13 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands16");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(16, 16);
-            return .{ .subbands16 = _val };
+            return .{ .subbands16 = try b.decodeBitString(16, 16) };
         },
         14 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands17");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(17, 17);
-            return .{ .subbands17 = _val };
+            return .{ .subbands17 = try b.decodeBitString(17, 17) };
         },
         15 => {
             b.setPath("CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand.subbands18");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(18, 18);
-            return .{ .subbands18 = _val };
+            return .{ .subbands18 = try b.decodeBitString(18, 18) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

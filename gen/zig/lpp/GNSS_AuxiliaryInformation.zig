@@ -13,9 +13,9 @@ pub const GNSS_AuxiliaryInformationUnknownExtension = struct {
 
 pub const GNSS_AuxiliaryInformation = union(enum) {
     none: void,
-    gnss_id_gps: *root.GNSS_ID_GPS,
-    gnss_id_glonass: *root.GNSS_ID_GLONASS,
-    gnss_id_bds_r16: *root.GNSS_ID_BDS_r16,
+    gnss_id_gps: root.GNSS_ID_GPS,
+    gnss_id_glonass: root.GNSS_ID_GLONASS,
+    gnss_id_bds_r16: root.GNSS_ID_BDS_r16,
     unknown_extension: GNSS_AuxiliaryInformationUnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -43,24 +43,22 @@ pub const GNSS_AuxiliaryInformation = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn GNSS_AuxiliaryInformationVariantIndex(v: *const GNSS_AuxiliaryInformation) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .gnss_id_gps => 0,
-        .gnss_id_glonass => 1,
-        .gnss_id_bds_r16 => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AuxiliaryInformation) runtime.Error!void {
     b.setPath("GNSS_AuxiliaryInformation");
@@ -73,30 +71,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AuxiliaryInformation) runt
             return;
         },
         .gnss_id_gps => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("GNSS_AuxiliaryInformation.gnss-ID-GPS");
-            try internal.encode_GNSS_ID_GPS(b, &payload.*);
+            try internal.encode_GNSS_ID_GPS(b, &payload);
             return;
         },
         .gnss_id_glonass => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("GNSS_AuxiliaryInformation.gnss-ID-GLONASS");
-            try internal.encode_GNSS_ID_GLONASS(b, &payload.*);
+            try internal.encode_GNSS_ID_GLONASS(b, &payload);
             return;
         },
         .gnss_id_bds_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("GNSS_AuxiliaryInformation.gnss-ID-BDS-r16");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNSS_ID_BDS_r16(child, &payload.*);
+            try internal.encode_GNSS_ID_BDS_r16(child, &payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -119,11 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_AuxiliaryInformation {
         switch (ext_idx) {
             0 => {
                 b.setPath("GNSS_AuxiliaryInformation.gnss-ID-BDS-r16");
-                var _val: root.GNSS_ID_BDS_r16 = undefined;
-                _val = try internal.decode_GNSS_ID_BDS_r16(payload);
-                const _ptr = try payload.create(root.GNSS_ID_BDS_r16);
-                _ptr.* = _val;
-                return .{ .gnss_id_bds_r16 = _ptr };
+                return .{ .gnss_id_bds_r16 = try internal.decode_GNSS_ID_BDS_r16(payload) };
             },
             else => return .{ .unknown_extension = .{ .index = ext_idx, .value = data } },
         }
@@ -132,19 +123,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_AuxiliaryInformation {
     switch (idx) {
         0 => {
             b.setPath("GNSS_AuxiliaryInformation.gnss-ID-GPS");
-            var _val: root.GNSS_ID_GPS = undefined;
-            _val = try internal.decode_GNSS_ID_GPS(b);
-            const _ptr = try b.create(root.GNSS_ID_GPS);
-            _ptr.* = _val;
-            return .{ .gnss_id_gps = _ptr };
+            return .{ .gnss_id_gps = try internal.decode_GNSS_ID_GPS(b) };
         },
         1 => {
             b.setPath("GNSS_AuxiliaryInformation.gnss-ID-GLONASS");
-            var _val: root.GNSS_ID_GLONASS = undefined;
-            _val = try internal.decode_GNSS_ID_GLONASS(b);
-            const _ptr = try b.create(root.GNSS_ID_GLONASS);
-            _ptr.* = _val;
-            return .{ .gnss_id_glonass = _ptr };
+            return .{ .gnss_id_glonass = try internal.decode_GNSS_ID_GLONASS(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

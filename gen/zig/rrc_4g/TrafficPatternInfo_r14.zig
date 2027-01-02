@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const TrafficPatternInfo_r14_TrafficPeriodicity_r14 = enum(i64) { sf20 = 0, sf50 = 1, sf100 = 2, sf200 = 3, sf300 = 4, sf400 = 5, sf500 = 6, sf600 = 7, sf700 = 8, sf800 = 9, sf900 = 10, sf1000 = 11, };
-
 // TrafficPatternInfo_r14 is a SEQUENCE type
 pub const TrafficPatternInfo_r14 = struct {
-    traffic_periodicity_r14: TrafficPatternInfo_r14_TrafficPeriodicity_r14 = @as(TrafficPatternInfo_r14_TrafficPeriodicity_r14, .sf20),
+    pub const TrafficPeriodicity_r14Enum = enum(i64) { sf20 = 0, sf50 = 1, sf100 = 2, sf200 = 3, sf300 = 4, sf400 = 5, sf500 = 6, sf600 = 7, sf700 = 8, sf800 = 9, sf900 = 10, sf1000 = 11, };
+    traffic_periodicity_r14: TrafficPatternInfo_r14.TrafficPeriodicity_r14Enum = .sf20,
     timing_offset_r14: i64 = 0,
     priority_info_sl_r14: ?root.SL_Priority_r13 = null,
     logical_channel_identity_ul_r14: ?i64 = null,
@@ -40,10 +39,18 @@ pub const TrafficPatternInfo_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,19 +64,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TrafficPatternInfo_r14) runtime
     const _enum_int_176: i64 = @intFromEnum(v.traffic_periodicity_r14);
     try b.encodeEnumerated(_enum_int_176, 12);
     b.setPath("TrafficPatternInfo_r14.timingOffset-r14");
-    try b.encodeConstrainedInt(@as(i64, v.timing_offset_r14), 0, 10239);
+    try b.encodeConstrainedInt(v.timing_offset_r14, 0, 10239);
     if (v.priority_info_sl_r14 != null) {
         b.setPath("TrafficPatternInfo_r14.priorityInfoSL-r14");
         if (v.priority_info_sl_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_Priority_r13(b, &val.*);
         }
     }
     if (v.logical_channel_identity_ul_r14 != null) {
         b.setPath("TrafficPatternInfo_r14.logicalChannelIdentityUL-r14");
         if (v.logical_channel_identity_ul_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 3, 10);
+            try b.encodeConstrainedInt(val.*, 3, 10);
         }
     }
     b.setPath("TrafficPatternInfo_r14.messageSize-r14");
@@ -107,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TrafficPatternInfo_r14 {
 
 pub fn validateImpl(v: *const TrafficPatternInfo_r14) runtime.Error!void {
     _ = v;
-    return;
 }

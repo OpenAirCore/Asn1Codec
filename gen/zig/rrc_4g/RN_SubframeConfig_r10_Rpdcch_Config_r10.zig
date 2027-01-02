@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceAllocationType_r10 = enum(i64) { type0 = 0, type1 = 1, type2_localized = 2, type2_distributed = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
-
 // RN_SubframeConfig_r10_Rpdcch_Config_r10 is a SEQUENCE type
 pub const RN_SubframeConfig_r10_Rpdcch_Config_r10 = struct {
-    resource_allocation_type_r10: RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceAllocationType_r10 = @as(RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceAllocationType_r10, .type0),
+    pub const ResourceAllocationType_r10Enum = enum(i64) { type0 = 0, type1 = 1, type2_localized = 2, type2_distributed = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
+    resource_allocation_type_r10: RN_SubframeConfig_r10_Rpdcch_Config_r10.ResourceAllocationType_r10Enum = .type0,
     resource_block_assignment_r10: root.RN_SubframeConfig_r10_Rpdcch_Config_r10_ResourceBlockAssignment_r10 = .{ .none = {} },
     demodulation_rs_r10: root.RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10 = .{ .none = {} },
     pdsch_start_r10: i64 = 0,
@@ -43,10 +42,18 @@ pub const RN_SubframeConfig_r10_Rpdcch_Config_r10 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RN_SubframeConfig_r10_Rpdcch_Co
     b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10.demodulationRS-r10");
     try internal.encode_RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10(b, &v.demodulation_rs_r10);
     b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10.pdsch-Start-r10");
-    try b.encodeConstrainedInt(@as(i64, v.pdsch_start_r10), 1, 3);
+    try b.encodeConstrainedInt(v.pdsch_start_r10, 1, 3);
     b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10.pucch-Config-r10");
     try internal.encode_RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10(b, &v.pucch_config_r10);
     if (has_extensions) {
@@ -75,12 +82,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RN_SubframeConfig_r10_Rpdcch_Co
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -119,7 +121,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RN_SubframeConfig_r10_Rpdcc
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -129,7 +131,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RN_SubframeConfig_r10_Rpdcc
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -141,5 +142,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RN_SubframeConfig_r10_Rpdcc
 
 pub fn validateImpl(v: *const RN_SubframeConfig_r10_Rpdcch_Config_r10) runtime.Error!void {
     _ = v;
-    return;
 }

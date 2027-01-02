@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NR_DL_PRS_ExpectedAoD_or_AoA_r17_ExpectedAoA_r17 is a SEQUENCE type
 pub const NR_DL_PRS_ExpectedAoD_or_AoA_r17_ExpectedAoA_r17 = struct {
@@ -37,10 +36,18 @@ pub const NR_DL_PRS_ExpectedAoD_or_AoA_r17_ExpectedAoA_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,21 +58,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_ExpectedAoD_or_AoA_r1
     try b.encodeBoolean(v.expected_dl_azimuth_ao_a_unc_r17 != null);
     try b.encodeBoolean(v.expected_dl_zenith_ao_a_unc_r17 != null);
     b.setPath("NR_DL_PRS_ExpectedAoD_or_AoA_r17_ExpectedAoA_r17.expectedDL-AzimuthAoA-r17");
-    try b.encodeConstrainedInt(@as(i64, v.expected_dl_azimuth_ao_a_r17), 0, 359);
+    try b.encodeConstrainedInt(v.expected_dl_azimuth_ao_a_r17, 0, 359);
     if (v.expected_dl_azimuth_ao_a_unc_r17 != null) {
         b.setPath("NR_DL_PRS_ExpectedAoD_or_AoA_r17_ExpectedAoA_r17.expectedDL-AzimuthAoA-Unc-r17");
         if (v.expected_dl_azimuth_ao_a_unc_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 60);
+            try b.encodeConstrainedInt(val.*, 0, 60);
         }
     }
     b.setPath("NR_DL_PRS_ExpectedAoD_or_AoA_r17_ExpectedAoA_r17.expectedDL-ZenithAoA-r17");
-    try b.encodeConstrainedInt(@as(i64, v.expected_dl_zenith_ao_a_r17), 0, 180);
+    try b.encodeConstrainedInt(v.expected_dl_zenith_ao_a_r17, 0, 180);
     if (v.expected_dl_zenith_ao_a_unc_r17 != null) {
         b.setPath("NR_DL_PRS_ExpectedAoD_or_AoA_r17_ExpectedAoA_r17.expectedDL-ZenithAoA-Unc-r17");
         if (v.expected_dl_zenith_ao_a_unc_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 30);
+            try b.encodeConstrainedInt(val.*, 0, 30);
         }
     }
 }
@@ -99,5 +104,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_ExpectedAoD_or_Ao
 
 pub fn validateImpl(v: *const NR_DL_PRS_ExpectedAoD_or_AoA_r17_ExpectedAoA_r17) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SIB1_v1610_IEs_IdleModeMeasurementsEUTRA_r16 = enum(i64) { true = 0, };
-pub const SIB1_v1610_IEs_IdleModeMeasurementsNR_r16 = enum(i64) { true = 0, };
-
 // SIB1_v1610_IEs is a SEQUENCE type
 pub const SIB1_v1610_IEs = struct {
-    idle_mode_measurements_eutra_r16: ?SIB1_v1610_IEs_IdleModeMeasurementsEUTRA_r16 = null,
-    idle_mode_measurements_nr_r16: ?SIB1_v1610_IEs_IdleModeMeasurementsNR_r16 = null,
+    pub const IdleModeMeasurementsEUTRA_r16Enum = enum(i64) { true = 0, };
+    pub const IdleModeMeasurementsNR_r16Enum = enum(i64) { true = 0, };
+    idle_mode_measurements_eutra_r16: ?SIB1_v1610_IEs.IdleModeMeasurementsEUTRA_r16Enum = null,
+    idle_mode_measurements_nr_r16: ?SIB1_v1610_IEs.IdleModeMeasurementsNR_r16Enum = null,
     pos_si_scheduling_info_r16: ?root.PosSI_SchedulingInfo_r16 = null,
     non_critical_extension: ?root.SIB1_v1630_IEs = null,
 
@@ -40,10 +39,18 @@ pub const SIB1_v1610_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,7 +65,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB1_v1610_IEs) runtime.Error!v
     if (v.idle_mode_measurements_eutra_r16 != null) {
         b.setPath("SIB1_v1610_IEs.idleModeMeasurementsEUTRA-r16");
         if (v.idle_mode_measurements_eutra_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_67: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_67, 1);
         }
@@ -66,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB1_v1610_IEs) runtime.Error!v
     if (v.idle_mode_measurements_nr_r16 != null) {
         b.setPath("SIB1_v1610_IEs.idleModeMeasurementsNR-r16");
         if (v.idle_mode_measurements_nr_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_68: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_68, 1);
         }
@@ -74,14 +79,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB1_v1610_IEs) runtime.Error!v
     if (v.pos_si_scheduling_info_r16 != null) {
         b.setPath("SIB1_v1610_IEs.posSI-SchedulingInfo-r16");
         if (v.pos_si_scheduling_info_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_PosSI_SchedulingInfo_r16(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("SIB1_v1610_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_SIB1_v1630_IEs(b, &val.*);
         }
     }
@@ -126,5 +129,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB1_v1610_IEs {
 
 pub fn validateImpl(v: *const SIB1_v1610_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

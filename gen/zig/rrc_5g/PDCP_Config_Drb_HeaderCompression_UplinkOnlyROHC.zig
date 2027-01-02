@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PDCP_Config_Drb_HeaderCompression_UplinkOnlyROHC_Drb_ContinueROHC = enum(i64) { true = 0, };
-
 // PDCP_Config_Drb_HeaderCompression_UplinkOnlyROHC is a SEQUENCE type
 pub const PDCP_Config_Drb_HeaderCompression_UplinkOnlyROHC = struct {
+    pub const Drb_ContinueROHCEnum = enum(i64) { true = 0, };
     max_cid: i64 = @as(i64, 15),
     profiles: root.PDCP_Config_Drb_HeaderCompression_UplinkOnlyROHC_Profiles = .{},
-    drb_continue_rohc: ?PDCP_Config_Drb_HeaderCompression_UplinkOnlyROHC_Drb_ContinueROHC = null,
+    drb_continue_rohc: ?PDCP_Config_Drb_HeaderCompression_UplinkOnlyROHC.Drb_ContinueROHCEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +37,18 @@ pub const PDCP_Config_Drb_HeaderCompression_UplinkOnlyROHC = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,14 +60,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config_Drb_HeaderCompressi
     try b.encodeBoolean(v.drb_continue_rohc != null);
     if (v.max_cid != @as(i64, 15)) {
         b.setPath("PDCP_Config_Drb_HeaderCompression_UplinkOnlyROHC.maxCID");
-        try b.encodeConstrainedInt(@as(i64, v.max_cid), 1, 16383);
+        try b.encodeConstrainedInt(v.max_cid, 1, 16383);
     }
     b.setPath("PDCP_Config_Drb_HeaderCompression_UplinkOnlyROHC.profiles");
     try internal.encode_PDCP_Config_Drb_HeaderCompression_UplinkOnlyROHC_Profiles(b, &v.profiles);
     if (v.drb_continue_rohc != null) {
         b.setPath("PDCP_Config_Drb_HeaderCompression_UplinkOnlyROHC.drb-ContinueROHC");
         if (v.drb_continue_rohc) |*val| {
-            runtime.ignore(val);
             const _enum_int_2430: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2430, 1);
         }
@@ -94,5 +100,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Config_Drb_HeaderCompr
 
 pub fn validateImpl(v: *const PDCP_Config_Drb_HeaderCompression_UplinkOnlyROHC) runtime.Error!void {
     _ = v;
-    return;
 }

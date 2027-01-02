@@ -42,23 +42,22 @@ pub const ScheduledLocationTime_r17_NetworkTime_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ScheduledLocationTime_r17_NetworkTime_r17VariantIndex(v: *const ScheduledLocationTime_r17_NetworkTime_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .e_utra_time_r17 => 0,
-        .nr_time_r17 => 1,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ScheduledLocationTime_r17_NetworkTime_r17) runtime.Error!void {
     b.setPath("ScheduledLocationTime_r17_NetworkTime_r17");
@@ -71,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ScheduledLocationTime_r17_Netwo
             return;
         },
         .e_utra_time_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("ScheduledLocationTime_r17_NetworkTime_r17.e-utraTime-r17");
@@ -79,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ScheduledLocationTime_r17_Netwo
             return;
         },
         .nr_time_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("ScheduledLocationTime_r17_NetworkTime_r17.nrTime-r17");
@@ -103,16 +100,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ScheduledLocationTime_r17_N
     switch (idx) {
         0 => {
             b.setPath("ScheduledLocationTime_r17_NetworkTime_r17.e-utraTime-r17");
-            var _val: root.ScheduledLocationTime_r17_NetworkTime_r17_E_utraTime_r17 = undefined;
-            _val = try internal.decode_ScheduledLocationTime_r17_NetworkTime_r17_E_utraTime_r17(b);
+            const _val = try internal.decode_ScheduledLocationTime_r17_NetworkTime_r17_E_utraTime_r17(b);
             const _ptr = try b.create(root.ScheduledLocationTime_r17_NetworkTime_r17_E_utraTime_r17);
             _ptr.* = _val;
             return .{ .e_utra_time_r17 = _ptr };
         },
         1 => {
             b.setPath("ScheduledLocationTime_r17_NetworkTime_r17.nrTime-r17");
-            var _val: root.ScheduledLocationTime_r17_NetworkTime_r17_NrTime_r17 = undefined;
-            _val = try internal.decode_ScheduledLocationTime_r17_NetworkTime_r17_NrTime_r17(b);
+            const _val = try internal.decode_ScheduledLocationTime_r17_NetworkTime_r17_NrTime_r17(b);
             const _ptr = try b.create(root.ScheduledLocationTime_r17_NetworkTime_r17_NrTime_r17);
             _ptr.* = _val;
             return .{ .nr_time_r17 = _ptr };

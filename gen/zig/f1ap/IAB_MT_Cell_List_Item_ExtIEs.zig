@@ -37,10 +37,18 @@ pub const IAB_MT_Cell_List_Item_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const IAB_MT_Cell_List_Item_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_MT_Cell_List_Item_ExtIEs) runtime.Error!void {
     b.setPath("IAB_MT_Cell_List_Item_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_MT_Cell_List_Item_ExtIEs) r
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DU_RX_MT_RX_Extend(child, payload);
+            try internal.encode_DU_RX_MT_RX_Extend(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_MT_Cell_List_Item_ExtIEs) r
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DU_TX_MT_TX_Extend(child, payload);
+            try internal.encode_DU_TX_MT_TX_Extend(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_MT_Cell_List_Item_ExtIEs) r
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DU_RX_MT_TX_Extend(child, payload);
+            try internal.encode_DU_RX_MT_TX_Extend(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_MT_Cell_List_Item_ExtIEs) r
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DU_TX_MT_RX_Extend(child, payload);
+            try internal.encode_DU_TX_MT_RX_Extend(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_MT_Cell_List_Item_ExtIE
     var v: IAB_MT_Cell_List_Item_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_DU_RX_MT_RX_Extend => {
             b.setPath("IAB_MT_Cell_List_Item_ExtIEs.extension.DU_RX_MT_RX_Extend");
@@ -111,11 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_MT_Cell_List_Item_ExtIE
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DU_RX_MT_RX_Extend = undefined;
-            val_tmp = try internal.decode_DU_RX_MT_RX_Extend(child);
-            const ptr = try b.create(root.DU_RX_MT_RX_Extend);
-            ptr.* = val_tmp;
-            v.extension = .{ .du_rx_mt_rx_extend = ptr };
+            v.extension = .{ .du_rx_mt_rx_extend = try internal.decode_DU_RX_MT_RX_Extend(child) };
         },
         root.ProtocolIEID_id_DU_TX_MT_TX_Extend => {
             b.setPath("IAB_MT_Cell_List_Item_ExtIEs.extension.DU_TX_MT_TX_Extend");
@@ -123,11 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_MT_Cell_List_Item_ExtIE
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DU_TX_MT_TX_Extend = undefined;
-            val_tmp = try internal.decode_DU_TX_MT_TX_Extend(child);
-            const ptr = try b.create(root.DU_TX_MT_TX_Extend);
-            ptr.* = val_tmp;
-            v.extension = .{ .du_tx_mt_tx_extend = ptr };
+            v.extension = .{ .du_tx_mt_tx_extend = try internal.decode_DU_TX_MT_TX_Extend(child) };
         },
         root.ProtocolIEID_id_DU_RX_MT_TX_Extend => {
             b.setPath("IAB_MT_Cell_List_Item_ExtIEs.extension.DU_RX_MT_TX_Extend");
@@ -135,11 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_MT_Cell_List_Item_ExtIE
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DU_RX_MT_TX_Extend = undefined;
-            val_tmp = try internal.decode_DU_RX_MT_TX_Extend(child);
-            const ptr = try b.create(root.DU_RX_MT_TX_Extend);
-            ptr.* = val_tmp;
-            v.extension = .{ .du_rx_mt_tx_extend = ptr };
+            v.extension = .{ .du_rx_mt_tx_extend = try internal.decode_DU_RX_MT_TX_Extend(child) };
         },
         root.ProtocolIEID_id_DU_TX_MT_RX_Extend => {
             b.setPath("IAB_MT_Cell_List_Item_ExtIEs.extension.DU_TX_MT_RX_Extend");
@@ -147,11 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_MT_Cell_List_Item_ExtIE
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DU_TX_MT_RX_Extend = undefined;
-            val_tmp = try internal.decode_DU_TX_MT_RX_Extend(child);
-            const ptr = try b.create(root.DU_TX_MT_RX_Extend);
-            ptr.* = val_tmp;
-            v.extension = .{ .du_tx_mt_rx_extend = ptr };
+            v.extension = .{ .du_tx_mt_rx_extend = try internal.decode_DU_TX_MT_RX_Extend(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -165,7 +157,7 @@ pub fn validateImpl(v: *const IAB_MT_Cell_List_Item_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_DU_RX_MT_RX_Extend => {
             switch (v.extension) {
                 .du_rx_mt_rx_extend => |payload| {
-                    internal.validate_DU_RX_MT_RX_Extend(payload) catch return error.ConstraintViolation;
+                    internal.validate_DU_RX_MT_RX_Extend(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -175,7 +167,7 @@ pub fn validateImpl(v: *const IAB_MT_Cell_List_Item_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_DU_TX_MT_TX_Extend => {
             switch (v.extension) {
                 .du_tx_mt_tx_extend => |payload| {
-                    internal.validate_DU_TX_MT_TX_Extend(payload) catch return error.ConstraintViolation;
+                    internal.validate_DU_TX_MT_TX_Extend(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -185,7 +177,7 @@ pub fn validateImpl(v: *const IAB_MT_Cell_List_Item_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_DU_RX_MT_TX_Extend => {
             switch (v.extension) {
                 .du_rx_mt_tx_extend => |payload| {
-                    internal.validate_DU_RX_MT_TX_Extend(payload) catch return error.ConstraintViolation;
+                    internal.validate_DU_RX_MT_TX_Extend(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -195,7 +187,7 @@ pub fn validateImpl(v: *const IAB_MT_Cell_List_Item_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_DU_TX_MT_RX_Extend => {
             switch (v.extension) {
                 .du_tx_mt_rx_extend => |payload| {
-                    internal.validate_DU_TX_MT_RX_Extend(payload) catch return error.ConstraintViolation;
+                    internal.validate_DU_TX_MT_RX_Extend(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

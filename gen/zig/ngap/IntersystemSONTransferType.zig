@@ -37,44 +37,40 @@ pub const IntersystemSONTransferType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn IntersystemSONTransferTypeVariantIndex(v: *const IntersystemSONTransferType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .from_eutra_nto_ngran => 0,
-        .from_ngra_nto_eutran => 1,
-        .choice_extensions => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IntersystemSONTransferType) runtime.Error!void {
     b.setPath("IntersystemSONTransferType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .from_eutra_nto_ngran => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("IntersystemSONTransferType.fromEUTRANtoNGRAN");
             try internal.encode_FromEUTRANtoNGRAN(b, &payload.*);
             return;
         },
         .from_ngra_nto_eutran => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("IntersystemSONTransferType.fromNGRANtoEUTRAN");
             try internal.encode_FromNGRANtoEUTRAN(b, &payload.*);
             return;
         },
         .choice_extensions => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("IntersystemSONTransferType.choice-Extensions");
             try runtime.encodeList(b, root.IntersystemSONTransferType_ExtIEs, payload, 0, -1, false, internal.encode_IntersystemSONTransferType_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntersystemSONTransferType 
     switch (idx) {
         0 => {
             b.setPath("IntersystemSONTransferType.fromEUTRANtoNGRAN");
-            var _val: root.FromEUTRANtoNGRAN = undefined;
-            _val = try internal.decode_FromEUTRANtoNGRAN(b);
+            const _val = try internal.decode_FromEUTRANtoNGRAN(b);
             const _ptr = try b.create(root.FromEUTRANtoNGRAN);
             _ptr.* = _val;
             return .{ .from_eutra_nto_ngran = _ptr };
         },
         1 => {
             b.setPath("IntersystemSONTransferType.fromNGRANtoEUTRAN");
-            var _val: root.FromNGRANtoEUTRAN = undefined;
-            _val = try internal.decode_FromNGRANtoEUTRAN(b);
+            const _val = try internal.decode_FromNGRANtoEUTRAN(b);
             const _ptr = try b.create(root.FromNGRANtoEUTRAN);
             _ptr.* = _val;
             return .{ .from_ngra_nto_eutran = _ptr };

@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NavModelKeplerianSet is a SEQUENCE type
 pub const NavModelKeplerianSet = struct {
@@ -52,10 +51,18 @@ pub const NavModelKeplerianSet = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,37 +73,37 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NavModelKeplerianSet) runtime.E
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("NavModelKeplerianSet.keplerToe");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_toe), 0, 16383);
+    try b.encodeConstrainedInt(v.kepler_toe, 0, 16383);
     b.setPath("NavModelKeplerianSet.keplerW");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_w), -2147483648, 2147483647);
+    try b.encodeConstrainedInt(v.kepler_w, -2147483648, 2147483647);
     b.setPath("NavModelKeplerianSet.keplerDeltaN");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_delta_n), -32768, 32767);
+    try b.encodeConstrainedInt(v.kepler_delta_n, -32768, 32767);
     b.setPath("NavModelKeplerianSet.keplerM0");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_m0), -2147483648, 2147483647);
+    try b.encodeConstrainedInt(v.kepler_m0, -2147483648, 2147483647);
     b.setPath("NavModelKeplerianSet.keplerOmegaDot");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_omega_dot), -8388608, 8388607);
+    try b.encodeConstrainedInt(v.kepler_omega_dot, -8388608, 8388607);
     b.setPath("NavModelKeplerianSet.keplerE");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_e), 0, 4294967295);
+    try b.encodeConstrainedInt(v.kepler_e, 0, 4294967295);
     b.setPath("NavModelKeplerianSet.keplerIDot");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_i_dot), -8192, 8191);
+    try b.encodeConstrainedInt(v.kepler_i_dot, -8192, 8191);
     b.setPath("NavModelKeplerianSet.keplerAPowerHalf");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_a_power_half), 0, 4294967295);
+    try b.encodeConstrainedInt(v.kepler_a_power_half, 0, 4294967295);
     b.setPath("NavModelKeplerianSet.keplerI0");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_i0), -2147483648, 2147483647);
+    try b.encodeConstrainedInt(v.kepler_i0, -2147483648, 2147483647);
     b.setPath("NavModelKeplerianSet.keplerOmega0");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_omega0), -2147483648, 2147483647);
+    try b.encodeConstrainedInt(v.kepler_omega0, -2147483648, 2147483647);
     b.setPath("NavModelKeplerianSet.keplerCrs");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_crs), -32768, 32767);
+    try b.encodeConstrainedInt(v.kepler_crs, -32768, 32767);
     b.setPath("NavModelKeplerianSet.keplerCis");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_cis), -32768, 32767);
+    try b.encodeConstrainedInt(v.kepler_cis, -32768, 32767);
     b.setPath("NavModelKeplerianSet.keplerCus");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_cus), -32768, 32767);
+    try b.encodeConstrainedInt(v.kepler_cus, -32768, 32767);
     b.setPath("NavModelKeplerianSet.keplerCrc");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_crc), -32768, 32767);
+    try b.encodeConstrainedInt(v.kepler_crc, -32768, 32767);
     b.setPath("NavModelKeplerianSet.keplerCic");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_cic), -32768, 32767);
+    try b.encodeConstrainedInt(v.kepler_cic, -32768, 32767);
     b.setPath("NavModelKeplerianSet.keplerCuc");
-    try b.encodeConstrainedInt(@as(i64, v.kepler_cuc), -32768, 32767);
+    try b.encodeConstrainedInt(v.kepler_cuc, -32768, 32767);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -105,12 +112,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NavModelKeplerianSet) runtime.E
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -171,7 +173,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NavModelKeplerianSet {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -181,7 +183,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NavModelKeplerianSet {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -193,5 +194,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NavModelKeplerianSet {
 
 pub fn validateImpl(v: *const NavModelKeplerianSet) runtime.Error!void {
     _ = v;
-    return;
 }

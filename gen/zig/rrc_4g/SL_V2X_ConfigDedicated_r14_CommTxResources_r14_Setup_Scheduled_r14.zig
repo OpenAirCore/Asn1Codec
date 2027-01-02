@@ -38,10 +38,18 @@ pub const SL_V2X_ConfigDedicated_r14_CommTxResources_r14_Setup_Scheduled_r14 = s
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,15 +66,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_V2X_ConfigDedicated_r14_Comm
     if (v.v2x_scheduling_pool_r14 != null) {
         b.setPath("SL_V2X_ConfigDedicated_r14_CommTxResources_r14_Setup_Scheduled_r14.v2x-SchedulingPool-r14");
         if (v.v2x_scheduling_pool_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CommResourcePoolV2X_r14(b, &val.*);
         }
     }
     if (v.mcs_r14 != null) {
         b.setPath("SL_V2X_ConfigDedicated_r14_CommTxResources_r14_Setup_Scheduled_r14.mcs-r14");
         if (v.mcs_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 31);
+            try b.encodeConstrainedInt(val.*, 0, 31);
         }
     }
     b.setPath("SL_V2X_ConfigDedicated_r14_CommTxResources_r14_Setup_Scheduled_r14.logicalChGroupInfoList-r14");
@@ -104,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_V2X_ConfigDedicated_r14_
 
 pub fn validateImpl(v: *const SL_V2X_ConfigDedicated_r14_CommTxResources_r14_Setup_Scheduled_r14) runtime.Error!void {
     _ = v;
-    return;
 }

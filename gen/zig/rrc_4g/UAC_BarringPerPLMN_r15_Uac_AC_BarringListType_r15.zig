@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const UAC_BarringPerPLMN_r15_Uac_AC_BarringListType_r15 = union(enum) {
     none: void,
     uac_implicit_ac_barring_list_r15: []root.UAC_BarringInfoSetIndex_r15,
-    uac_explicit_ac_barring_list_r15: *root.UAC_BarringPerCatList_r15,
+    uac_explicit_ac_barring_list_r15: root.UAC_BarringPerCatList_r15,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,39 +36,37 @@ pub const UAC_BarringPerPLMN_r15_Uac_AC_BarringListType_r15 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UAC_BarringPerPLMN_r15_Uac_AC_BarringListType_r15VariantIndex(v: *const UAC_BarringPerPLMN_r15_Uac_AC_BarringListType_r15) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .uac_implicit_ac_barring_list_r15 => 0,
-        .uac_explicit_ac_barring_list_r15 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UAC_BarringPerPLMN_r15_Uac_AC_BarringListType_r15) runtime.Error!void {
     b.setPath("UAC_BarringPerPLMN_r15_Uac_AC_BarringListType_r15");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .uac_implicit_ac_barring_list_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("UAC_BarringPerPLMN_r15_Uac_AC_BarringListType_r15.uac-ImplicitAC-BarringList-r15");
             try runtime.encodeList(b, root.UAC_BarringInfoSetIndex_r15, payload, 63, 63, false, internal.encode_UAC_BarringInfoSetIndex_r15);
             return;
         },
         .uac_explicit_ac_barring_list_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("UAC_BarringPerPLMN_r15_Uac_AC_BarringListType_r15.uac-ExplicitAC-BarringList-r15");
-            try internal.encode_UAC_BarringPerCatList_r15(b, &payload.*);
+            try internal.encode_UAC_BarringPerCatList_r15(b, &payload);
             return;
         },
     }
@@ -88,11 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UAC_BarringPerPLMN_r15_Uac_
         },
         1 => {
             b.setPath("UAC_BarringPerPLMN_r15_Uac_AC_BarringListType_r15.uac-ExplicitAC-BarringList-r15");
-            var _val: root.UAC_BarringPerCatList_r15 = undefined;
-            _val = try internal.decode_UAC_BarringPerCatList_r15(b);
-            const _ptr = try b.create(root.UAC_BarringPerCatList_r15);
-            _ptr.* = _val;
-            return .{ .uac_explicit_ac_barring_list_r15 = _ptr };
+            return .{ .uac_explicit_ac_barring_list_r15 = try internal.decode_UAC_BarringPerCatList_r15(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

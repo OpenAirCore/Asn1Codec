@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // InitialUE_Identity is a CHOICE type
 pub const InitialUE_Identity = union(enum) {
@@ -36,36 +35,34 @@ pub const InitialUE_Identity = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn InitialUE_IdentityVariantIndex(v: *const InitialUE_Identity) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ng_5_g_s_tmsi_part1 => 0,
-        .random_value => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUE_Identity) runtime.Error!void {
     b.setPath("InitialUE_Identity");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ng_5_g_s_tmsi_part1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("InitialUE_Identity.ng-5G-S-TMSI-Part1");
             try b.encodeBitString((payload).data, 39, 39, 39);
             return;
         },
         .random_value => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("InitialUE_Identity.randomValue");
             try b.encodeBitString((payload).data, 39, 39, 39);
@@ -82,15 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUE_Identity {
     switch (idx) {
         0 => {
             b.setPath("InitialUE_Identity.ng-5G-S-TMSI-Part1");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(39, 39);
-            return .{ .ng_5_g_s_tmsi_part1 = _val };
+            return .{ .ng_5_g_s_tmsi_part1 = try b.decodeBitString(39, 39) };
         },
         1 => {
             b.setPath("InitialUE_Identity.randomValue");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(39, 39);
-            return .{ .random_value = _val };
+            return .{ .random_value = try b.decodeBitString(39, 39) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

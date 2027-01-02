@@ -34,10 +34,18 @@ pub const BandParameters_v14b0 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v14b0) runtime.E
     if (v.srs_capability_per_band_pair_list_v14b0 != null) {
         b.setPath("BandParameters_v14b0.srs-CapabilityPerBandPairList-v14b0");
         if (v.srs_capability_per_band_pair_list_v14b0) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SRS_CapabilityPerBandPair_v14b0, val.*, 1, 64, false, internal.encode_SRS_CapabilityPerBandPair_v14b0);
         }
     }
@@ -73,5 +80,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParameters_v14b0 {
 
 pub fn validateImpl(v: *const BandParameters_v14b0) runtime.Error!void {
     _ = v;
-    return;
 }

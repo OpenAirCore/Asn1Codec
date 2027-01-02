@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BandwidthSRS_FR1 = enum(i64) { m_hz5 = 0, m_hz10 = 1, m_hz20 = 2, m_hz40 = 3, m_hz50 = 4, m_hz80 = 5, m_hz100 = 6, m_hz160 = 7, m_hz200 = 8, m_hz15 = 9, m_hz25 = 10, m_hz30 = 11, m_hz60 = 12, m_hz35 = 13, m_hz45 = 14, m_hz70 = 15, m_hz90 = 16, _, };
-pub const BandwidthSRS_FR2 = enum(i64) { m_hz50 = 0, m_hz100 = 1, m_hz200 = 2, m_hz400 = 3, m_hz600 = 4, mhz800 = 5, m_hz1600 = 6, m_hz2000 = 7, _, };
-
 // BandwidthSRS is a CHOICE type
 pub const BandwidthSRS = union(enum) {
+    pub const FR1Enum = enum(i64) { m_hz5 = 0, m_hz10 = 1, m_hz20 = 2, m_hz40 = 3, m_hz50 = 4, m_hz80 = 5, m_hz100 = 6, m_hz160 = 7, m_hz200 = 8, m_hz15 = 9, m_hz25 = 10, m_hz30 = 11, m_hz60 = 12, m_hz35 = 13, m_hz45 = 14, m_hz70 = 15, m_hz90 = 16, _, };
+    pub const FR2Enum = enum(i64) { m_hz50 = 0, m_hz100 = 1, m_hz200 = 2, m_hz400 = 3, m_hz600 = 4, mhz800 = 5, m_hz1600 = 6, m_hz2000 = 7, _, };
     none: void,
-    fr1: BandwidthSRS_FR1,
-    fr2: BandwidthSRS_FR2,
+    fr1: BandwidthSRS.FR1Enum,
+    fr2: BandwidthSRS.FR2Enum,
     choice_extension: []root.BandwidthSRS_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,30 +39,28 @@ pub const BandwidthSRS = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn BandwidthSRSVariantIndex(v: *const BandwidthSRS) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .fr1 => 0,
-        .fr2 => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BandwidthSRS) runtime.Error!void {
     b.setPath("BandwidthSRS");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .fr1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("BandwidthSRS.fR1");
             const _enum_int_26: i64 = @intFromEnum(payload);
@@ -77,7 +74,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandwidthSRS) runtime.Error!voi
             return;
         },
         .fr2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("BandwidthSRS.fR2");
             const _enum_int_27: i64 = @intFromEnum(payload);
@@ -91,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandwidthSRS) runtime.Error!voi
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("BandwidthSRS.choice-extension");
             try runtime.encodeList(b, root.BandwidthSRS_ExtIEs, payload, 0, -1, false, internal.encode_BandwidthSRS_ExtIEs);
@@ -108,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandwidthSRS {
     switch (idx) {
         0 => {
             b.setPath("BandwidthSRS.fR1");
-            var _val: BandwidthSRS_FR1 = undefined;
+            var _val: BandwidthSRS.FR1Enum = undefined;
             const _ext_val_28 = try b.decodeBoolean();
             if (_ext_val_28) {
                 const _ns_val_29 = try b.decodeNormallySmallLength();
@@ -121,7 +116,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandwidthSRS {
         },
         1 => {
             b.setPath("BandwidthSRS.fR2");
-            var _val: BandwidthSRS_FR2 = undefined;
+            var _val: BandwidthSRS.FR2Enum = undefined;
             const _ext_val_31 = try b.decodeBoolean();
             if (_ext_val_31) {
                 const _ns_val_32 = try b.decodeNormallySmallLength();

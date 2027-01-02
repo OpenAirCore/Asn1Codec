@@ -37,10 +37,18 @@ pub const MulticastSessionUpdateRequestTransferIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const MulticastSessionUpdateRequestTransferIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastSessionUpdateRequestTransferIEs) runtime.Error!void {
     b.setPath("MulticastSessionUpdateRequestTransferIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastSessionUpdateRequestTr
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MBS_QoSFlowsToBeSetupList(child, payload);
+            try internal.encode_MBS_QoSFlowsToBeSetupList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastSessionUpdateRequestTr
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_QosFlowListWithCause(child, payload);
+            try internal.encode_QosFlowListWithCause(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -112,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastSessionUpdateReque
     var v: MulticastSessionUpdateRequestTransferIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_MBS_SessionID => {
             b.setPath("MulticastSessionUpdateRequestTransferIEs.value.MBS_SessionID");
@@ -120,10 +128,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastSessionUpdateReque
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_SessionID = undefined;
-            val_tmp = try internal.decode_MBS_SessionID(child);
             const ptr = try b.create(root.MBS_SessionID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBS_SessionID(child);
             v.value = .{ .mbs_session_id = ptr };
         },
         root.ProtocolIEID_id_MBS_ServiceArea => {
@@ -132,10 +138,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastSessionUpdateReque
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_ServiceArea = undefined;
-            val_tmp = try internal.decode_MBS_ServiceArea(child);
             const ptr = try b.create(root.MBS_ServiceArea);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBS_ServiceArea(child);
             v.value = .{ .mbs_service_area = ptr };
         },
         root.ProtocolIEID_id_MBS_QoSFlowsToBeSetupModList => {
@@ -144,11 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastSessionUpdateReque
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_QoSFlowsToBeSetupList = undefined;
-            val_tmp = try internal.decode_MBS_QoSFlowsToBeSetupList(child);
-            const ptr = try b.create(root.MBS_QoSFlowsToBeSetupList);
-            ptr.* = val_tmp;
-            v.value = .{ .mbs_qo_s_flows_to_be_setup_list = ptr };
+            v.value = .{ .mbs_qo_s_flows_to_be_setup_list = try internal.decode_MBS_QoSFlowsToBeSetupList(child) };
         },
         root.ProtocolIEID_id_MBS_QoSFlowToReleaseList => {
             b.setPath("MulticastSessionUpdateRequestTransferIEs.value.QosFlowListWithCause");
@@ -156,11 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastSessionUpdateReque
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.QosFlowListWithCause = undefined;
-            val_tmp = try internal.decode_QosFlowListWithCause(child);
-            const ptr = try b.create(root.QosFlowListWithCause);
-            ptr.* = val_tmp;
-            v.value = .{ .qos_flow_list_with_cause = ptr };
+            v.value = .{ .qos_flow_list_with_cause = try internal.decode_QosFlowListWithCause(child) };
         },
         root.ProtocolIEID_id_MBS_SessionTNLInfo5GC => {
             b.setPath("MulticastSessionUpdateRequestTransferIEs.value.MBS_SessionTNLInfo5GC");
@@ -168,10 +164,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastSessionUpdateReque
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_SessionTNLInfo5GC = undefined;
-            val_tmp = try internal.decode_MBS_SessionTNLInfo5GC(child);
             const ptr = try b.create(root.MBS_SessionTNLInfo5GC);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBS_SessionTNLInfo5GC(child);
             v.value = .{ .mbs_session_tnl_info5_gc = ptr };
         },
         else => {
@@ -206,7 +200,7 @@ pub fn validateImpl(v: *const MulticastSessionUpdateRequestTransferIEs) runtime.
         root.ProtocolIEID_id_MBS_QoSFlowsToBeSetupModList => {
             switch (v.value) {
                 .mbs_qo_s_flows_to_be_setup_list => |payload| {
-                    internal.validate_MBS_QoSFlowsToBeSetupList(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBS_QoSFlowsToBeSetupList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -216,7 +210,7 @@ pub fn validateImpl(v: *const MulticastSessionUpdateRequestTransferIEs) runtime.
         root.ProtocolIEID_id_MBS_QoSFlowToReleaseList => {
             switch (v.value) {
                 .qos_flow_list_with_cause => |payload| {
-                    internal.validate_QosFlowListWithCause(payload) catch return error.ConstraintViolation;
+                    internal.validate_QosFlowListWithCause(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

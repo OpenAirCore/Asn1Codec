@@ -38,52 +38,46 @@ pub const MasterInformationBlock_NB_OperationModeInfo_r13 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MasterInformationBlock_NB_OperationModeInfo_r13VariantIndex(v: *const MasterInformationBlock_NB_OperationModeInfo_r13) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .inband_same_pci_r13 => 0,
-        .inband_different_pci_r13 => 1,
-        .guardband_r13 => 2,
-        .standalone_r13 => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MasterInformationBlock_NB_OperationModeInfo_r13) runtime.Error!void {
     b.setPath("MasterInformationBlock_NB_OperationModeInfo_r13");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .inband_same_pci_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("MasterInformationBlock_NB_OperationModeInfo_r13.inband-SamePCI-r13");
             try internal.encode_Inband_SamePCI_NB_r13(b, &payload.*);
             return;
         },
         .inband_different_pci_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("MasterInformationBlock_NB_OperationModeInfo_r13.inband-DifferentPCI-r13");
             try internal.encode_Inband_DifferentPCI_NB_r13(b, &payload.*);
             return;
         },
         .guardband_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("MasterInformationBlock_NB_OperationModeInfo_r13.guardband-r13");
             try internal.encode_Guardband_NB_r13(b, &payload.*);
             return;
         },
         .standalone_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("MasterInformationBlock_NB_OperationModeInfo_r13.standalone-r13");
             try internal.encode_Standalone_NB_r13(b, &payload.*);
@@ -100,32 +94,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MasterInformationBlock_NB_O
     switch (idx) {
         0 => {
             b.setPath("MasterInformationBlock_NB_OperationModeInfo_r13.inband-SamePCI-r13");
-            var _val: root.Inband_SamePCI_NB_r13 = undefined;
-            _val = try internal.decode_Inband_SamePCI_NB_r13(b);
+            const _val = try internal.decode_Inband_SamePCI_NB_r13(b);
             const _ptr = try b.create(root.Inband_SamePCI_NB_r13);
             _ptr.* = _val;
             return .{ .inband_same_pci_r13 = _ptr };
         },
         1 => {
             b.setPath("MasterInformationBlock_NB_OperationModeInfo_r13.inband-DifferentPCI-r13");
-            var _val: root.Inband_DifferentPCI_NB_r13 = undefined;
-            _val = try internal.decode_Inband_DifferentPCI_NB_r13(b);
+            const _val = try internal.decode_Inband_DifferentPCI_NB_r13(b);
             const _ptr = try b.create(root.Inband_DifferentPCI_NB_r13);
             _ptr.* = _val;
             return .{ .inband_different_pci_r13 = _ptr };
         },
         2 => {
             b.setPath("MasterInformationBlock_NB_OperationModeInfo_r13.guardband-r13");
-            var _val: root.Guardband_NB_r13 = undefined;
-            _val = try internal.decode_Guardband_NB_r13(b);
+            const _val = try internal.decode_Guardband_NB_r13(b);
             const _ptr = try b.create(root.Guardband_NB_r13);
             _ptr.* = _val;
             return .{ .guardband_r13 = _ptr };
         },
         3 => {
             b.setPath("MasterInformationBlock_NB_OperationModeInfo_r13.standalone-r13");
-            var _val: root.Standalone_NB_r13 = undefined;
-            _val = try internal.decode_Standalone_NB_r13(b);
+            const _val = try internal.decode_Standalone_NB_r13(b);
             const _ptr = try b.create(root.Standalone_NB_r13);
             _ptr.* = _val;
             return .{ .standalone_r13 = _ptr };

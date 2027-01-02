@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CSI_ResourcePeriodicityAndOffset is a CHOICE type
 pub const CSI_ResourcePeriodicityAndOffset = union(enum) {
@@ -47,127 +46,103 @@ pub const CSI_ResourcePeriodicityAndOffset = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CSI_ResourcePeriodicityAndOffsetVariantIndex(v: *const CSI_ResourcePeriodicityAndOffset) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .slots4 => 0,
-        .slots5 => 1,
-        .slots8 => 2,
-        .slots10 => 3,
-        .slots16 => 4,
-        .slots20 => 5,
-        .slots32 => 6,
-        .slots40 => 7,
-        .slots64 => 8,
-        .slots80 => 9,
-        .slots160 => 10,
-        .slots320 => 11,
-        .slots640 => 12,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ResourcePeriodicityAndOffset) runtime.Error!void {
     b.setPath("CSI_ResourcePeriodicityAndOffset");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .slots4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 13);
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots4");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 3);
+            try b.encodeConstrainedInt(payload, 0, 3);
             return;
         },
         .slots5 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 13);
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots5");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 4);
+            try b.encodeConstrainedInt(payload, 0, 4);
             return;
         },
         .slots8 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 13);
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots8");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 7);
+            try b.encodeConstrainedInt(payload, 0, 7);
             return;
         },
         .slots10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 13);
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots10");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 9);
+            try b.encodeConstrainedInt(payload, 0, 9);
             return;
         },
         .slots16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 13);
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots16");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 15);
+            try b.encodeConstrainedInt(payload, 0, 15);
             return;
         },
         .slots20 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 13);
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots20");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try b.encodeConstrainedInt(payload, 0, 19);
             return;
         },
         .slots32 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 13);
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots32");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 31);
+            try b.encodeConstrainedInt(payload, 0, 31);
             return;
         },
         .slots40 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 13);
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots40");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try b.encodeConstrainedInt(payload, 0, 39);
             return;
         },
         .slots64 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 13);
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots64");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 63);
+            try b.encodeConstrainedInt(payload, 0, 63);
             return;
         },
         .slots80 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(9, 13);
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots80");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try b.encodeConstrainedInt(payload, 0, 79);
             return;
         },
         .slots160 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(10, 13);
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots160");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try b.encodeConstrainedInt(payload, 0, 159);
             return;
         },
         .slots320 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(11, 13);
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots320");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 319);
+            try b.encodeConstrainedInt(payload, 0, 319);
             return;
         },
         .slots640 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(12, 13);
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots640");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
     }
@@ -181,81 +156,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ResourcePeriodicityAndO
     switch (idx) {
         0 => {
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots4");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 3);
-            return .{ .slots4 = _val };
+            return .{ .slots4 = try b.decodeConstrainedInt(0, 3) };
         },
         1 => {
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots5");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 4);
-            return .{ .slots5 = _val };
+            return .{ .slots5 = try b.decodeConstrainedInt(0, 4) };
         },
         2 => {
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots8");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 7);
-            return .{ .slots8 = _val };
+            return .{ .slots8 = try b.decodeConstrainedInt(0, 7) };
         },
         3 => {
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots10");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 9);
-            return .{ .slots10 = _val };
+            return .{ .slots10 = try b.decodeConstrainedInt(0, 9) };
         },
         4 => {
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots16");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 15);
-            return .{ .slots16 = _val };
+            return .{ .slots16 = try b.decodeConstrainedInt(0, 15) };
         },
         5 => {
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots20");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 19);
-            return .{ .slots20 = _val };
+            return .{ .slots20 = try b.decodeConstrainedInt(0, 19) };
         },
         6 => {
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots32");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 31);
-            return .{ .slots32 = _val };
+            return .{ .slots32 = try b.decodeConstrainedInt(0, 31) };
         },
         7 => {
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots40");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 39);
-            return .{ .slots40 = _val };
+            return .{ .slots40 = try b.decodeConstrainedInt(0, 39) };
         },
         8 => {
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots64");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 63);
-            return .{ .slots64 = _val };
+            return .{ .slots64 = try b.decodeConstrainedInt(0, 63) };
         },
         9 => {
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots80");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 79);
-            return .{ .slots80 = _val };
+            return .{ .slots80 = try b.decodeConstrainedInt(0, 79) };
         },
         10 => {
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots160");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 159);
-            return .{ .slots160 = _val };
+            return .{ .slots160 = try b.decodeConstrainedInt(0, 159) };
         },
         11 => {
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots320");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 319);
-            return .{ .slots320 = _val };
+            return .{ .slots320 = try b.decodeConstrainedInt(0, 319) };
         },
         12 => {
             b.setPath("CSI_ResourcePeriodicityAndOffset.slots640");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .slots640 = _val };
+            return .{ .slots640 = try b.decodeConstrainedInt(0, 639) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

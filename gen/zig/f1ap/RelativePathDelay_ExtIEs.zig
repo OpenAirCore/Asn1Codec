@@ -37,10 +37,18 @@ pub const RelativePathDelay_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const RelativePathDelay_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativePathDelay_ExtIEs) runtime.Error!void {
     b.setPath("RelativePathDelay_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativePathDelay_ExtIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ReportingGranularitykminus1AdditionalPath(child, payload);
+            try internal.encode_ReportingGranularitykminus1AdditionalPath(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativePathDelay_ExtIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ReportingGranularitykminus2AdditionalPath(child, payload);
+            try internal.encode_ReportingGranularitykminus2AdditionalPath(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativePathDelay_ExtIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ReportingGranularitykminus3AdditionalPath(child, payload);
+            try internal.encode_ReportingGranularitykminus3AdditionalPath(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativePathDelay_ExtIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ReportingGranularitykminus4AdditionalPath(child, payload);
+            try internal.encode_ReportingGranularitykminus4AdditionalPath(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativePathDelay_ExtIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ReportingGranularitykminus5AdditionalPath(child, payload);
+            try internal.encode_ReportingGranularitykminus5AdditionalPath(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativePathDelay_ExtIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ReportingGranularitykminus6AdditionalPath(child, payload);
+            try internal.encode_ReportingGranularitykminus6AdditionalPath(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -121,7 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay_ExtIEs {
     var v: RelativePathDelay_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_ReportingGranularitykminus1additionalpath => {
             b.setPath("RelativePathDelay_ExtIEs.value.ReportingGranularitykminus1AdditionalPath");
@@ -129,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ReportingGranularitykminus1AdditionalPath = undefined;
-            val_tmp = try internal.decode_ReportingGranularitykminus1AdditionalPath(child);
-            const ptr = try b.create(root.ReportingGranularitykminus1AdditionalPath);
-            ptr.* = val_tmp;
-            v.value = .{ .reporting_granularitykminus1_additional_path = ptr };
+            v.value = .{ .reporting_granularitykminus1_additional_path = try internal.decode_ReportingGranularitykminus1AdditionalPath(child) };
         },
         root.ProtocolIEID_id_ReportingGranularitykminus2additionalpath => {
             b.setPath("RelativePathDelay_ExtIEs.value.ReportingGranularitykminus2AdditionalPath");
@@ -141,11 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ReportingGranularitykminus2AdditionalPath = undefined;
-            val_tmp = try internal.decode_ReportingGranularitykminus2AdditionalPath(child);
-            const ptr = try b.create(root.ReportingGranularitykminus2AdditionalPath);
-            ptr.* = val_tmp;
-            v.value = .{ .reporting_granularitykminus2_additional_path = ptr };
+            v.value = .{ .reporting_granularitykminus2_additional_path = try internal.decode_ReportingGranularitykminus2AdditionalPath(child) };
         },
         root.ProtocolIEID_id_ReportingGranularitykminus3additionalpath => {
             b.setPath("RelativePathDelay_ExtIEs.value.ReportingGranularitykminus3AdditionalPath");
@@ -153,11 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ReportingGranularitykminus3AdditionalPath = undefined;
-            val_tmp = try internal.decode_ReportingGranularitykminus3AdditionalPath(child);
-            const ptr = try b.create(root.ReportingGranularitykminus3AdditionalPath);
-            ptr.* = val_tmp;
-            v.value = .{ .reporting_granularitykminus3_additional_path = ptr };
+            v.value = .{ .reporting_granularitykminus3_additional_path = try internal.decode_ReportingGranularitykminus3AdditionalPath(child) };
         },
         root.ProtocolIEID_id_ReportingGranularitykminus4additionalpath => {
             b.setPath("RelativePathDelay_ExtIEs.value.ReportingGranularitykminus4AdditionalPath");
@@ -165,11 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ReportingGranularitykminus4AdditionalPath = undefined;
-            val_tmp = try internal.decode_ReportingGranularitykminus4AdditionalPath(child);
-            const ptr = try b.create(root.ReportingGranularitykminus4AdditionalPath);
-            ptr.* = val_tmp;
-            v.value = .{ .reporting_granularitykminus4_additional_path = ptr };
+            v.value = .{ .reporting_granularitykminus4_additional_path = try internal.decode_ReportingGranularitykminus4AdditionalPath(child) };
         },
         root.ProtocolIEID_id_ReportingGranularitykminus5additionalpath => {
             b.setPath("RelativePathDelay_ExtIEs.value.ReportingGranularitykminus5AdditionalPath");
@@ -177,11 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ReportingGranularitykminus5AdditionalPath = undefined;
-            val_tmp = try internal.decode_ReportingGranularitykminus5AdditionalPath(child);
-            const ptr = try b.create(root.ReportingGranularitykminus5AdditionalPath);
-            ptr.* = val_tmp;
-            v.value = .{ .reporting_granularitykminus5_additional_path = ptr };
+            v.value = .{ .reporting_granularitykminus5_additional_path = try internal.decode_ReportingGranularitykminus5AdditionalPath(child) };
         },
         root.ProtocolIEID_id_ReportingGranularitykminus6additionalpath => {
             b.setPath("RelativePathDelay_ExtIEs.value.ReportingGranularitykminus6AdditionalPath");
@@ -189,11 +177,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ReportingGranularitykminus6AdditionalPath = undefined;
-            val_tmp = try internal.decode_ReportingGranularitykminus6AdditionalPath(child);
-            const ptr = try b.create(root.ReportingGranularitykminus6AdditionalPath);
-            ptr.* = val_tmp;
-            v.value = .{ .reporting_granularitykminus6_additional_path = ptr };
+            v.value = .{ .reporting_granularitykminus6_additional_path = try internal.decode_ReportingGranularitykminus6AdditionalPath(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -207,7 +191,7 @@ pub fn validateImpl(v: *const RelativePathDelay_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_ReportingGranularitykminus1additionalpath => {
             switch (v.value) {
                 .reporting_granularitykminus1_additional_path => |payload| {
-                    internal.validate_ReportingGranularitykminus1AdditionalPath(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportingGranularitykminus1AdditionalPath(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -217,7 +201,7 @@ pub fn validateImpl(v: *const RelativePathDelay_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_ReportingGranularitykminus2additionalpath => {
             switch (v.value) {
                 .reporting_granularitykminus2_additional_path => |payload| {
-                    internal.validate_ReportingGranularitykminus2AdditionalPath(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportingGranularitykminus2AdditionalPath(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -227,7 +211,7 @@ pub fn validateImpl(v: *const RelativePathDelay_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_ReportingGranularitykminus3additionalpath => {
             switch (v.value) {
                 .reporting_granularitykminus3_additional_path => |payload| {
-                    internal.validate_ReportingGranularitykminus3AdditionalPath(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportingGranularitykminus3AdditionalPath(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -237,7 +221,7 @@ pub fn validateImpl(v: *const RelativePathDelay_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_ReportingGranularitykminus4additionalpath => {
             switch (v.value) {
                 .reporting_granularitykminus4_additional_path => |payload| {
-                    internal.validate_ReportingGranularitykminus4AdditionalPath(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportingGranularitykminus4AdditionalPath(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -247,7 +231,7 @@ pub fn validateImpl(v: *const RelativePathDelay_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_ReportingGranularitykminus5additionalpath => {
             switch (v.value) {
                 .reporting_granularitykminus5_additional_path => |payload| {
-                    internal.validate_ReportingGranularitykminus5AdditionalPath(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportingGranularitykminus5AdditionalPath(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -257,7 +241,7 @@ pub fn validateImpl(v: *const RelativePathDelay_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_ReportingGranularitykminus6additionalpath => {
             switch (v.value) {
                 .reporting_granularitykminus6_additional_path => |payload| {
-                    internal.validate_ReportingGranularitykminus6AdditionalPath(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportingGranularitykminus6AdditionalPath(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -5,25 +5,24 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BeamFailureRecoveryConfig_Ssb_perRACH_Occasion = enum(i64) { one_eighth = 0, one_fourth = 1, one_half = 2, one = 3, two = 4, four = 5, eight = 6, sixteen = 7, };
-pub const BeamFailureRecoveryConfig_BeamFailureRecoveryTimer = enum(i64) { ms10 = 0, ms20 = 1, ms40 = 2, ms60 = 3, ms80 = 4, ms100 = 5, ms150 = 6, ms200 = 7, };
-pub const BeamFailureRecoveryConfig_SpCell_BFR_CBRA_r16 = enum(i64) { true = 0, };
-
 // BeamFailureRecoveryConfig is a SEQUENCE type
 pub const BeamFailureRecoveryConfig = struct {
+    pub const Ssb_perRACH_OccasionEnum = enum(i64) { one_eighth = 0, one_fourth = 1, one_half = 2, one = 3, two = 4, four = 5, eight = 6, sixteen = 7, };
+    pub const BeamFailureRecoveryTimerEnum = enum(i64) { ms10 = 0, ms20 = 1, ms40 = 2, ms60 = 3, ms80 = 4, ms100 = 5, ms150 = 6, ms200 = 7, };
+    pub const SpCell_BFR_CBRA_r16Enum = enum(i64) { true = 0, };
     root_sequence_index_bfr: ?i64 = null,
     rach_config_bfr: ?root.RACH_ConfigGeneric = null,
     rsrp_threshold_ssb: ?root.RSRP_Range = null,
     candidate_beam_rs_list: ?[]root.PRACH_ResourceDedicatedBFR = null,
-    ssb_per_rach_occasion: ?BeamFailureRecoveryConfig_Ssb_perRACH_Occasion = null,
+    ssb_per_rach_occasion: ?BeamFailureRecoveryConfig.Ssb_perRACH_OccasionEnum = null,
     ra_ssb_occasion_mask_index: ?i64 = null,
     recovery_search_space_id: ?root.SearchSpaceId = null,
     ra_prioritization: ?root.RA_Prioritization = null,
-    beam_failure_recovery_timer: ?BeamFailureRecoveryConfig_BeamFailureRecoveryTimer = null,
+    beam_failure_recovery_timer: ?BeamFailureRecoveryConfig.BeamFailureRecoveryTimerEnum = null,
     msg1_subcarrier_spacing: ?root.SubcarrierSpacing = null,
     ra_prioritization_two_step_r16: ?root.RA_Prioritization = null,
     candidate_beam_rs_list_ext_v1610: ?root.SetupRelease = null,
-    sp_cell_bfr_cbra_r16: ?BeamFailureRecoveryConfig_SpCell_BFR_CBRA_r16 = null,
+    sp_cell_bfr_cbra_r16: ?BeamFailureRecoveryConfig.SpCell_BFR_CBRA_r16Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -53,10 +52,18 @@ pub const BeamFailureRecoveryConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -82,35 +89,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureRecoveryConfig) runt
     if (v.root_sequence_index_bfr != null) {
         b.setPath("BeamFailureRecoveryConfig.rootSequenceIndex-BFR");
         if (v.root_sequence_index_bfr) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 137);
+            try b.encodeConstrainedInt(val.*, 0, 137);
         }
     }
     if (v.rach_config_bfr != null) {
         b.setPath("BeamFailureRecoveryConfig.rach-ConfigBFR");
         if (v.rach_config_bfr) |*val| {
-            runtime.ignore(val);
             try internal.encode_RACH_ConfigGeneric(b, &val.*);
         }
     }
     if (v.rsrp_threshold_ssb != null) {
         b.setPath("BeamFailureRecoveryConfig.rsrp-ThresholdSSB");
         if (v.rsrp_threshold_ssb) |*val| {
-            runtime.ignore(val);
             try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.candidate_beam_rs_list != null) {
         b.setPath("BeamFailureRecoveryConfig.candidateBeamRSList");
         if (v.candidate_beam_rs_list) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PRACH_ResourceDedicatedBFR, val.*, 1, root.maxNrofCandidateBeams, false, internal.encode_PRACH_ResourceDedicatedBFR);
         }
     }
     if (v.ssb_per_rach_occasion != null) {
         b.setPath("BeamFailureRecoveryConfig.ssb-perRACH-Occasion");
         if (v.ssb_per_rach_occasion) |*val| {
-            runtime.ignore(val);
             const _enum_int_170: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_170, 8);
         }
@@ -118,28 +120,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureRecoveryConfig) runt
     if (v.ra_ssb_occasion_mask_index != null) {
         b.setPath("BeamFailureRecoveryConfig.ra-ssb-OccasionMaskIndex");
         if (v.ra_ssb_occasion_mask_index) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
     if (v.recovery_search_space_id != null) {
         b.setPath("BeamFailureRecoveryConfig.recoverySearchSpaceId");
         if (v.recovery_search_space_id) |*val| {
-            runtime.ignore(val);
             try internal.encode_SearchSpaceId(b, &val.*);
         }
     }
     if (v.ra_prioritization != null) {
         b.setPath("BeamFailureRecoveryConfig.ra-Prioritization");
         if (v.ra_prioritization) |*val| {
-            runtime.ignore(val);
             try internal.encode_RA_Prioritization(b, &val.*);
         }
     }
     if (v.beam_failure_recovery_timer != null) {
         b.setPath("BeamFailureRecoveryConfig.beamFailureRecoveryTimer");
         if (v.beam_failure_recovery_timer) |*val| {
-            runtime.ignore(val);
             const _enum_int_171: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_171, 8);
         }
@@ -148,7 +146,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureRecoveryConfig) runt
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -156,8 +156,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureRecoveryConfig) runt
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -170,7 +168,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureRecoveryConfig) runt
             if (v.msg1_subcarrier_spacing != null) {
                 group_payload_0.setPath("BeamFailureRecoveryConfig.msg1-SubcarrierSpacing");
                 if (v.msg1_subcarrier_spacing) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SubcarrierSpacing(group_payload_0, &val.*);
                 }
             }
@@ -192,14 +189,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureRecoveryConfig) runt
             if (v.ra_prioritization_two_step_r16 != null) {
                 group_payload_1.setPath("BeamFailureRecoveryConfig.ra-PrioritizationTwoStep-r16");
                 if (v.ra_prioritization_two_step_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RA_Prioritization(group_payload_1, &val.*);
                 }
             }
             if (v.candidate_beam_rs_list_ext_v1610 != null) {
                 group_payload_1.setPath("BeamFailureRecoveryConfig.candidateBeamRSListExt-v1610");
                 if (v.candidate_beam_rs_list_ext_v1610) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
@@ -220,7 +215,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureRecoveryConfig) runt
             if (v.sp_cell_bfr_cbra_r16 != null) {
                 group_payload_2.setPath("BeamFailureRecoveryConfig.spCell-BFR-CBRA-r16");
                 if (v.sp_cell_bfr_cbra_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_172: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_172, 1);
                 }
@@ -326,7 +320,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BeamFailureRecoveryConfig {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -383,5 +377,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BeamFailureRecoveryConfig {
 
 pub fn validateImpl(v: *const BeamFailureRecoveryConfig) runtime.Error!void {
     _ = v;
-    return;
 }

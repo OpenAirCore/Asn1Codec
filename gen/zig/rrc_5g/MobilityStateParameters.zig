@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MobilityStateParameters_T_Evaluation = enum(i64) { s30 = 0, s60 = 1, s120 = 2, s180 = 3, s240 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
-pub const MobilityStateParameters_T_HystNormal = enum(i64) { s30 = 0, s60 = 1, s120 = 2, s180 = 3, s240 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
 
 // MobilityStateParameters is a SEQUENCE type
 pub const MobilityStateParameters = struct {
-    t_evaluation: MobilityStateParameters_T_Evaluation = @as(MobilityStateParameters_T_Evaluation, .s30),
-    t_hyst_normal: MobilityStateParameters_T_HystNormal = @as(MobilityStateParameters_T_HystNormal, .s30),
+    pub const T_EvaluationEnum = enum(i64) { s30 = 0, s60 = 1, s120 = 2, s180 = 3, s240 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
+    pub const T_HystNormalEnum = enum(i64) { s30 = 0, s60 = 1, s120 = 2, s180 = 3, s240 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
+    t_evaluation: MobilityStateParameters.T_EvaluationEnum = .s30,
+    t_hyst_normal: MobilityStateParameters.T_HystNormalEnum = .s30,
     n_cell_change_medium: i64 = 0,
     n_cell_change_high: i64 = 0,
 
@@ -40,10 +38,18 @@ pub const MobilityStateParameters = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,9 +64,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityStateParameters) runtim
     const _enum_int_341: i64 = @intFromEnum(v.t_hyst_normal);
     try b.encodeEnumerated(_enum_int_341, 8);
     b.setPath("MobilityStateParameters.n-CellChangeMedium");
-    try b.encodeConstrainedInt(@as(i64, v.n_cell_change_medium), 1, 16);
+    try b.encodeConstrainedInt(v.n_cell_change_medium, 1, 16);
     b.setPath("MobilityStateParameters.n-CellChangeHigh");
-    try b.encodeConstrainedInt(@as(i64, v.n_cell_change_high), 1, 16);
+    try b.encodeConstrainedInt(v.n_cell_change_high, 1, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityStateParameters {
@@ -82,5 +88,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityStateParameters {
 
 pub fn validateImpl(v: *const MobilityStateParameters) runtime.Error!void {
     _ = v;
-    return;
 }

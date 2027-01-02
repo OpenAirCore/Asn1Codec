@@ -5,20 +5,19 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const LogMeasReport_r16_LogMeasAvailable_r16 = enum(i64) { true = 0, };
-pub const LogMeasReport_r16_LogMeasAvailableBT_r16 = enum(i64) { true = 0, };
-pub const LogMeasReport_r16_LogMeasAvailableWLAN_r16 = enum(i64) { true = 0, };
-
 // LogMeasReport_r16 is a SEQUENCE type
 pub const LogMeasReport_r16 = struct {
+    pub const LogMeasAvailable_r16Enum = enum(i64) { true = 0, };
+    pub const LogMeasAvailableBT_r16Enum = enum(i64) { true = 0, };
+    pub const LogMeasAvailableWLAN_r16Enum = enum(i64) { true = 0, };
     absolute_time_stamp_r16: root.AbsoluteTimeInfo_r16 = .{},
     trace_reference_r16: root.TraceReference_r16 = .{},
     trace_recording_session_ref_r16: []u8 = &.{},
     tce_id_r16: []u8 = &.{},
     log_meas_info_list_r16: root.LogMeasInfoList_r16 = &.{},
-    log_meas_available_r16: ?LogMeasReport_r16_LogMeasAvailable_r16 = null,
-    log_meas_available_bt_r16: ?LogMeasReport_r16_LogMeasAvailableBT_r16 = null,
-    log_meas_available_wlan_r16: ?LogMeasReport_r16_LogMeasAvailableWLAN_r16 = null,
+    log_meas_available_r16: ?LogMeasReport_r16.LogMeasAvailable_r16Enum = null,
+    log_meas_available_bt_r16: ?LogMeasReport_r16.LogMeasAvailableBT_r16Enum = null,
+    log_meas_available_wlan_r16: ?LogMeasReport_r16.LogMeasAvailableWLAN_r16Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -48,10 +47,18 @@ pub const LogMeasReport_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -77,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasReport_r16) runtime.Erro
     if (v.log_meas_available_r16 != null) {
         b.setPath("LogMeasReport_r16.logMeasAvailable-r16");
         if (v.log_meas_available_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_111: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_111, 1);
         }
@@ -85,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasReport_r16) runtime.Erro
     if (v.log_meas_available_bt_r16 != null) {
         b.setPath("LogMeasReport_r16.logMeasAvailableBT-r16");
         if (v.log_meas_available_bt_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_112: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_112, 1);
         }
@@ -93,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasReport_r16) runtime.Erro
     if (v.log_meas_available_wlan_r16 != null) {
         b.setPath("LogMeasReport_r16.logMeasAvailableWLAN-r16");
         if (v.log_meas_available_wlan_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_113: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_113, 1);
         }
@@ -106,12 +110,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasReport_r16) runtime.Erro
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -171,7 +170,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LogMeasReport_r16 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -181,7 +180,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LogMeasReport_r16 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -193,5 +191,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LogMeasReport_r16 {
 
 pub fn validateImpl(v: *const LogMeasReport_r16) runtime.Error!void {
     _ = v;
-    return;
 }

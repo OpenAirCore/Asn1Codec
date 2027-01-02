@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NR_MutingPattern_r16 is a CHOICE type
 pub const NR_MutingPattern_r16UnknownExtension = struct {
@@ -46,27 +45,22 @@ pub const NR_MutingPattern_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NR_MutingPattern_r16VariantIndex(v: *const NR_MutingPattern_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .po2_r16 => 0,
-        .po4_r16 => 1,
-        .po6_r16 => 2,
-        .po8_r16 => 3,
-        .po16_r16 => 4,
-        .po32_r16 => 5,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_MutingPattern_r16) runtime.Error!void {
     b.setPath("NR_MutingPattern_r16");
@@ -79,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_MutingPattern_r16) runtime.E
             return;
         },
         .po2_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 6);
             b.setPath("NR_MutingPattern_r16.po2-r16");
@@ -87,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_MutingPattern_r16) runtime.E
             return;
         },
         .po4_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 6);
             b.setPath("NR_MutingPattern_r16.po4-r16");
@@ -95,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_MutingPattern_r16) runtime.E
             return;
         },
         .po6_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 6);
             b.setPath("NR_MutingPattern_r16.po6-r16");
@@ -103,7 +94,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_MutingPattern_r16) runtime.E
             return;
         },
         .po8_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 6);
             b.setPath("NR_MutingPattern_r16.po8-r16");
@@ -111,7 +101,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_MutingPattern_r16) runtime.E
             return;
         },
         .po16_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(4, 6);
             b.setPath("NR_MutingPattern_r16.po16-r16");
@@ -119,7 +108,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_MutingPattern_r16) runtime.E
             return;
         },
         .po32_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(5, 6);
             b.setPath("NR_MutingPattern_r16.po32-r16");
@@ -143,39 +131,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_MutingPattern_r16 {
     switch (idx) {
         0 => {
             b.setPath("NR_MutingPattern_r16.po2-r16");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(2, 2);
-            return .{ .po2_r16 = _val };
+            return .{ .po2_r16 = try b.decodeBitString(2, 2) };
         },
         1 => {
             b.setPath("NR_MutingPattern_r16.po4-r16");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .po4_r16 = _val };
+            return .{ .po4_r16 = try b.decodeBitString(4, 4) };
         },
         2 => {
             b.setPath("NR_MutingPattern_r16.po6-r16");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(6, 6);
-            return .{ .po6_r16 = _val };
+            return .{ .po6_r16 = try b.decodeBitString(6, 6) };
         },
         3 => {
             b.setPath("NR_MutingPattern_r16.po8-r16");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .po8_r16 = _val };
+            return .{ .po8_r16 = try b.decodeBitString(8, 8) };
         },
         4 => {
             b.setPath("NR_MutingPattern_r16.po16-r16");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(16, 16);
-            return .{ .po16_r16 = _val };
+            return .{ .po16_r16 = try b.decodeBitString(16, 16) };
         },
         5 => {
             b.setPath("NR_MutingPattern_r16.po32-r16");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(32, 32);
-            return .{ .po32_r16 = _val };
+            return .{ .po32_r16 = try b.decodeBitString(32, 32) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

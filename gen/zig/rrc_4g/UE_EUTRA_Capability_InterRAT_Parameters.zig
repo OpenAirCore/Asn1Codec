@@ -40,10 +40,18 @@ pub const UE_EUTRA_Capability_InterRAT_Parameters = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,49 +69,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_InterRAT_Pa
     if (v.utra_fdd != null) {
         b.setPath("UE_EUTRA_Capability_InterRAT_Parameters.utraFDD");
         if (v.utra_fdd) |*val| {
-            runtime.ignore(val);
             try internal.encode_IRAT_ParametersUTRA_FDD(b, &val.*);
         }
     }
     if (v.utra_tdd128 != null) {
         b.setPath("UE_EUTRA_Capability_InterRAT_Parameters.utraTDD128");
         if (v.utra_tdd128) |*val| {
-            runtime.ignore(val);
             try internal.encode_IRAT_ParametersUTRA_TDD128(b, &val.*);
         }
     }
     if (v.utra_tdd384 != null) {
         b.setPath("UE_EUTRA_Capability_InterRAT_Parameters.utraTDD384");
         if (v.utra_tdd384) |*val| {
-            runtime.ignore(val);
             try internal.encode_IRAT_ParametersUTRA_TDD384(b, &val.*);
         }
     }
     if (v.utra_tdd768 != null) {
         b.setPath("UE_EUTRA_Capability_InterRAT_Parameters.utraTDD768");
         if (v.utra_tdd768) |*val| {
-            runtime.ignore(val);
             try internal.encode_IRAT_ParametersUTRA_TDD768(b, &val.*);
         }
     }
     if (v.geran != null) {
         b.setPath("UE_EUTRA_Capability_InterRAT_Parameters.geran");
         if (v.geran) |*val| {
-            runtime.ignore(val);
             try internal.encode_IRAT_ParametersGERAN(b, &val.*);
         }
     }
     if (v.cdma2000_hrpd != null) {
         b.setPath("UE_EUTRA_Capability_InterRAT_Parameters.cdma2000-HRPD");
         if (v.cdma2000_hrpd) |*val| {
-            runtime.ignore(val);
             try internal.encode_IRAT_ParametersCDMA2000_HRPD(b, &val.*);
         }
     }
     if (v.cdma2000_1x_rtt != null) {
         b.setPath("UE_EUTRA_Capability_InterRAT_Parameters.cdma2000-1xRTT");
         if (v.cdma2000_1x_rtt) |*val| {
-            runtime.ignore(val);
             try internal.encode_IRAT_ParametersCDMA2000_1XRTT(b, &val.*);
         }
     }
@@ -169,5 +170,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_Capability_InterRA
 
 pub fn validateImpl(v: *const UE_EUTRA_Capability_InterRAT_Parameters) runtime.Error!void {
     _ = v;
-    return;
 }

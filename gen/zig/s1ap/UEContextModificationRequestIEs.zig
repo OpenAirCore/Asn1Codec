@@ -37,10 +37,18 @@ pub const UEContextModificationRequestIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const UEContextModificationRequestIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs) runtime.Error!void {
     b.setPath("UEContextModificationRequestIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MME_UE_S1AP_ID(child, payload);
+            try internal.encode_MME_UE_S1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ENB_UE_S1AP_ID(child, payload);
+            try internal.encode_ENB_UE_S1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SecurityKey(child, payload);
+            try internal.encode_SecurityKey(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SubscriberProfileIDforRFP(child, payload);
+            try internal.encode_SubscriberProfileIDforRFP(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CSFallbackIndicator(child, payload);
+            try internal.encode_CSFallbackIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CSGMembershipStatus(child, payload);
+            try internal.encode_CSGMembershipStatus(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AdditionalCSFallbackIndicator(child, payload);
+            try internal.encode_AdditionalCSFallbackIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SRVCCOperationPossible(child, payload);
+            try internal.encode_SRVCCOperationPossible(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -170,7 +178,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SRVCCOperationNotPossible(child, payload);
+            try internal.encode_SRVCCOperationNotPossible(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -206,7 +214,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AerialUEsubscriptionInformation(child, payload);
+            try internal.encode_AerialUEsubscriptionInformation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -215,7 +223,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AdditionalRRMPriorityIndex(child, payload);
+            try internal.encode_AdditionalRRMPriorityIndex(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -224,7 +232,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_IAB_Authorized(child, payload);
+            try internal.encode_IAB_Authorized(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -260,7 +268,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UERadioCapabilityID(child, payload);
+            try internal.encode_UERadioCapabilityID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -269,7 +277,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TimeRefDistribution(child, payload);
+            try internal.encode_TimeRefDistribution(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -283,7 +291,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
     var v: UEContextModificationRequestIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_MME_UE_S1AP_ID => {
             b.setPath("UEContextModificationRequestIEs.value.MME_UE_S1AP_ID");
@@ -291,11 +299,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_MME_UE_S1AP_ID(child);
-            const ptr = try b.create(root.MME_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .mme_ue_s1_ap_id = ptr };
+            v.value = .{ .mme_ue_s1_ap_id = try internal.decode_MME_UE_S1AP_ID(child) };
         },
         root.ProtocolIEID_id_eNB_UE_S1AP_ID => {
             b.setPath("UEContextModificationRequestIEs.value.ENB_UE_S1AP_ID");
@@ -303,11 +307,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(child);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .enb_ue_s1_ap_id = ptr };
+            v.value = .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(child) };
         },
         root.ProtocolIEID_id_SecurityKey => {
             b.setPath("UEContextModificationRequestIEs.value.SecurityKey");
@@ -315,11 +315,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SecurityKey = undefined;
-            val_tmp = try internal.decode_SecurityKey(child);
-            const ptr = try b.create(root.SecurityKey);
-            ptr.* = val_tmp;
-            v.value = .{ .security_key = ptr };
+            v.value = .{ .security_key = try internal.decode_SecurityKey(child) };
         },
         root.ProtocolIEID_id_SubscriberProfileIDforRFP => {
             b.setPath("UEContextModificationRequestIEs.value.SubscriberProfileIDforRFP");
@@ -327,11 +323,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SubscriberProfileIDforRFP = undefined;
-            val_tmp = try internal.decode_SubscriberProfileIDforRFP(child);
-            const ptr = try b.create(root.SubscriberProfileIDforRFP);
-            ptr.* = val_tmp;
-            v.value = .{ .subscriber_profile_i_dfor_rfp = ptr };
+            v.value = .{ .subscriber_profile_i_dfor_rfp = try internal.decode_SubscriberProfileIDforRFP(child) };
         },
         root.ProtocolIEID_id_uEaggregateMaximumBitrate => {
             b.setPath("UEContextModificationRequestIEs.value.UEAggregateMaximumBitrate");
@@ -339,10 +331,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEAggregateMaximumBitrate = undefined;
-            val_tmp = try internal.decode_UEAggregateMaximumBitrate(child);
             const ptr = try b.create(root.UEAggregateMaximumBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEAggregateMaximumBitrate(child);
             v.value = .{ .ue_aggregate_maximum_bitrate = ptr };
         },
         root.ProtocolIEID_id_CSFallbackIndicator => {
@@ -351,11 +341,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CSFallbackIndicator = undefined;
-            val_tmp = try internal.decode_CSFallbackIndicator(child);
-            const ptr = try b.create(root.CSFallbackIndicator);
-            ptr.* = val_tmp;
-            v.value = .{ .cs_fallback_indicator = ptr };
+            v.value = .{ .cs_fallback_indicator = try internal.decode_CSFallbackIndicator(child) };
         },
         root.ProtocolIEID_id_UESecurityCapabilities => {
             b.setPath("UEContextModificationRequestIEs.value.UESecurityCapabilities");
@@ -363,10 +349,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UESecurityCapabilities = undefined;
-            val_tmp = try internal.decode_UESecurityCapabilities(child);
             const ptr = try b.create(root.UESecurityCapabilities);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UESecurityCapabilities(child);
             v.value = .{ .ue_security_capabilities = ptr };
         },
         root.ProtocolIEID_id_CSGMembershipStatus => {
@@ -375,11 +359,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CSGMembershipStatus = undefined;
-            val_tmp = try internal.decode_CSGMembershipStatus(child);
-            const ptr = try b.create(root.CSGMembershipStatus);
-            ptr.* = val_tmp;
-            v.value = .{ .csg_membership_status = ptr };
+            v.value = .{ .csg_membership_status = try internal.decode_CSGMembershipStatus(child) };
         },
         root.ProtocolIEID_id_RegisteredLAI => {
             b.setPath("UEContextModificationRequestIEs.value.LAI");
@@ -387,10 +367,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LAI = undefined;
-            val_tmp = try internal.decode_LAI(child);
             const ptr = try b.create(root.LAI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LAI(child);
             v.value = .{ .lai = ptr };
         },
         root.ProtocolIEID_id_AdditionalCSFallbackIndicator => {
@@ -399,11 +377,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AdditionalCSFallbackIndicator = undefined;
-            val_tmp = try internal.decode_AdditionalCSFallbackIndicator(child);
-            const ptr = try b.create(root.AdditionalCSFallbackIndicator);
-            ptr.* = val_tmp;
-            v.value = .{ .additional_cs_fallback_indicator = ptr };
+            v.value = .{ .additional_cs_fallback_indicator = try internal.decode_AdditionalCSFallbackIndicator(child) };
         },
         root.ProtocolIEID_id_ProSeAuthorized => {
             b.setPath("UEContextModificationRequestIEs.value.ProSeAuthorized");
@@ -411,10 +385,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ProSeAuthorized = undefined;
-            val_tmp = try internal.decode_ProSeAuthorized(child);
             const ptr = try b.create(root.ProSeAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ProSeAuthorized(child);
             v.value = .{ .pro_se_authorized = ptr };
         },
         root.ProtocolIEID_id_SRVCCOperationPossible => {
@@ -423,11 +395,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRVCCOperationPossible = undefined;
-            val_tmp = try internal.decode_SRVCCOperationPossible(child);
-            const ptr = try b.create(root.SRVCCOperationPossible);
-            ptr.* = val_tmp;
-            v.value = .{ .srvcc_operation_possible = ptr };
+            v.value = .{ .srvcc_operation_possible = try internal.decode_SRVCCOperationPossible(child) };
         },
         root.ProtocolIEID_id_SRVCCOperationNotPossible => {
             b.setPath("UEContextModificationRequestIEs.value.SRVCCOperationNotPossible");
@@ -435,11 +403,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRVCCOperationNotPossible = undefined;
-            val_tmp = try internal.decode_SRVCCOperationNotPossible(child);
-            const ptr = try b.create(root.SRVCCOperationNotPossible);
-            ptr.* = val_tmp;
-            v.value = .{ .srvcc_operation_not_possible = ptr };
+            v.value = .{ .srvcc_operation_not_possible = try internal.decode_SRVCCOperationNotPossible(child) };
         },
         root.ProtocolIEID_id_V2XServicesAuthorized => {
             b.setPath("UEContextModificationRequestIEs.value.V2XServicesAuthorized");
@@ -447,10 +411,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.V2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_V2XServicesAuthorized(child);
             const ptr = try b.create(root.V2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_V2XServicesAuthorized(child);
             v.value = .{ .v2_x_services_authorized = ptr };
         },
         root.ProtocolIEID_id_UESidelinkAggregateMaximumBitrate => {
@@ -459,10 +421,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UESidelinkAggregateMaximumBitrate = undefined;
-            val_tmp = try internal.decode_UESidelinkAggregateMaximumBitrate(child);
             const ptr = try b.create(root.UESidelinkAggregateMaximumBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UESidelinkAggregateMaximumBitrate(child);
             v.value = .{ .ue_sidelink_aggregate_maximum_bitrate = ptr };
         },
         root.ProtocolIEID_id_NRUESecurityCapabilities => {
@@ -471,10 +431,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NRUESecurityCapabilities = undefined;
-            val_tmp = try internal.decode_NRUESecurityCapabilities(child);
             const ptr = try b.create(root.NRUESecurityCapabilities);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRUESecurityCapabilities(child);
             v.value = .{ .nrue_security_capabilities = ptr };
         },
         root.ProtocolIEID_id_AerialUEsubscriptionInformation => {
@@ -483,11 +441,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AerialUEsubscriptionInformation = undefined;
-            val_tmp = try internal.decode_AerialUEsubscriptionInformation(child);
-            const ptr = try b.create(root.AerialUEsubscriptionInformation);
-            ptr.* = val_tmp;
-            v.value = .{ .aerial_u_esubscription_information = ptr };
+            v.value = .{ .aerial_u_esubscription_information = try internal.decode_AerialUEsubscriptionInformation(child) };
         },
         root.ProtocolIEID_id_AdditionalRRMPriorityIndex => {
             b.setPath("UEContextModificationRequestIEs.value.AdditionalRRMPriorityIndex");
@@ -495,11 +449,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AdditionalRRMPriorityIndex = undefined;
-            val_tmp = try internal.decode_AdditionalRRMPriorityIndex(child);
-            const ptr = try b.create(root.AdditionalRRMPriorityIndex);
-            ptr.* = val_tmp;
-            v.value = .{ .additional_rrm_priority_index = ptr };
+            v.value = .{ .additional_rrm_priority_index = try internal.decode_AdditionalRRMPriorityIndex(child) };
         },
         root.ProtocolIEID_id_IAB_Authorized => {
             b.setPath("UEContextModificationRequestIEs.value.IAB_Authorized");
@@ -507,11 +457,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.IAB_Authorized = undefined;
-            val_tmp = try internal.decode_IAB_Authorized(child);
-            const ptr = try b.create(root.IAB_Authorized);
-            ptr.* = val_tmp;
-            v.value = .{ .iab_authorized = ptr };
+            v.value = .{ .iab_authorized = try internal.decode_IAB_Authorized(child) };
         },
         root.ProtocolIEID_id_NRV2XServicesAuthorized => {
             b.setPath("UEContextModificationRequestIEs.value.NRV2XServicesAuthorized");
@@ -519,10 +465,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NRV2XServicesAuthorized = undefined;
-            val_tmp = try internal.decode_NRV2XServicesAuthorized(child);
             const ptr = try b.create(root.NRV2XServicesAuthorized);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRV2XServicesAuthorized(child);
             v.value = .{ .nrv2_x_services_authorized = ptr };
         },
         root.ProtocolIEID_id_NRUESidelinkAggregateMaximumBitrate => {
@@ -531,10 +475,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NRUESidelinkAggregateMaximumBitrate = undefined;
-            val_tmp = try internal.decode_NRUESidelinkAggregateMaximumBitrate(child);
             const ptr = try b.create(root.NRUESidelinkAggregateMaximumBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRUESidelinkAggregateMaximumBitrate(child);
             v.value = .{ .nrue_sidelink_aggregate_maximum_bitrate = ptr };
         },
         root.ProtocolIEID_id_PC5QoSParameters => {
@@ -543,10 +485,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PC5QoSParameters = undefined;
-            val_tmp = try internal.decode_PC5QoSParameters(child);
             const ptr = try b.create(root.PC5QoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PC5QoSParameters(child);
             v.value = .{ .pc5_qo_s_parameters = ptr };
         },
         root.ProtocolIEID_id_UERadioCapabilityID => {
@@ -555,11 +495,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try internal.decode_UERadioCapabilityID(child);
-            const ptr = try b.create(root.UERadioCapabilityID);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_radio_capability_id = ptr };
+            v.value = .{ .ue_radio_capability_id = try internal.decode_UERadioCapabilityID(child) };
         },
         root.ProtocolIEID_id_TimeRefDistribution => {
             b.setPath("UEContextModificationRequestIEs.value.TimeRefDistribution");
@@ -567,11 +503,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TimeRefDistribution = undefined;
-            val_tmp = try internal.decode_TimeRefDistribution(child);
-            const ptr = try b.create(root.TimeRefDistribution);
-            ptr.* = val_tmp;
-            v.value = .{ .time_ref_distribution = ptr };
+            v.value = .{ .time_ref_distribution = try internal.decode_TimeRefDistribution(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -585,7 +517,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_MME_UE_S1AP_ID => {
             switch (v.value) {
                 .mme_ue_s1_ap_id => |payload| {
-                    internal.validate_MME_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_MME_UE_S1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -595,7 +527,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_eNB_UE_S1AP_ID => {
             switch (v.value) {
                 .enb_ue_s1_ap_id => |payload| {
-                    internal.validate_ENB_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_ENB_UE_S1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -605,7 +537,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_SecurityKey => {
             switch (v.value) {
                 .security_key => |payload| {
-                    internal.validate_SecurityKey(payload) catch return error.ConstraintViolation;
+                    internal.validate_SecurityKey(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -615,7 +547,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_SubscriberProfileIDforRFP => {
             switch (v.value) {
                 .subscriber_profile_i_dfor_rfp => |payload| {
-                    internal.validate_SubscriberProfileIDforRFP(payload) catch return error.ConstraintViolation;
+                    internal.validate_SubscriberProfileIDforRFP(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -635,7 +567,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_CSFallbackIndicator => {
             switch (v.value) {
                 .cs_fallback_indicator => |payload| {
-                    internal.validate_CSFallbackIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_CSFallbackIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -655,7 +587,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_CSGMembershipStatus => {
             switch (v.value) {
                 .csg_membership_status => |payload| {
-                    internal.validate_CSGMembershipStatus(payload) catch return error.ConstraintViolation;
+                    internal.validate_CSGMembershipStatus(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -675,7 +607,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_AdditionalCSFallbackIndicator => {
             switch (v.value) {
                 .additional_cs_fallback_indicator => |payload| {
-                    internal.validate_AdditionalCSFallbackIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_AdditionalCSFallbackIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -695,7 +627,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_SRVCCOperationPossible => {
             switch (v.value) {
                 .srvcc_operation_possible => |payload| {
-                    internal.validate_SRVCCOperationPossible(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRVCCOperationPossible(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -705,7 +637,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_SRVCCOperationNotPossible => {
             switch (v.value) {
                 .srvcc_operation_not_possible => |payload| {
-                    internal.validate_SRVCCOperationNotPossible(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRVCCOperationNotPossible(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -745,7 +677,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_AerialUEsubscriptionInformation => {
             switch (v.value) {
                 .aerial_u_esubscription_information => |payload| {
-                    internal.validate_AerialUEsubscriptionInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_AerialUEsubscriptionInformation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -755,7 +687,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_AdditionalRRMPriorityIndex => {
             switch (v.value) {
                 .additional_rrm_priority_index => |payload| {
-                    internal.validate_AdditionalRRMPriorityIndex(payload) catch return error.ConstraintViolation;
+                    internal.validate_AdditionalRRMPriorityIndex(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -765,7 +697,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_IAB_Authorized => {
             switch (v.value) {
                 .iab_authorized => |payload| {
-                    internal.validate_IAB_Authorized(payload) catch return error.ConstraintViolation;
+                    internal.validate_IAB_Authorized(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -805,7 +737,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_UERadioCapabilityID => {
             switch (v.value) {
                 .ue_radio_capability_id => |payload| {
-                    internal.validate_UERadioCapabilityID(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERadioCapabilityID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -815,7 +747,7 @@ pub fn validateImpl(v: *const UEContextModificationRequestIEs) runtime.Error!voi
         root.ProtocolIEID_id_TimeRefDistribution => {
             switch (v.value) {
                 .time_ref_distribution => |payload| {
-                    internal.validate_TimeRefDistribution(payload) catch return error.ConstraintViolation;
+                    internal.validate_TimeRefDistribution(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

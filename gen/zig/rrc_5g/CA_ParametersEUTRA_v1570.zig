@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CA_ParametersEUTRA_v1570 is a SEQUENCE type
 pub const CA_ParametersEUTRA_v1570 = struct {
@@ -34,10 +33,18 @@ pub const CA_ParametersEUTRA_v1570 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,8 +56,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersEUTRA_v1570) runti
     if (v.dl_1024_qam_total_weighted_layers != null) {
         b.setPath("CA_ParametersEUTRA_v1570.dl-1024QAM-TotalWeightedLayers");
         if (v.dl_1024_qam_total_weighted_layers) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 10);
+            try b.encodeConstrainedInt(val.*, 0, 10);
         }
     }
 }
@@ -73,5 +79,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersEUTRA_v1570 {
 
 pub fn validateImpl(v: *const CA_ParametersEUTRA_v1570) runtime.Error!void {
     _ = v;
-    return;
 }

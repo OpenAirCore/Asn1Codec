@@ -41,76 +41,64 @@ pub const RelativePathDelay = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RelativePathDelayVariantIndex(v: *const RelativePathDelay) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .k0 => 0,
-        .k1 => 1,
-        .k2 => 2,
-        .k3 => 3,
-        .k4 => 4,
-        .k5 => 5,
-        .choice_extension => 6,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativePathDelay) runtime.Error!void {
     b.setPath("RelativePathDelay");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .k0 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 7);
             b.setPath("RelativePathDelay.k0");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 16351);
+            try b.encodeConstrainedInt(payload, 0, 16351);
             return;
         },
         .k1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 7);
             b.setPath("RelativePathDelay.k1");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 8176);
+            try b.encodeConstrainedInt(payload, 0, 8176);
             return;
         },
         .k2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 7);
             b.setPath("RelativePathDelay.k2");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 4088);
+            try b.encodeConstrainedInt(payload, 0, 4088);
             return;
         },
         .k3 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 7);
             b.setPath("RelativePathDelay.k3");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 2044);
+            try b.encodeConstrainedInt(payload, 0, 2044);
             return;
         },
         .k4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 7);
             b.setPath("RelativePathDelay.k4");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1022);
+            try b.encodeConstrainedInt(payload, 0, 1022);
             return;
         },
         .k5 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 7);
             b.setPath("RelativePathDelay.k5");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 511);
+            try b.encodeConstrainedInt(payload, 0, 511);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 7);
             b.setPath("RelativePathDelay.choice-extension");
             try runtime.encodeList(b, root.RelativePathDelay_ExtIEs, payload, 0, -1, false, internal.encode_RelativePathDelay_ExtIEs);
@@ -127,39 +115,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay {
     switch (idx) {
         0 => {
             b.setPath("RelativePathDelay.k0");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 16351);
-            return .{ .k0 = _val };
+            return .{ .k0 = try b.decodeConstrainedInt(0, 16351) };
         },
         1 => {
             b.setPath("RelativePathDelay.k1");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 8176);
-            return .{ .k1 = _val };
+            return .{ .k1 = try b.decodeConstrainedInt(0, 8176) };
         },
         2 => {
             b.setPath("RelativePathDelay.k2");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 4088);
-            return .{ .k2 = _val };
+            return .{ .k2 = try b.decodeConstrainedInt(0, 4088) };
         },
         3 => {
             b.setPath("RelativePathDelay.k3");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 2044);
-            return .{ .k3 = _val };
+            return .{ .k3 = try b.decodeConstrainedInt(0, 2044) };
         },
         4 => {
             b.setPath("RelativePathDelay.k4");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1022);
-            return .{ .k4 = _val };
+            return .{ .k4 = try b.decodeConstrainedInt(0, 1022) };
         },
         5 => {
             b.setPath("RelativePathDelay.k5");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 511);
-            return .{ .k5 = _val };
+            return .{ .k5 = try b.decodeConstrainedInt(0, 511) };
         },
         6 => {
             b.setPath("RelativePathDelay.choice-extension");

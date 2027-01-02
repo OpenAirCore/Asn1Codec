@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PDSCH_ConfigDedicated_v1130_Qcl_Operation = enum(i64) { type_a = 0, type_b = 1, };
-
 // PDSCH_ConfigDedicated_v1130 is a SEQUENCE type
 pub const PDSCH_ConfigDedicated_v1130 = struct {
+    pub const Qcl_OperationEnum = enum(i64) { type_a = 0, type_b = 1, };
     dmrs_config_pdsch_r11: ?root.DMRS_Config_r11 = null,
-    qcl_operation: ?PDSCH_ConfigDedicated_v1130_Qcl_Operation = null,
+    qcl_operation: ?PDSCH_ConfigDedicated_v1130.Qcl_OperationEnum = null,
     re_mapping_qcl_config_to_release_list_r11: ?root.RE_MappingQCLConfigToReleaseList_r11 = null,
     re_mapping_qcl_config_to_add_mod_list_r11: ?root.RE_MappingQCLConfigToAddModList_r11 = null,
 
@@ -39,10 +38,18 @@ pub const PDSCH_ConfigDedicated_v1130 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,14 +64,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ConfigDedicated_v1130) ru
     if (v.dmrs_config_pdsch_r11 != null) {
         b.setPath("PDSCH_ConfigDedicated_v1130.dmrs-ConfigPDSCH-r11");
         if (v.dmrs_config_pdsch_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_DMRS_Config_r11(b, &val.*);
         }
     }
     if (v.qcl_operation != null) {
         b.setPath("PDSCH_ConfigDedicated_v1130.qcl-Operation");
         if (v.qcl_operation) |*val| {
-            runtime.ignore(val);
             const _enum_int_371: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_371, 2);
         }
@@ -72,14 +77,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ConfigDedicated_v1130) ru
     if (v.re_mapping_qcl_config_to_release_list_r11 != null) {
         b.setPath("PDSCH_ConfigDedicated_v1130.re-MappingQCLConfigToReleaseList-r11");
         if (v.re_mapping_qcl_config_to_release_list_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_RE_MappingQCLConfigToReleaseList_r11(b, &val.*);
         }
     }
     if (v.re_mapping_qcl_config_to_add_mod_list_r11 != null) {
         b.setPath("PDSCH_ConfigDedicated_v1130.re-MappingQCLConfigToAddModList-r11");
         if (v.re_mapping_qcl_config_to_add_mod_list_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_RE_MappingQCLConfigToAddModList_r11(b, &val.*);
         }
     }
@@ -124,5 +127,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDSCH_ConfigDedicated_v1130
 
 pub fn validateImpl(v: *const PDSCH_ConfigDedicated_v1130) runtime.Error!void {
     _ = v;
-    return;
 }

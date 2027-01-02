@@ -37,10 +37,18 @@ pub const LTMHandoverInformationAcknowledge_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const LTMHandoverInformationAcknowledge_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMHandoverInformationAcknowledge_ExtIEs) runtime.Error!void {
     b.setPath("LTMHandoverInformationAcknowledge_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMHandoverInformationAcknowled
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UEBasedTAMeasurementConfiguration(child, payload);
+            try internal.encode_UEBasedTAMeasurementConfiguration(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMHandoverInformationAckno
     var v: LTMHandoverInformationAcknowledge_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_UEBasedTAMeasurementConfiguration => {
             b.setPath("LTMHandoverInformationAcknowledge_ExtIEs.extension.UEBasedTAMeasurementConfiguration");
@@ -93,11 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMHandoverInformationAckno
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEBasedTAMeasurementConfiguration = undefined;
-            val_tmp = try internal.decode_UEBasedTAMeasurementConfiguration(child);
-            const ptr = try b.create(root.UEBasedTAMeasurementConfiguration);
-            ptr.* = val_tmp;
-            v.extension = .{ .ue_based_ta_measurement_configuration = ptr };
+            v.extension = .{ .ue_based_ta_measurement_configuration = try internal.decode_UEBasedTAMeasurementConfiguration(child) };
         },
         root.ProtocolIEID_id_requestedTargetCellGlobalID => {
             b.setPath("LTMHandoverInformationAcknowledge_ExtIEs.extension.Target_CGI");
@@ -105,10 +109,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMHandoverInformationAckno
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Target_CGI = undefined;
-            val_tmp = try internal.decode_Target_CGI(child);
             const ptr = try b.create(root.Target_CGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Target_CGI(child);
             v.extension = .{ .target_cgi = ptr };
         },
         else => {
@@ -123,7 +125,7 @@ pub fn validateImpl(v: *const LTMHandoverInformationAcknowledge_ExtIEs) runtime.
         root.ProtocolIEID_id_UEBasedTAMeasurementConfiguration => {
             switch (v.extension) {
                 .ue_based_ta_measurement_configuration => |payload| {
-                    internal.validate_UEBasedTAMeasurementConfiguration(payload) catch return error.ConstraintViolation;
+                    internal.validate_UEBasedTAMeasurementConfiguration(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

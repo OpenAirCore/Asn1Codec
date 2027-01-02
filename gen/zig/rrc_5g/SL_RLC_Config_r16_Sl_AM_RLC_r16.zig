@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_RLC_Config_r16_Sl_AM_RLC_r16_Sl_MaxRetxThreshold_r16 = enum(i64) { t1 = 0, t2 = 1, t3 = 2, t4 = 3, t6 = 4, t8 = 5, t16 = 6, t32 = 7, };
-
 // SL_RLC_Config_r16_Sl_AM_RLC_r16 is a SEQUENCE type
 pub const SL_RLC_Config_r16_Sl_AM_RLC_r16 = struct {
+    pub const Sl_MaxRetxThreshold_r16Enum = enum(i64) { t1 = 0, t2 = 1, t3 = 2, t4 = 3, t6 = 4, t8 = 5, t16 = 6, t32 = 7, };
     sl_sn_field_length_am_r16: ?root.SN_FieldLengthAM = null,
     sl_t_poll_retransmit_r16: root.T_PollRetransmit = @as(root.T_PollRetransmit, .ms5),
     sl_poll_pdu_r16: root.PollPDU = @as(root.PollPDU, .p4),
     sl_poll_byte_r16: root.PollByte = @as(root.PollByte, .kb1),
-    sl_max_retx_threshold_r16: SL_RLC_Config_r16_Sl_AM_RLC_r16_Sl_MaxRetxThreshold_r16 = @as(SL_RLC_Config_r16_Sl_AM_RLC_r16_Sl_MaxRetxThreshold_r16, .t1),
+    sl_max_retx_threshold_r16: SL_RLC_Config_r16_Sl_AM_RLC_r16.Sl_MaxRetxThreshold_r16Enum = .t1,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -43,10 +42,18 @@ pub const SL_RLC_Config_r16_Sl_AM_RLC_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_RLC_Config_r16_Sl_AM_RLC_r16
     if (v.sl_sn_field_length_am_r16 != null) {
         b.setPath("SL_RLC_Config_r16_Sl_AM_RLC_r16.sl-SN-FieldLengthAM-r16");
         if (v.sl_sn_field_length_am_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SN_FieldLengthAM(b, &val.*);
         }
     }
@@ -81,12 +87,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_RLC_Config_r16_Sl_AM_RLC_r16
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -130,7 +131,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_RLC_Config_r16_Sl_AM_RLC
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -140,7 +141,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_RLC_Config_r16_Sl_AM_RLC
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -152,5 +152,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_RLC_Config_r16_Sl_AM_RLC
 
 pub fn validateImpl(v: *const SL_RLC_Config_r16_Sl_AM_RLC_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // MPE_Resource_r17_Mpe_ReferenceSignal_r17 is a CHOICE type
 pub const MPE_Resource_r17_Mpe_ReferenceSignal_r17 = union(enum) {
     none: void,
-    csi_rs_resource_r17: *root.NZP_CSI_RS_ResourceId,
-    ssb_resource_r17: *root.SSB_Index,
+    csi_rs_resource_r17: root.NZP_CSI_RS_ResourceId,
+    ssb_resource_r17: root.SSB_Index,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,39 +36,37 @@ pub const MPE_Resource_r17_Mpe_ReferenceSignal_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MPE_Resource_r17_Mpe_ReferenceSignal_r17VariantIndex(v: *const MPE_Resource_r17_Mpe_ReferenceSignal_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .csi_rs_resource_r17 => 0,
-        .ssb_resource_r17 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MPE_Resource_r17_Mpe_ReferenceSignal_r17) runtime.Error!void {
     b.setPath("MPE_Resource_r17_Mpe_ReferenceSignal_r17");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .csi_rs_resource_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("MPE_Resource_r17_Mpe_ReferenceSignal_r17.csi-RS-Resource-r17");
-            try internal.encode_NZP_CSI_RS_ResourceId(b, &payload.*);
+            try internal.encode_NZP_CSI_RS_ResourceId(b, &payload);
             return;
         },
         .ssb_resource_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("MPE_Resource_r17_Mpe_ReferenceSignal_r17.ssb-Resource-r17");
-            try internal.encode_SSB_Index(b, &payload.*);
+            try internal.encode_SSB_Index(b, &payload);
             return;
         },
     }
@@ -82,19 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MPE_Resource_r17_Mpe_Refere
     switch (idx) {
         0 => {
             b.setPath("MPE_Resource_r17_Mpe_ReferenceSignal_r17.csi-RS-Resource-r17");
-            var _val: root.NZP_CSI_RS_ResourceId = undefined;
-            _val = try internal.decode_NZP_CSI_RS_ResourceId(b);
-            const _ptr = try b.create(root.NZP_CSI_RS_ResourceId);
-            _ptr.* = _val;
-            return .{ .csi_rs_resource_r17 = _ptr };
+            return .{ .csi_rs_resource_r17 = try internal.decode_NZP_CSI_RS_ResourceId(b) };
         },
         1 => {
             b.setPath("MPE_Resource_r17_Mpe_ReferenceSignal_r17.ssb-Resource-r17");
-            var _val: root.SSB_Index = undefined;
-            _val = try internal.decode_SSB_Index(b);
-            const _ptr = try b.create(root.SSB_Index);
-            _ptr.* = _val;
-            return .{ .ssb_resource_r17 = _ptr };
+            return .{ .ssb_resource_r17 = try internal.decode_SSB_Index(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

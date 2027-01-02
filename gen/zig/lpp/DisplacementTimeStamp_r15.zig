@@ -44,25 +44,22 @@ pub const DisplacementTimeStamp_r15 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn DisplacementTimeStamp_r15VariantIndex(v: *const DisplacementTimeStamp_r15) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .utc_time_r15 => 0,
-        .gnss_time_r15 => 1,
-        .system_frame_number_r15 => 2,
-        .measurement_sfn_r15 => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DisplacementTimeStamp_r15) runtime.Error!void {
     b.setPath("DisplacementTimeStamp_r15");
@@ -75,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DisplacementTimeStamp_r15) runt
             return;
         },
         .utc_time_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 4);
             b.setPath("DisplacementTimeStamp_r15.utcTime-r15");
@@ -83,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DisplacementTimeStamp_r15) runt
             return;
         },
         .gnss_time_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 4);
             b.setPath("DisplacementTimeStamp_r15.gnssTime-r15");
@@ -91,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DisplacementTimeStamp_r15) runt
             return;
         },
         .system_frame_number_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 4);
             b.setPath("DisplacementTimeStamp_r15.systemFrameNumber-r15");
@@ -99,11 +93,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DisplacementTimeStamp_r15) runt
             return;
         },
         .measurement_sfn_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 4);
             b.setPath("DisplacementTimeStamp_r15.measurementSFN-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), -8192, 9214);
+            try b.encodeConstrainedInt(payload, -8192, 9214);
             return;
         },
     }
@@ -123,33 +116,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DisplacementTimeStamp_r15 {
     switch (idx) {
         0 => {
             b.setPath("DisplacementTimeStamp_r15.utcTime-r15");
-            var _val: root.UTC_Time_r15 = undefined;
-            _val = try internal.decode_UTC_Time_r15(b);
+            const _val = try internal.decode_UTC_Time_r15(b);
             const _ptr = try b.create(root.UTC_Time_r15);
             _ptr.* = _val;
             return .{ .utc_time_r15 = _ptr };
         },
         1 => {
             b.setPath("DisplacementTimeStamp_r15.gnssTime-r15");
-            var _val: root.MeasurementReferenceTime = undefined;
-            _val = try internal.decode_MeasurementReferenceTime(b);
+            const _val = try internal.decode_MeasurementReferenceTime(b);
             const _ptr = try b.create(root.MeasurementReferenceTime);
             _ptr.* = _val;
             return .{ .gnss_time_r15 = _ptr };
         },
         2 => {
             b.setPath("DisplacementTimeStamp_r15.systemFrameNumber-r15");
-            var _val: root.SFN_r15 = undefined;
-            _val = try internal.decode_SFN_r15(b);
+            const _val = try internal.decode_SFN_r15(b);
             const _ptr = try b.create(root.SFN_r15);
             _ptr.* = _val;
             return .{ .system_frame_number_r15 = _ptr };
         },
         3 => {
             b.setPath("DisplacementTimeStamp_r15.measurementSFN-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(-8192, 9214);
-            return .{ .measurement_sfn_r15 = _val };
+            return .{ .measurement_sfn_r15 = try b.decodeConstrainedInt(-8192, 9214) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

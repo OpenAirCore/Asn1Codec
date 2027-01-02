@@ -5,21 +5,20 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_UE_SelectedConfigRP_r16_Sl_MultiReserveResource_r16 = enum(i64) { enabled = 0, };
-pub const SL_UE_SelectedConfigRP_r16_Sl_MaxNumPerReserve_r16 = enum(i64) { n2 = 0, n3 = 1, };
-pub const SL_UE_SelectedConfigRP_r16_Sl_SensingWindow_r16 = enum(i64) { ms100 = 0, ms1100 = 1, };
-pub const SL_UE_SelectedConfigRP_r16_Sl_RS_ForSensing_r16 = enum(i64) { pscch = 0, pssch = 1, };
-
 // SL_UE_SelectedConfigRP_r16 is a SEQUENCE type
 pub const SL_UE_SelectedConfigRP_r16 = struct {
+    pub const Sl_MultiReserveResource_r16Enum = enum(i64) { enabled = 0, };
+    pub const Sl_MaxNumPerReserve_r16Enum = enum(i64) { n2 = 0, n3 = 1, };
+    pub const Sl_SensingWindow_r16Enum = enum(i64) { ms100 = 0, ms1100 = 1, };
+    pub const Sl_RS_ForSensing_r16Enum = enum(i64) { pscch = 0, pssch = 1, };
     sl_cbr_priority_tx_config_list_r16: ?root.SL_CBR_PriorityTxConfigList_r16 = null,
     sl_thres_rsrp_list_r16: ?root.SL_Thres_RSRP_List_r16 = null,
-    sl_multi_reserve_resource_r16: ?SL_UE_SelectedConfigRP_r16_Sl_MultiReserveResource_r16 = null,
-    sl_max_num_per_reserve_r16: ?SL_UE_SelectedConfigRP_r16_Sl_MaxNumPerReserve_r16 = null,
-    sl_sensing_window_r16: ?SL_UE_SelectedConfigRP_r16_Sl_SensingWindow_r16 = null,
+    sl_multi_reserve_resource_r16: ?SL_UE_SelectedConfigRP_r16.Sl_MultiReserveResource_r16Enum = null,
+    sl_max_num_per_reserve_r16: ?SL_UE_SelectedConfigRP_r16.Sl_MaxNumPerReserve_r16Enum = null,
+    sl_sensing_window_r16: ?SL_UE_SelectedConfigRP_r16.Sl_SensingWindow_r16Enum = null,
     sl_selection_window_list_r16: ?root.SL_SelectionWindowList_r16 = null,
     sl_resource_reserve_period_list_r16: ?[]root.SL_ResourceReservePeriod_r16 = null,
-    sl_rs_for_sensing_r16: SL_UE_SelectedConfigRP_r16_Sl_RS_ForSensing_r16 = @as(SL_UE_SelectedConfigRP_r16_Sl_RS_ForSensing_r16, .pscch),
+    sl_rs_for_sensing_r16: SL_UE_SelectedConfigRP_r16.Sl_RS_ForSensing_r16Enum = .pscch,
     sl_cbr_priority_tx_config_list_v1650: ?root.SL_CBR_PriorityTxConfigList_v1650 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -50,10 +49,18 @@ pub const SL_UE_SelectedConfigRP_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -74,21 +81,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_UE_SelectedConfigRP_r16) run
     if (v.sl_cbr_priority_tx_config_list_r16 != null) {
         b.setPath("SL_UE_SelectedConfigRP_r16.sl-CBR-PriorityTxConfigList-r16");
         if (v.sl_cbr_priority_tx_config_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CBR_PriorityTxConfigList_r16(b, &val.*);
         }
     }
     if (v.sl_thres_rsrp_list_r16 != null) {
         b.setPath("SL_UE_SelectedConfigRP_r16.sl-Thres-RSRP-List-r16");
         if (v.sl_thres_rsrp_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_Thres_RSRP_List_r16(b, &val.*);
         }
     }
     if (v.sl_multi_reserve_resource_r16 != null) {
         b.setPath("SL_UE_SelectedConfigRP_r16.sl-MultiReserveResource-r16");
         if (v.sl_multi_reserve_resource_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1862: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1862, 1);
         }
@@ -96,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_UE_SelectedConfigRP_r16) run
     if (v.sl_max_num_per_reserve_r16 != null) {
         b.setPath("SL_UE_SelectedConfigRP_r16.sl-MaxNumPerReserve-r16");
         if (v.sl_max_num_per_reserve_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1863: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1863, 2);
         }
@@ -104,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_UE_SelectedConfigRP_r16) run
     if (v.sl_sensing_window_r16 != null) {
         b.setPath("SL_UE_SelectedConfigRP_r16.sl-SensingWindow-r16");
         if (v.sl_sensing_window_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1864: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1864, 2);
         }
@@ -112,14 +114,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_UE_SelectedConfigRP_r16) run
     if (v.sl_selection_window_list_r16 != null) {
         b.setPath("SL_UE_SelectedConfigRP_r16.sl-SelectionWindowList-r16");
         if (v.sl_selection_window_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_SelectionWindowList_r16(b, &val.*);
         }
     }
     if (v.sl_resource_reserve_period_list_r16 != null) {
         b.setPath("SL_UE_SelectedConfigRP_r16.sl-ResourceReservePeriodList-r16");
         if (v.sl_resource_reserve_period_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_ResourceReservePeriod_r16, val.*, 1, 16, false, internal.encode_SL_ResourceReservePeriod_r16);
         }
     }
@@ -130,7 +130,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_UE_SelectedConfigRP_r16) run
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -138,8 +140,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_UE_SelectedConfigRP_r16) run
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -152,7 +152,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_UE_SelectedConfigRP_r16) run
             if (v.sl_cbr_priority_tx_config_list_v1650 != null) {
                 group_payload_0.setPath("SL_UE_SelectedConfigRP_r16.sl-CBR-PriorityTxConfigList-v1650");
                 if (v.sl_cbr_priority_tx_config_list_v1650) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SL_CBR_PriorityTxConfigList_v1650(group_payload_0, &val.*);
                 }
             }
@@ -242,7 +241,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_UE_SelectedConfigRP_r16 
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -274,5 +273,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_UE_SelectedConfigRP_r16 
 
 pub fn validateImpl(v: *const SL_UE_SelectedConfigRP_r16) runtime.Error!void {
     _ = v;
-    return;
 }

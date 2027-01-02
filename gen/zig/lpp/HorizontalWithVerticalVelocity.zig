@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const HorizontalWithVerticalVelocity_VerticalDirection = enum(i64) { upward = 0, downward = 1, };
 
 // HorizontalWithVerticalVelocity is a SEQUENCE type
 pub const HorizontalWithVerticalVelocity = struct {
+    pub const VerticalDirectionEnum = enum(i64) { upward = 0, downward = 1, };
     bearing: i64 = 0,
     horizontal_speed: i64 = 0,
-    vertical_direction: HorizontalWithVerticalVelocity_VerticalDirection = @as(HorizontalWithVerticalVelocity_VerticalDirection, .upward),
+    vertical_direction: HorizontalWithVerticalVelocity.VerticalDirectionEnum = .upward,
     vertical_speed: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +37,18 @@ pub const HorizontalWithVerticalVelocity = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +57,14 @@ pub const HorizontalWithVerticalVelocity = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HorizontalWithVerticalVelocity) runtime.Error!void {
     b.setPath("HorizontalWithVerticalVelocity");
     b.setPath("HorizontalWithVerticalVelocity.bearing");
-    try b.encodeConstrainedInt(@as(i64, v.bearing), 0, 359);
+    try b.encodeConstrainedInt(v.bearing, 0, 359);
     b.setPath("HorizontalWithVerticalVelocity.horizontalSpeed");
-    try b.encodeConstrainedInt(@as(i64, v.horizontal_speed), 0, 2047);
+    try b.encodeConstrainedInt(v.horizontal_speed, 0, 2047);
     b.setPath("HorizontalWithVerticalVelocity.verticalDirection");
     const _enum_int_9: i64 = @intFromEnum(v.vertical_direction);
     try b.encodeEnumerated(_enum_int_9, 2);
     b.setPath("HorizontalWithVerticalVelocity.verticalSpeed");
-    try b.encodeConstrainedInt(@as(i64, v.vertical_speed), 0, 255);
+    try b.encodeConstrainedInt(v.vertical_speed, 0, 255);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HorizontalWithVerticalVelocity {
@@ -80,5 +86,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HorizontalWithVerticalVeloc
 
 pub fn validateImpl(v: *const HorizontalWithVerticalVelocity) runtime.Error!void {
     _ = v;
-    return;
 }

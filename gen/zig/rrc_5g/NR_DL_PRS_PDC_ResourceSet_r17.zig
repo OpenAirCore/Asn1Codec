@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NR_DL_PRS_PDC_ResourceSet_r17_NumSymbols_r17 = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
-
 // NR_DL_PRS_PDC_ResourceSet_r17 is a SEQUENCE type
 pub const NR_DL_PRS_PDC_ResourceSet_r17 = struct {
+    pub const NumSymbols_r17Enum = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
     periodicity_and_offset_r17: root.NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r17 = .{ .none = {} },
-    num_symbols_r17: NR_DL_PRS_PDC_ResourceSet_r17_NumSymbols_r17 = @as(NR_DL_PRS_PDC_ResourceSet_r17_NumSymbols_r17, .n2),
+    num_symbols_r17: NR_DL_PRS_PDC_ResourceSet_r17.NumSymbols_r17Enum = .n2,
     dl_prs_resource_bandwidth_r17: i64 = 0,
     dl_prs_start_prb_r17: i64 = 0,
     resource_list_r17: []root.NR_DL_PRS_Resource_r17 = &.{},
@@ -44,10 +43,18 @@ pub const NR_DL_PRS_PDC_ResourceSet_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,15 +71,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_PDC_ResourceSet_r17) 
     const _enum_int_361: i64 = @intFromEnum(v.num_symbols_r17);
     try b.encodeEnumerated(_enum_int_361, 8);
     b.setPath("NR_DL_PRS_PDC_ResourceSet_r17.dl-PRS-ResourceBandwidth-r17");
-    try b.encodeConstrainedInt(@as(i64, v.dl_prs_resource_bandwidth_r17), 1, 63);
+    try b.encodeConstrainedInt(v.dl_prs_resource_bandwidth_r17, 1, 63);
     b.setPath("NR_DL_PRS_PDC_ResourceSet_r17.dl-PRS-StartPRB-r17");
-    try b.encodeConstrainedInt(@as(i64, v.dl_prs_start_prb_r17), 0, 2176);
+    try b.encodeConstrainedInt(v.dl_prs_start_prb_r17, 0, 2176);
     b.setPath("NR_DL_PRS_PDC_ResourceSet_r17.resourceList-r17");
     try runtime.encodeList(b, root.NR_DL_PRS_Resource_r17, v.resource_list_r17, 1, 64, false, internal.encode_NR_DL_PRS_Resource_r17);
     if (v.rep_factor_and_time_gap_r17 != null) {
         b.setPath("NR_DL_PRS_PDC_ResourceSet_r17.repFactorAndTimeGap-r17");
         if (v.rep_factor_and_time_gap_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_RepFactorAndTimeGap_r17(b, &val.*);
         }
     }
@@ -84,12 +90,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_PDC_ResourceSet_r17) 
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -135,7 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_PDC_ResourceSet_r
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -145,7 +146,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_PDC_ResourceSet_r
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -157,5 +157,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_PDC_ResourceSet_r
 
 pub fn validateImpl(v: *const NR_DL_PRS_PDC_ResourceSet_r17) runtime.Error!void {
     _ = v;
-    return;
 }

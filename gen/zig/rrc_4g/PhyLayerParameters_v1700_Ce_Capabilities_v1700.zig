@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PhyLayerParameters_v1700_Ce_Capabilities_v1700_Ce_PDSCH_14HARQProcesses_r17 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1700_Ce_Capabilities_v1700_Ce_PDSCH_14HARQProcesses_Alt2_r17 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1700_Ce_Capabilities_v1700_Ce_PDSCH_MaxTBS_r17 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_v1700_Ce_Capabilities_v1700 is a SEQUENCE type
 pub const PhyLayerParameters_v1700_Ce_Capabilities_v1700 = struct {
-    ce_pdsch_14_harq_processes_r17: ?PhyLayerParameters_v1700_Ce_Capabilities_v1700_Ce_PDSCH_14HARQProcesses_r17 = null,
-    ce_pdsch_14_harq_processes_alt2_r17: ?PhyLayerParameters_v1700_Ce_Capabilities_v1700_Ce_PDSCH_14HARQProcesses_Alt2_r17 = null,
-    ce_pdsch_max_tbs_r17: ?PhyLayerParameters_v1700_Ce_Capabilities_v1700_Ce_PDSCH_MaxTBS_r17 = null,
+    pub const Ce_PDSCH_14HARQProcesses_r17Enum = enum(i64) { supported = 0, };
+    pub const Ce_PDSCH_14HARQProcesses_Alt2_r17Enum = enum(i64) { supported = 0, };
+    pub const Ce_PDSCH_MaxTBS_r17Enum = enum(i64) { supported = 0, };
+    ce_pdsch_14_harq_processes_r17: ?PhyLayerParameters_v1700_Ce_Capabilities_v1700.Ce_PDSCH_14HARQProcesses_r17Enum = null,
+    ce_pdsch_14_harq_processes_alt2_r17: ?PhyLayerParameters_v1700_Ce_Capabilities_v1700.Ce_PDSCH_14HARQProcesses_Alt2_r17Enum = null,
+    ce_pdsch_max_tbs_r17: ?PhyLayerParameters_v1700_Ce_Capabilities_v1700.Ce_PDSCH_MaxTBS_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const PhyLayerParameters_v1700_Ce_Capabilities_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1700_Ce_Cap
     if (v.ce_pdsch_14_harq_processes_r17 != null) {
         b.setPath("PhyLayerParameters_v1700_Ce_Capabilities_v1700.ce-PDSCH-14HARQProcesses-r17");
         if (v.ce_pdsch_14_harq_processes_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1897: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1897, 1);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1700_Ce_Cap
     if (v.ce_pdsch_14_harq_processes_alt2_r17 != null) {
         b.setPath("PhyLayerParameters_v1700_Ce_Capabilities_v1700.ce-PDSCH-14HARQProcesses-Alt2-r17");
         if (v.ce_pdsch_14_harq_processes_alt2_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1898: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1898, 1);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1700_Ce_Cap
     if (v.ce_pdsch_max_tbs_r17 != null) {
         b.setPath("PhyLayerParameters_v1700_Ce_Capabilities_v1700.ce-PDSCH-MaxTBS-r17");
         if (v.ce_pdsch_max_tbs_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1899: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1899, 1);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1700_Ce
 
 pub fn validateImpl(v: *const PhyLayerParameters_v1700_Ce_Capabilities_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

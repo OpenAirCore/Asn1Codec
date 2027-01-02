@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // SecondaryRATDataUsageReportIEsValue is a CHOICE type for SecondaryRATDataUsageReportIEs values
 pub const SecondaryRATDataUsageReportIEsValue = union(enum) {
     none: void,
-    amf_ue_ngap_id: *root.AMF_UE_NGAP_ID,
-    ran_ue_ngap_id: *root.RAN_UE_NGAP_ID,
-    pdu_session_resource_secondary_rat_usage_list: *root.PDUSessionResourceSecondaryRATUsageList,
-    handover_flag: *root.HandoverFlag,
+    amf_ue_ngap_id: root.AMF_UE_NGAP_ID,
+    ran_ue_ngap_id: root.RAN_UE_NGAP_ID,
+    pdu_session_resource_secondary_rat_usage_list: root.PDUSessionResourceSecondaryRATUsageList,
+    handover_flag: root.HandoverFlag,
     user_location_information: *root.UserLocationInformation,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +39,18 @@ pub const SecondaryRATDataUsageReportIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,16 +70,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SecondaryRATDataUsageReportIEsV
     switch (v.*) {
         .none => {},
         .amf_ue_ngap_id => |payload| {
-            try internal.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
-            try internal.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .pdu_session_resource_secondary_rat_usage_list => |payload| {
-            try internal.encode_PDUSessionResourceSecondaryRATUsageList(b, payload);
+            try internal.encode_PDUSessionResourceSecondaryRATUsageList(b, &payload);
         },
         .handover_flag => |payload| {
-            try internal.encode_HandoverFlag(b, payload);
+            try internal.encode_HandoverFlag(b, &payload);
         },
         .user_location_information => |payload| {
             try internal.encode_UserLocationInformation(b, payload);
@@ -86,43 +94,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SecondaryRATDataUsageReport
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .amf_ue_ngap_id = ptr };
+            return .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .ran_ue_ngap_id = ptr };
+            return .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionResourceSecondaryRATUsageList = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceSecondaryRATUsageList(b);
-            const ptr = try b.create(root.PDUSessionResourceSecondaryRATUsageList);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resource_secondary_rat_usage_list = ptr };
+            return .{ .pdu_session_resource_secondary_rat_usage_list = try internal.decode_PDUSessionResourceSecondaryRATUsageList(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.HandoverFlag = undefined;
-            val_tmp = try internal.decode_HandoverFlag(b);
-            const ptr = try b.create(root.HandoverFlag);
-            ptr.* = val_tmp;
-            return .{ .handover_flag = ptr };
+            return .{ .handover_flag = try internal.decode_HandoverFlag(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UserLocationInformation = undefined;
-            val_tmp = try internal.decode_UserLocationInformation(b);
             const ptr = try b.create(root.UserLocationInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UserLocationInformation(b);
             return .{ .user_location_information = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SL_MinMaxMCS_Config_r16_Sl_MCS_Table_r16 = enum(i64) { qam64 = 0, qam256 = 1, qam64_low_se = 2, };
 
 // SL_MinMaxMCS_Config_r16 is a SEQUENCE type
 pub const SL_MinMaxMCS_Config_r16 = struct {
-    sl_mcs_table_r16: SL_MinMaxMCS_Config_r16_Sl_MCS_Table_r16 = @as(SL_MinMaxMCS_Config_r16_Sl_MCS_Table_r16, .qam64),
+    pub const Sl_MCS_Table_r16Enum = enum(i64) { qam64 = 0, qam256 = 1, qam64_low_se = 2, };
+    sl_mcs_table_r16: SL_MinMaxMCS_Config_r16.Sl_MCS_Table_r16Enum = .qam64,
     sl_min_mcs_pssch_r16: i64 = 0,
     sl_max_mcs_pssch_r16: i64 = 0,
 
@@ -38,10 +36,18 @@ pub const SL_MinMaxMCS_Config_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,9 +59,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_MinMaxMCS_Config_r16) runtim
     const _enum_int_1869: i64 = @intFromEnum(v.sl_mcs_table_r16);
     try b.encodeEnumerated(_enum_int_1869, 3);
     b.setPath("SL_MinMaxMCS_Config_r16.sl-MinMCS-PSSCH-r16");
-    try b.encodeConstrainedInt(@as(i64, v.sl_min_mcs_pssch_r16), 0, 27);
+    try b.encodeConstrainedInt(v.sl_min_mcs_pssch_r16, 0, 27);
     b.setPath("SL_MinMaxMCS_Config_r16.sl-MaxMCS-PSSCH-r16");
-    try b.encodeConstrainedInt(@as(i64, v.sl_max_mcs_pssch_r16), 0, 31);
+    try b.encodeConstrainedInt(v.sl_max_mcs_pssch_r16, 0, 31);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_MinMaxMCS_Config_r16 {
@@ -75,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_MinMaxMCS_Config_r16 {
 
 pub fn validateImpl(v: *const SL_MinMaxMCS_Config_r16) runtime.Error!void {
     _ = v;
-    return;
 }

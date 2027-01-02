@@ -36,10 +36,18 @@ pub const SystemInformationBlockType1_NB_v1530 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,21 +61,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_NB_
     if (v.tdd_parameters_r15 != null) {
         b.setPath("SystemInformationBlockType1_NB_v1530.tdd-Parameters-r15");
         if (v.tdd_parameters_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SystemInformationBlockType1_NB_v1530_Tdd_Parameters_r15(b, &val.*);
         }
     }
     if (v.scheduling_info_list_v1530 != null) {
         b.setPath("SystemInformationBlockType1_NB_v1530.schedulingInfoList-v1530");
         if (v.scheduling_info_list_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_SchedulingInfoList_NB_v1530(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("SystemInformationBlockType1_NB_v1530.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_SystemInformationBlockType1_NB_v1610(b, &val.*);
         }
     }
@@ -105,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType1_NB_v1530) runtime.Error!void {
     _ = v;
-    return;
 }

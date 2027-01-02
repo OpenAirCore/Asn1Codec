@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CQI_ReportPeriodic_r10_Setup_Cqi_FormatIndicatorPeriodic_r10_WidebandCQI_r10_Csi_ReportMode_r10 = enum(i64) { submode1 = 0, submode2 = 1, };
 
 // CQI_ReportPeriodic_r10_Setup_Cqi_FormatIndicatorPeriodic_r10_WidebandCQI_r10 is a SEQUENCE type
 pub const CQI_ReportPeriodic_r10_Setup_Cqi_FormatIndicatorPeriodic_r10_WidebandCQI_r10 = struct {
-    csi_report_mode_r10: ?CQI_ReportPeriodic_r10_Setup_Cqi_FormatIndicatorPeriodic_r10_WidebandCQI_r10_Csi_ReportMode_r10 = null,
+    pub const Csi_ReportMode_r10Enum = enum(i64) { submode1 = 0, submode2 = 1, };
+    csi_report_mode_r10: ?CQI_ReportPeriodic_r10_Setup_Cqi_FormatIndicatorPeriodic_r10_WidebandCQI_r10.Csi_ReportMode_r10Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const CQI_ReportPeriodic_r10_Setup_Cqi_FormatIndicatorPeriodic_r10_WidebandC
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportPeriodic_r10_Setup_Cq
     if (v.csi_report_mode_r10 != null) {
         b.setPath("CQI_ReportPeriodic_r10_Setup_Cqi_FormatIndicatorPeriodic_r10_WidebandCQI_r10.csi-ReportMode-r10");
         if (v.csi_report_mode_r10) |*val| {
-            runtime.ignore(val);
             const _enum_int_2102: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2102, 2);
         }
@@ -76,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportPeriodic_r10_Setu
 
 pub fn validateImpl(v: *const CQI_ReportPeriodic_r10_Setup_Cqi_FormatIndicatorPeriodic_r10_WidebandCQI_r10) runtime.Error!void {
     _ = v;
-    return;
 }

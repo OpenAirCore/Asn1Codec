@@ -37,10 +37,18 @@ pub const E_RABReleaseCommandIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const E_RABReleaseCommandIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABReleaseCommandIEs) runtime.Error!void {
     b.setPath("E_RABReleaseCommandIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABReleaseCommandIEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MME_UE_S1AP_ID(child, payload);
+            try internal.encode_MME_UE_S1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABReleaseCommandIEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ENB_UE_S1AP_ID(child, payload);
+            try internal.encode_ENB_UE_S1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABReleaseCommandIEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_E_RABList(child, payload);
+            try internal.encode_E_RABList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABReleaseCommandIEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NAS_PDU(child, payload);
+            try internal.encode_NAS_PDU(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -112,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABReleaseCommandIEs {
     var v: E_RABReleaseCommandIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_MME_UE_S1AP_ID => {
             b.setPath("E_RABReleaseCommandIEs.value.MME_UE_S1AP_ID");
@@ -120,11 +128,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABReleaseCommandIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_MME_UE_S1AP_ID(child);
-            const ptr = try b.create(root.MME_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .mme_ue_s1_ap_id = ptr };
+            v.value = .{ .mme_ue_s1_ap_id = try internal.decode_MME_UE_S1AP_ID(child) };
         },
         root.ProtocolIEID_id_eNB_UE_S1AP_ID => {
             b.setPath("E_RABReleaseCommandIEs.value.ENB_UE_S1AP_ID");
@@ -132,11 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABReleaseCommandIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(child);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .enb_ue_s1_ap_id = ptr };
+            v.value = .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(child) };
         },
         root.ProtocolIEID_id_uEaggregateMaximumBitrate => {
             b.setPath("E_RABReleaseCommandIEs.value.UEAggregateMaximumBitrate");
@@ -144,10 +144,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABReleaseCommandIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEAggregateMaximumBitrate = undefined;
-            val_tmp = try internal.decode_UEAggregateMaximumBitrate(child);
             const ptr = try b.create(root.UEAggregateMaximumBitrate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEAggregateMaximumBitrate(child);
             v.value = .{ .ue_aggregate_maximum_bitrate = ptr };
         },
         root.ProtocolIEID_id_E_RABToBeReleasedList => {
@@ -156,11 +154,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABReleaseCommandIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.E_RABList = undefined;
-            val_tmp = try internal.decode_E_RABList(child);
-            const ptr = try b.create(root.E_RABList);
-            ptr.* = val_tmp;
-            v.value = .{ .e_rab_list = ptr };
+            v.value = .{ .e_rab_list = try internal.decode_E_RABList(child) };
         },
         root.ProtocolIEID_id_NAS_PDU => {
             b.setPath("E_RABReleaseCommandIEs.value.NAS_PDU");
@@ -168,11 +162,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABReleaseCommandIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NAS_PDU = undefined;
-            val_tmp = try internal.decode_NAS_PDU(child);
-            const ptr = try b.create(root.NAS_PDU);
-            ptr.* = val_tmp;
-            v.value = .{ .nas_pdu = ptr };
+            v.value = .{ .nas_pdu = try internal.decode_NAS_PDU(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -186,7 +176,7 @@ pub fn validateImpl(v: *const E_RABReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_MME_UE_S1AP_ID => {
             switch (v.value) {
                 .mme_ue_s1_ap_id => |payload| {
-                    internal.validate_MME_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_MME_UE_S1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -196,7 +186,7 @@ pub fn validateImpl(v: *const E_RABReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_eNB_UE_S1AP_ID => {
             switch (v.value) {
                 .enb_ue_s1_ap_id => |payload| {
-                    internal.validate_ENB_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_ENB_UE_S1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -216,7 +206,7 @@ pub fn validateImpl(v: *const E_RABReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_E_RABToBeReleasedList => {
             switch (v.value) {
                 .e_rab_list => |payload| {
-                    internal.validate_E_RABList(payload) catch return error.ConstraintViolation;
+                    internal.validate_E_RABList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -226,7 +216,7 @@ pub fn validateImpl(v: *const E_RABReleaseCommandIEs) runtime.Error!void {
         root.ProtocolIEID_id_NAS_PDU => {
             switch (v.value) {
                 .nas_pdu => |payload| {
-                    internal.validate_NAS_PDU(payload) catch return error.ConstraintViolation;
+                    internal.validate_NAS_PDU(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

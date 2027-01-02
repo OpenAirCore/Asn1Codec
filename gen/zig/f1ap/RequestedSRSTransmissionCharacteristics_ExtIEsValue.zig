@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // RequestedSRSTransmissionCharacteristics_ExtIEsValue is a CHOICE type for RequestedSRSTransmissionCharacteristics_ExtIEs values
 pub const RequestedSRSTransmissionCharacteristics_ExtIEsValue = union(enum) {
     none: void,
-    srs_frequency: *root.SrsFrequency,
-    bw_aggregation_request_indication: *root.BW_Aggregation_Request_Indication,
-    pos_validity_area_cell_list: *root.PosValidityAreaCellList,
+    srs_frequency: root.SrsFrequency,
+    bw_aggregation_request_indication: root.BW_Aggregation_Request_Indication,
+    pos_validity_area_cell_list: root.PosValidityAreaCellList,
     validity_area_specific_srs_information: *root.ValidityAreaSpecificSRSInformation,
     validity_area_specific_srs_information_extended: *root.ValidityAreaSpecificSRSInformationExtended,
 
@@ -39,10 +39,18 @@ pub const RequestedSRSTransmissionCharacteristics_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,13 +70,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedSRSTransmissionCharact
     switch (v.*) {
         .none => {},
         .srs_frequency => |payload| {
-            try internal.encode_SrsFrequency(b, payload);
+            try internal.encode_SrsFrequency(b, &payload);
         },
         .bw_aggregation_request_indication => |payload| {
-            try internal.encode_BW_Aggregation_Request_Indication(b, payload);
+            try internal.encode_BW_Aggregation_Request_Indication(b, &payload);
         },
         .pos_validity_area_cell_list => |payload| {
-            try internal.encode_PosValidityAreaCellList(b, payload);
+            try internal.encode_PosValidityAreaCellList(b, &payload);
         },
         .validity_area_specific_srs_information => |payload| {
             try internal.encode_ValidityAreaSpecificSRSInformation(b, payload);
@@ -86,43 +94,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SrsFrequency = undefined;
-            val_tmp = try internal.decode_SrsFrequency(b);
-            const ptr = try b.create(root.SrsFrequency);
-            ptr.* = val_tmp;
-            return .{ .srs_frequency = ptr };
+            return .{ .srs_frequency = try internal.decode_SrsFrequency(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BW_Aggregation_Request_Indication = undefined;
-            val_tmp = try internal.decode_BW_Aggregation_Request_Indication(b);
-            const ptr = try b.create(root.BW_Aggregation_Request_Indication);
-            ptr.* = val_tmp;
-            return .{ .bw_aggregation_request_indication = ptr };
+            return .{ .bw_aggregation_request_indication = try internal.decode_BW_Aggregation_Request_Indication(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PosValidityAreaCellList = undefined;
-            val_tmp = try internal.decode_PosValidityAreaCellList(b);
-            const ptr = try b.create(root.PosValidityAreaCellList);
-            ptr.* = val_tmp;
-            return .{ .pos_validity_area_cell_list = ptr };
+            return .{ .pos_validity_area_cell_list = try internal.decode_PosValidityAreaCellList(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ValidityAreaSpecificSRSInformation = undefined;
-            val_tmp = try internal.decode_ValidityAreaSpecificSRSInformation(b);
             const ptr = try b.create(root.ValidityAreaSpecificSRSInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ValidityAreaSpecificSRSInformation(b);
             return .{ .validity_area_specific_srs_information = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ValidityAreaSpecificSRSInformationExtended = undefined;
-            val_tmp = try internal.decode_ValidityAreaSpecificSRSInformationExtended(b);
             const ptr = try b.create(root.ValidityAreaSpecificSRSInformationExtended);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ValidityAreaSpecificSRSInformationExtended(b);
             return .{ .validity_area_specific_srs_information_extended = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

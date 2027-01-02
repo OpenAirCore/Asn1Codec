@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const AC_BarringPerPLMN_r12_Ac_BarringSkipForMMTELVoice_r12 = enum(i64) { true = 0, };
-pub const AC_BarringPerPLMN_r12_Ac_BarringSkipForMMTELVideo_r12 = enum(i64) { true = 0, };
-pub const AC_BarringPerPLMN_r12_Ac_BarringSkipForSMS_r12 = enum(i64) { true = 0, };
-
 // AC_BarringPerPLMN_r12 is a SEQUENCE type
 pub const AC_BarringPerPLMN_r12 = struct {
+    pub const Ac_BarringSkipForMMTELVoice_r12Enum = enum(i64) { true = 0, };
+    pub const Ac_BarringSkipForMMTELVideo_r12Enum = enum(i64) { true = 0, };
+    pub const Ac_BarringSkipForSMS_r12Enum = enum(i64) { true = 0, };
     plmn_identity_index_r12: i64 = 0,
     ac_barring_info_r12: ?root.AC_BarringPerPLMN_r12_Ac_BarringInfo_r12 = null,
-    ac_barring_skip_for_mmtel_voice_r12: ?AC_BarringPerPLMN_r12_Ac_BarringSkipForMMTELVoice_r12 = null,
-    ac_barring_skip_for_mmtel_video_r12: ?AC_BarringPerPLMN_r12_Ac_BarringSkipForMMTELVideo_r12 = null,
-    ac_barring_skip_for_sms_r12: ?AC_BarringPerPLMN_r12_Ac_BarringSkipForSMS_r12 = null,
+    ac_barring_skip_for_mmtel_voice_r12: ?AC_BarringPerPLMN_r12.Ac_BarringSkipForMMTELVoice_r12Enum = null,
+    ac_barring_skip_for_mmtel_video_r12: ?AC_BarringPerPLMN_r12.Ac_BarringSkipForMMTELVideo_r12Enum = null,
+    ac_barring_skip_for_sms_r12: ?AC_BarringPerPLMN_r12.Ac_BarringSkipForSMS_r12Enum = null,
     ac_barring_for_csfb_r12: ?root.AC_BarringConfig = null,
     ssac_barring_for_mmtel_voice_r12: ?root.AC_BarringConfig = null,
     ssac_barring_for_mmtel_video_r12: ?root.AC_BarringConfig = null,
@@ -45,10 +44,18 @@ pub const AC_BarringPerPLMN_r12 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,18 +71,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AC_BarringPerPLMN_r12) runtime.
     try b.encodeBoolean(v.ssac_barring_for_mmtel_voice_r12 != null);
     try b.encodeBoolean(v.ssac_barring_for_mmtel_video_r12 != null);
     b.setPath("AC_BarringPerPLMN_r12.plmn-IdentityIndex-r12");
-    try b.encodeConstrainedInt(@as(i64, v.plmn_identity_index_r12), 1, 6);
+    try b.encodeConstrainedInt(v.plmn_identity_index_r12, 1, 6);
     if (v.ac_barring_info_r12 != null) {
         b.setPath("AC_BarringPerPLMN_r12.ac-BarringInfo-r12");
         if (v.ac_barring_info_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_AC_BarringPerPLMN_r12_Ac_BarringInfo_r12(b, &val.*);
         }
     }
     if (v.ac_barring_skip_for_mmtel_voice_r12 != null) {
         b.setPath("AC_BarringPerPLMN_r12.ac-BarringSkipForMMTELVoice-r12");
         if (v.ac_barring_skip_for_mmtel_voice_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_229: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_229, 1);
         }
@@ -83,7 +88,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AC_BarringPerPLMN_r12) runtime.
     if (v.ac_barring_skip_for_mmtel_video_r12 != null) {
         b.setPath("AC_BarringPerPLMN_r12.ac-BarringSkipForMMTELVideo-r12");
         if (v.ac_barring_skip_for_mmtel_video_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_230: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_230, 1);
         }
@@ -91,7 +95,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AC_BarringPerPLMN_r12) runtime.
     if (v.ac_barring_skip_for_sms_r12 != null) {
         b.setPath("AC_BarringPerPLMN_r12.ac-BarringSkipForSMS-r12");
         if (v.ac_barring_skip_for_sms_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_231: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_231, 1);
         }
@@ -99,21 +102,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AC_BarringPerPLMN_r12) runtime.
     if (v.ac_barring_for_csfb_r12 != null) {
         b.setPath("AC_BarringPerPLMN_r12.ac-BarringForCSFB-r12");
         if (v.ac_barring_for_csfb_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_AC_BarringConfig(b, &val.*);
         }
     }
     if (v.ssac_barring_for_mmtel_voice_r12 != null) {
         b.setPath("AC_BarringPerPLMN_r12.ssac-BarringForMMTEL-Voice-r12");
         if (v.ssac_barring_for_mmtel_voice_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_AC_BarringConfig(b, &val.*);
         }
     }
     if (v.ssac_barring_for_mmtel_video_r12 != null) {
         b.setPath("AC_BarringPerPLMN_r12.ssac-BarringForMMTEL-Video-r12");
         if (v.ssac_barring_for_mmtel_video_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_AC_BarringConfig(b, &val.*);
         }
     }
@@ -181,5 +181,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AC_BarringPerPLMN_r12 {
 
 pub fn validateImpl(v: *const AC_BarringPerPLMN_r12) runtime.Error!void {
     _ = v;
-    return;
 }

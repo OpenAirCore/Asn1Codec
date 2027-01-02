@@ -37,10 +37,18 @@ pub const MobilityChangeRequest_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const MobilityChangeRequest_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityChangeRequest_IEs) runtime.Error!void {
     b.setPath("MobilityChangeRequest_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityChangeRequest_IEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SSBOffsets_List(child, payload);
+            try internal.encode_SSBOffsets_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityChangeRequest_IEs {
     var v: MobilityChangeRequest_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_NG_RANnode1CellID => {
             b.setPath("MobilityChangeRequest_IEs.value.GlobalNG_RANCell_ID");
@@ -111,10 +119,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityChangeRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GlobalNG_RANCell_ID = undefined;
-            val_tmp = try internal.decode_GlobalNG_RANCell_ID(child);
             const ptr = try b.create(root.GlobalNG_RANCell_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalNG_RANCell_ID(child);
             v.value = .{ .global_ng_ran_cell_id = ptr };
         },
         root.ProtocolIEID_id_NG_RANnode2CellID => {
@@ -123,10 +129,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityChangeRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GlobalNG_RANCell_ID = undefined;
-            val_tmp = try internal.decode_GlobalNG_RANCell_ID(child);
             const ptr = try b.create(root.GlobalNG_RANCell_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalNG_RANCell_ID(child);
             v.value = .{ .global_ng_ran_cell_id = ptr };
         },
         root.ProtocolIEID_id_NG_RANnode1MobilityParameters => {
@@ -135,10 +139,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityChangeRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MobilityParametersInformation = undefined;
-            val_tmp = try internal.decode_MobilityParametersInformation(child);
             const ptr = try b.create(root.MobilityParametersInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MobilityParametersInformation(child);
             v.value = .{ .mobility_parameters_information = ptr };
         },
         root.ProtocolIEID_id_NG_RANnode2ProposedMobilityParameters => {
@@ -147,10 +149,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityChangeRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MobilityParametersInformation = undefined;
-            val_tmp = try internal.decode_MobilityParametersInformation(child);
             const ptr = try b.create(root.MobilityParametersInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MobilityParametersInformation(child);
             v.value = .{ .mobility_parameters_information = ptr };
         },
         root.ProtocolIEID_id_Cause => {
@@ -159,10 +159,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityChangeRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(child);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(child);
             v.value = .{ .cause = ptr };
         },
         root.ProtocolIEID_id_SSBOffsets_List => {
@@ -171,11 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityChangeRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SSBOffsets_List = undefined;
-            val_tmp = try internal.decode_SSBOffsets_List(child);
-            const ptr = try b.create(root.SSBOffsets_List);
-            ptr.* = val_tmp;
-            v.value = .{ .ssb_offsets_list = ptr };
+            v.value = .{ .ssb_offsets_list = try internal.decode_SSBOffsets_List(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -239,7 +233,7 @@ pub fn validateImpl(v: *const MobilityChangeRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_SSBOffsets_List => {
             switch (v.value) {
                 .ssb_offsets_list => |payload| {
-                    internal.validate_SSBOffsets_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_SSBOffsets_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

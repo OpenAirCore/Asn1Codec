@@ -37,44 +37,40 @@ pub const TrafficProfile = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn TrafficProfileVariantIndex(v: *const TrafficProfile) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .up_traffic => 0,
-        .non_up_traffic => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TrafficProfile) runtime.Error!void {
     b.setPath("TrafficProfile");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .up_traffic => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("TrafficProfile.uPTraffic");
             try internal.encode_QoSFlowLevelQoSParameters(b, &payload.*);
             return;
         },
         .non_up_traffic => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("TrafficProfile.nonUPTraffic");
             try internal.encode_NonUPTraffic(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("TrafficProfile.choice-extension");
             try runtime.encodeList(b, root.TrafficProfile_ExtIEs, payload, 0, -1, false, internal.encode_TrafficProfile_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TrafficProfile {
     switch (idx) {
         0 => {
             b.setPath("TrafficProfile.uPTraffic");
-            var _val: root.QoSFlowLevelQoSParameters = undefined;
-            _val = try internal.decode_QoSFlowLevelQoSParameters(b);
+            const _val = try internal.decode_QoSFlowLevelQoSParameters(b);
             const _ptr = try b.create(root.QoSFlowLevelQoSParameters);
             _ptr.* = _val;
             return .{ .up_traffic = _ptr };
         },
         1 => {
             b.setPath("TrafficProfile.nonUPTraffic");
-            var _val: root.NonUPTraffic = undefined;
-            _val = try internal.decode_NonUPTraffic(b);
+            const _val = try internal.decode_NonUPTraffic(b);
             const _ptr = try b.create(root.NonUPTraffic);
             _ptr.* = _val;
             return .{ .non_up_traffic = _ptr };

@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SDAP_Config_Sdap_HeaderDL = enum(i64) { present = 0, absent = 1, };
-pub const SDAP_Config_Sdap_HeaderUL = enum(i64) { present = 0, absent = 1, };
-
 // SDAP_Config is a SEQUENCE type
 pub const SDAP_Config = struct {
+    pub const Sdap_HeaderDLEnum = enum(i64) { present = 0, absent = 1, };
+    pub const Sdap_HeaderULEnum = enum(i64) { present = 0, absent = 1, };
     pdu_session: root.PDU_SessionID = 0,
-    sdap_header_dl: SDAP_Config_Sdap_HeaderDL = @as(SDAP_Config_Sdap_HeaderDL, .present),
-    sdap_header_ul: SDAP_Config_Sdap_HeaderUL = @as(SDAP_Config_Sdap_HeaderUL, .present),
+    sdap_header_dl: SDAP_Config.Sdap_HeaderDLEnum = .present,
+    sdap_header_ul: SDAP_Config.Sdap_HeaderULEnum = .present,
     default_drb: bool = false,
     mapped_qo_s_flows_to_add: ?[]root.QFI = null,
     mapped_qo_s_flows_to_release: ?[]root.QFI = null,
@@ -45,10 +44,18 @@ pub const SDAP_Config = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -73,14 +80,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDAP_Config) runtime.Error!void
     if (v.mapped_qo_s_flows_to_add != null) {
         b.setPath("SDAP_Config.mappedQoS-FlowsToAdd");
         if (v.mapped_qo_s_flows_to_add) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.QFI, val.*, 1, root.maxNrofQFIs, false, internal.encode_QFI);
         }
     }
     if (v.mapped_qo_s_flows_to_release != null) {
         b.setPath("SDAP_Config.mappedQoS-FlowsToRelease");
         if (v.mapped_qo_s_flows_to_release) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.QFI, val.*, 1, root.maxNrofQFIs, false, internal.encode_QFI);
         }
     }
@@ -92,12 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDAP_Config) runtime.Error!void
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -148,7 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDAP_Config {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -158,7 +158,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDAP_Config {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -170,5 +169,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDAP_Config {
 
 pub fn validateImpl(v: *const SDAP_Config) runtime.Error!void {
     _ = v;
-    return;
 }

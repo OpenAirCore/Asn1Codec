@@ -5,130 +5,129 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const Phy_ParametersFRX_Diff_DynamicSFI = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_SupportedDMRS_TypeDL = enum(i64) { type1 = 0, type1_and2 = 1, };
-pub const Phy_ParametersFRX_Diff_SupportedDMRS_TypeUL = enum(i64) { type1 = 0, type1_and2 = 1, };
-pub const Phy_ParametersFRX_Diff_SemiOpenLoopCSI = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Csi_ReportWithoutPMI = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Csi_ReportWithoutCQI = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_TwoPUCCH_F0_2_ConsecSymbols = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Pucch_F2_WithFH = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Pucch_F3_WithFH = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Pucch_F4_WithFH = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Pucch_F0_2WithoutFH = enum(i64) { not_supported = 0, };
-pub const Phy_ParametersFRX_Diff_Pucch_F1_3_4WithoutFH = enum(i64) { not_supported = 0, };
-pub const Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_MultiPerSlot = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Uci_CodeBlockSegmentation = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_OnePUCCH_LongAndShortFormat = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_TwoPUCCH_AnyOthersInSlot = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_IntraSlotFreqHopping_PUSCH = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Pusch_LBRM = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Tpc_PUSCH_RNTI = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Tpc_PUCCH_RNTI = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Tpc_SRS_RNTI = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_AbsoluteTPC_Command = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_TwoDifferentTPC_Loop_PUSCH = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_TwoDifferentTPC_Loop_PUCCH = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Pusch_HalfPi_BPSK = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Pucch_F3_4_HalfPi_BPSK = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_AlmostContiguousCP_OFDM_UL = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Sp_CSI_RS = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Sp_CSI_IM = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Tdd_MultiDL_UL_SwitchPerSlot = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_MultipleCORESET = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_PUCCH = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Mux_MultipleGroupCtrlCH_Overlap = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Dl_SchedulingOffset_PDSCH_TypeA = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Dl_SchedulingOffset_PDSCH_TypeB = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Ul_SchedulingOffset = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Dl_64QAM_MCS_TableAlt = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Ul_64QAM_MCS_TableAlt = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Cqi_TableAlt = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_OneFL_DMRS_TwoAdditionalDMRS_UL = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_TwoFL_DMRS_TwoAdditionalDMRS_UL = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_OneFL_DMRS_ThreeAdditionalDMRS_UL = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Mux_HARQ_ACK_PUSCH_DiffSymbol = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Type1_HARQ_ACK_Codebook_r16 = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_EnhancedPowerControl_r16 = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_SimultaneousTCI_ActMultipleCC_r16 = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_SimultaneousSpatialRelationMultipleCC_r16 = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Cli_RSSI_FDM_DL_r16 = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Cli_SRS_RSRP_FDM_DL_r16 = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_MaxLayersMIMO_Adaptation_r16 = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_AggregationFactorSPS_DL_r16 = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_TwoTCI_Act_servingCellInCC_List_r16 = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Cri_RI_CQI_WithoutNon_PMI_PortInd_r16 = enum(i64) { supported = 0, };
-pub const Phy_ParametersFRX_Diff_Cqi_4_BitsSubbandTN_NonSharedSpectrumChAccess_r17 = enum(i64) { supported = 0, };
-
 // Phy_ParametersFRX_Diff is a SEQUENCE type
 pub const Phy_ParametersFRX_Diff = struct {
-    dynamic_sfi: ?Phy_ParametersFRX_Diff_DynamicSFI = null,
+    pub const DynamicSFIEnum = enum(i64) { supported = 0, };
+    pub const SupportedDMRS_TypeDLEnum = enum(i64) { type1 = 0, type1_and2 = 1, };
+    pub const SupportedDMRS_TypeULEnum = enum(i64) { type1 = 0, type1_and2 = 1, };
+    pub const SemiOpenLoopCSIEnum = enum(i64) { supported = 0, };
+    pub const Csi_ReportWithoutPMIEnum = enum(i64) { supported = 0, };
+    pub const Csi_ReportWithoutCQIEnum = enum(i64) { supported = 0, };
+    pub const TwoPUCCH_F0_2_ConsecSymbolsEnum = enum(i64) { supported = 0, };
+    pub const Pucch_F2_WithFHEnum = enum(i64) { supported = 0, };
+    pub const Pucch_F3_WithFHEnum = enum(i64) { supported = 0, };
+    pub const Pucch_F4_WithFHEnum = enum(i64) { supported = 0, };
+    pub const Pucch_F0_2WithoutFHEnum = enum(i64) { not_supported = 0, };
+    pub const Pucch_F1_3_4WithoutFHEnum = enum(i64) { not_supported = 0, };
+    pub const Mux_SR_HARQ_ACK_CSI_PUCCH_MultiPerSlotEnum = enum(i64) { supported = 0, };
+    pub const Uci_CodeBlockSegmentationEnum = enum(i64) { supported = 0, };
+    pub const OnePUCCH_LongAndShortFormatEnum = enum(i64) { supported = 0, };
+    pub const TwoPUCCH_AnyOthersInSlotEnum = enum(i64) { supported = 0, };
+    pub const IntraSlotFreqHopping_PUSCHEnum = enum(i64) { supported = 0, };
+    pub const Pusch_LBRMEnum = enum(i64) { supported = 0, };
+    pub const Tpc_PUSCH_RNTIEnum = enum(i64) { supported = 0, };
+    pub const Tpc_PUCCH_RNTIEnum = enum(i64) { supported = 0, };
+    pub const Tpc_SRS_RNTIEnum = enum(i64) { supported = 0, };
+    pub const AbsoluteTPC_CommandEnum = enum(i64) { supported = 0, };
+    pub const TwoDifferentTPC_Loop_PUSCHEnum = enum(i64) { supported = 0, };
+    pub const TwoDifferentTPC_Loop_PUCCHEnum = enum(i64) { supported = 0, };
+    pub const Pusch_HalfPi_BPSKEnum = enum(i64) { supported = 0, };
+    pub const Pucch_F3_4_HalfPi_BPSKEnum = enum(i64) { supported = 0, };
+    pub const AlmostContiguousCP_OFDM_ULEnum = enum(i64) { supported = 0, };
+    pub const Sp_CSI_RSEnum = enum(i64) { supported = 0, };
+    pub const Sp_CSI_IMEnum = enum(i64) { supported = 0, };
+    pub const Tdd_MultiDL_UL_SwitchPerSlotEnum = enum(i64) { supported = 0, };
+    pub const MultipleCORESETEnum = enum(i64) { supported = 0, };
+    pub const Mux_SR_HARQ_ACK_PUCCHEnum = enum(i64) { supported = 0, };
+    pub const Mux_MultipleGroupCtrlCH_OverlapEnum = enum(i64) { supported = 0, };
+    pub const Dl_SchedulingOffset_PDSCH_TypeAEnum = enum(i64) { supported = 0, };
+    pub const Dl_SchedulingOffset_PDSCH_TypeBEnum = enum(i64) { supported = 0, };
+    pub const Ul_SchedulingOffsetEnum = enum(i64) { supported = 0, };
+    pub const Dl_64QAM_MCS_TableAltEnum = enum(i64) { supported = 0, };
+    pub const Ul_64QAM_MCS_TableAltEnum = enum(i64) { supported = 0, };
+    pub const Cqi_TableAltEnum = enum(i64) { supported = 0, };
+    pub const OneFL_DMRS_TwoAdditionalDMRS_ULEnum = enum(i64) { supported = 0, };
+    pub const TwoFL_DMRS_TwoAdditionalDMRS_ULEnum = enum(i64) { supported = 0, };
+    pub const OneFL_DMRS_ThreeAdditionalDMRS_ULEnum = enum(i64) { supported = 0, };
+    pub const Mux_HARQ_ACK_PUSCH_DiffSymbolEnum = enum(i64) { supported = 0, };
+    pub const Type1_HARQ_ACK_Codebook_r16Enum = enum(i64) { supported = 0, };
+    pub const EnhancedPowerControl_r16Enum = enum(i64) { supported = 0, };
+    pub const SimultaneousTCI_ActMultipleCC_r16Enum = enum(i64) { supported = 0, };
+    pub const SimultaneousSpatialRelationMultipleCC_r16Enum = enum(i64) { supported = 0, };
+    pub const Cli_RSSI_FDM_DL_r16Enum = enum(i64) { supported = 0, };
+    pub const Cli_SRS_RSRP_FDM_DL_r16Enum = enum(i64) { supported = 0, };
+    pub const MaxLayersMIMO_Adaptation_r16Enum = enum(i64) { supported = 0, };
+    pub const AggregationFactorSPS_DL_r16Enum = enum(i64) { supported = 0, };
+    pub const TwoTCI_Act_servingCellInCC_List_r16Enum = enum(i64) { supported = 0, };
+    pub const Cri_RI_CQI_WithoutNon_PMI_PortInd_r16Enum = enum(i64) { supported = 0, };
+    pub const Cqi_4_BitsSubbandTN_NonSharedSpectrumChAccess_r17Enum = enum(i64) { supported = 0, };
+    dynamic_sfi: ?Phy_ParametersFRX_Diff.DynamicSFIEnum = null,
     dummy1: ?runtime.BitString = null,
     two_fl_dmrs: ?runtime.BitString = null,
     dummy2: ?runtime.BitString = null,
     dummy3: ?runtime.BitString = null,
-    supported_dmrs_type_dl: ?Phy_ParametersFRX_Diff_SupportedDMRS_TypeDL = null,
-    supported_dmrs_type_ul: ?Phy_ParametersFRX_Diff_SupportedDMRS_TypeUL = null,
-    semi_open_loop_csi: ?Phy_ParametersFRX_Diff_SemiOpenLoopCSI = null,
-    csi_report_without_pmi: ?Phy_ParametersFRX_Diff_Csi_ReportWithoutPMI = null,
-    csi_report_without_cqi: ?Phy_ParametersFRX_Diff_Csi_ReportWithoutCQI = null,
+    supported_dmrs_type_dl: ?Phy_ParametersFRX_Diff.SupportedDMRS_TypeDLEnum = null,
+    supported_dmrs_type_ul: ?Phy_ParametersFRX_Diff.SupportedDMRS_TypeULEnum = null,
+    semi_open_loop_csi: ?Phy_ParametersFRX_Diff.SemiOpenLoopCSIEnum = null,
+    csi_report_without_pmi: ?Phy_ParametersFRX_Diff.Csi_ReportWithoutPMIEnum = null,
+    csi_report_without_cqi: ?Phy_ParametersFRX_Diff.Csi_ReportWithoutCQIEnum = null,
     one_ports_ptrs: ?runtime.BitString = null,
-    two_pucch_f0_2_consec_symbols: ?Phy_ParametersFRX_Diff_TwoPUCCH_F0_2_ConsecSymbols = null,
-    pucch_f2_with_fh: ?Phy_ParametersFRX_Diff_Pucch_F2_WithFH = null,
-    pucch_f3_with_fh: ?Phy_ParametersFRX_Diff_Pucch_F3_WithFH = null,
-    pucch_f4_with_fh: ?Phy_ParametersFRX_Diff_Pucch_F4_WithFH = null,
-    pucch_f0_2_without_fh: ?Phy_ParametersFRX_Diff_Pucch_F0_2WithoutFH = null,
-    pucch_f1_3_4_without_fh: ?Phy_ParametersFRX_Diff_Pucch_F1_3_4WithoutFH = null,
-    mux_sr_harq_ack_csi_pucch_multi_per_slot: ?Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_MultiPerSlot = null,
-    uci_code_block_segmentation: ?Phy_ParametersFRX_Diff_Uci_CodeBlockSegmentation = null,
-    one_pucch_long_and_short_format: ?Phy_ParametersFRX_Diff_OnePUCCH_LongAndShortFormat = null,
-    two_pucch_any_others_in_slot: ?Phy_ParametersFRX_Diff_TwoPUCCH_AnyOthersInSlot = null,
-    intra_slot_freq_hopping_pusch: ?Phy_ParametersFRX_Diff_IntraSlotFreqHopping_PUSCH = null,
-    pusch_lbrm: ?Phy_ParametersFRX_Diff_Pusch_LBRM = null,
+    two_pucch_f0_2_consec_symbols: ?Phy_ParametersFRX_Diff.TwoPUCCH_F0_2_ConsecSymbolsEnum = null,
+    pucch_f2_with_fh: ?Phy_ParametersFRX_Diff.Pucch_F2_WithFHEnum = null,
+    pucch_f3_with_fh: ?Phy_ParametersFRX_Diff.Pucch_F3_WithFHEnum = null,
+    pucch_f4_with_fh: ?Phy_ParametersFRX_Diff.Pucch_F4_WithFHEnum = null,
+    pucch_f0_2_without_fh: ?Phy_ParametersFRX_Diff.Pucch_F0_2WithoutFHEnum = null,
+    pucch_f1_3_4_without_fh: ?Phy_ParametersFRX_Diff.Pucch_F1_3_4WithoutFHEnum = null,
+    mux_sr_harq_ack_csi_pucch_multi_per_slot: ?Phy_ParametersFRX_Diff.Mux_SR_HARQ_ACK_CSI_PUCCH_MultiPerSlotEnum = null,
+    uci_code_block_segmentation: ?Phy_ParametersFRX_Diff.Uci_CodeBlockSegmentationEnum = null,
+    one_pucch_long_and_short_format: ?Phy_ParametersFRX_Diff.OnePUCCH_LongAndShortFormatEnum = null,
+    two_pucch_any_others_in_slot: ?Phy_ParametersFRX_Diff.TwoPUCCH_AnyOthersInSlotEnum = null,
+    intra_slot_freq_hopping_pusch: ?Phy_ParametersFRX_Diff.IntraSlotFreqHopping_PUSCHEnum = null,
+    pusch_lbrm: ?Phy_ParametersFRX_Diff.Pusch_LBRMEnum = null,
     pdcch_blind_detection_ca: ?i64 = null,
-    tpc_pusch_rnti: ?Phy_ParametersFRX_Diff_Tpc_PUSCH_RNTI = null,
-    tpc_pucch_rnti: ?Phy_ParametersFRX_Diff_Tpc_PUCCH_RNTI = null,
-    tpc_srs_rnti: ?Phy_ParametersFRX_Diff_Tpc_SRS_RNTI = null,
-    absolute_tpc_command: ?Phy_ParametersFRX_Diff_AbsoluteTPC_Command = null,
-    two_different_tpc_loop_pusch: ?Phy_ParametersFRX_Diff_TwoDifferentTPC_Loop_PUSCH = null,
-    two_different_tpc_loop_pucch: ?Phy_ParametersFRX_Diff_TwoDifferentTPC_Loop_PUCCH = null,
-    pusch_half_pi_bpsk: ?Phy_ParametersFRX_Diff_Pusch_HalfPi_BPSK = null,
-    pucch_f3_4_half_pi_bpsk: ?Phy_ParametersFRX_Diff_Pucch_F3_4_HalfPi_BPSK = null,
-    almost_contiguous_cp_ofdm_ul: ?Phy_ParametersFRX_Diff_AlmostContiguousCP_OFDM_UL = null,
-    sp_csi_rs: ?Phy_ParametersFRX_Diff_Sp_CSI_RS = null,
-    sp_csi_im: ?Phy_ParametersFRX_Diff_Sp_CSI_IM = null,
-    tdd_multi_dl_ul_switch_per_slot: ?Phy_ParametersFRX_Diff_Tdd_MultiDL_UL_SwitchPerSlot = null,
-    multiple_coreset: ?Phy_ParametersFRX_Diff_MultipleCORESET = null,
+    tpc_pusch_rnti: ?Phy_ParametersFRX_Diff.Tpc_PUSCH_RNTIEnum = null,
+    tpc_pucch_rnti: ?Phy_ParametersFRX_Diff.Tpc_PUCCH_RNTIEnum = null,
+    tpc_srs_rnti: ?Phy_ParametersFRX_Diff.Tpc_SRS_RNTIEnum = null,
+    absolute_tpc_command: ?Phy_ParametersFRX_Diff.AbsoluteTPC_CommandEnum = null,
+    two_different_tpc_loop_pusch: ?Phy_ParametersFRX_Diff.TwoDifferentTPC_Loop_PUSCHEnum = null,
+    two_different_tpc_loop_pucch: ?Phy_ParametersFRX_Diff.TwoDifferentTPC_Loop_PUCCHEnum = null,
+    pusch_half_pi_bpsk: ?Phy_ParametersFRX_Diff.Pusch_HalfPi_BPSKEnum = null,
+    pucch_f3_4_half_pi_bpsk: ?Phy_ParametersFRX_Diff.Pucch_F3_4_HalfPi_BPSKEnum = null,
+    almost_contiguous_cp_ofdm_ul: ?Phy_ParametersFRX_Diff.AlmostContiguousCP_OFDM_ULEnum = null,
+    sp_csi_rs: ?Phy_ParametersFRX_Diff.Sp_CSI_RSEnum = null,
+    sp_csi_im: ?Phy_ParametersFRX_Diff.Sp_CSI_IMEnum = null,
+    tdd_multi_dl_ul_switch_per_slot: ?Phy_ParametersFRX_Diff.Tdd_MultiDL_UL_SwitchPerSlotEnum = null,
+    multiple_coreset: ?Phy_ParametersFRX_Diff.MultipleCORESETEnum = null,
     csi_rs_im_reception_for_feedback: ?root.CSI_RS_IM_ReceptionForFeedback = null,
     csi_rs_proc_framework_for_srs: ?root.CSI_RS_ProcFrameworkForSRS = null,
     csi_report_framework: ?root.CSI_ReportFramework = null,
     mux_sr_harq_ack_csi_pucch_once_per_slot: ?root.Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot = null,
-    mux_sr_harq_ack_pucch: ?Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_PUCCH = null,
-    mux_multiple_group_ctrl_ch_overlap: ?Phy_ParametersFRX_Diff_Mux_MultipleGroupCtrlCH_Overlap = null,
-    dl_scheduling_offset_pdsch_type_a: ?Phy_ParametersFRX_Diff_Dl_SchedulingOffset_PDSCH_TypeA = null,
-    dl_scheduling_offset_pdsch_type_b: ?Phy_ParametersFRX_Diff_Dl_SchedulingOffset_PDSCH_TypeB = null,
-    ul_scheduling_offset: ?Phy_ParametersFRX_Diff_Ul_SchedulingOffset = null,
-    dl_64_qam_mcs_table_alt: ?Phy_ParametersFRX_Diff_Dl_64QAM_MCS_TableAlt = null,
-    ul_64_qam_mcs_table_alt: ?Phy_ParametersFRX_Diff_Ul_64QAM_MCS_TableAlt = null,
-    cqi_table_alt: ?Phy_ParametersFRX_Diff_Cqi_TableAlt = null,
-    one_fl_dmrs_two_additional_dmrs_ul: ?Phy_ParametersFRX_Diff_OneFL_DMRS_TwoAdditionalDMRS_UL = null,
-    two_fl_dmrs_two_additional_dmrs_ul: ?Phy_ParametersFRX_Diff_TwoFL_DMRS_TwoAdditionalDMRS_UL = null,
-    one_fl_dmrs_three_additional_dmrs_ul: ?Phy_ParametersFRX_Diff_OneFL_DMRS_ThreeAdditionalDMRS_UL = null,
+    mux_sr_harq_ack_pucch: ?Phy_ParametersFRX_Diff.Mux_SR_HARQ_ACK_PUCCHEnum = null,
+    mux_multiple_group_ctrl_ch_overlap: ?Phy_ParametersFRX_Diff.Mux_MultipleGroupCtrlCH_OverlapEnum = null,
+    dl_scheduling_offset_pdsch_type_a: ?Phy_ParametersFRX_Diff.Dl_SchedulingOffset_PDSCH_TypeAEnum = null,
+    dl_scheduling_offset_pdsch_type_b: ?Phy_ParametersFRX_Diff.Dl_SchedulingOffset_PDSCH_TypeBEnum = null,
+    ul_scheduling_offset: ?Phy_ParametersFRX_Diff.Ul_SchedulingOffsetEnum = null,
+    dl_64_qam_mcs_table_alt: ?Phy_ParametersFRX_Diff.Dl_64QAM_MCS_TableAltEnum = null,
+    ul_64_qam_mcs_table_alt: ?Phy_ParametersFRX_Diff.Ul_64QAM_MCS_TableAltEnum = null,
+    cqi_table_alt: ?Phy_ParametersFRX_Diff.Cqi_TableAltEnum = null,
+    one_fl_dmrs_two_additional_dmrs_ul: ?Phy_ParametersFRX_Diff.OneFL_DMRS_TwoAdditionalDMRS_ULEnum = null,
+    two_fl_dmrs_two_additional_dmrs_ul: ?Phy_ParametersFRX_Diff.TwoFL_DMRS_TwoAdditionalDMRS_ULEnum = null,
+    one_fl_dmrs_three_additional_dmrs_ul: ?Phy_ParametersFRX_Diff.OneFL_DMRS_ThreeAdditionalDMRS_ULEnum = null,
     pdcch_blind_detection_nrdc: ?root.Phy_ParametersFRX_Diff_Pdcch_BlindDetectionNRDC = null,
-    mux_harq_ack_pusch_diff_symbol: ?Phy_ParametersFRX_Diff_Mux_HARQ_ACK_PUSCH_DiffSymbol = null,
-    type1_harq_ack_codebook_r16: ?Phy_ParametersFRX_Diff_Type1_HARQ_ACK_Codebook_r16 = null,
-    enhanced_power_control_r16: ?Phy_ParametersFRX_Diff_EnhancedPowerControl_r16 = null,
-    simultaneous_tci_act_multiple_cc_r16: ?Phy_ParametersFRX_Diff_SimultaneousTCI_ActMultipleCC_r16 = null,
-    simultaneous_spatial_relation_multiple_cc_r16: ?Phy_ParametersFRX_Diff_SimultaneousSpatialRelationMultipleCC_r16 = null,
-    cli_rssi_fdm_dl_r16: ?Phy_ParametersFRX_Diff_Cli_RSSI_FDM_DL_r16 = null,
-    cli_srs_rsrp_fdm_dl_r16: ?Phy_ParametersFRX_Diff_Cli_SRS_RSRP_FDM_DL_r16 = null,
-    max_layers_mimo_adaptation_r16: ?Phy_ParametersFRX_Diff_MaxLayersMIMO_Adaptation_r16 = null,
-    aggregation_factor_sps_dl_r16: ?Phy_ParametersFRX_Diff_AggregationFactorSPS_DL_r16 = null,
+    mux_harq_ack_pusch_diff_symbol: ?Phy_ParametersFRX_Diff.Mux_HARQ_ACK_PUSCH_DiffSymbolEnum = null,
+    type1_harq_ack_codebook_r16: ?Phy_ParametersFRX_Diff.Type1_HARQ_ACK_Codebook_r16Enum = null,
+    enhanced_power_control_r16: ?Phy_ParametersFRX_Diff.EnhancedPowerControl_r16Enum = null,
+    simultaneous_tci_act_multiple_cc_r16: ?Phy_ParametersFRX_Diff.SimultaneousTCI_ActMultipleCC_r16Enum = null,
+    simultaneous_spatial_relation_multiple_cc_r16: ?Phy_ParametersFRX_Diff.SimultaneousSpatialRelationMultipleCC_r16Enum = null,
+    cli_rssi_fdm_dl_r16: ?Phy_ParametersFRX_Diff.Cli_RSSI_FDM_DL_r16Enum = null,
+    cli_srs_rsrp_fdm_dl_r16: ?Phy_ParametersFRX_Diff.Cli_SRS_RSRP_FDM_DL_r16Enum = null,
+    max_layers_mimo_adaptation_r16: ?Phy_ParametersFRX_Diff.MaxLayersMIMO_Adaptation_r16Enum = null,
+    aggregation_factor_sps_dl_r16: ?Phy_ParametersFRX_Diff.AggregationFactorSPS_DL_r16Enum = null,
     max_total_resources_for_one_freq_range_r16: ?root.Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16 = null,
     csi_report_framework_ext_r16: ?root.CSI_ReportFrameworkExt_r16 = null,
-    two_tci_act_serving_cell_in_cc_list_r16: ?Phy_ParametersFRX_Diff_TwoTCI_Act_servingCellInCC_List_r16 = null,
-    cri_ri_cqi_without_non_pmi_port_ind_r16: ?Phy_ParametersFRX_Diff_Cri_RI_CQI_WithoutNon_PMI_PortInd_r16 = null,
-    cqi_4_bits_subband_tn_non_shared_spectrum_ch_access_r17: ?Phy_ParametersFRX_Diff_Cqi_4_BitsSubbandTN_NonSharedSpectrumChAccess_r17 = null,
+    two_tci_act_serving_cell_in_cc_list_r16: ?Phy_ParametersFRX_Diff.TwoTCI_Act_servingCellInCC_List_r16Enum = null,
+    cri_ri_cqi_without_non_pmi_port_ind_r16: ?Phy_ParametersFRX_Diff.Cri_RI_CQI_WithoutNon_PMI_PortInd_r16Enum = null,
+    cqi_4_bits_subband_tn_non_shared_spectrum_ch_access_r17: ?Phy_ParametersFRX_Diff.Cqi_4_BitsSubbandTN_NonSharedSpectrumChAccess_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -158,10 +157,18 @@ pub const Phy_ParametersFRX_Diff = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -241,7 +248,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.dynamic_sfi != null) {
         b.setPath("Phy_ParametersFRX_Diff.dynamicSFI");
         if (v.dynamic_sfi) |*val| {
-            runtime.ignore(val);
             const _enum_int_1370: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1370, 1);
         }
@@ -249,35 +255,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.dummy1 != null) {
         b.setPath("Phy_ParametersFRX_Diff.dummy1");
         if (v.dummy1) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 2, 2, 2);
         }
     }
     if (v.two_fl_dmrs != null) {
         b.setPath("Phy_ParametersFRX_Diff.twoFL-DMRS");
         if (v.two_fl_dmrs) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 2, 2, 2);
         }
     }
     if (v.dummy2 != null) {
         b.setPath("Phy_ParametersFRX_Diff.dummy2");
         if (v.dummy2) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 2, 2, 2);
         }
     }
     if (v.dummy3 != null) {
         b.setPath("Phy_ParametersFRX_Diff.dummy3");
         if (v.dummy3) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 2, 2, 2);
         }
     }
     if (v.supported_dmrs_type_dl != null) {
         b.setPath("Phy_ParametersFRX_Diff.supportedDMRS-TypeDL");
         if (v.supported_dmrs_type_dl) |*val| {
-            runtime.ignore(val);
             const _enum_int_1371: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1371, 2);
         }
@@ -285,7 +286,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.supported_dmrs_type_ul != null) {
         b.setPath("Phy_ParametersFRX_Diff.supportedDMRS-TypeUL");
         if (v.supported_dmrs_type_ul) |*val| {
-            runtime.ignore(val);
             const _enum_int_1372: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1372, 2);
         }
@@ -293,7 +293,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.semi_open_loop_csi != null) {
         b.setPath("Phy_ParametersFRX_Diff.semiOpenLoopCSI");
         if (v.semi_open_loop_csi) |*val| {
-            runtime.ignore(val);
             const _enum_int_1373: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1373, 1);
         }
@@ -301,7 +300,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.csi_report_without_pmi != null) {
         b.setPath("Phy_ParametersFRX_Diff.csi-ReportWithoutPMI");
         if (v.csi_report_without_pmi) |*val| {
-            runtime.ignore(val);
             const _enum_int_1374: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1374, 1);
         }
@@ -309,7 +307,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.csi_report_without_cqi != null) {
         b.setPath("Phy_ParametersFRX_Diff.csi-ReportWithoutCQI");
         if (v.csi_report_without_cqi) |*val| {
-            runtime.ignore(val);
             const _enum_int_1375: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1375, 1);
         }
@@ -317,14 +314,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.one_ports_ptrs != null) {
         b.setPath("Phy_ParametersFRX_Diff.onePortsPTRS");
         if (v.one_ports_ptrs) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 2, 2, 2);
         }
     }
     if (v.two_pucch_f0_2_consec_symbols != null) {
         b.setPath("Phy_ParametersFRX_Diff.twoPUCCH-F0-2-ConsecSymbols");
         if (v.two_pucch_f0_2_consec_symbols) |*val| {
-            runtime.ignore(val);
             const _enum_int_1376: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1376, 1);
         }
@@ -332,7 +327,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.pucch_f2_with_fh != null) {
         b.setPath("Phy_ParametersFRX_Diff.pucch-F2-WithFH");
         if (v.pucch_f2_with_fh) |*val| {
-            runtime.ignore(val);
             const _enum_int_1377: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1377, 1);
         }
@@ -340,7 +334,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.pucch_f3_with_fh != null) {
         b.setPath("Phy_ParametersFRX_Diff.pucch-F3-WithFH");
         if (v.pucch_f3_with_fh) |*val| {
-            runtime.ignore(val);
             const _enum_int_1378: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1378, 1);
         }
@@ -348,7 +341,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.pucch_f4_with_fh != null) {
         b.setPath("Phy_ParametersFRX_Diff.pucch-F4-WithFH");
         if (v.pucch_f4_with_fh) |*val| {
-            runtime.ignore(val);
             const _enum_int_1379: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1379, 1);
         }
@@ -356,7 +348,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.pucch_f0_2_without_fh != null) {
         b.setPath("Phy_ParametersFRX_Diff.pucch-F0-2WithoutFH");
         if (v.pucch_f0_2_without_fh) |*val| {
-            runtime.ignore(val);
             const _enum_int_1380: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1380, 1);
         }
@@ -364,7 +355,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.pucch_f1_3_4_without_fh != null) {
         b.setPath("Phy_ParametersFRX_Diff.pucch-F1-3-4WithoutFH");
         if (v.pucch_f1_3_4_without_fh) |*val| {
-            runtime.ignore(val);
             const _enum_int_1381: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1381, 1);
         }
@@ -372,7 +362,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.mux_sr_harq_ack_csi_pucch_multi_per_slot != null) {
         b.setPath("Phy_ParametersFRX_Diff.mux-SR-HARQ-ACK-CSI-PUCCH-MultiPerSlot");
         if (v.mux_sr_harq_ack_csi_pucch_multi_per_slot) |*val| {
-            runtime.ignore(val);
             const _enum_int_1382: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1382, 1);
         }
@@ -380,7 +369,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.uci_code_block_segmentation != null) {
         b.setPath("Phy_ParametersFRX_Diff.uci-CodeBlockSegmentation");
         if (v.uci_code_block_segmentation) |*val| {
-            runtime.ignore(val);
             const _enum_int_1383: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1383, 1);
         }
@@ -388,7 +376,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.one_pucch_long_and_short_format != null) {
         b.setPath("Phy_ParametersFRX_Diff.onePUCCH-LongAndShortFormat");
         if (v.one_pucch_long_and_short_format) |*val| {
-            runtime.ignore(val);
             const _enum_int_1384: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1384, 1);
         }
@@ -396,7 +383,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.two_pucch_any_others_in_slot != null) {
         b.setPath("Phy_ParametersFRX_Diff.twoPUCCH-AnyOthersInSlot");
         if (v.two_pucch_any_others_in_slot) |*val| {
-            runtime.ignore(val);
             const _enum_int_1385: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1385, 1);
         }
@@ -404,7 +390,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.intra_slot_freq_hopping_pusch != null) {
         b.setPath("Phy_ParametersFRX_Diff.intraSlotFreqHopping-PUSCH");
         if (v.intra_slot_freq_hopping_pusch) |*val| {
-            runtime.ignore(val);
             const _enum_int_1386: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1386, 1);
         }
@@ -412,7 +397,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.pusch_lbrm != null) {
         b.setPath("Phy_ParametersFRX_Diff.pusch-LBRM");
         if (v.pusch_lbrm) |*val| {
-            runtime.ignore(val);
             const _enum_int_1387: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1387, 1);
         }
@@ -420,14 +404,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.pdcch_blind_detection_ca != null) {
         b.setPath("Phy_ParametersFRX_Diff.pdcch-BlindDetectionCA");
         if (v.pdcch_blind_detection_ca) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 4, 16);
+            try b.encodeConstrainedInt(val.*, 4, 16);
         }
     }
     if (v.tpc_pusch_rnti != null) {
         b.setPath("Phy_ParametersFRX_Diff.tpc-PUSCH-RNTI");
         if (v.tpc_pusch_rnti) |*val| {
-            runtime.ignore(val);
             const _enum_int_1388: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1388, 1);
         }
@@ -435,7 +417,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.tpc_pucch_rnti != null) {
         b.setPath("Phy_ParametersFRX_Diff.tpc-PUCCH-RNTI");
         if (v.tpc_pucch_rnti) |*val| {
-            runtime.ignore(val);
             const _enum_int_1389: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1389, 1);
         }
@@ -443,7 +424,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.tpc_srs_rnti != null) {
         b.setPath("Phy_ParametersFRX_Diff.tpc-SRS-RNTI");
         if (v.tpc_srs_rnti) |*val| {
-            runtime.ignore(val);
             const _enum_int_1390: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1390, 1);
         }
@@ -451,7 +431,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.absolute_tpc_command != null) {
         b.setPath("Phy_ParametersFRX_Diff.absoluteTPC-Command");
         if (v.absolute_tpc_command) |*val| {
-            runtime.ignore(val);
             const _enum_int_1391: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1391, 1);
         }
@@ -459,7 +438,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.two_different_tpc_loop_pusch != null) {
         b.setPath("Phy_ParametersFRX_Diff.twoDifferentTPC-Loop-PUSCH");
         if (v.two_different_tpc_loop_pusch) |*val| {
-            runtime.ignore(val);
             const _enum_int_1392: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1392, 1);
         }
@@ -467,7 +445,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.two_different_tpc_loop_pucch != null) {
         b.setPath("Phy_ParametersFRX_Diff.twoDifferentTPC-Loop-PUCCH");
         if (v.two_different_tpc_loop_pucch) |*val| {
-            runtime.ignore(val);
             const _enum_int_1393: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1393, 1);
         }
@@ -475,7 +452,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.pusch_half_pi_bpsk != null) {
         b.setPath("Phy_ParametersFRX_Diff.pusch-HalfPi-BPSK");
         if (v.pusch_half_pi_bpsk) |*val| {
-            runtime.ignore(val);
             const _enum_int_1394: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1394, 1);
         }
@@ -483,7 +459,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.pucch_f3_4_half_pi_bpsk != null) {
         b.setPath("Phy_ParametersFRX_Diff.pucch-F3-4-HalfPi-BPSK");
         if (v.pucch_f3_4_half_pi_bpsk) |*val| {
-            runtime.ignore(val);
             const _enum_int_1395: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1395, 1);
         }
@@ -491,7 +466,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.almost_contiguous_cp_ofdm_ul != null) {
         b.setPath("Phy_ParametersFRX_Diff.almostContiguousCP-OFDM-UL");
         if (v.almost_contiguous_cp_ofdm_ul) |*val| {
-            runtime.ignore(val);
             const _enum_int_1396: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1396, 1);
         }
@@ -499,7 +473,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.sp_csi_rs != null) {
         b.setPath("Phy_ParametersFRX_Diff.sp-CSI-RS");
         if (v.sp_csi_rs) |*val| {
-            runtime.ignore(val);
             const _enum_int_1397: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1397, 1);
         }
@@ -507,7 +480,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.sp_csi_im != null) {
         b.setPath("Phy_ParametersFRX_Diff.sp-CSI-IM");
         if (v.sp_csi_im) |*val| {
-            runtime.ignore(val);
             const _enum_int_1398: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1398, 1);
         }
@@ -515,7 +487,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.tdd_multi_dl_ul_switch_per_slot != null) {
         b.setPath("Phy_ParametersFRX_Diff.tdd-MultiDL-UL-SwitchPerSlot");
         if (v.tdd_multi_dl_ul_switch_per_slot) |*val| {
-            runtime.ignore(val);
             const _enum_int_1399: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1399, 1);
         }
@@ -523,7 +494,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
     if (v.multiple_coreset != null) {
         b.setPath("Phy_ParametersFRX_Diff.multipleCORESET");
         if (v.multiple_coreset) |*val| {
-            runtime.ignore(val);
             const _enum_int_1400: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1400, 1);
         }
@@ -532,7 +502,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
         var ext_count: usize = 6;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -540,8 +512,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -568,35 +538,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.csi_rs_im_reception_for_feedback != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.csi-RS-IM-ReceptionForFeedback");
                 if (v.csi_rs_im_reception_for_feedback) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CSI_RS_IM_ReceptionForFeedback(group_payload_0, &val.*);
                 }
             }
             if (v.csi_rs_proc_framework_for_srs != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.csi-RS-ProcFrameworkForSRS");
                 if (v.csi_rs_proc_framework_for_srs) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CSI_RS_ProcFrameworkForSRS(group_payload_0, &val.*);
                 }
             }
             if (v.csi_report_framework != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.csi-ReportFramework");
                 if (v.csi_report_framework) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CSI_ReportFramework(group_payload_0, &val.*);
                 }
             }
             if (v.mux_sr_harq_ack_csi_pucch_once_per_slot != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.mux-SR-HARQ-ACK-CSI-PUCCH-OncePerSlot");
                 if (v.mux_sr_harq_ack_csi_pucch_once_per_slot) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot(group_payload_0, &val.*);
                 }
             }
             if (v.mux_sr_harq_ack_pucch != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.mux-SR-HARQ-ACK-PUCCH");
                 if (v.mux_sr_harq_ack_pucch) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1401: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1401, 1);
                 }
@@ -604,7 +569,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.mux_multiple_group_ctrl_ch_overlap != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.mux-MultipleGroupCtrlCH-Overlap");
                 if (v.mux_multiple_group_ctrl_ch_overlap) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1402: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1402, 1);
                 }
@@ -612,7 +576,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.dl_scheduling_offset_pdsch_type_a != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.dl-SchedulingOffset-PDSCH-TypeA");
                 if (v.dl_scheduling_offset_pdsch_type_a) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1403: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1403, 1);
                 }
@@ -620,7 +583,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.dl_scheduling_offset_pdsch_type_b != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.dl-SchedulingOffset-PDSCH-TypeB");
                 if (v.dl_scheduling_offset_pdsch_type_b) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1404: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1404, 1);
                 }
@@ -628,7 +590,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.ul_scheduling_offset != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.ul-SchedulingOffset");
                 if (v.ul_scheduling_offset) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1405: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1405, 1);
                 }
@@ -636,7 +597,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.dl_64_qam_mcs_table_alt != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.dl-64QAM-MCS-TableAlt");
                 if (v.dl_64_qam_mcs_table_alt) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1406: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1406, 1);
                 }
@@ -644,7 +604,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.ul_64_qam_mcs_table_alt != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.ul-64QAM-MCS-TableAlt");
                 if (v.ul_64_qam_mcs_table_alt) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1407: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1407, 1);
                 }
@@ -652,7 +611,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.cqi_table_alt != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.cqi-TableAlt");
                 if (v.cqi_table_alt) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1408: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1408, 1);
                 }
@@ -660,7 +618,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.one_fl_dmrs_two_additional_dmrs_ul != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.oneFL-DMRS-TwoAdditionalDMRS-UL");
                 if (v.one_fl_dmrs_two_additional_dmrs_ul) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1409: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1409, 1);
                 }
@@ -668,7 +625,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.two_fl_dmrs_two_additional_dmrs_ul != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.twoFL-DMRS-TwoAdditionalDMRS-UL");
                 if (v.two_fl_dmrs_two_additional_dmrs_ul) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1410: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1410, 1);
                 }
@@ -676,7 +632,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.one_fl_dmrs_three_additional_dmrs_ul != null) {
                 group_payload_0.setPath("Phy_ParametersFRX_Diff.oneFL-DMRS-ThreeAdditionalDMRS-UL");
                 if (v.one_fl_dmrs_three_additional_dmrs_ul) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1411: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1411, 1);
                 }
@@ -699,14 +654,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.pdcch_blind_detection_nrdc != null) {
                 group_payload_1.setPath("Phy_ParametersFRX_Diff.pdcch-BlindDetectionNRDC");
                 if (v.pdcch_blind_detection_nrdc) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_Phy_ParametersFRX_Diff_Pdcch_BlindDetectionNRDC(group_payload_1, &val.*);
                 }
             }
             if (v.mux_harq_ack_pusch_diff_symbol != null) {
                 group_payload_1.setPath("Phy_ParametersFRX_Diff.mux-HARQ-ACK-PUSCH-DiffSymbol");
                 if (v.mux_harq_ack_pusch_diff_symbol) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1412: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1412, 1);
                 }
@@ -737,7 +690,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.type1_harq_ack_codebook_r16 != null) {
                 group_payload_2.setPath("Phy_ParametersFRX_Diff.type1-HARQ-ACK-Codebook-r16");
                 if (v.type1_harq_ack_codebook_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1413: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1413, 1);
                 }
@@ -745,7 +697,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.enhanced_power_control_r16 != null) {
                 group_payload_2.setPath("Phy_ParametersFRX_Diff.enhancedPowerControl-r16");
                 if (v.enhanced_power_control_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1414: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1414, 1);
                 }
@@ -753,7 +704,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.simultaneous_tci_act_multiple_cc_r16 != null) {
                 group_payload_2.setPath("Phy_ParametersFRX_Diff.simultaneousTCI-ActMultipleCC-r16");
                 if (v.simultaneous_tci_act_multiple_cc_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1415: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1415, 1);
                 }
@@ -761,7 +711,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.simultaneous_spatial_relation_multiple_cc_r16 != null) {
                 group_payload_2.setPath("Phy_ParametersFRX_Diff.simultaneousSpatialRelationMultipleCC-r16");
                 if (v.simultaneous_spatial_relation_multiple_cc_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1416: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1416, 1);
                 }
@@ -769,7 +718,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.cli_rssi_fdm_dl_r16 != null) {
                 group_payload_2.setPath("Phy_ParametersFRX_Diff.cli-RSSI-FDM-DL-r16");
                 if (v.cli_rssi_fdm_dl_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1417: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1417, 1);
                 }
@@ -777,7 +725,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.cli_srs_rsrp_fdm_dl_r16 != null) {
                 group_payload_2.setPath("Phy_ParametersFRX_Diff.cli-SRS-RSRP-FDM-DL-r16");
                 if (v.cli_srs_rsrp_fdm_dl_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1418: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1418, 1);
                 }
@@ -785,7 +732,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.max_layers_mimo_adaptation_r16 != null) {
                 group_payload_2.setPath("Phy_ParametersFRX_Diff.maxLayersMIMO-Adaptation-r16");
                 if (v.max_layers_mimo_adaptation_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1419: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1419, 1);
                 }
@@ -793,7 +739,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.aggregation_factor_sps_dl_r16 != null) {
                 group_payload_2.setPath("Phy_ParametersFRX_Diff.aggregationFactorSPS-DL-r16");
                 if (v.aggregation_factor_sps_dl_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1420: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1420, 1);
                 }
@@ -801,14 +746,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.max_total_resources_for_one_freq_range_r16 != null) {
                 group_payload_2.setPath("Phy_ParametersFRX_Diff.maxTotalResourcesForOneFreqRange-r16");
                 if (v.max_total_resources_for_one_freq_range_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16(group_payload_2, &val.*);
                 }
             }
             if (v.csi_report_framework_ext_r16 != null) {
                 group_payload_2.setPath("Phy_ParametersFRX_Diff.csi-ReportFrameworkExt-r16");
                 if (v.csi_report_framework_ext_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CSI_ReportFrameworkExt_r16(group_payload_2, &val.*);
                 }
             }
@@ -829,7 +772,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.two_tci_act_serving_cell_in_cc_list_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersFRX_Diff.twoTCI-Act-servingCellInCC-List-r16");
                 if (v.two_tci_act_serving_cell_in_cc_list_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1421: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_1421, 1);
                 }
@@ -851,7 +793,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.cri_ri_cqi_without_non_pmi_port_ind_r16 != null) {
                 group_payload_4.setPath("Phy_ParametersFRX_Diff.cri-RI-CQI-WithoutNon-PMI-PortInd-r16");
                 if (v.cri_ri_cqi_without_non_pmi_port_ind_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1422: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1422, 1);
                 }
@@ -873,7 +814,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff) runtime
             if (v.cqi_4_bits_subband_tn_non_shared_spectrum_ch_access_r17 != null) {
                 group_payload_5.setPath("Phy_ParametersFRX_Diff.cqi-4-BitsSubbandTN-NonSharedSpectrumChAccess-r17");
                 if (v.cqi_4_bits_subband_tn_non_shared_spectrum_ch_access_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1423: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1423, 1);
                 }
@@ -1201,7 +1141,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersFRX_Diff {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -1446,5 +1386,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersFRX_Diff {
 
 pub fn validateImpl(v: *const Phy_ParametersFRX_Diff) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -37,10 +37,18 @@ pub const ULInformationTransfer_r16_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ULInformationTransfer_r16_IEs) 
     if (v.dedicated_info_type_r16 != null) {
         b.setPath("ULInformationTransfer_r16_IEs.dedicatedInfoType-r16");
         if (v.dedicated_info_type_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_ULInformationTransfer_r16_IEs_DedicatedInfoType_r16(b, &val.*);
         }
     }
     if (v.dedicated_info_f1c_r16 != null) {
         b.setPath("ULInformationTransfer_r16_IEs.dedicatedInfoF1c-r16");
         if (v.dedicated_info_f1c_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_DedicatedInfoF1c_r16(b, &val.*);
         }
     }
@@ -105,5 +111,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ULInformationTransfer_r16_I
 
 pub fn validateImpl(v: *const ULInformationTransfer_r16_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

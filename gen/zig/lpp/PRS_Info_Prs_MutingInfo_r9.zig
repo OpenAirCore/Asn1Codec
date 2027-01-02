@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PRS_Info_Prs_MutingInfo_r9 is a CHOICE type
 pub const PRS_Info_Prs_MutingInfo_r9UnknownExtension = struct {
@@ -50,31 +49,22 @@ pub const PRS_Info_Prs_MutingInfo_r9 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PRS_Info_Prs_MutingInfo_r9VariantIndex(v: *const PRS_Info_Prs_MutingInfo_r9) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .po2_r9 => 0,
-        .po4_r9 => 1,
-        .po8_r9 => 2,
-        .po16_r9 => 3,
-        .po32_v1420 => 4,
-        .po64_v1420 => 5,
-        .po128_v1420 => 6,
-        .po256_v1420 => 7,
-        .po512_v1420 => 8,
-        .po1024_v1420 => 9,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info_Prs_MutingInfo_r9) runtime.Error!void {
     b.setPath("PRS_Info_Prs_MutingInfo_r9");
@@ -87,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info_Prs_MutingInfo_r9) run
             return;
         },
         .po2_r9 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 4);
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po2-r9");
@@ -95,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info_Prs_MutingInfo_r9) run
             return;
         },
         .po4_r9 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 4);
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po4-r9");
@@ -103,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info_Prs_MutingInfo_r9) run
             return;
         },
         .po8_r9 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 4);
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po8-r9");
@@ -111,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info_Prs_MutingInfo_r9) run
             return;
         },
         .po16_r9 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 4);
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po16-r9");
@@ -119,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info_Prs_MutingInfo_r9) run
             return;
         },
         .po32_v1420 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po32-v1420");
@@ -131,7 +116,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info_Prs_MutingInfo_r9) run
             return;
         },
         .po64_v1420 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po64-v1420");
@@ -143,7 +127,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info_Prs_MutingInfo_r9) run
             return;
         },
         .po128_v1420 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po128-v1420");
@@ -155,7 +138,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info_Prs_MutingInfo_r9) run
             return;
         },
         .po256_v1420 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(3);
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po256-v1420");
@@ -167,7 +149,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info_Prs_MutingInfo_r9) run
             return;
         },
         .po512_v1420 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(4);
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po512-v1420");
@@ -179,7 +160,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info_Prs_MutingInfo_r9) run
             return;
         },
         .po1024_v1420 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(5);
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po1024-v1420");
@@ -209,39 +189,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_Info_Prs_MutingInfo_r9 
         switch (ext_idx) {
             0 => {
                 b.setPath("PRS_Info_Prs_MutingInfo_r9.po32-v1420");
-                var _val: runtime.BitString = undefined;
-                _val = try payload.decodeBitString(32, 32);
-                return .{ .po32_v1420 = _val };
+                return .{ .po32_v1420 = try payload.decodeBitString(32, 32) };
             },
             1 => {
                 b.setPath("PRS_Info_Prs_MutingInfo_r9.po64-v1420");
-                var _val: runtime.BitString = undefined;
-                _val = try payload.decodeBitString(64, 64);
-                return .{ .po64_v1420 = _val };
+                return .{ .po64_v1420 = try payload.decodeBitString(64, 64) };
             },
             2 => {
                 b.setPath("PRS_Info_Prs_MutingInfo_r9.po128-v1420");
-                var _val: runtime.BitString = undefined;
-                _val = try payload.decodeBitString(128, 128);
-                return .{ .po128_v1420 = _val };
+                return .{ .po128_v1420 = try payload.decodeBitString(128, 128) };
             },
             3 => {
                 b.setPath("PRS_Info_Prs_MutingInfo_r9.po256-v1420");
-                var _val: runtime.BitString = undefined;
-                _val = try payload.decodeBitString(256, 256);
-                return .{ .po256_v1420 = _val };
+                return .{ .po256_v1420 = try payload.decodeBitString(256, 256) };
             },
             4 => {
                 b.setPath("PRS_Info_Prs_MutingInfo_r9.po512-v1420");
-                var _val: runtime.BitString = undefined;
-                _val = try payload.decodeBitString(512, 512);
-                return .{ .po512_v1420 = _val };
+                return .{ .po512_v1420 = try payload.decodeBitString(512, 512) };
             },
             5 => {
                 b.setPath("PRS_Info_Prs_MutingInfo_r9.po1024-v1420");
-                var _val: runtime.BitString = undefined;
-                _val = try payload.decodeBitString(1024, 1024);
-                return .{ .po1024_v1420 = _val };
+                return .{ .po1024_v1420 = try payload.decodeBitString(1024, 1024) };
             },
             else => return .{ .unknown_extension = .{ .index = ext_idx, .value = data } },
         }
@@ -250,27 +218,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_Info_Prs_MutingInfo_r9 
     switch (idx) {
         0 => {
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po2-r9");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(2, 2);
-            return .{ .po2_r9 = _val };
+            return .{ .po2_r9 = try b.decodeBitString(2, 2) };
         },
         1 => {
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po4-r9");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .po4_r9 = _val };
+            return .{ .po4_r9 = try b.decodeBitString(4, 4) };
         },
         2 => {
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po8-r9");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .po8_r9 = _val };
+            return .{ .po8_r9 = try b.decodeBitString(8, 8) };
         },
         3 => {
             b.setPath("PRS_Info_Prs_MutingInfo_r9.po16-r9");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(16, 16);
-            return .{ .po16_r9 = _val };
+            return .{ .po16_r9 = try b.decodeBitString(16, 16) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -36,36 +36,34 @@ pub const VisitedCellInfo_r12_VisitedCellId_r12 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn VisitedCellInfo_r12_VisitedCellId_r12VariantIndex(v: *const VisitedCellInfo_r12_VisitedCellId_r12) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cell_global_id_r12 => 0,
-        .pci_arfcn_r12 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const VisitedCellInfo_r12_VisitedCellId_r12) runtime.Error!void {
     b.setPath("VisitedCellInfo_r12_VisitedCellId_r12");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .cell_global_id_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("VisitedCellInfo_r12_VisitedCellId_r12.cellGlobalId-r12");
             try internal.encode_CellGlobalIdEUTRA(b, &payload.*);
             return;
         },
         .pci_arfcn_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("VisitedCellInfo_r12_VisitedCellId_r12.pci-arfcn-r12");
             try internal.encode_VisitedCellInfo_r12_VisitedCellId_r12_Pci_arfcn_r12(b, payload);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VisitedCellInfo_r12_Visited
     switch (idx) {
         0 => {
             b.setPath("VisitedCellInfo_r12_VisitedCellId_r12.cellGlobalId-r12");
-            var _val: root.CellGlobalIdEUTRA = undefined;
-            _val = try internal.decode_CellGlobalIdEUTRA(b);
+            const _val = try internal.decode_CellGlobalIdEUTRA(b);
             const _ptr = try b.create(root.CellGlobalIdEUTRA);
             _ptr.* = _val;
             return .{ .cell_global_id_r12 = _ptr };
         },
         1 => {
             b.setPath("VisitedCellInfo_r12_VisitedCellId_r12.pci-arfcn-r12");
-            var _val: root.VisitedCellInfo_r12_VisitedCellId_r12_Pci_arfcn_r12 = undefined;
-            _val = try internal.decode_VisitedCellInfo_r12_VisitedCellId_r12_Pci_arfcn_r12(b);
+            const _val = try internal.decode_VisitedCellInfo_r12_VisitedCellId_r12_Pci_arfcn_r12(b);
             const _ptr = try b.create(root.VisitedCellInfo_r12_VisitedCellId_r12_Pci_arfcn_r12);
             _ptr.* = _val;
             return .{ .pci_arfcn_r12 = _ptr };

@@ -5,20 +5,19 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PDCP_Config_T_Reordering = enum(i64) { ms0 = 0, ms1 = 1, ms2 = 2, ms4 = 3, ms5 = 4, ms8 = 5, ms10 = 6, ms15 = 7, ms20 = 8, ms30 = 9, ms40 = 10, ms50 = 11, ms60 = 12, ms80 = 13, ms100 = 14, ms120 = 15, ms140 = 16, ms160 = 17, ms180 = 18, ms200 = 19, ms220 = 20, ms240 = 21, ms260 = 22, ms280 = 23, ms300 = 24, ms500 = 25, ms750 = 26, ms1000 = 27, ms1250 = 28, ms1500 = 29, ms1750 = 30, ms2000 = 31, ms2250 = 32, ms2500 = 33, ms2750 = 34, ms3000 = 35, spare28 = 36, spare27 = 37, spare26 = 38, spare25 = 39, spare24 = 40, spare23 = 41, spare22 = 42, spare21 = 43, spare20 = 44, spare19 = 45, spare18 = 46, spare17 = 47, spare16 = 48, spare15 = 49, spare14 = 50, spare13 = 51, spare12 = 52, spare11 = 53, spare10 = 54, spare09 = 55, spare08 = 56, spare07 = 57, spare06 = 58, spare05 = 59, spare04 = 60, spare03 = 61, spare02 = 62, spare01 = 63, };
-pub const PDCP_Config_CipheringDisabled = enum(i64) { true = 0, };
-pub const PDCP_Config_SurvivalTimeStateSupport_r17 = enum(i64) { true = 0, };
-
 // PDCP_Config is a SEQUENCE type
 pub const PDCP_Config = struct {
+    pub const T_ReorderingEnum = enum(i64) { ms0 = 0, ms1 = 1, ms2 = 2, ms4 = 3, ms5 = 4, ms8 = 5, ms10 = 6, ms15 = 7, ms20 = 8, ms30 = 9, ms40 = 10, ms50 = 11, ms60 = 12, ms80 = 13, ms100 = 14, ms120 = 15, ms140 = 16, ms160 = 17, ms180 = 18, ms200 = 19, ms220 = 20, ms240 = 21, ms260 = 22, ms280 = 23, ms300 = 24, ms500 = 25, ms750 = 26, ms1000 = 27, ms1250 = 28, ms1500 = 29, ms1750 = 30, ms2000 = 31, ms2250 = 32, ms2500 = 33, ms2750 = 34, ms3000 = 35, spare28 = 36, spare27 = 37, spare26 = 38, spare25 = 39, spare24 = 40, spare23 = 41, spare22 = 42, spare21 = 43, spare20 = 44, spare19 = 45, spare18 = 46, spare17 = 47, spare16 = 48, spare15 = 49, spare14 = 50, spare13 = 51, spare12 = 52, spare11 = 53, spare10 = 54, spare09 = 55, spare08 = 56, spare07 = 57, spare06 = 58, spare05 = 59, spare04 = 60, spare03 = 61, spare02 = 62, spare01 = 63, };
+    pub const CipheringDisabledEnum = enum(i64) { true = 0, };
+    pub const SurvivalTimeStateSupport_r17Enum = enum(i64) { true = 0, };
     drb: ?root.PDCP_Config_Drb = null,
     more_than_one_rlc: ?root.PDCP_Config_MoreThanOneRLC = null,
-    t_reordering: ?PDCP_Config_T_Reordering = null,
-    ciphering_disabled: ?PDCP_Config_CipheringDisabled = null,
+    t_reordering: ?PDCP_Config.T_ReorderingEnum = null,
+    ciphering_disabled: ?PDCP_Config.CipheringDisabledEnum = null,
     discard_timer_ext_r16: ?root.SetupRelease = null,
     more_than_two_rlc_drb_r16: ?root.PDCP_Config_MoreThanTwoRLC_DRB_r16 = null,
     ethernet_header_compression_r16: ?root.SetupRelease = null,
-    survival_time_state_support_r17: ?PDCP_Config_SurvivalTimeStateSupport_r17 = null,
+    survival_time_state_support_r17: ?PDCP_Config.SurvivalTimeStateSupport_r17Enum = null,
     uplink_data_compression_r17: ?root.SetupRelease = null,
     discard_timer_ext2_r17: ?root.SetupRelease = null,
     initial_rx_deliv_r17: ?runtime.BitString = null,
@@ -51,10 +50,18 @@ pub const PDCP_Config = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -78,21 +85,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config) runtime.Error!void
     if (v.drb != null) {
         b.setPath("PDCP_Config.drb");
         if (v.drb) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDCP_Config_Drb(b, &val.*);
         }
     }
     if (v.more_than_one_rlc != null) {
         b.setPath("PDCP_Config.moreThanOneRLC");
         if (v.more_than_one_rlc) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDCP_Config_MoreThanOneRLC(b, &val.*);
         }
     }
     if (v.t_reordering != null) {
         b.setPath("PDCP_Config.t-Reordering");
         if (v.t_reordering) |*val| {
-            runtime.ignore(val);
             const _enum_int_376: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_376, 64);
         }
@@ -101,7 +105,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config) runtime.Error!void
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -109,8 +115,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config) runtime.Error!void
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -123,7 +127,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config) runtime.Error!void
             if (v.ciphering_disabled != null) {
                 group_payload_0.setPath("PDCP_Config.cipheringDisabled");
                 if (v.ciphering_disabled) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_377: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_377, 1);
                 }
@@ -147,21 +150,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config) runtime.Error!void
             if (v.discard_timer_ext_r16 != null) {
                 group_payload_1.setPath("PDCP_Config.discardTimerExt-r16");
                 if (v.discard_timer_ext_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.more_than_two_rlc_drb_r16 != null) {
                 group_payload_1.setPath("PDCP_Config.moreThanTwoRLC-DRB-r16");
                 if (v.more_than_two_rlc_drb_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_PDCP_Config_MoreThanTwoRLC_DRB_r16(group_payload_1, &val.*);
                 }
             }
             if (v.ethernet_header_compression_r16 != null) {
                 group_payload_1.setPath("PDCP_Config.ethernetHeaderCompression-r16");
                 if (v.ethernet_header_compression_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
@@ -185,7 +185,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config) runtime.Error!void
             if (v.survival_time_state_support_r17 != null) {
                 group_payload_2.setPath("PDCP_Config.survivalTimeStateSupport-r17");
                 if (v.survival_time_state_support_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_378: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_378, 1);
                 }
@@ -193,21 +192,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config) runtime.Error!void
             if (v.uplink_data_compression_r17 != null) {
                 group_payload_2.setPath("PDCP_Config.uplinkDataCompression-r17");
                 if (v.uplink_data_compression_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_2, &val.*);
                 }
             }
             if (v.discard_timer_ext2_r17 != null) {
                 group_payload_2.setPath("PDCP_Config.discardTimerExt2-r17");
                 if (v.discard_timer_ext2_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_2, &val.*);
                 }
             }
             if (v.initial_rx_deliv_r17 != null) {
                 group_payload_2.setPath("PDCP_Config.initialRX-DELIV-r17");
                 if (v.initial_rx_deliv_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_2.encodeBitString((val.*).data, 32, 32, 32);
                 }
             }
@@ -274,7 +270,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Config {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -359,5 +355,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Config {
 
 pub fn validateImpl(v: *const PDCP_Config) runtime.Error!void {
     _ = v;
-    return;
 }

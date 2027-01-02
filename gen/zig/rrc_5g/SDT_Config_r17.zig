@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SDT_Config_r17_Sdt_SRB2_Indication_r17 = enum(i64) { allowed = 0, };
-pub const SDT_Config_r17_Sdt_DRB_ContinueROHC_r17 = enum(i64) { cell = 0, rna = 1, };
-
 // SDT_Config_r17 is a SEQUENCE type
 pub const SDT_Config_r17 = struct {
+    pub const Sdt_SRB2_Indication_r17Enum = enum(i64) { allowed = 0, };
+    pub const Sdt_DRB_ContinueROHC_r17Enum = enum(i64) { cell = 0, rna = 1, };
     sdt_drb_list_r17: ?[]root.DRB_Identity = null,
-    sdt_srb2_indication_r17: ?SDT_Config_r17_Sdt_SRB2_Indication_r17 = null,
+    sdt_srb2_indication_r17: ?SDT_Config_r17.Sdt_SRB2_Indication_r17Enum = null,
     sdt_mac_phy_cg_config_r17: ?root.SetupRelease = null,
-    sdt_drb_continue_rohc_r17: ?SDT_Config_r17_Sdt_DRB_ContinueROHC_r17 = null,
+    sdt_drb_continue_rohc_r17: ?SDT_Config_r17.Sdt_DRB_ContinueROHC_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +39,18 @@ pub const SDT_Config_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,14 +65,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDT_Config_r17) runtime.Error!v
     if (v.sdt_drb_list_r17 != null) {
         b.setPath("SDT_Config_r17.sdt-DRB-List-r17");
         if (v.sdt_drb_list_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.DRB_Identity, val.*, 0, root.maxDRB, false, internal.encode_DRB_Identity);
         }
     }
     if (v.sdt_srb2_indication_r17 != null) {
         b.setPath("SDT_Config_r17.sdt-SRB2-Indication-r17");
         if (v.sdt_srb2_indication_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_42: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_42, 1);
         }
@@ -73,14 +78,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDT_Config_r17) runtime.Error!v
     if (v.sdt_mac_phy_cg_config_r17 != null) {
         b.setPath("SDT_Config_r17.sdt-MAC-PHY-CG-Config-r17");
         if (v.sdt_mac_phy_cg_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sdt_drb_continue_rohc_r17 != null) {
         b.setPath("SDT_Config_r17.sdt-DRB-ContinueROHC-r17");
         if (v.sdt_drb_continue_rohc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_43: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_43, 2);
         }
@@ -126,5 +129,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDT_Config_r17 {
 
 pub fn validateImpl(v: *const SDT_Config_r17) runtime.Error!void {
     _ = v;
-    return;
 }

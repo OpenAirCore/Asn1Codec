@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PhyLayerParameters_v1330_Cch_InterfMitigation_RefRecTypeA_r13 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1330_Cch_InterfMitigation_RefRecTypeB_r13 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_v1330 is a SEQUENCE type
 pub const PhyLayerParameters_v1330 = struct {
-    cch_interf_mitigation_ref_rec_type_a_r13: ?PhyLayerParameters_v1330_Cch_InterfMitigation_RefRecTypeA_r13 = null,
-    cch_interf_mitigation_ref_rec_type_b_r13: ?PhyLayerParameters_v1330_Cch_InterfMitigation_RefRecTypeB_r13 = null,
+    pub const Cch_InterfMitigation_RefRecTypeA_r13Enum = enum(i64) { supported = 0, };
+    pub const Cch_InterfMitigation_RefRecTypeB_r13Enum = enum(i64) { supported = 0, };
+    cch_interf_mitigation_ref_rec_type_a_r13: ?PhyLayerParameters_v1330.Cch_InterfMitigation_RefRecTypeA_r13Enum = null,
+    cch_interf_mitigation_ref_rec_type_b_r13: ?PhyLayerParameters_v1330.Cch_InterfMitigation_RefRecTypeB_r13Enum = null,
     cch_interf_mitigation_max_num_c_cs_r13: ?i64 = null,
     crs_interf_mitigation_tm1to_tm9_r13: ?i64 = null,
 
@@ -40,10 +38,18 @@ pub const PhyLayerParameters_v1330 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1330) runti
     if (v.cch_interf_mitigation_ref_rec_type_a_r13 != null) {
         b.setPath("PhyLayerParameters_v1330.cch-InterfMitigation-RefRecTypeA-r13");
         if (v.cch_interf_mitigation_ref_rec_type_a_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_785: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_785, 1);
         }
@@ -66,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1330) runti
     if (v.cch_interf_mitigation_ref_rec_type_b_r13 != null) {
         b.setPath("PhyLayerParameters_v1330.cch-InterfMitigation-RefRecTypeB-r13");
         if (v.cch_interf_mitigation_ref_rec_type_b_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_786: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_786, 1);
         }
@@ -74,15 +78,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1330) runti
     if (v.cch_interf_mitigation_max_num_c_cs_r13 != null) {
         b.setPath("PhyLayerParameters_v1330.cch-InterfMitigation-MaxNumCCs-r13");
         if (v.cch_interf_mitigation_max_num_c_cs_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 32);
+            try b.encodeConstrainedInt(val.*, 1, 32);
         }
     }
     if (v.crs_interf_mitigation_tm1to_tm9_r13 != null) {
         b.setPath("PhyLayerParameters_v1330.crs-InterfMitigationTM1toTM9-r13");
         if (v.crs_interf_mitigation_tm1to_tm9_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 32);
+            try b.encodeConstrainedInt(val.*, 1, 32);
         }
     }
 }
@@ -126,5 +128,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1330 {
 
 pub fn validateImpl(v: *const PhyLayerParameters_v1330) runtime.Error!void {
     _ = v;
-    return;
 }

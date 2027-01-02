@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RF_Parameters_v1250_FreqBandPriorityAdjustment_r12 = enum(i64) { supported = 0, };
-
 // RF_Parameters_v1250 is a SEQUENCE type
 pub const RF_Parameters_v1250 = struct {
+    pub const FreqBandPriorityAdjustment_r12Enum = enum(i64) { supported = 0, };
     supported_band_list_eutra_v1250: ?root.SupportedBandListEUTRA_v1250 = null,
     supported_band_combination_v1250: ?root.SupportedBandCombination_v1250 = null,
     supported_band_combination_add_v1250: ?root.SupportedBandCombinationAdd_v1250 = null,
-    freq_band_priority_adjustment_r12: ?RF_Parameters_v1250_FreqBandPriorityAdjustment_r12 = null,
+    freq_band_priority_adjustment_r12: ?RF_Parameters_v1250.FreqBandPriorityAdjustment_r12Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const RF_Parameters_v1250 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,28 +64,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters_v1250) runtime.Er
     if (v.supported_band_list_eutra_v1250 != null) {
         b.setPath("RF_Parameters_v1250.supportedBandListEUTRA-v1250");
         if (v.supported_band_list_eutra_v1250) |*val| {
-            runtime.ignore(val);
             try internal.encode_SupportedBandListEUTRA_v1250(b, &val.*);
         }
     }
     if (v.supported_band_combination_v1250 != null) {
         b.setPath("RF_Parameters_v1250.supportedBandCombination-v1250");
         if (v.supported_band_combination_v1250) |*val| {
-            runtime.ignore(val);
             try internal.encode_SupportedBandCombination_v1250(b, &val.*);
         }
     }
     if (v.supported_band_combination_add_v1250 != null) {
         b.setPath("RF_Parameters_v1250.supportedBandCombinationAdd-v1250");
         if (v.supported_band_combination_add_v1250) |*val| {
-            runtime.ignore(val);
             try internal.encode_SupportedBandCombinationAdd_v1250(b, &val.*);
         }
     }
     if (v.freq_band_priority_adjustment_r12 != null) {
         b.setPath("RF_Parameters_v1250.freqBandPriorityAdjustment-r12");
         if (v.freq_band_priority_adjustment_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_852: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_852, 1);
         }
@@ -124,5 +127,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RF_Parameters_v1250 {
 
 pub fn validateImpl(v: *const RF_Parameters_v1250) runtime.Error!void {
     _ = v;
-    return;
 }

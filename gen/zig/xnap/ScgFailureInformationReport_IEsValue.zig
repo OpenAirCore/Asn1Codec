@@ -8,12 +8,12 @@ const internal = @import("_internal.zig");
 // ScgFailureInformationReport_IEsValue is a CHOICE type for ScgFailureInformationReport_IEs values
 pub const ScgFailureInformationReport_IEsValue = union(enum) {
     none: void,
-    ng_ra_nnode_ue_xn_apid: *root.NG_RANnodeUEXnAPID,
+    ng_ra_nnode_ue_xn_apid: root.NG_RANnodeUEXnAPID,
     global_ng_ran_cell_id: *root.GlobalNG_RANCell_ID,
-    scg_failure_report_container: *root.SCGFailureReportContainer,
-    sn_mobility_information: *root.SNMobilityInformation,
+    scg_failure_report_container: root.SCGFailureReportContainer,
+    sn_mobility_information: root.SNMobilityInformation,
     cpac_configuration: *root.CPACConfiguration,
-    time_scg_failure: *root.TimeSCG_Failure,
+    time_scg_failure: root.TimeSCG_Failure,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +40,18 @@ pub const ScgFailureInformationReport_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,22 +72,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ScgFailureInformationReport_IEs
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .global_ng_ran_cell_id => |payload| {
             try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .scg_failure_report_container => |payload| {
-            try internal.encode_SCGFailureReportContainer(b, payload);
+            try internal.encode_SCGFailureReportContainer(b, &payload);
         },
         .sn_mobility_information => |payload| {
-            try internal.encode_SNMobilityInformation(b, payload);
+            try internal.encode_SNMobilityInformation(b, &payload);
         },
         .cpac_configuration => |payload| {
             try internal.encode_CPACConfiguration(b, payload);
         },
         .time_scg_failure => |payload| {
-            try internal.encode_TimeSCG_Failure(b, payload);
+            try internal.encode_TimeSCG_Failure(b, &payload);
         },
     }
 }
@@ -91,52 +99,26 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ScgFailureInformationReport
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            return .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            return .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GlobalNG_RANCell_ID = undefined;
-            val_tmp = try internal.decode_GlobalNG_RANCell_ID(b);
             const ptr = try b.create(root.GlobalNG_RANCell_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalNG_RANCell_ID(b);
             return .{ .global_ng_ran_cell_id = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SCGFailureReportContainer = undefined;
-            val_tmp = try internal.decode_SCGFailureReportContainer(b);
-            const ptr = try b.create(root.SCGFailureReportContainer);
-            ptr.* = val_tmp;
-            return .{ .scg_failure_report_container = ptr };
+            return .{ .scg_failure_report_container = try internal.decode_SCGFailureReportContainer(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SNMobilityInformation = undefined;
-            val_tmp = try internal.decode_SNMobilityInformation(b);
-            const ptr = try b.create(root.SNMobilityInformation);
-            ptr.* = val_tmp;
-            return .{ .sn_mobility_information = ptr };
+            return .{ .sn_mobility_information = try internal.decode_SNMobilityInformation(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CPACConfiguration = undefined;
-            val_tmp = try internal.decode_CPACConfiguration(b);
             const ptr = try b.create(root.CPACConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CPACConfiguration(b);
             return .{ .cpac_configuration = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TimeSCG_Failure = undefined;
-            val_tmp = try internal.decode_TimeSCG_Failure(b);
-            const ptr = try b.create(root.TimeSCG_Failure);
-            ptr.* = val_tmp;
-            return .{ .time_scg_failure = ptr };
+            return .{ .time_scg_failure = try internal.decode_TimeSCG_Failure(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

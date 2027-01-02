@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CauseRadioNetwork is an ENUMERATED type
 pub const CauseRadioNetwork = enum(i64) {
@@ -75,21 +73,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseRadioNetwork {
         const _raw = std.math.add(i64, 11, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 10);
-    return switch (_raw) {
-        0 => .unspecified,
-        1 => .rl_failure_rlc,
-        2 => .unknown_or_already_allocated_gnb_cu_ue_f1ap_id,
-        3 => .unknown_or_already_allocated_gnb_du_ue_f1ap_id,
-        4 => .unknown_or_inconsistent_pair_of_ue_f1ap_id,
-        5 => .interaction_with_other_procedure,
-        6 => .not_supported_qci_value,
-        7 => .action_desirable_for_radio_reasons,
-        8 => .no_radio_resources_available,
-        9 => .procedure_cancelled,
-        10 => .normal_release,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 10));
 }
 
 pub fn validateImpl(v: *const CauseRadioNetwork) runtime.Error!void { _ = v; }

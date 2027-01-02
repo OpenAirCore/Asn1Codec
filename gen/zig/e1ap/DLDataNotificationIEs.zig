@@ -37,10 +37,18 @@ pub const DLDataNotificationIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const DLDataNotificationIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDataNotificationIEs) runtime.Error!void {
     b.setPath("DLDataNotificationIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDataNotificationIEs) runtime.
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_CP_UE_E1AP_ID(child, payload);
+            try internal.encode_GNB_CU_CP_UE_E1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDataNotificationIEs) runtime.
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_UP_UE_E1AP_ID(child, payload);
+            try internal.encode_GNB_CU_UP_UE_E1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDataNotificationIEs) runtime.
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PPI(child, payload);
+            try internal.encode_PPI(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDataNotificationIEs) runtime.
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDU_Session_To_Notify_List(child, payload);
+            try internal.encode_PDU_Session_To_Notify_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDataNotificationIEs) runtime.
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SDT_data_size_threshold_Crossed(child, payload);
+            try internal.encode_SDT_data_size_threshold_Crossed(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -121,7 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLDataNotificationIEs {
     var v: DLDataNotificationIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_gNB_CU_CP_UE_E1AP_ID => {
             b.setPath("DLDataNotificationIEs.value.GNB_CU_CP_UE_E1AP_ID");
@@ -129,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLDataNotificationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_CP_UE_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_CP_UE_E1AP_ID(child);
-            const ptr = try b.create(root.GNB_CU_CP_UE_E1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_cp_ue_e1_ap_id = ptr };
+            v.value = .{ .gnb_cu_cp_ue_e1_ap_id = try internal.decode_GNB_CU_CP_UE_E1AP_ID(child) };
         },
         root.ProtocolIEID_id_gNB_CU_UP_UE_E1AP_ID => {
             b.setPath("DLDataNotificationIEs.value.GNB_CU_UP_UE_E1AP_ID");
@@ -141,11 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLDataNotificationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_UP_UE_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UP_UE_E1AP_ID(child);
-            const ptr = try b.create(root.GNB_CU_UP_UE_E1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_up_ue_e1_ap_id = ptr };
+            v.value = .{ .gnb_cu_up_ue_e1_ap_id = try internal.decode_GNB_CU_UP_UE_E1AP_ID(child) };
         },
         root.ProtocolIEID_id_PPI => {
             b.setPath("DLDataNotificationIEs.value.PPI");
@@ -153,11 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLDataNotificationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PPI = undefined;
-            val_tmp = try internal.decode_PPI(child);
-            const ptr = try b.create(root.PPI);
-            ptr.* = val_tmp;
-            v.value = .{ .ppi = ptr };
+            v.value = .{ .ppi = try internal.decode_PPI(child) };
         },
         root.ProtocolIEID_id_PDU_Session_To_Notify_List => {
             b.setPath("DLDataNotificationIEs.value.PDU_Session_To_Notify_List");
@@ -165,11 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLDataNotificationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDU_Session_To_Notify_List = undefined;
-            val_tmp = try internal.decode_PDU_Session_To_Notify_List(child);
-            const ptr = try b.create(root.PDU_Session_To_Notify_List);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_session_to_notify_list = ptr };
+            v.value = .{ .pdu_session_to_notify_list = try internal.decode_PDU_Session_To_Notify_List(child) };
         },
         root.ProtocolIEID_id_MT_SDT_Information => {
             b.setPath("DLDataNotificationIEs.value.MT_SDT_Information");
@@ -177,10 +169,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLDataNotificationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MT_SDT_Information = undefined;
-            val_tmp = try internal.decode_MT_SDT_Information(child);
             const ptr = try b.create(root.MT_SDT_Information);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MT_SDT_Information(child);
             v.value = .{ .mt_sdt_information = ptr };
         },
         root.ProtocolIEID_id_SDT_data_size_threshold_Crossed => {
@@ -189,11 +179,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLDataNotificationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SDT_data_size_threshold_Crossed = undefined;
-            val_tmp = try internal.decode_SDT_data_size_threshold_Crossed(child);
-            const ptr = try b.create(root.SDT_data_size_threshold_Crossed);
-            ptr.* = val_tmp;
-            v.value = .{ .sdt_data_size_threshold_crossed = ptr };
+            v.value = .{ .sdt_data_size_threshold_crossed = try internal.decode_SDT_data_size_threshold_Crossed(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -207,7 +193,7 @@ pub fn validateImpl(v: *const DLDataNotificationIEs) runtime.Error!void {
         root.ProtocolIEID_id_gNB_CU_CP_UE_E1AP_ID => {
             switch (v.value) {
                 .gnb_cu_cp_ue_e1_ap_id => |payload| {
-                    internal.validate_GNB_CU_CP_UE_E1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_CP_UE_E1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -217,7 +203,7 @@ pub fn validateImpl(v: *const DLDataNotificationIEs) runtime.Error!void {
         root.ProtocolIEID_id_gNB_CU_UP_UE_E1AP_ID => {
             switch (v.value) {
                 .gnb_cu_up_ue_e1_ap_id => |payload| {
-                    internal.validate_GNB_CU_UP_UE_E1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_UP_UE_E1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -227,7 +213,7 @@ pub fn validateImpl(v: *const DLDataNotificationIEs) runtime.Error!void {
         root.ProtocolIEID_id_PPI => {
             switch (v.value) {
                 .ppi => |payload| {
-                    internal.validate_PPI(payload) catch return error.ConstraintViolation;
+                    internal.validate_PPI(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -237,7 +223,7 @@ pub fn validateImpl(v: *const DLDataNotificationIEs) runtime.Error!void {
         root.ProtocolIEID_id_PDU_Session_To_Notify_List => {
             switch (v.value) {
                 .pdu_session_to_notify_list => |payload| {
-                    internal.validate_PDU_Session_To_Notify_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDU_Session_To_Notify_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -257,7 +243,7 @@ pub fn validateImpl(v: *const DLDataNotificationIEs) runtime.Error!void {
         root.ProtocolIEID_id_SDT_data_size_threshold_Crossed => {
             switch (v.value) {
                 .sdt_data_size_threshold_crossed => |payload| {
-                    internal.validate_SDT_data_size_threshold_Crossed(payload) catch return error.ConstraintViolation;
+                    internal.validate_SDT_data_size_threshold_Crossed(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

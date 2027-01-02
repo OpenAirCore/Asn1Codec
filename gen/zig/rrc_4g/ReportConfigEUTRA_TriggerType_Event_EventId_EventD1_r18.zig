@@ -39,10 +39,18 @@ pub const ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,9 +59,9 @@ pub const ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18) runtime.Error!void {
     b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18");
     b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18.distanceThreshFromReference1-r18");
-    try b.encodeConstrainedInt(@as(i64, v.distance_thresh_from_reference1_r18), 0, 65535);
+    try b.encodeConstrainedInt(v.distance_thresh_from_reference1_r18, 0, 65535);
     b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18.distanceThreshFromReference2-r18");
-    try b.encodeConstrainedInt(@as(i64, v.distance_thresh_from_reference2_r18), 0, 65535);
+    try b.encodeConstrainedInt(v.distance_thresh_from_reference2_r18, 0, 65535);
     b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18.referenceLocation1-r18");
     try internal.encode_ReferenceLocation_r18(b, &v.reference_location1_r18);
     b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18.referenceLocation2-r18");
@@ -87,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
 
 pub fn validateImpl(v: *const ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18) runtime.Error!void {
     _ = v;
-    return;
 }

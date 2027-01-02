@@ -36,36 +36,34 @@ pub const CSI_ResourceConfig_Csi_RS_ResourceSetList = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CSI_ResourceConfig_Csi_RS_ResourceSetListVariantIndex(v: *const CSI_ResourceConfig_Csi_RS_ResourceSetList) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .nzp_csi_rs_ssb => 0,
-        .csi_im_resource_set_list => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ResourceConfig_Csi_RS_ResourceSetList) runtime.Error!void {
     b.setPath("CSI_ResourceConfig_Csi_RS_ResourceSetList");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .nzp_csi_rs_ssb => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("CSI_ResourceConfig_Csi_RS_ResourceSetList.nzp-CSI-RS-SSB");
             try internal.encode_CSI_ResourceConfig_Csi_RS_ResourceSetList_Nzp_CSI_RS_SSB(b, payload);
             return;
         },
         .csi_im_resource_set_list => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("CSI_ResourceConfig_Csi_RS_ResourceSetList.csi-IM-ResourceSetList");
             try runtime.encodeList(b, root.CSI_IM_ResourceSetId, payload, 1, 16, false, internal.encode_CSI_IM_ResourceSetId);
@@ -82,8 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ResourceConfig_Csi_RS_R
     switch (idx) {
         0 => {
             b.setPath("CSI_ResourceConfig_Csi_RS_ResourceSetList.nzp-CSI-RS-SSB");
-            var _val: root.CSI_ResourceConfig_Csi_RS_ResourceSetList_Nzp_CSI_RS_SSB = undefined;
-            _val = try internal.decode_CSI_ResourceConfig_Csi_RS_ResourceSetList_Nzp_CSI_RS_SSB(b);
+            const _val = try internal.decode_CSI_ResourceConfig_Csi_RS_ResourceSetList_Nzp_CSI_RS_SSB(b);
             const _ptr = try b.create(root.CSI_ResourceConfig_Csi_RS_ResourceSetList_Nzp_CSI_RS_SSB);
             _ptr.* = _val;
             return .{ .nzp_csi_rs_ssb = _ptr };

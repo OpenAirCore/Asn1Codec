@@ -25,7 +25,11 @@ func TestGenerateZigSimpleTypes(t *testing.T) {
 	assertContains(t, files["root.zig"], "pub const Count = _m0.Count")
 	assertContains(t, files["_internal.zig"], "pub const encode_Count = _m0.encodeImpl")
 	assertContains(t, files["root.zig"], "pub const maxN = @import(\"zzz_constants.zig\").maxN")
-	assertContains(t, files["root.zig"], "pub const codec = @import(\"_internal.zig\");")
+	assertContains(t, files["root.zig"], "pub const codec = @import(\"codec.zig\");")
+	assertContains(t, files["codec.zig"], "pub const encodeCount = _internal.encode_Count;")
+	assertContains(t, files["codec.zig"], "pub const decodeCount = _internal.decode_Count;")
+	assertContains(t, files["codec.zig"], "pub const Count = struct {")
+	assertContains(t, files["codec.zig"], "pub fn encodeAlloc(value: *const root.Count")
 	assertContains(t, files["Count.zig"], "pub const Count = i64;")
 	assertContains(t, files["Count.zig"], "try b.encodeConstrainedInt(v.*, 0, 255);")
 	assertContains(t, files["Active.zig"], "pub const Active = bool;")
@@ -104,7 +108,8 @@ func TestGenerateZigEnumAndHighLevelMethods(t *testing.T) {
 	assertContains(t, files["Color.zig"], "red = 0,")
 	assertContains(t, files["zzz_constants.zig"], "pub const ColorRed: @import(\"Color.zig\").Color = .red;")
 	assertContains(t, files["Msg.zig"], "pub fn encodeInto(")
-	assertContains(t, files["Msg.zig"], "pub fn decodeOwnedWithArena(")
+	assertContains(t, files["Msg.zig"], "pub fn decodeWithArena(")
+	assertContains(t, files["Msg.zig"], "pub fn decodeWithAllocator(")
 	assertContains(t, files["Msg.zig"], "pub fn decodeInto(")
 }
 

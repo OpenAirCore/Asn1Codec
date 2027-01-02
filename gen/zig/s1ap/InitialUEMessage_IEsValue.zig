@@ -8,30 +8,30 @@ const internal = @import("_internal.zig");
 // InitialUEMessage_IEsValue is a CHOICE type for InitialUEMessage_IEs values
 pub const InitialUEMessage_IEsValue = union(enum) {
     none: void,
-    enb_ue_s1_ap_id: *root.ENB_UE_S1AP_ID,
-    nas_pdu: *root.NAS_PDU,
+    enb_ue_s1_ap_id: root.ENB_UE_S1AP_ID,
+    nas_pdu: root.NAS_PDU,
     tai: *root.TAI,
     eutran_cgi: *root.EUTRAN_CGI,
-    rrc_establishment_cause: *root.RRC_Establishment_Cause,
+    rrc_establishment_cause: root.RRC_Establishment_Cause,
     s_tmsi: *root.S_TMSI,
-    csg_id: *root.CSG_Id,
+    csg_id: root.CSG_Id,
     gummei: *root.GUMMEI,
-    cell_access_mode: *root.CellAccessMode,
-    transport_layer_address: *root.TransportLayerAddress,
-    relay_node_indicator: *root.RelayNode_Indicator,
-    gummei_type: *root.GUMMEIType,
+    cell_access_mode: root.CellAccessMode,
+    transport_layer_address: root.TransportLayerAddress,
+    relay_node_indicator: root.RelayNode_Indicator,
+    gummei_type: root.GUMMEIType,
     tunnel_information: *root.TunnelInformation,
-    lhn_id: *root.LHN_ID,
-    mme_group_id: *root.MME_Group_ID,
-    ue_usage_type: *root.UE_Usage_Type,
-    ce_mode_b_support_indicator: *root.CE_mode_B_SupportIndicator,
-    dcn_id: *root.DCN_ID,
-    coverage_level: *root.Coverage_Level,
-    ue_application_layer_measurement_capability: *root.UE_Application_Layer_Measurement_Capability,
-    edt_session: *root.EDT_Session,
-    iab_node_indication: *root.IAB_Node_Indication,
+    lhn_id: root.LHN_ID,
+    mme_group_id: root.MME_Group_ID,
+    ue_usage_type: root.UE_Usage_Type,
+    ce_mode_b_support_indicator: root.CE_mode_B_SupportIndicator,
+    dcn_id: root.DCN_ID,
+    coverage_level: root.Coverage_Level,
+    ue_application_layer_measurement_capability: root.UE_Application_Layer_Measurement_Capability,
+    edt_session: root.EDT_Session,
+    iab_node_indication: root.IAB_Node_Indication,
     lte_ntn_tai_information: *root.LTE_NTN_TAI_Information,
-    coarse_ue_location_requested: *root.CoarseUELocationRequested,
+    coarse_ue_location_requested: root.CoarseUELocationRequested,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -58,10 +58,18 @@ pub const InitialUEMessage_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -100,10 +108,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEsValue) runt
     switch (v.*) {
         .none => {},
         .enb_ue_s1_ap_id => |payload| {
-            try internal.encode_ENB_UE_S1AP_ID(b, payload);
+            try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .nas_pdu => |payload| {
-            try internal.encode_NAS_PDU(b, payload);
+            try internal.encode_NAS_PDU(b, &payload);
         },
         .tai => |payload| {
             try internal.encode_TAI(b, payload);
@@ -112,64 +120,64 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEsValue) runt
             try internal.encode_EUTRAN_CGI(b, payload);
         },
         .rrc_establishment_cause => |payload| {
-            try internal.encode_RRC_Establishment_Cause(b, payload);
+            try internal.encode_RRC_Establishment_Cause(b, &payload);
         },
         .s_tmsi => |payload| {
             try internal.encode_S_TMSI(b, payload);
         },
         .csg_id => |payload| {
-            try internal.encode_CSG_Id(b, payload);
+            try internal.encode_CSG_Id(b, &payload);
         },
         .gummei => |payload| {
             try internal.encode_GUMMEI(b, payload);
         },
         .cell_access_mode => |payload| {
-            try internal.encode_CellAccessMode(b, payload);
+            try internal.encode_CellAccessMode(b, &payload);
         },
         .transport_layer_address => |payload| {
-            try internal.encode_TransportLayerAddress(b, payload);
+            try internal.encode_TransportLayerAddress(b, &payload);
         },
         .relay_node_indicator => |payload| {
-            try internal.encode_RelayNode_Indicator(b, payload);
+            try internal.encode_RelayNode_Indicator(b, &payload);
         },
         .gummei_type => |payload| {
-            try internal.encode_GUMMEIType(b, payload);
+            try internal.encode_GUMMEIType(b, &payload);
         },
         .tunnel_information => |payload| {
             try internal.encode_TunnelInformation(b, payload);
         },
         .lhn_id => |payload| {
-            try internal.encode_LHN_ID(b, payload);
+            try internal.encode_LHN_ID(b, &payload);
         },
         .mme_group_id => |payload| {
-            try internal.encode_MME_Group_ID(b, payload);
+            try internal.encode_MME_Group_ID(b, &payload);
         },
         .ue_usage_type => |payload| {
-            try internal.encode_UE_Usage_Type(b, payload);
+            try internal.encode_UE_Usage_Type(b, &payload);
         },
         .ce_mode_b_support_indicator => |payload| {
-            try internal.encode_CE_mode_B_SupportIndicator(b, payload);
+            try internal.encode_CE_mode_B_SupportIndicator(b, &payload);
         },
         .dcn_id => |payload| {
-            try internal.encode_DCN_ID(b, payload);
+            try internal.encode_DCN_ID(b, &payload);
         },
         .coverage_level => |payload| {
-            try internal.encode_Coverage_Level(b, payload);
+            try internal.encode_Coverage_Level(b, &payload);
         },
         .ue_application_layer_measurement_capability => |payload| {
-            try internal.encode_UE_Application_Layer_Measurement_Capability(b, payload);
+            try internal.encode_UE_Application_Layer_Measurement_Capability(b, &payload);
         },
         .edt_session => |payload| {
-            try internal.encode_EDT_Session(b, payload);
+            try internal.encode_EDT_Session(b, &payload);
         },
         .iab_node_indication => |payload| {
-            try internal.encode_IAB_Node_Indication(b, payload);
+            try internal.encode_IAB_Node_Indication(b, &payload);
         },
         .lte_ntn_tai_information => |payload| {
             try internal.encode_LTE_NTN_TAI_Information(b, payload);
         },
         .coarse_ue_location_requested => |payload| {
-            try internal.encode_CoarseUELocationRequested(b, payload);
+            try internal.encode_CoarseUELocationRequested(b, &payload);
         },
     }
 }
@@ -181,196 +189,88 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
     const idx = try b.decodeEnumerated(24);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(b);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .enb_ue_s1_ap_id = ptr };
+            return .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NAS_PDU = undefined;
-            val_tmp = try internal.decode_NAS_PDU(b);
-            const ptr = try b.create(root.NAS_PDU);
-            ptr.* = val_tmp;
-            return .{ .nas_pdu = ptr };
+            return .{ .nas_pdu = try internal.decode_NAS_PDU(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TAI = undefined;
-            val_tmp = try internal.decode_TAI(b);
             const ptr = try b.create(root.TAI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TAI(b);
             return .{ .tai = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EUTRAN_CGI = undefined;
-            val_tmp = try internal.decode_EUTRAN_CGI(b);
             const ptr = try b.create(root.EUTRAN_CGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EUTRAN_CGI(b);
             return .{ .eutran_cgi = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRC_Establishment_Cause = undefined;
-            val_tmp = try internal.decode_RRC_Establishment_Cause(b);
-            const ptr = try b.create(root.RRC_Establishment_Cause);
-            ptr.* = val_tmp;
-            return .{ .rrc_establishment_cause = ptr };
+            return .{ .rrc_establishment_cause = try internal.decode_RRC_Establishment_Cause(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.S_TMSI = undefined;
-            val_tmp = try internal.decode_S_TMSI(b);
             const ptr = try b.create(root.S_TMSI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_S_TMSI(b);
             return .{ .s_tmsi = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CSG_Id = undefined;
-            val_tmp = try internal.decode_CSG_Id(b);
-            const ptr = try b.create(root.CSG_Id);
-            ptr.* = val_tmp;
-            return .{ .csg_id = ptr };
+            return .{ .csg_id = try internal.decode_CSG_Id(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GUMMEI = undefined;
-            val_tmp = try internal.decode_GUMMEI(b);
             const ptr = try b.create(root.GUMMEI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GUMMEI(b);
             return .{ .gummei = ptr };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CellAccessMode = undefined;
-            val_tmp = try internal.decode_CellAccessMode(b);
-            const ptr = try b.create(root.CellAccessMode);
-            ptr.* = val_tmp;
-            return .{ .cell_access_mode = ptr };
+            return .{ .cell_access_mode = try internal.decode_CellAccessMode(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(b);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            return .{ .transport_layer_address = ptr };
+            return .{ .transport_layer_address = try internal.decode_TransportLayerAddress(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RelayNode_Indicator = undefined;
-            val_tmp = try internal.decode_RelayNode_Indicator(b);
-            const ptr = try b.create(root.RelayNode_Indicator);
-            ptr.* = val_tmp;
-            return .{ .relay_node_indicator = ptr };
+            return .{ .relay_node_indicator = try internal.decode_RelayNode_Indicator(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GUMMEIType = undefined;
-            val_tmp = try internal.decode_GUMMEIType(b);
-            const ptr = try b.create(root.GUMMEIType);
-            ptr.* = val_tmp;
-            return .{ .gummei_type = ptr };
+            return .{ .gummei_type = try internal.decode_GUMMEIType(b) };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TunnelInformation = undefined;
-            val_tmp = try internal.decode_TunnelInformation(b);
             const ptr = try b.create(root.TunnelInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TunnelInformation(b);
             return .{ .tunnel_information = ptr };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LHN_ID = undefined;
-            val_tmp = try internal.decode_LHN_ID(b);
-            const ptr = try b.create(root.LHN_ID);
-            ptr.* = val_tmp;
-            return .{ .lhn_id = ptr };
+            return .{ .lhn_id = try internal.decode_LHN_ID(b) };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MME_Group_ID = undefined;
-            val_tmp = try internal.decode_MME_Group_ID(b);
-            const ptr = try b.create(root.MME_Group_ID);
-            ptr.* = val_tmp;
-            return .{ .mme_group_id = ptr };
+            return .{ .mme_group_id = try internal.decode_MME_Group_ID(b) };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_Usage_Type = undefined;
-            val_tmp = try internal.decode_UE_Usage_Type(b);
-            const ptr = try b.create(root.UE_Usage_Type);
-            ptr.* = val_tmp;
-            return .{ .ue_usage_type = ptr };
+            return .{ .ue_usage_type = try internal.decode_UE_Usage_Type(b) };
         },
         16 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CE_mode_B_SupportIndicator = undefined;
-            val_tmp = try internal.decode_CE_mode_B_SupportIndicator(b);
-            const ptr = try b.create(root.CE_mode_B_SupportIndicator);
-            ptr.* = val_tmp;
-            return .{ .ce_mode_b_support_indicator = ptr };
+            return .{ .ce_mode_b_support_indicator = try internal.decode_CE_mode_B_SupportIndicator(b) };
         },
         17 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DCN_ID = undefined;
-            val_tmp = try internal.decode_DCN_ID(b);
-            const ptr = try b.create(root.DCN_ID);
-            ptr.* = val_tmp;
-            return .{ .dcn_id = ptr };
+            return .{ .dcn_id = try internal.decode_DCN_ID(b) };
         },
         18 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Coverage_Level = undefined;
-            val_tmp = try internal.decode_Coverage_Level(b);
-            const ptr = try b.create(root.Coverage_Level);
-            ptr.* = val_tmp;
-            return .{ .coverage_level = ptr };
+            return .{ .coverage_level = try internal.decode_Coverage_Level(b) };
         },
         19 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_Application_Layer_Measurement_Capability = undefined;
-            val_tmp = try internal.decode_UE_Application_Layer_Measurement_Capability(b);
-            const ptr = try b.create(root.UE_Application_Layer_Measurement_Capability);
-            ptr.* = val_tmp;
-            return .{ .ue_application_layer_measurement_capability = ptr };
+            return .{ .ue_application_layer_measurement_capability = try internal.decode_UE_Application_Layer_Measurement_Capability(b) };
         },
         20 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EDT_Session = undefined;
-            val_tmp = try internal.decode_EDT_Session(b);
-            const ptr = try b.create(root.EDT_Session);
-            ptr.* = val_tmp;
-            return .{ .edt_session = ptr };
+            return .{ .edt_session = try internal.decode_EDT_Session(b) };
         },
         21 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IAB_Node_Indication = undefined;
-            val_tmp = try internal.decode_IAB_Node_Indication(b);
-            const ptr = try b.create(root.IAB_Node_Indication);
-            ptr.* = val_tmp;
-            return .{ .iab_node_indication = ptr };
+            return .{ .iab_node_indication = try internal.decode_IAB_Node_Indication(b) };
         },
         22 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTE_NTN_TAI_Information = undefined;
-            val_tmp = try internal.decode_LTE_NTN_TAI_Information(b);
             const ptr = try b.create(root.LTE_NTN_TAI_Information);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTE_NTN_TAI_Information(b);
             return .{ .lte_ntn_tai_information = ptr };
         },
         23 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CoarseUELocationRequested = undefined;
-            val_tmp = try internal.decode_CoarseUELocationRequested(b);
-            const ptr = try b.create(root.CoarseUELocationRequested);
-            ptr.* = val_tmp;
-            return .{ .coarse_ue_location_requested = ptr };
+            return .{ .coarse_ue_location_requested = try internal.decode_CoarseUELocationRequested(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

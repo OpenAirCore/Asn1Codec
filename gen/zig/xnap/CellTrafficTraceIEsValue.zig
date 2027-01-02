@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // CellTrafficTraceIEsValue is a CHOICE type for CellTrafficTraceIEs values
 pub const CellTrafficTraceIEsValue = union(enum) {
     none: void,
-    ng_ra_nnode_ue_xn_apid: *root.NG_RANnodeUEXnAPID,
-    ng_ran_trace_id: *root.NG_RANTraceID,
-    transport_layer_address: *root.TransportLayerAddress,
-    privacy_indicator: *root.PrivacyIndicator,
+    ng_ra_nnode_ue_xn_apid: root.NG_RANnodeUEXnAPID,
+    ng_ran_trace_id: root.NG_RANTraceID,
+    transport_layer_address: root.TransportLayerAddress,
+    privacy_indicator: root.PrivacyIndicator,
     ur_iaddress: *root.URIaddress,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +39,18 @@ pub const CellTrafficTraceIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,16 +70,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellTrafficTraceIEsValue) runti
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .ng_ran_trace_id => |payload| {
-            try internal.encode_NG_RANTraceID(b, payload);
+            try internal.encode_NG_RANTraceID(b, &payload);
         },
         .transport_layer_address => |payload| {
-            try internal.encode_TransportLayerAddress(b, payload);
+            try internal.encode_TransportLayerAddress(b, &payload);
         },
         .privacy_indicator => |payload| {
-            try internal.encode_PrivacyIndicator(b, payload);
+            try internal.encode_PrivacyIndicator(b, &payload);
         },
         .ur_iaddress => |payload| {
             try internal.encode_URIaddress(b, payload);
@@ -86,43 +94,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellTrafficTraceIEsValue {
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            return .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            return .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANTraceID = undefined;
-            val_tmp = try internal.decode_NG_RANTraceID(b);
-            const ptr = try b.create(root.NG_RANTraceID);
-            ptr.* = val_tmp;
-            return .{ .ng_ran_trace_id = ptr };
+            return .{ .ng_ran_trace_id = try internal.decode_NG_RANTraceID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(b);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            return .{ .transport_layer_address = ptr };
+            return .{ .transport_layer_address = try internal.decode_TransportLayerAddress(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PrivacyIndicator = undefined;
-            val_tmp = try internal.decode_PrivacyIndicator(b);
-            const ptr = try b.create(root.PrivacyIndicator);
-            ptr.* = val_tmp;
-            return .{ .privacy_indicator = ptr };
+            return .{ .privacy_indicator = try internal.decode_PrivacyIndicator(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.URIaddress = undefined;
-            val_tmp = try internal.decode_URIaddress(b);
             const ptr = try b.create(root.URIaddress);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_URIaddress(b);
             return .{ .ur_iaddress = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

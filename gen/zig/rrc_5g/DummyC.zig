@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const DummyC_MaxNumberTxPortsPerResource = enum(i64) { p8 = 0, p16 = 1, p32 = 2, };
-pub const DummyC_SupportedCodebookMode = enum(i64) { mode1 = 0, mode2 = 1, both = 2, };
-pub const DummyC_SupportedNumberPanels = enum(i64) { n2 = 0, n4 = 1, };
 
 // DummyC is a SEQUENCE type
 pub const DummyC = struct {
-    max_number_tx_ports_per_resource: DummyC_MaxNumberTxPortsPerResource = @as(DummyC_MaxNumberTxPortsPerResource, .p8),
+    pub const MaxNumberTxPortsPerResourceEnum = enum(i64) { p8 = 0, p16 = 1, p32 = 2, };
+    pub const SupportedCodebookModeEnum = enum(i64) { mode1 = 0, mode2 = 1, both = 2, };
+    pub const SupportedNumberPanelsEnum = enum(i64) { n2 = 0, n4 = 1, };
+    max_number_tx_ports_per_resource: DummyC.MaxNumberTxPortsPerResourceEnum = .p8,
     max_number_resources: i64 = 0,
     total_number_tx_ports: i64 = 0,
-    supported_codebook_mode: DummyC_SupportedCodebookMode = @as(DummyC_SupportedCodebookMode, .mode1),
-    supported_number_panels: DummyC_SupportedNumberPanels = @as(DummyC_SupportedNumberPanels, .n2),
+    supported_codebook_mode: DummyC.SupportedCodebookModeEnum = .mode1,
+    supported_number_panels: DummyC.SupportedNumberPanelsEnum = .n2,
     max_number_csi_rs_per_resource_set: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -43,10 +41,18 @@ pub const DummyC = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,9 +64,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DummyC) runtime.Error!void {
     const _enum_int_859: i64 = @intFromEnum(v.max_number_tx_ports_per_resource);
     try b.encodeEnumerated(_enum_int_859, 3);
     b.setPath("DummyC.maxNumberResources");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_resources), 1, 64);
+    try b.encodeConstrainedInt(v.max_number_resources, 1, 64);
     b.setPath("DummyC.totalNumberTxPorts");
-    try b.encodeConstrainedInt(@as(i64, v.total_number_tx_ports), 2, 256);
+    try b.encodeConstrainedInt(v.total_number_tx_ports, 2, 256);
     b.setPath("DummyC.supportedCodebookMode");
     const _enum_int_860: i64 = @intFromEnum(v.supported_codebook_mode);
     try b.encodeEnumerated(_enum_int_860, 3);
@@ -68,7 +74,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DummyC) runtime.Error!void {
     const _enum_int_861: i64 = @intFromEnum(v.supported_number_panels);
     try b.encodeEnumerated(_enum_int_861, 2);
     b.setPath("DummyC.maxNumberCSI-RS-PerResourceSet");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_csi_rs_per_resource_set), 1, 8);
+    try b.encodeConstrainedInt(v.max_number_csi_rs_per_resource_set, 1, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DummyC {
@@ -94,5 +100,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DummyC {
 
 pub fn validateImpl(v: *const DummyC) runtime.Error!void {
     _ = v;
-    return;
 }

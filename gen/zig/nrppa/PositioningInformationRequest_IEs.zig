@@ -37,10 +37,18 @@ pub const PositioningInformationRequest_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PositioningInformationRequest_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationRequest_IEs) runtime.Error!void {
     b.setPath("PositioningInformationRequest_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationRequest_I
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UE_TEG_Info_Request(child, payload);
+            try internal.encode_UE_TEG_Info_Request(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationRequest_I
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UE_TEG_ReportingPeriodicity(child, payload);
+            try internal.encode_UE_TEG_ReportingPeriodicity(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationRequest_I
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TimeWindowInformation_SRS_List(child, payload);
+            try internal.encode_TimeWindowInformation_SRS_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationRequest_I
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RequestedSRSPreconfigurationCharacteristics_List(child, payload);
+            try internal.encode_RequestedSRSPreconfigurationCharacteristics_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationRequest_I
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Remote_UE_Indication_Request(child, payload);
+            try internal.encode_Remote_UE_Indication_Request(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -130,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationReque
     var v: PositioningInformationRequest_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_RequestedSRSTransmissionCharacteristics => {
             b.setPath("PositioningInformationRequest_IEs.value.RequestedSRSTransmissionCharacteristics");
@@ -138,10 +146,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationReque
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RequestedSRSTransmissionCharacteristics = undefined;
-            val_tmp = try internal.decode_RequestedSRSTransmissionCharacteristics(child);
             const ptr = try b.create(root.RequestedSRSTransmissionCharacteristics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RequestedSRSTransmissionCharacteristics(child);
             v.value = .{ .requested_srs_transmission_characteristics = ptr };
         },
         root.ProtocolIEID_id_UEReportingInformation => {
@@ -150,10 +156,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationReque
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEReportingInformation = undefined;
-            val_tmp = try internal.decode_UEReportingInformation(child);
             const ptr = try b.create(root.UEReportingInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEReportingInformation(child);
             v.value = .{ .ue_reporting_information = ptr };
         },
         root.ProtocolIEID_id_UE_TEG_Info_Request => {
@@ -162,11 +166,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationReque
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_TEG_Info_Request = undefined;
-            val_tmp = try internal.decode_UE_TEG_Info_Request(child);
-            const ptr = try b.create(root.UE_TEG_Info_Request);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_teg_info_request = ptr };
+            v.value = .{ .ue_teg_info_request = try internal.decode_UE_TEG_Info_Request(child) };
         },
         root.ProtocolIEID_id_UE_TEG_ReportingPeriodicity => {
             b.setPath("PositioningInformationRequest_IEs.value.UE_TEG_ReportingPeriodicity");
@@ -174,11 +174,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationReque
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_TEG_ReportingPeriodicity = undefined;
-            val_tmp = try internal.decode_UE_TEG_ReportingPeriodicity(child);
-            const ptr = try b.create(root.UE_TEG_ReportingPeriodicity);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_teg_reporting_periodicity = ptr };
+            v.value = .{ .ue_teg_reporting_periodicity = try internal.decode_UE_TEG_ReportingPeriodicity(child) };
         },
         root.ProtocolIEID_id_TimeWindowInformation_SRS_List => {
             b.setPath("PositioningInformationRequest_IEs.value.TimeWindowInformation_SRS_List");
@@ -186,11 +182,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationReque
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TimeWindowInformation_SRS_List = undefined;
-            val_tmp = try internal.decode_TimeWindowInformation_SRS_List(child);
-            const ptr = try b.create(root.TimeWindowInformation_SRS_List);
-            ptr.* = val_tmp;
-            v.value = .{ .time_window_information_srs_list = ptr };
+            v.value = .{ .time_window_information_srs_list = try internal.decode_TimeWindowInformation_SRS_List(child) };
         },
         root.ProtocolIEID_id_RequestedSRSPreconfigurationCharacteristics_List => {
             b.setPath("PositioningInformationRequest_IEs.value.RequestedSRSPreconfigurationCharacteristics_List");
@@ -198,11 +190,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationReque
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RequestedSRSPreconfigurationCharacteristics_List = undefined;
-            val_tmp = try internal.decode_RequestedSRSPreconfigurationCharacteristics_List(child);
-            const ptr = try b.create(root.RequestedSRSPreconfigurationCharacteristics_List);
-            ptr.* = val_tmp;
-            v.value = .{ .requested_srs_preconfiguration_characteristics_list = ptr };
+            v.value = .{ .requested_srs_preconfiguration_characteristics_list = try internal.decode_RequestedSRSPreconfigurationCharacteristics_List(child) };
         },
         root.ProtocolIEID_id_Remote_UE_Indication_Request => {
             b.setPath("PositioningInformationRequest_IEs.value.Remote_UE_Indication_Request");
@@ -210,11 +198,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationReque
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Remote_UE_Indication_Request = undefined;
-            val_tmp = try internal.decode_Remote_UE_Indication_Request(child);
-            const ptr = try b.create(root.Remote_UE_Indication_Request);
-            ptr.* = val_tmp;
-            v.value = .{ .remote_ue_indication_request = ptr };
+            v.value = .{ .remote_ue_indication_request = try internal.decode_Remote_UE_Indication_Request(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -248,7 +232,7 @@ pub fn validateImpl(v: *const PositioningInformationRequest_IEs) runtime.Error!v
         root.ProtocolIEID_id_UE_TEG_Info_Request => {
             switch (v.value) {
                 .ue_teg_info_request => |payload| {
-                    internal.validate_UE_TEG_Info_Request(payload) catch return error.ConstraintViolation;
+                    internal.validate_UE_TEG_Info_Request(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -258,7 +242,7 @@ pub fn validateImpl(v: *const PositioningInformationRequest_IEs) runtime.Error!v
         root.ProtocolIEID_id_UE_TEG_ReportingPeriodicity => {
             switch (v.value) {
                 .ue_teg_reporting_periodicity => |payload| {
-                    internal.validate_UE_TEG_ReportingPeriodicity(payload) catch return error.ConstraintViolation;
+                    internal.validate_UE_TEG_ReportingPeriodicity(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -268,7 +252,7 @@ pub fn validateImpl(v: *const PositioningInformationRequest_IEs) runtime.Error!v
         root.ProtocolIEID_id_TimeWindowInformation_SRS_List => {
             switch (v.value) {
                 .time_window_information_srs_list => |payload| {
-                    internal.validate_TimeWindowInformation_SRS_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_TimeWindowInformation_SRS_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -278,7 +262,7 @@ pub fn validateImpl(v: *const PositioningInformationRequest_IEs) runtime.Error!v
         root.ProtocolIEID_id_RequestedSRSPreconfigurationCharacteristics_List => {
             switch (v.value) {
                 .requested_srs_preconfiguration_characteristics_list => |payload| {
-                    internal.validate_RequestedSRSPreconfigurationCharacteristics_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_RequestedSRSPreconfigurationCharacteristics_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -288,7 +272,7 @@ pub fn validateImpl(v: *const PositioningInformationRequest_IEs) runtime.Error!v
         root.ProtocolIEID_id_Remote_UE_Indication_Request => {
             switch (v.value) {
                 .remote_ue_indication_request => |payload| {
-                    internal.validate_Remote_UE_Indication_Request(payload) catch return error.ConstraintViolation;
+                    internal.validate_Remote_UE_Indication_Request(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

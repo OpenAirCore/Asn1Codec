@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const IRAT_ParametersNR_r15_En_DC_r15 = enum(i64) { supported = 0, };
-pub const IRAT_ParametersNR_r15_EventB2_r15 = enum(i64) { supported = 0, };
-
 // IRAT_ParametersNR_r15 is a SEQUENCE type
 pub const IRAT_ParametersNR_r15 = struct {
-    en_dc_r15: ?IRAT_ParametersNR_r15_En_DC_r15 = null,
-    event_b2_r15: ?IRAT_ParametersNR_r15_EventB2_r15 = null,
+    pub const En_DC_r15Enum = enum(i64) { supported = 0, };
+    pub const EventB2_r15Enum = enum(i64) { supported = 0, };
+    en_dc_r15: ?IRAT_ParametersNR_r15.En_DC_r15Enum = null,
+    event_b2_r15: ?IRAT_ParametersNR_r15.EventB2_r15Enum = null,
     supported_band_list_en_dc_r15: ?root.SupportedBandListNR_r15 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +38,18 @@ pub const IRAT_ParametersNR_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_r15) runtime.
     if (v.en_dc_r15 != null) {
         b.setPath("IRAT_ParametersNR_r15.en-DC-r15");
         if (v.en_dc_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_961: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_961, 1);
         }
@@ -64,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_r15) runtime.
     if (v.event_b2_r15 != null) {
         b.setPath("IRAT_ParametersNR_r15.eventB2-r15");
         if (v.event_b2_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_962: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_962, 1);
         }
@@ -72,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersNR_r15) runtime.
     if (v.supported_band_list_en_dc_r15 != null) {
         b.setPath("IRAT_ParametersNR_r15.supportedBandListEN-DC-r15");
         if (v.supported_band_list_en_dc_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SupportedBandListNR_r15(b, &val.*);
         }
     }
@@ -110,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IRAT_ParametersNR_r15 {
 
 pub fn validateImpl(v: *const IRAT_ParametersNR_r15) runtime.Error!void {
     _ = v;
-    return;
 }

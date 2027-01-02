@@ -37,44 +37,40 @@ pub const NPN_MobilityInformation = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NPN_MobilityInformationVariantIndex(v: *const NPN_MobilityInformation) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .snpn_mobility_information => 0,
-        .pni_npn_mobility_information => 1,
-        .choice_extensions => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NPN_MobilityInformation) runtime.Error!void {
     b.setPath("NPN_MobilityInformation");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .snpn_mobility_information => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("NPN_MobilityInformation.sNPN-MobilityInformation");
             try internal.encode_SNPN_MobilityInformation(b, &payload.*);
             return;
         },
         .pni_npn_mobility_information => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("NPN_MobilityInformation.pNI-NPN-MobilityInformation");
             try internal.encode_PNI_NPN_MobilityInformation(b, &payload.*);
             return;
         },
         .choice_extensions => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("NPN_MobilityInformation.choice-Extensions");
             try runtime.encodeList(b, root.NPN_MobilityInformation_ExtIEs, payload, 0, -1, false, internal.encode_NPN_MobilityInformation_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPN_MobilityInformation {
     switch (idx) {
         0 => {
             b.setPath("NPN_MobilityInformation.sNPN-MobilityInformation");
-            var _val: root.SNPN_MobilityInformation = undefined;
-            _val = try internal.decode_SNPN_MobilityInformation(b);
+            const _val = try internal.decode_SNPN_MobilityInformation(b);
             const _ptr = try b.create(root.SNPN_MobilityInformation);
             _ptr.* = _val;
             return .{ .snpn_mobility_information = _ptr };
         },
         1 => {
             b.setPath("NPN_MobilityInformation.pNI-NPN-MobilityInformation");
-            var _val: root.PNI_NPN_MobilityInformation = undefined;
-            _val = try internal.decode_PNI_NPN_MobilityInformation(b);
+            const _val = try internal.decode_PNI_NPN_MobilityInformation(b);
             const _ptr = try b.create(root.PNI_NPN_MobilityInformation);
             _ptr.* = _val;
             return .{ .pni_npn_mobility_information = _ptr };

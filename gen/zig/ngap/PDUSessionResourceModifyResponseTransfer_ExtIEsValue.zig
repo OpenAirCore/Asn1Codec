@@ -8,13 +8,13 @@ const internal = @import("_internal.zig");
 // PDUSessionResourceModifyResponseTransfer_ExtIEsValue is a CHOICE type for PDUSessionResourceModifyResponseTransfer_ExtIEs values
 pub const PDUSessionResourceModifyResponseTransfer_ExtIEsValue = union(enum) {
     none: void,
-    up_transport_layer_information_pair_list: *root.UPTransportLayerInformationPairList,
+    up_transport_layer_information_pair_list: root.UPTransportLayerInformationPairList,
     up_transport_layer_information: *root.UPTransportLayerInformation,
-    qos_flow_per_tnl_information_list: *root.QosFlowPerTNLInformationList,
+    qos_flow_per_tnl_information_list: root.QosFlowPerTNLInformationList,
     secondary_rat_usage_information: *root.SecondaryRATUsageInformation,
-    mbs_support_indicator: *root.MBS_SupportIndicator,
-    mbs_session_setup_response_list: *root.MBSSessionSetupResponseList,
-    mbs_session_failedto_setup_list: *root.MBSSessionFailedtoSetupList,
+    mbs_support_indicator: root.MBS_SupportIndicator,
+    mbs_session_setup_response_list: root.MBSSessionSetupResponseList,
+    mbs_session_failedto_setup_list: root.MBSSessionFailedtoSetupList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +41,18 @@ pub const PDUSessionResourceModifyResponseTransfer_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,25 +74,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModifyRespons
     switch (v.*) {
         .none => {},
         .up_transport_layer_information_pair_list => |payload| {
-            try internal.encode_UPTransportLayerInformationPairList(b, payload);
+            try internal.encode_UPTransportLayerInformationPairList(b, &payload);
         },
         .up_transport_layer_information => |payload| {
             try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .qos_flow_per_tnl_information_list => |payload| {
-            try internal.encode_QosFlowPerTNLInformationList(b, payload);
+            try internal.encode_QosFlowPerTNLInformationList(b, &payload);
         },
         .secondary_rat_usage_information => |payload| {
             try internal.encode_SecondaryRATUsageInformation(b, payload);
         },
         .mbs_support_indicator => |payload| {
-            try internal.encode_MBS_SupportIndicator(b, payload);
+            try internal.encode_MBS_SupportIndicator(b, &payload);
         },
         .mbs_session_setup_response_list => |payload| {
-            try internal.encode_MBSSessionSetupResponseList(b, payload);
+            try internal.encode_MBSSessionSetupResponseList(b, &payload);
         },
         .mbs_session_failedto_setup_list => |payload| {
-            try internal.encode_MBSSessionFailedtoSetupList(b, payload);
+            try internal.encode_MBSSessionFailedtoSetupList(b, &payload);
         },
     }
 }
@@ -96,60 +104,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyRes
     const idx = try b.decodeEnumerated(7);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UPTransportLayerInformationPairList = undefined;
-            val_tmp = try internal.decode_UPTransportLayerInformationPairList(b);
-            const ptr = try b.create(root.UPTransportLayerInformationPairList);
-            ptr.* = val_tmp;
-            return .{ .up_transport_layer_information_pair_list = ptr };
+            return .{ .up_transport_layer_information_pair_list = try internal.decode_UPTransportLayerInformationPairList(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UPTransportLayerInformation = undefined;
-            val_tmp = try internal.decode_UPTransportLayerInformation(b);
             const ptr = try b.create(root.UPTransportLayerInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UPTransportLayerInformation(b);
             return .{ .up_transport_layer_information = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QosFlowPerTNLInformationList = undefined;
-            val_tmp = try internal.decode_QosFlowPerTNLInformationList(b);
-            const ptr = try b.create(root.QosFlowPerTNLInformationList);
-            ptr.* = val_tmp;
-            return .{ .qos_flow_per_tnl_information_list = ptr };
+            return .{ .qos_flow_per_tnl_information_list = try internal.decode_QosFlowPerTNLInformationList(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SecondaryRATUsageInformation = undefined;
-            val_tmp = try internal.decode_SecondaryRATUsageInformation(b);
             const ptr = try b.create(root.SecondaryRATUsageInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecondaryRATUsageInformation(b);
             return .{ .secondary_rat_usage_information = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_SupportIndicator = undefined;
-            val_tmp = try internal.decode_MBS_SupportIndicator(b);
-            const ptr = try b.create(root.MBS_SupportIndicator);
-            ptr.* = val_tmp;
-            return .{ .mbs_support_indicator = ptr };
+            return .{ .mbs_support_indicator = try internal.decode_MBS_SupportIndicator(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBSSessionSetupResponseList = undefined;
-            val_tmp = try internal.decode_MBSSessionSetupResponseList(b);
-            const ptr = try b.create(root.MBSSessionSetupResponseList);
-            ptr.* = val_tmp;
-            return .{ .mbs_session_setup_response_list = ptr };
+            return .{ .mbs_session_setup_response_list = try internal.decode_MBSSessionSetupResponseList(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBSSessionFailedtoSetupList = undefined;
-            val_tmp = try internal.decode_MBSSessionFailedtoSetupList(b);
-            const ptr = try b.create(root.MBSSessionFailedtoSetupList);
-            ptr.* = val_tmp;
-            return .{ .mbs_session_failedto_setup_list = ptr };
+            return .{ .mbs_session_failedto_setup_list = try internal.decode_MBSSessionFailedtoSetupList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

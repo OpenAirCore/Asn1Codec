@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType20_NB_r14_Sc_mcch_RepetitionPeriod_r14 = enum(i64) { rf32 = 0, rf128 = 1, rf512 = 2, rf1024 = 3, rf2048 = 4, rf4096 = 5, rf8192 = 6, rf16384 = 7, };
-pub const SystemInformationBlockType20_NB_r14_Sc_mcch_ModificationPeriod_r14 = enum(i64) { rf32 = 0, rf128 = 1, rf256 = 2, rf512 = 3, rf1024 = 4, rf2048 = 5, rf4096 = 6, rf8192 = 7, rf16384 = 8, rf32768 = 9, rf65536 = 10, rf131072 = 11, rf262144 = 12, rf524288 = 13, rf1048576 = 14, spare1 = 15, };
-
 // SystemInformationBlockType20_NB_r14 is a SEQUENCE type
 pub const SystemInformationBlockType20_NB_r14 = struct {
+    pub const Sc_mcch_RepetitionPeriod_r14Enum = enum(i64) { rf32 = 0, rf128 = 1, rf512 = 2, rf1024 = 3, rf2048 = 4, rf4096 = 5, rf8192 = 6, rf16384 = 7, };
+    pub const Sc_mcch_ModificationPeriod_r14Enum = enum(i64) { rf32 = 0, rf128 = 1, rf256 = 2, rf512 = 3, rf1024 = 4, rf2048 = 5, rf4096 = 6, rf8192 = 7, rf16384 = 8, rf32768 = 9, rf65536 = 10, rf131072 = 11, rf262144 = 12, rf524288 = 13, rf1048576 = 14, spare1 = 15, };
     npdcch_sc_mcch_config_r14: root.NPDCCH_SC_MCCH_Config_NB_r14 = .{},
     sc_mcch_carrier_config_r14: root.SystemInformationBlockType20_NB_r14_Sc_mcch_CarrierConfig_r14 = .{ .none = {} },
-    sc_mcch_repetition_period_r14: SystemInformationBlockType20_NB_r14_Sc_mcch_RepetitionPeriod_r14 = @as(SystemInformationBlockType20_NB_r14_Sc_mcch_RepetitionPeriod_r14, .rf32),
+    sc_mcch_repetition_period_r14: SystemInformationBlockType20_NB_r14.Sc_mcch_RepetitionPeriod_r14Enum = .rf32,
     sc_mcch_offset_r14: i64 = 0,
-    sc_mcch_modification_period_r14: SystemInformationBlockType20_NB_r14_Sc_mcch_ModificationPeriod_r14 = @as(SystemInformationBlockType20_NB_r14_Sc_mcch_ModificationPeriod_r14, .rf32),
+    sc_mcch_modification_period_r14: SystemInformationBlockType20_NB_r14.Sc_mcch_ModificationPeriod_r14Enum = .rf32,
     sc_mcch_scheduling_info_r14: ?root.SC_MCCH_SchedulingInfo_NB_r14 = null,
     late_non_critical_extension: ?[]u8 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -46,10 +45,18 @@ pub const SystemInformationBlockType20_NB_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,21 +76,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_NB
     const _enum_int_1398: i64 = @intFromEnum(v.sc_mcch_repetition_period_r14);
     try b.encodeEnumerated(_enum_int_1398, 8);
     b.setPath("SystemInformationBlockType20_NB_r14.sc-mcch-Offset-r14");
-    try b.encodeConstrainedInt(@as(i64, v.sc_mcch_offset_r14), 0, 10);
+    try b.encodeConstrainedInt(v.sc_mcch_offset_r14, 0, 10);
     b.setPath("SystemInformationBlockType20_NB_r14.sc-mcch-ModificationPeriod-r14");
     const _enum_int_1399: i64 = @intFromEnum(v.sc_mcch_modification_period_r14);
     try b.encodeEnumerated(_enum_int_1399, 16);
     if (v.sc_mcch_scheduling_info_r14 != null) {
         b.setPath("SystemInformationBlockType20_NB_r14.sc-mcch-SchedulingInfo-r14");
         if (v.sc_mcch_scheduling_info_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SC_MCCH_SchedulingInfo_NB_r14(b, &val.*);
         }
     }
     if (v.late_non_critical_extension != null) {
         b.setPath("SystemInformationBlockType20_NB_r14.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -95,12 +100,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_NB
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -153,7 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -163,7 +163,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -175,5 +174,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
 
 pub fn validateImpl(v: *const SystemInformationBlockType20_NB_r14) runtime.Error!void {
     _ = v;
-    return;
 }

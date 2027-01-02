@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NRPRACHConfigItem_PrachFDM = enum(i64) { one = 0, two = 1, four = 2, eight = 3, _, };
-pub const NRPRACHConfigItem_Ssb_perRACH_Occasion = enum(i64) { one_eighth = 0, one_fourth = 1, one_half = 2, one = 3, two = 4, four = 5, eight = 6, sixteen = 7, _, };
-
 // NRPRACHConfigItem is a SEQUENCE type
 pub const NRPRACHConfigItem = struct {
+    pub const PrachFDMEnum = enum(i64) { one = 0, two = 1, four = 2, eight = 3, _, };
+    pub const Ssb_perRACH_OccasionEnum = enum(i64) { one_eighth = 0, one_fourth = 1, one_half = 2, one = 3, two = 4, four = 5, eight = 6, sixteen = 7, _, };
     nrscs: root.NRSCS = @as(root.NRSCS, .scs15),
     prach_freq_startfrom_carrier: i64 = 0,
-    prach_fdm: NRPRACHConfigItem_PrachFDM = @as(NRPRACHConfigItem_PrachFDM, .one),
+    prach_fdm: NRPRACHConfigItem.PrachFDMEnum = .one,
     prach_config_index: i64 = 0,
-    ssb_per_rach_occasion: NRPRACHConfigItem_Ssb_perRACH_Occasion = @as(NRPRACHConfigItem_Ssb_perRACH_Occasion, .one_eighth),
+    ssb_per_rach_occasion: NRPRACHConfigItem.Ssb_perRACH_OccasionEnum = .one_eighth,
     freq_domain_length: root.FreqDomainLength = .{ .none = {} },
     zero_correl_zone_config: i64 = 0,
     ie_extension: ?[]root.NRPRACHConfigItem_ExtIEs = null,
@@ -47,10 +46,18 @@ pub const NRPRACHConfigItem = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRPRACHConfigItem) runtime.Erro
     b.setPath("NRPRACHConfigItem.nRSCS");
     try internal.encode_NRSCS(b, &v.nrscs);
     b.setPath("NRPRACHConfigItem.prachFreqStartfromCarrier");
-    try b.encodeExtensibleInt(@as(i64, v.prach_freq_startfrom_carrier), 0, 274);
+    try b.encodeExtensibleInt(v.prach_freq_startfrom_carrier, 0, 274);
     b.setPath("NRPRACHConfigItem.prachFDM");
     const _enum_int_99: i64 = @intFromEnum(v.prach_fdm);
     if (_enum_int_99 < 4) {
@@ -75,7 +82,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRPRACHConfigItem) runtime.Erro
         try b.encodeNormallySmallLength(_enum_int_99 - 4);
     }
     b.setPath("NRPRACHConfigItem.prachConfigIndex");
-    try b.encodeExtensibleInt(@as(i64, v.prach_config_index), 0, 255);
+    try b.encodeExtensibleInt(v.prach_config_index, 0, 255);
     b.setPath("NRPRACHConfigItem.ssb-perRACH-Occasion");
     const _enum_int_100: i64 = @intFromEnum(v.ssb_per_rach_occasion);
     if (_enum_int_100 < 8) {
@@ -88,11 +95,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRPRACHConfigItem) runtime.Erro
     b.setPath("NRPRACHConfigItem.freqDomainLength");
     try internal.encode_FreqDomainLength(b, &v.freq_domain_length);
     b.setPath("NRPRACHConfigItem.zeroCorrelZoneConfig");
-    try b.encodeConstrainedInt(@as(i64, v.zero_correl_zone_config), 0, 15);
+    try b.encodeConstrainedInt(v.zero_correl_zone_config, 0, 15);
     if (v.ie_extension != null) {
         b.setPath("NRPRACHConfigItem.iE-Extension");
         if (v.ie_extension) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.NRPRACHConfigItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NRPRACHConfigItem_ExtIEs);
         }
     }
@@ -104,12 +110,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRPRACHConfigItem) runtime.Erro
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -173,7 +174,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRPRACHConfigItem {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -183,7 +184,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRPRACHConfigItem {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -195,12 +195,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRPRACHConfigItem {
 
 pub fn validateImpl(v: *const NRPRACHConfigItem) runtime.Error!void {
     if (v.ie_extension) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_NRPRACHConfigItem_ExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_NRPRACHConfigItem_ExtIEs);
     }
-    return;
 }

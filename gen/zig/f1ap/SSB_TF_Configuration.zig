@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SSB_TF_Configuration_SSB_subcarrier_spacing = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, k_hz240 = 4, k_hz480 = 5, k_hz960 = 6, _, };
-pub const SSB_TF_Configuration_SSB_periodicity = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, _, };
-
 // SSB_TF_Configuration is a SEQUENCE type
 pub const SSB_TF_Configuration = struct {
+    pub const SSB_subcarrier_spacingEnum = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, k_hz240 = 4, k_hz480 = 5, k_hz960 = 6, _, };
+    pub const SSB_periodicityEnum = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, _, };
     ssb_frequency: i64 = 0,
-    ssb_subcarrier_spacing: SSB_TF_Configuration_SSB_subcarrier_spacing = @as(SSB_TF_Configuration_SSB_subcarrier_spacing, .k_hz15),
+    ssb_subcarrier_spacing: SSB_TF_Configuration.SSB_subcarrier_spacingEnum = .k_hz15,
     ssb_transmit_power: i64 = 0,
-    ssb_periodicity: SSB_TF_Configuration_SSB_periodicity = @as(SSB_TF_Configuration_SSB_periodicity, .ms5),
+    ssb_periodicity: SSB_TF_Configuration.SSB_periodicityEnum = .ms5,
     ssb_half_frame_offset: i64 = 0,
     ssb_sfn_offset: i64 = 0,
     ssb_position_in_burst: ?root.SSB_PositionsInBurst = null,
@@ -45,10 +44,18 @@ pub const SSB_TF_Configuration = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +67,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_TF_Configuration) runtime.E
     try b.encodeBoolean(v.sfn_initialisation_time != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("SSB_TF_Configuration.sSB-frequency");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_frequency), 0, 3279165);
+    try b.encodeConstrainedInt(v.ssb_frequency, 0, 3279165);
     b.setPath("SSB_TF_Configuration.sSB-subcarrier-spacing");
     const _enum_int_268: i64 = @intFromEnum(v.ssb_subcarrier_spacing);
     if (_enum_int_268 < 5) {
@@ -71,7 +78,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_TF_Configuration) runtime.E
         try b.encodeNormallySmallLength(_enum_int_268 - 5);
     }
     b.setPath("SSB_TF_Configuration.sSB-Transmit-power");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_transmit_power), -60, 50);
+    try b.encodeConstrainedInt(v.ssb_transmit_power, -60, 50);
     b.setPath("SSB_TF_Configuration.sSB-periodicity");
     const _enum_int_269: i64 = @intFromEnum(v.ssb_periodicity);
     if (_enum_int_269 < 6) {
@@ -82,27 +89,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_TF_Configuration) runtime.E
         try b.encodeNormallySmallLength(_enum_int_269 - 6);
     }
     b.setPath("SSB_TF_Configuration.sSB-half-frame-offset");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_half_frame_offset), 0, 1);
+    try b.encodeConstrainedInt(v.ssb_half_frame_offset, 0, 1);
     b.setPath("SSB_TF_Configuration.sSB-SFN-offset");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_sfn_offset), 0, 15);
+    try b.encodeConstrainedInt(v.ssb_sfn_offset, 0, 15);
     if (v.ssb_position_in_burst != null) {
         b.setPath("SSB_TF_Configuration.sSB-position-in-burst");
         if (v.ssb_position_in_burst) |*val| {
-            runtime.ignore(val);
             try internal.encode_SSB_PositionsInBurst(b, &val.*);
         }
     }
     if (v.sfn_initialisation_time != null) {
         b.setPath("SSB_TF_Configuration.sFNInitialisationTime");
         if (v.sfn_initialisation_time) |*val| {
-            runtime.ignore(val);
             try internal.encode_RelativeTime1900(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("SSB_TF_Configuration.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SSB_TF_Configuration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SSB_TF_Configuration_ExtIEs);
         }
     }
@@ -166,5 +170,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSB_TF_Configuration {
 
 pub fn validateImpl(v: *const SSB_TF_Configuration) runtime.Error!void {
     _ = v;
-    return;
 }

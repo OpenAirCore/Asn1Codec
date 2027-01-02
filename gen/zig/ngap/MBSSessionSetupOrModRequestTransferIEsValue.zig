@@ -9,8 +9,8 @@ const internal = @import("_internal.zig");
 pub const MBSSessionSetupOrModRequestTransferIEsValue = union(enum) {
     none: void,
     mbs_session_tnl_info5_gc: *root.MBS_SessionTNLInfo5GC,
-    mbs_qo_s_flows_to_be_setup_list: *root.MBS_QoSFlowsToBeSetupList,
-    mbs_session_fsaid_list: *root.MBS_SessionFSAIDList,
+    mbs_qo_s_flows_to_be_setup_list: root.MBS_QoSFlowsToBeSetupList,
+    mbs_session_fsaid_list: root.MBS_SessionFSAIDList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const MBSSessionSetupOrModRequestTransferIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,10 +69,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSSessionSetupOrModRequestTran
             try internal.encode_MBS_SessionTNLInfo5GC(b, payload);
         },
         .mbs_qo_s_flows_to_be_setup_list => |payload| {
-            try internal.encode_MBS_QoSFlowsToBeSetupList(b, payload);
+            try internal.encode_MBS_QoSFlowsToBeSetupList(b, &payload);
         },
         .mbs_session_fsaid_list => |payload| {
-            try internal.encode_MBS_SessionFSAIDList(b, payload);
+            try internal.encode_MBS_SessionFSAIDList(b, &payload);
         },
     }
 }
@@ -76,28 +84,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSSessionSetupOrModRequest
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_SessionTNLInfo5GC = undefined;
-            val_tmp = try internal.decode_MBS_SessionTNLInfo5GC(b);
             const ptr = try b.create(root.MBS_SessionTNLInfo5GC);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBS_SessionTNLInfo5GC(b);
             return .{ .mbs_session_tnl_info5_gc = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_QoSFlowsToBeSetupList = undefined;
-            val_tmp = try internal.decode_MBS_QoSFlowsToBeSetupList(b);
-            const ptr = try b.create(root.MBS_QoSFlowsToBeSetupList);
-            ptr.* = val_tmp;
-            return .{ .mbs_qo_s_flows_to_be_setup_list = ptr };
+            return .{ .mbs_qo_s_flows_to_be_setup_list = try internal.decode_MBS_QoSFlowsToBeSetupList(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_SessionFSAIDList = undefined;
-            val_tmp = try internal.decode_MBS_SessionFSAIDList(b);
-            const ptr = try b.create(root.MBS_SessionFSAIDList);
-            ptr.* = val_tmp;
-            return .{ .mbs_session_fsaid_list = ptr };
+            return .{ .mbs_session_fsaid_list = try internal.decode_MBS_SessionFSAIDList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

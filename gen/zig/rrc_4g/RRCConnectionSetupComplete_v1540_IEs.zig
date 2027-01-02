@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCConnectionSetupComplete_v1540_IEs_Gummei_Type_v1540 = enum(i64) { mapped_from5_g_v1540 = 0, };
-pub const RRCConnectionSetupComplete_v1540_IEs_Guami_Type_r15 = enum(i64) { native = 0, mapped = 1, };
-
 // RRCConnectionSetupComplete_v1540_IEs is a SEQUENCE type
 pub const RRCConnectionSetupComplete_v1540_IEs = struct {
-    gummei_type_v1540: ?RRCConnectionSetupComplete_v1540_IEs_Gummei_Type_v1540 = null,
-    guami_type_r15: ?RRCConnectionSetupComplete_v1540_IEs_Guami_Type_r15 = null,
+    pub const Gummei_Type_v1540Enum = enum(i64) { mapped_from5_g_v1540 = 0, };
+    pub const Guami_Type_r15Enum = enum(i64) { native = 0, mapped = 1, };
+    gummei_type_v1540: ?RRCConnectionSetupComplete_v1540_IEs.Gummei_Type_v1540Enum = null,
+    guami_type_r15: ?RRCConnectionSetupComplete_v1540_IEs.Guami_Type_r15Enum = null,
     non_critical_extension: ?root.RRCConnectionSetupComplete_v1610_IEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +38,18 @@ pub const RRCConnectionSetupComplete_v1540_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionSetupComplete_v154
     if (v.gummei_type_v1540 != null) {
         b.setPath("RRCConnectionSetupComplete_v1540_IEs.gummei-Type-v1540");
         if (v.gummei_type_v1540) |*val| {
-            runtime.ignore(val);
             const _enum_int_122: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_122, 1);
         }
@@ -64,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionSetupComplete_v154
     if (v.guami_type_r15 != null) {
         b.setPath("RRCConnectionSetupComplete_v1540_IEs.guami-Type-r15");
         if (v.guami_type_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_123: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_123, 2);
         }
@@ -72,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionSetupComplete_v154
     if (v.non_critical_extension != null) {
         b.setPath("RRCConnectionSetupComplete_v1540_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_RRCConnectionSetupComplete_v1610_IEs(b, &val.*);
         }
     }
@@ -110,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionSetupComplete_
 
 pub fn validateImpl(v: *const RRCConnectionSetupComplete_v1540_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

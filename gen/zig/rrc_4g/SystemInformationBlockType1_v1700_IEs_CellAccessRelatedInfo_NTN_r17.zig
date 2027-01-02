@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType1_v1700_IEs_CellAccessRelatedInfo_NTN_r17_CellBarred_NTN_r17 = enum(i64) { barred = 0, not_barred = 1, };
-
 // SystemInformationBlockType1_v1700_IEs_CellAccessRelatedInfo_NTN_r17 is a SEQUENCE type
 pub const SystemInformationBlockType1_v1700_IEs_CellAccessRelatedInfo_NTN_r17 = struct {
-    cell_barred_ntn_r17: SystemInformationBlockType1_v1700_IEs_CellAccessRelatedInfo_NTN_r17_CellBarred_NTN_r17 = @as(SystemInformationBlockType1_v1700_IEs_CellAccessRelatedInfo_NTN_r17_CellBarred_NTN_r17, .barred),
+    pub const CellBarred_NTN_r17Enum = enum(i64) { barred = 0, not_barred = 1, };
+    cell_barred_ntn_r17: SystemInformationBlockType1_v1700_IEs_CellAccessRelatedInfo_NTN_r17.CellBarred_NTN_r17Enum = .barred,
     plmn_identity_list_v1700: ?root.PLMN_IdentityList_v1700 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +36,18 @@ pub const SystemInformationBlockType1_v1700_IEs_CellAccessRelatedInfo_NTN_r17 = 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_v17
     if (v.plmn_identity_list_v1700 != null) {
         b.setPath("SystemInformationBlockType1_v1700_IEs_CellAccessRelatedInfo_NTN_r17.plmn-IdentityList-v1700");
         if (v.plmn_identity_list_v1700) |*val| {
-            runtime.ignore(val);
             try internal.encode_PLMN_IdentityList_v1700(b, &val.*);
         }
     }
@@ -81,5 +87,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType1_v1700_IEs_CellAccessRelatedInfo_NTN_r17) runtime.Error!void {
     _ = v;
-    return;
 }

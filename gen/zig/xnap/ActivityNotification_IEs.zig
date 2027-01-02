@@ -37,10 +37,18 @@ pub const ActivityNotification_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const ActivityNotification_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ActivityNotification_IEs) runtime.Error!void {
     b.setPath("ActivityNotification_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ActivityNotification_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NG_RANnodeUEXnAPID(child, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ActivityNotification_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UserPlaneTrafficActivityReport(child, payload);
+            try internal.encode_UserPlaneTrafficActivityReport(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ActivityNotification_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSessionResourcesActivityNotifyList(child, payload);
+            try internal.encode_PDUSessionResourcesActivityNotifyList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ActivityNotification_IEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RANPagingFailure(child, payload);
+            try internal.encode_RANPagingFailure(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ActivityNotification_IEs {
     var v: ActivityNotification_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_M_NG_RANnodeUEXnAPID => {
             b.setPath("ActivityNotification_IEs.value.NG_RANnodeUEXnAPID");
@@ -111,11 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ActivityNotification_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_S_NG_RANnodeUEXnAPID => {
             b.setPath("ActivityNotification_IEs.value.NG_RANnodeUEXnAPID");
@@ -123,11 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ActivityNotification_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_UserPlaneTrafficActivityReport => {
             b.setPath("ActivityNotification_IEs.value.UserPlaneTrafficActivityReport");
@@ -135,11 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ActivityNotification_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UserPlaneTrafficActivityReport = undefined;
-            val_tmp = try internal.decode_UserPlaneTrafficActivityReport(child);
-            const ptr = try b.create(root.UserPlaneTrafficActivityReport);
-            ptr.* = val_tmp;
-            v.value = .{ .user_plane_traffic_activity_report = ptr };
+            v.value = .{ .user_plane_traffic_activity_report = try internal.decode_UserPlaneTrafficActivityReport(child) };
         },
         root.ProtocolIEID_id_PDUSessionResourcesActivityNotifyList => {
             b.setPath("ActivityNotification_IEs.value.PDUSessionResourcesActivityNotifyList");
@@ -147,11 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ActivityNotification_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionResourcesActivityNotifyList = undefined;
-            val_tmp = try internal.decode_PDUSessionResourcesActivityNotifyList(child);
-            const ptr = try b.create(root.PDUSessionResourcesActivityNotifyList);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_session_resources_activity_notify_list = ptr };
+            v.value = .{ .pdu_session_resources_activity_notify_list = try internal.decode_PDUSessionResourcesActivityNotifyList(child) };
         },
         root.ProtocolIEID_id_RANPagingFailure => {
             b.setPath("ActivityNotification_IEs.value.RANPagingFailure");
@@ -159,11 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ActivityNotification_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RANPagingFailure = undefined;
-            val_tmp = try internal.decode_RANPagingFailure(child);
-            const ptr = try b.create(root.RANPagingFailure);
-            ptr.* = val_tmp;
-            v.value = .{ .ran_paging_failure = ptr };
+            v.value = .{ .ran_paging_failure = try internal.decode_RANPagingFailure(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -177,7 +165,7 @@ pub fn validateImpl(v: *const ActivityNotification_IEs) runtime.Error!void {
         root.ProtocolIEID_id_M_NG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -187,7 +175,7 @@ pub fn validateImpl(v: *const ActivityNotification_IEs) runtime.Error!void {
         root.ProtocolIEID_id_S_NG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -197,7 +185,7 @@ pub fn validateImpl(v: *const ActivityNotification_IEs) runtime.Error!void {
         root.ProtocolIEID_id_UserPlaneTrafficActivityReport => {
             switch (v.value) {
                 .user_plane_traffic_activity_report => |payload| {
-                    internal.validate_UserPlaneTrafficActivityReport(payload) catch return error.ConstraintViolation;
+                    internal.validate_UserPlaneTrafficActivityReport(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -207,7 +195,7 @@ pub fn validateImpl(v: *const ActivityNotification_IEs) runtime.Error!void {
         root.ProtocolIEID_id_PDUSessionResourcesActivityNotifyList => {
             switch (v.value) {
                 .pdu_session_resources_activity_notify_list => |payload| {
-                    internal.validate_PDUSessionResourcesActivityNotifyList(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionResourcesActivityNotifyList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -217,7 +205,7 @@ pub fn validateImpl(v: *const ActivityNotification_IEs) runtime.Error!void {
         root.ProtocolIEID_id_RANPagingFailure => {
             switch (v.value) {
                 .ran_paging_failure => |payload| {
-                    internal.validate_RANPagingFailure(payload) catch return error.ConstraintViolation;
+                    internal.validate_RANPagingFailure(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UplinkConfig_EnablePL_RS_UpdateForPUSCH_SRS_r16 = enum(i64) { enabled = 0, };
-pub const UplinkConfig_EnableDefaultBeamPL_ForPUSCH0_0_r16 = enum(i64) { enabled = 0, };
-pub const UplinkConfig_EnableDefaultBeamPL_ForPUCCH_r16 = enum(i64) { enabled = 0, };
-pub const UplinkConfig_EnableDefaultBeamPL_ForSRS_r16 = enum(i64) { enabled = 0, };
-pub const UplinkConfig_Mpr_PowerBoost_FR2_r16 = enum(i64) { true = 0, };
-
 // UplinkConfig is a SEQUENCE type
 pub const UplinkConfig = struct {
+    pub const EnablePL_RS_UpdateForPUSCH_SRS_r16Enum = enum(i64) { enabled = 0, };
+    pub const EnableDefaultBeamPL_ForPUSCH0_0_r16Enum = enum(i64) { enabled = 0, };
+    pub const EnableDefaultBeamPL_ForPUCCH_r16Enum = enum(i64) { enabled = 0, };
+    pub const EnableDefaultBeamPL_ForSRS_r16Enum = enum(i64) { enabled = 0, };
+    pub const Mpr_PowerBoost_FR2_r16Enum = enum(i64) { true = 0, };
     initial_uplink_bwp: ?root.BWP_UplinkDedicated = null,
     uplink_bwp_to_release_list: ?[]root.BWP_Id = null,
     uplink_bwp_to_add_mod_list: ?[]root.BWP_Uplink = null,
@@ -21,12 +20,12 @@ pub const UplinkConfig = struct {
     carrier_switching: ?root.SetupRelease = null,
     power_boost_pi2_bpsk: ?bool = null,
     uplink_channel_bw_per_scs_list: ?[]root.SCS_SpecificCarrier = null,
-    enable_pl_rs_update_for_pusch_srs_r16: ?UplinkConfig_EnablePL_RS_UpdateForPUSCH_SRS_r16 = null,
-    enable_default_beam_pl_for_pusch0_0_r16: ?UplinkConfig_EnableDefaultBeamPL_ForPUSCH0_0_r16 = null,
-    enable_default_beam_pl_for_pucch_r16: ?UplinkConfig_EnableDefaultBeamPL_ForPUCCH_r16 = null,
-    enable_default_beam_pl_for_srs_r16: ?UplinkConfig_EnableDefaultBeamPL_ForSRS_r16 = null,
+    enable_pl_rs_update_for_pusch_srs_r16: ?UplinkConfig.EnablePL_RS_UpdateForPUSCH_SRS_r16Enum = null,
+    enable_default_beam_pl_for_pusch0_0_r16: ?UplinkConfig.EnableDefaultBeamPL_ForPUSCH0_0_r16Enum = null,
+    enable_default_beam_pl_for_pucch_r16: ?UplinkConfig.EnableDefaultBeamPL_ForPUCCH_r16Enum = null,
+    enable_default_beam_pl_for_srs_r16: ?UplinkConfig.EnableDefaultBeamPL_ForSRS_r16Enum = null,
     uplink_tx_switching_r16: ?root.SetupRelease = null,
-    mpr_power_boost_fr2_r16: ?UplinkConfig_Mpr_PowerBoost_FR2_r16 = null,
+    mpr_power_boost_fr2_r16: ?UplinkConfig.Mpr_PowerBoost_FR2_r16Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -56,10 +55,18 @@ pub const UplinkConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -86,42 +93,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkConfig) runtime.Error!voi
     if (v.initial_uplink_bwp != null) {
         b.setPath("UplinkConfig.initialUplinkBWP");
         if (v.initial_uplink_bwp) |*val| {
-            runtime.ignore(val);
             try internal.encode_BWP_UplinkDedicated(b, &val.*);
         }
     }
     if (v.uplink_bwp_to_release_list != null) {
         b.setPath("UplinkConfig.uplinkBWP-ToReleaseList");
         if (v.uplink_bwp_to_release_list) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.BWP_Id, val.*, 1, root.maxNrofBWPs, false, internal.encode_BWP_Id);
         }
     }
     if (v.uplink_bwp_to_add_mod_list != null) {
         b.setPath("UplinkConfig.uplinkBWP-ToAddModList");
         if (v.uplink_bwp_to_add_mod_list) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.BWP_Uplink, val.*, 1, root.maxNrofBWPs, false, internal.encode_BWP_Uplink);
         }
     }
     if (v.first_active_uplink_bwp_id != null) {
         b.setPath("UplinkConfig.firstActiveUplinkBWP-Id");
         if (v.first_active_uplink_bwp_id) |*val| {
-            runtime.ignore(val);
             try internal.encode_BWP_Id(b, &val.*);
         }
     }
     if (v.pusch_serving_cell_config != null) {
         b.setPath("UplinkConfig.pusch-ServingCellConfig");
         if (v.pusch_serving_cell_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.carrier_switching != null) {
         b.setPath("UplinkConfig.carrierSwitching");
         if (v.carrier_switching) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
@@ -129,7 +130,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkConfig) runtime.Error!voi
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -137,8 +140,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkConfig) runtime.Error!voi
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -152,14 +153,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkConfig) runtime.Error!voi
             if (v.power_boost_pi2_bpsk != null) {
                 group_payload_0.setPath("UplinkConfig.powerBoostPi2BPSK");
                 if (v.power_boost_pi2_bpsk) |*val| {
-                    runtime.ignore(val);
                     try group_payload_0.encodeBoolean(val.*);
                 }
             }
             if (v.uplink_channel_bw_per_scs_list != null) {
                 group_payload_0.setPath("UplinkConfig.uplinkChannelBW-PerSCS-List");
                 if (v.uplink_channel_bw_per_scs_list) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_0, root.SCS_SpecificCarrier, val.*, 1, root.maxSCSs, false, internal.encode_SCS_SpecificCarrier);
                 }
             }
@@ -185,7 +184,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkConfig) runtime.Error!voi
             if (v.enable_pl_rs_update_for_pusch_srs_r16 != null) {
                 group_payload_1.setPath("UplinkConfig.enablePL-RS-UpdateForPUSCH-SRS-r16");
                 if (v.enable_pl_rs_update_for_pusch_srs_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_631: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_631, 1);
                 }
@@ -193,7 +191,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkConfig) runtime.Error!voi
             if (v.enable_default_beam_pl_for_pusch0_0_r16 != null) {
                 group_payload_1.setPath("UplinkConfig.enableDefaultBeamPL-ForPUSCH0-0-r16");
                 if (v.enable_default_beam_pl_for_pusch0_0_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_632: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_632, 1);
                 }
@@ -201,7 +198,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkConfig) runtime.Error!voi
             if (v.enable_default_beam_pl_for_pucch_r16 != null) {
                 group_payload_1.setPath("UplinkConfig.enableDefaultBeamPL-ForPUCCH-r16");
                 if (v.enable_default_beam_pl_for_pucch_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_633: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_633, 1);
                 }
@@ -209,7 +205,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkConfig) runtime.Error!voi
             if (v.enable_default_beam_pl_for_srs_r16 != null) {
                 group_payload_1.setPath("UplinkConfig.enableDefaultBeamPL-ForSRS-r16");
                 if (v.enable_default_beam_pl_for_srs_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_634: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_634, 1);
                 }
@@ -217,14 +212,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkConfig) runtime.Error!voi
             if (v.uplink_tx_switching_r16 != null) {
                 group_payload_1.setPath("UplinkConfig.uplinkTxSwitching-r16");
                 if (v.uplink_tx_switching_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.mpr_power_boost_fr2_r16 != null) {
                 group_payload_1.setPath("UplinkConfig.mpr-PowerBoost-FR2-r16");
                 if (v.mpr_power_boost_fr2_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_635: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_635, 1);
                 }
@@ -313,7 +306,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkConfig {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -396,5 +389,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkConfig {
 
 pub fn validateImpl(v: *const UplinkConfig) runtime.Error!void {
     _ = v;
-    return;
 }

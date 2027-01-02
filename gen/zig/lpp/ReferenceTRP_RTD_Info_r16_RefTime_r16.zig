@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // ReferenceTRP_RTD_Info_r16_RefTime_r16 is a CHOICE type
 pub const ReferenceTRP_RTD_Info_r16_RefTime_r16UnknownExtension = struct {
@@ -42,23 +41,22 @@ pub const ReferenceTRP_RTD_Info_r16_RefTime_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ReferenceTRP_RTD_Info_r16_RefTime_r16VariantIndex(v: *const ReferenceTRP_RTD_Info_r16_RefTime_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .system_frame_number_r16 => 0,
-        .utc_r16 => 1,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferenceTRP_RTD_Info_r16_RefTime_r16) runtime.Error!void {
     b.setPath("ReferenceTRP_RTD_Info_r16_RefTime_r16");
@@ -71,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferenceTRP_RTD_Info_r16_RefTi
             return;
         },
         .system_frame_number_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("ReferenceTRP_RTD_Info_r16_RefTime_r16.systemFrameNumber-r16");
@@ -79,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferenceTRP_RTD_Info_r16_RefTi
             return;
         },
         .utc_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("ReferenceTRP_RTD_Info_r16_RefTime_r16.utc-r16");
@@ -103,15 +99,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReferenceTRP_RTD_Info_r16_R
     switch (idx) {
         0 => {
             b.setPath("ReferenceTRP_RTD_Info_r16_RefTime_r16.systemFrameNumber-r16");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(10, 10);
-            return .{ .system_frame_number_r16 = _val };
+            return .{ .system_frame_number_r16 = try b.decodeBitString(10, 10) };
         },
         1 => {
             b.setPath("ReferenceTRP_RTD_Info_r16_RefTime_r16.utc-r16");
-            var _val: []u8 = undefined;
-            _val = try b.decodeOctetString(0, -1);
-            return .{ .utc_r16 = _val };
+            return .{ .utc_r16 = try b.decodeOctetString(0, -1) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

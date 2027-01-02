@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NTN_Parameters_r17_InactiveStateNTN_r17 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_r17_Ra_SDT_NTN_r17 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_r17_Srb_SDT_NTN_r17 = enum(i64) { supported = 0, };
-
 // NTN_Parameters_r17 is a SEQUENCE type
 pub const NTN_Parameters_r17 = struct {
-    inactive_state_ntn_r17: ?NTN_Parameters_r17_InactiveStateNTN_r17 = null,
-    ra_sdt_ntn_r17: ?NTN_Parameters_r17_Ra_SDT_NTN_r17 = null,
-    srb_sdt_ntn_r17: ?NTN_Parameters_r17_Srb_SDT_NTN_r17 = null,
+    pub const InactiveStateNTN_r17Enum = enum(i64) { supported = 0, };
+    pub const Ra_SDT_NTN_r17Enum = enum(i64) { supported = 0, };
+    pub const Srb_SDT_NTN_r17Enum = enum(i64) { supported = 0, };
+    inactive_state_ntn_r17: ?NTN_Parameters_r17.InactiveStateNTN_r17Enum = null,
+    ra_sdt_ntn_r17: ?NTN_Parameters_r17.Ra_SDT_NTN_r17Enum = null,
+    srb_sdt_ntn_r17: ?NTN_Parameters_r17.Srb_SDT_NTN_r17Enum = null,
     meas_and_mob_parameters_ntn_r17: ?root.MeasAndMobParameters = null,
     mac_parameters_ntn_r17: ?root.MAC_Parameters = null,
     phy_parameters_ntn_r17: ?root.Phy_Parameters = null,
@@ -47,10 +46,18 @@ pub const NTN_Parameters_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -71,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_r17) runtime.Err
     if (v.inactive_state_ntn_r17 != null) {
         b.setPath("NTN_Parameters_r17.inactiveStateNTN-r17");
         if (v.inactive_state_ntn_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1250: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1250, 1);
         }
@@ -79,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_r17) runtime.Err
     if (v.ra_sdt_ntn_r17 != null) {
         b.setPath("NTN_Parameters_r17.ra-SDT-NTN-r17");
         if (v.ra_sdt_ntn_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1251: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1251, 1);
         }
@@ -87,7 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_r17) runtime.Err
     if (v.srb_sdt_ntn_r17 != null) {
         b.setPath("NTN_Parameters_r17.srb-SDT-NTN-r17");
         if (v.srb_sdt_ntn_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1252: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1252, 1);
         }
@@ -95,49 +99,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_r17) runtime.Err
     if (v.meas_and_mob_parameters_ntn_r17 != null) {
         b.setPath("NTN_Parameters_r17.measAndMobParametersNTN-r17");
         if (v.meas_and_mob_parameters_ntn_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasAndMobParameters(b, &val.*);
         }
     }
     if (v.mac_parameters_ntn_r17 != null) {
         b.setPath("NTN_Parameters_r17.mac-ParametersNTN-r17");
         if (v.mac_parameters_ntn_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_MAC_Parameters(b, &val.*);
         }
     }
     if (v.phy_parameters_ntn_r17 != null) {
         b.setPath("NTN_Parameters_r17.phy-ParametersNTN-r17");
         if (v.phy_parameters_ntn_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_Phy_Parameters(b, &val.*);
         }
     }
     if (v.fdd_add_ue_nr_capabilities_ntn_r17 != null) {
         b.setPath("NTN_Parameters_r17.fdd-Add-UE-NR-CapabilitiesNTN-r17");
         if (v.fdd_add_ue_nr_capabilities_ntn_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_CapabilityAddXDD_Mode(b, &val.*);
         }
     }
     if (v.fr1_add_ue_nr_capabilities_ntn_r17 != null) {
         b.setPath("NTN_Parameters_r17.fr1-Add-UE-NR-CapabilitiesNTN-r17");
         if (v.fr1_add_ue_nr_capabilities_ntn_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_CapabilityAddFRX_Mode(b, &val.*);
         }
     }
     if (v.ue_based_perf_meas_parameters_ntn_r17 != null) {
         b.setPath("NTN_Parameters_r17.ue-BasedPerfMeas-ParametersNTN-r17");
         if (v.ue_based_perf_meas_parameters_ntn_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_BasedPerfMeas_Parameters_r16(b, &val.*);
         }
     }
     if (v.son_parameters_ntn_r17 != null) {
         b.setPath("NTN_Parameters_r17.son-ParametersNTN-r17");
         if (v.son_parameters_ntn_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SON_Parameters_r16(b, &val.*);
         }
     }
@@ -224,5 +221,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NTN_Parameters_r17 {
 
 pub fn validateImpl(v: *const NTN_Parameters_r17) runtime.Error!void {
     _ = v;
-    return;
 }

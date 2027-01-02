@@ -5,18 +5,17 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SRS_ConfigAp_r13_Srs_BandwidthAp_r13 = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
-pub const SRS_ConfigAp_r13_CyclicShiftAp_r13 = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, cs8 = 8, cs9 = 9, cs10 = 10, cs11 = 11, };
-pub const SRS_ConfigAp_r13_TransmissionCombNum_r13 = enum(i64) { n2 = 0, n4 = 1, };
-
 // SRS_ConfigAp_r13 is a SEQUENCE type
 pub const SRS_ConfigAp_r13 = struct {
+    pub const Srs_BandwidthAp_r13Enum = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
+    pub const CyclicShiftAp_r13Enum = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, cs8 = 8, cs9 = 9, cs10 = 10, cs11 = 11, };
+    pub const TransmissionCombNum_r13Enum = enum(i64) { n2 = 0, n4 = 1, };
     srs_antenna_port_ap_r13: root.SRS_AntennaPort = @as(root.SRS_AntennaPort, .an1),
-    srs_bandwidth_ap_r13: SRS_ConfigAp_r13_Srs_BandwidthAp_r13 = @as(SRS_ConfigAp_r13_Srs_BandwidthAp_r13, .bw0),
+    srs_bandwidth_ap_r13: SRS_ConfigAp_r13.Srs_BandwidthAp_r13Enum = .bw0,
     freq_domain_position_ap_r13: i64 = 0,
     transmission_comb_ap_r13: i64 = 0,
-    cyclic_shift_ap_r13: SRS_ConfigAp_r13_CyclicShiftAp_r13 = @as(SRS_ConfigAp_r13_CyclicShiftAp_r13, .cs0),
-    transmission_comb_num_r13: SRS_ConfigAp_r13_TransmissionCombNum_r13 = @as(SRS_ConfigAp_r13_TransmissionCombNum_r13, .n2),
+    cyclic_shift_ap_r13: SRS_ConfigAp_r13.CyclicShiftAp_r13Enum = .cs0,
+    transmission_comb_num_r13: SRS_ConfigAp_r13.TransmissionCombNum_r13Enum = .n2,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -43,10 +42,18 @@ pub const SRS_ConfigAp_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,9 +67,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ConfigAp_r13) runtime.Error
     const _enum_int_491: i64 = @intFromEnum(v.srs_bandwidth_ap_r13);
     try b.encodeEnumerated(_enum_int_491, 4);
     b.setPath("SRS_ConfigAp_r13.freqDomainPositionAp-r13");
-    try b.encodeConstrainedInt(@as(i64, v.freq_domain_position_ap_r13), 0, 23);
+    try b.encodeConstrainedInt(v.freq_domain_position_ap_r13, 0, 23);
     b.setPath("SRS_ConfigAp_r13.transmissionCombAp-r13");
-    try b.encodeConstrainedInt(@as(i64, v.transmission_comb_ap_r13), 0, 3);
+    try b.encodeConstrainedInt(v.transmission_comb_ap_r13, 0, 3);
     b.setPath("SRS_ConfigAp_r13.cyclicShiftAp-r13");
     const _enum_int_492: i64 = @intFromEnum(v.cyclic_shift_ap_r13);
     try b.encodeEnumerated(_enum_int_492, 12);
@@ -94,5 +101,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_ConfigAp_r13 {
 
 pub fn validateImpl(v: *const SRS_ConfigAp_r13) runtime.Error!void {
     _ = v;
-    return;
 }

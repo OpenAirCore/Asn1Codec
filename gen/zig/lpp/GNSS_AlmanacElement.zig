@@ -49,30 +49,22 @@ pub const GNSS_AlmanacElement = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn GNSS_AlmanacElementVariantIndex(v: *const GNSS_AlmanacElement) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .keplerian_almanac_set => 0,
-        .keplerian_nav_almanac => 1,
-        .keplerian_reduced_almanac => 2,
-        .keplerian_midi_almanac => 3,
-        .keplerian_glonass => 4,
-        .ecef_sbas_almanac => 5,
-        .keplerian_bds_almanac_r12 => 6,
-        .keplerian_nav_ic_almanac_r16 => 7,
-        .keplerian_nav_ic_almanac2_r19 => 8,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AlmanacElement) runtime.Error!void {
     b.setPath("GNSS_AlmanacElement");
@@ -85,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AlmanacElement) runtime.Er
             return;
         },
         .keplerian_almanac_set => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 6);
             b.setPath("GNSS_AlmanacElement.keplerianAlmanacSet");
@@ -93,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AlmanacElement) runtime.Er
             return;
         },
         .keplerian_nav_almanac => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 6);
             b.setPath("GNSS_AlmanacElement.keplerianNAV-Almanac");
@@ -101,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AlmanacElement) runtime.Er
             return;
         },
         .keplerian_reduced_almanac => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 6);
             b.setPath("GNSS_AlmanacElement.keplerianReducedAlmanac");
@@ -109,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AlmanacElement) runtime.Er
             return;
         },
         .keplerian_midi_almanac => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 6);
             b.setPath("GNSS_AlmanacElement.keplerianMidiAlmanac");
@@ -117,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AlmanacElement) runtime.Er
             return;
         },
         .keplerian_glonass => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(4, 6);
             b.setPath("GNSS_AlmanacElement.keplerianGLONASS");
@@ -125,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AlmanacElement) runtime.Er
             return;
         },
         .ecef_sbas_almanac => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(5, 6);
             b.setPath("GNSS_AlmanacElement.ecef-SBAS-Almanac");
@@ -133,7 +119,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AlmanacElement) runtime.Er
             return;
         },
         .keplerian_bds_almanac_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("GNSS_AlmanacElement.keplerianBDS-Almanac-r12");
@@ -145,7 +130,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AlmanacElement) runtime.Er
             return;
         },
         .keplerian_nav_ic_almanac_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("GNSS_AlmanacElement.keplerianNavIC-Almanac-r16");
@@ -157,7 +141,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AlmanacElement) runtime.Er
             return;
         },
         .keplerian_nav_ic_almanac2_r19 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("GNSS_AlmanacElement.keplerianNavIC-Almanac2-r19");
@@ -187,24 +170,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_AlmanacElement {
         switch (ext_idx) {
             0 => {
                 b.setPath("GNSS_AlmanacElement.keplerianBDS-Almanac-r12");
-                var _val: root.AlmanacBDS_AlmanacSet_r12 = undefined;
-                _val = try internal.decode_AlmanacBDS_AlmanacSet_r12(payload);
+                const _val = try internal.decode_AlmanacBDS_AlmanacSet_r12(payload);
                 const _ptr = try payload.create(root.AlmanacBDS_AlmanacSet_r12);
                 _ptr.* = _val;
                 return .{ .keplerian_bds_almanac_r12 = _ptr };
             },
             1 => {
                 b.setPath("GNSS_AlmanacElement.keplerianNavIC-Almanac-r16");
-                var _val: root.AlmanacNavIC_AlmanacSet_r16 = undefined;
-                _val = try internal.decode_AlmanacNavIC_AlmanacSet_r16(payload);
+                const _val = try internal.decode_AlmanacNavIC_AlmanacSet_r16(payload);
                 const _ptr = try payload.create(root.AlmanacNavIC_AlmanacSet_r16);
                 _ptr.* = _val;
                 return .{ .keplerian_nav_ic_almanac_r16 = _ptr };
             },
             2 => {
                 b.setPath("GNSS_AlmanacElement.keplerianNavIC-Almanac2-r19");
-                var _val: root.AlmanacNavIC_AlmanacSet2_r19 = undefined;
-                _val = try internal.decode_AlmanacNavIC_AlmanacSet2_r19(payload);
+                const _val = try internal.decode_AlmanacNavIC_AlmanacSet2_r19(payload);
                 const _ptr = try payload.create(root.AlmanacNavIC_AlmanacSet2_r19);
                 _ptr.* = _val;
                 return .{ .keplerian_nav_ic_almanac2_r19 = _ptr };
@@ -216,48 +196,42 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_AlmanacElement {
     switch (idx) {
         0 => {
             b.setPath("GNSS_AlmanacElement.keplerianAlmanacSet");
-            var _val: root.AlmanacKeplerianSet = undefined;
-            _val = try internal.decode_AlmanacKeplerianSet(b);
+            const _val = try internal.decode_AlmanacKeplerianSet(b);
             const _ptr = try b.create(root.AlmanacKeplerianSet);
             _ptr.* = _val;
             return .{ .keplerian_almanac_set = _ptr };
         },
         1 => {
             b.setPath("GNSS_AlmanacElement.keplerianNAV-Almanac");
-            var _val: root.AlmanacNAV_KeplerianSet = undefined;
-            _val = try internal.decode_AlmanacNAV_KeplerianSet(b);
+            const _val = try internal.decode_AlmanacNAV_KeplerianSet(b);
             const _ptr = try b.create(root.AlmanacNAV_KeplerianSet);
             _ptr.* = _val;
             return .{ .keplerian_nav_almanac = _ptr };
         },
         2 => {
             b.setPath("GNSS_AlmanacElement.keplerianReducedAlmanac");
-            var _val: root.AlmanacReducedKeplerianSet = undefined;
-            _val = try internal.decode_AlmanacReducedKeplerianSet(b);
+            const _val = try internal.decode_AlmanacReducedKeplerianSet(b);
             const _ptr = try b.create(root.AlmanacReducedKeplerianSet);
             _ptr.* = _val;
             return .{ .keplerian_reduced_almanac = _ptr };
         },
         3 => {
             b.setPath("GNSS_AlmanacElement.keplerianMidiAlmanac");
-            var _val: root.AlmanacMidiAlmanacSet = undefined;
-            _val = try internal.decode_AlmanacMidiAlmanacSet(b);
+            const _val = try internal.decode_AlmanacMidiAlmanacSet(b);
             const _ptr = try b.create(root.AlmanacMidiAlmanacSet);
             _ptr.* = _val;
             return .{ .keplerian_midi_almanac = _ptr };
         },
         4 => {
             b.setPath("GNSS_AlmanacElement.keplerianGLONASS");
-            var _val: root.AlmanacGLONASS_AlmanacSet = undefined;
-            _val = try internal.decode_AlmanacGLONASS_AlmanacSet(b);
+            const _val = try internal.decode_AlmanacGLONASS_AlmanacSet(b);
             const _ptr = try b.create(root.AlmanacGLONASS_AlmanacSet);
             _ptr.* = _val;
             return .{ .keplerian_glonass = _ptr };
         },
         5 => {
             b.setPath("GNSS_AlmanacElement.ecef-SBAS-Almanac");
-            var _val: root.AlmanacECEF_SBAS_AlmanacSet = undefined;
-            _val = try internal.decode_AlmanacECEF_SBAS_AlmanacSet(b);
+            const _val = try internal.decode_AlmanacECEF_SBAS_AlmanacSet(b);
             const _ptr = try b.create(root.AlmanacECEF_SBAS_AlmanacSet);
             _ptr.* = _val;
             return .{ .ecef_sbas_almanac = _ptr };

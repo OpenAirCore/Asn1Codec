@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const NSSS_RRM_Config_NB_r15_Nsss_RRM_PowerOffset_r15 = enum(i64) { db_3 = 0, db0 = 1, db3 = 2, };
-pub const NSSS_RRM_Config_NB_r15_Nsss_NumOccDiffPrecoders_r15 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
 
 // NSSS_RRM_Config_NB_r15 is a SEQUENCE type
 pub const NSSS_RRM_Config_NB_r15 = struct {
-    nsss_rrm_power_offset_r15: NSSS_RRM_Config_NB_r15_Nsss_RRM_PowerOffset_r15 = @as(NSSS_RRM_Config_NB_r15_Nsss_RRM_PowerOffset_r15, .db_3),
-    nsss_num_occ_diff_precoders_r15: ?NSSS_RRM_Config_NB_r15_Nsss_NumOccDiffPrecoders_r15 = null,
+    pub const Nsss_RRM_PowerOffset_r15Enum = enum(i64) { db_3 = 0, db0 = 1, db3 = 2, };
+    pub const Nsss_NumOccDiffPrecoders_r15Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
+    nsss_rrm_power_offset_r15: NSSS_RRM_Config_NB_r15.Nsss_RRM_PowerOffset_r15Enum = .db_3,
+    nsss_num_occ_diff_precoders_r15: ?NSSS_RRM_Config_NB_r15.Nsss_NumOccDiffPrecoders_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const NSSS_RRM_Config_NB_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NSSS_RRM_Config_NB_r15) runtime
     if (v.nsss_num_occ_diff_precoders_r15 != null) {
         b.setPath("NSSS_RRM_Config_NB_r15.nsss-NumOccDiffPrecoders-r15");
         if (v.nsss_num_occ_diff_precoders_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1506: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1506, 4);
         }
@@ -83,5 +88,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NSSS_RRM_Config_NB_r15 {
 
 pub fn validateImpl(v: *const NSSS_RRM_Config_NB_r15) runtime.Error!void {
     _ = v;
-    return;
 }

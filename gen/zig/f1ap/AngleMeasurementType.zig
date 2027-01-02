@@ -37,44 +37,40 @@ pub const AngleMeasurementType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn AngleMeasurementTypeVariantIndex(v: *const AngleMeasurementType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .expected_ul_ao_a => 0,
-        .expected_zo_a => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AngleMeasurementType) runtime.Error!void {
     b.setPath("AngleMeasurementType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .expected_ul_ao_a => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("AngleMeasurementType.expected-ULAoA");
             try internal.encode_Expected_UL_AoA(b, &payload.*);
             return;
         },
         .expected_zo_a => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("AngleMeasurementType.expected-ZoA");
             try internal.encode_Expected_ZoA_only(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("AngleMeasurementType.choice-extension");
             try runtime.encodeList(b, root.AngleMeasurementType_ExtIEs, payload, 0, -1, false, internal.encode_AngleMeasurementType_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AngleMeasurementType {
     switch (idx) {
         0 => {
             b.setPath("AngleMeasurementType.expected-ULAoA");
-            var _val: root.Expected_UL_AoA = undefined;
-            _val = try internal.decode_Expected_UL_AoA(b);
+            const _val = try internal.decode_Expected_UL_AoA(b);
             const _ptr = try b.create(root.Expected_UL_AoA);
             _ptr.* = _val;
             return .{ .expected_ul_ao_a = _ptr };
         },
         1 => {
             b.setPath("AngleMeasurementType.expected-ZoA");
-            var _val: root.Expected_ZoA_only = undefined;
-            _val = try internal.decode_Expected_ZoA_only(b);
+            const _val = try internal.decode_Expected_ZoA_only(b);
             const _ptr = try b.create(root.Expected_ZoA_only);
             _ptr.* = _val;
             return .{ .expected_zo_a = _ptr };

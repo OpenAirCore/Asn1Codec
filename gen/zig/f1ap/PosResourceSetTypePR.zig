@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PosResourceSetTypePR_PosperiodicSet = enum(i64) { true = 0, _, };
-
 // PosResourceSetTypePR is a SEQUENCE type
 pub const PosResourceSetTypePR = struct {
-    posperiodic_set: PosResourceSetTypePR_PosperiodicSet = @as(PosResourceSetTypePR_PosperiodicSet, .true),
+    pub const PosperiodicSetEnum = enum(i64) { true = 0, _, };
+    posperiodic_set: PosResourceSetTypePR.PosperiodicSetEnum = .true,
     ie_extensions: ?[]root.PosResourceSetTypePR_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +36,18 @@ pub const PosResourceSetTypePR = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,7 +68,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosResourceSetTypePR) runtime.E
     if (v.ie_extensions != null) {
         b.setPath("PosResourceSetTypePR.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PosResourceSetTypePR_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PosResourceSetTypePR_ExtIEs);
         }
     }
@@ -94,5 +100,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosResourceSetTypePR {
 
 pub fn validateImpl(v: *const PosResourceSetTypePR) runtime.Error!void {
     _ = v;
-    return;
 }

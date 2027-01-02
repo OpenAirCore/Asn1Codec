@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SL_TxPower_r14 is a CHOICE type
 pub const SL_TxPower_r14 = union(enum) {
@@ -36,22 +35,22 @@ pub const SL_TxPower_r14 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SL_TxPower_r14VariantIndex(v: *const SL_TxPower_r14) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .minusinfinity_r14 => 0,
-        .tx_power_r14 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_TxPower_r14) runtime.Error!void {
     b.setPath("SL_TxPower_r14");
@@ -64,10 +63,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_TxPower_r14) runtime.Error!v
             return;
         },
         .tx_power_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SL_TxPower_r14.txPower-r14");
-            try b.encodeConstrainedInt(@as(i64, payload), -41, 31);
+            try b.encodeConstrainedInt(payload, -41, 31);
             return;
         },
     }
@@ -86,9 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_TxPower_r14 {
         },
         1 => {
             b.setPath("SL_TxPower_r14.txPower-r14");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(-41, 31);
-            return .{ .tx_power_r14 = _val };
+            return .{ .tx_power_r14 = try b.decodeConstrainedInt(-41, 31) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

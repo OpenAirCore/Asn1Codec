@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MIMO_ParametersPerBand_Srs_PortReport_r17_CapVal1_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
-pub const MIMO_ParametersPerBand_Srs_PortReport_r17_CapVal2_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
-pub const MIMO_ParametersPerBand_Srs_PortReport_r17_CapVal3_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
-pub const MIMO_ParametersPerBand_Srs_PortReport_r17_CapVal4_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
 
 // MIMO_ParametersPerBand_Srs_PortReport_r17 is a SEQUENCE type
 pub const MIMO_ParametersPerBand_Srs_PortReport_r17 = struct {
-    cap_val1_r17: ?MIMO_ParametersPerBand_Srs_PortReport_r17_CapVal1_r17 = null,
-    cap_val2_r17: ?MIMO_ParametersPerBand_Srs_PortReport_r17_CapVal2_r17 = null,
-    cap_val3_r17: ?MIMO_ParametersPerBand_Srs_PortReport_r17_CapVal3_r17 = null,
-    cap_val4_r17: ?MIMO_ParametersPerBand_Srs_PortReport_r17_CapVal4_r17 = null,
+    pub const CapVal1_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+    pub const CapVal2_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+    pub const CapVal3_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+    pub const CapVal4_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+    cap_val1_r17: ?MIMO_ParametersPerBand_Srs_PortReport_r17.CapVal1_r17Enum = null,
+    cap_val2_r17: ?MIMO_ParametersPerBand_Srs_PortReport_r17.CapVal2_r17Enum = null,
+    cap_val3_r17: ?MIMO_ParametersPerBand_Srs_PortReport_r17.CapVal3_r17Enum = null,
+    cap_val4_r17: ?MIMO_ParametersPerBand_Srs_PortReport_r17.CapVal4_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const MIMO_ParametersPerBand_Srs_PortReport_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_Srs_Port
     if (v.cap_val1_r17 != null) {
         b.setPath("MIMO_ParametersPerBand_Srs_PortReport_r17.capVal1-r17");
         if (v.cap_val1_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2237: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2237, 3);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_Srs_Port
     if (v.cap_val2_r17 != null) {
         b.setPath("MIMO_ParametersPerBand_Srs_PortReport_r17.capVal2-r17");
         if (v.cap_val2_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2238: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2238, 3);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_Srs_Port
     if (v.cap_val3_r17 != null) {
         b.setPath("MIMO_ParametersPerBand_Srs_PortReport_r17.capVal3-r17");
         if (v.cap_val3_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2239: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2239, 3);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_Srs_Port
     if (v.cap_val4_r17 != null) {
         b.setPath("MIMO_ParametersPerBand_Srs_PortReport_r17.capVal4-r17");
         if (v.cap_val4_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2240: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2240, 3);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_Srs_
 
 pub fn validateImpl(v: *const MIMO_ParametersPerBand_Srs_PortReport_r17) runtime.Error!void {
     _ = v;
-    return;
 }

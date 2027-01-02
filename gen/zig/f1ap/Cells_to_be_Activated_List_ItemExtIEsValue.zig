@@ -9,12 +9,12 @@ const internal = @import("_internal.zig");
 pub const Cells_to_be_Activated_List_ItemExtIEsValue = union(enum) {
     none: void,
     gnb_cu_system_information: *root.GNB_CUSystemInformation,
-    available_plmn_list: *root.AvailablePLMNList,
-    extended_available_plmn_list: *root.ExtendedAvailablePLMN_List,
+    available_plmn_list: root.AvailablePLMNList,
+    extended_available_plmn_list: root.ExtendedAvailablePLMN_List,
     iab_info_iab_donor_cu: *root.IAB_Info_IAB_donor_CU,
-    available_snpn_id_list: *root.AvailableSNPN_ID_List,
-    mbs_broadcast_neighbour_cell_list: *root.MBS_Broadcast_NeighbourCellList,
-    ss_bs_to_be_activated_list: *root.SSBs_toBeActivated_List,
+    available_snpn_id_list: root.AvailableSNPN_ID_List,
+    mbs_broadcast_neighbour_cell_list: root.MBS_Broadcast_NeighbourCellList,
+    ss_bs_to_be_activated_list: root.SSBs_toBeActivated_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +41,18 @@ pub const Cells_to_be_Activated_List_ItemExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,22 +77,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_to_be_Activated_List_Item
             try internal.encode_GNB_CUSystemInformation(b, payload);
         },
         .available_plmn_list => |payload| {
-            try internal.encode_AvailablePLMNList(b, payload);
+            try internal.encode_AvailablePLMNList(b, &payload);
         },
         .extended_available_plmn_list => |payload| {
-            try internal.encode_ExtendedAvailablePLMN_List(b, payload);
+            try internal.encode_ExtendedAvailablePLMN_List(b, &payload);
         },
         .iab_info_iab_donor_cu => |payload| {
             try internal.encode_IAB_Info_IAB_donor_CU(b, payload);
         },
         .available_snpn_id_list => |payload| {
-            try internal.encode_AvailableSNPN_ID_List(b, payload);
+            try internal.encode_AvailableSNPN_ID_List(b, &payload);
         },
         .mbs_broadcast_neighbour_cell_list => |payload| {
-            try internal.encode_MBS_Broadcast_NeighbourCellList(b, payload);
+            try internal.encode_MBS_Broadcast_NeighbourCellList(b, &payload);
         },
         .ss_bs_to_be_activated_list => |payload| {
-            try internal.encode_SSBs_toBeActivated_List(b, payload);
+            try internal.encode_SSBs_toBeActivated_List(b, &payload);
         },
     }
 }
@@ -96,60 +104,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_to_be_Activated_List_
     const idx = try b.decodeEnumerated(7);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CUSystemInformation = undefined;
-            val_tmp = try internal.decode_GNB_CUSystemInformation(b);
             const ptr = try b.create(root.GNB_CUSystemInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CUSystemInformation(b);
             return .{ .gnb_cu_system_information = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AvailablePLMNList = undefined;
-            val_tmp = try internal.decode_AvailablePLMNList(b);
-            const ptr = try b.create(root.AvailablePLMNList);
-            ptr.* = val_tmp;
-            return .{ .available_plmn_list = ptr };
+            return .{ .available_plmn_list = try internal.decode_AvailablePLMNList(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ExtendedAvailablePLMN_List = undefined;
-            val_tmp = try internal.decode_ExtendedAvailablePLMN_List(b);
-            const ptr = try b.create(root.ExtendedAvailablePLMN_List);
-            ptr.* = val_tmp;
-            return .{ .extended_available_plmn_list = ptr };
+            return .{ .extended_available_plmn_list = try internal.decode_ExtendedAvailablePLMN_List(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IAB_Info_IAB_donor_CU = undefined;
-            val_tmp = try internal.decode_IAB_Info_IAB_donor_CU(b);
             const ptr = try b.create(root.IAB_Info_IAB_donor_CU);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IAB_Info_IAB_donor_CU(b);
             return .{ .iab_info_iab_donor_cu = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AvailableSNPN_ID_List = undefined;
-            val_tmp = try internal.decode_AvailableSNPN_ID_List(b);
-            const ptr = try b.create(root.AvailableSNPN_ID_List);
-            ptr.* = val_tmp;
-            return .{ .available_snpn_id_list = ptr };
+            return .{ .available_snpn_id_list = try internal.decode_AvailableSNPN_ID_List(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_Broadcast_NeighbourCellList = undefined;
-            val_tmp = try internal.decode_MBS_Broadcast_NeighbourCellList(b);
-            const ptr = try b.create(root.MBS_Broadcast_NeighbourCellList);
-            ptr.* = val_tmp;
-            return .{ .mbs_broadcast_neighbour_cell_list = ptr };
+            return .{ .mbs_broadcast_neighbour_cell_list = try internal.decode_MBS_Broadcast_NeighbourCellList(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SSBs_toBeActivated_List = undefined;
-            val_tmp = try internal.decode_SSBs_toBeActivated_List(b);
-            const ptr = try b.create(root.SSBs_toBeActivated_List);
-            ptr.* = val_tmp;
-            return .{ .ss_bs_to_be_activated_list = ptr };
+            return .{ .ss_bs_to_be_activated_list = try internal.decode_SSBs_toBeActivated_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

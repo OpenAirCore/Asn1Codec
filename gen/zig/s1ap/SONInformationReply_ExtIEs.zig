@@ -37,10 +37,18 @@ pub const SONInformationReply_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const SONInformationReply_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SONInformationReply_ExtIEs) runtime.Error!void {
     b.setPath("SONInformationReply_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -85,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONInformationReply_ExtIEs 
     var v: SONInformationReply_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_Time_Synchronisation_Info => {
             b.setPath("SONInformationReply_ExtIEs.extension.TimeSynchronisationInfo");
@@ -93,10 +101,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONInformationReply_ExtIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TimeSynchronisationInfo = undefined;
-            val_tmp = try internal.decode_TimeSynchronisationInfo(child);
             const ptr = try b.create(root.TimeSynchronisationInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TimeSynchronisationInfo(child);
             v.extension = .{ .time_synchronisation_info = ptr };
         },
         root.ProtocolIEID_id_Muting_Pattern_Information => {
@@ -105,10 +111,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONInformationReply_ExtIEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MutingPatternInformation = undefined;
-            val_tmp = try internal.decode_MutingPatternInformation(child);
             const ptr = try b.create(root.MutingPatternInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MutingPatternInformation(child);
             v.extension = .{ .muting_pattern_information = ptr };
         },
         else => {

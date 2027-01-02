@@ -50,106 +50,82 @@ pub const UL_DCCH_MessageType_MessageClassExtension_C2 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UL_DCCH_MessageType_MessageClassExtension_C2VariantIndex(v: *const UL_DCCH_MessageType_MessageClassExtension_C2) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ul_dedicated_message_segment_r16 => 0,
-        .dedicated_sib_request_r16 => 1,
-        .mcg_failure_information_r16 => 2,
-        .ue_information_response_r16 => 3,
-        .sidelink_ue_information_nr_r16 => 4,
-        .ul_information_transfer_irat_r16 => 5,
-        .iab_other_information_r16 => 6,
-        .mbs_interest_indication_r17 => 7,
-        .ue_positioning_assistance_info_r17 => 8,
-        .measurement_report_app_layer_r17 => 9,
-        .spare6 => 10,
-        .spare5 => 11,
-        .spare4 => 12,
-        .spare3 => 13,
-        .spare2 => 14,
-        .spare1 => 15,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_DCCH_MessageType_MessageClassExtension_C2) runtime.Error!void {
     b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ul_dedicated_message_segment_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ulDedicatedMessageSegment-r16");
             try internal.encode_ULDedicatedMessageSegment_r16(b, &payload.*);
             return;
         },
         .dedicated_sib_request_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.dedicatedSIBRequest-r16");
             try internal.encode_DedicatedSIBRequest_r16(b, &payload.*);
             return;
         },
         .mcg_failure_information_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.mcgFailureInformation-r16");
             try internal.encode_MCGFailureInformation_r16(b, &payload.*);
             return;
         },
         .ue_information_response_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ueInformationResponse-r16");
             try internal.encode_UEInformationResponse_r16(b, &payload.*);
             return;
         },
         .sidelink_ue_information_nr_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.sidelinkUEInformationNR-r16");
             try internal.encode_SidelinkUEInformationNR_r16(b, &payload.*);
             return;
         },
         .ul_information_transfer_irat_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ulInformationTransferIRAT-r16");
             try internal.encode_ULInformationTransferIRAT_r16(b, &payload.*);
             return;
         },
         .iab_other_information_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.iabOtherInformation-r16");
             try internal.encode_IABOtherInformation_r16(b, &payload.*);
             return;
         },
         .mbs_interest_indication_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.mbsInterestIndication-r17");
             try internal.encode_MBSInterestIndication_r17(b, &payload.*);
             return;
         },
         .ue_positioning_assistance_info_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.uePositioningAssistanceInfo-r17");
             try internal.encode_UEPositioningAssistanceInfo_r17(b, &payload.*);
             return;
         },
         .measurement_report_app_layer_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(9, 16);
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.measurementReportAppLayer-r17");
             try internal.encode_MeasurementReportAppLayer_r17(b, &payload.*);
@@ -202,80 +178,70 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_DCCH_MessageType_Message
     switch (idx) {
         0 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ulDedicatedMessageSegment-r16");
-            var _val: root.ULDedicatedMessageSegment_r16 = undefined;
-            _val = try internal.decode_ULDedicatedMessageSegment_r16(b);
+            const _val = try internal.decode_ULDedicatedMessageSegment_r16(b);
             const _ptr = try b.create(root.ULDedicatedMessageSegment_r16);
             _ptr.* = _val;
             return .{ .ul_dedicated_message_segment_r16 = _ptr };
         },
         1 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.dedicatedSIBRequest-r16");
-            var _val: root.DedicatedSIBRequest_r16 = undefined;
-            _val = try internal.decode_DedicatedSIBRequest_r16(b);
+            const _val = try internal.decode_DedicatedSIBRequest_r16(b);
             const _ptr = try b.create(root.DedicatedSIBRequest_r16);
             _ptr.* = _val;
             return .{ .dedicated_sib_request_r16 = _ptr };
         },
         2 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.mcgFailureInformation-r16");
-            var _val: root.MCGFailureInformation_r16 = undefined;
-            _val = try internal.decode_MCGFailureInformation_r16(b);
+            const _val = try internal.decode_MCGFailureInformation_r16(b);
             const _ptr = try b.create(root.MCGFailureInformation_r16);
             _ptr.* = _val;
             return .{ .mcg_failure_information_r16 = _ptr };
         },
         3 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ueInformationResponse-r16");
-            var _val: root.UEInformationResponse_r16 = undefined;
-            _val = try internal.decode_UEInformationResponse_r16(b);
+            const _val = try internal.decode_UEInformationResponse_r16(b);
             const _ptr = try b.create(root.UEInformationResponse_r16);
             _ptr.* = _val;
             return .{ .ue_information_response_r16 = _ptr };
         },
         4 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.sidelinkUEInformationNR-r16");
-            var _val: root.SidelinkUEInformationNR_r16 = undefined;
-            _val = try internal.decode_SidelinkUEInformationNR_r16(b);
+            const _val = try internal.decode_SidelinkUEInformationNR_r16(b);
             const _ptr = try b.create(root.SidelinkUEInformationNR_r16);
             _ptr.* = _val;
             return .{ .sidelink_ue_information_nr_r16 = _ptr };
         },
         5 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.ulInformationTransferIRAT-r16");
-            var _val: root.ULInformationTransferIRAT_r16 = undefined;
-            _val = try internal.decode_ULInformationTransferIRAT_r16(b);
+            const _val = try internal.decode_ULInformationTransferIRAT_r16(b);
             const _ptr = try b.create(root.ULInformationTransferIRAT_r16);
             _ptr.* = _val;
             return .{ .ul_information_transfer_irat_r16 = _ptr };
         },
         6 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.iabOtherInformation-r16");
-            var _val: root.IABOtherInformation_r16 = undefined;
-            _val = try internal.decode_IABOtherInformation_r16(b);
+            const _val = try internal.decode_IABOtherInformation_r16(b);
             const _ptr = try b.create(root.IABOtherInformation_r16);
             _ptr.* = _val;
             return .{ .iab_other_information_r16 = _ptr };
         },
         7 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.mbsInterestIndication-r17");
-            var _val: root.MBSInterestIndication_r17 = undefined;
-            _val = try internal.decode_MBSInterestIndication_r17(b);
+            const _val = try internal.decode_MBSInterestIndication_r17(b);
             const _ptr = try b.create(root.MBSInterestIndication_r17);
             _ptr.* = _val;
             return .{ .mbs_interest_indication_r17 = _ptr };
         },
         8 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.uePositioningAssistanceInfo-r17");
-            var _val: root.UEPositioningAssistanceInfo_r17 = undefined;
-            _val = try internal.decode_UEPositioningAssistanceInfo_r17(b);
+            const _val = try internal.decode_UEPositioningAssistanceInfo_r17(b);
             const _ptr = try b.create(root.UEPositioningAssistanceInfo_r17);
             _ptr.* = _val;
             return .{ .ue_positioning_assistance_info_r17 = _ptr };
         },
         9 => {
             b.setPath("UL_DCCH_MessageType_MessageClassExtension_C2.measurementReportAppLayer-r17");
-            var _val: root.MeasurementReportAppLayer_r17 = undefined;
-            _val = try internal.decode_MeasurementReportAppLayer_r17(b);
+            const _val = try internal.decode_MeasurementReportAppLayer_r17(b);
             const _ptr = try b.create(root.MeasurementReportAppLayer_r17);
             _ptr.* = _val;
             return .{ .measurement_report_app_layer_r17 = _ptr };

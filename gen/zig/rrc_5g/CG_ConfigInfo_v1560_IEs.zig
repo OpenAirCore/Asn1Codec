@@ -42,10 +42,18 @@ pub const CG_ConfigInfo_v1560_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,63 +73,54 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_v1560_IEs) runtim
     if (v.candidate_cell_info_list_mn_eutra != null) {
         b.setPath("CG_ConfigInfo_v1560_IEs.candidateCellInfoListMN-EUTRA");
         if (v.candidate_cell_info_list_mn_eutra) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.candidate_cell_info_list_sn_eutra != null) {
         b.setPath("CG_ConfigInfo_v1560_IEs.candidateCellInfoListSN-EUTRA");
         if (v.candidate_cell_info_list_sn_eutra) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.source_config_scg_eutra != null) {
         b.setPath("CG_ConfigInfo_v1560_IEs.sourceConfigSCG-EUTRA");
         if (v.source_config_scg_eutra) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.scg_failure_info_eutra != null) {
         b.setPath("CG_ConfigInfo_v1560_IEs.scgFailureInfoEUTRA");
         if (v.scg_failure_info_eutra) |*val| {
-            runtime.ignore(val);
             try internal.encode_CG_ConfigInfo_v1560_IEs_ScgFailureInfoEUTRA(b, &val.*);
         }
     }
     if (v.drx_config_mcg != null) {
         b.setPath("CG_ConfigInfo_v1560_IEs.drx-ConfigMCG");
         if (v.drx_config_mcg) |*val| {
-            runtime.ignore(val);
             try internal.encode_DRX_Config(b, &val.*);
         }
     }
     if (v.meas_result_report_cgi_eutra != null) {
         b.setPath("CG_ConfigInfo_v1560_IEs.measResultReportCGI-EUTRA");
         if (v.meas_result_report_cgi_eutra) |*val| {
-            runtime.ignore(val);
             try internal.encode_CG_ConfigInfo_v1560_IEs_MeasResultReportCGI_EUTRA(b, &val.*);
         }
     }
     if (v.meas_result_cell_list_sftd_eutra != null) {
         b.setPath("CG_ConfigInfo_v1560_IEs.measResultCellListSFTD-EUTRA");
         if (v.meas_result_cell_list_sftd_eutra) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasResultCellListSFTD_EUTRA(b, &val.*);
         }
     }
     if (v.fr_info_list_mcg != null) {
         b.setPath("CG_ConfigInfo_v1560_IEs.fr-InfoListMCG");
         if (v.fr_info_list_mcg) |*val| {
-            runtime.ignore(val);
             try internal.encode_FR_InfoList(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("CG_ConfigInfo_v1560_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_CG_ConfigInfo_v1570_IEs(b, &val.*);
         }
     }
@@ -201,5 +200,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_v1560_IEs {
 
 pub fn validateImpl(v: *const CG_ConfigInfo_v1560_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -31,7 +31,7 @@ test "underflow does not advance and records diagnostic" {
     dec.setPath("Msg.field");
     try std.testing.expectError(error.BufferUnderflow, dec.readBits(16));
     try std.testing.expectEqual(@as(usize, 0), dec.bitLen());
-    try std.testing.expect(diag.captured);
+    try std.testing.expect(diag.present);
     try std.testing.expectEqualStrings("Msg.field", diag.path);
     try std.testing.expectEqualStrings("Msg", diag.type_name);
     try std.testing.expectEqual(@as(?rt.Error, error.BufferUnderflow), diag.code);
@@ -196,7 +196,7 @@ test "encodeAlloc and decodeOwned arena" {
     defer decoded.deinit();
     try std.testing.expectEqual(@as(i64, 7), decoded.value.x);
     try std.testing.expectError(error.ConstraintViolation, rt.encodeAlloc(Value, std.testing.allocator, .uper, &Value{ .x = 99 }, .{}, &diag, Fns.encode));
-    try std.testing.expect(diag.captured);
+    try std.testing.expect(diag.present);
 }
 
 test "encodeInto initCapacity reset and buffer overflow" {
@@ -230,7 +230,7 @@ test "encodeInto initCapacity reset and buffer overflow" {
     try enc.ensureCapacity(32);
 }
 
-test "decodeOwnedWithArena decodeInto and strict options" {
+test "decodeWithArena decodeWithAllocator and strict options" {
     const Value = struct { x: i64 = 0 };
     const Fns = struct {
         fn encode(e: *rt.Encoder, v: *const Value) rt.Error!void {
@@ -249,15 +249,15 @@ test "decodeOwnedWithArena decodeInto and strict options" {
 
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
-    const direct = try rt.decodeOwnedWithArena(Value, &arena, .uper, bytes, .{}, &diag, Fns.decode, Fns.validate);
+    const direct = try rt.decodeWithArena(Value, &arena, .uper, bytes, .{}, &diag, Fns.decode, Fns.validate);
     try std.testing.expectEqual(@as(i64, 7), direct.x);
     _ = arena.reset(.retain_capacity);
-    const via_into = try rt.decodeInto(Value, arena.allocator(), .uper, bytes, .{}, &diag, Fns.decode, Fns.validate);
+    const via_into = try rt.decodeWithAllocator(Value, arena.allocator(), .uper, bytes, .{}, &diag, Fns.decode, Fns.validate);
     try std.testing.expectEqual(@as(i64, 7), via_into.x);
 
-    try std.testing.expectError(error.ConstraintViolation, rt.decodeOwnedWithArena(Value, &arena, .uper, bytes, .{ .validate_after_decode = true }, &diag, Fns.decode, Fns.validate));
+    try std.testing.expectError(error.ConstraintViolation, rt.decodeWithArena(Value, &arena, .uper, bytes, .{ .validate_after_decode = true }, &diag, Fns.decode, Fns.validate));
     var trailing = [_]u8{ bytes[0], 0 };
-    try std.testing.expectError(error.TrailingData, rt.decodeOwnedWithArena(Value, &arena, .uper, &trailing, .{ .require_full_input = true }, &diag, Fns.decode, Fns.validate));
+    try std.testing.expectError(error.TrailingData, rt.decodeWithArena(Value, &arena, .uper, &trailing, .{ .require_full_input = true }, &diag, Fns.decode, Fns.validate));
 }
 
 test "bit writer and reader basics" {
@@ -316,4 +316,69 @@ test "limits reject excessive element count" {
     var budget = rt.DecodeBudget.init(.{ .max_elements = 4 });
     try std.testing.expectError(error.ResourceLimit, budget.checkAllocation(5, 1));
     try budget.checkAllocation(4, 1);
+}
+
+test "scratch allocator and encodeInto options" {
+    const Value = struct { x: i64 = 0 };
+    const Fns = struct {
+        fn encode(e: *rt.Encoder, v: *const Value) rt.Error!void {
+            try e.encodeConstrainedInt(v.x, 0, 10);
+        }
+        fn decode(d: *rt.Decoder) rt.Error!Value {
+            return .{ .x = try d.decodeConstrainedInt(0, 10) };
+        }
+        fn validate(v: *const Value) rt.Error!void {
+            _ = v;
+        }
+    };
+    var backing = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer backing.deinit();
+    var scratch_buf: [64]u8 = undefined;
+    var sa = rt.ScratchAllocator.init(&scratch_buf, backing.allocator());
+    const small = try sa.allocator().alloc(u8, 16);
+    try std.testing.expectEqual(@as(usize, 16), small.len);
+    const large = try sa.allocator().alloc(u8, 128);
+    try std.testing.expectEqual(@as(usize, 128), large.len);
+
+    var diag: rt.Diagnostic = .{};
+    var out: [16]u8 = undefined;
+    const n = try rt.encodeInto(Value, .uper, &Value{ .x = 7 }, &out, .{ .initial_capacity = 8, .scratch_allocator = backing.allocator() }, &diag, Fns.encode);
+    try std.testing.expectEqual(@as(usize, 1), n);
+    var decoded = try rt.decodeOwned(Value, std.testing.allocator, .uper, out[0..n], .{ .require_zero_padding = true }, &diag, Fns.decode, Fns.validate);
+    defer decoded.deinit();
+    try std.testing.expectEqual(@as(i64, 7), decoded.value.x);
+    var bad = out;
+    bad[0] |= 0x01;
+    try std.testing.expectError(error.TrailingData, rt.decodeOwned(Value, std.testing.allocator, .uper, bad[0..n], .{ .require_zero_padding = true }, &diag, Fns.decode, Fns.validate));
+
+    var enc = rt.Encoder.initBuffer(&out, .uper, &diag);
+    defer enc.deinit();
+    try std.testing.expectError(error.Unsupported, enc.toOwnedSlice());
+}
+
+test "encodeInto nested encoder uses scratch allocator" {
+    const Value = struct { x: i64 = 0 };
+    const Fns = struct {
+        fn encode(e: *rt.Encoder, v: *const Value) rt.Error!void {
+            var child = e.newChild();
+            defer child.deinit();
+            try child.encodeConstrainedInt(v.x, 0, 10);
+            try e.encodeOctetString(child.bytes(), 0, -1);
+        }
+        fn decode(d: *rt.Decoder) rt.Error!Value {
+            const data = try d.decodeOctetString(0, -1);
+            var child = d.child(data);
+            return .{ .x = try child.decodeConstrainedInt(0, 10) };
+        }
+        fn validate(v: *const Value) rt.Error!void {
+            _ = v;
+        }
+    };
+    var diag: rt.Diagnostic = .{};
+    var out: [16]u8 = undefined;
+    const n = try rt.encodeInto(Value, .uper, &Value{ .x = 3 }, &out, .{}, &diag, Fns.encode);
+    try std.testing.expect(n > 0);
+    var decoded = try rt.decodeOwned(Value, std.testing.allocator, .uper, out[0..n], .{}, &diag, Fns.decode, Fns.validate);
+    defer decoded.deinit();
+    try std.testing.expectEqual(@as(i64, 3), decoded.value.x);
 }

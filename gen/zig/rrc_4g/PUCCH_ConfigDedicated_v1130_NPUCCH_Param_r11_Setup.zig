@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PUCCH_ConfigDedicated_v1130_NPUCCH_Param_r11_Setup is a SEQUENCE type
 pub const PUCCH_ConfigDedicated_v1130_NPUCCH_Param_r11_Setup = struct {
@@ -35,10 +34,18 @@ pub const PUCCH_ConfigDedicated_v1130_NPUCCH_Param_r11_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,9 +54,9 @@ pub const PUCCH_ConfigDedicated_v1130_NPUCCH_Param_r11_Setup = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigDedicated_v1130_NPUCCH_Param_r11_Setup) runtime.Error!void {
     b.setPath("PUCCH_ConfigDedicated_v1130_NPUCCH_Param_r11_Setup");
     b.setPath("PUCCH_ConfigDedicated_v1130_NPUCCH_Param_r11_Setup.nPUCCH-Identity-r11");
-    try b.encodeConstrainedInt(@as(i64, v.npucch_identity_r11), 0, 503);
+    try b.encodeConstrainedInt(v.npucch_identity_r11, 0, 503);
     b.setPath("PUCCH_ConfigDedicated_v1130_NPUCCH_Param_r11_Setup.n1PUCCH-AN-r11");
-    try b.encodeConstrainedInt(@as(i64, v.n1_pucch_an_r11), 0, 2047);
+    try b.encodeConstrainedInt(v.n1_pucch_an_r11, 0, 2047);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigDedicated_v1130_NPUCCH_Param_r11_Setup {
@@ -67,5 +74,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigDedicated_v1130
 
 pub fn validateImpl(v: *const PUCCH_ConfigDedicated_v1130_NPUCCH_Param_r11_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

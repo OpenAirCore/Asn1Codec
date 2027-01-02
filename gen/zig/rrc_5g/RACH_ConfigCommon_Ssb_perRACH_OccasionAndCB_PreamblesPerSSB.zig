@@ -3,22 +3,20 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_OneEighth = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, n36 = 8, n40 = 9, n44 = 10, n48 = 11, n52 = 12, n56 = 13, n60 = 14, n64 = 15, };
-pub const RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_OneFourth = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, n36 = 8, n40 = 9, n44 = 10, n48 = 11, n52 = 12, n56 = 13, n60 = 14, n64 = 15, };
-pub const RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_OneHalf = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, n36 = 8, n40 = 9, n44 = 10, n48 = 11, n52 = 12, n56 = 13, n60 = 14, n64 = 15, };
-pub const RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_One = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, n36 = 8, n40 = 9, n44 = 10, n48 = 11, n52 = 12, n56 = 13, n60 = 14, n64 = 15, };
-pub const RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_Two = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, };
 
 // RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB is a CHOICE type
 pub const RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB = union(enum) {
+    pub const OneEighthEnum = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, n36 = 8, n40 = 9, n44 = 10, n48 = 11, n52 = 12, n56 = 13, n60 = 14, n64 = 15, };
+    pub const OneFourthEnum = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, n36 = 8, n40 = 9, n44 = 10, n48 = 11, n52 = 12, n56 = 13, n60 = 14, n64 = 15, };
+    pub const OneHalfEnum = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, n36 = 8, n40 = 9, n44 = 10, n48 = 11, n52 = 12, n56 = 13, n60 = 14, n64 = 15, };
+    pub const OneEnum = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, n36 = 8, n40 = 9, n44 = 10, n48 = 11, n52 = 12, n56 = 13, n60 = 14, n64 = 15, };
+    pub const TwoEnum = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, };
     none: void,
-    one_eighth: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_OneEighth,
-    one_fourth: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_OneFourth,
-    one_half: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_OneHalf,
-    one: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_One,
-    two: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_Two,
+    one_eighth: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.OneEighthEnum,
+    one_fourth: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.OneFourthEnum,
+    one_half: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.OneHalfEnum,
+    one: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.OneEnum,
+    two: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.TwoEnum,
     four: i64,
     eight: i64,
     sixteen: i64,
@@ -48,35 +46,28 @@ pub const RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB = union(en
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSBVariantIndex(v: *const RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .one_eighth => 0,
-        .one_fourth => 1,
-        .one_half => 2,
-        .one => 3,
-        .two => 4,
-        .four => 5,
-        .eight => 6,
-        .sixteen => 7,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB) runtime.Error!void {
     b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .one_eighth => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 8);
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.oneEighth");
             const _enum_int_2020: i64 = @intFromEnum(payload);
@@ -84,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon_Ssb_perRACH_O
             return;
         },
         .one_fourth => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 8);
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.oneFourth");
             const _enum_int_2021: i64 = @intFromEnum(payload);
@@ -92,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon_Ssb_perRACH_O
             return;
         },
         .one_half => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 8);
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.oneHalf");
             const _enum_int_2022: i64 = @intFromEnum(payload);
@@ -100,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon_Ssb_perRACH_O
             return;
         },
         .one => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 8);
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.one");
             const _enum_int_2023: i64 = @intFromEnum(payload);
@@ -108,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon_Ssb_perRACH_O
             return;
         },
         .two => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 8);
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.two");
             const _enum_int_2024: i64 = @intFromEnum(payload);
@@ -116,24 +103,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon_Ssb_perRACH_O
             return;
         },
         .four => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 8);
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.four");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 16);
+            try b.encodeConstrainedInt(payload, 1, 16);
             return;
         },
         .eight => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 8);
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.eight");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 8);
+            try b.encodeConstrainedInt(payload, 1, 8);
             return;
         },
         .sixteen => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 8);
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.sixteen");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 4);
+            try b.encodeConstrainedInt(payload, 1, 4);
             return;
         },
     }
@@ -147,51 +131,35 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon_Ssb_perRA
     switch (idx) {
         0 => {
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.oneEighth");
-            var _val: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_OneEighth = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(16));
-            return .{ .one_eighth = _val };
+            return .{ .one_eighth = @enumFromInt(try b.decodeEnumerated(16)) };
         },
         1 => {
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.oneFourth");
-            var _val: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_OneFourth = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(16));
-            return .{ .one_fourth = _val };
+            return .{ .one_fourth = @enumFromInt(try b.decodeEnumerated(16)) };
         },
         2 => {
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.oneHalf");
-            var _val: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_OneHalf = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(16));
-            return .{ .one_half = _val };
+            return .{ .one_half = @enumFromInt(try b.decodeEnumerated(16)) };
         },
         3 => {
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.one");
-            var _val: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_One = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(16));
-            return .{ .one = _val };
+            return .{ .one = @enumFromInt(try b.decodeEnumerated(16)) };
         },
         4 => {
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.two");
-            var _val: RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB_Two = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(8));
-            return .{ .two = _val };
+            return .{ .two = @enumFromInt(try b.decodeEnumerated(8)) };
         },
         5 => {
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.four");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 16);
-            return .{ .four = _val };
+            return .{ .four = try b.decodeConstrainedInt(1, 16) };
         },
         6 => {
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.eight");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 8);
-            return .{ .eight = _val };
+            return .{ .eight = try b.decodeConstrainedInt(1, 8) };
         },
         7 => {
             b.setPath("RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB.sixteen");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 4);
-            return .{ .sixteen = _val };
+            return .{ .sixteen = try b.decodeConstrainedInt(1, 4) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // NPN_PagingAssistanceInformation is a CHOICE type
 pub const NPN_PagingAssistanceInformation = union(enum) {
     none: void,
-    pni_npn_paging_assistance: *root.Allowed_PNI_NPN_List,
+    pni_npn_paging_assistance: root.Allowed_PNI_NPN_List,
     choice_extensions: []root.NPN_PagingAssistanceInformation_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,36 +36,34 @@ pub const NPN_PagingAssistanceInformation = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NPN_PagingAssistanceInformationVariantIndex(v: *const NPN_PagingAssistanceInformation) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .pni_npn_paging_assistance => 0,
-        .choice_extensions => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NPN_PagingAssistanceInformation) runtime.Error!void {
     b.setPath("NPN_PagingAssistanceInformation");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .pni_npn_paging_assistance => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("NPN_PagingAssistanceInformation.pNI-NPN-PagingAssistance");
-            try internal.encode_Allowed_PNI_NPN_List(b, &payload.*);
+            try internal.encode_Allowed_PNI_NPN_List(b, &payload);
             return;
         },
         .choice_extensions => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("NPN_PagingAssistanceInformation.choice-Extensions");
             try runtime.encodeList(b, root.NPN_PagingAssistanceInformation_ExtIEs, payload, 0, -1, false, internal.encode_NPN_PagingAssistanceInformation_ExtIEs);
@@ -82,11 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPN_PagingAssistanceInforma
     switch (idx) {
         0 => {
             b.setPath("NPN_PagingAssistanceInformation.pNI-NPN-PagingAssistance");
-            var _val: root.Allowed_PNI_NPN_List = undefined;
-            _val = try internal.decode_Allowed_PNI_NPN_List(b);
-            const _ptr = try b.create(root.Allowed_PNI_NPN_List);
-            _ptr.* = _val;
-            return .{ .pni_npn_paging_assistance = _ptr };
+            return .{ .pni_npn_paging_assistance = try internal.decode_Allowed_PNI_NPN_List(b) };
         },
         1 => {
             b.setPath("NPN_PagingAssistanceInformation.choice-Extensions");

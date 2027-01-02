@@ -3,29 +3,27 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PhyLayerParameters_NB_v1610_Npdsch_MultiTB_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_NB_v1610_Npdsch_MultiTB_Interleaving_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_NB_v1610_Npusch_MultiTB_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_NB_v1610_Npusch_MultiTB_Interleaving_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_NB_v1610_MultiTB_HARQ_AckBundling_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_NB_v1610_SlotSymbolResourceResvDL_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_NB_v1610_SlotSymbolResourceResvUL_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_NB_v1610_SubframeResourceResvDL_r16 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_NB_v1610_SubframeResourceResvUL_r16 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_NB_v1610 is a SEQUENCE type
 pub const PhyLayerParameters_NB_v1610 = struct {
-    npdsch_multi_tb_r16: ?PhyLayerParameters_NB_v1610_Npdsch_MultiTB_r16 = null,
-    npdsch_multi_tb_interleaving_r16: ?PhyLayerParameters_NB_v1610_Npdsch_MultiTB_Interleaving_r16 = null,
-    npusch_multi_tb_r16: ?PhyLayerParameters_NB_v1610_Npusch_MultiTB_r16 = null,
-    npusch_multi_tb_interleaving_r16: ?PhyLayerParameters_NB_v1610_Npusch_MultiTB_Interleaving_r16 = null,
-    multi_tb_harq_ack_bundling_r16: ?PhyLayerParameters_NB_v1610_MultiTB_HARQ_AckBundling_r16 = null,
-    slot_symbol_resource_resv_dl_r16: ?PhyLayerParameters_NB_v1610_SlotSymbolResourceResvDL_r16 = null,
-    slot_symbol_resource_resv_ul_r16: ?PhyLayerParameters_NB_v1610_SlotSymbolResourceResvUL_r16 = null,
-    subframe_resource_resv_dl_r16: ?PhyLayerParameters_NB_v1610_SubframeResourceResvDL_r16 = null,
-    subframe_resource_resv_ul_r16: ?PhyLayerParameters_NB_v1610_SubframeResourceResvUL_r16 = null,
+    pub const Npdsch_MultiTB_r16Enum = enum(i64) { supported = 0, };
+    pub const Npdsch_MultiTB_Interleaving_r16Enum = enum(i64) { supported = 0, };
+    pub const Npusch_MultiTB_r16Enum = enum(i64) { supported = 0, };
+    pub const Npusch_MultiTB_Interleaving_r16Enum = enum(i64) { supported = 0, };
+    pub const MultiTB_HARQ_AckBundling_r16Enum = enum(i64) { supported = 0, };
+    pub const SlotSymbolResourceResvDL_r16Enum = enum(i64) { supported = 0, };
+    pub const SlotSymbolResourceResvUL_r16Enum = enum(i64) { supported = 0, };
+    pub const SubframeResourceResvDL_r16Enum = enum(i64) { supported = 0, };
+    pub const SubframeResourceResvUL_r16Enum = enum(i64) { supported = 0, };
+    npdsch_multi_tb_r16: ?PhyLayerParameters_NB_v1610.Npdsch_MultiTB_r16Enum = null,
+    npdsch_multi_tb_interleaving_r16: ?PhyLayerParameters_NB_v1610.Npdsch_MultiTB_Interleaving_r16Enum = null,
+    npusch_multi_tb_r16: ?PhyLayerParameters_NB_v1610.Npusch_MultiTB_r16Enum = null,
+    npusch_multi_tb_interleaving_r16: ?PhyLayerParameters_NB_v1610.Npusch_MultiTB_Interleaving_r16Enum = null,
+    multi_tb_harq_ack_bundling_r16: ?PhyLayerParameters_NB_v1610.MultiTB_HARQ_AckBundling_r16Enum = null,
+    slot_symbol_resource_resv_dl_r16: ?PhyLayerParameters_NB_v1610.SlotSymbolResourceResvDL_r16Enum = null,
+    slot_symbol_resource_resv_ul_r16: ?PhyLayerParameters_NB_v1610.SlotSymbolResourceResvUL_r16Enum = null,
+    subframe_resource_resv_dl_r16: ?PhyLayerParameters_NB_v1610.SubframeResourceResvDL_r16Enum = null,
+    subframe_resource_resv_ul_r16: ?PhyLayerParameters_NB_v1610.SubframeResourceResvUL_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -52,10 +50,18 @@ pub const PhyLayerParameters_NB_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -75,7 +81,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1610) ru
     if (v.npdsch_multi_tb_r16 != null) {
         b.setPath("PhyLayerParameters_NB_v1610.npdsch-MultiTB-r16");
         if (v.npdsch_multi_tb_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1567: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1567, 1);
         }
@@ -83,7 +88,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1610) ru
     if (v.npdsch_multi_tb_interleaving_r16 != null) {
         b.setPath("PhyLayerParameters_NB_v1610.npdsch-MultiTB-Interleaving-r16");
         if (v.npdsch_multi_tb_interleaving_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1568: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1568, 1);
         }
@@ -91,7 +95,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1610) ru
     if (v.npusch_multi_tb_r16 != null) {
         b.setPath("PhyLayerParameters_NB_v1610.npusch-MultiTB-r16");
         if (v.npusch_multi_tb_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1569: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1569, 1);
         }
@@ -99,7 +102,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1610) ru
     if (v.npusch_multi_tb_interleaving_r16 != null) {
         b.setPath("PhyLayerParameters_NB_v1610.npusch-MultiTB-Interleaving-r16");
         if (v.npusch_multi_tb_interleaving_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1570: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1570, 1);
         }
@@ -107,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1610) ru
     if (v.multi_tb_harq_ack_bundling_r16 != null) {
         b.setPath("PhyLayerParameters_NB_v1610.multiTB-HARQ-AckBundling-r16");
         if (v.multi_tb_harq_ack_bundling_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1571: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1571, 1);
         }
@@ -115,7 +116,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1610) ru
     if (v.slot_symbol_resource_resv_dl_r16 != null) {
         b.setPath("PhyLayerParameters_NB_v1610.slotSymbolResourceResvDL-r16");
         if (v.slot_symbol_resource_resv_dl_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1572: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1572, 1);
         }
@@ -123,7 +123,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1610) ru
     if (v.slot_symbol_resource_resv_ul_r16 != null) {
         b.setPath("PhyLayerParameters_NB_v1610.slotSymbolResourceResvUL-r16");
         if (v.slot_symbol_resource_resv_ul_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1573: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1573, 1);
         }
@@ -131,7 +130,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1610) ru
     if (v.subframe_resource_resv_dl_r16 != null) {
         b.setPath("PhyLayerParameters_NB_v1610.subframeResourceResvDL-r16");
         if (v.subframe_resource_resv_dl_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1574: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1574, 1);
         }
@@ -139,7 +137,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1610) ru
     if (v.subframe_resource_resv_ul_r16 != null) {
         b.setPath("PhyLayerParameters_NB_v1610.subframeResourceResvUL-r16");
         if (v.subframe_resource_resv_ul_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1575: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1575, 1);
         }
@@ -220,5 +217,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_NB_v1610
 
 pub fn validateImpl(v: *const PhyLayerParameters_NB_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // TSCAssistanceInformation_ExtIEsValue is a CHOICE type for TSCAssistanceInformation_ExtIEs values
 pub const TSCAssistanceInformation_ExtIEsValue = union(enum) {
     none: void,
-    survival_time: *root.SurvivalTime,
+    survival_time: root.SurvivalTime,
     n6_jitter_information: *root.N6JitterInformation,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,10 +36,18 @@ pub const TSCAssistanceInformation_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +64,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TSCAssistanceInformation_ExtIEs
     switch (v.*) {
         .none => {},
         .survival_time => |payload| {
-            try internal.encode_SurvivalTime(b, payload);
+            try internal.encode_SurvivalTime(b, &payload);
         },
         .n6_jitter_information => |payload| {
             try internal.encode_N6JitterInformation(b, payload);
@@ -71,19 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TSCAssistanceInformation_Ex
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SurvivalTime = undefined;
-            val_tmp = try internal.decode_SurvivalTime(b);
-            const ptr = try b.create(root.SurvivalTime);
-            ptr.* = val_tmp;
-            return .{ .survival_time = ptr };
+            return .{ .survival_time = try internal.decode_SurvivalTime(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.N6JitterInformation = undefined;
-            val_tmp = try internal.decode_N6JitterInformation(b);
             const ptr = try b.create(root.N6JitterInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_N6JitterInformation(b);
             return .{ .n6_jitter_information = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

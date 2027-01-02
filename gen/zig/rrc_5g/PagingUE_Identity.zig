@@ -13,8 +13,8 @@ pub const PagingUE_IdentityUnknownExtension = struct {
 
 pub const PagingUE_Identity = union(enum) {
     none: void,
-    ng_5_g_s_tmsi: *root.NG_5G_S_TMSI,
-    full_i_rnti: *root.I_RNTI_Value,
+    ng_5_g_s_tmsi: root.NG_5G_S_TMSI,
+    full_i_rnti: root.I_RNTI_Value,
     unknown_extension: PagingUE_IdentityUnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -42,23 +42,22 @@ pub const PagingUE_Identity = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PagingUE_IdentityVariantIndex(v: *const PagingUE_Identity) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ng_5_g_s_tmsi => 0,
-        .full_i_rnti => 1,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingUE_Identity) runtime.Error!void {
     b.setPath("PagingUE_Identity");
@@ -71,19 +70,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingUE_Identity) runtime.Erro
             return;
         },
         .ng_5_g_s_tmsi => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("PagingUE_Identity.ng-5G-S-TMSI");
-            try internal.encode_NG_5G_S_TMSI(b, &payload.*);
+            try internal.encode_NG_5G_S_TMSI(b, &payload);
             return;
         },
         .full_i_rnti => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("PagingUE_Identity.fullI-RNTI");
-            try internal.encode_I_RNTI_Value(b, &payload.*);
+            try internal.encode_I_RNTI_Value(b, &payload);
             return;
         },
     }
@@ -103,19 +100,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingUE_Identity {
     switch (idx) {
         0 => {
             b.setPath("PagingUE_Identity.ng-5G-S-TMSI");
-            var _val: root.NG_5G_S_TMSI = undefined;
-            _val = try internal.decode_NG_5G_S_TMSI(b);
-            const _ptr = try b.create(root.NG_5G_S_TMSI);
-            _ptr.* = _val;
-            return .{ .ng_5_g_s_tmsi = _ptr };
+            return .{ .ng_5_g_s_tmsi = try internal.decode_NG_5G_S_TMSI(b) };
         },
         1 => {
             b.setPath("PagingUE_Identity.fullI-RNTI");
-            var _val: root.I_RNTI_Value = undefined;
-            _val = try internal.decode_I_RNTI_Value(b);
-            const _ptr = try b.create(root.I_RNTI_Value);
-            _ptr.* = _val;
-            return .{ .full_i_rnti = _ptr };
+            return .{ .full_i_rnti = try internal.decode_I_RNTI_Value(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

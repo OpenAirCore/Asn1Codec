@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RLC_BearerConfig_r15_Setup_LogicalChannelIdentityConfig_r15 is a CHOICE type
 pub const RLC_BearerConfig_r15_Setup_LogicalChannelIdentityConfig_r15 = union(enum) {
@@ -36,39 +35,37 @@ pub const RLC_BearerConfig_r15_Setup_LogicalChannelIdentityConfig_r15 = union(en
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RLC_BearerConfig_r15_Setup_LogicalChannelIdentityConfig_r15VariantIndex(v: *const RLC_BearerConfig_r15_Setup_LogicalChannelIdentityConfig_r15) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .logical_channel_identity_r15 => 0,
-        .logical_channel_identity_ext_r15 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RLC_BearerConfig_r15_Setup_LogicalChannelIdentityConfig_r15) runtime.Error!void {
     b.setPath("RLC_BearerConfig_r15_Setup_LogicalChannelIdentityConfig_r15");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .logical_channel_identity_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("RLC_BearerConfig_r15_Setup_LogicalChannelIdentityConfig_r15.logicalChannelIdentity-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 10);
+            try b.encodeConstrainedInt(payload, 1, 10);
             return;
         },
         .logical_channel_identity_ext_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("RLC_BearerConfig_r15_Setup_LogicalChannelIdentityConfig_r15.logicalChannelIdentityExt-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 32, 38);
+            try b.encodeConstrainedInt(payload, 32, 38);
             return;
         },
     }
@@ -82,15 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLC_BearerConfig_r15_Setup_
     switch (idx) {
         0 => {
             b.setPath("RLC_BearerConfig_r15_Setup_LogicalChannelIdentityConfig_r15.logicalChannelIdentity-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 10);
-            return .{ .logical_channel_identity_r15 = _val };
+            return .{ .logical_channel_identity_r15 = try b.decodeConstrainedInt(1, 10) };
         },
         1 => {
             b.setPath("RLC_BearerConfig_r15_Setup_LogicalChannelIdentityConfig_r15.logicalChannelIdentityExt-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(32, 38);
-            return .{ .logical_channel_identity_ext_r15 = _val };
+            return .{ .logical_channel_identity_ext_r15 = try b.decodeConstrainedInt(32, 38) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

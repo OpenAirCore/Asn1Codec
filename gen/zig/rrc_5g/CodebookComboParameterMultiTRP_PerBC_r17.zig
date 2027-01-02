@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CodebookComboParameterMultiTRP_PerBC_r17 is a SEQUENCE type
 pub const CodebookComboParameterMultiTRP_PerBC_r17 = struct {
@@ -63,10 +62,18 @@ pub const CodebookComboParameterMultiTRP_PerBC_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -107,10 +114,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_null_null != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-null-null");
         if (v.ncjt_null_null) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -118,10 +124,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_null_null != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-null-null");
         if (v.ncjt1_sp_null_null) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -129,10 +134,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_type2_null_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-Type2-null-r16");
         if (v.ncjt_type2_null_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -140,10 +144,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_type2_ps_null_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-Type2PS-null-r16");
         if (v.ncjt_type2_ps_null_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -151,10 +154,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_e_type2_r1_null_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-eType2R1-null-r16");
         if (v.ncjt_e_type2_r1_null_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -162,10 +164,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_e_type2_r2_null_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-eType2R2-null-r16");
         if (v.ncjt_e_type2_r2_null_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -173,10 +174,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_e_type2_r1_ps_null_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-eType2R1PS-null-r16");
         if (v.ncjt_e_type2_r1_ps_null_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -184,10 +184,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_e_type2_r2_ps_null_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-eType2R2PS-null-r16");
         if (v.ncjt_e_type2_r2_ps_null_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -195,10 +194,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_type2_type2_ps_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-Type2-Type2PS-r16");
         if (v.ncjt_type2_type2_ps_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -206,10 +204,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_type2_null_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-Type2-null-r16");
         if (v.ncjt1_sp_type2_null_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -217,10 +214,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_type2_ps_null_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-Type2PS-null-r16");
         if (v.ncjt1_sp_type2_ps_null_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -228,10 +224,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_e_type2_r1_null_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-eType2R1-null-r16");
         if (v.ncjt1_sp_e_type2_r1_null_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -239,10 +234,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_e_type2_r2_null_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-eType2R2-null-r16");
         if (v.ncjt1_sp_e_type2_r2_null_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -250,10 +244,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_e_type2_r1_ps_null_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-eType2R1PS-null-r16");
         if (v.ncjt1_sp_e_type2_r1_ps_null_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -261,10 +254,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_e_type2_r2_ps_null_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-eType2R2PS-null-r16");
         if (v.ncjt1_sp_e_type2_r2_ps_null_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -272,10 +264,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_type2_type2_ps_r16 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-Type2-Type2PS-r16");
         if (v.ncjt1_sp_type2_type2_ps_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -283,10 +274,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_fe_type2_ps_null_r17 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-feType2PS-null-r17");
         if (v.ncjt_fe_type2_ps_null_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -294,10 +284,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_fe_type2_ps_m2_r1_null_r17 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-feType2PS-M2R1-null-r17");
         if (v.ncjt_fe_type2_ps_m2_r1_null_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -305,10 +294,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_fe_type2_ps_m2_r2_null_r17 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-feType2PS-M2R2-null-r17");
         if (v.ncjt_fe_type2_ps_m2_r2_null_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -316,10 +304,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_type2_fe_type2_ps_m1_r17 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-Type2-feType2-PS-M1-r17");
         if (v.ncjt_type2_fe_type2_ps_m1_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -327,10 +314,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_type2_fe_type2_ps_m2_r1_r17 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-Type2-feType2-PS-M2R1-r17");
         if (v.ncjt_type2_fe_type2_ps_m2_r1_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -338,10 +324,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_e_type2_r1_fe_type2_ps_m1_r17 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-eType2R1-feType2-PS-M1-r17");
         if (v.ncjt_e_type2_r1_fe_type2_ps_m1_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -349,10 +334,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt_e_type2_r1_fe_type2_ps_m2_r1_r17 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-eType2R1-feType2-PS-M2R1-r17");
         if (v.ncjt_e_type2_r1_fe_type2_ps_m2_r1_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -360,10 +344,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_fe_type2_ps_null_r17 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-feType2PS-null-r17");
         if (v.ncjt1_sp_fe_type2_ps_null_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -371,10 +354,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_fe_type2_ps_m2_r1_null_r17 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-feType2PS-M2R1-null-r17");
         if (v.ncjt1_sp_fe_type2_ps_m2_r1_null_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -382,10 +364,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_fe_type2_ps_m2_r2_null_r1 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-feType2PS-M2R2-null-r1");
         if (v.ncjt1_sp_fe_type2_ps_m2_r2_null_r1) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -393,10 +374,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_type2_fe_type2_ps_m1_r17 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-Type2-feType2-PS-M1-r17");
         if (v.ncjt1_sp_type2_fe_type2_ps_m1_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -404,10 +384,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_type2_fe_type2_ps_m2_r1_r17 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-Type2-feType2-PS-M2R1-r17");
         if (v.ncjt1_sp_type2_fe_type2_ps_m2_r1_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -415,10 +394,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_e_type2_r1_fe_type2_ps_m1_r17 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-eType2R1-feType2-PS-M1-r17");
         if (v.ncjt1_sp_e_type2_r1_fe_type2_ps_m1_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -426,10 +404,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParameterMultiTRP_
     if (v.ncjt1_sp_e_type2_r1_fe_type2_ps_m2_r1_r17 != null) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-eType2R1-feType2-PS-M2R1-r17");
         if (v.ncjt1_sp_e_type2_r1_fe_type2_ps_m2_r1_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 16, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -473,9 +450,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     const _p_29 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-null-null");
-        v.ncjt_null_null =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_null_null = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -483,9 +460,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_1) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-null-null");
-        v.ncjt1_sp_null_null =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_null_null = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -493,9 +470,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_2) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-Type2-null-r16");
-        v.ncjt_type2_null_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_type2_null_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -503,9 +480,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_3) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-Type2PS-null-r16");
-        v.ncjt_type2_ps_null_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_type2_ps_null_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -513,9 +490,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_4) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-eType2R1-null-r16");
-        v.ncjt_e_type2_r1_null_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_e_type2_r1_null_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -523,9 +500,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_5) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-eType2R2-null-r16");
-        v.ncjt_e_type2_r2_null_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_e_type2_r2_null_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -533,9 +510,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_6) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-eType2R1PS-null-r16");
-        v.ncjt_e_type2_r1_ps_null_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_e_type2_r1_ps_null_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -543,9 +520,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_7) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-eType2R2PS-null-r16");
-        v.ncjt_e_type2_r2_ps_null_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_e_type2_r2_ps_null_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -553,9 +530,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_8) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-Type2-Type2PS-r16");
-        v.ncjt_type2_type2_ps_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_type2_type2_ps_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -563,9 +540,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_9) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-Type2-null-r16");
-        v.ncjt1_sp_type2_null_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_type2_null_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -573,9 +550,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_10) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-Type2PS-null-r16");
-        v.ncjt1_sp_type2_ps_null_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_type2_ps_null_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -583,9 +560,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_11) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-eType2R1-null-r16");
-        v.ncjt1_sp_e_type2_r1_null_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_e_type2_r1_null_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -593,9 +570,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_12) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-eType2R2-null-r16");
-        v.ncjt1_sp_e_type2_r2_null_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_e_type2_r2_null_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -603,9 +580,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_13) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-eType2R1PS-null-r16");
-        v.ncjt1_sp_e_type2_r1_ps_null_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_e_type2_r1_ps_null_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -613,9 +590,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_14) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-eType2R2PS-null-r16");
-        v.ncjt1_sp_e_type2_r2_ps_null_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_e_type2_r2_ps_null_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -623,9 +600,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_15) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-Type2-Type2PS-r16");
-        v.ncjt1_sp_type2_type2_ps_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_type2_type2_ps_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -633,9 +610,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_16) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-feType2PS-null-r17");
-        v.ncjt_fe_type2_ps_null_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_fe_type2_ps_null_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -643,9 +620,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_17) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-feType2PS-M2R1-null-r17");
-        v.ncjt_fe_type2_ps_m2_r1_null_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_fe_type2_ps_m2_r1_null_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -653,9 +630,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_18) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-feType2PS-M2R2-null-r17");
-        v.ncjt_fe_type2_ps_m2_r2_null_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_fe_type2_ps_m2_r2_null_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -663,9 +640,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_19) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-Type2-feType2-PS-M1-r17");
-        v.ncjt_type2_fe_type2_ps_m1_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_type2_fe_type2_ps_m1_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -673,9 +650,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_20) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-Type2-feType2-PS-M2R1-r17");
-        v.ncjt_type2_fe_type2_ps_m2_r1_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_type2_fe_type2_ps_m2_r1_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -683,9 +660,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_21) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-eType2R1-feType2-PS-M1-r17");
-        v.ncjt_e_type2_r1_fe_type2_ps_m1_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_e_type2_r1_fe_type2_ps_m1_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -693,9 +670,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_22) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT-eType2R1-feType2-PS-M2R1-r17");
-        v.ncjt_e_type2_r1_fe_type2_ps_m2_r1_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt_e_type2_r1_fe_type2_ps_m2_r1_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -703,9 +680,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_23) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-feType2PS-null-r17");
-        v.ncjt1_sp_fe_type2_ps_null_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_fe_type2_ps_null_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -713,9 +690,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_24) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-feType2PS-M2R1-null-r17");
-        v.ncjt1_sp_fe_type2_ps_m2_r1_null_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_fe_type2_ps_m2_r1_null_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -723,9 +700,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_25) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-feType2PS-M2R2-null-r1");
-        v.ncjt1_sp_fe_type2_ps_m2_r2_null_r1 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_fe_type2_ps_m2_r2_null_r1 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -733,9 +710,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_26) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-Type2-feType2-PS-M1-r17");
-        v.ncjt1_sp_type2_fe_type2_ps_m1_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_type2_fe_type2_ps_m1_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -743,9 +720,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_27) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-Type2-feType2-PS-M2R1-r17");
-        v.ncjt1_sp_type2_fe_type2_ps_m2_r1_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_type2_fe_type2_ps_m2_r1_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -753,9 +730,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_28) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-eType2R1-feType2-PS-M1-r17");
-        v.ncjt1_sp_e_type2_r1_fe_type2_ps_m1_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_e_type2_r1_fe_type2_ps_m1_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -763,9 +740,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
     }
     if (_p_29) {
         b.setPath("CodebookComboParameterMultiTRP_PerBC_r17.nCJT1SP-eType2R1-feType2-PS-M2R1-r17");
-        v.ncjt1_sp_e_type2_r1_fe_type2_ps_m2_r1_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+        v.ncjt1_sp_e_type2_r1_fe_type2_ps_m2_r1_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -777,5 +754,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParameterMulti
 
 pub fn validateImpl(v: *const CodebookComboParameterMultiTRP_PerBC_r17) runtime.Error!void {
     _ = v;
-    return;
 }

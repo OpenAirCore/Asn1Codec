@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_EUTRA_Capability_v920_IEs_DeviceType_r9 = enum(i64) { no_ben_from_bat_consump_opt = 0, };
-
 // UE_EUTRA_Capability_v920_IEs is a SEQUENCE type
 pub const UE_EUTRA_Capability_v920_IEs = struct {
+    pub const DeviceType_r9Enum = enum(i64) { no_ben_from_bat_consump_opt = 0, };
     phy_layer_parameters_v920: root.PhyLayerParameters_v920 = .{},
     inter_rat_parameters_geran_v920: root.IRAT_ParametersGERAN_v920 = .{},
     inter_rat_parameters_utra_v920: ?root.IRAT_ParametersUTRA_v920 = null,
     inter_rat_parameters_cdma2000_v920: ?root.IRAT_ParametersCDMA2000_1XRTT_v920 = null,
-    device_type_r9: ?UE_EUTRA_Capability_v920_IEs_DeviceType_r9 = null,
+    device_type_r9: ?UE_EUTRA_Capability_v920_IEs.DeviceType_r9Enum = null,
     csg_proximity_indication_parameters_r9: root.CSG_ProximityIndicationParameters_r9 = .{},
     neigh_cell_si_acquisition_parameters_r9: root.NeighCellSI_AcquisitionParameters_r9 = .{},
     son_parameters_r9: root.SON_Parameters_r9 = .{},
@@ -44,10 +43,18 @@ pub const UE_EUTRA_Capability_v920_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,21 +73,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v920_IEs) r
     if (v.inter_rat_parameters_utra_v920 != null) {
         b.setPath("UE_EUTRA_Capability_v920_IEs.interRAT-ParametersUTRA-v920");
         if (v.inter_rat_parameters_utra_v920) |*val| {
-            runtime.ignore(val);
             try internal.encode_IRAT_ParametersUTRA_v920(b, &val.*);
         }
     }
     if (v.inter_rat_parameters_cdma2000_v920 != null) {
         b.setPath("UE_EUTRA_Capability_v920_IEs.interRAT-ParametersCDMA2000-v920");
         if (v.inter_rat_parameters_cdma2000_v920) |*val| {
-            runtime.ignore(val);
             try internal.encode_IRAT_ParametersCDMA2000_1XRTT_v920(b, &val.*);
         }
     }
     if (v.device_type_r9 != null) {
         b.setPath("UE_EUTRA_Capability_v920_IEs.deviceType-r9");
         if (v.device_type_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_648: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_648, 1);
         }
@@ -94,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v920_IEs) r
     if (v.non_critical_extension != null) {
         b.setPath("UE_EUTRA_Capability_v920_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_EUTRA_Capability_v940_IEs(b, &val.*);
         }
     }
@@ -149,5 +152,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_Capability_v920_IE
 
 pub fn validateImpl(v: *const UE_EUTRA_Capability_v920_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

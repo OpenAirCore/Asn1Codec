@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MeasResultNR_TriggeredEvent_r17_FirstTriggeredEvent = enum(i64) { cond_first_event = 0, cond_second_event = 1, };
-
 // MeasResultNR_TriggeredEvent_r17 is a SEQUENCE type
 pub const MeasResultNR_TriggeredEvent_r17 = struct {
+    pub const FirstTriggeredEventEnum = enum(i64) { cond_first_event = 0, cond_second_event = 1, };
     time_between_events_r17: ?root.TimeBetweenEvent_r17 = null,
-    first_triggered_event: ?MeasResultNR_TriggeredEvent_r17_FirstTriggeredEvent = null,
+    first_triggered_event: ?MeasResultNR_TriggeredEvent_r17.FirstTriggeredEventEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const MeasResultNR_TriggeredEvent_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,14 +60,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultNR_TriggeredEvent_r17
     if (v.time_between_events_r17 != null) {
         b.setPath("MeasResultNR_TriggeredEvent_r17.timeBetweenEvents-r17");
         if (v.time_between_events_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_TimeBetweenEvent_r17(b, &val.*);
         }
     }
     if (v.first_triggered_event != null) {
         b.setPath("MeasResultNR_TriggeredEvent_r17.firstTriggeredEvent");
         if (v.first_triggered_event) |*val| {
-            runtime.ignore(val);
             const _enum_int_1999: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1999, 2);
         }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultNR_TriggeredEvent
 
 pub fn validateImpl(v: *const MeasResultNR_TriggeredEvent_r17) runtime.Error!void {
     _ = v;
-    return;
 }

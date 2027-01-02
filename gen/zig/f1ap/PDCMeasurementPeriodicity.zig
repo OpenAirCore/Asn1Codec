@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PDCMeasurementPeriodicity is an ENUMERATED type
 pub const PDCMeasurementPeriodicity = enum(i64) {
@@ -44,22 +42,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCMeasurementPeriodicity {
         const _raw = std.math.add(i64, 12, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 11);
-    return switch (_raw) {
-        0 => .ms80,
-        1 => .ms120,
-        2 => .ms160,
-        3 => .ms240,
-        4 => .ms320,
-        5 => .ms480,
-        6 => .ms640,
-        7 => .ms1024,
-        8 => .ms1280,
-        9 => .ms2048,
-        10 => .ms2560,
-        11 => .ms5120,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 11));
 }
 
 pub fn validateImpl(v: *const PDCMeasurementPeriodicity) runtime.Error!void { _ = v; }

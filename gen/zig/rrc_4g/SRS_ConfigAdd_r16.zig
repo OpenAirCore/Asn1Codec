@@ -5,28 +5,27 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SRS_ConfigAdd_r16_Srs_RepNumAdd_r16 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n7 = 5, n8 = 6, n9 = 7, n12 = 8, n13 = 9, };
-pub const SRS_ConfigAdd_r16_Srs_BandwidthAdd_r16 = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
-pub const SRS_ConfigAdd_r16_Srs_HoppingBandwidthAdd_r16 = enum(i64) { hbw0 = 0, hbw1 = 1, hbw2 = 2, hbw3 = 3, };
-pub const SRS_ConfigAdd_r16_Srs_CyclicShiftAdd_r16 = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, cs8 = 8, cs9 = 9, cs10 = 10, cs11 = 11, };
-pub const SRS_ConfigAdd_r16_Srs_TransmissionCombNumAdd_r16 = enum(i64) { n2 = 0, n4 = 1, };
-pub const SRS_ConfigAdd_r16_Srs_GuardSymbolAS_Add_r16 = enum(i64) { enabled = 0, };
-pub const SRS_ConfigAdd_r16_Srs_GuardSymbolFH_Add_r16 = enum(i64) { enabled = 0, };
-
 // SRS_ConfigAdd_r16 is a SEQUENCE type
 pub const SRS_ConfigAdd_r16 = struct {
-    srs_rep_num_add_r16: SRS_ConfigAdd_r16_Srs_RepNumAdd_r16 = @as(SRS_ConfigAdd_r16_Srs_RepNumAdd_r16, .n1),
-    srs_bandwidth_add_r16: SRS_ConfigAdd_r16_Srs_BandwidthAdd_r16 = @as(SRS_ConfigAdd_r16_Srs_BandwidthAdd_r16, .bw0),
-    srs_hopping_bandwidth_add_r16: SRS_ConfigAdd_r16_Srs_HoppingBandwidthAdd_r16 = @as(SRS_ConfigAdd_r16_Srs_HoppingBandwidthAdd_r16, .hbw0),
+    pub const Srs_RepNumAdd_r16Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n7 = 5, n8 = 6, n9 = 7, n12 = 8, n13 = 9, };
+    pub const Srs_BandwidthAdd_r16Enum = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
+    pub const Srs_HoppingBandwidthAdd_r16Enum = enum(i64) { hbw0 = 0, hbw1 = 1, hbw2 = 2, hbw3 = 3, };
+    pub const Srs_CyclicShiftAdd_r16Enum = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, cs8 = 8, cs9 = 9, cs10 = 10, cs11 = 11, };
+    pub const Srs_TransmissionCombNumAdd_r16Enum = enum(i64) { n2 = 0, n4 = 1, };
+    pub const Srs_GuardSymbolAS_Add_r16Enum = enum(i64) { enabled = 0, };
+    pub const Srs_GuardSymbolFH_Add_r16Enum = enum(i64) { enabled = 0, };
+    srs_rep_num_add_r16: SRS_ConfigAdd_r16.Srs_RepNumAdd_r16Enum = .n1,
+    srs_bandwidth_add_r16: SRS_ConfigAdd_r16.Srs_BandwidthAdd_r16Enum = .bw0,
+    srs_hopping_bandwidth_add_r16: SRS_ConfigAdd_r16.Srs_HoppingBandwidthAdd_r16Enum = .hbw0,
     srs_freq_domain_pos_add_r16: i64 = 0,
     srs_antenna_port_add_r16: root.SRS_AntennaPort = @as(root.SRS_AntennaPort, .an1),
-    srs_cyclic_shift_add_r16: SRS_ConfigAdd_r16_Srs_CyclicShiftAdd_r16 = @as(SRS_ConfigAdd_r16_Srs_CyclicShiftAdd_r16, .cs0),
-    srs_transmission_comb_num_add_r16: SRS_ConfigAdd_r16_Srs_TransmissionCombNumAdd_r16 = @as(SRS_ConfigAdd_r16_Srs_TransmissionCombNumAdd_r16, .n2),
+    srs_cyclic_shift_add_r16: SRS_ConfigAdd_r16.Srs_CyclicShiftAdd_r16Enum = .cs0,
+    srs_transmission_comb_num_add_r16: SRS_ConfigAdd_r16.Srs_TransmissionCombNumAdd_r16Enum = .n2,
     srs_transmission_comb_add_r16: i64 = 0,
     srs_start_pos_add_r16: i64 = 0,
     srs_duration_add_r16: i64 = 0,
-    srs_guard_symbol_as_add_r16: ?SRS_ConfigAdd_r16_Srs_GuardSymbolAS_Add_r16 = null,
-    srs_guard_symbol_fh_add_r16: ?SRS_ConfigAdd_r16_Srs_GuardSymbolFH_Add_r16 = null,
+    srs_guard_symbol_as_add_r16: ?SRS_ConfigAdd_r16.Srs_GuardSymbolAS_Add_r16Enum = null,
+    srs_guard_symbol_fh_add_r16: ?SRS_ConfigAdd_r16.Srs_GuardSymbolFH_Add_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -53,10 +52,18 @@ pub const SRS_ConfigAdd_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -76,7 +83,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ConfigAdd_r16) runtime.Erro
     const _enum_int_496: i64 = @intFromEnum(v.srs_hopping_bandwidth_add_r16);
     try b.encodeEnumerated(_enum_int_496, 4);
     b.setPath("SRS_ConfigAdd_r16.srs-FreqDomainPosAdd-r16");
-    try b.encodeConstrainedInt(@as(i64, v.srs_freq_domain_pos_add_r16), 0, 23);
+    try b.encodeConstrainedInt(v.srs_freq_domain_pos_add_r16, 0, 23);
     b.setPath("SRS_ConfigAdd_r16.srs-AntennaPortAdd-r16");
     try internal.encode_SRS_AntennaPort(b, &v.srs_antenna_port_add_r16);
     b.setPath("SRS_ConfigAdd_r16.srs-CyclicShiftAdd-r16");
@@ -86,15 +93,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ConfigAdd_r16) runtime.Erro
     const _enum_int_498: i64 = @intFromEnum(v.srs_transmission_comb_num_add_r16);
     try b.encodeEnumerated(_enum_int_498, 2);
     b.setPath("SRS_ConfigAdd_r16.srs-TransmissionCombAdd-r16");
-    try b.encodeConstrainedInt(@as(i64, v.srs_transmission_comb_add_r16), 0, 3);
+    try b.encodeConstrainedInt(v.srs_transmission_comb_add_r16, 0, 3);
     b.setPath("SRS_ConfigAdd_r16.srs-StartPosAdd-r16");
-    try b.encodeConstrainedInt(@as(i64, v.srs_start_pos_add_r16), 1, 13);
+    try b.encodeConstrainedInt(v.srs_start_pos_add_r16, 1, 13);
     b.setPath("SRS_ConfigAdd_r16.srs-DurationAdd-r16");
-    try b.encodeConstrainedInt(@as(i64, v.srs_duration_add_r16), 1, 13);
+    try b.encodeConstrainedInt(v.srs_duration_add_r16, 1, 13);
     if (v.srs_guard_symbol_as_add_r16 != null) {
         b.setPath("SRS_ConfigAdd_r16.srs-GuardSymbolAS-Add-r16");
         if (v.srs_guard_symbol_as_add_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_499: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_499, 1);
         }
@@ -102,7 +108,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ConfigAdd_r16) runtime.Erro
     if (v.srs_guard_symbol_fh_add_r16 != null) {
         b.setPath("SRS_ConfigAdd_r16.srs-GuardSymbolFH-Add-r16");
         if (v.srs_guard_symbol_fh_add_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_500: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_500, 1);
         }
@@ -154,5 +159,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_ConfigAdd_r16 {
 
 pub fn validateImpl(v: *const SRS_ConfigAdd_r16) runtime.Error!void {
     _ = v;
-    return;
 }

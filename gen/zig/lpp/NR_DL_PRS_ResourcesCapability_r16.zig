@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NR_DL_PRS_ResourcesCapability_r16_MaxNrOfTRP_AcrossFreqs_r16 = enum(i64) { n4 = 0, n6 = 1, n12 = 2, n16 = 3, n32 = 4, n64 = 5, n128 = 6, n256 = 7, n24_v1690 = 8, _, };
-
 // NR_DL_PRS_ResourcesCapability_r16 is a SEQUENCE type
 pub const NR_DL_PRS_ResourcesCapability_r16 = struct {
+    pub const MaxNrOfTRP_AcrossFreqs_r16Enum = enum(i64) { n4 = 0, n6 = 1, n12 = 2, n16 = 3, n32 = 4, n64 = 5, n128 = 6, n256 = 7, n24_v1690 = 8, _, };
     max_nr_of_dl_prs_resource_set_per_trp_per_frequency_layer_r16: i64 = 0,
-    max_nr_of_trp_across_freqs_r16: NR_DL_PRS_ResourcesCapability_r16_MaxNrOfTRP_AcrossFreqs_r16 = @as(NR_DL_PRS_ResourcesCapability_r16_MaxNrOfTRP_AcrossFreqs_r16, .n4),
+    max_nr_of_trp_across_freqs_r16: NR_DL_PRS_ResourcesCapability_r16.MaxNrOfTRP_AcrossFreqs_r16Enum = .n4,
     max_nr_of_pos_layer_r16: i64 = 0,
     dl_prs_resources_capability_band_list_r16: []root.DL_PRS_ResourcesCapabilityPerBand_r16 = &.{},
     dl_prs_resources_band_combination_list_r16: root.DL_PRS_ResourcesBandCombinationList_r16 = &.{},
@@ -43,10 +42,18 @@ pub const NR_DL_PRS_ResourcesCapability_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +64,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_ResourcesCapability_r
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("NR_DL_PRS_ResourcesCapability_r16.maxNrOfDL-PRS-ResourceSetPerTrpPerFrequencyLayer-r16");
-    try b.encodeConstrainedInt(@as(i64, v.max_nr_of_dl_prs_resource_set_per_trp_per_frequency_layer_r16), 1, 2);
+    try b.encodeConstrainedInt(v.max_nr_of_dl_prs_resource_set_per_trp_per_frequency_layer_r16, 1, 2);
     b.setPath("NR_DL_PRS_ResourcesCapability_r16.maxNrOfTRP-AcrossFreqs-r16");
     const _enum_int_136: i64 = @intFromEnum(v.max_nr_of_trp_across_freqs_r16);
     if (_enum_int_136 < 8) {
@@ -68,7 +75,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_ResourcesCapability_r
         try b.encodeNormallySmallLength(_enum_int_136 - 8);
     }
     b.setPath("NR_DL_PRS_ResourcesCapability_r16.maxNrOfPosLayer-r16");
-    try b.encodeConstrainedInt(@as(i64, v.max_nr_of_pos_layer_r16), 1, 4);
+    try b.encodeConstrainedInt(v.max_nr_of_pos_layer_r16, 1, 4);
     b.setPath("NR_DL_PRS_ResourcesCapability_r16.dl-PRS-ResourcesCapabilityBandList-r16");
     try runtime.encodeList(b, root.DL_PRS_ResourcesCapabilityPerBand_r16, v.dl_prs_resources_capability_band_list_r16, 1, 1024, false, internal.encode_DL_PRS_ResourcesCapabilityPerBand_r16);
     b.setPath("NR_DL_PRS_ResourcesCapability_r16.dl-PRS-ResourcesBandCombinationList-r16");
@@ -81,12 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_ResourcesCapability_r
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -132,7 +134,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_ResourcesCapabili
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -142,7 +144,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_ResourcesCapabili
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -154,5 +155,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_ResourcesCapabili
 
 pub fn validateImpl(v: *const NR_DL_PRS_ResourcesCapability_r16) runtime.Error!void {
     _ = v;
-    return;
 }

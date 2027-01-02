@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // MeasObjectUTRA_CellsToAddModList is a CHOICE type
 pub const MeasObjectUTRA_CellsToAddModList = union(enum) {
     none: void,
-    cells_to_add_mod_list_utra_fdd: *root.CellsToAddModListUTRA_FDD,
-    cells_to_add_mod_list_utra_tdd: *root.CellsToAddModListUTRA_TDD,
+    cells_to_add_mod_list_utra_fdd: root.CellsToAddModListUTRA_FDD,
+    cells_to_add_mod_list_utra_tdd: root.CellsToAddModListUTRA_TDD,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,39 +36,37 @@ pub const MeasObjectUTRA_CellsToAddModList = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MeasObjectUTRA_CellsToAddModListVariantIndex(v: *const MeasObjectUTRA_CellsToAddModList) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cells_to_add_mod_list_utra_fdd => 0,
-        .cells_to_add_mod_list_utra_tdd => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectUTRA_CellsToAddModList) runtime.Error!void {
     b.setPath("MeasObjectUTRA_CellsToAddModList");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .cells_to_add_mod_list_utra_fdd => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("MeasObjectUTRA_CellsToAddModList.cellsToAddModListUTRA-FDD");
-            try internal.encode_CellsToAddModListUTRA_FDD(b, &payload.*);
+            try internal.encode_CellsToAddModListUTRA_FDD(b, &payload);
             return;
         },
         .cells_to_add_mod_list_utra_tdd => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("MeasObjectUTRA_CellsToAddModList.cellsToAddModListUTRA-TDD");
-            try internal.encode_CellsToAddModListUTRA_TDD(b, &payload.*);
+            try internal.encode_CellsToAddModListUTRA_TDD(b, &payload);
             return;
         },
     }
@@ -82,19 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectUTRA_CellsToAddMo
     switch (idx) {
         0 => {
             b.setPath("MeasObjectUTRA_CellsToAddModList.cellsToAddModListUTRA-FDD");
-            var _val: root.CellsToAddModListUTRA_FDD = undefined;
-            _val = try internal.decode_CellsToAddModListUTRA_FDD(b);
-            const _ptr = try b.create(root.CellsToAddModListUTRA_FDD);
-            _ptr.* = _val;
-            return .{ .cells_to_add_mod_list_utra_fdd = _ptr };
+            return .{ .cells_to_add_mod_list_utra_fdd = try internal.decode_CellsToAddModListUTRA_FDD(b) };
         },
         1 => {
             b.setPath("MeasObjectUTRA_CellsToAddModList.cellsToAddModListUTRA-TDD");
-            var _val: root.CellsToAddModListUTRA_TDD = undefined;
-            _val = try internal.decode_CellsToAddModListUTRA_TDD(b);
-            const _ptr = try b.create(root.CellsToAddModListUTRA_TDD);
-            _ptr.* = _val;
-            return .{ .cells_to_add_mod_list_utra_tdd = _ptr };
+            return .{ .cells_to_add_mod_list_utra_tdd = try internal.decode_CellsToAddModListUTRA_TDD(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

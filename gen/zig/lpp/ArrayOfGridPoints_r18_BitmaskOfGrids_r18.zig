@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // ArrayOfGridPoints_r18_BitmaskOfGrids_r18 is a CHOICE type
 pub const ArrayOfGridPoints_r18_BitmaskOfGrids_r18UnknownExtension = struct {
@@ -43,24 +42,22 @@ pub const ArrayOfGridPoints_r18_BitmaskOfGrids_r18 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ArrayOfGridPoints_r18_BitmaskOfGrids_r18VariantIndex(v: *const ArrayOfGridPoints_r18_BitmaskOfGrids_r18) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .bog16_r18 => 0,
-        .bog64_r18 => 1,
-        .bog256_r18 => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ArrayOfGridPoints_r18_BitmaskOfGrids_r18) runtime.Error!void {
     b.setPath("ArrayOfGridPoints_r18_BitmaskOfGrids_r18");
@@ -73,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ArrayOfGridPoints_r18_BitmaskOf
             return;
         },
         .bog16_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("ArrayOfGridPoints_r18_BitmaskOfGrids_r18.bog16-r18");
@@ -81,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ArrayOfGridPoints_r18_BitmaskOf
             return;
         },
         .bog64_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("ArrayOfGridPoints_r18_BitmaskOfGrids_r18.bog64-r18");
@@ -89,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ArrayOfGridPoints_r18_BitmaskOf
             return;
         },
         .bog256_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("ArrayOfGridPoints_r18_BitmaskOfGrids_r18.bog256-r18");
@@ -113,21 +107,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ArrayOfGridPoints_r18_Bitma
     switch (idx) {
         0 => {
             b.setPath("ArrayOfGridPoints_r18_BitmaskOfGrids_r18.bog16-r18");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(16, 16);
-            return .{ .bog16_r18 = _val };
+            return .{ .bog16_r18 = try b.decodeBitString(16, 16) };
         },
         1 => {
             b.setPath("ArrayOfGridPoints_r18_BitmaskOfGrids_r18.bog64-r18");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(64, 64);
-            return .{ .bog64_r18 = _val };
+            return .{ .bog64_r18 = try b.decodeBitString(64, 64) };
         },
         2 => {
             b.setPath("ArrayOfGridPoints_r18_BitmaskOfGrids_r18.bog256-r18");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(256, 256);
-            return .{ .bog256_r18 = _val };
+            return .{ .bog256_r18 = try b.decodeBitString(256, 256) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

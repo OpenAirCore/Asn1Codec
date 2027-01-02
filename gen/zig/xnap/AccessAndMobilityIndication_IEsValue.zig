@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // AccessAndMobilityIndication_IEsValue is a CHOICE type for AccessAndMobilityIndication_IEs values
 pub const AccessAndMobilityIndication_IEsValue = union(enum) {
     none: void,
-    ra_report: *root.RAReport,
-    successful_ho_report_information: *root.SuccessfulHOReportInformation,
-    successful_ps_cell_change_report_information: *root.SuccessfulPSCellChangeReportInformation,
-    dllbt_failure_information_list: *root.DLLBTFailureInformationList,
+    ra_report: root.RAReport,
+    successful_ho_report_information: root.SuccessfulHOReportInformation,
+    successful_ps_cell_change_report_information: root.SuccessfulPSCellChangeReportInformation,
+    dllbt_failure_information_list: root.DLLBTFailureInformationList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +38,18 @@ pub const AccessAndMobilityIndication_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,16 +68,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessAndMobilityIndication_IEs
     switch (v.*) {
         .none => {},
         .ra_report => |payload| {
-            try internal.encode_RAReport(b, payload);
+            try internal.encode_RAReport(b, &payload);
         },
         .successful_ho_report_information => |payload| {
-            try internal.encode_SuccessfulHOReportInformation(b, payload);
+            try internal.encode_SuccessfulHOReportInformation(b, &payload);
         },
         .successful_ps_cell_change_report_information => |payload| {
-            try internal.encode_SuccessfulPSCellChangeReportInformation(b, payload);
+            try internal.encode_SuccessfulPSCellChangeReportInformation(b, &payload);
         },
         .dllbt_failure_information_list => |payload| {
-            try internal.encode_DLLBTFailureInformationList(b, payload);
+            try internal.encode_DLLBTFailureInformationList(b, &payload);
         },
     }
 }
@@ -81,36 +89,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAReport = undefined;
-            val_tmp = try internal.decode_RAReport(b);
-            const ptr = try b.create(root.RAReport);
-            ptr.* = val_tmp;
-            return .{ .ra_report = ptr };
+            return .{ .ra_report = try internal.decode_RAReport(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SuccessfulHOReportInformation = undefined;
-            val_tmp = try internal.decode_SuccessfulHOReportInformation(b);
-            const ptr = try b.create(root.SuccessfulHOReportInformation);
-            ptr.* = val_tmp;
-            return .{ .successful_ho_report_information = ptr };
+            return .{ .successful_ho_report_information = try internal.decode_SuccessfulHOReportInformation(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SuccessfulPSCellChangeReportInformation = undefined;
-            val_tmp = try internal.decode_SuccessfulPSCellChangeReportInformation(b);
-            const ptr = try b.create(root.SuccessfulPSCellChangeReportInformation);
-            ptr.* = val_tmp;
-            return .{ .successful_ps_cell_change_report_information = ptr };
+            return .{ .successful_ps_cell_change_report_information = try internal.decode_SuccessfulPSCellChangeReportInformation(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DLLBTFailureInformationList = undefined;
-            val_tmp = try internal.decode_DLLBTFailureInformationList(b);
-            const ptr = try b.create(root.DLLBTFailureInformationList);
-            ptr.* = val_tmp;
-            return .{ .dllbt_failure_information_list = ptr };
+            return .{ .dllbt_failure_information_list = try internal.decode_DLLBTFailureInformationList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

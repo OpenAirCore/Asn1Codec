@@ -8,12 +8,12 @@ const internal = @import("_internal.zig");
 // RedirectedCarrierInfo_r15_IEs is a CHOICE type
 pub const RedirectedCarrierInfo_r15_IEs = union(enum) {
     none: void,
-    eutra: *root.ARFCN_ValueEUTRA_r9,
+    eutra: root.ARFCN_ValueEUTRA_r9,
     geran: *root.CarrierFreqsGERAN,
-    utra_fdd: *root.ARFCN_ValueUTRA,
+    utra_fdd: root.ARFCN_ValueUTRA,
     cdma2000_hrpd: *root.CarrierFreqCDMA2000,
     cdma2000_1x_rtt: *root.CarrierFreqCDMA2000,
-    utra_tdd: *root.CarrierFreqListUTRA_TDD_r10,
+    utra_tdd: root.CarrierFreqListUTRA_TDD_r10,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,71 +40,61 @@ pub const RedirectedCarrierInfo_r15_IEs = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RedirectedCarrierInfo_r15_IEsVariantIndex(v: *const RedirectedCarrierInfo_r15_IEs) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .eutra => 0,
-        .geran => 1,
-        .utra_fdd => 2,
-        .cdma2000_hrpd => 3,
-        .cdma2000_1x_rtt => 4,
-        .utra_tdd => 5,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RedirectedCarrierInfo_r15_IEs) runtime.Error!void {
     b.setPath("RedirectedCarrierInfo_r15_IEs");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .eutra => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 6);
             b.setPath("RedirectedCarrierInfo_r15_IEs.eutra");
-            try internal.encode_ARFCN_ValueEUTRA_r9(b, &payload.*);
+            try internal.encode_ARFCN_ValueEUTRA_r9(b, &payload);
             return;
         },
         .geran => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 6);
             b.setPath("RedirectedCarrierInfo_r15_IEs.geran");
             try internal.encode_CarrierFreqsGERAN(b, &payload.*);
             return;
         },
         .utra_fdd => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 6);
             b.setPath("RedirectedCarrierInfo_r15_IEs.utra-FDD");
-            try internal.encode_ARFCN_ValueUTRA(b, &payload.*);
+            try internal.encode_ARFCN_ValueUTRA(b, &payload);
             return;
         },
         .cdma2000_hrpd => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 6);
             b.setPath("RedirectedCarrierInfo_r15_IEs.cdma2000-HRPD");
             try internal.encode_CarrierFreqCDMA2000(b, &payload.*);
             return;
         },
         .cdma2000_1x_rtt => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 6);
             b.setPath("RedirectedCarrierInfo_r15_IEs.cdma2000-1xRTT");
             try internal.encode_CarrierFreqCDMA2000(b, &payload.*);
             return;
         },
         .utra_tdd => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 6);
             b.setPath("RedirectedCarrierInfo_r15_IEs.utra-TDD");
-            try internal.encode_CarrierFreqListUTRA_TDD_r10(b, &payload.*);
+            try internal.encode_CarrierFreqListUTRA_TDD_r10(b, &payload);
             return;
         },
     }
@@ -118,51 +108,36 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RedirectedCarrierInfo_r15_I
     switch (idx) {
         0 => {
             b.setPath("RedirectedCarrierInfo_r15_IEs.eutra");
-            var _val: root.ARFCN_ValueEUTRA_r9 = undefined;
-            _val = try internal.decode_ARFCN_ValueEUTRA_r9(b);
-            const _ptr = try b.create(root.ARFCN_ValueEUTRA_r9);
-            _ptr.* = _val;
-            return .{ .eutra = _ptr };
+            return .{ .eutra = try internal.decode_ARFCN_ValueEUTRA_r9(b) };
         },
         1 => {
             b.setPath("RedirectedCarrierInfo_r15_IEs.geran");
-            var _val: root.CarrierFreqsGERAN = undefined;
-            _val = try internal.decode_CarrierFreqsGERAN(b);
+            const _val = try internal.decode_CarrierFreqsGERAN(b);
             const _ptr = try b.create(root.CarrierFreqsGERAN);
             _ptr.* = _val;
             return .{ .geran = _ptr };
         },
         2 => {
             b.setPath("RedirectedCarrierInfo_r15_IEs.utra-FDD");
-            var _val: root.ARFCN_ValueUTRA = undefined;
-            _val = try internal.decode_ARFCN_ValueUTRA(b);
-            const _ptr = try b.create(root.ARFCN_ValueUTRA);
-            _ptr.* = _val;
-            return .{ .utra_fdd = _ptr };
+            return .{ .utra_fdd = try internal.decode_ARFCN_ValueUTRA(b) };
         },
         3 => {
             b.setPath("RedirectedCarrierInfo_r15_IEs.cdma2000-HRPD");
-            var _val: root.CarrierFreqCDMA2000 = undefined;
-            _val = try internal.decode_CarrierFreqCDMA2000(b);
+            const _val = try internal.decode_CarrierFreqCDMA2000(b);
             const _ptr = try b.create(root.CarrierFreqCDMA2000);
             _ptr.* = _val;
             return .{ .cdma2000_hrpd = _ptr };
         },
         4 => {
             b.setPath("RedirectedCarrierInfo_r15_IEs.cdma2000-1xRTT");
-            var _val: root.CarrierFreqCDMA2000 = undefined;
-            _val = try internal.decode_CarrierFreqCDMA2000(b);
+            const _val = try internal.decode_CarrierFreqCDMA2000(b);
             const _ptr = try b.create(root.CarrierFreqCDMA2000);
             _ptr.* = _val;
             return .{ .cdma2000_1x_rtt = _ptr };
         },
         5 => {
             b.setPath("RedirectedCarrierInfo_r15_IEs.utra-TDD");
-            var _val: root.CarrierFreqListUTRA_TDD_r10 = undefined;
-            _val = try internal.decode_CarrierFreqListUTRA_TDD_r10(b);
-            const _ptr = try b.create(root.CarrierFreqListUTRA_TDD_r10);
-            _ptr.* = _val;
-            return .{ .utra_tdd = _ptr };
+            return .{ .utra_tdd = try internal.decode_CarrierFreqListUTRA_TDD_r10(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

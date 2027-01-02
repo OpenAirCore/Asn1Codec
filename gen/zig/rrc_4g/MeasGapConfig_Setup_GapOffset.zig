@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MeasGapConfig_Setup_GapOffset is a CHOICE type
 pub const MeasGapConfig_Setup_GapOffsetUnknownExtension = struct {
@@ -60,41 +59,22 @@ pub const MeasGapConfig_Setup_GapOffset = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MeasGapConfig_Setup_GapOffsetVariantIndex(v: *const MeasGapConfig_Setup_GapOffset) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .gp0 => 0,
-        .gp1 => 1,
-        .gp2_r14 => 2,
-        .gp3_r14 => 3,
-        .gp_ncsg0_r14 => 4,
-        .gp_ncsg1_r14 => 5,
-        .gp_ncsg2_r14 => 6,
-        .gp_ncsg3_r14 => 7,
-        .gp_non_uniform1_r14 => 8,
-        .gp_non_uniform2_r14 => 9,
-        .gp_non_uniform3_r14 => 10,
-        .gp_non_uniform4_r14 => 11,
-        .gp4_r15 => 12,
-        .gp5_r15 => 13,
-        .gp6_r15 => 14,
-        .gp7_r15 => 15,
-        .gp8_r15 => 16,
-        .gp9_r15 => 17,
-        .gp10_r15 => 18,
-        .gp11_r15 => 19,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasGapConfig_Setup_GapOffset) runtime.Error!void {
     b.setPath("MeasGapConfig_Setup_GapOffset");
@@ -107,234 +87,214 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasGapConfig_Setup_GapOffset) 
             return;
         },
         .gp0 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp0");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try b.encodeConstrainedInt(payload, 0, 39);
             return;
         },
         .gp1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp1");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try b.encodeConstrainedInt(payload, 0, 79);
             return;
         },
         .gp2_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp2-r14");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try child.encodeConstrainedInt(payload, 0, 39);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp3_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp3-r14");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try child.encodeConstrainedInt(payload, 0, 79);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp_ncsg0_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp-ncsg0-r14");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try child.encodeConstrainedInt(payload, 0, 39);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp_ncsg1_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(3);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp-ncsg1-r14");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try child.encodeConstrainedInt(payload, 0, 79);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp_ncsg2_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(4);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp-ncsg2-r14");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try child.encodeConstrainedInt(payload, 0, 39);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp_ncsg3_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(5);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp-ncsg3-r14");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try child.encodeConstrainedInt(payload, 0, 79);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp_non_uniform1_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(6);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp-nonUniform1-r14");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 1279);
+            try child.encodeConstrainedInt(payload, 0, 1279);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp_non_uniform2_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(7);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp-nonUniform2-r14");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 2559);
+            try child.encodeConstrainedInt(payload, 0, 2559);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp_non_uniform3_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(8);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp-nonUniform3-r14");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 5119);
+            try child.encodeConstrainedInt(payload, 0, 5119);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp_non_uniform4_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(9);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp-nonUniform4-r14");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 10239);
+            try child.encodeConstrainedInt(payload, 0, 10239);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp4_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(10);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp4-r15");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try child.encodeConstrainedInt(payload, 0, 19);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp5_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(11);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp5-r15");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try child.encodeConstrainedInt(payload, 0, 159);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp6_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(12);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp6-r15");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try child.encodeConstrainedInt(payload, 0, 19);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp7_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(13);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp7-r15");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try child.encodeConstrainedInt(payload, 0, 39);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp8_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(14);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp8-r15");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try child.encodeConstrainedInt(payload, 0, 79);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp9_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(15);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp9-r15");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try child.encodeConstrainedInt(payload, 0, 159);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp10_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(16);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp10-r15");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try child.encodeConstrainedInt(payload, 0, 19);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .gp11_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(17);
             b.setPath("MeasGapConfig_Setup_GapOffset.gp11-r15");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try child.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try child.encodeConstrainedInt(payload, 0, 159);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -357,111 +317,75 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasGapConfig_Setup_GapOffs
         switch (ext_idx) {
             0 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp2-r14");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 39);
-                return .{ .gp2_r14 = _val };
+                return .{ .gp2_r14 = try payload.decodeConstrainedInt(0, 39) };
             },
             1 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp3-r14");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 79);
-                return .{ .gp3_r14 = _val };
+                return .{ .gp3_r14 = try payload.decodeConstrainedInt(0, 79) };
             },
             2 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp-ncsg0-r14");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 39);
-                return .{ .gp_ncsg0_r14 = _val };
+                return .{ .gp_ncsg0_r14 = try payload.decodeConstrainedInt(0, 39) };
             },
             3 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp-ncsg1-r14");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 79);
-                return .{ .gp_ncsg1_r14 = _val };
+                return .{ .gp_ncsg1_r14 = try payload.decodeConstrainedInt(0, 79) };
             },
             4 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp-ncsg2-r14");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 39);
-                return .{ .gp_ncsg2_r14 = _val };
+                return .{ .gp_ncsg2_r14 = try payload.decodeConstrainedInt(0, 39) };
             },
             5 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp-ncsg3-r14");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 79);
-                return .{ .gp_ncsg3_r14 = _val };
+                return .{ .gp_ncsg3_r14 = try payload.decodeConstrainedInt(0, 79) };
             },
             6 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp-nonUniform1-r14");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 1279);
-                return .{ .gp_non_uniform1_r14 = _val };
+                return .{ .gp_non_uniform1_r14 = try payload.decodeConstrainedInt(0, 1279) };
             },
             7 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp-nonUniform2-r14");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 2559);
-                return .{ .gp_non_uniform2_r14 = _val };
+                return .{ .gp_non_uniform2_r14 = try payload.decodeConstrainedInt(0, 2559) };
             },
             8 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp-nonUniform3-r14");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 5119);
-                return .{ .gp_non_uniform3_r14 = _val };
+                return .{ .gp_non_uniform3_r14 = try payload.decodeConstrainedInt(0, 5119) };
             },
             9 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp-nonUniform4-r14");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 10239);
-                return .{ .gp_non_uniform4_r14 = _val };
+                return .{ .gp_non_uniform4_r14 = try payload.decodeConstrainedInt(0, 10239) };
             },
             10 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp4-r15");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 19);
-                return .{ .gp4_r15 = _val };
+                return .{ .gp4_r15 = try payload.decodeConstrainedInt(0, 19) };
             },
             11 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp5-r15");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 159);
-                return .{ .gp5_r15 = _val };
+                return .{ .gp5_r15 = try payload.decodeConstrainedInt(0, 159) };
             },
             12 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp6-r15");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 19);
-                return .{ .gp6_r15 = _val };
+                return .{ .gp6_r15 = try payload.decodeConstrainedInt(0, 19) };
             },
             13 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp7-r15");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 39);
-                return .{ .gp7_r15 = _val };
+                return .{ .gp7_r15 = try payload.decodeConstrainedInt(0, 39) };
             },
             14 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp8-r15");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 79);
-                return .{ .gp8_r15 = _val };
+                return .{ .gp8_r15 = try payload.decodeConstrainedInt(0, 79) };
             },
             15 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp9-r15");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 159);
-                return .{ .gp9_r15 = _val };
+                return .{ .gp9_r15 = try payload.decodeConstrainedInt(0, 159) };
             },
             16 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp10-r15");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 19);
-                return .{ .gp10_r15 = _val };
+                return .{ .gp10_r15 = try payload.decodeConstrainedInt(0, 19) };
             },
             17 => {
                 b.setPath("MeasGapConfig_Setup_GapOffset.gp11-r15");
-                var _val: i64 = undefined;
-                _val = try payload.decodeConstrainedInt(0, 159);
-                return .{ .gp11_r15 = _val };
+                return .{ .gp11_r15 = try payload.decodeConstrainedInt(0, 159) };
             },
             else => return .{ .unknown_extension = .{ .index = ext_idx, .value = data } },
         }
@@ -470,15 +394,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasGapConfig_Setup_GapOffs
     switch (idx) {
         0 => {
             b.setPath("MeasGapConfig_Setup_GapOffset.gp0");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 39);
-            return .{ .gp0 = _val };
+            return .{ .gp0 = try b.decodeConstrainedInt(0, 39) };
         },
         1 => {
             b.setPath("MeasGapConfig_Setup_GapOffset.gp1");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 79);
-            return .{ .gp1 = _val };
+            return .{ .gp1 = try b.decodeConstrainedInt(0, 79) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

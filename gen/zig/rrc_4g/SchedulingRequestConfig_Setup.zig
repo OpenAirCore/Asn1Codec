@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SchedulingRequestConfig_Setup_Dsr_TransMax = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
 
 // SchedulingRequestConfig_Setup is a SEQUENCE type
 pub const SchedulingRequestConfig_Setup = struct {
+    pub const Dsr_TransMaxEnum = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
     sr_pucch_resource_index: i64 = 0,
     sr_config_index: i64 = 0,
-    dsr_trans_max: SchedulingRequestConfig_Setup_Dsr_TransMax = @as(SchedulingRequestConfig_Setup_Dsr_TransMax, .n4),
+    dsr_trans_max: SchedulingRequestConfig_Setup.Dsr_TransMaxEnum = .n4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const SchedulingRequestConfig_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,9 +56,9 @@ pub const SchedulingRequestConfig_Setup = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SchedulingRequestConfig_Setup) runtime.Error!void {
     b.setPath("SchedulingRequestConfig_Setup");
     b.setPath("SchedulingRequestConfig_Setup.sr-PUCCH-ResourceIndex");
-    try b.encodeConstrainedInt(@as(i64, v.sr_pucch_resource_index), 0, 2047);
+    try b.encodeConstrainedInt(v.sr_pucch_resource_index, 0, 2047);
     b.setPath("SchedulingRequestConfig_Setup.sr-ConfigIndex");
-    try b.encodeConstrainedInt(@as(i64, v.sr_config_index), 0, 157);
+    try b.encodeConstrainedInt(v.sr_config_index, 0, 157);
     b.setPath("SchedulingRequestConfig_Setup.dsr-TransMax");
     const _enum_int_1762: i64 = @intFromEnum(v.dsr_trans_max);
     try b.encodeEnumerated(_enum_int_1762, 8);
@@ -75,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SchedulingRequestConfig_Set
 
 pub fn validateImpl(v: *const SchedulingRequestConfig_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

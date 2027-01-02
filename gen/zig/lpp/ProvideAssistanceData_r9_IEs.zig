@@ -48,10 +48,18 @@ pub const ProvideAssistanceData_r9_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -76,28 +84,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProvideAssistanceData_r9_IEs) r
     if (v.common_i_es_provide_assistance_data != null) {
         b.setPath("ProvideAssistanceData_r9_IEs.commonIEsProvideAssistanceData");
         if (v.common_i_es_provide_assistance_data) |*val| {
-            runtime.ignore(val);
             try internal.encode_CommonIEsProvideAssistanceData(b, &val.*);
         }
     }
     if (v.a_gnss_provide_assistance_data != null) {
         b.setPath("ProvideAssistanceData_r9_IEs.a-gnss-ProvideAssistanceData");
         if (v.a_gnss_provide_assistance_data) |*val| {
-            runtime.ignore(val);
             try internal.encode_A_GNSS_ProvideAssistanceData(b, &val.*);
         }
     }
     if (v.otdoa_provide_assistance_data != null) {
         b.setPath("ProvideAssistanceData_r9_IEs.otdoa-ProvideAssistanceData");
         if (v.otdoa_provide_assistance_data) |*val| {
-            runtime.ignore(val);
             try internal.encode_OTDOA_ProvideAssistanceData(b, &val.*);
         }
     }
     if (v.epdu_provide_assistance_data != null) {
         b.setPath("ProvideAssistanceData_r9_IEs.epdu-Provide-Assistance-Data");
         if (v.epdu_provide_assistance_data) |*val| {
-            runtime.ignore(val);
             try internal.encode_EPDU_Sequence(b, &val.*);
         }
     }
@@ -105,7 +109,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProvideAssistanceData_r9_IEs) r
         var ext_count: usize = 4;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -113,8 +119,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProvideAssistanceData_r9_IEs) r
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -129,21 +133,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProvideAssistanceData_r9_IEs) r
             if (v.sensor_provide_assistance_data_r14 != null) {
                 group_payload_0.setPath("ProvideAssistanceData_r9_IEs.sensor-ProvideAssistanceData-r14");
                 if (v.sensor_provide_assistance_data_r14) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_Sensor_ProvideAssistanceData_r14(group_payload_0, &val.*);
                 }
             }
             if (v.tbs_provide_assistance_data_r14 != null) {
                 group_payload_0.setPath("ProvideAssistanceData_r9_IEs.tbs-ProvideAssistanceData-r14");
                 if (v.tbs_provide_assistance_data_r14) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_TBS_ProvideAssistanceData_r14(group_payload_0, &val.*);
                 }
             }
             if (v.wlan_provide_assistance_data_r14 != null) {
                 group_payload_0.setPath("ProvideAssistanceData_r9_IEs.wlan-ProvideAssistanceData-r14");
                 if (v.wlan_provide_assistance_data_r14) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_WLAN_ProvideAssistanceData_r14(group_payload_0, &val.*);
                 }
             }
@@ -166,21 +167,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProvideAssistanceData_r9_IEs) r
             if (v.nr_multi_rtt_provide_assistance_data_r16 != null) {
                 group_payload_1.setPath("ProvideAssistanceData_r9_IEs.nr-Multi-RTT-ProvideAssistanceData-r16");
                 if (v.nr_multi_rtt_provide_assistance_data_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_Multi_RTT_ProvideAssistanceData_r16(group_payload_1, &val.*);
                 }
             }
             if (v.nr_dl_ao_d_provide_assistance_data_r16 != null) {
                 group_payload_1.setPath("ProvideAssistanceData_r9_IEs.nr-DL-AoD-ProvideAssistanceData-r16");
                 if (v.nr_dl_ao_d_provide_assistance_data_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_DL_AoD_ProvideAssistanceData_r16(group_payload_1, &val.*);
                 }
             }
             if (v.nr_dl_tdoa_provide_assistance_data_r16 != null) {
                 group_payload_1.setPath("ProvideAssistanceData_r9_IEs.nr-DL-TDOA-ProvideAssistanceData-r16");
                 if (v.nr_dl_tdoa_provide_assistance_data_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_DL_TDOA_ProvideAssistanceData_r16(group_payload_1, &val.*);
                 }
             }
@@ -201,7 +199,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProvideAssistanceData_r9_IEs) r
             if (v.bt_provide_assistance_data_r18 != null) {
                 group_payload_2.setPath("ProvideAssistanceData_r9_IEs.bt-ProvideAssistanceData-r18");
                 if (v.bt_provide_assistance_data_r18) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BT_ProvideAssistanceData_r18(group_payload_2, &val.*);
                 }
             }
@@ -222,7 +219,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProvideAssistanceData_r9_IEs) r
             if (v.nr_dl_aiml_provide_assistance_data_r19 != null) {
                 group_payload_3.setPath("ProvideAssistanceData_r9_IEs.nr-DL-AIML-ProvideAssistanceData-r19");
                 if (v.nr_dl_aiml_provide_assistance_data_r19) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_DL_AIML_ProvideAssistanceData_r19(group_payload_3, &val.*);
                 }
             }
@@ -296,7 +292,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProvideAssistanceData_r9_IE
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -383,5 +379,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProvideAssistanceData_r9_IE
 
 pub fn validateImpl(v: *const ProvideAssistanceData_r9_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,11 +8,11 @@ const internal = @import("_internal.zig");
 // DataCollectionRequest_IEsValue is a CHOICE type for DataCollectionRequest_IEs values
 pub const DataCollectionRequest_IEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
-    measurement_id: *root.Measurement_ID,
-    registration_request_for_data_collection: *root.RegistrationRequestForDataCollection,
-    report_characteristics_for_data_collection: *root.ReportCharacteristicsForDataCollection,
-    reporting_periodicity_for_data_collection: *root.ReportingPeriodicityForDataCollection,
+    transaction_id: root.TransactionID,
+    measurement_id: root.Measurement_ID,
+    registration_request_for_data_collection: root.RegistrationRequestForDataCollection,
+    report_characteristics_for_data_collection: root.ReportCharacteristicsForDataCollection,
+    reporting_periodicity_for_data_collection: root.ReportingPeriodicityForDataCollection,
     ue_performance_collection_configuration: *root.UEPerformanceCollectionConfiguration,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,10 +40,18 @@ pub const DataCollectionRequest_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,19 +72,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataCollectionRequest_IEsValue)
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .measurement_id => |payload| {
-            try internal.encode_Measurement_ID(b, payload);
+            try internal.encode_Measurement_ID(b, &payload);
         },
         .registration_request_for_data_collection => |payload| {
-            try internal.encode_RegistrationRequestForDataCollection(b, payload);
+            try internal.encode_RegistrationRequestForDataCollection(b, &payload);
         },
         .report_characteristics_for_data_collection => |payload| {
-            try internal.encode_ReportCharacteristicsForDataCollection(b, payload);
+            try internal.encode_ReportCharacteristicsForDataCollection(b, &payload);
         },
         .reporting_periodicity_for_data_collection => |payload| {
-            try internal.encode_ReportingPeriodicityForDataCollection(b, payload);
+            try internal.encode_ReportingPeriodicityForDataCollection(b, &payload);
         },
         .ue_performance_collection_configuration => |payload| {
             try internal.encode_UEPerformanceCollectionConfiguration(b, payload);
@@ -91,51 +99,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEsVa
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Measurement_ID = undefined;
-            val_tmp = try internal.decode_Measurement_ID(b);
-            const ptr = try b.create(root.Measurement_ID);
-            ptr.* = val_tmp;
-            return .{ .measurement_id = ptr };
+            return .{ .measurement_id = try internal.decode_Measurement_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RegistrationRequestForDataCollection = undefined;
-            val_tmp = try internal.decode_RegistrationRequestForDataCollection(b);
-            const ptr = try b.create(root.RegistrationRequestForDataCollection);
-            ptr.* = val_tmp;
-            return .{ .registration_request_for_data_collection = ptr };
+            return .{ .registration_request_for_data_collection = try internal.decode_RegistrationRequestForDataCollection(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ReportCharacteristicsForDataCollection = undefined;
-            val_tmp = try internal.decode_ReportCharacteristicsForDataCollection(b);
-            const ptr = try b.create(root.ReportCharacteristicsForDataCollection);
-            ptr.* = val_tmp;
-            return .{ .report_characteristics_for_data_collection = ptr };
+            return .{ .report_characteristics_for_data_collection = try internal.decode_ReportCharacteristicsForDataCollection(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ReportingPeriodicityForDataCollection = undefined;
-            val_tmp = try internal.decode_ReportingPeriodicityForDataCollection(b);
-            const ptr = try b.create(root.ReportingPeriodicityForDataCollection);
-            ptr.* = val_tmp;
-            return .{ .reporting_periodicity_for_data_collection = ptr };
+            return .{ .reporting_periodicity_for_data_collection = try internal.decode_ReportingPeriodicityForDataCollection(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEPerformanceCollectionConfiguration = undefined;
-            val_tmp = try internal.decode_UEPerformanceCollectionConfiguration(b);
             const ptr = try b.create(root.UEPerformanceCollectionConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEPerformanceCollectionConfiguration(b);
             return .{ .ue_performance_collection_configuration = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

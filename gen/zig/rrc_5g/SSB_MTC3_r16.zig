@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SSB_MTC3_r16_Duration_r16 = enum(i64) { sf1 = 0, sf2 = 1, sf3 = 2, sf4 = 3, sf5 = 4, };
-
 // SSB_MTC3_r16 is a SEQUENCE type
 pub const SSB_MTC3_r16 = struct {
+    pub const Duration_r16Enum = enum(i64) { sf1 = 0, sf2 = 1, sf3 = 2, sf4 = 3, sf5 = 4, };
     periodicity_and_offset_r16: root.SSB_MTC3_r16_PeriodicityAndOffset_r16 = .{ .none = {} },
-    duration_r16: SSB_MTC3_r16_Duration_r16 = @as(SSB_MTC3_r16_Duration_r16, .sf1),
+    duration_r16: SSB_MTC3_r16.Duration_r16Enum = .sf1,
     pci_list_r16: ?[]root.PhysCellId = null,
     ssb_to_measure_r16: ?root.SetupRelease = null,
 
@@ -39,10 +38,18 @@ pub const SSB_MTC3_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,14 +67,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_MTC3_r16) runtime.Error!voi
     if (v.pci_list_r16 != null) {
         b.setPath("SSB_MTC3_r16.pci-List-r16");
         if (v.pci_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PhysCellId, val.*, 1, root.maxNrofPCIsPerSMTC, false, internal.encode_PhysCellId);
         }
     }
     if (v.ssb_to_measure_r16 != null) {
         b.setPath("SSB_MTC3_r16.ssb-ToMeasure-r16");
         if (v.ssb_to_measure_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
@@ -102,5 +107,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSB_MTC3_r16 {
 
 pub fn validateImpl(v: *const SSB_MTC3_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -44,10 +44,18 @@ pub const RSSI_ResourceConfigCLI_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,19 +71,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RSSI_ResourceConfigCLI_r16) run
     b.setPath("RSSI_ResourceConfigCLI_r16.rssi-SCS-r16");
     try internal.encode_SubcarrierSpacing(b, &v.rssi_scs_r16);
     b.setPath("RSSI_ResourceConfigCLI_r16.startPRB-r16");
-    try b.encodeConstrainedInt(@as(i64, v.start_prb_r16), 0, 2169);
+    try b.encodeConstrainedInt(v.start_prb_r16, 0, 2169);
     b.setPath("RSSI_ResourceConfigCLI_r16.nrofPRBs-r16");
-    try b.encodeConstrainedInt(@as(i64, v.nrof_pr_bs_r16), 4, root.maxNrofPhysicalResourceBlocksPlus1);
+    try b.encodeConstrainedInt(v.nrof_pr_bs_r16, 4, root.maxNrofPhysicalResourceBlocksPlus1);
     b.setPath("RSSI_ResourceConfigCLI_r16.startPosition-r16");
-    try b.encodeConstrainedInt(@as(i64, v.start_position_r16), 0, 13);
+    try b.encodeConstrainedInt(v.start_position_r16, 0, 13);
     b.setPath("RSSI_ResourceConfigCLI_r16.nrofSymbols-r16");
-    try b.encodeConstrainedInt(@as(i64, v.nrof_symbols_r16), 1, 14);
+    try b.encodeConstrainedInt(v.nrof_symbols_r16, 1, 14);
     b.setPath("RSSI_ResourceConfigCLI_r16.rssi-PeriodicityAndOffset-r16");
     try internal.encode_RSSI_PeriodicityAndOffset_r16(b, &v.rssi_periodicity_and_offset_r16);
     if (v.ref_serv_cell_index_r16 != null) {
         b.setPath("RSSI_ResourceConfigCLI_r16.refServCellIndex-r16");
         if (v.ref_serv_cell_index_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_ServCellIndex(b, &val.*);
         }
     }
@@ -87,12 +94,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RSSI_ResourceConfigCLI_r16) run
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -142,7 +144,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RSSI_ResourceConfigCLI_r16 
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -152,7 +154,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RSSI_ResourceConfigCLI_r16 
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -164,5 +165,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RSSI_ResourceConfigCLI_r16 
 
 pub fn validateImpl(v: *const RSSI_ResourceConfigCLI_r16) runtime.Error!void {
     _ = v;
-    return;
 }

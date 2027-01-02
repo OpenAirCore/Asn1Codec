@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const Inband_SamePCI_TDD_NB_r15_Sib_InbandLocation_r15 = enum(i64) { lower = 0, higher = 1, };
 
 // Inband_SamePCI_TDD_NB_r15 is a SEQUENCE type
 pub const Inband_SamePCI_TDD_NB_r15 = struct {
+    pub const Sib_InbandLocation_r15Enum = enum(i64) { lower = 0, higher = 1, };
     eutra_crs_sequence_info_r15: i64 = 0,
-    sib_inband_location_r15: Inband_SamePCI_TDD_NB_r15_Sib_InbandLocation_r15 = @as(Inband_SamePCI_TDD_NB_r15_Sib_InbandLocation_r15, .lower),
+    sib_inband_location_r15: Inband_SamePCI_TDD_NB_r15.Sib_InbandLocation_r15Enum = .lower,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +35,18 @@ pub const Inband_SamePCI_TDD_NB_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +55,7 @@ pub const Inband_SamePCI_TDD_NB_r15 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Inband_SamePCI_TDD_NB_r15) runtime.Error!void {
     b.setPath("Inband_SamePCI_TDD_NB_r15");
     b.setPath("Inband_SamePCI_TDD_NB_r15.eutra-CRS-SequenceInfo-r15");
-    try b.encodeConstrainedInt(@as(i64, v.eutra_crs_sequence_info_r15), 0, 31);
+    try b.encodeConstrainedInt(v.eutra_crs_sequence_info_r15, 0, 31);
     b.setPath("Inband_SamePCI_TDD_NB_r15.sib-InbandLocation-r15");
     const _enum_int_1312: i64 = @intFromEnum(v.sib_inband_location_r15);
     try b.encodeEnumerated(_enum_int_1312, 2);
@@ -70,5 +76,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Inband_SamePCI_TDD_NB_r15 {
 
 pub fn validateImpl(v: *const Inband_SamePCI_TDD_NB_r15) runtime.Error!void {
     _ = v;
-    return;
 }

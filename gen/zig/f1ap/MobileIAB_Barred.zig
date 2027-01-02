@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MobileIAB_Barred is an ENUMERATED type
 pub const MobileIAB_Barred = enum(i64) {
@@ -34,12 +32,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobileIAB_Barred {
         const _raw = std.math.add(i64, 2, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 1);
-    return switch (_raw) {
-        0 => .barred,
-        1 => .not_barred,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 1));
 }
 
 pub fn validateImpl(v: *const MobileIAB_Barred) runtime.Error!void { _ = v; }

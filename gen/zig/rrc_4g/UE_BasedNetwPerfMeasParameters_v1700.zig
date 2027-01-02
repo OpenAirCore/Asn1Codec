@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const UE_BasedNetwPerfMeasParameters_v1700_LoggedMeasIdleEventL1_r17 = enum(i64) { supported = 0, };
-pub const UE_BasedNetwPerfMeasParameters_v1700_LoggedMeasIdleEventOutOfCoverage_r17 = enum(i64) { supported = 0, };
-pub const UE_BasedNetwPerfMeasParameters_v1700_LoggedMeasUncomBarPre_r17 = enum(i64) { supported = 0, };
-pub const UE_BasedNetwPerfMeasParameters_v1700_ImmMeasUncomBarPre_r17 = enum(i64) { supported = 0, };
 
 // UE_BasedNetwPerfMeasParameters_v1700 is a SEQUENCE type
 pub const UE_BasedNetwPerfMeasParameters_v1700 = struct {
-    logged_meas_idle_event_l1_r17: ?UE_BasedNetwPerfMeasParameters_v1700_LoggedMeasIdleEventL1_r17 = null,
-    logged_meas_idle_event_out_of_coverage_r17: ?UE_BasedNetwPerfMeasParameters_v1700_LoggedMeasIdleEventOutOfCoverage_r17 = null,
-    logged_meas_uncom_bar_pre_r17: ?UE_BasedNetwPerfMeasParameters_v1700_LoggedMeasUncomBarPre_r17 = null,
-    imm_meas_uncom_bar_pre_r17: ?UE_BasedNetwPerfMeasParameters_v1700_ImmMeasUncomBarPre_r17 = null,
+    pub const LoggedMeasIdleEventL1_r17Enum = enum(i64) { supported = 0, };
+    pub const LoggedMeasIdleEventOutOfCoverage_r17Enum = enum(i64) { supported = 0, };
+    pub const LoggedMeasUncomBarPre_r17Enum = enum(i64) { supported = 0, };
+    pub const ImmMeasUncomBarPre_r17Enum = enum(i64) { supported = 0, };
+    logged_meas_idle_event_l1_r17: ?UE_BasedNetwPerfMeasParameters_v1700.LoggedMeasIdleEventL1_r17Enum = null,
+    logged_meas_idle_event_out_of_coverage_r17: ?UE_BasedNetwPerfMeasParameters_v1700.LoggedMeasIdleEventOutOfCoverage_r17Enum = null,
+    logged_meas_uncom_bar_pre_r17: ?UE_BasedNetwPerfMeasParameters_v1700.LoggedMeasUncomBarPre_r17Enum = null,
+    imm_meas_uncom_bar_pre_r17: ?UE_BasedNetwPerfMeasParameters_v1700.ImmMeasUncomBarPre_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const UE_BasedNetwPerfMeasParameters_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_BasedNetwPerfMeasParameters_
     if (v.logged_meas_idle_event_l1_r17 != null) {
         b.setPath("UE_BasedNetwPerfMeasParameters_v1700.loggedMeasIdleEventL1-r17");
         if (v.logged_meas_idle_event_l1_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1076: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1076, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_BasedNetwPerfMeasParameters_
     if (v.logged_meas_idle_event_out_of_coverage_r17 != null) {
         b.setPath("UE_BasedNetwPerfMeasParameters_v1700.loggedMeasIdleEventOutOfCoverage-r17");
         if (v.logged_meas_idle_event_out_of_coverage_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1077: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1077, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_BasedNetwPerfMeasParameters_
     if (v.logged_meas_uncom_bar_pre_r17 != null) {
         b.setPath("UE_BasedNetwPerfMeasParameters_v1700.loggedMeasUncomBarPre-r17");
         if (v.logged_meas_uncom_bar_pre_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1078: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1078, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_BasedNetwPerfMeasParameters_
     if (v.imm_meas_uncom_bar_pre_r17 != null) {
         b.setPath("UE_BasedNetwPerfMeasParameters_v1700.immMeasUncomBarPre-r17");
         if (v.imm_meas_uncom_bar_pre_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1079: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1079, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_BasedNetwPerfMeasParamet
 
 pub fn validateImpl(v: *const UE_BasedNetwPerfMeasParameters_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

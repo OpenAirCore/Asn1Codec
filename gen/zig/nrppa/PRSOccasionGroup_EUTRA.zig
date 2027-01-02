@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PRSOccasionGroup_EUTRA is an ENUMERATED type
 pub const PRSOccasionGroup_EUTRA = enum(i64) {
@@ -39,17 +37,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSOccasionGroup_EUTRA {
         const _raw = std.math.add(i64, 7, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 6);
-    return switch (_raw) {
-        0 => .og2,
-        1 => .og4,
-        2 => .og8,
-        3 => .og16,
-        4 => .og32,
-        5 => .og64,
-        6 => .og128,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 6));
 }
 
 pub fn validateImpl(v: *const PRSOccasionGroup_EUTRA) runtime.Error!void { _ = v; }

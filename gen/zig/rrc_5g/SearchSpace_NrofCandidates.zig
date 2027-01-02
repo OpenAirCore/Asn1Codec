@@ -3,21 +3,19 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SearchSpace_NrofCandidates_AggregationLevel1 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
-pub const SearchSpace_NrofCandidates_AggregationLevel2 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
-pub const SearchSpace_NrofCandidates_AggregationLevel4 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
-pub const SearchSpace_NrofCandidates_AggregationLevel8 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
-pub const SearchSpace_NrofCandidates_AggregationLevel16 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
 
 // SearchSpace_NrofCandidates is a SEQUENCE type
 pub const SearchSpace_NrofCandidates = struct {
-    aggregation_level1: SearchSpace_NrofCandidates_AggregationLevel1 = @as(SearchSpace_NrofCandidates_AggregationLevel1, .n0),
-    aggregation_level2: SearchSpace_NrofCandidates_AggregationLevel2 = @as(SearchSpace_NrofCandidates_AggregationLevel2, .n0),
-    aggregation_level4: SearchSpace_NrofCandidates_AggregationLevel4 = @as(SearchSpace_NrofCandidates_AggregationLevel4, .n0),
-    aggregation_level8: SearchSpace_NrofCandidates_AggregationLevel8 = @as(SearchSpace_NrofCandidates_AggregationLevel8, .n0),
-    aggregation_level16: SearchSpace_NrofCandidates_AggregationLevel16 = @as(SearchSpace_NrofCandidates_AggregationLevel16, .n0),
+    pub const AggregationLevel1Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
+    pub const AggregationLevel2Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
+    pub const AggregationLevel4Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
+    pub const AggregationLevel8Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
+    pub const AggregationLevel16Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
+    aggregation_level1: SearchSpace_NrofCandidates.AggregationLevel1Enum = .n0,
+    aggregation_level2: SearchSpace_NrofCandidates.AggregationLevel2Enum = .n0,
+    aggregation_level4: SearchSpace_NrofCandidates.AggregationLevel4Enum = .n0,
+    aggregation_level8: SearchSpace_NrofCandidates.AggregationLevel8Enum = .n0,
+    aggregation_level16: SearchSpace_NrofCandidates.AggregationLevel16Enum = .n0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +42,18 @@ pub const SearchSpace_NrofCandidates = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -93,5 +99,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpace_NrofCandidates 
 
 pub fn validateImpl(v: *const SearchSpace_NrofCandidates) runtime.Error!void {
     _ = v;
-    return;
 }

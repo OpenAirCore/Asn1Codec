@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MIMO_BeamformedCapabilities_r13 is a SEQUENCE type
 pub const MIMO_BeamformedCapabilities_r13 = struct {
@@ -35,10 +34,18 @@ pub const MIMO_BeamformedCapabilities_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,11 +55,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_BeamformedCapabilities_r13
     b.setPath("MIMO_BeamformedCapabilities_r13");
     try b.encodeBoolean(v.n_max_list_r13 != null);
     b.setPath("MIMO_BeamformedCapabilities_r13.k-Max-r13");
-    try b.encodeConstrainedInt(@as(i64, v.k_max_r13), 1, 8);
+    try b.encodeConstrainedInt(v.k_max_r13, 1, 8);
     if (v.n_max_list_r13 != null) {
         b.setPath("MIMO_BeamformedCapabilities_r13.n-MaxList-r13");
         if (v.n_max_list_r13) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 7);
         }
     }
@@ -78,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_BeamformedCapabilities
 
 pub fn validateImpl(v: *const MIMO_BeamformedCapabilities_r13) runtime.Error!void {
     _ = v;
-    return;
 }

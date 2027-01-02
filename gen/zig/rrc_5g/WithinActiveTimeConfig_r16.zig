@@ -35,10 +35,18 @@ pub const WithinActiveTimeConfig_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WithinActiveTimeConfig_r16) run
     if (v.first_within_active_time_bwp_id_r16 != null) {
         b.setPath("WithinActiveTimeConfig_r16.firstWithinActiveTimeBWP-Id-r16");
         if (v.first_within_active_time_bwp_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_BWP_Id(b, &val.*);
         }
     }
     if (v.dormancy_group_within_active_time_r16 != null) {
         b.setPath("WithinActiveTimeConfig_r16.dormancyGroupWithinActiveTime-r16");
         if (v.dormancy_group_within_active_time_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_DormancyGroupID_r16(b, &val.*);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WithinActiveTimeConfig_r16 
 
 pub fn validateImpl(v: *const WithinActiveTimeConfig_r16) runtime.Error!void {
     _ = v;
-    return;
 }

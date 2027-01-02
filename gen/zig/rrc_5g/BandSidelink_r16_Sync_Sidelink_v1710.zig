@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const BandSidelink_r16_Sync_Sidelink_v1710_Sync_GNSS_r17 = enum(i64) { supported = 0, };
-pub const BandSidelink_r16_Sync_Sidelink_v1710_GNB_Sync_r17 = enum(i64) { supported = 0, };
-pub const BandSidelink_r16_Sync_Sidelink_v1710_GNB_GNSS_UE_SyncWithPriorityOnGNB_ENB_r17 = enum(i64) { supported = 0, };
-pub const BandSidelink_r16_Sync_Sidelink_v1710_GNB_GNSS_UE_SyncWithPriorityOnGNSS_r17 = enum(i64) { supported = 0, };
 
 // BandSidelink_r16_Sync_Sidelink_v1710 is a SEQUENCE type
 pub const BandSidelink_r16_Sync_Sidelink_v1710 = struct {
-    sync_gnss_r17: ?BandSidelink_r16_Sync_Sidelink_v1710_Sync_GNSS_r17 = null,
-    gnb_sync_r17: ?BandSidelink_r16_Sync_Sidelink_v1710_GNB_Sync_r17 = null,
-    gnb_gnss_ue_sync_with_priority_on_gnb_enb_r17: ?BandSidelink_r16_Sync_Sidelink_v1710_GNB_GNSS_UE_SyncWithPriorityOnGNB_ENB_r17 = null,
-    gnb_gnss_ue_sync_with_priority_on_gnss_r17: ?BandSidelink_r16_Sync_Sidelink_v1710_GNB_GNSS_UE_SyncWithPriorityOnGNSS_r17 = null,
+    pub const Sync_GNSS_r17Enum = enum(i64) { supported = 0, };
+    pub const GNB_Sync_r17Enum = enum(i64) { supported = 0, };
+    pub const GNB_GNSS_UE_SyncWithPriorityOnGNB_ENB_r17Enum = enum(i64) { supported = 0, };
+    pub const GNB_GNSS_UE_SyncWithPriorityOnGNSS_r17Enum = enum(i64) { supported = 0, };
+    sync_gnss_r17: ?BandSidelink_r16_Sync_Sidelink_v1710.Sync_GNSS_r17Enum = null,
+    gnb_sync_r17: ?BandSidelink_r16_Sync_Sidelink_v1710.GNB_Sync_r17Enum = null,
+    gnb_gnss_ue_sync_with_priority_on_gnb_enb_r17: ?BandSidelink_r16_Sync_Sidelink_v1710.GNB_GNSS_UE_SyncWithPriorityOnGNB_ENB_r17Enum = null,
+    gnb_gnss_ue_sync_with_priority_on_gnss_r17: ?BandSidelink_r16_Sync_Sidelink_v1710.GNB_GNSS_UE_SyncWithPriorityOnGNSS_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const BandSidelink_r16_Sync_Sidelink_v1710 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16_Sync_Sidelink_
     if (v.sync_gnss_r17 != null) {
         b.setPath("BandSidelink_r16_Sync_Sidelink_v1710.sync-GNSS-r17");
         if (v.sync_gnss_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2323: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2323, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16_Sync_Sidelink_
     if (v.gnb_sync_r17 != null) {
         b.setPath("BandSidelink_r16_Sync_Sidelink_v1710.gNB-Sync-r17");
         if (v.gnb_sync_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2324: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2324, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16_Sync_Sidelink_
     if (v.gnb_gnss_ue_sync_with_priority_on_gnb_enb_r17 != null) {
         b.setPath("BandSidelink_r16_Sync_Sidelink_v1710.gNB-GNSS-UE-SyncWithPriorityOnGNB-ENB-r17");
         if (v.gnb_gnss_ue_sync_with_priority_on_gnb_enb_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2325: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2325, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16_Sync_Sidelink_
     if (v.gnb_gnss_ue_sync_with_priority_on_gnss_r17 != null) {
         b.setPath("BandSidelink_r16_Sync_Sidelink_v1710.gNB-GNSS-UE-SyncWithPriorityOnGNSS-r17");
         if (v.gnb_gnss_ue_sync_with_priority_on_gnss_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_2326: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2326, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16_Sync_Sidel
 
 pub fn validateImpl(v: *const BandSidelink_r16_Sync_Sidelink_v1710) runtime.Error!void {
     _ = v;
-    return;
 }

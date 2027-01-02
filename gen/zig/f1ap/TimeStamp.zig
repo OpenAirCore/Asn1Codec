@@ -37,10 +37,18 @@ pub const TimeStamp = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,14 +65,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TimeStamp) runtime.Error!void {
     if (v.measurement_time != null) {
         b.setPath("TimeStamp.measurementTime");
         if (v.measurement_time) |*val| {
-            runtime.ignore(val);
             try internal.encode_RelativeTime1900(b, &val.*);
         }
     }
     if (v.ie_extension != null) {
         b.setPath("TimeStamp.iE-Extension");
         if (v.ie_extension) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.TimeStamp_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_TimeStamp_ExtIEs);
         }
     }
@@ -99,12 +105,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeStamp {
 
 pub fn validateImpl(v: *const TimeStamp) runtime.Error!void {
     if (v.ie_extension) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_TimeStamp_ExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_TimeStamp_ExtIEs);
     }
-    return;
 }

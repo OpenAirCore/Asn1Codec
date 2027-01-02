@@ -35,10 +35,18 @@ pub const MIMO_CA_ParametersPerBoBC_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_CA_ParametersPerBoBC_r15) 
     if (v.parameters_tm9_r15 != null) {
         b.setPath("MIMO_CA_ParametersPerBoBC_r15.parametersTM9-r15");
         if (v.parameters_tm9_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_CA_ParametersPerBoBCPerTM_r15(b, &val.*);
         }
     }
     if (v.parameters_tm10_r15 != null) {
         b.setPath("MIMO_CA_ParametersPerBoBC_r15.parametersTM10-r15");
         if (v.parameters_tm10_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_CA_ParametersPerBoBCPerTM_r15(b, &val.*);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_CA_ParametersPerBoBC_r
 
 pub fn validateImpl(v: *const MIMO_CA_ParametersPerBoBC_r15) runtime.Error!void {
     _ = v;
-    return;
 }

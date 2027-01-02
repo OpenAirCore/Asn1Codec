@@ -43,24 +43,22 @@ pub const DLCOUNT_PDCP_SNlength = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn DLCOUNT_PDCP_SNlengthVariantIndex(v: *const DLCOUNT_PDCP_SNlength) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .dlcount_value_pdcp_s_nlength12 => 0,
-        .dlcount_value_pdcp_s_nlength15 => 1,
-        .dlcount_value_pdcp_s_nlength18 => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DLCOUNT_PDCP_SNlength) runtime.Error!void {
     b.setPath("DLCOUNT_PDCP_SNlength");
@@ -73,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLCOUNT_PDCP_SNlength) runtime.
             return;
         },
         .dlcount_value_pdcp_s_nlength12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("DLCOUNT_PDCP_SNlength.dLCOUNTValuePDCP-SNlength12");
@@ -81,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLCOUNT_PDCP_SNlength) runtime.
             return;
         },
         .dlcount_value_pdcp_s_nlength15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("DLCOUNT_PDCP_SNlength.dLCOUNTValuePDCP-SNlength15");
@@ -89,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLCOUNT_PDCP_SNlength) runtime.
             return;
         },
         .dlcount_value_pdcp_s_nlength18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("DLCOUNT_PDCP_SNlength.dLCOUNTValuePDCP-SNlength18");
@@ -113,24 +108,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLCOUNT_PDCP_SNlength {
     switch (idx) {
         0 => {
             b.setPath("DLCOUNT_PDCP_SNlength.dLCOUNTValuePDCP-SNlength12");
-            var _val: root.COUNTvalue = undefined;
-            _val = try internal.decode_COUNTvalue(b);
+            const _val = try internal.decode_COUNTvalue(b);
             const _ptr = try b.create(root.COUNTvalue);
             _ptr.* = _val;
             return .{ .dlcount_value_pdcp_s_nlength12 = _ptr };
         },
         1 => {
             b.setPath("DLCOUNT_PDCP_SNlength.dLCOUNTValuePDCP-SNlength15");
-            var _val: root.COUNTValueExtended = undefined;
-            _val = try internal.decode_COUNTValueExtended(b);
+            const _val = try internal.decode_COUNTValueExtended(b);
             const _ptr = try b.create(root.COUNTValueExtended);
             _ptr.* = _val;
             return .{ .dlcount_value_pdcp_s_nlength15 = _ptr };
         },
         2 => {
             b.setPath("DLCOUNT_PDCP_SNlength.dLCOUNTValuePDCP-SNlength18");
-            var _val: root.COUNTvaluePDCP_SNlength18 = undefined;
-            _val = try internal.decode_COUNTvaluePDCP_SNlength18(b);
+            const _val = try internal.decode_COUNTvaluePDCP_SNlength18(b);
             const _ptr = try b.create(root.COUNTvaluePDCP_SNlength18);
             _ptr.* = _val;
             return .{ .dlcount_value_pdcp_s_nlength18 = _ptr };

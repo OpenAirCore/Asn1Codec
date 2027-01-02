@@ -5,21 +5,20 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PDSCH_ServingCellConfig_XOverhead = enum(i64) { x_oh6 = 0, x_oh12 = 1, x_oh18 = 2, };
-pub const PDSCH_ServingCellConfig_NrofHARQ_ProcessesForPDSCH = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n10 = 3, n12 = 4, n16 = 5, };
-pub const PDSCH_ServingCellConfig_NrofHARQ_ProcessesForPDSCH_v1700 = enum(i64) { n32 = 0, };
-
 // PDSCH_ServingCellConfig is a SEQUENCE type
 pub const PDSCH_ServingCellConfig = struct {
+    pub const XOverheadEnum = enum(i64) { x_oh6 = 0, x_oh12 = 1, x_oh18 = 2, };
+    pub const NrofHARQ_ProcessesForPDSCHEnum = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n10 = 3, n12 = 4, n16 = 5, };
+    pub const NrofHARQ_ProcessesForPDSCH_v1700Enum = enum(i64) { n32 = 0, };
     code_block_group_transmission: ?root.SetupRelease = null,
-    x_overhead: ?PDSCH_ServingCellConfig_XOverhead = null,
-    nrof_harq_processes_for_pdsch: ?PDSCH_ServingCellConfig_NrofHARQ_ProcessesForPDSCH = null,
+    x_overhead: ?PDSCH_ServingCellConfig.XOverheadEnum = null,
+    nrof_harq_processes_for_pdsch: ?PDSCH_ServingCellConfig.NrofHARQ_ProcessesForPDSCHEnum = null,
     pucch_cell: ?root.ServCellIndex = null,
     max_mimo_layers: ?i64 = null,
     processing_type2_enabled: ?bool = null,
     pdsch_code_block_group_transmission_list_r16: ?root.SetupRelease = null,
     downlink_harq_feedback_disabled_r17: ?root.SetupRelease = null,
-    nrof_harq_processes_for_pdsch_v1700: ?PDSCH_ServingCellConfig_NrofHARQ_ProcessesForPDSCH_v1700 = null,
+    nrof_harq_processes_for_pdsch_v1700: ?PDSCH_ServingCellConfig.NrofHARQ_ProcessesForPDSCH_v1700Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -49,10 +48,18 @@ pub const PDSCH_ServingCellConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -74,14 +81,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ServingCellConfig) runtim
     if (v.code_block_group_transmission != null) {
         b.setPath("PDSCH_ServingCellConfig.codeBlockGroupTransmission");
         if (v.code_block_group_transmission) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.x_overhead != null) {
         b.setPath("PDSCH_ServingCellConfig.xOverhead");
         if (v.x_overhead) |*val| {
-            runtime.ignore(val);
             const _enum_int_405: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_405, 3);
         }
@@ -89,7 +94,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ServingCellConfig) runtim
     if (v.nrof_harq_processes_for_pdsch != null) {
         b.setPath("PDSCH_ServingCellConfig.nrofHARQ-ProcessesForPDSCH");
         if (v.nrof_harq_processes_for_pdsch) |*val| {
-            runtime.ignore(val);
             const _enum_int_406: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_406, 6);
         }
@@ -97,7 +101,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ServingCellConfig) runtim
     if (v.pucch_cell != null) {
         b.setPath("PDSCH_ServingCellConfig.pucch-Cell");
         if (v.pucch_cell) |*val| {
-            runtime.ignore(val);
             try internal.encode_ServCellIndex(b, &val.*);
         }
     }
@@ -105,7 +108,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ServingCellConfig) runtim
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -113,8 +118,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ServingCellConfig) runtim
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -128,14 +131,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ServingCellConfig) runtim
             if (v.max_mimo_layers != null) {
                 group_payload_0.setPath("PDSCH_ServingCellConfig.maxMIMO-Layers");
                 if (v.max_mimo_layers) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 1, 8);
+                    try group_payload_0.encodeConstrainedInt(val.*, 1, 8);
                 }
             }
             if (v.processing_type2_enabled != null) {
                 group_payload_0.setPath("PDSCH_ServingCellConfig.processingType2Enabled");
                 if (v.processing_type2_enabled) |*val| {
-                    runtime.ignore(val);
                     try group_payload_0.encodeBoolean(val.*);
                 }
             }
@@ -156,7 +157,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ServingCellConfig) runtim
             if (v.pdsch_code_block_group_transmission_list_r16 != null) {
                 group_payload_1.setPath("PDSCH_ServingCellConfig.pdsch-CodeBlockGroupTransmissionList-r16");
                 if (v.pdsch_code_block_group_transmission_list_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
@@ -178,14 +178,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ServingCellConfig) runtim
             if (v.downlink_harq_feedback_disabled_r17 != null) {
                 group_payload_2.setPath("PDSCH_ServingCellConfig.downlinkHARQ-FeedbackDisabled-r17");
                 if (v.downlink_harq_feedback_disabled_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_2, &val.*);
                 }
             }
             if (v.nrof_harq_processes_for_pdsch_v1700 != null) {
                 group_payload_2.setPath("PDSCH_ServingCellConfig.nrofHARQ-ProcessesForPDSCH-v1700");
                 if (v.nrof_harq_processes_for_pdsch_v1700) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_407: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_407, 1);
                 }
@@ -257,7 +255,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDSCH_ServingCellConfig {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -321,5 +319,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDSCH_ServingCellConfig {
 
 pub fn validateImpl(v: *const PDSCH_ServingCellConfig) runtime.Error!void {
     _ = v;
-    return;
 }

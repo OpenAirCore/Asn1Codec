@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SDTInformation_SdtIndicator = enum(i64) { true = 0, _, };
-pub const SDTInformation_SdtAssistantInformation = enum(i64) { singlepacket = 0, multiplepackets = 1, _, };
-
 // SDTInformation is a SEQUENCE type
 pub const SDTInformation = struct {
-    sdt_indicator: SDTInformation_SdtIndicator = @as(SDTInformation_SdtIndicator, .true),
-    sdt_assistant_information: ?SDTInformation_SdtAssistantInformation = null,
+    pub const SdtIndicatorEnum = enum(i64) { true = 0, _, };
+    pub const SdtAssistantInformationEnum = enum(i64) { singlepacket = 0, multiplepackets = 1, _, };
+    sdt_indicator: SDTInformation.SdtIndicatorEnum = .true,
+    sdt_assistant_information: ?SDTInformation.SdtAssistantInformationEnum = null,
     ie_extensions: ?[]root.SDTInformation_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +38,18 @@ pub const SDTInformation = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDTInformation) runtime.Error!v
     if (v.sdt_assistant_information != null) {
         b.setPath("SDTInformation.sdtAssistantInformation");
         if (v.sdt_assistant_information) |*val| {
-            runtime.ignore(val);
             const _enum_int_253: i64 = @intFromEnum(val.*);
             if (_enum_int_253 < 2) {
                 try b.encodeBoolean(false);
@@ -78,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDTInformation) runtime.Error!v
     if (v.ie_extensions != null) {
         b.setPath("SDTInformation.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SDTInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SDTInformation_ExtIEs);
         }
     }
@@ -125,5 +130,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDTInformation {
 
 pub fn validateImpl(v: *const SDTInformation) runtime.Error!void {
     _ = v;
-    return;
 }

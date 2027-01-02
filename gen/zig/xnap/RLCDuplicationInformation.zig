@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RLCDuplicationInformation_RLC_PrimaryIndicator = enum(i64) { true = 0, false = 1, };
-
 // RLCDuplicationInformation is a SEQUENCE type
 pub const RLCDuplicationInformation = struct {
+    pub const RLC_PrimaryIndicatorEnum = enum(i64) { true = 0, false = 1, };
     rlc_duplication_state_list: root.RLCDuplicationStateList = &.{},
-    rlc_primary_indicator: ?RLCDuplicationInformation_RLC_PrimaryIndicator = null,
+    rlc_primary_indicator: ?RLCDuplicationInformation.RLC_PrimaryIndicatorEnum = null,
     ie_extensions: ?[]root.RLCDuplicationInformation_ItemExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const RLCDuplicationInformation = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLCDuplicationInformation) runt
     if (v.rlc_primary_indicator != null) {
         b.setPath("RLCDuplicationInformation.rLC-PrimaryIndicator");
         if (v.rlc_primary_indicator) |*val| {
-            runtime.ignore(val);
             const _enum_int_273: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_273, 2);
         }
@@ -64,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLCDuplicationInformation) runt
     if (v.ie_extensions != null) {
         b.setPath("RLCDuplicationInformation.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.RLCDuplicationInformation_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_RLCDuplicationInformation_ItemExtIEs);
         }
     }
@@ -97,5 +102,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLCDuplicationInformation {
 
 pub fn validateImpl(v: *const RLCDuplicationInformation) runtime.Error!void {
     _ = v;
-    return;
 }

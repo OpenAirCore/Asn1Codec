@@ -38,52 +38,46 @@ pub const UL_CCCH_MessageType_NB_C1 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UL_CCCH_MessageType_NB_C1VariantIndex(v: *const UL_CCCH_MessageType_NB_C1) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rrc_connection_reestablishment_request_r13 => 0,
-        .rrc_connection_request_r13 => 1,
-        .rrc_connection_resume_request_r13 => 2,
-        .rrc_early_data_request_r15 => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_CCCH_MessageType_NB_C1) runtime.Error!void {
     b.setPath("UL_CCCH_MessageType_NB_C1");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rrc_connection_reestablishment_request_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("UL_CCCH_MessageType_NB_C1.rrcConnectionReestablishmentRequest-r13");
             try internal.encode_RRCConnectionReestablishmentRequest_NB(b, &payload.*);
             return;
         },
         .rrc_connection_request_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("UL_CCCH_MessageType_NB_C1.rrcConnectionRequest-r13");
             try internal.encode_RRCConnectionRequest_NB(b, &payload.*);
             return;
         },
         .rrc_connection_resume_request_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("UL_CCCH_MessageType_NB_C1.rrcConnectionResumeRequest-r13");
             try internal.encode_RRCConnectionResumeRequest_NB(b, &payload.*);
             return;
         },
         .rrc_early_data_request_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("UL_CCCH_MessageType_NB_C1.rrcEarlyDataRequest-r15");
             try internal.encode_RRCEarlyDataRequest_NB_r15(b, &payload.*);
@@ -100,32 +94,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_CCCH_MessageType_NB_C1 {
     switch (idx) {
         0 => {
             b.setPath("UL_CCCH_MessageType_NB_C1.rrcConnectionReestablishmentRequest-r13");
-            var _val: root.RRCConnectionReestablishmentRequest_NB = undefined;
-            _val = try internal.decode_RRCConnectionReestablishmentRequest_NB(b);
+            const _val = try internal.decode_RRCConnectionReestablishmentRequest_NB(b);
             const _ptr = try b.create(root.RRCConnectionReestablishmentRequest_NB);
             _ptr.* = _val;
             return .{ .rrc_connection_reestablishment_request_r13 = _ptr };
         },
         1 => {
             b.setPath("UL_CCCH_MessageType_NB_C1.rrcConnectionRequest-r13");
-            var _val: root.RRCConnectionRequest_NB = undefined;
-            _val = try internal.decode_RRCConnectionRequest_NB(b);
+            const _val = try internal.decode_RRCConnectionRequest_NB(b);
             const _ptr = try b.create(root.RRCConnectionRequest_NB);
             _ptr.* = _val;
             return .{ .rrc_connection_request_r13 = _ptr };
         },
         2 => {
             b.setPath("UL_CCCH_MessageType_NB_C1.rrcConnectionResumeRequest-r13");
-            var _val: root.RRCConnectionResumeRequest_NB = undefined;
-            _val = try internal.decode_RRCConnectionResumeRequest_NB(b);
+            const _val = try internal.decode_RRCConnectionResumeRequest_NB(b);
             const _ptr = try b.create(root.RRCConnectionResumeRequest_NB);
             _ptr.* = _val;
             return .{ .rrc_connection_resume_request_r13 = _ptr };
         },
         3 => {
             b.setPath("UL_CCCH_MessageType_NB_C1.rrcEarlyDataRequest-r15");
-            var _val: root.RRCEarlyDataRequest_NB_r15 = undefined;
-            _val = try internal.decode_RRCEarlyDataRequest_NB_r15(b);
+            const _val = try internal.decode_RRCEarlyDataRequest_NB_r15(b);
             const _ptr = try b.create(root.RRCEarlyDataRequest_NB_r15);
             _ptr.* = _val;
             return .{ .rrc_early_data_request_r15 = _ptr };

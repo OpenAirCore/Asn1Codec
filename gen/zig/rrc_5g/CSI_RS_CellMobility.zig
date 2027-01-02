@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CSI_RS_CellMobility_Density = enum(i64) { d1 = 0, d3 = 1, };
-
 // CSI_RS_CellMobility is a SEQUENCE type
 pub const CSI_RS_CellMobility = struct {
+    pub const DensityEnum = enum(i64) { d1 = 0, d3 = 1, };
     cell_id: root.PhysCellId = 0,
     csi_rs_measurement_bw: root.CSI_RS_CellMobility_Csi_rs_MeasurementBW = .{},
-    density: ?CSI_RS_CellMobility_Density = null,
+    density: ?CSI_RS_CellMobility.DensityEnum = null,
     csi_rs_resource_list_mobility: []root.CSI_RS_Resource_Mobility = &.{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +38,18 @@ pub const CSI_RS_CellMobility = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,7 +65,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_CellMobility) runtime.Er
     if (v.density != null) {
         b.setPath("CSI_RS_CellMobility.density");
         if (v.density) |*val| {
-            runtime.ignore(val);
             const _enum_int_243: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_243, 2);
         }
@@ -91,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_CellMobility {
 
 pub fn validateImpl(v: *const CSI_RS_CellMobility) runtime.Error!void {
     _ = v;
-    return;
 }

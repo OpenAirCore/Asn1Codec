@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // TRS_ResourceSet_r17_PeriodicityAndOffset_r17 is a CHOICE type
 pub const TRS_ResourceSet_r17_PeriodicityAndOffset_r17 = union(enum) {
@@ -38,55 +37,49 @@ pub const TRS_ResourceSet_r17_PeriodicityAndOffset_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn TRS_ResourceSet_r17_PeriodicityAndOffset_r17VariantIndex(v: *const TRS_ResourceSet_r17_PeriodicityAndOffset_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .slots10 => 0,
-        .slots20 => 1,
-        .slots40 => 2,
-        .slots80 => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TRS_ResourceSet_r17_PeriodicityAndOffset_r17) runtime.Error!void {
     b.setPath("TRS_ResourceSet_r17_PeriodicityAndOffset_r17");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .slots10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("TRS_ResourceSet_r17_PeriodicityAndOffset_r17.slots10");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 9);
+            try b.encodeConstrainedInt(payload, 0, 9);
             return;
         },
         .slots20 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("TRS_ResourceSet_r17_PeriodicityAndOffset_r17.slots20");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try b.encodeConstrainedInt(payload, 0, 19);
             return;
         },
         .slots40 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("TRS_ResourceSet_r17_PeriodicityAndOffset_r17.slots40");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try b.encodeConstrainedInt(payload, 0, 39);
             return;
         },
         .slots80 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("TRS_ResourceSet_r17_PeriodicityAndOffset_r17.slots80");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try b.encodeConstrainedInt(payload, 0, 79);
             return;
         },
     }
@@ -100,27 +93,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRS_ResourceSet_r17_Periodi
     switch (idx) {
         0 => {
             b.setPath("TRS_ResourceSet_r17_PeriodicityAndOffset_r17.slots10");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 9);
-            return .{ .slots10 = _val };
+            return .{ .slots10 = try b.decodeConstrainedInt(0, 9) };
         },
         1 => {
             b.setPath("TRS_ResourceSet_r17_PeriodicityAndOffset_r17.slots20");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 19);
-            return .{ .slots20 = _val };
+            return .{ .slots20 = try b.decodeConstrainedInt(0, 19) };
         },
         2 => {
             b.setPath("TRS_ResourceSet_r17_PeriodicityAndOffset_r17.slots40");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 39);
-            return .{ .slots40 = _val };
+            return .{ .slots40 = try b.decodeConstrainedInt(0, 39) };
         },
         3 => {
             b.setPath("TRS_ResourceSet_r17_PeriodicityAndOffset_r17.slots80");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 79);
-            return .{ .slots80 = _val };
+            return .{ .slots80 = try b.decodeConstrainedInt(0, 79) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

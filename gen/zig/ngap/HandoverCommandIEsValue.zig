@@ -8,13 +8,13 @@ const internal = @import("_internal.zig");
 // HandoverCommandIEsValue is a CHOICE type for HandoverCommandIEs values
 pub const HandoverCommandIEsValue = union(enum) {
     none: void,
-    amf_ue_ngap_id: *root.AMF_UE_NGAP_ID,
-    ran_ue_ngap_id: *root.RAN_UE_NGAP_ID,
-    handover_type: *root.HandoverType,
-    nas_security_parameters_from_ngran: *root.NASSecurityParametersFromNGRAN,
-    pdu_session_resource_handover_list: *root.PDUSessionResourceHandoverList,
-    pdu_session_resource_to_release_list_ho_cmd: *root.PDUSessionResourceToReleaseListHOCmd,
-    target_to_source_transparent_container: *root.TargetToSource_TransparentContainer,
+    amf_ue_ngap_id: root.AMF_UE_NGAP_ID,
+    ran_ue_ngap_id: root.RAN_UE_NGAP_ID,
+    handover_type: root.HandoverType,
+    nas_security_parameters_from_ngran: root.NASSecurityParametersFromNGRAN,
+    pdu_session_resource_handover_list: root.PDUSessionResourceHandoverList,
+    pdu_session_resource_to_release_list_ho_cmd: root.PDUSessionResourceToReleaseListHOCmd,
+    target_to_source_transparent_container: root.TargetToSource_TransparentContainer,
     criticality_diagnostics: *root.CriticalityDiagnostics,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -42,10 +42,18 @@ pub const HandoverCommandIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,25 +76,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverCommandIEsValue) runtim
     switch (v.*) {
         .none => {},
         .amf_ue_ngap_id => |payload| {
-            try internal.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, &payload);
         },
         .ran_ue_ngap_id => |payload| {
-            try internal.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, &payload);
         },
         .handover_type => |payload| {
-            try internal.encode_HandoverType(b, payload);
+            try internal.encode_HandoverType(b, &payload);
         },
         .nas_security_parameters_from_ngran => |payload| {
-            try internal.encode_NASSecurityParametersFromNGRAN(b, payload);
+            try internal.encode_NASSecurityParametersFromNGRAN(b, &payload);
         },
         .pdu_session_resource_handover_list => |payload| {
-            try internal.encode_PDUSessionResourceHandoverList(b, payload);
+            try internal.encode_PDUSessionResourceHandoverList(b, &payload);
         },
         .pdu_session_resource_to_release_list_ho_cmd => |payload| {
-            try internal.encode_PDUSessionResourceToReleaseListHOCmd(b, payload);
+            try internal.encode_PDUSessionResourceToReleaseListHOCmd(b, &payload);
         },
         .target_to_source_transparent_container => |payload| {
-            try internal.encode_TargetToSource_TransparentContainer(b, payload);
+            try internal.encode_TargetToSource_TransparentContainer(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
@@ -101,67 +109,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverCommandIEsValue {
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .amf_ue_ngap_id = ptr };
+            return .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            return .{ .ran_ue_ngap_id = ptr };
+            return .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.HandoverType = undefined;
-            val_tmp = try internal.decode_HandoverType(b);
-            const ptr = try b.create(root.HandoverType);
-            ptr.* = val_tmp;
-            return .{ .handover_type = ptr };
+            return .{ .handover_type = try internal.decode_HandoverType(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NASSecurityParametersFromNGRAN = undefined;
-            val_tmp = try internal.decode_NASSecurityParametersFromNGRAN(b);
-            const ptr = try b.create(root.NASSecurityParametersFromNGRAN);
-            ptr.* = val_tmp;
-            return .{ .nas_security_parameters_from_ngran = ptr };
+            return .{ .nas_security_parameters_from_ngran = try internal.decode_NASSecurityParametersFromNGRAN(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionResourceHandoverList = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceHandoverList(b);
-            const ptr = try b.create(root.PDUSessionResourceHandoverList);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resource_handover_list = ptr };
+            return .{ .pdu_session_resource_handover_list = try internal.decode_PDUSessionResourceHandoverList(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionResourceToReleaseListHOCmd = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceToReleaseListHOCmd(b);
-            const ptr = try b.create(root.PDUSessionResourceToReleaseListHOCmd);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_resource_to_release_list_ho_cmd = ptr };
+            return .{ .pdu_session_resource_to_release_list_ho_cmd = try internal.decode_PDUSessionResourceToReleaseListHOCmd(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TargetToSource_TransparentContainer = undefined;
-            val_tmp = try internal.decode_TargetToSource_TransparentContainer(b);
-            const ptr = try b.create(root.TargetToSource_TransparentContainer);
-            ptr.* = val_tmp;
-            return .{ .target_to_source_transparent_container = ptr };
+            return .{ .target_to_source_transparent_container = try internal.decode_TargetToSource_TransparentContainer(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

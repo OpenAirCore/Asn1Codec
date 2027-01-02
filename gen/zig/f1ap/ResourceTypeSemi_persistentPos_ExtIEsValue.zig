@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // ResourceTypeSemi_persistentPos_ExtIEsValue is a CHOICE type for ResourceTypeSemi_persistentPos_ExtIEs values
 pub const ResourceTypeSemi_persistentPos_ExtIEsValue = union(enum) {
     none: void,
-    srs_pos_periodic_config_hyper_sfn_index: *root.SRSPosPeriodicConfigHyperSFNIndex,
+    srs_pos_periodic_config_hyper_sfn_index: root.SRSPosPeriodicConfigHyperSFNIndex,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -35,10 +35,18 @@ pub const ResourceTypeSemi_persistentPos_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceTypeSemi_persistentPos_
     switch (v.*) {
         .none => {},
         .srs_pos_periodic_config_hyper_sfn_index => |payload| {
-            try internal.encode_SRSPosPeriodicConfigHyperSFNIndex(b, payload);
+            try internal.encode_SRSPosPeriodicConfigHyperSFNIndex(b, &payload);
         },
     }
 }
@@ -66,12 +74,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceTypeSemi_persistent
     const idx = try b.decodeEnumerated(1);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRSPosPeriodicConfigHyperSFNIndex = undefined;
-            val_tmp = try internal.decode_SRSPosPeriodicConfigHyperSFNIndex(b);
-            const ptr = try b.create(root.SRSPosPeriodicConfigHyperSFNIndex);
-            ptr.* = val_tmp;
-            return .{ .srs_pos_periodic_config_hyper_sfn_index = ptr };
+            return .{ .srs_pos_periodic_config_hyper_sfn_index = try internal.decode_SRSPosPeriodicConfigHyperSFNIndex(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

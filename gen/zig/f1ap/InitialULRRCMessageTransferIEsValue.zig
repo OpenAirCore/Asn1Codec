@@ -8,19 +8,19 @@ const internal = @import("_internal.zig");
 // InitialULRRCMessageTransferIEsValue is a CHOICE type for InitialULRRCMessageTransferIEs values
 pub const InitialULRRCMessageTransferIEsValue = union(enum) {
     none: void,
-    gnb_du_ue_f1_ap_id: *root.GNB_DU_UE_F1AP_ID,
+    gnb_du_ue_f1_ap_id: root.GNB_DU_UE_F1AP_ID,
     nrcgi: *root.NRCGI,
-    c_rnti: *root.C_RNTI,
-    rrc_container: *root.RRCContainer,
-    d_uto_currc_container: *root.DUtoCURRCContainer,
-    sul_access_indication: *root.SULAccessIndication,
-    transaction_id: *root.TransactionID,
-    ranueid: *root.RANUEID,
-    rrc_container_rrc_setup_complete: *root.RRCContainer_RRCSetupComplete,
-    nr_red_cap_ue_indication: *root.NRRedCapUEIndication,
+    c_rnti: root.C_RNTI,
+    rrc_container: root.RRCContainer,
+    d_uto_currc_container: root.DUtoCURRCContainer,
+    sul_access_indication: root.SULAccessIndication,
+    transaction_id: root.TransactionID,
+    ranueid: root.RANUEID,
+    rrc_container_rrc_setup_complete: root.RRCContainer_RRCSetupComplete,
+    nr_red_cap_ue_indication: root.NRRedCapUEIndication,
     sdt_information: *root.SDTInformation,
     sidelink_relay_configuration: *root.SidelinkRelayConfiguration,
-    n_re_red_cap_ue_indication: *root.NReRedCapUEIndication,
+    n_re_red_cap_ue_indication: root.NReRedCapUEIndication,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -47,10 +47,18 @@ pub const InitialULRRCMessageTransferIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -78,34 +86,34 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialULRRCMessageTransferIEsV
     switch (v.*) {
         .none => {},
         .gnb_du_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_DU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .nrcgi => |payload| {
             try internal.encode_NRCGI(b, payload);
         },
         .c_rnti => |payload| {
-            try internal.encode_C_RNTI(b, payload);
+            try internal.encode_C_RNTI(b, &payload);
         },
         .rrc_container => |payload| {
-            try internal.encode_RRCContainer(b, payload);
+            try internal.encode_RRCContainer(b, &payload);
         },
         .d_uto_currc_container => |payload| {
-            try internal.encode_DUtoCURRCContainer(b, payload);
+            try internal.encode_DUtoCURRCContainer(b, &payload);
         },
         .sul_access_indication => |payload| {
-            try internal.encode_SULAccessIndication(b, payload);
+            try internal.encode_SULAccessIndication(b, &payload);
         },
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .ranueid => |payload| {
-            try internal.encode_RANUEID(b, payload);
+            try internal.encode_RANUEID(b, &payload);
         },
         .rrc_container_rrc_setup_complete => |payload| {
-            try internal.encode_RRCContainer_RRCSetupComplete(b, payload);
+            try internal.encode_RRCContainer_RRCSetupComplete(b, &payload);
         },
         .nr_red_cap_ue_indication => |payload| {
-            try internal.encode_NRRedCapUEIndication(b, payload);
+            try internal.encode_NRRedCapUEIndication(b, &payload);
         },
         .sdt_information => |payload| {
             try internal.encode_SDTInformation(b, payload);
@@ -114,7 +122,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialULRRCMessageTransferIEsV
             try internal.encode_SidelinkRelayConfiguration(b, payload);
         },
         .n_re_red_cap_ue_indication => |payload| {
-            try internal.encode_NReRedCapUEIndication(b, payload);
+            try internal.encode_NReRedCapUEIndication(b, &payload);
         },
     }
 }
@@ -126,108 +134,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialULRRCMessageTransfer
     const idx = try b.decodeEnumerated(13);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_ue_f1_ap_id = ptr };
+            return .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRCGI = undefined;
-            val_tmp = try internal.decode_NRCGI(b);
             const ptr = try b.create(root.NRCGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRCGI(b);
             return .{ .nrcgi = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.C_RNTI = undefined;
-            val_tmp = try internal.decode_C_RNTI(b);
-            const ptr = try b.create(root.C_RNTI);
-            ptr.* = val_tmp;
-            return .{ .c_rnti = ptr };
+            return .{ .c_rnti = try internal.decode_C_RNTI(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRCContainer = undefined;
-            val_tmp = try internal.decode_RRCContainer(b);
-            const ptr = try b.create(root.RRCContainer);
-            ptr.* = val_tmp;
-            return .{ .rrc_container = ptr };
+            return .{ .rrc_container = try internal.decode_RRCContainer(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DUtoCURRCContainer = undefined;
-            val_tmp = try internal.decode_DUtoCURRCContainer(b);
-            const ptr = try b.create(root.DUtoCURRCContainer);
-            ptr.* = val_tmp;
-            return .{ .d_uto_currc_container = ptr };
+            return .{ .d_uto_currc_container = try internal.decode_DUtoCURRCContainer(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SULAccessIndication = undefined;
-            val_tmp = try internal.decode_SULAccessIndication(b);
-            const ptr = try b.create(root.SULAccessIndication);
-            ptr.* = val_tmp;
-            return .{ .sul_access_indication = ptr };
+            return .{ .sul_access_indication = try internal.decode_SULAccessIndication(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RANUEID = undefined;
-            val_tmp = try internal.decode_RANUEID(b);
-            const ptr = try b.create(root.RANUEID);
-            ptr.* = val_tmp;
-            return .{ .ranueid = ptr };
+            return .{ .ranueid = try internal.decode_RANUEID(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRCContainer_RRCSetupComplete = undefined;
-            val_tmp = try internal.decode_RRCContainer_RRCSetupComplete(b);
-            const ptr = try b.create(root.RRCContainer_RRCSetupComplete);
-            ptr.* = val_tmp;
-            return .{ .rrc_container_rrc_setup_complete = ptr };
+            return .{ .rrc_container_rrc_setup_complete = try internal.decode_RRCContainer_RRCSetupComplete(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRRedCapUEIndication = undefined;
-            val_tmp = try internal.decode_NRRedCapUEIndication(b);
-            const ptr = try b.create(root.NRRedCapUEIndication);
-            ptr.* = val_tmp;
-            return .{ .nr_red_cap_ue_indication = ptr };
+            return .{ .nr_red_cap_ue_indication = try internal.decode_NRRedCapUEIndication(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SDTInformation = undefined;
-            val_tmp = try internal.decode_SDTInformation(b);
             const ptr = try b.create(root.SDTInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SDTInformation(b);
             return .{ .sdt_information = ptr };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SidelinkRelayConfiguration = undefined;
-            val_tmp = try internal.decode_SidelinkRelayConfiguration(b);
             const ptr = try b.create(root.SidelinkRelayConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SidelinkRelayConfiguration(b);
             return .{ .sidelink_relay_configuration = ptr };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NReRedCapUEIndication = undefined;
-            val_tmp = try internal.decode_NReRedCapUEIndication(b);
-            const ptr = try b.create(root.NReRedCapUEIndication);
-            ptr.* = val_tmp;
-            return .{ .n_re_red_cap_ue_indication = ptr };
+            return .{ .n_re_red_cap_ue_indication = try internal.decode_NReRedCapUEIndication(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

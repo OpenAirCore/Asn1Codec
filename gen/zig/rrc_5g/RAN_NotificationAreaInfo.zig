@@ -13,8 +13,8 @@ pub const RAN_NotificationAreaInfoUnknownExtension = struct {
 
 pub const RAN_NotificationAreaInfo = union(enum) {
     none: void,
-    cell_list: *root.PLMN_RAN_AreaCellList,
-    ran_area_config_list: *root.PLMN_RAN_AreaConfigList,
+    cell_list: root.PLMN_RAN_AreaCellList,
+    ran_area_config_list: root.PLMN_RAN_AreaConfigList,
     unknown_extension: RAN_NotificationAreaInfoUnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -42,23 +42,22 @@ pub const RAN_NotificationAreaInfo = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RAN_NotificationAreaInfoVariantIndex(v: *const RAN_NotificationAreaInfo) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cell_list => 0,
-        .ran_area_config_list => 1,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RAN_NotificationAreaInfo) runtime.Error!void {
     b.setPath("RAN_NotificationAreaInfo");
@@ -71,19 +70,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RAN_NotificationAreaInfo) runti
             return;
         },
         .cell_list => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("RAN_NotificationAreaInfo.cellList");
-            try internal.encode_PLMN_RAN_AreaCellList(b, &payload.*);
+            try internal.encode_PLMN_RAN_AreaCellList(b, &payload);
             return;
         },
         .ran_area_config_list => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("RAN_NotificationAreaInfo.ran-AreaConfigList");
-            try internal.encode_PLMN_RAN_AreaConfigList(b, &payload.*);
+            try internal.encode_PLMN_RAN_AreaConfigList(b, &payload);
             return;
         },
     }
@@ -103,19 +100,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RAN_NotificationAreaInfo {
     switch (idx) {
         0 => {
             b.setPath("RAN_NotificationAreaInfo.cellList");
-            var _val: root.PLMN_RAN_AreaCellList = undefined;
-            _val = try internal.decode_PLMN_RAN_AreaCellList(b);
-            const _ptr = try b.create(root.PLMN_RAN_AreaCellList);
-            _ptr.* = _val;
-            return .{ .cell_list = _ptr };
+            return .{ .cell_list = try internal.decode_PLMN_RAN_AreaCellList(b) };
         },
         1 => {
             b.setPath("RAN_NotificationAreaInfo.ran-AreaConfigList");
-            var _val: root.PLMN_RAN_AreaConfigList = undefined;
-            _val = try internal.decode_PLMN_RAN_AreaConfigList(b);
-            const _ptr = try b.create(root.PLMN_RAN_AreaConfigList);
-            _ptr.* = _val;
-            return .{ .ran_area_config_list = _ptr };
+            return .{ .ran_area_config_list = try internal.decode_PLMN_RAN_AreaConfigList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

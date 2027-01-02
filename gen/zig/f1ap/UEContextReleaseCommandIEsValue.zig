@@ -8,18 +8,18 @@ const internal = @import("_internal.zig");
 // UEContextReleaseCommandIEsValue is a CHOICE type for UEContextReleaseCommandIEs values
 pub const UEContextReleaseCommandIEsValue = union(enum) {
     none: void,
-    gnb_cu_ue_f1_ap_id: *root.GNB_CU_UE_F1AP_ID,
-    gnb_du_ue_f1_ap_id: *root.GNB_DU_UE_F1AP_ID,
+    gnb_cu_ue_f1_ap_id: root.GNB_CU_UE_F1AP_ID,
+    gnb_du_ue_f1_ap_id: root.GNB_DU_UE_F1AP_ID,
     cause: *root.Cause,
-    rrc_container: *root.RRCContainer,
-    srbid: *root.SRBID,
-    execute_duplication: *root.ExecuteDuplication,
-    rrc_delivery_status_request: *root.RRCDeliveryStatusRequest,
-    target_cell_list: *root.TargetCellList,
-    pos_context_rev_indication: *root.PosContextRevIndication,
-    cg_sdt_kept_indicator: *root.CG_SDTKeptIndicator,
-    ltm_cells_to_be_released_list: *root.LTMCells_ToBeReleased_List,
-    dllbt_failure_information_request: *root.DLLBTFailureInformationRequest,
+    rrc_container: root.RRCContainer,
+    srbid: root.SRBID,
+    execute_duplication: root.ExecuteDuplication,
+    rrc_delivery_status_request: root.RRCDeliveryStatusRequest,
+    target_cell_list: root.TargetCellList,
+    pos_context_rev_indication: root.PosContextRevIndication,
+    cg_sdt_kept_indicator: root.CG_SDTKeptIndicator,
+    ltm_cells_to_be_released_list: root.LTMCells_ToBeReleased_List,
+    dllbt_failure_information_request: root.DLLBTFailureInformationRequest,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -46,10 +46,18 @@ pub const UEContextReleaseCommandIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -76,40 +84,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseCommandIEsValue
     switch (v.*) {
         .none => {},
         .gnb_cu_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_CU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_DU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .cause => |payload| {
             try internal.encode_Cause(b, payload);
         },
         .rrc_container => |payload| {
-            try internal.encode_RRCContainer(b, payload);
+            try internal.encode_RRCContainer(b, &payload);
         },
         .srbid => |payload| {
-            try internal.encode_SRBID(b, payload);
+            try internal.encode_SRBID(b, &payload);
         },
         .execute_duplication => |payload| {
-            try internal.encode_ExecuteDuplication(b, payload);
+            try internal.encode_ExecuteDuplication(b, &payload);
         },
         .rrc_delivery_status_request => |payload| {
-            try internal.encode_RRCDeliveryStatusRequest(b, payload);
+            try internal.encode_RRCDeliveryStatusRequest(b, &payload);
         },
         .target_cell_list => |payload| {
-            try internal.encode_TargetCellList(b, payload);
+            try internal.encode_TargetCellList(b, &payload);
         },
         .pos_context_rev_indication => |payload| {
-            try internal.encode_PosContextRevIndication(b, payload);
+            try internal.encode_PosContextRevIndication(b, &payload);
         },
         .cg_sdt_kept_indicator => |payload| {
-            try internal.encode_CG_SDTKeptIndicator(b, payload);
+            try internal.encode_CG_SDTKeptIndicator(b, &payload);
         },
         .ltm_cells_to_be_released_list => |payload| {
-            try internal.encode_LTMCells_ToBeReleased_List(b, payload);
+            try internal.encode_LTMCells_ToBeReleased_List(b, &payload);
         },
         .dllbt_failure_information_request => |payload| {
-            try internal.encode_DLLBTFailureInformationRequest(b, payload);
+            try internal.encode_DLLBTFailureInformationRequest(b, &payload);
         },
     }
 }
@@ -121,100 +129,42 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseCommandIEsV
     const idx = try b.decodeEnumerated(12);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_ue_f1_ap_id = ptr };
+            return .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_ue_f1_ap_id = ptr };
+            return .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(b);
             return .{ .cause = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRCContainer = undefined;
-            val_tmp = try internal.decode_RRCContainer(b);
-            const ptr = try b.create(root.RRCContainer);
-            ptr.* = val_tmp;
-            return .{ .rrc_container = ptr };
+            return .{ .rrc_container = try internal.decode_RRCContainer(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRBID = undefined;
-            val_tmp = try internal.decode_SRBID(b);
-            const ptr = try b.create(root.SRBID);
-            ptr.* = val_tmp;
-            return .{ .srbid = ptr };
+            return .{ .srbid = try internal.decode_SRBID(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ExecuteDuplication = undefined;
-            val_tmp = try internal.decode_ExecuteDuplication(b);
-            const ptr = try b.create(root.ExecuteDuplication);
-            ptr.* = val_tmp;
-            return .{ .execute_duplication = ptr };
+            return .{ .execute_duplication = try internal.decode_ExecuteDuplication(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRCDeliveryStatusRequest = undefined;
-            val_tmp = try internal.decode_RRCDeliveryStatusRequest(b);
-            const ptr = try b.create(root.RRCDeliveryStatusRequest);
-            ptr.* = val_tmp;
-            return .{ .rrc_delivery_status_request = ptr };
+            return .{ .rrc_delivery_status_request = try internal.decode_RRCDeliveryStatusRequest(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TargetCellList = undefined;
-            val_tmp = try internal.decode_TargetCellList(b);
-            const ptr = try b.create(root.TargetCellList);
-            ptr.* = val_tmp;
-            return .{ .target_cell_list = ptr };
+            return .{ .target_cell_list = try internal.decode_TargetCellList(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PosContextRevIndication = undefined;
-            val_tmp = try internal.decode_PosContextRevIndication(b);
-            const ptr = try b.create(root.PosContextRevIndication);
-            ptr.* = val_tmp;
-            return .{ .pos_context_rev_indication = ptr };
+            return .{ .pos_context_rev_indication = try internal.decode_PosContextRevIndication(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CG_SDTKeptIndicator = undefined;
-            val_tmp = try internal.decode_CG_SDTKeptIndicator(b);
-            const ptr = try b.create(root.CG_SDTKeptIndicator);
-            ptr.* = val_tmp;
-            return .{ .cg_sdt_kept_indicator = ptr };
+            return .{ .cg_sdt_kept_indicator = try internal.decode_CG_SDTKeptIndicator(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMCells_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_LTMCells_ToBeReleased_List(b);
-            const ptr = try b.create(root.LTMCells_ToBeReleased_List);
-            ptr.* = val_tmp;
-            return .{ .ltm_cells_to_be_released_list = ptr };
+            return .{ .ltm_cells_to_be_released_list = try internal.decode_LTMCells_ToBeReleased_List(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DLLBTFailureInformationRequest = undefined;
-            val_tmp = try internal.decode_DLLBTFailureInformationRequest(b);
-            const ptr = try b.create(root.DLLBTFailureInformationRequest);
-            ptr.* = val_tmp;
-            return .{ .dllbt_failure_information_request = ptr };
+            return .{ .dllbt_failure_information_request = try internal.decode_DLLBTFailureInformationRequest(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

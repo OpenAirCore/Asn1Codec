@@ -5,19 +5,18 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PRS_BWA_ThreeContiguousIntrabandInMG_r19_MaximumOfThreeAggregatedDL_PRS_Bandwidth_FR1_r19 = enum(i64) { mhz15 = 0, mhz20 = 1, mhz30 = 2, mhz40 = 3, mhz50 = 4, mhz60 = 5, mhz80 = 6, mhz100 = 7, mhz120 = 8, mhz140 = 9, mhz150 = 10, mhz180 = 11, mhz200 = 12, mhz240 = 13, mhz300 = 14, };
-pub const PRS_BWA_ThreeContiguousIntrabandInMG_r19_MaximumOfThreeAggregatedDL_PRS_Bandwidth_FR2_r19 = enum(i64) { mhz150 = 0, mhz200 = 1, mhz300 = 2, mhz400 = 3, mhz600 = 4, mhz800 = 5, mhz1000 = 6, mhz1200 = 7, };
-pub const PRS_BWA_ThreeContiguousIntrabandInMG_r19_MaximumOfDL_PRS_BandwidthPerPFL_FR1_r19 = enum(i64) { mhz5 = 0, mhz10 = 1, mhz20 = 2, mhz40 = 3, mhz50 = 4, mhz80 = 5, mhz100 = 6, };
-pub const PRS_BWA_ThreeContiguousIntrabandInMG_r19_MaximumOfDL_PRS_BandwidthPerPFL_FR2_r19 = enum(i64) { mhz50 = 0, mhz100 = 1, mhz200 = 2, mhz400 = 3, };
-pub const PRS_BWA_ThreeContiguousIntrabandInMG_r19_Dl_PRS_BufferTypeOfBWA_r19 = enum(i64) { type1 = 0, type2 = 1, };
-
 // PRS_BWA_ThreeContiguousIntrabandInMG_r19 is a SEQUENCE type
 pub const PRS_BWA_ThreeContiguousIntrabandInMG_r19 = struct {
-    maximum_of_three_aggregated_dl_prs_bandwidth_fr1_r19: ?PRS_BWA_ThreeContiguousIntrabandInMG_r19_MaximumOfThreeAggregatedDL_PRS_Bandwidth_FR1_r19 = null,
-    maximum_of_three_aggregated_dl_prs_bandwidth_fr2_r19: ?PRS_BWA_ThreeContiguousIntrabandInMG_r19_MaximumOfThreeAggregatedDL_PRS_Bandwidth_FR2_r19 = null,
-    maximum_of_dl_prs_bandwidth_per_pfl_fr1_r19: ?PRS_BWA_ThreeContiguousIntrabandInMG_r19_MaximumOfDL_PRS_BandwidthPerPFL_FR1_r19 = null,
-    maximum_of_dl_prs_bandwidth_per_pfl_fr2_r19: ?PRS_BWA_ThreeContiguousIntrabandInMG_r19_MaximumOfDL_PRS_BandwidthPerPFL_FR2_r19 = null,
-    dl_prs_buffer_type_of_bwa_r19: PRS_BWA_ThreeContiguousIntrabandInMG_r19_Dl_PRS_BufferTypeOfBWA_r19 = @as(PRS_BWA_ThreeContiguousIntrabandInMG_r19_Dl_PRS_BufferTypeOfBWA_r19, .type1),
+    pub const MaximumOfThreeAggregatedDL_PRS_Bandwidth_FR1_r19Enum = enum(i64) { mhz15 = 0, mhz20 = 1, mhz30 = 2, mhz40 = 3, mhz50 = 4, mhz60 = 5, mhz80 = 6, mhz100 = 7, mhz120 = 8, mhz140 = 9, mhz150 = 10, mhz180 = 11, mhz200 = 12, mhz240 = 13, mhz300 = 14, };
+    pub const MaximumOfThreeAggregatedDL_PRS_Bandwidth_FR2_r19Enum = enum(i64) { mhz150 = 0, mhz200 = 1, mhz300 = 2, mhz400 = 3, mhz600 = 4, mhz800 = 5, mhz1000 = 6, mhz1200 = 7, };
+    pub const MaximumOfDL_PRS_BandwidthPerPFL_FR1_r19Enum = enum(i64) { mhz5 = 0, mhz10 = 1, mhz20 = 2, mhz40 = 3, mhz50 = 4, mhz80 = 5, mhz100 = 6, };
+    pub const MaximumOfDL_PRS_BandwidthPerPFL_FR2_r19Enum = enum(i64) { mhz50 = 0, mhz100 = 1, mhz200 = 2, mhz400 = 3, };
+    pub const Dl_PRS_BufferTypeOfBWA_r19Enum = enum(i64) { type1 = 0, type2 = 1, };
+    maximum_of_three_aggregated_dl_prs_bandwidth_fr1_r19: ?PRS_BWA_ThreeContiguousIntrabandInMG_r19.MaximumOfThreeAggregatedDL_PRS_Bandwidth_FR1_r19Enum = null,
+    maximum_of_three_aggregated_dl_prs_bandwidth_fr2_r19: ?PRS_BWA_ThreeContiguousIntrabandInMG_r19.MaximumOfThreeAggregatedDL_PRS_Bandwidth_FR2_r19Enum = null,
+    maximum_of_dl_prs_bandwidth_per_pfl_fr1_r19: ?PRS_BWA_ThreeContiguousIntrabandInMG_r19.MaximumOfDL_PRS_BandwidthPerPFL_FR1_r19Enum = null,
+    maximum_of_dl_prs_bandwidth_per_pfl_fr2_r19: ?PRS_BWA_ThreeContiguousIntrabandInMG_r19.MaximumOfDL_PRS_BandwidthPerPFL_FR2_r19Enum = null,
+    dl_prs_buffer_type_of_bwa_r19: PRS_BWA_ThreeContiguousIntrabandInMG_r19.Dl_PRS_BufferTypeOfBWA_r19Enum = .type1,
     prs_duration_of_three_prs_bwa_processing_r19: ?root.PRS_BWA_ThreeContiguousIntrabandInMG_r19_Prs_durationOfThreePRS_BWA_Processing_r19 = null,
     max_num_of_aggregated_dl_prs_resource_per_slot_fr1_r19: root.PRS_BWA_ThreeContiguousIntrabandInMG_r19_MaxNumOfAggregatedDL_PRS_ResourcePerSlot_FR1_r19 = .{},
     max_num_of_aggregated_dl_prs_resource_per_slot_fr2_r19: root.PRS_BWA_ThreeContiguousIntrabandInMG_r19_MaxNumOfAggregatedDL_PRS_ResourcePerSlot_FR2_r19 = .{},
@@ -50,10 +49,18 @@ pub const PRS_BWA_ThreeContiguousIntrabandInMG_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -71,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_BWA_ThreeContiguousIntraban
     if (v.maximum_of_three_aggregated_dl_prs_bandwidth_fr1_r19 != null) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r19.maximumOfThreeAggregatedDL-PRS-Bandwidth-FR1-r19");
         if (v.maximum_of_three_aggregated_dl_prs_bandwidth_fr1_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_771: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_771, 15);
         }
@@ -79,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_BWA_ThreeContiguousIntraban
     if (v.maximum_of_three_aggregated_dl_prs_bandwidth_fr2_r19 != null) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r19.maximumOfThreeAggregatedDL-PRS-Bandwidth-FR2-r19");
         if (v.maximum_of_three_aggregated_dl_prs_bandwidth_fr2_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_772: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_772, 8);
         }
@@ -87,7 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_BWA_ThreeContiguousIntraban
     if (v.maximum_of_dl_prs_bandwidth_per_pfl_fr1_r19 != null) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r19.maximumOfDL-PRS-BandwidthPerPFL-FR1-r19");
         if (v.maximum_of_dl_prs_bandwidth_per_pfl_fr1_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_773: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_773, 7);
         }
@@ -95,7 +99,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_BWA_ThreeContiguousIntraban
     if (v.maximum_of_dl_prs_bandwidth_per_pfl_fr2_r19 != null) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r19.maximumOfDL-PRS-BandwidthPerPFL-FR2-r19");
         if (v.maximum_of_dl_prs_bandwidth_per_pfl_fr2_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_774: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_774, 4);
         }
@@ -106,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_BWA_ThreeContiguousIntraban
     if (v.prs_duration_of_three_prs_bwa_processing_r19 != null) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r19.prs-durationOfThreePRS-BWA-Processing-r19");
         if (v.prs_duration_of_three_prs_bwa_processing_r19) |*val| {
-            runtime.ignore(val);
             try internal.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r19_Prs_durationOfThreePRS_BWA_Processing_r19(b, &val.*);
         }
     }
@@ -122,12 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_BWA_ThreeContiguousIntraban
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -197,7 +194,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_BWA_ThreeContiguousIntr
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -207,7 +204,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_BWA_ThreeContiguousIntr
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -219,5 +215,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_BWA_ThreeContiguousIntr
 
 pub fn validateImpl(v: *const PRS_BWA_ThreeContiguousIntrabandInMG_r19) runtime.Error!void {
     _ = v;
-    return;
 }

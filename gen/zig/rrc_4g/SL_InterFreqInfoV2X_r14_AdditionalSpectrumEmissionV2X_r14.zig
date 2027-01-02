@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // SL_InterFreqInfoV2X_r14_AdditionalSpectrumEmissionV2X_r14 is a CHOICE type
 pub const SL_InterFreqInfoV2X_r14_AdditionalSpectrumEmissionV2X_r14 = union(enum) {
     none: void,
-    additional_spectrum_emission_r14: *root.AdditionalSpectrumEmission,
-    additional_spectrum_emission_v1440: *root.AdditionalSpectrumEmission_v10l0,
+    additional_spectrum_emission_r14: root.AdditionalSpectrumEmission,
+    additional_spectrum_emission_v1440: root.AdditionalSpectrumEmission_v10l0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,39 +36,37 @@ pub const SL_InterFreqInfoV2X_r14_AdditionalSpectrumEmissionV2X_r14 = union(enum
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SL_InterFreqInfoV2X_r14_AdditionalSpectrumEmissionV2X_r14VariantIndex(v: *const SL_InterFreqInfoV2X_r14_AdditionalSpectrumEmissionV2X_r14) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .additional_spectrum_emission_r14 => 0,
-        .additional_spectrum_emission_v1440 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_InterFreqInfoV2X_r14_AdditionalSpectrumEmissionV2X_r14) runtime.Error!void {
     b.setPath("SL_InterFreqInfoV2X_r14_AdditionalSpectrumEmissionV2X_r14");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .additional_spectrum_emission_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SL_InterFreqInfoV2X_r14_AdditionalSpectrumEmissionV2X_r14.additionalSpectrumEmission-r14");
-            try internal.encode_AdditionalSpectrumEmission(b, &payload.*);
+            try internal.encode_AdditionalSpectrumEmission(b, &payload);
             return;
         },
         .additional_spectrum_emission_v1440 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SL_InterFreqInfoV2X_r14_AdditionalSpectrumEmissionV2X_r14.additionalSpectrumEmission-v1440");
-            try internal.encode_AdditionalSpectrumEmission_v10l0(b, &payload.*);
+            try internal.encode_AdditionalSpectrumEmission_v10l0(b, &payload);
             return;
         },
     }
@@ -82,19 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_InterFreqInfoV2X_r14_Add
     switch (idx) {
         0 => {
             b.setPath("SL_InterFreqInfoV2X_r14_AdditionalSpectrumEmissionV2X_r14.additionalSpectrumEmission-r14");
-            var _val: root.AdditionalSpectrumEmission = undefined;
-            _val = try internal.decode_AdditionalSpectrumEmission(b);
-            const _ptr = try b.create(root.AdditionalSpectrumEmission);
-            _ptr.* = _val;
-            return .{ .additional_spectrum_emission_r14 = _ptr };
+            return .{ .additional_spectrum_emission_r14 = try internal.decode_AdditionalSpectrumEmission(b) };
         },
         1 => {
             b.setPath("SL_InterFreqInfoV2X_r14_AdditionalSpectrumEmissionV2X_r14.additionalSpectrumEmission-v1440");
-            var _val: root.AdditionalSpectrumEmission_v10l0 = undefined;
-            _val = try internal.decode_AdditionalSpectrumEmission_v10l0(b);
-            const _ptr = try b.create(root.AdditionalSpectrumEmission_v10l0);
-            _ptr.* = _val;
-            return .{ .additional_spectrum_emission_v1440 = _ptr };
+            return .{ .additional_spectrum_emission_v1440 = try internal.decode_AdditionalSpectrumEmission_v10l0(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

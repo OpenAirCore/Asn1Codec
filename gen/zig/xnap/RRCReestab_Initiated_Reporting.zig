@@ -37,44 +37,40 @@ pub const RRCReestab_Initiated_Reporting = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RRCReestab_Initiated_ReportingVariantIndex(v: *const RRCReestab_Initiated_Reporting) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rrc_reestab_reporting_wo_uerlf_report => 0,
-        .rrc_reestab_reporting_with_uerlf_report => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReestab_Initiated_Reporting) runtime.Error!void {
     b.setPath("RRCReestab_Initiated_Reporting");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rrc_reestab_reporting_wo_uerlf_report => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("RRCReestab_Initiated_Reporting.rRCReestab-reporting-wo-UERLFReport");
             try internal.encode_RRCReestab_Initiated_Reporting_wo_UERLFReport(b, &payload.*);
             return;
         },
         .rrc_reestab_reporting_with_uerlf_report => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("RRCReestab_Initiated_Reporting.rRCReestab-reporting-with-UERLFReport");
             try internal.encode_RRCReestab_Initiated_Reporting_with_UERLFReport(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("RRCReestab_Initiated_Reporting.choice-extension");
             try runtime.encodeList(b, root.RRCReestab_Initiated_Reporting_ExtIEs, payload, 0, -1, false, internal.encode_RRCReestab_Initiated_Reporting_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReestab_Initiated_Report
     switch (idx) {
         0 => {
             b.setPath("RRCReestab_Initiated_Reporting.rRCReestab-reporting-wo-UERLFReport");
-            var _val: root.RRCReestab_Initiated_Reporting_wo_UERLFReport = undefined;
-            _val = try internal.decode_RRCReestab_Initiated_Reporting_wo_UERLFReport(b);
+            const _val = try internal.decode_RRCReestab_Initiated_Reporting_wo_UERLFReport(b);
             const _ptr = try b.create(root.RRCReestab_Initiated_Reporting_wo_UERLFReport);
             _ptr.* = _val;
             return .{ .rrc_reestab_reporting_wo_uerlf_report = _ptr };
         },
         1 => {
             b.setPath("RRCReestab_Initiated_Reporting.rRCReestab-reporting-with-UERLFReport");
-            var _val: root.RRCReestab_Initiated_Reporting_with_UERLFReport = undefined;
-            _val = try internal.decode_RRCReestab_Initiated_Reporting_with_UERLFReport(b);
+            const _val = try internal.decode_RRCReestab_Initiated_Reporting_with_UERLFReport(b);
             const _ptr = try b.create(root.RRCReestab_Initiated_Reporting_with_UERLFReport);
             _ptr.* = _val;
             return .{ .rrc_reestab_reporting_with_uerlf_report = _ptr };

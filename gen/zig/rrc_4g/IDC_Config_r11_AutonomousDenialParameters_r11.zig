@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const IDC_Config_r11_AutonomousDenialParameters_r11_AutonomousDenialSubframes_r11 = enum(i64) { n2 = 0, n5 = 1, n10 = 2, n15 = 3, n20 = 4, n30 = 5, spare2 = 6, spare1 = 7, };
-pub const IDC_Config_r11_AutonomousDenialParameters_r11_AutonomousDenialValidity_r11 = enum(i64) { sf200 = 0, sf500 = 1, sf1000 = 2, sf2000 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
 
 // IDC_Config_r11_AutonomousDenialParameters_r11 is a SEQUENCE type
 pub const IDC_Config_r11_AutonomousDenialParameters_r11 = struct {
-    autonomous_denial_subframes_r11: IDC_Config_r11_AutonomousDenialParameters_r11_AutonomousDenialSubframes_r11 = @as(IDC_Config_r11_AutonomousDenialParameters_r11_AutonomousDenialSubframes_r11, .n2),
-    autonomous_denial_validity_r11: IDC_Config_r11_AutonomousDenialParameters_r11_AutonomousDenialValidity_r11 = @as(IDC_Config_r11_AutonomousDenialParameters_r11_AutonomousDenialValidity_r11, .sf200),
+    pub const AutonomousDenialSubframes_r11Enum = enum(i64) { n2 = 0, n5 = 1, n10 = 2, n15 = 3, n20 = 4, n30 = 5, spare2 = 6, spare1 = 7, };
+    pub const AutonomousDenialValidity_r11Enum = enum(i64) { sf200 = 0, sf500 = 1, sf1000 = 2, sf2000 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
+    autonomous_denial_subframes_r11: IDC_Config_r11_AutonomousDenialParameters_r11.AutonomousDenialSubframes_r11Enum = .n2,
+    autonomous_denial_validity_r11: IDC_Config_r11_AutonomousDenialParameters_r11.AutonomousDenialValidity_r11Enum = .sf200,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const IDC_Config_r11_AutonomousDenialParameters_r11 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,5 +78,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IDC_Config_r11_AutonomousDe
 
 pub fn validateImpl(v: *const IDC_Config_r11_AutonomousDenialParameters_r11) runtime.Error!void {
     _ = v;
-    return;
 }

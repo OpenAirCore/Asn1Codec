@@ -250,10 +250,18 @@ func (z *zigGen) emitTypeMethodsStruct(b *zbuf, tname string) {
 	b.add("        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);")
 	b.add("    }")
 	b.add("    /// High-level helper: decode using a caller-owned arena.")
+	b.add("    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {")
+	b.add("        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);")
+	b.add("    }")
+	b.add("    /// Backward-compatible alias for `decodeWithArena`.")
 	b.add("    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {")
 	b.add("        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);")
 	b.add("    }")
 	b.add("    /// High-level helper: decode using a caller-provided allocator.")
+	b.add("    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {")
+	b.add("        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);")
+	b.add("    }")
+	b.add("    /// Backward-compatible alias for `decodeWithAllocator`.")
 	b.add("    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {")
 	b.add("        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);")
 	b.add("    }")
@@ -306,16 +314,16 @@ func (z *zigGen) emitZigInteger(b *zbuf, a *ast.Assignment, tname string) {
 	switch {
 	case kind == semantic.IntEncodingConstrained && isExt:
 		b.add("    const ext = try b.decodeBoolean();")
-		b.add("    if (ext) return try b.decodeUnconstrainedInt();")
-		b.add("    return try b.decodeConstrainedInt(%s, %s);", minS, maxS)
+		b.add("    if (ext) return b.decodeUnconstrainedInt();")
+		b.add("    return b.decodeConstrainedInt(%s, %s);", minS, maxS)
 	case kind == semantic.IntEncodingConstrained:
-		b.add("    return try b.decodeConstrainedInt(%s, %s);", minS, maxS)
+		b.add("    return b.decodeConstrainedInt(%s, %s);", minS, maxS)
 	case kind == semantic.IntEncodingSemiConstrained:
-		b.add("    return try b.decodeSemiConstrainedInt(%s);", minS)
+		b.add("    return b.decodeSemiConstrainedInt(%s);", minS)
 	case kind == semantic.IntEncodingFixed:
 		b.add("    return %s;", minS)
 	default:
-		b.add("    return try b.decodeUnconstrainedInt();")
+		b.add("    return b.decodeUnconstrainedInt();")
 	}
 	b.add("}")
 	b.add("")
@@ -335,7 +343,7 @@ func (z *zigGen) emitZigBoolean(b *zbuf, a *ast.Assignment, tname string) {
 	b.add("    try b.enter();")
 	b.add("    defer b.leave();")
 	b.add("    b.setPath(\"%s\");", a.Name)
-	b.add("    return try b.decodeBoolean();")
+	b.add("    return b.decodeBoolean();")
 	b.add("}")
 	b.add("")
 	b.add("pub fn validateImpl(v: *const %s) runtime.Error!void { _ = v; }", tname)
@@ -384,9 +392,9 @@ func (z *zigGen) emitZigOctetString(b *zbuf, a *ast.Assignment, tname string, c 
 	b.add("    defer b.leave();")
 	b.add("    b.setPath(\"%s\");", a.Name)
 	if ext {
-		b.add("    return try b.decodeExtensibleOctetString(%s, %s);", minA, maxA)
+		b.add("    return b.decodeExtensibleOctetString(%s, %s);", minA, maxA)
 	} else {
-		b.add("    return try b.decodeOctetString(%s, %s);", minA, maxA)
+		b.add("    return b.decodeOctetString(%s, %s);", minA, maxA)
 	}
 	b.add("}")
 	b.add("")
@@ -421,11 +429,11 @@ func (z *zigGen) emitZigBitString(b *zbuf, a *ast.Assignment, tname string) {
 	b.add("    defer b.leave();")
 	b.add("    b.setPath(\"%s\");", a.Name)
 	if ext {
-		b.add("    return try b.decodeExtensibleBitString(%s, %s);", minA, maxA)
+		b.add("    return b.decodeExtensibleBitString(%s, %s);", minA, maxA)
 	} else if isUnconstrained {
-		b.add("    return try b.decodeBitString(0, -1);")
+		b.add("    return b.decodeBitString(0, -1);")
 	} else {
-		b.add("    return try b.decodeBitString(%s, %s);", minA, maxA)
+		b.add("    return b.decodeBitString(%s, %s);", minA, maxA)
 	}
 	b.add("}")
 	b.add("")
@@ -482,21 +490,9 @@ func (z *zigGen) emitZigEnumerated(b *zbuf, a *ast.Assignment, tname string, isS
 		b.add("        const _raw = std.math.add(i64, %d, ns) catch return b.fail(error.ConstraintViolation);", rootCount)
 		b.add("        return @enumFromInt(_raw);")
 		b.add("    }")
-		b.add("    const _raw = try b.decodeConstrainedInt(0, %d);", rootCount-1)
-		b.add("    return switch (_raw) {")
-		for i := 0; i < rootCount && i < len(variants); i++ {
-			b.add("        %d => .%s,", i, variants[i])
-		}
-		b.add("        else => return b.fail(error.InvalidEnum),")
-		b.add("    };")
+		b.add("    return @enumFromInt(try b.decodeConstrainedInt(0, %d));", rootCount-1)
 	} else {
-		b.add("    const _raw = try b.decodeEnumerated(%d);", rootCount)
-		b.add("    return switch (_raw) {")
-		for i := 0; i < n && i < len(variants); i++ {
-			b.add("        %d => .%s,", i, variants[i])
-		}
-		b.add("        else => return b.fail(error.InvalidEnum),")
-		b.add("    };")
+		b.add("    return @enumFromInt(try b.decodeEnumerated(%d));", rootCount)
 	}
 	b.add("}")
 	b.add("")
@@ -516,7 +512,7 @@ func (z *zigGen) emitZigClassRef(b *zbuf, a *ast.Assignment, tname string) {
 	b.add("    try b.enter();")
 	b.add("    defer b.leave();")
 	b.add("    b.setPath(\"%s\");", a.Name)
-	b.add("    return try b.decodeSemiConstrainedInt(0);")
+	b.add("    return b.decodeSemiConstrainedInt(0);")
 	b.add("}")
 	b.add("")
 	b.add("pub fn validateImpl(v: *const %s) runtime.Error!void { _ = v; }", tname)
@@ -564,7 +560,7 @@ func (z *zigGen) emitZigRef(b *zbuf, a *ast.Assignment, tname string) {
 			b.add("    const ext = try b.decodeBoolean();")
 			b.add("    if (ext) return b.fail(error.ConstraintViolation);")
 		}
-		b.add("    return try b.decodeOctetString(%s, %s);", minA, maxA)
+		b.add("    return b.decodeOctetString(%s, %s);", minA, maxA)
 		b.add("}")
 		b.add("")
 		b.add("pub fn validateImpl(v: *const %s) runtime.Error!void { _ = v; }", tname)
@@ -603,7 +599,7 @@ func (z *zigGen) emitZigSequenceOfInto(b *zbuf, a *ast.Assignment, tname string)
 	}
 	elem := *t.ElementType
 	elemZig, elemSynth, _ := z.seqOfElem(*t, a.Name, "Item")
-	z.emitInlineEnumDecls(b, a.Name)
+	z.emitInlineEnumDecls(b, a.Name, "")
 	c := t.Constraints
 	minS, maxS, minRef, maxRef := z.sem.SizeRange(c)
 	minA := z.zigIntBound(minS, minRef)
@@ -617,7 +613,7 @@ func (z *zigGen) emitZigSequenceOfInto(b *zbuf, a *ast.Assignment, tname string)
 	b.add("    try runtime.encodeList(b, %s, v.*, %s, %s, %t, struct {", elemZig, minA, maxA, ext)
 	b.add("        fn item(enc: *runtime.Encoder, item_val: *const %s) runtime.Error!void {", elemZig)
 	if elemSynth != "" {
-		b.add("            try internal.encode_%s(enc, &item_val.*);", elemSynth)
+		b.add("            try internal.encode_%s(enc, item_val);", elemSynth)
 	} else {
 		z.emitEncodeValueWithBuf(b, elem, "item_val.*", "            ", a.Name, "", "enc")
 	}
@@ -629,7 +625,7 @@ func (z *zigGen) emitZigSequenceOfInto(b *zbuf, a *ast.Assignment, tname string)
 	b.add("    try b.enter();")
 	b.add("    defer b.leave();")
 	b.add("    b.setPath(\"%s\");", a.Name)
-	b.add("    return try runtime.decodeList(b, %s, %s, %s, %t, struct {", elemZig, minA, maxA, ext)
+	b.add("    return runtime.decodeList(b, %s, %s, %s, %t, struct {", elemZig, minA, maxA, ext)
 	b.add("        fn item(dec: *runtime.Decoder) runtime.Error!%s {", elemZig)
 	z.emitDecodeValueTo(b, elem, "", true, "            ", a.Name, elemSynth, "dec")
 	b.add("        }")

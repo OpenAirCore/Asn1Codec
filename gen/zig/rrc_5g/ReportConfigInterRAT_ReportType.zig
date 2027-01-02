@@ -44,25 +44,22 @@ pub const ReportConfigInterRAT_ReportType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ReportConfigInterRAT_ReportTypeVariantIndex(v: *const ReportConfigInterRAT_ReportType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .periodical => 0,
-        .event_triggered => 1,
-        .report_cgi => 2,
-        .report_sftd => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT_ReportType) runtime.Error!void {
     b.setPath("ReportConfigInterRAT_ReportType");
@@ -75,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT_ReportType
             return;
         },
         .periodical => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("ReportConfigInterRAT_ReportType.periodical");
@@ -83,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT_ReportType
             return;
         },
         .event_triggered => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("ReportConfigInterRAT_ReportType.eventTriggered");
@@ -91,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT_ReportType
             return;
         },
         .report_cgi => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("ReportConfigInterRAT_ReportType.reportCGI");
@@ -99,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT_ReportType
             return;
         },
         .report_sftd => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("ReportConfigInterRAT_ReportType.reportSFTD");
@@ -129,8 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT_Report
         switch (ext_idx) {
             0 => {
                 b.setPath("ReportConfigInterRAT_ReportType.reportSFTD");
-                var _val: root.ReportSFTD_EUTRA = undefined;
-                _val = try internal.decode_ReportSFTD_EUTRA(payload);
+                const _val = try internal.decode_ReportSFTD_EUTRA(payload);
                 const _ptr = try payload.create(root.ReportSFTD_EUTRA);
                 _ptr.* = _val;
                 return .{ .report_sftd = _ptr };
@@ -142,24 +134,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT_Report
     switch (idx) {
         0 => {
             b.setPath("ReportConfigInterRAT_ReportType.periodical");
-            var _val: root.PeriodicalReportConfigInterRAT = undefined;
-            _val = try internal.decode_PeriodicalReportConfigInterRAT(b);
+            const _val = try internal.decode_PeriodicalReportConfigInterRAT(b);
             const _ptr = try b.create(root.PeriodicalReportConfigInterRAT);
             _ptr.* = _val;
             return .{ .periodical = _ptr };
         },
         1 => {
             b.setPath("ReportConfigInterRAT_ReportType.eventTriggered");
-            var _val: root.EventTriggerConfigInterRAT = undefined;
-            _val = try internal.decode_EventTriggerConfigInterRAT(b);
+            const _val = try internal.decode_EventTriggerConfigInterRAT(b);
             const _ptr = try b.create(root.EventTriggerConfigInterRAT);
             _ptr.* = _val;
             return .{ .event_triggered = _ptr };
         },
         2 => {
             b.setPath("ReportConfigInterRAT_ReportType.reportCGI");
-            var _val: root.ReportCGI_EUTRA = undefined;
-            _val = try internal.decode_ReportCGI_EUTRA(b);
+            const _val = try internal.decode_ReportCGI_EUTRA(b);
             const _ptr = try b.create(root.ReportCGI_EUTRA);
             _ptr.* = _val;
             return .{ .report_cgi = _ptr };

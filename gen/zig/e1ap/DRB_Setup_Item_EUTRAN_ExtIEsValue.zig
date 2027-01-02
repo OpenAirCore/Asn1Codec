@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // DRB_Setup_Item_EUTRAN_ExtIEsValue is a CHOICE type for DRB_Setup_Item_EUTRAN_ExtIEs values
 pub const DRB_Setup_Item_EUTRAN_ExtIEsValue = union(enum) {
     none: void,
-    transport_layer_address: *root.TransportLayerAddress,
+    transport_layer_address: root.TransportLayerAddress,
     security_result: *root.SecurityResult,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,10 +36,18 @@ pub const DRB_Setup_Item_EUTRAN_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +64,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Setup_Item_EUTRAN_ExtIEsVal
     switch (v.*) {
         .none => {},
         .transport_layer_address => |payload| {
-            try internal.encode_TransportLayerAddress(b, payload);
+            try internal.encode_TransportLayerAddress(b, &payload);
         },
         .security_result => |payload| {
             try internal.encode_SecurityResult(b, payload);
@@ -71,19 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Setup_Item_EUTRAN_ExtIE
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(b);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            return .{ .transport_layer_address = ptr };
+            return .{ .transport_layer_address = try internal.decode_TransportLayerAddress(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SecurityResult = undefined;
-            val_tmp = try internal.decode_SecurityResult(b);
             const ptr = try b.create(root.SecurityResult);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecurityResult(b);
             return .{ .security_result = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

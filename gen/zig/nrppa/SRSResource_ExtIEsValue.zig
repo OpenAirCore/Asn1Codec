@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // SRSResource_ExtIEsValue is a CHOICE type for SRSResource_ExtIEs values
 pub const SRSResource_ExtIEsValue = union(enum) {
     none: void,
-    nrof_symbols_extended: *root.NrofSymbolsExtended,
-    repetition_factor_extended: *root.RepetitionFactorExtended,
-    start_rb_hopping: *root.StartRBHopping,
+    nrof_symbols_extended: root.NrofSymbolsExtended,
+    repetition_factor_extended: root.RepetitionFactorExtended,
+    start_rb_hopping: root.StartRBHopping,
     start_rb_index: *root.StartRBIndex,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +38,18 @@ pub const SRSResource_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,13 +68,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSResource_ExtIEsValue) runtim
     switch (v.*) {
         .none => {},
         .nrof_symbols_extended => |payload| {
-            try internal.encode_NrofSymbolsExtended(b, payload);
+            try internal.encode_NrofSymbolsExtended(b, &payload);
         },
         .repetition_factor_extended => |payload| {
-            try internal.encode_RepetitionFactorExtended(b, payload);
+            try internal.encode_RepetitionFactorExtended(b, &payload);
         },
         .start_rb_hopping => |payload| {
-            try internal.encode_StartRBHopping(b, payload);
+            try internal.encode_StartRBHopping(b, &payload);
         },
         .start_rb_index => |payload| {
             try internal.encode_StartRBIndex(b, payload);
@@ -81,35 +89,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSResource_ExtIEsValue {
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NrofSymbolsExtended = undefined;
-            val_tmp = try internal.decode_NrofSymbolsExtended(b);
-            const ptr = try b.create(root.NrofSymbolsExtended);
-            ptr.* = val_tmp;
-            return .{ .nrof_symbols_extended = ptr };
+            return .{ .nrof_symbols_extended = try internal.decode_NrofSymbolsExtended(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RepetitionFactorExtended = undefined;
-            val_tmp = try internal.decode_RepetitionFactorExtended(b);
-            const ptr = try b.create(root.RepetitionFactorExtended);
-            ptr.* = val_tmp;
-            return .{ .repetition_factor_extended = ptr };
+            return .{ .repetition_factor_extended = try internal.decode_RepetitionFactorExtended(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.StartRBHopping = undefined;
-            val_tmp = try internal.decode_StartRBHopping(b);
-            const ptr = try b.create(root.StartRBHopping);
-            ptr.* = val_tmp;
-            return .{ .start_rb_hopping = ptr };
+            return .{ .start_rb_hopping = try internal.decode_StartRBHopping(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.StartRBIndex = undefined;
-            val_tmp = try internal.decode_StartRBIndex(b);
             const ptr = try b.create(root.StartRBIndex);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_StartRBIndex(b);
             return .{ .start_rb_index = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

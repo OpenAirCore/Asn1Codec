@@ -22,6 +22,10 @@ pub const UnsupportedValue = types.UnsupportedValue;
 pub const unsupported = types.unsupported;
 pub const ignore = types.ignore;
 pub const BitString = types.BitString;
+pub const ScratchAllocator = @import("scratch.zig").ScratchAllocator;
+pub const hasDuplicateField = @import("validate.zig").hasDuplicateField;
+pub const containsFieldValue = @import("validate.zig").containsFieldValue;
+pub const validateAll = @import("validate.zig").validateAll;
 
 pub const Encoder = @import("encoder.zig").Encoder;
 pub const Decoder = @import("decoder.zig").Decoder;
@@ -33,7 +37,9 @@ pub const Decoded = @import("api.zig").Decoded;
 pub const encodeAlloc = @import("api.zig").encodeAlloc;
 pub const encodeInto = @import("api.zig").encodeInto;
 pub const decodeOwned = @import("api.zig").decodeOwned;
+pub const decodeWithArena = @import("api.zig").decodeWithArena;
 pub const decodeOwnedWithArena = @import("api.zig").decodeOwnedWithArena;
+pub const decodeWithAllocator = @import("api.zig").decodeWithAllocator;
 pub const decodeInto = @import("api.zig").decodeInto;
 
 test {

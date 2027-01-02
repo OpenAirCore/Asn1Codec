@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BandCombinationParameters_r13_DifferentFallbackSupported_r13 = enum(i64) { true = 0, };
-pub const BandCombinationParameters_r13_MultipleTimingAdvance_r13 = enum(i64) { supported = 0, };
-pub const BandCombinationParameters_r13_SimultaneousRx_Tx_r13 = enum(i64) { supported = 0, };
-
 // BandCombinationParameters_r13 is a SEQUENCE type
 pub const BandCombinationParameters_r13 = struct {
-    different_fallback_supported_r13: ?BandCombinationParameters_r13_DifferentFallbackSupported_r13 = null,
+    pub const DifferentFallbackSupported_r13Enum = enum(i64) { true = 0, };
+    pub const MultipleTimingAdvance_r13Enum = enum(i64) { supported = 0, };
+    pub const SimultaneousRx_Tx_r13Enum = enum(i64) { supported = 0, };
+    different_fallback_supported_r13: ?BandCombinationParameters_r13.DifferentFallbackSupported_r13Enum = null,
     band_parameter_list_r13: []root.BandParameters_r13 = &.{},
     supported_bandwidth_combination_set_r13: ?root.SupportedBandwidthCombinationSet_r10 = null,
-    multiple_timing_advance_r13: ?BandCombinationParameters_r13_MultipleTimingAdvance_r13 = null,
-    simultaneous_rx_tx_r13: ?BandCombinationParameters_r13_SimultaneousRx_Tx_r13 = null,
+    multiple_timing_advance_r13: ?BandCombinationParameters_r13.MultipleTimingAdvance_r13Enum = null,
+    simultaneous_rx_tx_r13: ?BandCombinationParameters_r13.SimultaneousRx_Tx_r13Enum = null,
     band_info_eutra_r13: root.BandInfoEUTRA = .{},
     dc_support_r13: ?root.BandCombinationParameters_r13_Dc_Support_r13 = null,
     supported_naics_2_crs_ap_r13: ?runtime.BitString = null,
@@ -46,10 +45,18 @@ pub const BandCombinationParameters_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -67,7 +74,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombinationParameters_r13) 
     if (v.different_fallback_supported_r13 != null) {
         b.setPath("BandCombinationParameters_r13.differentFallbackSupported-r13");
         if (v.different_fallback_supported_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_874: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_874, 1);
         }
@@ -77,14 +83,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombinationParameters_r13) 
     if (v.supported_bandwidth_combination_set_r13 != null) {
         b.setPath("BandCombinationParameters_r13.supportedBandwidthCombinationSet-r13");
         if (v.supported_bandwidth_combination_set_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SupportedBandwidthCombinationSet_r10(b, &val.*);
         }
     }
     if (v.multiple_timing_advance_r13 != null) {
         b.setPath("BandCombinationParameters_r13.multipleTimingAdvance-r13");
         if (v.multiple_timing_advance_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_875: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_875, 1);
         }
@@ -92,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombinationParameters_r13) 
     if (v.simultaneous_rx_tx_r13 != null) {
         b.setPath("BandCombinationParameters_r13.simultaneousRx-Tx-r13");
         if (v.simultaneous_rx_tx_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_876: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_876, 1);
         }
@@ -102,21 +105,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombinationParameters_r13) 
     if (v.dc_support_r13 != null) {
         b.setPath("BandCombinationParameters_r13.dc-Support-r13");
         if (v.dc_support_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_BandCombinationParameters_r13_Dc_Support_r13(b, &val.*);
         }
     }
     if (v.supported_naics_2_crs_ap_r13 != null) {
         b.setPath("BandCombinationParameters_r13.supportedNAICS-2CRS-AP-r13");
         if (v.supported_naics_2_crs_ap_r13) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 8);
         }
     }
     if (v.comm_supported_bands_per_bc_r13 != null) {
         b.setPath("BandCombinationParameters_r13.commSupportedBandsPerBC-r13");
         if (v.comm_supported_bands_per_bc_r13) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, root.maxBands);
         }
     }
@@ -186,5 +186,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombinationParameters_r
 
 pub fn validateImpl(v: *const BandCombinationParameters_r13) runtime.Error!void {
     _ = v;
-    return;
 }

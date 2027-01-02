@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RLCMode is an ENUMERATED type
 pub const RLCMode = enum(i64) {
@@ -36,14 +34,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLCMode {
         const _raw = std.math.add(i64, 4, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 3);
-    return switch (_raw) {
-        0 => .rlc_am,
-        1 => .rlc_um_bidirectional,
-        2 => .rlc_um_unidirectional_ul,
-        3 => .rlc_um_unidirectional_dl,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 3));
 }
 
 pub fn validateImpl(v: *const RLCMode) runtime.Error!void { _ = v; }

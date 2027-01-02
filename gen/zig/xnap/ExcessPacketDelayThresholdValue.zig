@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // ExcessPacketDelayThresholdValue is an ENUMERATED type
 pub const ExcessPacketDelayThresholdValue = enum(i64) {
@@ -51,29 +49,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ExcessPacketDelayThresholdV
         const _raw = std.math.add(i64, 19, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 18);
-    return switch (_raw) {
-        0 => .ms0dot25,
-        1 => .ms0dot5,
-        2 => .ms1,
-        3 => .ms2,
-        4 => .ms4,
-        5 => .ms5,
-        6 => .ms10,
-        7 => .ms20,
-        8 => .ms30,
-        9 => .ms40,
-        10 => .ms50,
-        11 => .ms60,
-        12 => .ms70,
-        13 => .ms80,
-        14 => .ms90,
-        15 => .ms100,
-        16 => .ms150,
-        17 => .ms300,
-        18 => .ms500,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 18));
 }
 
 pub fn validateImpl(v: *const ExcessPacketDelayThresholdValue) runtime.Error!void { _ = v; }

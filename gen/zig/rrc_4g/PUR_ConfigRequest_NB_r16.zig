@@ -36,22 +36,22 @@ pub const PUR_ConfigRequest_NB_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PUR_ConfigRequest_NB_r16VariantIndex(v: *const PUR_ConfigRequest_NB_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .pur_release_request => 0,
-        .pur_setup_request => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_ConfigRequest_NB_r16) runtime.Error!void {
     b.setPath("PUR_ConfigRequest_NB_r16");
@@ -64,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_ConfigRequest_NB_r16) runti
             return;
         },
         .pur_setup_request => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("PUR_ConfigRequest_NB_r16.pur-SetupRequest");
             try internal.encode_PUR_ConfigRequest_NB_r16_Pur_SetupRequest(b, payload);
@@ -86,8 +85,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_ConfigRequest_NB_r16 {
         },
         1 => {
             b.setPath("PUR_ConfigRequest_NB_r16.pur-SetupRequest");
-            var _val: root.PUR_ConfigRequest_NB_r16_Pur_SetupRequest = undefined;
-            _val = try internal.decode_PUR_ConfigRequest_NB_r16_Pur_SetupRequest(b);
+            const _val = try internal.decode_PUR_ConfigRequest_NB_r16_Pur_SetupRequest(b);
             const _ptr = try b.create(root.PUR_ConfigRequest_NB_r16_Pur_SetupRequest);
             _ptr.* = _val;
             return .{ .pur_setup_request = _ptr };

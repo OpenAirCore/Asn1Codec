@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // OTDOA_Information_Item is an ENUMERATED type
 pub const OTDOA_Information_Item = enum(i64) {
@@ -53,30 +51,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_Information_Item {
         const _raw = std.math.add(i64, 20, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 19);
-    return switch (_raw) {
-        0 => .pci,
-        1 => .cgi,
-        2 => .tac,
-        3 => .earfcn,
-        4 => .prs_bandwidth,
-        5 => .prs_config_index,
-        6 => .cp_length,
-        7 => .no_dl_frames,
-        8 => .no_antenna_ports,
-        9 => .sfn_init_time,
-        10 => .ng_ran_access_point_position,
-        11 => .prsmutingconfiguration,
-        12 => .prsid,
-        13 => .tpid,
-        14 => .tp_type,
-        15 => .crs_c_plength,
-        16 => .dl_bandwidth,
-        17 => .multipleprs_configurationsper_cell,
-        18 => .prs_occasion_group,
-        19 => .prs_frequency_hopping_configuration,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 19));
 }
 
 pub fn validateImpl(v: *const OTDOA_Information_Item) runtime.Error!void { _ = v; }

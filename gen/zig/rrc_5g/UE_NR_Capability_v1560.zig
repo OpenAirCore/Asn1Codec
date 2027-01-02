@@ -44,10 +44,18 @@ pub const UE_NR_Capability_v1560 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1560) runtime
     if (v.nrdc_parameters != null) {
         b.setPath("UE_NR_Capability_v1560.nrdc-Parameters");
         if (v.nrdc_parameters) |*val| {
-            runtime.ignore(val);
             try internal.encode_NRDC_Parameters(b, &val.*);
         }
     }
@@ -81,7 +88,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1560) runtime
     if (v.non_critical_extension != null) {
         b.setPath("UE_NR_Capability_v1560.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_Capability_v1570(b, &val.*);
         }
     }
@@ -136,5 +142,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NR_Capability_v1560 {
 
 pub fn validateImpl(v: *const UE_NR_Capability_v1560) runtime.Error!void {
     _ = v;
-    return;
 }

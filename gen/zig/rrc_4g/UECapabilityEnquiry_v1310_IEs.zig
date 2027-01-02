@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UECapabilityEnquiry_v1310_IEs_RequestReducedFormat_r13 = enum(i64) { true = 0, };
-pub const UECapabilityEnquiry_v1310_IEs_RequestSkipFallbackComb_r13 = enum(i64) { true = 0, };
-pub const UECapabilityEnquiry_v1310_IEs_RequestReducedIntNonContComb_r13 = enum(i64) { true = 0, };
-
 // UECapabilityEnquiry_v1310_IEs is a SEQUENCE type
 pub const UECapabilityEnquiry_v1310_IEs = struct {
-    request_reduced_format_r13: ?UECapabilityEnquiry_v1310_IEs_RequestReducedFormat_r13 = null,
-    request_skip_fallback_comb_r13: ?UECapabilityEnquiry_v1310_IEs_RequestSkipFallbackComb_r13 = null,
+    pub const RequestReducedFormat_r13Enum = enum(i64) { true = 0, };
+    pub const RequestSkipFallbackComb_r13Enum = enum(i64) { true = 0, };
+    pub const RequestReducedIntNonContComb_r13Enum = enum(i64) { true = 0, };
+    request_reduced_format_r13: ?UECapabilityEnquiry_v1310_IEs.RequestReducedFormat_r13Enum = null,
+    request_skip_fallback_comb_r13: ?UECapabilityEnquiry_v1310_IEs.RequestSkipFallbackComb_r13Enum = null,
     requested_max_c_cs_dl_r13: ?i64 = null,
     requested_max_c_cs_ul_r13: ?i64 = null,
-    request_reduced_int_non_cont_comb_r13: ?UECapabilityEnquiry_v1310_IEs_RequestReducedIntNonContComb_r13 = null,
+    request_reduced_int_non_cont_comb_r13: ?UECapabilityEnquiry_v1310_IEs.RequestReducedIntNonContComb_r13Enum = null,
     non_critical_extension: ?root.UECapabilityEnquiry_v1430_IEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -43,10 +42,18 @@ pub const UECapabilityEnquiry_v1310_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UECapabilityEnquiry_v1310_IEs) 
     if (v.request_reduced_format_r13 != null) {
         b.setPath("UECapabilityEnquiry_v1310_IEs.requestReducedFormat-r13");
         if (v.request_reduced_format_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_179: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_179, 1);
         }
@@ -71,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UECapabilityEnquiry_v1310_IEs) 
     if (v.request_skip_fallback_comb_r13 != null) {
         b.setPath("UECapabilityEnquiry_v1310_IEs.requestSkipFallbackComb-r13");
         if (v.request_skip_fallback_comb_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_180: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_180, 1);
         }
@@ -79,21 +84,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UECapabilityEnquiry_v1310_IEs) 
     if (v.requested_max_c_cs_dl_r13 != null) {
         b.setPath("UECapabilityEnquiry_v1310_IEs.requestedMaxCCsDL-r13");
         if (v.requested_max_c_cs_dl_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 2, 32);
+            try b.encodeConstrainedInt(val.*, 2, 32);
         }
     }
     if (v.requested_max_c_cs_ul_r13 != null) {
         b.setPath("UECapabilityEnquiry_v1310_IEs.requestedMaxCCsUL-r13");
         if (v.requested_max_c_cs_ul_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 2, 32);
+            try b.encodeConstrainedInt(val.*, 2, 32);
         }
     }
     if (v.request_reduced_int_non_cont_comb_r13 != null) {
         b.setPath("UECapabilityEnquiry_v1310_IEs.requestReducedIntNonContComb-r13");
         if (v.request_reduced_int_non_cont_comb_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_181: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_181, 1);
         }
@@ -101,7 +103,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UECapabilityEnquiry_v1310_IEs) 
     if (v.non_critical_extension != null) {
         b.setPath("UECapabilityEnquiry_v1310_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UECapabilityEnquiry_v1430_IEs(b, &val.*);
         }
     }
@@ -160,5 +161,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UECapabilityEnquiry_v1310_I
 
 pub fn validateImpl(v: *const UECapabilityEnquiry_v1310_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

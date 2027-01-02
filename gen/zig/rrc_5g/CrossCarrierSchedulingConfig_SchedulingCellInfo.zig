@@ -36,36 +36,34 @@ pub const CrossCarrierSchedulingConfig_SchedulingCellInfo = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CrossCarrierSchedulingConfig_SchedulingCellInfoVariantIndex(v: *const CrossCarrierSchedulingConfig_SchedulingCellInfo) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .own => 0,
-        .other => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CrossCarrierSchedulingConfig_SchedulingCellInfo) runtime.Error!void {
     b.setPath("CrossCarrierSchedulingConfig_SchedulingCellInfo");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .own => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("CrossCarrierSchedulingConfig_SchedulingCellInfo.own");
             try internal.encode_CrossCarrierSchedulingConfig_SchedulingCellInfo_Own(b, payload);
             return;
         },
         .other => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("CrossCarrierSchedulingConfig_SchedulingCellInfo.other");
             try internal.encode_CrossCarrierSchedulingConfig_SchedulingCellInfo_Other(b, payload);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CrossCarrierSchedulingConfi
     switch (idx) {
         0 => {
             b.setPath("CrossCarrierSchedulingConfig_SchedulingCellInfo.own");
-            var _val: root.CrossCarrierSchedulingConfig_SchedulingCellInfo_Own = undefined;
-            _val = try internal.decode_CrossCarrierSchedulingConfig_SchedulingCellInfo_Own(b);
+            const _val = try internal.decode_CrossCarrierSchedulingConfig_SchedulingCellInfo_Own(b);
             const _ptr = try b.create(root.CrossCarrierSchedulingConfig_SchedulingCellInfo_Own);
             _ptr.* = _val;
             return .{ .own = _ptr };
         },
         1 => {
             b.setPath("CrossCarrierSchedulingConfig_SchedulingCellInfo.other");
-            var _val: root.CrossCarrierSchedulingConfig_SchedulingCellInfo_Other = undefined;
-            _val = try internal.decode_CrossCarrierSchedulingConfig_SchedulingCellInfo_Other(b);
+            const _val = try internal.decode_CrossCarrierSchedulingConfig_SchedulingCellInfo_Other(b);
             const _ptr = try b.create(root.CrossCarrierSchedulingConfig_SchedulingCellInfo_Other);
             _ptr.* = _val;
             return .{ .other = _ptr };

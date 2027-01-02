@@ -43,10 +43,18 @@ pub const PDUSessionResourceSetupInfo_SNterminated = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -67,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupInfo_SNt
     if (v.pdu_session_network_instance != null) {
         b.setPath("PDUSessionResourceSetupInfo_SNterminated.pduSessionNetworkInstance");
         if (v.pdu_session_network_instance) |*val| {
-            runtime.ignore(val);
             try internal.encode_PDUSessionNetworkInstance(b, &val.*);
         }
     }
@@ -76,21 +83,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupInfo_SNt
     if (v.dataforwardinginfofrom_source != null) {
         b.setPath("PDUSessionResourceSetupInfo_SNterminated.dataforwardinginfofromSource");
         if (v.dataforwardinginfofrom_source) |*val| {
-            runtime.ignore(val);
             try internal.encode_DataforwardingandOffloadingInfofromSource(b, &val.*);
         }
     }
     if (v.security_indication != null) {
         b.setPath("PDUSessionResourceSetupInfo_SNterminated.securityIndication");
         if (v.security_indication) |*val| {
-            runtime.ignore(val);
             try internal.encode_SecurityIndication(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("PDUSessionResourceSetupInfo_SNterminated.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PDUSessionResourceSetupInfo_SNterminated_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PDUSessionResourceSetupInfo_SNterminated_ExtIEs);
         }
     }
@@ -102,12 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupInfo_SNt
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -170,7 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupInfo
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -180,7 +179,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupInfo
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -192,12 +190,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupInfo
 
 pub fn validateImpl(v: *const PDUSessionResourceSetupInfo_SNterminated) runtime.Error!void {
     if (v.ie_extensions) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_PDUSessionResourceSetupInfo_SNterminated_ExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_PDUSessionResourceSetupInfo_SNterminated_ExtIEs);
     }
-    return;
 }

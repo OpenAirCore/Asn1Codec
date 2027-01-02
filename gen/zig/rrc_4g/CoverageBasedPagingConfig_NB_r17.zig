@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CoverageBasedPagingConfig_NB_r17_Cbp_HystTimer_r17 = enum(i64) { ms2560 = 0, ms7680 = 1, ms12800 = 2, ms17920 = 3, ms23040 = 4, ms28160 = 5, ms33280 = 6, ms40960 = 7, };
-
 // CoverageBasedPagingConfig_NB_r17 is a SEQUENCE type
 pub const CoverageBasedPagingConfig_NB_r17 = struct {
-    cbp_hyst_timer_r17: CoverageBasedPagingConfig_NB_r17_Cbp_HystTimer_r17 = @as(CoverageBasedPagingConfig_NB_r17_Cbp_HystTimer_r17, .ms2560),
+    pub const Cbp_HystTimer_r17Enum = enum(i64) { ms2560 = 0, ms7680 = 1, ms12800 = 2, ms17920 = 3, ms23040 = 4, ms28160 = 5, ms33280 = 6, ms40960 = 7, };
+    cbp_hyst_timer_r17: CoverageBasedPagingConfig_NB_r17.Cbp_HystTimer_r17Enum = .ms2560,
     cbp_config_list_r17: []root.CBP_Config_NB_r17 = &.{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +36,18 @@ pub const CoverageBasedPagingConfig_NB_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,5 +77,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoverageBasedPagingConfig_N
 
 pub fn validateImpl(v: *const CoverageBasedPagingConfig_NB_r17) runtime.Error!void {
     _ = v;
-    return;
 }

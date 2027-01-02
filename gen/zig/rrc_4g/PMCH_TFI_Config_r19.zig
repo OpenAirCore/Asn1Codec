@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PMCH_TFI_Config_r19_Pmch_FreqInterleaving_r19 = enum(i64) { enabled = 0, };
-pub const PMCH_TFI_Config_r19_Mch_SchedulingPeriod_v1900 = enum(i64) { rf7 = 0, rf14 = 1, rf28 = 2, rf53 = 3, rf56 = 4, rf108 = 5, rf112 = 6, rf212 = 7, rf424 = 8, };
-
 // PMCH_TFI_Config_r19 is a SEQUENCE type
 pub const PMCH_TFI_Config_r19 = struct {
+    pub const Pmch_FreqInterleaving_r19Enum = enum(i64) { enabled = 0, };
+    pub const Mch_SchedulingPeriod_v1900Enum = enum(i64) { rf7 = 0, rf14 = 1, rf28 = 2, rf53 = 3, rf56 = 4, rf108 = 5, rf112 = 6, rf212 = 7, rf424 = 8, };
     pmch_time_interleaving_config_r19: ?root.PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19 = null,
-    pmch_freq_interleaving_r19: ?PMCH_TFI_Config_r19_Pmch_FreqInterleaving_r19 = null,
-    mch_scheduling_period_v1900: ?PMCH_TFI_Config_r19_Mch_SchedulingPeriod_v1900 = null,
+    pmch_freq_interleaving_r19: ?PMCH_TFI_Config_r19.Pmch_FreqInterleaving_r19Enum = null,
+    mch_scheduling_period_v1900: ?PMCH_TFI_Config_r19.Mch_SchedulingPeriod_v1900Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const PMCH_TFI_Config_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,14 +63,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PMCH_TFI_Config_r19) runtime.Er
     if (v.pmch_time_interleaving_config_r19 != null) {
         b.setPath("PMCH_TFI_Config_r19.pmch-TimeInterleavingConfig-r19");
         if (v.pmch_time_interleaving_config_r19) |*val| {
-            runtime.ignore(val);
             try internal.encode_PMCH_TFI_Config_r19_Pmch_TimeInterleavingConfig_r19(b, &val.*);
         }
     }
     if (v.pmch_freq_interleaving_r19 != null) {
         b.setPath("PMCH_TFI_Config_r19.pmch-FreqInterleaving-r19");
         if (v.pmch_freq_interleaving_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_1267: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1267, 1);
         }
@@ -71,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PMCH_TFI_Config_r19) runtime.Er
     if (v.mch_scheduling_period_v1900 != null) {
         b.setPath("PMCH_TFI_Config_r19.mch-SchedulingPeriod-v1900");
         if (v.mch_scheduling_period_v1900) |*val| {
-            runtime.ignore(val);
             const _enum_int_1268: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1268, 9);
         }
@@ -110,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PMCH_TFI_Config_r19 {
 
 pub fn validateImpl(v: *const PMCH_TFI_Config_r19) runtime.Error!void {
     _ = v;
-    return;
 }

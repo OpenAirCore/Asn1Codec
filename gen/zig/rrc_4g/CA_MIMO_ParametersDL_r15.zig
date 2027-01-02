@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CA_MIMO_ParametersDL_r15_FourLayerTM3_TM4_r15 = enum(i64) { supported = 0, };
-
 // CA_MIMO_ParametersDL_r15 is a SEQUENCE type
 pub const CA_MIMO_ParametersDL_r15 = struct {
+    pub const FourLayerTM3_TM4_r15Enum = enum(i64) { supported = 0, };
     supported_mimo_capability_dl_r15: ?root.MIMO_CapabilityDL_r10 = null,
-    four_layer_tm3_tm4_r15: ?CA_MIMO_ParametersDL_r15_FourLayerTM3_TM4_r15 = null,
+    four_layer_tm3_tm4_r15: ?CA_MIMO_ParametersDL_r15.FourLayerTM3_TM4_r15Enum = null,
     intra_band_contiguous_cc_info_list_r15: ?[]root.IntraBandContiguousCC_Info_r12 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const CA_MIMO_ParametersDL_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_MIMO_ParametersDL_r15) runti
     if (v.supported_mimo_capability_dl_r15 != null) {
         b.setPath("CA_MIMO_ParametersDL_r15.supportedMIMO-CapabilityDL-r15");
         if (v.supported_mimo_capability_dl_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_CapabilityDL_r10(b, &val.*);
         }
     }
     if (v.four_layer_tm3_tm4_r15 != null) {
         b.setPath("CA_MIMO_ParametersDL_r15.fourLayerTM3-TM4-r15");
         if (v.four_layer_tm3_tm4_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_903: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_903, 1);
         }
@@ -70,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_MIMO_ParametersDL_r15) runti
     if (v.intra_band_contiguous_cc_info_list_r15 != null) {
         b.setPath("CA_MIMO_ParametersDL_r15.intraBandContiguousCC-InfoList-r15");
         if (v.intra_band_contiguous_cc_info_list_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.IntraBandContiguousCC_Info_r12, val.*, 1, 32, false, internal.encode_IntraBandContiguousCC_Info_r12);
         }
     }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_MIMO_ParametersDL_r15 {
 
 pub fn validateImpl(v: *const CA_MIMO_ParametersDL_r15) runtime.Error!void {
     _ = v;
-    return;
 }

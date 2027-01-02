@@ -43,24 +43,22 @@ pub const MDTMode_NR = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MDTMode_NRVariantIndex(v: *const MDTMode_NR) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .immediate_mdt => 0,
-        .logged_mdt => 1,
-        .mdt_mode_nr_extension => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MDTMode_NR) runtime.Error!void {
     b.setPath("MDTMode_NR");
@@ -73,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MDTMode_NR) runtime.Error!void 
             return;
         },
         .immediate_mdt => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("MDTMode_NR.immediateMDT");
@@ -81,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MDTMode_NR) runtime.Error!void 
             return;
         },
         .logged_mdt => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("MDTMode_NR.loggedMDT");
@@ -89,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MDTMode_NR) runtime.Error!void 
             return;
         },
         .mdt_mode_nr_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("MDTMode_NR.mDTMode-NR-Extension");
@@ -119,8 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MDTMode_NR {
         switch (ext_idx) {
             0 => {
                 b.setPath("MDTMode_NR.mDTMode-NR-Extension");
-                var _val: root.MDTMode_NR_Extension = undefined;
-                _val = try internal.decode_MDTMode_NR_Extension(payload);
+                const _val = try internal.decode_MDTMode_NR_Extension(payload);
                 const _ptr = try payload.create(root.MDTMode_NR_Extension);
                 _ptr.* = _val;
                 return .{ .mdt_mode_nr_extension = _ptr };
@@ -132,16 +126,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MDTMode_NR {
     switch (idx) {
         0 => {
             b.setPath("MDTMode_NR.immediateMDT");
-            var _val: root.ImmediateMDT_NR = undefined;
-            _val = try internal.decode_ImmediateMDT_NR(b);
+            const _val = try internal.decode_ImmediateMDT_NR(b);
             const _ptr = try b.create(root.ImmediateMDT_NR);
             _ptr.* = _val;
             return .{ .immediate_mdt = _ptr };
         },
         1 => {
             b.setPath("MDTMode_NR.loggedMDT");
-            var _val: root.LoggedMDT_NR = undefined;
-            _val = try internal.decode_LoggedMDT_NR(b);
+            const _val = try internal.decode_LoggedMDT_NR(b);
             const _ptr = try b.create(root.LoggedMDT_NR);
             _ptr.* = _val;
             return .{ .logged_mdt = _ptr };

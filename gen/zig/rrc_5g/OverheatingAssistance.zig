@@ -38,10 +38,18 @@ pub const OverheatingAssistance = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,35 +65,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OverheatingAssistance) runtime.
     if (v.reduced_max_c_cs != null) {
         b.setPath("OverheatingAssistance.reducedMaxCCs");
         if (v.reduced_max_c_cs) |*val| {
-            runtime.ignore(val);
             try internal.encode_ReducedMaxCCs_r16(b, &val.*);
         }
     }
     if (v.reduced_max_bw_fr1 != null) {
         b.setPath("OverheatingAssistance.reducedMaxBW-FR1");
         if (v.reduced_max_bw_fr1) |*val| {
-            runtime.ignore(val);
             try internal.encode_ReducedMaxBW_FRx_r16(b, &val.*);
         }
     }
     if (v.reduced_max_bw_fr2 != null) {
         b.setPath("OverheatingAssistance.reducedMaxBW-FR2");
         if (v.reduced_max_bw_fr2) |*val| {
-            runtime.ignore(val);
             try internal.encode_ReducedMaxBW_FRx_r16(b, &val.*);
         }
     }
     if (v.reduced_max_mimo_layers_fr1 != null) {
         b.setPath("OverheatingAssistance.reducedMaxMIMO-LayersFR1");
         if (v.reduced_max_mimo_layers_fr1) |*val| {
-            runtime.ignore(val);
             try internal.encode_OverheatingAssistance_ReducedMaxMIMO_LayersFR1(b, &val.*);
         }
     }
     if (v.reduced_max_mimo_layers_fr2 != null) {
         b.setPath("OverheatingAssistance.reducedMaxMIMO-LayersFR2");
         if (v.reduced_max_mimo_layers_fr2) |*val| {
-            runtime.ignore(val);
             try internal.encode_OverheatingAssistance_ReducedMaxMIMO_LayersFR2(b, &val.*);
         }
     }
@@ -137,5 +140,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OverheatingAssistance {
 
 pub fn validateImpl(v: *const OverheatingAssistance) runtime.Error!void {
     _ = v;
-    return;
 }

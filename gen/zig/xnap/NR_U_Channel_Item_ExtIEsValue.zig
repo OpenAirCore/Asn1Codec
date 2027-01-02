@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // NR_U_Channel_Item_ExtIEsValue is a CHOICE type for NR_U_Channel_Item_ExtIEs values
 pub const NR_U_Channel_Item_ExtIEsValue = union(enum) {
     none: void,
-    channel_occupancy_time_percentage: *root.ChannelOccupancyTimePercentage,
-    energy_detection_threshold: *root.EnergyDetectionThreshold,
+    channel_occupancy_time_percentage: root.ChannelOccupancyTimePercentage,
+    energy_detection_threshold: root.EnergyDetectionThreshold,
     radio_resource_status_nr_u: *root.RadioResourceStatusNR_U,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +37,18 @@ pub const NR_U_Channel_Item_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,10 +66,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_U_Channel_Item_ExtIEsValue) 
     switch (v.*) {
         .none => {},
         .channel_occupancy_time_percentage => |payload| {
-            try internal.encode_ChannelOccupancyTimePercentage(b, payload);
+            try internal.encode_ChannelOccupancyTimePercentage(b, &payload);
         },
         .energy_detection_threshold => |payload| {
-            try internal.encode_EnergyDetectionThreshold(b, payload);
+            try internal.encode_EnergyDetectionThreshold(b, &payload);
         },
         .radio_resource_status_nr_u => |payload| {
             try internal.encode_RadioResourceStatusNR_U(b, payload);
@@ -76,27 +84,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_U_Channel_Item_ExtIEsVal
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ChannelOccupancyTimePercentage = undefined;
-            val_tmp = try internal.decode_ChannelOccupancyTimePercentage(b);
-            const ptr = try b.create(root.ChannelOccupancyTimePercentage);
-            ptr.* = val_tmp;
-            return .{ .channel_occupancy_time_percentage = ptr };
+            return .{ .channel_occupancy_time_percentage = try internal.decode_ChannelOccupancyTimePercentage(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EnergyDetectionThreshold = undefined;
-            val_tmp = try internal.decode_EnergyDetectionThreshold(b);
-            const ptr = try b.create(root.EnergyDetectionThreshold);
-            ptr.* = val_tmp;
-            return .{ .energy_detection_threshold = ptr };
+            return .{ .energy_detection_threshold = try internal.decode_EnergyDetectionThreshold(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RadioResourceStatusNR_U = undefined;
-            val_tmp = try internal.decode_RadioResourceStatusNR_U(b);
             const ptr = try b.create(root.RadioResourceStatusNR_U);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RadioResourceStatusNR_U(b);
             return .{ .radio_resource_status_nr_u = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MAC_Parameters_r12_LogicalChannelSR_ProhibitTimer_r12 = enum(i64) { supported = 0, };
-pub const MAC_Parameters_r12_LongDRX_Command_r12 = enum(i64) { supported = 0, };
 
 // MAC_Parameters_r12 is a SEQUENCE type
 pub const MAC_Parameters_r12 = struct {
-    logical_channel_sr_prohibit_timer_r12: ?MAC_Parameters_r12_LogicalChannelSR_ProhibitTimer_r12 = null,
-    long_drx_command_r12: ?MAC_Parameters_r12_LongDRX_Command_r12 = null,
+    pub const LogicalChannelSR_ProhibitTimer_r12Enum = enum(i64) { supported = 0, };
+    pub const LongDRX_Command_r12Enum = enum(i64) { supported = 0, };
+    logical_channel_sr_prohibit_timer_r12: ?MAC_Parameters_r12.LogicalChannelSR_ProhibitTimer_r12Enum = null,
+    long_drx_command_r12: ?MAC_Parameters_r12.LongDRX_Command_r12Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const MAC_Parameters_r12 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_Parameters_r12) runtime.Err
     if (v.logical_channel_sr_prohibit_timer_r12 != null) {
         b.setPath("MAC_Parameters_r12.logicalChannelSR-ProhibitTimer-r12");
         if (v.logical_channel_sr_prohibit_timer_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_673: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_673, 1);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_Parameters_r12) runtime.Err
     if (v.long_drx_command_r12 != null) {
         b.setPath("MAC_Parameters_r12.longDRX-Command-r12");
         if (v.long_drx_command_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_674: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_674, 1);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_Parameters_r12 {
 
 pub fn validateImpl(v: *const MAC_Parameters_r12) runtime.Error!void {
     _ = v;
-    return;
 }

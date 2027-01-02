@@ -16,7 +16,7 @@ pub const LocationCoordinates = union(enum) {
     ellipsoid_point: *root.Ellipsoid_Point,
     ellipsoid_point_with_uncertainty_circle: *root.Ellipsoid_PointWithUncertaintyCircle,
     ellipsoid_point_with_uncertainty_ellipse: *root.EllipsoidPointWithUncertaintyEllipse,
-    polygon: *root.Polygon,
+    polygon: root.Polygon,
     ellipsoid_point_with_altitude: *root.EllipsoidPointWithAltitude,
     ellipsoid_point_with_altitude_and_uncertainty_ellipsoid: *root.EllipsoidPointWithAltitudeAndUncertaintyEllipsoid,
     ellipsoid_arc: *root.EllipsoidArc,
@@ -53,34 +53,22 @@ pub const LocationCoordinates = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn LocationCoordinatesVariantIndex(v: *const LocationCoordinates) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ellipsoid_point => 0,
-        .ellipsoid_point_with_uncertainty_circle => 1,
-        .ellipsoid_point_with_uncertainty_ellipse => 2,
-        .polygon => 3,
-        .ellipsoid_point_with_altitude => 4,
-        .ellipsoid_point_with_altitude_and_uncertainty_ellipsoid => 5,
-        .ellipsoid_arc => 6,
-        .high_accuracy_ellipsoid_point_with_uncertainty_ellipse_v1510 => 7,
-        .high_accuracy_ellipsoid_point_with_altitude_and_uncertainty_ellipsoid_v1510 => 8,
-        .ha_ellipsoid_point_with_scalable_uncertainty_ellipse_v1680 => 9,
-        .ha_ellipsoid_point_with_altitude_and_scalable_uncertainty_ellipsoid_v1680 => 10,
-        .local2d_point_with_uncertainty_ellipse_v1800 => 11,
-        .local3d_point_with_uncertainty_ellipsoid_v1800 => 12,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationCoordinates) runtime.Error!void {
     b.setPath("LocationCoordinates");
@@ -93,7 +81,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationCoordinates) runtime.Er
             return;
         },
         .ellipsoid_point => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 7);
             b.setPath("LocationCoordinates.ellipsoidPoint");
@@ -101,7 +88,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationCoordinates) runtime.Er
             return;
         },
         .ellipsoid_point_with_uncertainty_circle => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 7);
             b.setPath("LocationCoordinates.ellipsoidPointWithUncertaintyCircle");
@@ -109,7 +95,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationCoordinates) runtime.Er
             return;
         },
         .ellipsoid_point_with_uncertainty_ellipse => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 7);
             b.setPath("LocationCoordinates.ellipsoidPointWithUncertaintyEllipse");
@@ -117,15 +102,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationCoordinates) runtime.Er
             return;
         },
         .polygon => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 7);
             b.setPath("LocationCoordinates.polygon");
-            try internal.encode_Polygon(b, &payload.*);
+            try internal.encode_Polygon(b, &payload);
             return;
         },
         .ellipsoid_point_with_altitude => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(4, 7);
             b.setPath("LocationCoordinates.ellipsoidPointWithAltitude");
@@ -133,7 +116,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationCoordinates) runtime.Er
             return;
         },
         .ellipsoid_point_with_altitude_and_uncertainty_ellipsoid => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(5, 7);
             b.setPath("LocationCoordinates.ellipsoidPointWithAltitudeAndUncertaintyEllipsoid");
@@ -141,7 +123,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationCoordinates) runtime.Er
             return;
         },
         .ellipsoid_arc => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(6, 7);
             b.setPath("LocationCoordinates.ellipsoidArc");
@@ -149,7 +130,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationCoordinates) runtime.Er
             return;
         },
         .high_accuracy_ellipsoid_point_with_uncertainty_ellipse_v1510 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("LocationCoordinates.highAccuracyEllipsoidPointWithUncertaintyEllipse-v1510");
@@ -161,7 +141,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationCoordinates) runtime.Er
             return;
         },
         .high_accuracy_ellipsoid_point_with_altitude_and_uncertainty_ellipsoid_v1510 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("LocationCoordinates.highAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid-v1510");
@@ -173,7 +152,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationCoordinates) runtime.Er
             return;
         },
         .ha_ellipsoid_point_with_scalable_uncertainty_ellipse_v1680 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("LocationCoordinates.ha-EllipsoidPointWithScalableUncertaintyEllipse-v1680");
@@ -185,7 +163,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationCoordinates) runtime.Er
             return;
         },
         .ha_ellipsoid_point_with_altitude_and_scalable_uncertainty_ellipsoid_v1680 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(3);
             b.setPath("LocationCoordinates.ha-EllipsoidPointWithAltitudeAndScalableUncertaintyEllipsoid-v1680");
@@ -197,7 +174,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationCoordinates) runtime.Er
             return;
         },
         .local2d_point_with_uncertainty_ellipse_v1800 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(4);
             b.setPath("LocationCoordinates.local2dPointWithUncertaintyEllipse-v1800");
@@ -209,7 +185,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationCoordinates) runtime.Er
             return;
         },
         .local3d_point_with_uncertainty_ellipsoid_v1800 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(5);
             b.setPath("LocationCoordinates.local3dPointWithUncertaintyEllipsoid-v1800");
@@ -239,48 +214,42 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LocationCoordinates {
         switch (ext_idx) {
             0 => {
                 b.setPath("LocationCoordinates.highAccuracyEllipsoidPointWithUncertaintyEllipse-v1510");
-                var _val: root.HighAccuracyEllipsoidPointWithUncertaintyEllipse_r15 = undefined;
-                _val = try internal.decode_HighAccuracyEllipsoidPointWithUncertaintyEllipse_r15(payload);
+                const _val = try internal.decode_HighAccuracyEllipsoidPointWithUncertaintyEllipse_r15(payload);
                 const _ptr = try payload.create(root.HighAccuracyEllipsoidPointWithUncertaintyEllipse_r15);
                 _ptr.* = _val;
                 return .{ .high_accuracy_ellipsoid_point_with_uncertainty_ellipse_v1510 = _ptr };
             },
             1 => {
                 b.setPath("LocationCoordinates.highAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid-v1510");
-                var _val: root.HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15 = undefined;
-                _val = try internal.decode_HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15(payload);
+                const _val = try internal.decode_HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15(payload);
                 const _ptr = try payload.create(root.HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15);
                 _ptr.* = _val;
                 return .{ .high_accuracy_ellipsoid_point_with_altitude_and_uncertainty_ellipsoid_v1510 = _ptr };
             },
             2 => {
                 b.setPath("LocationCoordinates.ha-EllipsoidPointWithScalableUncertaintyEllipse-v1680");
-                var _val: root.HA_EllipsoidPointWithScalableUncertaintyEllipse_r16 = undefined;
-                _val = try internal.decode_HA_EllipsoidPointWithScalableUncertaintyEllipse_r16(payload);
+                const _val = try internal.decode_HA_EllipsoidPointWithScalableUncertaintyEllipse_r16(payload);
                 const _ptr = try payload.create(root.HA_EllipsoidPointWithScalableUncertaintyEllipse_r16);
                 _ptr.* = _val;
                 return .{ .ha_ellipsoid_point_with_scalable_uncertainty_ellipse_v1680 = _ptr };
             },
             3 => {
                 b.setPath("LocationCoordinates.ha-EllipsoidPointWithAltitudeAndScalableUncertaintyEllipsoid-v1680");
-                var _val: root.HA_EllipsoidPointWithAltitudeAndScalableUncertaintyEllipsoid_r16 = undefined;
-                _val = try internal.decode_HA_EllipsoidPointWithAltitudeAndScalableUncertaintyEllipsoid_r16(payload);
+                const _val = try internal.decode_HA_EllipsoidPointWithAltitudeAndScalableUncertaintyEllipsoid_r16(payload);
                 const _ptr = try payload.create(root.HA_EllipsoidPointWithAltitudeAndScalableUncertaintyEllipsoid_r16);
                 _ptr.* = _val;
                 return .{ .ha_ellipsoid_point_with_altitude_and_scalable_uncertainty_ellipsoid_v1680 = _ptr };
             },
             4 => {
                 b.setPath("LocationCoordinates.local2dPointWithUncertaintyEllipse-v1800");
-                var _val: root.Local2dPointWithUncertaintyEllipse_r18 = undefined;
-                _val = try internal.decode_Local2dPointWithUncertaintyEllipse_r18(payload);
+                const _val = try internal.decode_Local2dPointWithUncertaintyEllipse_r18(payload);
                 const _ptr = try payload.create(root.Local2dPointWithUncertaintyEllipse_r18);
                 _ptr.* = _val;
                 return .{ .local2d_point_with_uncertainty_ellipse_v1800 = _ptr };
             },
             5 => {
                 b.setPath("LocationCoordinates.local3dPointWithUncertaintyEllipsoid-v1800");
-                var _val: root.Local3dPointWithUncertaintyEllipsoid_r18 = undefined;
-                _val = try internal.decode_Local3dPointWithUncertaintyEllipsoid_r18(payload);
+                const _val = try internal.decode_Local3dPointWithUncertaintyEllipsoid_r18(payload);
                 const _ptr = try payload.create(root.Local3dPointWithUncertaintyEllipsoid_r18);
                 _ptr.* = _val;
                 return .{ .local3d_point_with_uncertainty_ellipsoid_v1800 = _ptr };
@@ -292,56 +261,46 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LocationCoordinates {
     switch (idx) {
         0 => {
             b.setPath("LocationCoordinates.ellipsoidPoint");
-            var _val: root.Ellipsoid_Point = undefined;
-            _val = try internal.decode_Ellipsoid_Point(b);
+            const _val = try internal.decode_Ellipsoid_Point(b);
             const _ptr = try b.create(root.Ellipsoid_Point);
             _ptr.* = _val;
             return .{ .ellipsoid_point = _ptr };
         },
         1 => {
             b.setPath("LocationCoordinates.ellipsoidPointWithUncertaintyCircle");
-            var _val: root.Ellipsoid_PointWithUncertaintyCircle = undefined;
-            _val = try internal.decode_Ellipsoid_PointWithUncertaintyCircle(b);
+            const _val = try internal.decode_Ellipsoid_PointWithUncertaintyCircle(b);
             const _ptr = try b.create(root.Ellipsoid_PointWithUncertaintyCircle);
             _ptr.* = _val;
             return .{ .ellipsoid_point_with_uncertainty_circle = _ptr };
         },
         2 => {
             b.setPath("LocationCoordinates.ellipsoidPointWithUncertaintyEllipse");
-            var _val: root.EllipsoidPointWithUncertaintyEllipse = undefined;
-            _val = try internal.decode_EllipsoidPointWithUncertaintyEllipse(b);
+            const _val = try internal.decode_EllipsoidPointWithUncertaintyEllipse(b);
             const _ptr = try b.create(root.EllipsoidPointWithUncertaintyEllipse);
             _ptr.* = _val;
             return .{ .ellipsoid_point_with_uncertainty_ellipse = _ptr };
         },
         3 => {
             b.setPath("LocationCoordinates.polygon");
-            var _val: root.Polygon = undefined;
-            _val = try internal.decode_Polygon(b);
-            const _ptr = try b.create(root.Polygon);
-            _ptr.* = _val;
-            return .{ .polygon = _ptr };
+            return .{ .polygon = try internal.decode_Polygon(b) };
         },
         4 => {
             b.setPath("LocationCoordinates.ellipsoidPointWithAltitude");
-            var _val: root.EllipsoidPointWithAltitude = undefined;
-            _val = try internal.decode_EllipsoidPointWithAltitude(b);
+            const _val = try internal.decode_EllipsoidPointWithAltitude(b);
             const _ptr = try b.create(root.EllipsoidPointWithAltitude);
             _ptr.* = _val;
             return .{ .ellipsoid_point_with_altitude = _ptr };
         },
         5 => {
             b.setPath("LocationCoordinates.ellipsoidPointWithAltitudeAndUncertaintyEllipsoid");
-            var _val: root.EllipsoidPointWithAltitudeAndUncertaintyEllipsoid = undefined;
-            _val = try internal.decode_EllipsoidPointWithAltitudeAndUncertaintyEllipsoid(b);
+            const _val = try internal.decode_EllipsoidPointWithAltitudeAndUncertaintyEllipsoid(b);
             const _ptr = try b.create(root.EllipsoidPointWithAltitudeAndUncertaintyEllipsoid);
             _ptr.* = _val;
             return .{ .ellipsoid_point_with_altitude_and_uncertainty_ellipsoid = _ptr };
         },
         6 => {
             b.setPath("LocationCoordinates.ellipsoidArc");
-            var _val: root.EllipsoidArc = undefined;
-            _val = try internal.decode_EllipsoidArc(b);
+            const _val = try internal.decode_EllipsoidArc(b);
             const _ptr = try b.create(root.EllipsoidArc);
             _ptr.* = _val;
             return .{ .ellipsoid_arc = _ptr };

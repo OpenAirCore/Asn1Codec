@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RRC_Establishment_Cause is an ENUMERATED type
 pub const RRC_Establishment_Cause = enum(i64) {
@@ -40,15 +38,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRC_Establishment_Cause {
         const _raw = std.math.add(i64, 5, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 4);
-    return switch (_raw) {
-        0 => .emergency,
-        1 => .high_priority_access,
-        2 => .mt_access,
-        3 => .mo_signalling,
-        4 => .mo_data,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 4));
 }
 
 pub fn validateImpl(v: *const RRC_Establishment_Cause) runtime.Error!void { _ = v; }

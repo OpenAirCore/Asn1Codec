@@ -38,10 +38,18 @@ pub const UplinkPowerControlAddSRS_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,29 +64,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkPowerControlAddSRS_r16) r
     if (v.tpc_index_srs_add_r16 != null) {
         b.setPath("UplinkPowerControlAddSRS_r16.tpc-IndexSRS-Add-r16");
         if (v.tpc_index_srs_add_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_TPC_Index(b, &val.*);
         }
     }
     if (v.starting_bit_of_format3_b_srs_add_r16 != null) {
         b.setPath("UplinkPowerControlAddSRS_r16.startingBitOfFormat3B-SRS-Add-r16");
         if (v.starting_bit_of_format3_b_srs_add_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 31);
+            try b.encodeConstrainedInt(val.*, 0, 31);
         }
     }
     if (v.field_type_format3_b_srs_add_r16 != null) {
         b.setPath("UplinkPowerControlAddSRS_r16.fieldTypeFormat3B-SRS-Add-r16");
         if (v.field_type_format3_b_srs_add_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 2);
+            try b.encodeConstrainedInt(val.*, 1, 2);
         }
     }
     if (v.p0_ue_srs_add_r16 != null) {
         b.setPath("UplinkPowerControlAddSRS_r16.p0-UE-SRS-Add-r16");
         if (v.p0_ue_srs_add_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -16, 15);
+            try b.encodeConstrainedInt(val.*, -16, 15);
         }
     }
     b.setPath("UplinkPowerControlAddSRS_r16.accumulationEnabledSRS-Add-r16");
@@ -126,5 +130,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkPowerControlAddSRS_r1
 
 pub fn validateImpl(v: *const UplinkPowerControlAddSRS_r16) runtime.Error!void {
     _ = v;
-    return;
 }

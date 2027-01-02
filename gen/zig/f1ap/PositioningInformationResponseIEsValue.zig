@@ -8,14 +8,14 @@ const internal = @import("_internal.zig");
 // PositioningInformationResponseIEsValue is a CHOICE type for PositioningInformationResponseIEs values
 pub const PositioningInformationResponseIEsValue = union(enum) {
     none: void,
-    gnb_cu_ue_f1_ap_id: *root.GNB_CU_UE_F1AP_ID,
-    gnb_du_ue_f1_ap_id: *root.GNB_DU_UE_F1AP_ID,
+    gnb_cu_ue_f1_ap_id: root.GNB_CU_UE_F1AP_ID,
+    gnb_du_ue_f1_ap_id: root.GNB_DU_UE_F1AP_ID,
     srs_configuration: *root.SRSConfiguration,
-    relative_time1900: *root.RelativeTime1900,
+    relative_time1900: root.RelativeTime1900,
     criticality_diagnostics: *root.CriticalityDiagnostics,
-    srs_pos_rrc_inactive_config: *root.SRSPosRRCInactiveConfig,
-    srs_pos_rrc_inactive_validity_area_config: *root.SRSPosRRCInactiveValidityAreaConfig,
-    srs_preconfiguration_list: *root.SRSPreconfiguration_List,
+    srs_pos_rrc_inactive_config: root.SRSPosRRCInactiveConfig,
+    srs_pos_rrc_inactive_validity_area_config: root.SRSPosRRCInactiveValidityAreaConfig,
+    srs_preconfiguration_list: root.SRSPreconfiguration_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +42,18 @@ pub const PositioningInformationResponseIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,28 +76,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationResponseI
     switch (v.*) {
         .none => {},
         .gnb_cu_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_CU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_DU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .srs_configuration => |payload| {
             try internal.encode_SRSConfiguration(b, payload);
         },
         .relative_time1900 => |payload| {
-            try internal.encode_RelativeTime1900(b, payload);
+            try internal.encode_RelativeTime1900(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .srs_pos_rrc_inactive_config => |payload| {
-            try internal.encode_SRSPosRRCInactiveConfig(b, payload);
+            try internal.encode_SRSPosRRCInactiveConfig(b, &payload);
         },
         .srs_pos_rrc_inactive_validity_area_config => |payload| {
-            try internal.encode_SRSPosRRCInactiveValidityAreaConfig(b, payload);
+            try internal.encode_SRSPosRRCInactiveValidityAreaConfig(b, &payload);
         },
         .srs_preconfiguration_list => |payload| {
-            try internal.encode_SRSPreconfiguration_List(b, payload);
+            try internal.encode_SRSPreconfiguration_List(b, &payload);
         },
     }
 }
@@ -101,68 +109,32 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_ue_f1_ap_id = ptr };
+            return .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_ue_f1_ap_id = ptr };
+            return .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRSConfiguration = undefined;
-            val_tmp = try internal.decode_SRSConfiguration(b);
             const ptr = try b.create(root.SRSConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SRSConfiguration(b);
             return .{ .srs_configuration = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RelativeTime1900 = undefined;
-            val_tmp = try internal.decode_RelativeTime1900(b);
-            const ptr = try b.create(root.RelativeTime1900);
-            ptr.* = val_tmp;
-            return .{ .relative_time1900 = ptr };
+            return .{ .relative_time1900 = try internal.decode_RelativeTime1900(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRSPosRRCInactiveConfig = undefined;
-            val_tmp = try internal.decode_SRSPosRRCInactiveConfig(b);
-            const ptr = try b.create(root.SRSPosRRCInactiveConfig);
-            ptr.* = val_tmp;
-            return .{ .srs_pos_rrc_inactive_config = ptr };
+            return .{ .srs_pos_rrc_inactive_config = try internal.decode_SRSPosRRCInactiveConfig(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRSPosRRCInactiveValidityAreaConfig = undefined;
-            val_tmp = try internal.decode_SRSPosRRCInactiveValidityAreaConfig(b);
-            const ptr = try b.create(root.SRSPosRRCInactiveValidityAreaConfig);
-            ptr.* = val_tmp;
-            return .{ .srs_pos_rrc_inactive_validity_area_config = ptr };
+            return .{ .srs_pos_rrc_inactive_validity_area_config = try internal.decode_SRSPosRRCInactiveValidityAreaConfig(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRSPreconfiguration_List = undefined;
-            val_tmp = try internal.decode_SRSPreconfiguration_List(b);
-            const ptr = try b.create(root.SRSPreconfiguration_List);
-            ptr.* = val_tmp;
-            return .{ .srs_preconfiguration_list = ptr };
+            return .{ .srs_preconfiguration_list = try internal.decode_SRSPreconfiguration_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

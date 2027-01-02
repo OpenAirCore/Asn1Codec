@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const DRX_Config_Setup_OnDurationTimer = enum(i64) { psf1 = 0, psf2 = 1, psf3 = 2, psf4 = 3, psf5 = 4, psf6 = 5, psf8 = 6, psf10 = 7, psf20 = 8, psf30 = 9, psf40 = 10, psf50 = 11, psf60 = 12, psf80 = 13, psf100 = 14, psf200 = 15, };
-pub const DRX_Config_Setup_Drx_InactivityTimer = enum(i64) { psf1 = 0, psf2 = 1, psf3 = 2, psf4 = 3, psf5 = 4, psf6 = 5, psf8 = 6, psf10 = 7, psf20 = 8, psf30 = 9, psf40 = 10, psf50 = 11, psf60 = 12, psf80 = 13, psf100 = 14, psf200 = 15, psf300 = 16, psf500 = 17, psf750 = 18, psf1280 = 19, psf1920 = 20, psf2560 = 21, psf0_v1020 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
-pub const DRX_Config_Setup_Drx_RetransmissionTimer = enum(i64) { psf1 = 0, psf2 = 1, psf4 = 2, psf6 = 3, psf8 = 4, psf16 = 5, psf24 = 6, psf33 = 7, };
-
 // DRX_Config_Setup is a SEQUENCE type
 pub const DRX_Config_Setup = struct {
-    on_duration_timer: DRX_Config_Setup_OnDurationTimer = @as(DRX_Config_Setup_OnDurationTimer, .psf1),
-    drx_inactivity_timer: DRX_Config_Setup_Drx_InactivityTimer = @as(DRX_Config_Setup_Drx_InactivityTimer, .psf1),
-    drx_retransmission_timer: DRX_Config_Setup_Drx_RetransmissionTimer = @as(DRX_Config_Setup_Drx_RetransmissionTimer, .psf1),
+    pub const OnDurationTimerEnum = enum(i64) { psf1 = 0, psf2 = 1, psf3 = 2, psf4 = 3, psf5 = 4, psf6 = 5, psf8 = 6, psf10 = 7, psf20 = 8, psf30 = 9, psf40 = 10, psf50 = 11, psf60 = 12, psf80 = 13, psf100 = 14, psf200 = 15, };
+    pub const Drx_InactivityTimerEnum = enum(i64) { psf1 = 0, psf2 = 1, psf3 = 2, psf4 = 3, psf5 = 4, psf6 = 5, psf8 = 6, psf10 = 7, psf20 = 8, psf30 = 9, psf40 = 10, psf50 = 11, psf60 = 12, psf80 = 13, psf100 = 14, psf200 = 15, psf300 = 16, psf500 = 17, psf750 = 18, psf1280 = 19, psf1920 = 20, psf2560 = 21, psf0_v1020 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
+    pub const Drx_RetransmissionTimerEnum = enum(i64) { psf1 = 0, psf2 = 1, psf4 = 2, psf6 = 3, psf8 = 4, psf16 = 5, psf24 = 6, psf33 = 7, };
+    on_duration_timer: DRX_Config_Setup.OnDurationTimerEnum = .psf1,
+    drx_inactivity_timer: DRX_Config_Setup.Drx_InactivityTimerEnum = .psf1,
+    drx_retransmission_timer: DRX_Config_Setup.Drx_RetransmissionTimerEnum = .psf1,
     long_drx_cycle_start_offset: root.DRX_Config_Setup_LongDRX_CycleStartOffset = .{ .none = {} },
     short_drx: ?root.DRX_Config_Setup_ShortDRX = null,
 
@@ -42,10 +41,18 @@ pub const DRX_Config_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_Config_Setup) runtime.Error
     if (v.short_drx != null) {
         b.setPath("DRX_Config_Setup.shortDRX");
         if (v.short_drx) |*val| {
-            runtime.ignore(val);
             try internal.encode_DRX_Config_Setup_ShortDRX(b, &val.*);
         }
     }
@@ -100,5 +106,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_Config_Setup {
 
 pub fn validateImpl(v: *const DRX_Config_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

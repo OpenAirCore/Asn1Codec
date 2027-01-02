@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // ReferencePoint is a CHOICE type
 pub const ReferencePoint = union(enum) {
     none: void,
-    relative_coordinate_id: *root.CoordinateID,
+    relative_coordinate_id: root.CoordinateID,
     reference_point_coordinate: *root.NG_RANAccessPointPosition,
     reference_point_coordinate_ha: *root.NGRANHighAccuracyAccessPointPosition,
     choice_extension: []root.ReferencePoint_ExtIEs,
@@ -38,52 +38,46 @@ pub const ReferencePoint = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ReferencePointVariantIndex(v: *const ReferencePoint) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .relative_coordinate_id => 0,
-        .reference_point_coordinate => 1,
-        .reference_point_coordinate_ha => 2,
-        .choice_extension => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferencePoint) runtime.Error!void {
     b.setPath("ReferencePoint");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .relative_coordinate_id => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("ReferencePoint.relativeCoordinateID");
-            try internal.encode_CoordinateID(b, &payload.*);
+            try internal.encode_CoordinateID(b, &payload);
             return;
         },
         .reference_point_coordinate => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("ReferencePoint.referencePointCoordinate");
             try internal.encode_NG_RANAccessPointPosition(b, &payload.*);
             return;
         },
         .reference_point_coordinate_ha => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("ReferencePoint.referencePointCoordinateHA");
             try internal.encode_NGRANHighAccuracyAccessPointPosition(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("ReferencePoint.choice-Extension");
             try runtime.encodeList(b, root.ReferencePoint_ExtIEs, payload, 0, -1, false, internal.encode_ReferencePoint_ExtIEs);
@@ -100,24 +94,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReferencePoint {
     switch (idx) {
         0 => {
             b.setPath("ReferencePoint.relativeCoordinateID");
-            var _val: root.CoordinateID = undefined;
-            _val = try internal.decode_CoordinateID(b);
-            const _ptr = try b.create(root.CoordinateID);
-            _ptr.* = _val;
-            return .{ .relative_coordinate_id = _ptr };
+            return .{ .relative_coordinate_id = try internal.decode_CoordinateID(b) };
         },
         1 => {
             b.setPath("ReferencePoint.referencePointCoordinate");
-            var _val: root.NG_RANAccessPointPosition = undefined;
-            _val = try internal.decode_NG_RANAccessPointPosition(b);
+            const _val = try internal.decode_NG_RANAccessPointPosition(b);
             const _ptr = try b.create(root.NG_RANAccessPointPosition);
             _ptr.* = _val;
             return .{ .reference_point_coordinate = _ptr };
         },
         2 => {
             b.setPath("ReferencePoint.referencePointCoordinateHA");
-            var _val: root.NGRANHighAccuracyAccessPointPosition = undefined;
-            _val = try internal.decode_NGRANHighAccuracyAccessPointPosition(b);
+            const _val = try internal.decode_NGRANHighAccuracyAccessPointPosition(b);
             const _ptr = try b.create(root.NGRANHighAccuracyAccessPointPosition);
             _ptr.* = _val;
             return .{ .reference_point_coordinate_ha = _ptr };

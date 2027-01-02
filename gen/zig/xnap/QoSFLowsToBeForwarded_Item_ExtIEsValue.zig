@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // QoSFLowsToBeForwarded_Item_ExtIEsValue is a CHOICE type for QoSFLowsToBeForwarded_Item_ExtIEs values
 pub const QoSFLowsToBeForwarded_Item_ExtIEsValue = union(enum) {
     none: void,
-    ul_forwarding_proposal: *root.ULForwardingProposal,
-    transport_layer_address: *root.TransportLayerAddress,
+    ul_forwarding_proposal: root.ULForwardingProposal,
+    transport_layer_address: root.TransportLayerAddress,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const QoSFLowsToBeForwarded_Item_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,10 +64,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFLowsToBeForwarded_Item_ExtI
     switch (v.*) {
         .none => {},
         .ul_forwarding_proposal => |payload| {
-            try internal.encode_ULForwardingProposal(b, payload);
+            try internal.encode_ULForwardingProposal(b, &payload);
         },
         .transport_layer_address => |payload| {
-            try internal.encode_TransportLayerAddress(b, payload);
+            try internal.encode_TransportLayerAddress(b, &payload);
         },
     }
 }
@@ -71,20 +79,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFLowsToBeForwarded_Item_
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ULForwardingProposal = undefined;
-            val_tmp = try internal.decode_ULForwardingProposal(b);
-            const ptr = try b.create(root.ULForwardingProposal);
-            ptr.* = val_tmp;
-            return .{ .ul_forwarding_proposal = ptr };
+            return .{ .ul_forwarding_proposal = try internal.decode_ULForwardingProposal(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(b);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            return .{ .transport_layer_address = ptr };
+            return .{ .transport_layer_address = try internal.decode_TransportLayerAddress(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -5,20 +5,19 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const OtherConfig_v1700_Ul_GapFR2_PreferenceConfig_r17 = enum(i64) { true = 0, };
-pub const OtherConfig_v1700_MaxBW_PreferenceConfigFR2_2_r17 = enum(i64) { true = 0, };
-pub const OtherConfig_v1700_MaxMIMO_LayerPreferenceConfigFR2_2_r17 = enum(i64) { true = 0, };
-pub const OtherConfig_v1700_MinSchedulingOffsetPreferenceConfigExt_r17 = enum(i64) { true = 0, };
-
 // OtherConfig_v1700 is a SEQUENCE type
 pub const OtherConfig_v1700 = struct {
-    ul_gap_fr2_preference_config_r17: ?OtherConfig_v1700_Ul_GapFR2_PreferenceConfig_r17 = null,
+    pub const Ul_GapFR2_PreferenceConfig_r17Enum = enum(i64) { true = 0, };
+    pub const MaxBW_PreferenceConfigFR2_2_r17Enum = enum(i64) { true = 0, };
+    pub const MaxMIMO_LayerPreferenceConfigFR2_2_r17Enum = enum(i64) { true = 0, };
+    pub const MinSchedulingOffsetPreferenceConfigExt_r17Enum = enum(i64) { true = 0, };
+    ul_gap_fr2_preference_config_r17: ?OtherConfig_v1700.Ul_GapFR2_PreferenceConfig_r17Enum = null,
     musim_gap_assistance_config_r17: ?root.SetupRelease = null,
     musim_leave_assistance_config_r17: ?root.SetupRelease = null,
     success_ho_config_r17: ?root.SetupRelease = null,
-    max_bw_preference_config_fr2_2_r17: ?OtherConfig_v1700_MaxBW_PreferenceConfigFR2_2_r17 = null,
-    max_mimo_layer_preference_config_fr2_2_r17: ?OtherConfig_v1700_MaxMIMO_LayerPreferenceConfigFR2_2_r17 = null,
-    min_scheduling_offset_preference_config_ext_r17: ?OtherConfig_v1700_MinSchedulingOffsetPreferenceConfigExt_r17 = null,
+    max_bw_preference_config_fr2_2_r17: ?OtherConfig_v1700.MaxBW_PreferenceConfigFR2_2_r17Enum = null,
+    max_mimo_layer_preference_config_fr2_2_r17: ?OtherConfig_v1700.MaxMIMO_LayerPreferenceConfigFR2_2_r17Enum = null,
+    min_scheduling_offset_preference_config_ext_r17: ?OtherConfig_v1700.MinSchedulingOffsetPreferenceConfigExt_r17Enum = null,
     rlm_relaxation_reporting_config_r17: ?root.SetupRelease = null,
     bfd_relaxation_reporting_config_r17: ?root.SetupRelease = null,
     scg_deactivation_preference_config_r17: ?root.SetupRelease = null,
@@ -50,10 +49,18 @@ pub const OtherConfig_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -76,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_v1700) runtime.Erro
     if (v.ul_gap_fr2_preference_config_r17 != null) {
         b.setPath("OtherConfig_v1700.ul-GapFR2-PreferenceConfig-r17");
         if (v.ul_gap_fr2_preference_config_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1765: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1765, 1);
         }
@@ -84,28 +90,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_v1700) runtime.Erro
     if (v.musim_gap_assistance_config_r17 != null) {
         b.setPath("OtherConfig_v1700.musim-GapAssistanceConfig-r17");
         if (v.musim_gap_assistance_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.musim_leave_assistance_config_r17 != null) {
         b.setPath("OtherConfig_v1700.musim-LeaveAssistanceConfig-r17");
         if (v.musim_leave_assistance_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.success_ho_config_r17 != null) {
         b.setPath("OtherConfig_v1700.successHO-Config-r17");
         if (v.success_ho_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.max_bw_preference_config_fr2_2_r17 != null) {
         b.setPath("OtherConfig_v1700.maxBW-PreferenceConfigFR2-2-r17");
         if (v.max_bw_preference_config_fr2_2_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1766: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1766, 1);
         }
@@ -113,7 +115,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_v1700) runtime.Erro
     if (v.max_mimo_layer_preference_config_fr2_2_r17 != null) {
         b.setPath("OtherConfig_v1700.maxMIMO-LayerPreferenceConfigFR2-2-r17");
         if (v.max_mimo_layer_preference_config_fr2_2_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1767: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1767, 1);
         }
@@ -121,7 +122,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_v1700) runtime.Erro
     if (v.min_scheduling_offset_preference_config_ext_r17 != null) {
         b.setPath("OtherConfig_v1700.minSchedulingOffsetPreferenceConfigExt-r17");
         if (v.min_scheduling_offset_preference_config_ext_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1768: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1768, 1);
         }
@@ -129,35 +129,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_v1700) runtime.Erro
     if (v.rlm_relaxation_reporting_config_r17 != null) {
         b.setPath("OtherConfig_v1700.rlm-RelaxationReportingConfig-r17");
         if (v.rlm_relaxation_reporting_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.bfd_relaxation_reporting_config_r17 != null) {
         b.setPath("OtherConfig_v1700.bfd-RelaxationReportingConfig-r17");
         if (v.bfd_relaxation_reporting_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.scg_deactivation_preference_config_r17 != null) {
         b.setPath("OtherConfig_v1700.scg-DeactivationPreferenceConfig-r17");
         if (v.scg_deactivation_preference_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.rrm_meas_relaxation_reporting_config_r17 != null) {
         b.setPath("OtherConfig_v1700.rrm-MeasRelaxationReportingConfig-r17");
         if (v.rrm_meas_relaxation_reporting_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.prop_delay_diff_report_config_r17 != null) {
         b.setPath("OtherConfig_v1700.propDelayDiffReportConfig-r17");
         if (v.prop_delay_diff_report_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
@@ -258,5 +253,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherConfig_v1700 {
 
 pub fn validateImpl(v: *const OtherConfig_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

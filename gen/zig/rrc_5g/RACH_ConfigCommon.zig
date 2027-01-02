@@ -5,23 +5,22 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RACH_ConfigCommon_Ra_ContentionResolutionTimer = enum(i64) { sf8 = 0, sf16 = 1, sf24 = 2, sf32 = 3, sf40 = 4, sf48 = 5, sf56 = 6, sf64 = 7, };
-pub const RACH_ConfigCommon_RestrictedSetConfig = enum(i64) { unrestricted_set = 0, restricted_set_type_a = 1, restricted_set_type_b = 2, };
-pub const RACH_ConfigCommon_Msg3_transformPrecoder = enum(i64) { enabled = 0, };
-
 // RACH_ConfigCommon is a SEQUENCE type
 pub const RACH_ConfigCommon = struct {
+    pub const Ra_ContentionResolutionTimerEnum = enum(i64) { sf8 = 0, sf16 = 1, sf24 = 2, sf32 = 3, sf40 = 4, sf48 = 5, sf56 = 6, sf64 = 7, };
+    pub const RestrictedSetConfigEnum = enum(i64) { unrestricted_set = 0, restricted_set_type_a = 1, restricted_set_type_b = 2, };
+    pub const Msg3_transformPrecoderEnum = enum(i64) { enabled = 0, };
     rach_config_generic: root.RACH_ConfigGeneric = .{},
     total_number_of_ra_preambles: ?i64 = null,
     ssb_per_rach_occasion_and_cb_preambles_per_ssb: ?root.RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB = null,
     group_bconfigured: ?root.RACH_ConfigCommon_GroupBconfigured = null,
-    ra_contention_resolution_timer: RACH_ConfigCommon_Ra_ContentionResolutionTimer = @as(RACH_ConfigCommon_Ra_ContentionResolutionTimer, .sf8),
+    ra_contention_resolution_timer: RACH_ConfigCommon.Ra_ContentionResolutionTimerEnum = .sf8,
     rsrp_threshold_ssb: ?root.RSRP_Range = null,
     rsrp_threshold_ssb_sul: ?root.RSRP_Range = null,
     prach_root_sequence_index: root.RACH_ConfigCommon_Prach_RootSequenceIndex = .{ .none = {} },
     msg1_subcarrier_spacing: ?root.SubcarrierSpacing = null,
-    restricted_set_config: RACH_ConfigCommon_RestrictedSetConfig = @as(RACH_ConfigCommon_RestrictedSetConfig, .unrestricted_set),
-    msg3_transform_precoder: ?RACH_ConfigCommon_Msg3_transformPrecoder = null,
+    restricted_set_config: RACH_ConfigCommon.RestrictedSetConfigEnum = .unrestricted_set,
+    msg3_transform_precoder: ?RACH_ConfigCommon.Msg3_transformPrecoderEnum = null,
     ra_prioritization_for_access_identity_r16: ?root.RACH_ConfigCommon_Ra_PrioritizationForAccessIdentity_r16 = null,
     prach_root_sequence_index_r16: ?root.RACH_ConfigCommon_Prach_RootSequenceIndex_r16 = null,
     ra_prioritization_for_slicing_r17: ?root.RA_PrioritizationForSlicing_r17 = null,
@@ -55,10 +54,18 @@ pub const RACH_ConfigCommon = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -84,21 +91,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon) runtime.Erro
     if (v.total_number_of_ra_preambles != null) {
         b.setPath("RACH_ConfigCommon.totalNumberOfRA-Preambles");
         if (v.total_number_of_ra_preambles) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 63);
+            try b.encodeConstrainedInt(val.*, 1, 63);
         }
     }
     if (v.ssb_per_rach_occasion_and_cb_preambles_per_ssb != null) {
         b.setPath("RACH_ConfigCommon.ssb-perRACH-OccasionAndCB-PreamblesPerSSB");
         if (v.ssb_per_rach_occasion_and_cb_preambles_per_ssb) |*val| {
-            runtime.ignore(val);
             try internal.encode_RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB(b, &val.*);
         }
     }
     if (v.group_bconfigured != null) {
         b.setPath("RACH_ConfigCommon.groupBconfigured");
         if (v.group_bconfigured) |*val| {
-            runtime.ignore(val);
             try internal.encode_RACH_ConfigCommon_GroupBconfigured(b, &val.*);
         }
     }
@@ -108,14 +112,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon) runtime.Erro
     if (v.rsrp_threshold_ssb != null) {
         b.setPath("RACH_ConfigCommon.rsrp-ThresholdSSB");
         if (v.rsrp_threshold_ssb) |*val| {
-            runtime.ignore(val);
             try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.rsrp_threshold_ssb_sul != null) {
         b.setPath("RACH_ConfigCommon.rsrp-ThresholdSSB-SUL");
         if (v.rsrp_threshold_ssb_sul) |*val| {
-            runtime.ignore(val);
             try internal.encode_RSRP_Range(b, &val.*);
         }
     }
@@ -124,7 +126,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon) runtime.Erro
     if (v.msg1_subcarrier_spacing != null) {
         b.setPath("RACH_ConfigCommon.msg1-SubcarrierSpacing");
         if (v.msg1_subcarrier_spacing) |*val| {
-            runtime.ignore(val);
             try internal.encode_SubcarrierSpacing(b, &val.*);
         }
     }
@@ -134,7 +135,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon) runtime.Erro
     if (v.msg3_transform_precoder != null) {
         b.setPath("RACH_ConfigCommon.msg3-transformPrecoder");
         if (v.msg3_transform_precoder) |*val| {
-            runtime.ignore(val);
             const _enum_int_531: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_531, 1);
         }
@@ -143,7 +143,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon) runtime.Erro
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -151,8 +153,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon) runtime.Erro
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -166,14 +166,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon) runtime.Erro
             if (v.ra_prioritization_for_access_identity_r16 != null) {
                 group_payload_0.setPath("RACH_ConfigCommon.ra-PrioritizationForAccessIdentity-r16");
                 if (v.ra_prioritization_for_access_identity_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RACH_ConfigCommon_Ra_PrioritizationForAccessIdentity_r16(group_payload_0, &val.*);
                 }
             }
             if (v.prach_root_sequence_index_r16 != null) {
                 group_payload_0.setPath("RACH_ConfigCommon.prach-RootSequenceIndex-r16");
                 if (v.prach_root_sequence_index_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RACH_ConfigCommon_Prach_RootSequenceIndex_r16(group_payload_0, &val.*);
                 }
             }
@@ -195,14 +193,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon) runtime.Erro
             if (v.ra_prioritization_for_slicing_r17 != null) {
                 group_payload_1.setPath("RACH_ConfigCommon.ra-PrioritizationForSlicing-r17");
                 if (v.ra_prioritization_for_slicing_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RA_PrioritizationForSlicing_r17(group_payload_1, &val.*);
                 }
             }
             if (v.feature_combination_preambles_list_r17 != null) {
                 group_payload_1.setPath("RACH_ConfigCommon.featureCombinationPreamblesList-r17");
                 if (v.feature_combination_preambles_list_r17) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_1, root.FeatureCombinationPreambles_r17, val.*, 1, 256, false, internal.encode_FeatureCombinationPreambles_r17);
                 }
             }
@@ -301,7 +297,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -356,5 +352,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon {
 
 pub fn validateImpl(v: *const RACH_ConfigCommon) runtime.Error!void {
     _ = v;
-    return;
 }

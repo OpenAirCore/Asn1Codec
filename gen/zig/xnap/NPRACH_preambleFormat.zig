@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NPRACH_preambleFormat is an ENUMERATED type
 pub const NPRACH_preambleFormat = enum(i64) {
@@ -37,15 +35,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACH_preambleFormat {
         const _raw = std.math.add(i64, 5, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 4);
-    return switch (_raw) {
-        0 => .fmt0,
-        1 => .fmt1,
-        2 => .fmt2,
-        3 => .fmt0a,
-        4 => .fmt1a,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 4));
 }
 
 pub fn validateImpl(v: *const NPRACH_preambleFormat) runtime.Error!void { _ = v; }

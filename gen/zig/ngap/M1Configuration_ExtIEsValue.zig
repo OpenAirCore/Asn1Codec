@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // M1Configuration_ExtIEsValue is a CHOICE type for M1Configuration_ExtIEs values
 pub const M1Configuration_ExtIEsValue = union(enum) {
     none: void,
-    include_beam_measurements_indication: *root.IncludeBeamMeasurementsIndication,
+    include_beam_measurements_indication: root.IncludeBeamMeasurementsIndication,
     beam_measurements_report_configuration: *root.BeamMeasurementsReportConfiguration,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,10 +36,18 @@ pub const M1Configuration_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +64,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const M1Configuration_ExtIEsValue) ru
     switch (v.*) {
         .none => {},
         .include_beam_measurements_indication => |payload| {
-            try internal.encode_IncludeBeamMeasurementsIndication(b, payload);
+            try internal.encode_IncludeBeamMeasurementsIndication(b, &payload);
         },
         .beam_measurements_report_configuration => |payload| {
             try internal.encode_BeamMeasurementsReportConfiguration(b, payload);
@@ -71,19 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!M1Configuration_ExtIEsValue
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IncludeBeamMeasurementsIndication = undefined;
-            val_tmp = try internal.decode_IncludeBeamMeasurementsIndication(b);
-            const ptr = try b.create(root.IncludeBeamMeasurementsIndication);
-            ptr.* = val_tmp;
-            return .{ .include_beam_measurements_indication = ptr };
+            return .{ .include_beam_measurements_indication = try internal.decode_IncludeBeamMeasurementsIndication(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BeamMeasurementsReportConfiguration = undefined;
-            val_tmp = try internal.decode_BeamMeasurementsReportConfiguration(b);
             const ptr = try b.create(root.BeamMeasurementsReportConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BeamMeasurementsReportConfiguration(b);
             return .{ .beam_measurements_report_configuration = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

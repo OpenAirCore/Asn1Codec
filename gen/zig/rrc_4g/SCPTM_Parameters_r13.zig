@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SCPTM_Parameters_r13_Scptm_ParallelReception_r13 = enum(i64) { supported = 0, };
-pub const SCPTM_Parameters_r13_Scptm_SCell_r13 = enum(i64) { supported = 0, };
-pub const SCPTM_Parameters_r13_Scptm_NonServingCell_r13 = enum(i64) { supported = 0, };
-pub const SCPTM_Parameters_r13_Scptm_AsyncDC_r13 = enum(i64) { supported = 0, };
 
 // SCPTM_Parameters_r13 is a SEQUENCE type
 pub const SCPTM_Parameters_r13 = struct {
-    scptm_parallel_reception_r13: ?SCPTM_Parameters_r13_Scptm_ParallelReception_r13 = null,
-    scptm_s_cell_r13: ?SCPTM_Parameters_r13_Scptm_SCell_r13 = null,
-    scptm_non_serving_cell_r13: ?SCPTM_Parameters_r13_Scptm_NonServingCell_r13 = null,
-    scptm_async_dc_r13: ?SCPTM_Parameters_r13_Scptm_AsyncDC_r13 = null,
+    pub const Scptm_ParallelReception_r13Enum = enum(i64) { supported = 0, };
+    pub const Scptm_SCell_r13Enum = enum(i64) { supported = 0, };
+    pub const Scptm_NonServingCell_r13Enum = enum(i64) { supported = 0, };
+    pub const Scptm_AsyncDC_r13Enum = enum(i64) { supported = 0, };
+    scptm_parallel_reception_r13: ?SCPTM_Parameters_r13.Scptm_ParallelReception_r13Enum = null,
+    scptm_s_cell_r13: ?SCPTM_Parameters_r13.Scptm_SCell_r13Enum = null,
+    scptm_non_serving_cell_r13: ?SCPTM_Parameters_r13.Scptm_NonServingCell_r13Enum = null,
+    scptm_async_dc_r13: ?SCPTM_Parameters_r13.Scptm_AsyncDC_r13Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const SCPTM_Parameters_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCPTM_Parameters_r13) runtime.E
     if (v.scptm_parallel_reception_r13 != null) {
         b.setPath("SCPTM_Parameters_r13.scptm-ParallelReception-r13");
         if (v.scptm_parallel_reception_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1127: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1127, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCPTM_Parameters_r13) runtime.E
     if (v.scptm_s_cell_r13 != null) {
         b.setPath("SCPTM_Parameters_r13.scptm-SCell-r13");
         if (v.scptm_s_cell_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1128: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1128, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCPTM_Parameters_r13) runtime.E
     if (v.scptm_non_serving_cell_r13 != null) {
         b.setPath("SCPTM_Parameters_r13.scptm-NonServingCell-r13");
         if (v.scptm_non_serving_cell_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1129: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1129, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCPTM_Parameters_r13) runtime.E
     if (v.scptm_async_dc_r13 != null) {
         b.setPath("SCPTM_Parameters_r13.scptm-AsyncDC-r13");
         if (v.scptm_async_dc_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1130: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1130, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCPTM_Parameters_r13 {
 
 pub fn validateImpl(v: *const SCPTM_Parameters_r13) runtime.Error!void {
     _ = v;
-    return;
 }

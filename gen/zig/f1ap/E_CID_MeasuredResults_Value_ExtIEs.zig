@@ -37,10 +37,18 @@ pub const E_CID_MeasuredResults_Value_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const E_CID_MeasuredResults_Value_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CID_MeasuredResults_Value_ExtIEs) runtime.Error!void {
     b.setPath("E_CID_MeasuredResults_Value_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CID_MeasuredResults_Value_Ext
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NR_TADV(child, payload);
+            try internal.encode_NR_TADV(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CID_MeasuredResults_Value_Ext
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_E_CID_AoA_NR_per_TRP(child, payload);
+            try internal.encode_E_CID_AoA_NR_per_TRP(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CID_MeasuredResults_Value
     var v: E_CID_MeasuredResults_Value_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_NR_TADV => {
             b.setPath("E_CID_MeasuredResults_Value_ExtIEs.value.NR_TADV");
@@ -93,11 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CID_MeasuredResults_Value
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NR_TADV = undefined;
-            val_tmp = try internal.decode_NR_TADV(child);
-            const ptr = try b.create(root.NR_TADV);
-            ptr.* = val_tmp;
-            v.value = .{ .nr_tadv = ptr };
+            v.value = .{ .nr_tadv = try internal.decode_NR_TADV(child) };
         },
         root.ProtocolIEID_id_E_CID_AoA_NR_per_TRP => {
             b.setPath("E_CID_MeasuredResults_Value_ExtIEs.value.E_CID_AoA_NR_per_TRP");
@@ -105,11 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CID_MeasuredResults_Value
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.E_CID_AoA_NR_per_TRP = undefined;
-            val_tmp = try internal.decode_E_CID_AoA_NR_per_TRP(child);
-            const ptr = try b.create(root.E_CID_AoA_NR_per_TRP);
-            ptr.* = val_tmp;
-            v.value = .{ .e_cid_ao_a_nr_per_trp = ptr };
+            v.value = .{ .e_cid_ao_a_nr_per_trp = try internal.decode_E_CID_AoA_NR_per_TRP(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -123,7 +123,7 @@ pub fn validateImpl(v: *const E_CID_MeasuredResults_Value_ExtIEs) runtime.Error!
         root.ProtocolIEID_id_NR_TADV => {
             switch (v.value) {
                 .nr_tadv => |payload| {
-                    internal.validate_NR_TADV(payload) catch return error.ConstraintViolation;
+                    internal.validate_NR_TADV(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -133,7 +133,7 @@ pub fn validateImpl(v: *const E_CID_MeasuredResults_Value_ExtIEs) runtime.Error!
         root.ProtocolIEID_id_E_CID_AoA_NR_per_TRP => {
             switch (v.value) {
                 .e_cid_ao_a_nr_per_trp => |payload| {
-                    internal.validate_E_CID_AoA_NR_per_TRP(payload) catch return error.ConstraintViolation;
+                    internal.validate_E_CID_AoA_NR_per_TRP(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // DelayCritical is an ENUMERATED type
 pub const DelayCritical = enum(i64) {
@@ -34,12 +32,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DelayCritical {
         const _raw = std.math.add(i64, 2, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 1);
-    return switch (_raw) {
-        0 => .delay_critical,
-        1 => .non_delay_critical,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 1));
 }
 
 pub fn validateImpl(v: *const DelayCritical) runtime.Error!void { _ = v; }

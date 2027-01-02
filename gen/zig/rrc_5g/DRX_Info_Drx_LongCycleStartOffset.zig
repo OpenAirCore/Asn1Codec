@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // DRX_Info_Drx_LongCycleStartOffset is a CHOICE type
 pub const DRX_Info_Drx_LongCycleStartOffset = union(enum) {
@@ -54,183 +53,145 @@ pub const DRX_Info_Drx_LongCycleStartOffset = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn DRX_Info_Drx_LongCycleStartOffsetVariantIndex(v: *const DRX_Info_Drx_LongCycleStartOffset) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ms10 => 0,
-        .ms20 => 1,
-        .ms32 => 2,
-        .ms40 => 3,
-        .ms60 => 4,
-        .ms64 => 5,
-        .ms70 => 6,
-        .ms80 => 7,
-        .ms128 => 8,
-        .ms160 => 9,
-        .ms256 => 10,
-        .ms320 => 11,
-        .ms512 => 12,
-        .ms640 => 13,
-        .ms1024 => 14,
-        .ms1280 => 15,
-        .ms2048 => 16,
-        .ms2560 => 17,
-        .ms5120 => 18,
-        .ms10240 => 19,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_Info_Drx_LongCycleStartOffset) runtime.Error!void {
     b.setPath("DRX_Info_Drx_LongCycleStartOffset");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ms10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms10");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 9);
+            try b.encodeConstrainedInt(payload, 0, 9);
             return;
         },
         .ms20 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms20");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try b.encodeConstrainedInt(payload, 0, 19);
             return;
         },
         .ms32 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms32");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 31);
+            try b.encodeConstrainedInt(payload, 0, 31);
             return;
         },
         .ms40 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms40");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try b.encodeConstrainedInt(payload, 0, 39);
             return;
         },
         .ms60 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms60");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 59);
+            try b.encodeConstrainedInt(payload, 0, 59);
             return;
         },
         .ms64 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms64");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 63);
+            try b.encodeConstrainedInt(payload, 0, 63);
             return;
         },
         .ms70 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms70");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 69);
+            try b.encodeConstrainedInt(payload, 0, 69);
             return;
         },
         .ms80 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms80");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try b.encodeConstrainedInt(payload, 0, 79);
             return;
         },
         .ms128 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms128");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 127);
+            try b.encodeConstrainedInt(payload, 0, 127);
             return;
         },
         .ms160 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(9, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms160");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try b.encodeConstrainedInt(payload, 0, 159);
             return;
         },
         .ms256 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(10, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms256");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 255);
+            try b.encodeConstrainedInt(payload, 0, 255);
             return;
         },
         .ms320 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(11, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms320");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 319);
+            try b.encodeConstrainedInt(payload, 0, 319);
             return;
         },
         .ms512 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(12, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms512");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 511);
+            try b.encodeConstrainedInt(payload, 0, 511);
             return;
         },
         .ms640 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(13, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms640");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
         .ms1024 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(14, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms1024");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1023);
+            try b.encodeConstrainedInt(payload, 0, 1023);
             return;
         },
         .ms1280 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(15, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms1280");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1279);
+            try b.encodeConstrainedInt(payload, 0, 1279);
             return;
         },
         .ms2048 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(16, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms2048");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 2047);
+            try b.encodeConstrainedInt(payload, 0, 2047);
             return;
         },
         .ms2560 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(17, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms2560");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 2559);
+            try b.encodeConstrainedInt(payload, 0, 2559);
             return;
         },
         .ms5120 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(18, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms5120");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 5119);
+            try b.encodeConstrainedInt(payload, 0, 5119);
             return;
         },
         .ms10240 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(19, 20);
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms10240");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 10239);
+            try b.encodeConstrainedInt(payload, 0, 10239);
             return;
         },
     }
@@ -244,123 +205,83 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_Info_Drx_LongCycleStart
     switch (idx) {
         0 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms10");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 9);
-            return .{ .ms10 = _val };
+            return .{ .ms10 = try b.decodeConstrainedInt(0, 9) };
         },
         1 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms20");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 19);
-            return .{ .ms20 = _val };
+            return .{ .ms20 = try b.decodeConstrainedInt(0, 19) };
         },
         2 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms32");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 31);
-            return .{ .ms32 = _val };
+            return .{ .ms32 = try b.decodeConstrainedInt(0, 31) };
         },
         3 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms40");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 39);
-            return .{ .ms40 = _val };
+            return .{ .ms40 = try b.decodeConstrainedInt(0, 39) };
         },
         4 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms60");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 59);
-            return .{ .ms60 = _val };
+            return .{ .ms60 = try b.decodeConstrainedInt(0, 59) };
         },
         5 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms64");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 63);
-            return .{ .ms64 = _val };
+            return .{ .ms64 = try b.decodeConstrainedInt(0, 63) };
         },
         6 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms70");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 69);
-            return .{ .ms70 = _val };
+            return .{ .ms70 = try b.decodeConstrainedInt(0, 69) };
         },
         7 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms80");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 79);
-            return .{ .ms80 = _val };
+            return .{ .ms80 = try b.decodeConstrainedInt(0, 79) };
         },
         8 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms128");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 127);
-            return .{ .ms128 = _val };
+            return .{ .ms128 = try b.decodeConstrainedInt(0, 127) };
         },
         9 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms160");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 159);
-            return .{ .ms160 = _val };
+            return .{ .ms160 = try b.decodeConstrainedInt(0, 159) };
         },
         10 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms256");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 255);
-            return .{ .ms256 = _val };
+            return .{ .ms256 = try b.decodeConstrainedInt(0, 255) };
         },
         11 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms320");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 319);
-            return .{ .ms320 = _val };
+            return .{ .ms320 = try b.decodeConstrainedInt(0, 319) };
         },
         12 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms512");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 511);
-            return .{ .ms512 = _val };
+            return .{ .ms512 = try b.decodeConstrainedInt(0, 511) };
         },
         13 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms640");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .ms640 = _val };
+            return .{ .ms640 = try b.decodeConstrainedInt(0, 639) };
         },
         14 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms1024");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1023);
-            return .{ .ms1024 = _val };
+            return .{ .ms1024 = try b.decodeConstrainedInt(0, 1023) };
         },
         15 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms1280");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1279);
-            return .{ .ms1280 = _val };
+            return .{ .ms1280 = try b.decodeConstrainedInt(0, 1279) };
         },
         16 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms2048");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 2047);
-            return .{ .ms2048 = _val };
+            return .{ .ms2048 = try b.decodeConstrainedInt(0, 2047) };
         },
         17 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms2560");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 2559);
-            return .{ .ms2560 = _val };
+            return .{ .ms2560 = try b.decodeConstrainedInt(0, 2559) };
         },
         18 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms5120");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 5119);
-            return .{ .ms5120 = _val };
+            return .{ .ms5120 = try b.decodeConstrainedInt(0, 5119) };
         },
         19 => {
             b.setPath("DRX_Info_Drx_LongCycleStartOffset.ms10240");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 10239);
-            return .{ .ms10240 = _val };
+            return .{ .ms10240 = try b.decodeConstrainedInt(0, 10239) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -9,8 +9,8 @@ const internal = @import("_internal.zig");
 pub const PositioningActivationResponseIEsValue = union(enum) {
     none: void,
     criticality_diagnostics: *root.CriticalityDiagnostics,
-    system_frame_number: *root.SystemFrameNumber,
-    slot_number: *root.SlotNumber,
+    system_frame_number: root.SystemFrameNumber,
+    slot_number: root.SlotNumber,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const PositioningActivationResponseIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,10 +69,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningActivationResponseIE
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .system_frame_number => |payload| {
-            try internal.encode_SystemFrameNumber(b, payload);
+            try internal.encode_SystemFrameNumber(b, &payload);
         },
         .slot_number => |payload| {
-            try internal.encode_SlotNumber(b, payload);
+            try internal.encode_SlotNumber(b, &payload);
         },
     }
 }
@@ -76,28 +84,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningActivationRespon
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SystemFrameNumber = undefined;
-            val_tmp = try internal.decode_SystemFrameNumber(b);
-            const ptr = try b.create(root.SystemFrameNumber);
-            ptr.* = val_tmp;
-            return .{ .system_frame_number = ptr };
+            return .{ .system_frame_number = try internal.decode_SystemFrameNumber(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SlotNumber = undefined;
-            val_tmp = try internal.decode_SlotNumber(b);
-            const ptr = try b.create(root.SlotNumber);
-            ptr.* = val_tmp;
-            return .{ .slot_number = ptr };
+            return .{ .slot_number = try internal.decode_SlotNumber(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -42,23 +42,22 @@ pub const IDC_SubframePattern_r11 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn IDC_SubframePattern_r11VariantIndex(v: *const IDC_SubframePattern_r11) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .subframe_pattern_fdd_r11 => 0,
-        .subframe_pattern_tdd_r11 => 1,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IDC_SubframePattern_r11) runtime.Error!void {
     b.setPath("IDC_SubframePattern_r11");
@@ -71,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IDC_SubframePattern_r11) runtim
             return;
         },
         .subframe_pattern_fdd_r11 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("IDC_SubframePattern_r11.subframePatternFDD-r11");
@@ -79,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IDC_SubframePattern_r11) runtim
             return;
         },
         .subframe_pattern_tdd_r11 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("IDC_SubframePattern_r11.subframePatternTDD-r11");
@@ -103,14 +100,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IDC_SubframePattern_r11 {
     switch (idx) {
         0 => {
             b.setPath("IDC_SubframePattern_r11.subframePatternFDD-r11");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .subframe_pattern_fdd_r11 = _val };
+            return .{ .subframe_pattern_fdd_r11 = try b.decodeBitString(4, 4) };
         },
         1 => {
             b.setPath("IDC_SubframePattern_r11.subframePatternTDD-r11");
-            var _val: root.IDC_SubframePattern_r11_SubframePatternTDD_r11 = undefined;
-            _val = try internal.decode_IDC_SubframePattern_r11_SubframePatternTDD_r11(b);
+            const _val = try internal.decode_IDC_SubframePattern_r11_SubframePatternTDD_r11(b);
             const _ptr = try b.create(root.IDC_SubframePattern_r11_SubframePatternTDD_r11);
             _ptr.* = _val;
             return .{ .subframe_pattern_tdd_r11 = _ptr };

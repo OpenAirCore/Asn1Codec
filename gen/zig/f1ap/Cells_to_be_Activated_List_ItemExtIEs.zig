@@ -37,10 +37,18 @@ pub const Cells_to_be_Activated_List_ItemExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const Cells_to_be_Activated_List_ItemExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_to_be_Activated_List_ItemExtIEs) runtime.Error!void {
     b.setPath("Cells_to_be_Activated_List_ItemExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_to_be_Activated_List_Item
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AvailablePLMNList(child, payload);
+            try internal.encode_AvailablePLMNList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_to_be_Activated_List_Item
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ExtendedAvailablePLMN_List(child, payload);
+            try internal.encode_ExtendedAvailablePLMN_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_to_be_Activated_List_Item
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AvailableSNPN_ID_List(child, payload);
+            try internal.encode_AvailableSNPN_ID_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_to_be_Activated_List_Item
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MBS_Broadcast_NeighbourCellList(child, payload);
+            try internal.encode_MBS_Broadcast_NeighbourCellList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_to_be_Activated_List_Item
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SSBs_toBeActivated_List(child, payload);
+            try internal.encode_SSBs_toBeActivated_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -130,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_to_be_Activated_List_
     var v: Cells_to_be_Activated_List_ItemExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_gNB_CUSystemInformation => {
             b.setPath("Cells_to_be_Activated_List_ItemExtIEs.extension.GNB_CUSystemInformation");
@@ -138,10 +146,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_to_be_Activated_List_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CUSystemInformation = undefined;
-            val_tmp = try internal.decode_GNB_CUSystemInformation(child);
             const ptr = try b.create(root.GNB_CUSystemInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CUSystemInformation(child);
             v.extension = .{ .gnb_cu_system_information = ptr };
         },
         root.ProtocolIEID_id_AvailablePLMNList => {
@@ -150,11 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_to_be_Activated_List_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AvailablePLMNList = undefined;
-            val_tmp = try internal.decode_AvailablePLMNList(child);
-            const ptr = try b.create(root.AvailablePLMNList);
-            ptr.* = val_tmp;
-            v.extension = .{ .available_plmn_list = ptr };
+            v.extension = .{ .available_plmn_list = try internal.decode_AvailablePLMNList(child) };
         },
         root.ProtocolIEID_id_ExtendedAvailablePLMN_List => {
             b.setPath("Cells_to_be_Activated_List_ItemExtIEs.extension.ExtendedAvailablePLMN_List");
@@ -162,11 +164,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_to_be_Activated_List_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ExtendedAvailablePLMN_List = undefined;
-            val_tmp = try internal.decode_ExtendedAvailablePLMN_List(child);
-            const ptr = try b.create(root.ExtendedAvailablePLMN_List);
-            ptr.* = val_tmp;
-            v.extension = .{ .extended_available_plmn_list = ptr };
+            v.extension = .{ .extended_available_plmn_list = try internal.decode_ExtendedAvailablePLMN_List(child) };
         },
         root.ProtocolIEID_id_IAB_Info_IAB_donor_CU => {
             b.setPath("Cells_to_be_Activated_List_ItemExtIEs.extension.IAB_Info_IAB_donor_CU");
@@ -174,10 +172,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_to_be_Activated_List_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.IAB_Info_IAB_donor_CU = undefined;
-            val_tmp = try internal.decode_IAB_Info_IAB_donor_CU(child);
             const ptr = try b.create(root.IAB_Info_IAB_donor_CU);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IAB_Info_IAB_donor_CU(child);
             v.extension = .{ .iab_info_iab_donor_cu = ptr };
         },
         root.ProtocolIEID_id_AvailableSNPN_ID_List => {
@@ -186,11 +182,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_to_be_Activated_List_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AvailableSNPN_ID_List = undefined;
-            val_tmp = try internal.decode_AvailableSNPN_ID_List(child);
-            const ptr = try b.create(root.AvailableSNPN_ID_List);
-            ptr.* = val_tmp;
-            v.extension = .{ .available_snpn_id_list = ptr };
+            v.extension = .{ .available_snpn_id_list = try internal.decode_AvailableSNPN_ID_List(child) };
         },
         root.ProtocolIEID_id_MBS_Broadcast_NeighbourCellList => {
             b.setPath("Cells_to_be_Activated_List_ItemExtIEs.extension.MBS_Broadcast_NeighbourCellList");
@@ -198,11 +190,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_to_be_Activated_List_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_Broadcast_NeighbourCellList = undefined;
-            val_tmp = try internal.decode_MBS_Broadcast_NeighbourCellList(child);
-            const ptr = try b.create(root.MBS_Broadcast_NeighbourCellList);
-            ptr.* = val_tmp;
-            v.extension = .{ .mbs_broadcast_neighbour_cell_list = ptr };
+            v.extension = .{ .mbs_broadcast_neighbour_cell_list = try internal.decode_MBS_Broadcast_NeighbourCellList(child) };
         },
         root.ProtocolIEID_id_SSBs_withinTheCell_tobe_Activated_List => {
             b.setPath("Cells_to_be_Activated_List_ItemExtIEs.extension.SSBs_toBeActivated_List");
@@ -210,11 +198,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_to_be_Activated_List_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SSBs_toBeActivated_List = undefined;
-            val_tmp = try internal.decode_SSBs_toBeActivated_List(child);
-            const ptr = try b.create(root.SSBs_toBeActivated_List);
-            ptr.* = val_tmp;
-            v.extension = .{ .ss_bs_to_be_activated_list = ptr };
+            v.extension = .{ .ss_bs_to_be_activated_list = try internal.decode_SSBs_toBeActivated_List(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -238,7 +222,7 @@ pub fn validateImpl(v: *const Cells_to_be_Activated_List_ItemExtIEs) runtime.Err
         root.ProtocolIEID_id_AvailablePLMNList => {
             switch (v.extension) {
                 .available_plmn_list => |payload| {
-                    internal.validate_AvailablePLMNList(payload) catch return error.ConstraintViolation;
+                    internal.validate_AvailablePLMNList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -248,7 +232,7 @@ pub fn validateImpl(v: *const Cells_to_be_Activated_List_ItemExtIEs) runtime.Err
         root.ProtocolIEID_id_ExtendedAvailablePLMN_List => {
             switch (v.extension) {
                 .extended_available_plmn_list => |payload| {
-                    internal.validate_ExtendedAvailablePLMN_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_ExtendedAvailablePLMN_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -268,7 +252,7 @@ pub fn validateImpl(v: *const Cells_to_be_Activated_List_ItemExtIEs) runtime.Err
         root.ProtocolIEID_id_AvailableSNPN_ID_List => {
             switch (v.extension) {
                 .available_snpn_id_list => |payload| {
-                    internal.validate_AvailableSNPN_ID_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_AvailableSNPN_ID_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -278,7 +262,7 @@ pub fn validateImpl(v: *const Cells_to_be_Activated_List_ItemExtIEs) runtime.Err
         root.ProtocolIEID_id_MBS_Broadcast_NeighbourCellList => {
             switch (v.extension) {
                 .mbs_broadcast_neighbour_cell_list => |payload| {
-                    internal.validate_MBS_Broadcast_NeighbourCellList(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBS_Broadcast_NeighbourCellList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -288,7 +272,7 @@ pub fn validateImpl(v: *const Cells_to_be_Activated_List_ItemExtIEs) runtime.Err
         root.ProtocolIEID_id_SSBs_withinTheCell_tobe_Activated_List => {
             switch (v.extension) {
                 .ss_bs_to_be_activated_list => |payload| {
-                    internal.validate_SSBs_toBeActivated_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_SSBs_toBeActivated_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

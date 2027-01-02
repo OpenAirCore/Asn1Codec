@@ -37,10 +37,18 @@ pub const PortIndexFor8Ranks_PortIndex4 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,28 +63,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PortIndexFor8Ranks_PortIndex4) 
     if (v.rank1_4 != null) {
         b.setPath("PortIndexFor8Ranks_PortIndex4.rank1-4");
         if (v.rank1_4) |*val| {
-            runtime.ignore(val);
             try internal.encode_PortIndex4(b, &val.*);
         }
     }
     if (v.rank2_4 != null) {
         b.setPath("PortIndexFor8Ranks_PortIndex4.rank2-4");
         if (v.rank2_4) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PortIndex4, val.*, 2, 2, false, internal.encode_PortIndex4);
         }
     }
     if (v.rank3_4 != null) {
         b.setPath("PortIndexFor8Ranks_PortIndex4.rank3-4");
         if (v.rank3_4) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PortIndex4, val.*, 3, 3, false, internal.encode_PortIndex4);
         }
     }
     if (v.rank4_4 != null) {
         b.setPath("PortIndexFor8Ranks_PortIndex4.rank4-4");
         if (v.rank4_4) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PortIndex4, val.*, 4, 4, false, internal.encode_PortIndex4);
         }
     }
@@ -121,5 +125,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PortIndexFor8Ranks_PortInde
 
 pub fn validateImpl(v: *const PortIndexFor8Ranks_PortIndex4) runtime.Error!void {
     _ = v;
-    return;
 }

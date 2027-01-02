@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SL_HoppingConfigComm_r12_NumSubbands_r12 = enum(i64) { ns1 = 0, ns2 = 1, ns4 = 2, };
 
 // SL_HoppingConfigComm_r12 is a SEQUENCE type
 pub const SL_HoppingConfigComm_r12 = struct {
+    pub const NumSubbands_r12Enum = enum(i64) { ns1 = 0, ns2 = 1, ns4 = 2, };
     hopping_parameter_r12: i64 = 0,
-    num_subbands_r12: SL_HoppingConfigComm_r12_NumSubbands_r12 = @as(SL_HoppingConfigComm_r12_NumSubbands_r12, .ns1),
+    num_subbands_r12: SL_HoppingConfigComm_r12.NumSubbands_r12Enum = .ns1,
     rb_offset_r12: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +36,18 @@ pub const SL_HoppingConfigComm_r12 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,12 +56,12 @@ pub const SL_HoppingConfigComm_r12 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_HoppingConfigComm_r12) runtime.Error!void {
     b.setPath("SL_HoppingConfigComm_r12");
     b.setPath("SL_HoppingConfigComm_r12.hoppingParameter-r12");
-    try b.encodeConstrainedInt(@as(i64, v.hopping_parameter_r12), 0, 504);
+    try b.encodeConstrainedInt(v.hopping_parameter_r12, 0, 504);
     b.setPath("SL_HoppingConfigComm_r12.numSubbands-r12");
     const _enum_int_1288: i64 = @intFromEnum(v.num_subbands_r12);
     try b.encodeEnumerated(_enum_int_1288, 3);
     b.setPath("SL_HoppingConfigComm_r12.rb-Offset-r12");
-    try b.encodeConstrainedInt(@as(i64, v.rb_offset_r12), 0, 110);
+    try b.encodeConstrainedInt(v.rb_offset_r12, 0, 110);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_HoppingConfigComm_r12 {
@@ -75,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_HoppingConfigComm_r12 {
 
 pub fn validateImpl(v: *const SL_HoppingConfigComm_r12) runtime.Error!void {
     _ = v;
-    return;
 }

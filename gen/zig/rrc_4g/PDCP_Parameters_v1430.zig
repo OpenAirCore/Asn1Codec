@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PDCP_Parameters_v1430_MaxNumberROHC_ContextSessions_r14 = enum(i64) { cs2 = 0, cs4 = 1, cs8 = 2, cs12 = 3, cs16 = 4, cs24 = 5, cs32 = 6, cs48 = 7, cs64 = 8, cs128 = 9, cs256 = 10, cs512 = 11, cs1024 = 12, cs16384 = 13, spare2 = 14, spare1 = 15, };
-
 // PDCP_Parameters_v1430 is a SEQUENCE type
 pub const PDCP_Parameters_v1430 = struct {
+    pub const MaxNumberROHC_ContextSessions_r14Enum = enum(i64) { cs2 = 0, cs4 = 1, cs8 = 2, cs12 = 3, cs16 = 4, cs24 = 5, cs32 = 6, cs48 = 7, cs64 = 8, cs128 = 9, cs256 = 10, cs512 = 11, cs1024 = 12, cs16384 = 13, spare2 = 14, spare1 = 15, };
     supported_uplink_only_rohc_profiles_r14: root.PDCP_Parameters_v1430_SupportedUplinkOnlyROHC_Profiles_r14 = .{},
-    max_number_rohc_context_sessions_r14: PDCP_Parameters_v1430_MaxNumberROHC_ContextSessions_r14 = @as(PDCP_Parameters_v1430_MaxNumberROHC_ContextSessions_r14, .cs16),
+    max_number_rohc_context_sessions_r14: PDCP_Parameters_v1430.MaxNumberROHC_ContextSessions_r14Enum = @as(PDCP_Parameters_v1430.MaxNumberROHC_ContextSessions_r14Enum, .cs16),
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const PDCP_Parameters_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,10 +55,10 @@ pub const PDCP_Parameters_v1430 = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Parameters_v1430) runtime.Error!void {
     b.setPath("PDCP_Parameters_v1430");
-    try b.encodeBoolean(v.max_number_rohc_context_sessions_r14 != @as(PDCP_Parameters_v1430_MaxNumberROHC_ContextSessions_r14, .cs16));
+    try b.encodeBoolean(v.max_number_rohc_context_sessions_r14 != @as(PDCP_Parameters_v1430.MaxNumberROHC_ContextSessions_r14Enum, .cs16));
     b.setPath("PDCP_Parameters_v1430.supportedUplinkOnlyROHC-Profiles-r14");
     try internal.encode_PDCP_Parameters_v1430_SupportedUplinkOnlyROHC_Profiles_r14(b, &v.supported_uplink_only_rohc_profiles_r14);
-    if (v.max_number_rohc_context_sessions_r14 != @as(PDCP_Parameters_v1430_MaxNumberROHC_ContextSessions_r14, .cs16)) {
+    if (v.max_number_rohc_context_sessions_r14 != @as(PDCP_Parameters_v1430.MaxNumberROHC_ContextSessions_r14Enum, .cs16)) {
         b.setPath("PDCP_Parameters_v1430.maxNumberROHC-ContextSessions-r14");
         const _enum_int_741: i64 = @intFromEnum(v.max_number_rohc_context_sessions_r14);
         try b.encodeEnumerated(_enum_int_741, 16);
@@ -70,7 +77,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Parameters_v1430 {
         b.setPath("PDCP_Parameters_v1430.maxNumberROHC-ContextSessions-r14");
         v.max_number_rohc_context_sessions_r14 = @enumFromInt(try b.decodeEnumerated(16));
     } else {
-        v.max_number_rohc_context_sessions_r14 = @as(PDCP_Parameters_v1430_MaxNumberROHC_ContextSessions_r14, .cs16);
+        v.max_number_rohc_context_sessions_r14 = @as(PDCP_Parameters_v1430.MaxNumberROHC_ContextSessions_r14Enum, .cs16);
     }
     return v;
 }
@@ -78,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Parameters_v1430 {
 
 pub fn validateImpl(v: *const PDCP_Parameters_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

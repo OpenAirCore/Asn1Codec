@@ -3,23 +3,21 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const FeatureSetUplink_v1630_OffsetSRS_CB_PUSCH_Ant_Switch_fr1_r16 = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_v1630_OffsetSRS_CB_PUSCH_PDCCH_MonitorSingleOcc_fr1_r16 = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_v1630_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithoutGap_fr1_r16 = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_v1630_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithGap_fr1_r16 = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_v1630_Dummy = enum(i64) { supported = 0, };
-pub const FeatureSetUplink_v1630_PartialCancellationPUCCH_PUSCH_PRACH_TX_r16 = enum(i64) { supported = 0, };
 
 // FeatureSetUplink_v1630 is a SEQUENCE type
 pub const FeatureSetUplink_v1630 = struct {
-    offset_srs_cb_pusch_ant_switch_fr1_r16: ?FeatureSetUplink_v1630_OffsetSRS_CB_PUSCH_Ant_Switch_fr1_r16 = null,
-    offset_srs_cb_pusch_pdcch_monitor_single_occ_fr1_r16: ?FeatureSetUplink_v1630_OffsetSRS_CB_PUSCH_PDCCH_MonitorSingleOcc_fr1_r16 = null,
-    offset_srs_cb_pusch_pdcch_monitor_any_occ_without_gap_fr1_r16: ?FeatureSetUplink_v1630_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithoutGap_fr1_r16 = null,
-    offset_srs_cb_pusch_pdcch_monitor_any_occ_with_gap_fr1_r16: ?FeatureSetUplink_v1630_OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithGap_fr1_r16 = null,
-    dummy: ?FeatureSetUplink_v1630_Dummy = null,
-    partial_cancellation_pucch_pusch_prach_tx_r16: ?FeatureSetUplink_v1630_PartialCancellationPUCCH_PUSCH_PRACH_TX_r16 = null,
+    pub const OffsetSRS_CB_PUSCH_Ant_Switch_fr1_r16Enum = enum(i64) { supported = 0, };
+    pub const OffsetSRS_CB_PUSCH_PDCCH_MonitorSingleOcc_fr1_r16Enum = enum(i64) { supported = 0, };
+    pub const OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithoutGap_fr1_r16Enum = enum(i64) { supported = 0, };
+    pub const OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithGap_fr1_r16Enum = enum(i64) { supported = 0, };
+    pub const DummyEnum = enum(i64) { supported = 0, };
+    pub const PartialCancellationPUCCH_PUSCH_PRACH_TX_r16Enum = enum(i64) { supported = 0, };
+    offset_srs_cb_pusch_ant_switch_fr1_r16: ?FeatureSetUplink_v1630.OffsetSRS_CB_PUSCH_Ant_Switch_fr1_r16Enum = null,
+    offset_srs_cb_pusch_pdcch_monitor_single_occ_fr1_r16: ?FeatureSetUplink_v1630.OffsetSRS_CB_PUSCH_PDCCH_MonitorSingleOcc_fr1_r16Enum = null,
+    offset_srs_cb_pusch_pdcch_monitor_any_occ_without_gap_fr1_r16: ?FeatureSetUplink_v1630.OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithoutGap_fr1_r16Enum = null,
+    offset_srs_cb_pusch_pdcch_monitor_any_occ_with_gap_fr1_r16: ?FeatureSetUplink_v1630.OffsetSRS_CB_PUSCH_PDCCH_MonitorAnyOccWithGap_fr1_r16Enum = null,
+    dummy: ?FeatureSetUplink_v1630.DummyEnum = null,
+    partial_cancellation_pucch_pusch_prach_tx_r16: ?FeatureSetUplink_v1630.PartialCancellationPUCCH_PUSCH_PRACH_TX_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -46,10 +44,18 @@ pub const FeatureSetUplink_v1630 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1630) runtime
     if (v.offset_srs_cb_pusch_ant_switch_fr1_r16 != null) {
         b.setPath("FeatureSetUplink_v1630.offsetSRS-CB-PUSCH-Ant-Switch-fr1-r16");
         if (v.offset_srs_cb_pusch_ant_switch_fr1_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_912: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_912, 1);
         }
@@ -74,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1630) runtime
     if (v.offset_srs_cb_pusch_pdcch_monitor_single_occ_fr1_r16 != null) {
         b.setPath("FeatureSetUplink_v1630.offsetSRS-CB-PUSCH-PDCCH-MonitorSingleOcc-fr1-r16");
         if (v.offset_srs_cb_pusch_pdcch_monitor_single_occ_fr1_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_913: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_913, 1);
         }
@@ -82,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1630) runtime
     if (v.offset_srs_cb_pusch_pdcch_monitor_any_occ_without_gap_fr1_r16 != null) {
         b.setPath("FeatureSetUplink_v1630.offsetSRS-CB-PUSCH-PDCCH-MonitorAnyOccWithoutGap-fr1-r16");
         if (v.offset_srs_cb_pusch_pdcch_monitor_any_occ_without_gap_fr1_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_914: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_914, 1);
         }
@@ -90,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1630) runtime
     if (v.offset_srs_cb_pusch_pdcch_monitor_any_occ_with_gap_fr1_r16 != null) {
         b.setPath("FeatureSetUplink_v1630.offsetSRS-CB-PUSCH-PDCCH-MonitorAnyOccWithGap-fr1-r16");
         if (v.offset_srs_cb_pusch_pdcch_monitor_any_occ_with_gap_fr1_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_915: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_915, 1);
         }
@@ -98,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1630) runtime
     if (v.dummy != null) {
         b.setPath("FeatureSetUplink_v1630.dummy");
         if (v.dummy) |*val| {
-            runtime.ignore(val);
             const _enum_int_916: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_916, 1);
         }
@@ -106,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1630) runtime
     if (v.partial_cancellation_pucch_pusch_prach_tx_r16 != null) {
         b.setPath("FeatureSetUplink_v1630.partialCancellationPUCCH-PUSCH-PRACH-TX-r16");
         if (v.partial_cancellation_pucch_pusch_prach_tx_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_917: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_917, 1);
         }
@@ -166,5 +166,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_v1630 {
 
 pub fn validateImpl(v: *const FeatureSetUplink_v1630) runtime.Error!void {
     _ = v;
-    return;
 }

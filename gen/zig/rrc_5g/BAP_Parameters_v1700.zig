@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const BAP_Parameters_v1700_BapHeaderRewriting_Rerouting_r17 = enum(i64) { supported = 0, };
-pub const BAP_Parameters_v1700_BapHeaderRewriting_Routing_r17 = enum(i64) { supported = 0, };
 
 // BAP_Parameters_v1700 is a SEQUENCE type
 pub const BAP_Parameters_v1700 = struct {
-    bap_header_rewriting_rerouting_r17: ?BAP_Parameters_v1700_BapHeaderRewriting_Rerouting_r17 = null,
-    bap_header_rewriting_routing_r17: ?BAP_Parameters_v1700_BapHeaderRewriting_Routing_r17 = null,
+    pub const BapHeaderRewriting_Rerouting_r17Enum = enum(i64) { supported = 0, };
+    pub const BapHeaderRewriting_Routing_r17Enum = enum(i64) { supported = 0, };
+    bap_header_rewriting_rerouting_r17: ?BAP_Parameters_v1700.BapHeaderRewriting_Rerouting_r17Enum = null,
+    bap_header_rewriting_routing_r17: ?BAP_Parameters_v1700.BapHeaderRewriting_Routing_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const BAP_Parameters_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAP_Parameters_v1700) runtime.E
     if (v.bap_header_rewriting_rerouting_r17 != null) {
         b.setPath("BAP_Parameters_v1700.bapHeaderRewriting-Rerouting-r17");
         if (v.bap_header_rewriting_rerouting_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1700: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1700, 1);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAP_Parameters_v1700) runtime.E
     if (v.bap_header_rewriting_routing_r17 != null) {
         b.setPath("BAP_Parameters_v1700.bapHeaderRewriting-Routing-r17");
         if (v.bap_header_rewriting_routing_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1701: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1701, 1);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAP_Parameters_v1700 {
 
 pub fn validateImpl(v: *const BAP_Parameters_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

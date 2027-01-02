@@ -11,7 +11,7 @@ pub const MobilityChangeRequest_IEsValue = union(enum) {
     global_ng_ran_cell_id: *root.GlobalNG_RANCell_ID,
     mobility_parameters_information: *root.MobilityParametersInformation,
     cause: *root.Cause,
-    ssb_offsets_list: *root.SSBOffsets_List,
+    ssb_offsets_list: root.SSBOffsets_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +38,18 @@ pub const MobilityChangeRequest_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,7 +77,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityChangeRequest_IEsValue)
             try internal.encode_Cause(b, payload);
         },
         .ssb_offsets_list => |payload| {
-            try internal.encode_SSBOffsets_List(b, payload);
+            try internal.encode_SSBOffsets_List(b, &payload);
         },
     }
 }
@@ -81,36 +89,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityChangeRequest_IEsVa
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GlobalNG_RANCell_ID = undefined;
-            val_tmp = try internal.decode_GlobalNG_RANCell_ID(b);
             const ptr = try b.create(root.GlobalNG_RANCell_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalNG_RANCell_ID(b);
             return .{ .global_ng_ran_cell_id = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MobilityParametersInformation = undefined;
-            val_tmp = try internal.decode_MobilityParametersInformation(b);
             const ptr = try b.create(root.MobilityParametersInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MobilityParametersInformation(b);
             return .{ .mobility_parameters_information = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(b);
             return .{ .cause = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SSBOffsets_List = undefined;
-            val_tmp = try internal.decode_SSBOffsets_List(b);
-            const ptr = try b.create(root.SSBOffsets_List);
-            ptr.* = val_tmp;
-            return .{ .ssb_offsets_list = ptr };
+            return .{ .ssb_offsets_list = try internal.decode_SSBOffsets_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

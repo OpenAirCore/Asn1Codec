@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PDSCH_Config_Prb_BundlingTypeDCI_1_2_r16_DynamicBundling_r16_BundleSizeSet1_r16 = enum(i64) { n4 = 0, wideband = 1, n2_wideband = 2, n4_wideband = 3, };
-pub const PDSCH_Config_Prb_BundlingTypeDCI_1_2_r16_DynamicBundling_r16_BundleSizeSet2_r16 = enum(i64) { n4 = 0, wideband = 1, };
 
 // PDSCH_Config_Prb_BundlingTypeDCI_1_2_r16_DynamicBundling_r16 is a SEQUENCE type
 pub const PDSCH_Config_Prb_BundlingTypeDCI_1_2_r16_DynamicBundling_r16 = struct {
-    bundle_size_set1_r16: ?PDSCH_Config_Prb_BundlingTypeDCI_1_2_r16_DynamicBundling_r16_BundleSizeSet1_r16 = null,
-    bundle_size_set2_r16: ?PDSCH_Config_Prb_BundlingTypeDCI_1_2_r16_DynamicBundling_r16_BundleSizeSet2_r16 = null,
+    pub const BundleSizeSet1_r16Enum = enum(i64) { n4 = 0, wideband = 1, n2_wideband = 2, n4_wideband = 3, };
+    pub const BundleSizeSet2_r16Enum = enum(i64) { n4 = 0, wideband = 1, };
+    bundle_size_set1_r16: ?PDSCH_Config_Prb_BundlingTypeDCI_1_2_r16_DynamicBundling_r16.BundleSizeSet1_r16Enum = null,
+    bundle_size_set2_r16: ?PDSCH_Config_Prb_BundlingTypeDCI_1_2_r16_DynamicBundling_r16.BundleSizeSet2_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const PDSCH_Config_Prb_BundlingTypeDCI_1_2_r16_DynamicBundling_r16 = struct 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_Config_Prb_BundlingTypeDC
     if (v.bundle_size_set1_r16 != null) {
         b.setPath("PDSCH_Config_Prb_BundlingTypeDCI_1_2_r16_DynamicBundling_r16.bundleSizeSet1-r16");
         if (v.bundle_size_set1_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2376: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2376, 4);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_Config_Prb_BundlingTypeDC
     if (v.bundle_size_set2_r16 != null) {
         b.setPath("PDSCH_Config_Prb_BundlingTypeDCI_1_2_r16_DynamicBundling_r16.bundleSizeSet2-r16");
         if (v.bundle_size_set2_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2377: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2377, 2);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDSCH_Config_Prb_BundlingTy
 
 pub fn validateImpl(v: *const PDSCH_Config_Prb_BundlingTypeDCI_1_2_r16_DynamicBundling_r16) runtime.Error!void {
     _ = v;
-    return;
 }

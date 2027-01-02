@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const ReleasePreferenceConfig_r16_ReleasePreferenceProhibitTimer_r16 = enum(i64) { s0 = 0, s0dot5 = 1, s1 = 2, s2 = 3, s3 = 4, s4 = 5, s5 = 6, s6 = 7, s7 = 8, s8 = 9, s9 = 10, s10 = 11, s20 = 12, s30 = 13, infinity = 14, spare1 = 15, };
-pub const ReleasePreferenceConfig_r16_ConnectedReporting = enum(i64) { true = 0, };
 
 // ReleasePreferenceConfig_r16 is a SEQUENCE type
 pub const ReleasePreferenceConfig_r16 = struct {
-    release_preference_prohibit_timer_r16: ReleasePreferenceConfig_r16_ReleasePreferenceProhibitTimer_r16 = @as(ReleasePreferenceConfig_r16_ReleasePreferenceProhibitTimer_r16, .s0),
-    connected_reporting: ?ReleasePreferenceConfig_r16_ConnectedReporting = null,
+    pub const ReleasePreferenceProhibitTimer_r16Enum = enum(i64) { s0 = 0, s0dot5 = 1, s1 = 2, s2 = 3, s3 = 4, s4 = 5, s5 = 6, s6 = 7, s7 = 8, s8 = 9, s9 = 10, s10 = 11, s20 = 12, s30 = 13, infinity = 14, spare1 = 15, };
+    pub const ConnectedReportingEnum = enum(i64) { true = 0, };
+    release_preference_prohibit_timer_r16: ReleasePreferenceConfig_r16.ReleasePreferenceProhibitTimer_r16Enum = .s0,
+    connected_reporting: ?ReleasePreferenceConfig_r16.ConnectedReportingEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const ReleasePreferenceConfig_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReleasePreferenceConfig_r16) ru
     if (v.connected_reporting != null) {
         b.setPath("ReleasePreferenceConfig_r16.connectedReporting");
         if (v.connected_reporting) |*val| {
-            runtime.ignore(val);
             const _enum_int_1782: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1782, 1);
         }
@@ -83,5 +88,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReleasePreferenceConfig_r16
 
 pub fn validateImpl(v: *const ReleasePreferenceConfig_r16) runtime.Error!void {
     _ = v;
-    return;
 }

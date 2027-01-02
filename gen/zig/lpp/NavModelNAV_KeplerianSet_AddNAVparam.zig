@@ -37,10 +37,18 @@ pub const NavModelNAV_KeplerianSet_AddNAVparam = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,13 +57,13 @@ pub const NavModelNAV_KeplerianSet_AddNAVparam = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NavModelNAV_KeplerianSet_AddNAVparam) runtime.Error!void {
     b.setPath("NavModelNAV_KeplerianSet_AddNAVparam");
     b.setPath("NavModelNAV_KeplerianSet_AddNAVparam.ephemCodeOnL2");
-    try b.encodeConstrainedInt(@as(i64, v.ephem_code_on_l2), 0, 3);
+    try b.encodeConstrainedInt(v.ephem_code_on_l2, 0, 3);
     b.setPath("NavModelNAV_KeplerianSet_AddNAVparam.ephemL2Pflag");
-    try b.encodeConstrainedInt(@as(i64, v.ephem_l2_pflag), 0, 1);
+    try b.encodeConstrainedInt(v.ephem_l2_pflag, 0, 1);
     b.setPath("NavModelNAV_KeplerianSet_AddNAVparam.ephemSF1Rsvd");
     try internal.encode_NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd(b, &v.ephem_sf1_rsvd);
     b.setPath("NavModelNAV_KeplerianSet_AddNAVparam.ephemAODA");
-    try b.encodeConstrainedInt(@as(i64, v.ephem_aoda), 0, 31);
+    try b.encodeConstrainedInt(v.ephem_aoda, 0, 31);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NavModelNAV_KeplerianSet_AddNAVparam {
@@ -77,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NavModelNAV_KeplerianSet_Ad
 
 pub fn validateImpl(v: *const NavModelNAV_KeplerianSet_AddNAVparam) runtime.Error!void {
     _ = v;
-    return;
 }

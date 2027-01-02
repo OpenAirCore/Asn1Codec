@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const IntraFreqCellReselectionInfo_NB_v1430_PowerClass14dBm_Offset_r14 = enum(i64) { db_6 = 0, db_3 = 1, db3 = 2, db6 = 3, db9 = 4, db12 = 5, };
-pub const IntraFreqCellReselectionInfo_NB_v1430_Ce_AuthorisationOffset_r14 = enum(i64) { db5 = 0, db10 = 1, db15 = 2, db20 = 3, db25 = 4, db30 = 5, db35 = 6, };
 
 // IntraFreqCellReselectionInfo_NB_v1430 is a SEQUENCE type
 pub const IntraFreqCellReselectionInfo_NB_v1430 = struct {
-    power_class14d_bm_offset_r14: ?IntraFreqCellReselectionInfo_NB_v1430_PowerClass14dBm_Offset_r14 = null,
-    ce_authorisation_offset_r14: ?IntraFreqCellReselectionInfo_NB_v1430_Ce_AuthorisationOffset_r14 = null,
+    pub const PowerClass14dBm_Offset_r14Enum = enum(i64) { db_6 = 0, db_3 = 1, db3 = 2, db6 = 3, db9 = 4, db12 = 5, };
+    pub const Ce_AuthorisationOffset_r14Enum = enum(i64) { db5 = 0, db10 = 1, db15 = 2, db20 = 3, db25 = 4, db30 = 5, db35 = 6, };
+    power_class14d_bm_offset_r14: ?IntraFreqCellReselectionInfo_NB_v1430.PowerClass14dBm_Offset_r14Enum = null,
+    ce_authorisation_offset_r14: ?IntraFreqCellReselectionInfo_NB_v1430.Ce_AuthorisationOffset_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const IntraFreqCellReselectionInfo_NB_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IntraFreqCellReselectionInfo_NB
     if (v.power_class14d_bm_offset_r14 != null) {
         b.setPath("IntraFreqCellReselectionInfo_NB_v1430.powerClass14dBm-Offset-r14");
         if (v.power_class14d_bm_offset_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1386: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1386, 6);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IntraFreqCellReselectionInfo_NB
     if (v.ce_authorisation_offset_r14 != null) {
         b.setPath("IntraFreqCellReselectionInfo_NB_v1430.ce-AuthorisationOffset-r14");
         if (v.ce_authorisation_offset_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1387: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1387, 7);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntraFreqCellReselectionInf
 
 pub fn validateImpl(v: *const IntraFreqCellReselectionInfo_NB_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

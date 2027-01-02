@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FeatureSetDownlinkPerCC_v1620_SupportFDM_SchemeB_r16 = enum(i64) { supported = 0, };
-
 // FeatureSetDownlinkPerCC_v1620 is a SEQUENCE type
 pub const FeatureSetDownlinkPerCC_v1620 = struct {
+    pub const SupportFDM_SchemeB_r16Enum = enum(i64) { supported = 0, };
     multi_dci_multi_trp_r16: ?root.MultiDCI_MultiTRP_r16 = null,
-    support_fdm_scheme_b_r16: ?FeatureSetDownlinkPerCC_v1620_SupportFDM_SchemeB_r16 = null,
+    support_fdm_scheme_b_r16: ?FeatureSetDownlinkPerCC_v1620.SupportFDM_SchemeB_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const FeatureSetDownlinkPerCC_v1620 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,14 +60,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlinkPerCC_v1620) 
     if (v.multi_dci_multi_trp_r16 != null) {
         b.setPath("FeatureSetDownlinkPerCC_v1620.multiDCI-MultiTRP-r16");
         if (v.multi_dci_multi_trp_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_MultiDCI_MultiTRP_r16(b, &val.*);
         }
     }
     if (v.support_fdm_scheme_b_r16 != null) {
         b.setPath("FeatureSetDownlinkPerCC_v1620.supportFDM-SchemeB-r16");
         if (v.support_fdm_scheme_b_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_868: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_868, 1);
         }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDownlinkPerCC_v16
 
 pub fn validateImpl(v: *const FeatureSetDownlinkPerCC_v1620) runtime.Error!void {
     _ = v;
-    return;
 }

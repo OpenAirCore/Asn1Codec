@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NR_Paging_Time_Window is an ENUMERATED type
 pub const NR_Paging_Time_Window = enum(i64) {
@@ -64,26 +62,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Paging_Time_Window {
         const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 15);
-    return switch (_raw) {
-        0 => .s1,
-        1 => .s2,
-        2 => .s3,
-        3 => .s4,
-        4 => .s5,
-        5 => .s6,
-        6 => .s7,
-        7 => .s8,
-        8 => .s9,
-        9 => .s10,
-        10 => .s11,
-        11 => .s12,
-        12 => .s13,
-        13 => .s14,
-        14 => .s15,
-        15 => .s16,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 15));
 }
 
 pub fn validateImpl(v: *const NR_Paging_Time_Window) runtime.Error!void { _ = v; }

@@ -37,10 +37,18 @@ pub const CUtoDURRCInformation_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const CUtoDURRCInformation_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
     b.setPath("CUtoDURRCInformation_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_HandoverPreparationInformation(child, payload);
+            try internal.encode_HandoverPreparationInformation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CellGroupConfig(child, payload);
+            try internal.encode_CellGroupConfig(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasurementTimingConfiguration(child, payload);
+            try internal.encode_MeasurementTimingConfiguration(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UEAssistanceInformation(child, payload);
+            try internal.encode_UEAssistanceInformation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CG_Config(child, payload);
+            try internal.encode_CG_Config(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UEAssistanceInformationEUTRA(child, payload);
+            try internal.encode_UEAssistanceInformationEUTRA(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_LocationMeasurementInformation(child, payload);
+            try internal.encode_LocationMeasurementInformation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MUSIM_GapConfig(child, payload);
+            try internal.encode_MUSIM_GapConfig(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +142,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SDT_MAC_PHY_CG_Config(child, payload);
+            try internal.encode_SDT_MAC_PHY_CG_Config(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MBSInterestIndication(child, payload);
+            try internal.encode_MBSInterestIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -152,7 +160,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NeedForGapsInfoNR(child, payload);
+            try internal.encode_NeedForGapsInfoNR(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NeedForGapNCSGInfoNR(child, payload);
+            try internal.encode_NeedForGapNCSGInfoNR(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -170,7 +178,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NeedForGapNCSGInfoEUTRA(child, payload);
+            try internal.encode_NeedForGapNCSGInfoEUTRA(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -179,7 +187,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ConfigRestrictInfoDAPS(child, payload);
+            try internal.encode_ConfigRestrictInfoDAPS(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -188,7 +196,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Preconfigured_measurement_GAP_Request(child, payload);
+            try internal.encode_Preconfigured_measurement_GAP_Request(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -197,7 +205,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NeedForInterruptionInfoNR(child, payload);
+            try internal.encode_NeedForInterruptionInfoNR(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -206,7 +214,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MusimCapabilityRestrictionIndication(child, payload);
+            try internal.encode_MusimCapabilityRestrictionIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -215,7 +223,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUtoDURRCInformation_ExtIEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MusimCandidateBandList(child, payload);
+            try internal.encode_MusimCandidateBandList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -229,7 +237,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
     var v: CUtoDURRCInformation_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_HandoverPreparationInformation => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.HandoverPreparationInformation");
@@ -237,11 +245,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.HandoverPreparationInformation = undefined;
-            val_tmp = try internal.decode_HandoverPreparationInformation(child);
-            const ptr = try b.create(root.HandoverPreparationInformation);
-            ptr.* = val_tmp;
-            v.extension = .{ .handover_preparation_information = ptr };
+            v.extension = .{ .handover_preparation_information = try internal.decode_HandoverPreparationInformation(child) };
         },
         root.ProtocolIEID_id_CellGroupConfig => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.CellGroupConfig");
@@ -249,11 +253,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CellGroupConfig = undefined;
-            val_tmp = try internal.decode_CellGroupConfig(child);
-            const ptr = try b.create(root.CellGroupConfig);
-            ptr.* = val_tmp;
-            v.extension = .{ .cell_group_config = ptr };
+            v.extension = .{ .cell_group_config = try internal.decode_CellGroupConfig(child) };
         },
         root.ProtocolIEID_id_MeasurementTimingConfiguration => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.MeasurementTimingConfiguration");
@@ -261,11 +261,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MeasurementTimingConfiguration = undefined;
-            val_tmp = try internal.decode_MeasurementTimingConfiguration(child);
-            const ptr = try b.create(root.MeasurementTimingConfiguration);
-            ptr.* = val_tmp;
-            v.extension = .{ .measurement_timing_configuration = ptr };
+            v.extension = .{ .measurement_timing_configuration = try internal.decode_MeasurementTimingConfiguration(child) };
         },
         root.ProtocolIEID_id_UEAssistanceInformation => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.UEAssistanceInformation");
@@ -273,11 +269,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEAssistanceInformation = undefined;
-            val_tmp = try internal.decode_UEAssistanceInformation(child);
-            const ptr = try b.create(root.UEAssistanceInformation);
-            ptr.* = val_tmp;
-            v.extension = .{ .ue_assistance_information = ptr };
+            v.extension = .{ .ue_assistance_information = try internal.decode_UEAssistanceInformation(child) };
         },
         root.ProtocolIEID_id_CG_Config => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.CG_Config");
@@ -285,11 +277,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CG_Config = undefined;
-            val_tmp = try internal.decode_CG_Config(child);
-            const ptr = try b.create(root.CG_Config);
-            ptr.* = val_tmp;
-            v.extension = .{ .cg_config = ptr };
+            v.extension = .{ .cg_config = try internal.decode_CG_Config(child) };
         },
         root.ProtocolIEID_id_UEAssistanceInformationEUTRA => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.UEAssistanceInformationEUTRA");
@@ -297,11 +285,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEAssistanceInformationEUTRA = undefined;
-            val_tmp = try internal.decode_UEAssistanceInformationEUTRA(child);
-            const ptr = try b.create(root.UEAssistanceInformationEUTRA);
-            ptr.* = val_tmp;
-            v.extension = .{ .ue_assistance_information_eutra = ptr };
+            v.extension = .{ .ue_assistance_information_eutra = try internal.decode_UEAssistanceInformationEUTRA(child) };
         },
         root.ProtocolIEID_id_LocationMeasurementInformation => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.LocationMeasurementInformation");
@@ -309,11 +293,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LocationMeasurementInformation = undefined;
-            val_tmp = try internal.decode_LocationMeasurementInformation(child);
-            const ptr = try b.create(root.LocationMeasurementInformation);
-            ptr.* = val_tmp;
-            v.extension = .{ .location_measurement_information = ptr };
+            v.extension = .{ .location_measurement_information = try internal.decode_LocationMeasurementInformation(child) };
         },
         root.ProtocolIEID_id_MUSIM_GapConfig => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.MUSIM_GapConfig");
@@ -321,11 +301,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MUSIM_GapConfig = undefined;
-            val_tmp = try internal.decode_MUSIM_GapConfig(child);
-            const ptr = try b.create(root.MUSIM_GapConfig);
-            ptr.* = val_tmp;
-            v.extension = .{ .musim_gap_config = ptr };
+            v.extension = .{ .musim_gap_config = try internal.decode_MUSIM_GapConfig(child) };
         },
         root.ProtocolIEID_id_SDT_MAC_PHY_CG_Config => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.SDT_MAC_PHY_CG_Config");
@@ -333,11 +309,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SDT_MAC_PHY_CG_Config = undefined;
-            val_tmp = try internal.decode_SDT_MAC_PHY_CG_Config(child);
-            const ptr = try b.create(root.SDT_MAC_PHY_CG_Config);
-            ptr.* = val_tmp;
-            v.extension = .{ .sdt_mac_phy_cg_config = ptr };
+            v.extension = .{ .sdt_mac_phy_cg_config = try internal.decode_SDT_MAC_PHY_CG_Config(child) };
         },
         root.ProtocolIEID_id_MBSInterestIndication => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.MBSInterestIndication");
@@ -345,11 +317,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBSInterestIndication = undefined;
-            val_tmp = try internal.decode_MBSInterestIndication(child);
-            const ptr = try b.create(root.MBSInterestIndication);
-            ptr.* = val_tmp;
-            v.extension = .{ .mbs_interest_indication = ptr };
+            v.extension = .{ .mbs_interest_indication = try internal.decode_MBSInterestIndication(child) };
         },
         root.ProtocolIEID_id_NeedForGapsInfoNR => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.NeedForGapsInfoNR");
@@ -357,11 +325,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NeedForGapsInfoNR = undefined;
-            val_tmp = try internal.decode_NeedForGapsInfoNR(child);
-            const ptr = try b.create(root.NeedForGapsInfoNR);
-            ptr.* = val_tmp;
-            v.extension = .{ .need_for_gaps_info_nr = ptr };
+            v.extension = .{ .need_for_gaps_info_nr = try internal.decode_NeedForGapsInfoNR(child) };
         },
         root.ProtocolIEID_id_NeedForGapNCSGInfoNR => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.NeedForGapNCSGInfoNR");
@@ -369,11 +333,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NeedForGapNCSGInfoNR = undefined;
-            val_tmp = try internal.decode_NeedForGapNCSGInfoNR(child);
-            const ptr = try b.create(root.NeedForGapNCSGInfoNR);
-            ptr.* = val_tmp;
-            v.extension = .{ .need_for_gap_ncsg_info_nr = ptr };
+            v.extension = .{ .need_for_gap_ncsg_info_nr = try internal.decode_NeedForGapNCSGInfoNR(child) };
         },
         root.ProtocolIEID_id_NeedForGapNCSGInfoEUTRA => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.NeedForGapNCSGInfoEUTRA");
@@ -381,11 +341,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NeedForGapNCSGInfoEUTRA = undefined;
-            val_tmp = try internal.decode_NeedForGapNCSGInfoEUTRA(child);
-            const ptr = try b.create(root.NeedForGapNCSGInfoEUTRA);
-            ptr.* = val_tmp;
-            v.extension = .{ .need_for_gap_ncsg_info_eutra = ptr };
+            v.extension = .{ .need_for_gap_ncsg_info_eutra = try internal.decode_NeedForGapNCSGInfoEUTRA(child) };
         },
         root.ProtocolIEID_id_ConfigRestrictInfoDAPS => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.ConfigRestrictInfoDAPS");
@@ -393,11 +349,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ConfigRestrictInfoDAPS = undefined;
-            val_tmp = try internal.decode_ConfigRestrictInfoDAPS(child);
-            const ptr = try b.create(root.ConfigRestrictInfoDAPS);
-            ptr.* = val_tmp;
-            v.extension = .{ .config_restrict_info_daps = ptr };
+            v.extension = .{ .config_restrict_info_daps = try internal.decode_ConfigRestrictInfoDAPS(child) };
         },
         root.ProtocolIEID_id_Preconfigured_measurement_GAP_Request => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.Preconfigured_measurement_GAP_Request");
@@ -405,11 +357,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Preconfigured_measurement_GAP_Request = undefined;
-            val_tmp = try internal.decode_Preconfigured_measurement_GAP_Request(child);
-            const ptr = try b.create(root.Preconfigured_measurement_GAP_Request);
-            ptr.* = val_tmp;
-            v.extension = .{ .preconfigured_measurement_gap_request = ptr };
+            v.extension = .{ .preconfigured_measurement_gap_request = try internal.decode_Preconfigured_measurement_GAP_Request(child) };
         },
         root.ProtocolIEID_id_NeedForInterruptionInfoNR => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.NeedForInterruptionInfoNR");
@@ -417,11 +365,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NeedForInterruptionInfoNR = undefined;
-            val_tmp = try internal.decode_NeedForInterruptionInfoNR(child);
-            const ptr = try b.create(root.NeedForInterruptionInfoNR);
-            ptr.* = val_tmp;
-            v.extension = .{ .need_for_interruption_info_nr = ptr };
+            v.extension = .{ .need_for_interruption_info_nr = try internal.decode_NeedForInterruptionInfoNR(child) };
         },
         root.ProtocolIEID_id_MusimCapabilityRestrictionIndication => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.MusimCapabilityRestrictionIndication");
@@ -429,11 +373,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MusimCapabilityRestrictionIndication = undefined;
-            val_tmp = try internal.decode_MusimCapabilityRestrictionIndication(child);
-            const ptr = try b.create(root.MusimCapabilityRestrictionIndication);
-            ptr.* = val_tmp;
-            v.extension = .{ .musim_capability_restriction_indication = ptr };
+            v.extension = .{ .musim_capability_restriction_indication = try internal.decode_MusimCapabilityRestrictionIndication(child) };
         },
         root.ProtocolIEID_id_MusimCandidateBandList => {
             b.setPath("CUtoDURRCInformation_ExtIEs.extension.MusimCandidateBandList");
@@ -441,11 +381,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUtoDURRCInformation_ExtIEs
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MusimCandidateBandList = undefined;
-            val_tmp = try internal.decode_MusimCandidateBandList(child);
-            const ptr = try b.create(root.MusimCandidateBandList);
-            ptr.* = val_tmp;
-            v.extension = .{ .musim_candidate_band_list = ptr };
+            v.extension = .{ .musim_candidate_band_list = try internal.decode_MusimCandidateBandList(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -459,7 +395,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_HandoverPreparationInformation => {
             switch (v.extension) {
                 .handover_preparation_information => |payload| {
-                    internal.validate_HandoverPreparationInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_HandoverPreparationInformation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -469,7 +405,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_CellGroupConfig => {
             switch (v.extension) {
                 .cell_group_config => |payload| {
-                    internal.validate_CellGroupConfig(payload) catch return error.ConstraintViolation;
+                    internal.validate_CellGroupConfig(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -479,7 +415,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_MeasurementTimingConfiguration => {
             switch (v.extension) {
                 .measurement_timing_configuration => |payload| {
-                    internal.validate_MeasurementTimingConfiguration(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasurementTimingConfiguration(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -489,7 +425,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_UEAssistanceInformation => {
             switch (v.extension) {
                 .ue_assistance_information => |payload| {
-                    internal.validate_UEAssistanceInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_UEAssistanceInformation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -499,7 +435,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_CG_Config => {
             switch (v.extension) {
                 .cg_config => |payload| {
-                    internal.validate_CG_Config(payload) catch return error.ConstraintViolation;
+                    internal.validate_CG_Config(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -509,7 +445,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_UEAssistanceInformationEUTRA => {
             switch (v.extension) {
                 .ue_assistance_information_eutra => |payload| {
-                    internal.validate_UEAssistanceInformationEUTRA(payload) catch return error.ConstraintViolation;
+                    internal.validate_UEAssistanceInformationEUTRA(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -519,7 +455,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_LocationMeasurementInformation => {
             switch (v.extension) {
                 .location_measurement_information => |payload| {
-                    internal.validate_LocationMeasurementInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_LocationMeasurementInformation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -529,7 +465,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_MUSIM_GapConfig => {
             switch (v.extension) {
                 .musim_gap_config => |payload| {
-                    internal.validate_MUSIM_GapConfig(payload) catch return error.ConstraintViolation;
+                    internal.validate_MUSIM_GapConfig(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -539,7 +475,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_SDT_MAC_PHY_CG_Config => {
             switch (v.extension) {
                 .sdt_mac_phy_cg_config => |payload| {
-                    internal.validate_SDT_MAC_PHY_CG_Config(payload) catch return error.ConstraintViolation;
+                    internal.validate_SDT_MAC_PHY_CG_Config(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -549,7 +485,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_MBSInterestIndication => {
             switch (v.extension) {
                 .mbs_interest_indication => |payload| {
-                    internal.validate_MBSInterestIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBSInterestIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -559,7 +495,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_NeedForGapsInfoNR => {
             switch (v.extension) {
                 .need_for_gaps_info_nr => |payload| {
-                    internal.validate_NeedForGapsInfoNR(payload) catch return error.ConstraintViolation;
+                    internal.validate_NeedForGapsInfoNR(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -569,7 +505,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_NeedForGapNCSGInfoNR => {
             switch (v.extension) {
                 .need_for_gap_ncsg_info_nr => |payload| {
-                    internal.validate_NeedForGapNCSGInfoNR(payload) catch return error.ConstraintViolation;
+                    internal.validate_NeedForGapNCSGInfoNR(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -579,7 +515,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_NeedForGapNCSGInfoEUTRA => {
             switch (v.extension) {
                 .need_for_gap_ncsg_info_eutra => |payload| {
-                    internal.validate_NeedForGapNCSGInfoEUTRA(payload) catch return error.ConstraintViolation;
+                    internal.validate_NeedForGapNCSGInfoEUTRA(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -589,7 +525,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_ConfigRestrictInfoDAPS => {
             switch (v.extension) {
                 .config_restrict_info_daps => |payload| {
-                    internal.validate_ConfigRestrictInfoDAPS(payload) catch return error.ConstraintViolation;
+                    internal.validate_ConfigRestrictInfoDAPS(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -599,7 +535,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_Preconfigured_measurement_GAP_Request => {
             switch (v.extension) {
                 .preconfigured_measurement_gap_request => |payload| {
-                    internal.validate_Preconfigured_measurement_GAP_Request(payload) catch return error.ConstraintViolation;
+                    internal.validate_Preconfigured_measurement_GAP_Request(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -609,7 +545,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_NeedForInterruptionInfoNR => {
             switch (v.extension) {
                 .need_for_interruption_info_nr => |payload| {
-                    internal.validate_NeedForInterruptionInfoNR(payload) catch return error.ConstraintViolation;
+                    internal.validate_NeedForInterruptionInfoNR(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -619,7 +555,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_MusimCapabilityRestrictionIndication => {
             switch (v.extension) {
                 .musim_capability_restriction_indication => |payload| {
-                    internal.validate_MusimCapabilityRestrictionIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_MusimCapabilityRestrictionIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -629,7 +565,7 @@ pub fn validateImpl(v: *const CUtoDURRCInformation_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_MusimCandidateBandList => {
             switch (v.extension) {
                 .musim_candidate_band_list => |payload| {
-                    internal.validate_MusimCandidateBandList(payload) catch return error.ConstraintViolation;
+                    internal.validate_MusimCandidateBandList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

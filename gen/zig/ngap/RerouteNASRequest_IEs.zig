@@ -37,10 +37,18 @@ pub const RerouteNASRequest_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const RerouteNASRequest_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RerouteNASRequest_IEs) runtime.Error!void {
     b.setPath("RerouteNASRequest_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RerouteNASRequest_IEs) runtime.
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RAN_UE_NGAP_ID(child, payload);
+            try internal.encode_RAN_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RerouteNASRequest_IEs) runtime.
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AMF_UE_NGAP_ID(child, payload);
+            try internal.encode_AMF_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +93,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RerouteNASRequest_IEs) runtime.
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AMFSetID(child, payload);
+            try internal.encode_AMFSetID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -94,7 +102,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RerouteNASRequest_IEs) runtime.
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AllowedNSSAI(child, payload);
+            try internal.encode_AllowedNSSAI(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -117,7 +125,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RerouteNASRequest_IEs {
     var v: RerouteNASRequest_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             b.setPath("RerouteNASRequest_IEs.value.RAN_UE_NGAP_ID");
@@ -125,11 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RerouteNASRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(child);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .ran_ue_ngap_id = ptr };
+            v.value = .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             b.setPath("RerouteNASRequest_IEs.value.AMF_UE_NGAP_ID");
@@ -137,11 +141,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RerouteNASRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(child);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .amf_ue_ngap_id = ptr };
+            v.value = .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_NGAP_Message => {
             b.setPath("RerouteNASRequest_IEs.value.OctetString");
@@ -154,11 +154,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RerouteNASRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMFSetID = undefined;
-            val_tmp = try internal.decode_AMFSetID(child);
-            const ptr = try b.create(root.AMFSetID);
-            ptr.* = val_tmp;
-            v.value = .{ .amf_set_id = ptr };
+            v.value = .{ .amf_set_id = try internal.decode_AMFSetID(child) };
         },
         root.ProtocolIEID_id_AllowedNSSAI => {
             b.setPath("RerouteNASRequest_IEs.value.AllowedNSSAI");
@@ -166,11 +162,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RerouteNASRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AllowedNSSAI = undefined;
-            val_tmp = try internal.decode_AllowedNSSAI(child);
-            const ptr = try b.create(root.AllowedNSSAI);
-            ptr.* = val_tmp;
-            v.value = .{ .allowed_nssai = ptr };
+            v.value = .{ .allowed_nssai = try internal.decode_AllowedNSSAI(child) };
         },
         root.ProtocolIEID_id_SourceToTarget_AMFInformationReroute => {
             b.setPath("RerouteNASRequest_IEs.value.SourceToTarget_AMFInformationReroute");
@@ -178,10 +170,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RerouteNASRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SourceToTarget_AMFInformationReroute = undefined;
-            val_tmp = try internal.decode_SourceToTarget_AMFInformationReroute(child);
             const ptr = try b.create(root.SourceToTarget_AMFInformationReroute);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SourceToTarget_AMFInformationReroute(child);
             v.value = .{ .source_to_target_amf_information_reroute = ptr };
         },
         else => {
@@ -196,7 +186,7 @@ pub fn validateImpl(v: *const RerouteNASRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             switch (v.value) {
                 .ran_ue_ngap_id => |payload| {
-                    internal.validate_RAN_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAN_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -206,7 +196,7 @@ pub fn validateImpl(v: *const RerouteNASRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             switch (v.value) {
                 .amf_ue_ngap_id => |payload| {
-                    internal.validate_AMF_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_AMF_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -224,7 +214,7 @@ pub fn validateImpl(v: *const RerouteNASRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_AMFSetID => {
             switch (v.value) {
                 .amf_set_id => |payload| {
-                    internal.validate_AMFSetID(payload) catch return error.ConstraintViolation;
+                    internal.validate_AMFSetID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -234,7 +224,7 @@ pub fn validateImpl(v: *const RerouteNASRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_AllowedNSSAI => {
             switch (v.value) {
                 .allowed_nssai => |payload| {
-                    internal.validate_AllowedNSSAI(payload) catch return error.ConstraintViolation;
+                    internal.validate_AllowedNSSAI(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

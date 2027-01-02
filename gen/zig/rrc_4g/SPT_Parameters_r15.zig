@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SPT_Parameters_r15 is a SEQUENCE type
 pub const SPT_Parameters_r15 = struct {
@@ -35,10 +34,18 @@ pub const SPT_Parameters_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,15 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPT_Parameters_r15) runtime.Err
     if (v.frame_structure_type_spt_r15 != null) {
         b.setPath("SPT_Parameters_r15.frameStructureType-SPT-r15");
         if (v.frame_structure_type_spt_r15) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 3, 3, 3);
         }
     }
     if (v.max_number_c_cs_spt_r15 != null) {
         b.setPath("SPT_Parameters_r15.maxNumberCCs-SPT-r15");
         if (v.max_number_c_cs_spt_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 32);
+            try b.encodeConstrainedInt(val.*, 1, 32);
         }
     }
 }
@@ -89,5 +94,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPT_Parameters_r15 {
 
 pub fn validateImpl(v: *const SPT_Parameters_r15) runtime.Error!void {
     _ = v;
-    return;
 }

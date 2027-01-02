@@ -8,11 +8,11 @@ const internal = @import("_internal.zig");
 // MeasurementUpdate_IEsValue is a CHOICE type for MeasurementUpdate_IEs values
 pub const MeasurementUpdate_IEsValue = union(enum) {
     none: void,
-    measurement_id: *root.Measurement_ID,
+    measurement_id: root.Measurement_ID,
     srs_configuration: *root.SRSConfiguration,
-    trp_measurement_update_list: *root.TRP_MeasurementUpdateList,
-    measurement_characteristics_request_indicator: *root.MeasurementCharacteristicsRequestIndicator,
-    measurement_time_occasion: *root.MeasurementTimeOccasion,
+    trp_measurement_update_list: root.TRP_MeasurementUpdateList,
+    measurement_characteristics_request_indicator: root.MeasurementCharacteristicsRequestIndicator,
+    measurement_time_occasion: root.MeasurementTimeOccasion,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +39,18 @@ pub const MeasurementUpdate_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,19 +70,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementUpdate_IEsValue) run
     switch (v.*) {
         .none => {},
         .measurement_id => |payload| {
-            try internal.encode_Measurement_ID(b, payload);
+            try internal.encode_Measurement_ID(b, &payload);
         },
         .srs_configuration => |payload| {
             try internal.encode_SRSConfiguration(b, payload);
         },
         .trp_measurement_update_list => |payload| {
-            try internal.encode_TRP_MeasurementUpdateList(b, payload);
+            try internal.encode_TRP_MeasurementUpdateList(b, &payload);
         },
         .measurement_characteristics_request_indicator => |payload| {
-            try internal.encode_MeasurementCharacteristicsRequestIndicator(b, payload);
+            try internal.encode_MeasurementCharacteristicsRequestIndicator(b, &payload);
         },
         .measurement_time_occasion => |payload| {
-            try internal.encode_MeasurementTimeOccasion(b, payload);
+            try internal.encode_MeasurementTimeOccasion(b, &payload);
         },
     }
 }
@@ -86,44 +94,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementUpdate_IEsValue 
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Measurement_ID = undefined;
-            val_tmp = try internal.decode_Measurement_ID(b);
-            const ptr = try b.create(root.Measurement_ID);
-            ptr.* = val_tmp;
-            return .{ .measurement_id = ptr };
+            return .{ .measurement_id = try internal.decode_Measurement_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRSConfiguration = undefined;
-            val_tmp = try internal.decode_SRSConfiguration(b);
             const ptr = try b.create(root.SRSConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SRSConfiguration(b);
             return .{ .srs_configuration = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TRP_MeasurementUpdateList = undefined;
-            val_tmp = try internal.decode_TRP_MeasurementUpdateList(b);
-            const ptr = try b.create(root.TRP_MeasurementUpdateList);
-            ptr.* = val_tmp;
-            return .{ .trp_measurement_update_list = ptr };
+            return .{ .trp_measurement_update_list = try internal.decode_TRP_MeasurementUpdateList(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasurementCharacteristicsRequestIndicator = undefined;
-            val_tmp = try internal.decode_MeasurementCharacteristicsRequestIndicator(b);
-            const ptr = try b.create(root.MeasurementCharacteristicsRequestIndicator);
-            ptr.* = val_tmp;
-            return .{ .measurement_characteristics_request_indicator = ptr };
+            return .{ .measurement_characteristics_request_indicator = try internal.decode_MeasurementCharacteristicsRequestIndicator(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasurementTimeOccasion = undefined;
-            val_tmp = try internal.decode_MeasurementTimeOccasion(b);
-            const ptr = try b.create(root.MeasurementTimeOccasion);
-            ptr.* = val_tmp;
-            return .{ .measurement_time_occasion = ptr };
+            return .{ .measurement_time_occasion = try internal.decode_MeasurementTimeOccasion(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

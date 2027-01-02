@@ -5,10 +5,9 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16_Sl_TimeReferenceSFN_Type1_r16 = enum(i64) { sfn512 = 0, };
-
 // SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16 is a SEQUENCE type
 pub const SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16 = struct {
+    pub const Sl_TimeReferenceSFN_Type1_r16Enum = enum(i64) { sfn512 = 0, };
     sl_time_resource_cg_type1_r16: ?i64 = null,
     sl_start_subchannel_cg_type1_r16: ?i64 = null,
     sl_freq_resource_cg_type1_r16: ?i64 = null,
@@ -16,7 +15,7 @@ pub const SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16 = struct 
     sl_n1_pucch_an_r16: ?root.PUCCH_ResourceId = null,
     sl_psfch_to_pucch_cg_type1_r16: ?i64 = null,
     sl_resource_pool_id_r16: ?root.SL_ResourcePoolID_r16 = null,
-    sl_time_reference_sfn_type1_r16: ?SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16_Sl_TimeReferenceSFN_Type1_r16 = null,
+    sl_time_reference_sfn_type1_r16: ?SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.Sl_TimeReferenceSFN_Type1_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -43,10 +42,18 @@ pub const SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16 = struct 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,56 +72,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ConfiguredGrantConfig_r16_Rr
     if (v.sl_time_resource_cg_type1_r16 != null) {
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-TimeResourceCG-Type1-r16");
         if (v.sl_time_resource_cg_type1_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 496);
+            try b.encodeConstrainedInt(val.*, 0, 496);
         }
     }
     if (v.sl_start_subchannel_cg_type1_r16 != null) {
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-StartSubchannelCG-Type1-r16");
         if (v.sl_start_subchannel_cg_type1_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 26);
+            try b.encodeConstrainedInt(val.*, 0, 26);
         }
     }
     if (v.sl_freq_resource_cg_type1_r16 != null) {
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-FreqResourceCG-Type1-r16");
         if (v.sl_freq_resource_cg_type1_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 6929);
+            try b.encodeConstrainedInt(val.*, 0, 6929);
         }
     }
     if (v.sl_time_offset_cg_type1_r16 != null) {
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-TimeOffsetCG-Type1-r16");
         if (v.sl_time_offset_cg_type1_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 7999);
+            try b.encodeConstrainedInt(val.*, 0, 7999);
         }
     }
     if (v.sl_n1_pucch_an_r16 != null) {
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-N1PUCCH-AN-r16");
         if (v.sl_n1_pucch_an_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUCCH_ResourceId(b, &val.*);
         }
     }
     if (v.sl_psfch_to_pucch_cg_type1_r16 != null) {
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-PSFCH-ToPUCCH-CG-Type1-r16");
         if (v.sl_psfch_to_pucch_cg_type1_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
     if (v.sl_resource_pool_id_r16 != null) {
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-ResourcePoolID-r16");
         if (v.sl_resource_pool_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_ResourcePoolID_r16(b, &val.*);
         }
     }
     if (v.sl_time_reference_sfn_type1_r16 != null) {
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-TimeReferenceSFN-Type1-r16");
         if (v.sl_time_reference_sfn_type1_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2341: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2341, 1);
         }
@@ -188,5 +187,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ConfiguredGrantConfig_r1
 
 pub fn validateImpl(v: *const SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16) runtime.Error!void {
     _ = v;
-    return;
 }

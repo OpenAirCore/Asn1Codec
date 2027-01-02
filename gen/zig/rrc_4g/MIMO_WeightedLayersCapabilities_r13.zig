@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MIMO_WeightedLayersCapabilities_r13_RelWeightTwoLayers_r13 = enum(i64) { v1 = 0, v1dot25 = 1, v1dot5 = 2, v1dot75 = 3, v2 = 4, v2dot5 = 5, v3 = 6, v4 = 7, };
-pub const MIMO_WeightedLayersCapabilities_r13_RelWeightFourLayers_r13 = enum(i64) { v1 = 0, v1dot25 = 1, v1dot5 = 2, v1dot75 = 3, v2 = 4, v2dot5 = 5, v3 = 6, v4 = 7, };
-pub const MIMO_WeightedLayersCapabilities_r13_RelWeightEightLayers_r13 = enum(i64) { v1 = 0, v1dot25 = 1, v1dot5 = 2, v1dot75 = 3, v2 = 4, v2dot5 = 5, v3 = 6, v4 = 7, };
 
 // MIMO_WeightedLayersCapabilities_r13 is a SEQUENCE type
 pub const MIMO_WeightedLayersCapabilities_r13 = struct {
-    rel_weight_two_layers_r13: MIMO_WeightedLayersCapabilities_r13_RelWeightTwoLayers_r13 = @as(MIMO_WeightedLayersCapabilities_r13_RelWeightTwoLayers_r13, .v1),
-    rel_weight_four_layers_r13: ?MIMO_WeightedLayersCapabilities_r13_RelWeightFourLayers_r13 = null,
-    rel_weight_eight_layers_r13: ?MIMO_WeightedLayersCapabilities_r13_RelWeightEightLayers_r13 = null,
+    pub const RelWeightTwoLayers_r13Enum = enum(i64) { v1 = 0, v1dot25 = 1, v1dot5 = 2, v1dot75 = 3, v2 = 4, v2dot5 = 5, v3 = 6, v4 = 7, };
+    pub const RelWeightFourLayers_r13Enum = enum(i64) { v1 = 0, v1dot25 = 1, v1dot5 = 2, v1dot75 = 3, v2 = 4, v2dot5 = 5, v3 = 6, v4 = 7, };
+    pub const RelWeightEightLayers_r13Enum = enum(i64) { v1 = 0, v1dot25 = 1, v1dot5 = 2, v1dot75 = 3, v2 = 4, v2dot5 = 5, v3 = 6, v4 = 7, };
+    rel_weight_two_layers_r13: MIMO_WeightedLayersCapabilities_r13.RelWeightTwoLayers_r13Enum = .v1,
+    rel_weight_four_layers_r13: ?MIMO_WeightedLayersCapabilities_r13.RelWeightFourLayers_r13Enum = null,
+    rel_weight_eight_layers_r13: ?MIMO_WeightedLayersCapabilities_r13.RelWeightEightLayers_r13Enum = null,
     total_weighted_layers_r13: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -41,10 +39,18 @@ pub const MIMO_WeightedLayersCapabilities_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_WeightedLayersCapabilities
     if (v.rel_weight_four_layers_r13 != null) {
         b.setPath("MIMO_WeightedLayersCapabilities_r13.relWeightFourLayers-r13");
         if (v.rel_weight_four_layers_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_847: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_847, 8);
         }
@@ -68,13 +73,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_WeightedLayersCapabilities
     if (v.rel_weight_eight_layers_r13 != null) {
         b.setPath("MIMO_WeightedLayersCapabilities_r13.relWeightEightLayers-r13");
         if (v.rel_weight_eight_layers_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_848: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_848, 8);
         }
     }
     b.setPath("MIMO_WeightedLayersCapabilities_r13.totalWeightedLayers-r13");
-    try b.encodeConstrainedInt(@as(i64, v.total_weighted_layers_r13), 2, 128);
+    try b.encodeConstrainedInt(v.total_weighted_layers_r13, 2, 128);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_WeightedLayersCapabilities_r13 {
@@ -106,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_WeightedLayersCapabili
 
 pub fn validateImpl(v: *const MIMO_WeightedLayersCapabilities_r13) runtime.Error!void {
     _ = v;
-    return;
 }

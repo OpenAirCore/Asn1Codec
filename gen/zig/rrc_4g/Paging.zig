@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const Paging_SystemInfoModification = enum(i64) { true = 0, };
-pub const Paging_Etws_Indication = enum(i64) { true = 0, };
-
 // Paging is a SEQUENCE type
 pub const Paging = struct {
+    pub const SystemInfoModificationEnum = enum(i64) { true = 0, };
+    pub const Etws_IndicationEnum = enum(i64) { true = 0, };
     paging_record_list: ?root.PagingRecordList = null,
-    system_info_modification: ?Paging_SystemInfoModification = null,
-    etws_indication: ?Paging_Etws_Indication = null,
+    system_info_modification: ?Paging.SystemInfoModificationEnum = null,
+    etws_indication: ?Paging.Etws_IndicationEnum = null,
     non_critical_extension: ?root.Paging_v890_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
@@ -41,10 +40,18 @@ pub const Paging = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,14 +66,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Paging) runtime.Error!void {
     if (v.paging_record_list != null) {
         b.setPath("Paging.pagingRecordList");
         if (v.paging_record_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_PagingRecordList(b, &val.*);
         }
     }
     if (v.system_info_modification != null) {
         b.setPath("Paging.systemInfoModification");
         if (v.system_info_modification) |*val| {
-            runtime.ignore(val);
             const _enum_int_36: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_36, 1);
         }
@@ -74,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Paging) runtime.Error!void {
     if (v.etws_indication != null) {
         b.setPath("Paging.etws-Indication");
         if (v.etws_indication) |*val| {
-            runtime.ignore(val);
             const _enum_int_37: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_37, 1);
         }
@@ -126,5 +130,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Paging {
 
 pub fn validateImpl(v: *const Paging) runtime.Error!void {
     _ = v;
-    return;
 }

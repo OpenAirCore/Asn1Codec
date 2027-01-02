@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // UserLocationInformationW_AGF_ExtIEsValue is a CHOICE type for UserLocationInformationW_AGF_ExtIEs values
 pub const UserLocationInformationW_AGF_ExtIEsValue = union(enum) {
     none: void,
-    global_cable_id: *root.GlobalCable_ID,
+    global_cable_id: root.GlobalCable_ID,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -35,10 +35,18 @@ pub const UserLocationInformationW_AGF_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UserLocationInformationW_AGF_Ex
     switch (v.*) {
         .none => {},
         .global_cable_id => |payload| {
-            try internal.encode_GlobalCable_ID(b, payload);
+            try internal.encode_GlobalCable_ID(b, &payload);
         },
     }
 }
@@ -66,12 +74,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UserLocationInformationW_AG
     const idx = try b.decodeEnumerated(1);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GlobalCable_ID = undefined;
-            val_tmp = try internal.decode_GlobalCable_ID(b);
-            const ptr = try b.create(root.GlobalCable_ID);
-            ptr.* = val_tmp;
-            return .{ .global_cable_id = ptr };
+            return .{ .global_cable_id = try internal.decode_GlobalCable_ID(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

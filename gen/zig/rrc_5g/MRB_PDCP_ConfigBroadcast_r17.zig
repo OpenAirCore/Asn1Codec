@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MRB_PDCP_ConfigBroadcast_r17_Pdcp_SN_SizeDL_r17 = enum(i64) { len12bits = 0, };
-pub const MRB_PDCP_ConfigBroadcast_r17_T_Reordering_r17 = enum(i64) { ms1 = 0, ms10 = 1, ms40 = 2, ms160 = 3, ms500 = 4, ms1000 = 5, ms1250 = 6, ms2750 = 7, };
-
 // MRB_PDCP_ConfigBroadcast_r17 is a SEQUENCE type
 pub const MRB_PDCP_ConfigBroadcast_r17 = struct {
-    pdcp_sn_size_dl_r17: ?MRB_PDCP_ConfigBroadcast_r17_Pdcp_SN_SizeDL_r17 = null,
+    pub const Pdcp_SN_SizeDL_r17Enum = enum(i64) { len12bits = 0, };
+    pub const T_Reordering_r17Enum = enum(i64) { ms1 = 0, ms10 = 1, ms40 = 2, ms160 = 3, ms500 = 4, ms1000 = 5, ms1250 = 6, ms2750 = 7, };
+    pdcp_sn_size_dl_r17: ?MRB_PDCP_ConfigBroadcast_r17.Pdcp_SN_SizeDL_r17Enum = null,
     header_compression_r17: root.MRB_PDCP_ConfigBroadcast_r17_HeaderCompression_r17 = .{ .none = {} },
-    t_reordering_r17: ?MRB_PDCP_ConfigBroadcast_r17_T_Reordering_r17 = null,
+    t_reordering_r17: ?MRB_PDCP_ConfigBroadcast_r17.T_Reordering_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const MRB_PDCP_ConfigBroadcast_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRB_PDCP_ConfigBroadcast_r17) r
     if (v.pdcp_sn_size_dl_r17 != null) {
         b.setPath("MRB_PDCP_ConfigBroadcast_r17.pdcp-SN-SizeDL-r17");
         if (v.pdcp_sn_size_dl_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1884: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1884, 1);
         }
@@ -65,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRB_PDCP_ConfigBroadcast_r17) r
     if (v.t_reordering_r17 != null) {
         b.setPath("MRB_PDCP_ConfigBroadcast_r17.t-Reordering-r17");
         if (v.t_reordering_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1885: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1885, 8);
         }
@@ -99,5 +104,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRB_PDCP_ConfigBroadcast_r1
 
 pub fn validateImpl(v: *const MRB_PDCP_ConfigBroadcast_r17) runtime.Error!void {
     _ = v;
-    return;
 }

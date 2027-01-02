@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCReconfigurationSidelink_r16_IEs_Sl_ResetConfig_r16 = enum(i64) { true = 0, };
-
 // RRCReconfigurationSidelink_r16_IEs is a SEQUENCE type
 pub const RRCReconfigurationSidelink_r16_IEs = struct {
+    pub const Sl_ResetConfig_r16Enum = enum(i64) { true = 0, };
     slrb_config_to_add_mod_list_r16: ?[]root.SLRB_Config_r16 = null,
     slrb_config_to_release_list_r16: ?[]root.SLRB_PC5_ConfigIndex_r16 = null,
     sl_meas_config_r16: ?root.SetupRelease = null,
     sl_csi_rs_config_r16: ?root.SetupRelease = null,
-    sl_reset_config_r16: ?RRCReconfigurationSidelink_r16_IEs_Sl_ResetConfig_r16 = null,
+    sl_reset_config_r16: ?RRCReconfigurationSidelink_r16_IEs.Sl_ResetConfig_r16Enum = null,
     sl_latency_bound_csi_report_r16: ?i64 = null,
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?root.RRCReconfigurationSidelink_v1700_IEs = null,
@@ -44,10 +43,18 @@ pub const RRCReconfigurationSidelink_r16_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,35 +73,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfigurationSidelink_r16_
     if (v.slrb_config_to_add_mod_list_r16 != null) {
         b.setPath("RRCReconfigurationSidelink_r16_IEs.slrb-ConfigToAddModList-r16");
         if (v.slrb_config_to_add_mod_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SLRB_Config_r16, val.*, 1, 512, false, internal.encode_SLRB_Config_r16);
         }
     }
     if (v.slrb_config_to_release_list_r16 != null) {
         b.setPath("RRCReconfigurationSidelink_r16_IEs.slrb-ConfigToReleaseList-r16");
         if (v.slrb_config_to_release_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SLRB_PC5_ConfigIndex_r16, val.*, 1, 512, false, internal.encode_SLRB_PC5_ConfigIndex_r16);
         }
     }
     if (v.sl_meas_config_r16 != null) {
         b.setPath("RRCReconfigurationSidelink_r16_IEs.sl-MeasConfig-r16");
         if (v.sl_meas_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sl_csi_rs_config_r16 != null) {
         b.setPath("RRCReconfigurationSidelink_r16_IEs.sl-CSI-RS-Config-r16");
         if (v.sl_csi_rs_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sl_reset_config_r16 != null) {
         b.setPath("RRCReconfigurationSidelink_r16_IEs.sl-ResetConfig-r16");
         if (v.sl_reset_config_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1891: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1891, 1);
         }
@@ -102,14 +104,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfigurationSidelink_r16_
     if (v.sl_latency_bound_csi_report_r16 != null) {
         b.setPath("RRCReconfigurationSidelink_r16_IEs.sl-LatencyBoundCSI-Report-r16");
         if (v.sl_latency_bound_csi_report_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 3, 160);
+            try b.encodeConstrainedInt(val.*, 3, 160);
         }
     }
     if (v.late_non_critical_extension != null) {
         b.setPath("RRCReconfigurationSidelink_r16_IEs.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -188,5 +188,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfigurationSidelink_
 
 pub fn validateImpl(v: *const RRCReconfigurationSidelink_r16_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MsgA_DMRS_Config_r16_MsgA_DMRS_AdditionalPosition_r16 = enum(i64) { pos0 = 0, pos1 = 1, pos3 = 2, };
-pub const MsgA_DMRS_Config_r16_MsgA_MaxLength_r16 = enum(i64) { len2 = 0, };
 
 // MsgA_DMRS_Config_r16 is a SEQUENCE type
 pub const MsgA_DMRS_Config_r16 = struct {
-    msg_a_dmrs_additional_position_r16: ?MsgA_DMRS_Config_r16_MsgA_DMRS_AdditionalPosition_r16 = null,
-    msg_a_max_length_r16: ?MsgA_DMRS_Config_r16_MsgA_MaxLength_r16 = null,
+    pub const MsgA_DMRS_AdditionalPosition_r16Enum = enum(i64) { pos0 = 0, pos1 = 1, pos3 = 2, };
+    pub const MsgA_MaxLength_r16Enum = enum(i64) { len2 = 0, };
+    msg_a_dmrs_additional_position_r16: ?MsgA_DMRS_Config_r16.MsgA_DMRS_AdditionalPosition_r16Enum = null,
+    msg_a_max_length_r16: ?MsgA_DMRS_Config_r16.MsgA_MaxLength_r16Enum = null,
     msg_a_pusch_dmrs_cdm_group_r16: ?i64 = null,
     msg_a_pusch_nrof_ports_r16: ?i64 = null,
     msg_a_scrambling_id0_r16: ?i64 = null,
@@ -42,10 +40,18 @@ pub const MsgA_DMRS_Config_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +68,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MsgA_DMRS_Config_r16) runtime.E
     if (v.msg_a_dmrs_additional_position_r16 != null) {
         b.setPath("MsgA_DMRS_Config_r16.msgA-DMRS-AdditionalPosition-r16");
         if (v.msg_a_dmrs_additional_position_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_348: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_348, 3);
         }
@@ -70,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MsgA_DMRS_Config_r16) runtime.E
     if (v.msg_a_max_length_r16 != null) {
         b.setPath("MsgA_DMRS_Config_r16.msgA-MaxLength-r16");
         if (v.msg_a_max_length_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_349: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_349, 1);
         }
@@ -78,29 +82,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MsgA_DMRS_Config_r16) runtime.E
     if (v.msg_a_pusch_dmrs_cdm_group_r16 != null) {
         b.setPath("MsgA_DMRS_Config_r16.msgA-PUSCH-DMRS-CDM-Group-r16");
         if (v.msg_a_pusch_dmrs_cdm_group_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+            try b.encodeConstrainedInt(val.*, 0, 1);
         }
     }
     if (v.msg_a_pusch_nrof_ports_r16 != null) {
         b.setPath("MsgA_DMRS_Config_r16.msgA-PUSCH-NrofPorts-r16");
         if (v.msg_a_pusch_nrof_ports_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+            try b.encodeConstrainedInt(val.*, 0, 1);
         }
     }
     if (v.msg_a_scrambling_id0_r16 != null) {
         b.setPath("MsgA_DMRS_Config_r16.msgA-ScramblingID0-r16");
         if (v.msg_a_scrambling_id0_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 65535);
+            try b.encodeConstrainedInt(val.*, 0, 65535);
         }
     }
     if (v.msg_a_scrambling_id1_r16 != null) {
         b.setPath("MsgA_DMRS_Config_r16.msgA-ScramblingID1-r16");
         if (v.msg_a_scrambling_id1_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 65535);
+            try b.encodeConstrainedInt(val.*, 0, 65535);
         }
     }
 }
@@ -158,5 +158,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MsgA_DMRS_Config_r16 {
 
 pub fn validateImpl(v: *const MsgA_DMRS_Config_r16) runtime.Error!void {
     _ = v;
-    return;
 }

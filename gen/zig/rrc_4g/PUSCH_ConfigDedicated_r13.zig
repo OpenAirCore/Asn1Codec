@@ -5,22 +5,21 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUSCH_ConfigDedicated_r13_GroupHoppingDisabled_r13 = enum(i64) { true = 0, };
-pub const PUSCH_ConfigDedicated_r13_Dmrs_WithOCC_Activated_r13 = enum(i64) { true = 0, };
-pub const PUSCH_ConfigDedicated_r13_Pusch_HoppingConfig_r13 = enum(i64) { on = 0, };
-
 // PUSCH_ConfigDedicated_r13 is a SEQUENCE type
 pub const PUSCH_ConfigDedicated_r13 = struct {
+    pub const GroupHoppingDisabled_r13Enum = enum(i64) { true = 0, };
+    pub const Dmrs_WithOCC_Activated_r13Enum = enum(i64) { true = 0, };
+    pub const Pusch_HoppingConfig_r13Enum = enum(i64) { on = 0, };
     beta_offset_ack_index_r13: i64 = 0,
     beta_offset2_ack_index_r13: ?i64 = null,
     beta_offset_ri_index_r13: i64 = 0,
     beta_offset_cqi_index_r13: i64 = 0,
     beta_offset_mc_r13: ?root.PUSCH_ConfigDedicated_r13_BetaOffsetMC_r13 = null,
-    group_hopping_disabled_r13: ?PUSCH_ConfigDedicated_r13_GroupHoppingDisabled_r13 = null,
-    dmrs_with_occ_activated_r13: ?PUSCH_ConfigDedicated_r13_Dmrs_WithOCC_Activated_r13 = null,
+    group_hopping_disabled_r13: ?PUSCH_ConfigDedicated_r13.GroupHoppingDisabled_r13Enum = null,
+    dmrs_with_occ_activated_r13: ?PUSCH_ConfigDedicated_r13.Dmrs_WithOCC_Activated_r13Enum = null,
     pusch_dmrs_r11: ?root.PUSCH_ConfigDedicated_r13_Pusch_DMRS_r11 = null,
     uci_on_pusch: ?root.PUSCH_ConfigDedicated_r13_UciOnPUSCH = null,
-    pusch_hopping_config_r13: ?PUSCH_ConfigDedicated_r13_Pusch_HoppingConfig_r13 = null,
+    pusch_hopping_config_r13: ?PUSCH_ConfigDedicated_r13.Pusch_HoppingConfig_r13Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -47,10 +46,18 @@ pub const PUSCH_ConfigDedicated_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,29 +73,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigDedicated_r13) runt
     try b.encodeBoolean(v.uci_on_pusch != null);
     try b.encodeBoolean(v.pusch_hopping_config_r13 != null);
     b.setPath("PUSCH_ConfigDedicated_r13.betaOffset-ACK-Index-r13");
-    try b.encodeConstrainedInt(@as(i64, v.beta_offset_ack_index_r13), 0, 15);
+    try b.encodeConstrainedInt(v.beta_offset_ack_index_r13, 0, 15);
     if (v.beta_offset2_ack_index_r13 != null) {
         b.setPath("PUSCH_ConfigDedicated_r13.betaOffset2-ACK-Index-r13");
         if (v.beta_offset2_ack_index_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
     b.setPath("PUSCH_ConfigDedicated_r13.betaOffset-RI-Index-r13");
-    try b.encodeConstrainedInt(@as(i64, v.beta_offset_ri_index_r13), 0, 15);
+    try b.encodeConstrainedInt(v.beta_offset_ri_index_r13, 0, 15);
     b.setPath("PUSCH_ConfigDedicated_r13.betaOffset-CQI-Index-r13");
-    try b.encodeConstrainedInt(@as(i64, v.beta_offset_cqi_index_r13), 0, 15);
+    try b.encodeConstrainedInt(v.beta_offset_cqi_index_r13, 0, 15);
     if (v.beta_offset_mc_r13 != null) {
         b.setPath("PUSCH_ConfigDedicated_r13.betaOffsetMC-r13");
         if (v.beta_offset_mc_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUSCH_ConfigDedicated_r13_BetaOffsetMC_r13(b, &val.*);
         }
     }
     if (v.group_hopping_disabled_r13 != null) {
         b.setPath("PUSCH_ConfigDedicated_r13.groupHoppingDisabled-r13");
         if (v.group_hopping_disabled_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_433: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_433, 1);
         }
@@ -96,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigDedicated_r13) runt
     if (v.dmrs_with_occ_activated_r13 != null) {
         b.setPath("PUSCH_ConfigDedicated_r13.dmrs-WithOCC-Activated-r13");
         if (v.dmrs_with_occ_activated_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_434: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_434, 1);
         }
@@ -104,21 +107,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigDedicated_r13) runt
     if (v.pusch_dmrs_r11 != null) {
         b.setPath("PUSCH_ConfigDedicated_r13.pusch-DMRS-r11");
         if (v.pusch_dmrs_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUSCH_ConfigDedicated_r13_Pusch_DMRS_r11(b, &val.*);
         }
     }
     if (v.uci_on_pusch != null) {
         b.setPath("PUSCH_ConfigDedicated_r13.uciOnPUSCH");
         if (v.uci_on_pusch) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUSCH_ConfigDedicated_r13_UciOnPUSCH(b, &val.*);
         }
     }
     if (v.pusch_hopping_config_r13 != null) {
         b.setPath("PUSCH_ConfigDedicated_r13.pusch-HoppingConfig-r13");
         if (v.pusch_hopping_config_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_435: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_435, 1);
         }
@@ -191,5 +191,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ConfigDedicated_r13 {
 
 pub fn validateImpl(v: *const PUSCH_ConfigDedicated_r13) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13_Interval_FDD_r13 = enum(i64) { int2 = 0, int4 = 1, int8 = 2, int16 = 3, };
-pub const SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13_Interval_TDD_r13 = enum(i64) { int5 = 0, int10 = 1, int20 = 2, int40 = 3, };
 
 // SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13 is a CHOICE type
 pub const SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13 = union(enum) {
+    pub const Interval_FDD_r13Enum = enum(i64) { int2 = 0, int4 = 1, int8 = 2, int16 = 3, };
+    pub const Interval_TDD_r13Enum = enum(i64) { int5 = 0, int10 = 1, int20 = 2, int40 = 3, };
     none: void,
-    interval_fdd_r13: SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13_Interval_FDD_r13,
-    interval_tdd_r13: SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13_Interval_TDD_r13,
+    interval_fdd_r13: SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13.Interval_FDD_r13Enum,
+    interval_tdd_r13: SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13.Interval_TDD_r13Enum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,29 +37,28 @@ pub const SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Inte
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13VariantIndex(v: *const SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .interval_fdd_r13 => 0,
-        .interval_tdd_r13 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13) runtime.Error!void {
     b.setPath("SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .interval_fdd_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13.interval-FDD-r13");
             const _enum_int_2027: i64 = @intFromEnum(payload);
@@ -69,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_v13
             return;
         },
         .interval_tdd_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13.interval-TDD-r13");
             const _enum_int_2028: i64 = @intFromEnum(payload);
@@ -87,15 +83,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
     switch (idx) {
         0 => {
             b.setPath("SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13.interval-FDD-r13");
-            var _val: SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13_Interval_FDD_r13 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(4));
-            return .{ .interval_fdd_r13 = _val };
+            return .{ .interval_fdd_r13 = @enumFromInt(try b.decodeEnumerated(4)) };
         },
         1 => {
             b.setPath("SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13.interval-TDD-r13");
-            var _val: SystemInformationBlockType1_v1320_IEs_FreqHoppingParametersDL_r13_Interval_DLHoppingConfigCommonModeB_r13_Interval_TDD_r13 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(4));
-            return .{ .interval_tdd_r13 = _val };
+            return .{ .interval_tdd_r13 = @enumFromInt(try b.decodeEnumerated(4)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

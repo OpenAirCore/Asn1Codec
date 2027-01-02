@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // ResourceReservationConfig_NB_r16_ResourceReservation_r16_SubframeBitmap_r16 is a CHOICE type
 pub const ResourceReservationConfig_NB_r16_ResourceReservation_r16_SubframeBitmap_r16 = union(enum) {
@@ -36,36 +35,34 @@ pub const ResourceReservationConfig_NB_r16_ResourceReservation_r16_SubframeBitma
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ResourceReservationConfig_NB_r16_ResourceReservation_r16_SubframeBitmap_r16VariantIndex(v: *const ResourceReservationConfig_NB_r16_ResourceReservation_r16_SubframeBitmap_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .subframe_pattern10ms => 0,
-        .subframe_pattern40ms => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceReservationConfig_NB_r16_ResourceReservation_r16_SubframeBitmap_r16) runtime.Error!void {
     b.setPath("ResourceReservationConfig_NB_r16_ResourceReservation_r16_SubframeBitmap_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .subframe_pattern10ms => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("ResourceReservationConfig_NB_r16_ResourceReservation_r16_SubframeBitmap_r16.subframePattern10ms");
             try b.encodeBitString((payload).data, 10, 10, 10);
             return;
         },
         .subframe_pattern40ms => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("ResourceReservationConfig_NB_r16_ResourceReservation_r16_SubframeBitmap_r16.subframePattern40ms");
             try b.encodeBitString((payload).data, 40, 40, 40);
@@ -82,15 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceReservationConfig_N
     switch (idx) {
         0 => {
             b.setPath("ResourceReservationConfig_NB_r16_ResourceReservation_r16_SubframeBitmap_r16.subframePattern10ms");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(10, 10);
-            return .{ .subframe_pattern10ms = _val };
+            return .{ .subframe_pattern10ms = try b.decodeBitString(10, 10) };
         },
         1 => {
             b.setPath("ResourceReservationConfig_NB_r16_ResourceReservation_r16_SubframeBitmap_r16.subframePattern40ms");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(40, 40);
-            return .{ .subframe_pattern40ms = _val };
+            return .{ .subframe_pattern40ms = try b.decodeBitString(40, 40) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

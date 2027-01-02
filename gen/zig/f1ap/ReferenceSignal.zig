@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // ReferenceSignal is a CHOICE type
 pub const ReferenceSignal = union(enum) {
     none: void,
-    nzp_csi_rs: *root.NZP_CSI_RS_ResourceID,
+    nzp_csi_rs: root.NZP_CSI_RS_ResourceID,
     ssb: *root.SSB,
-    srs: *root.SRSResourceID,
-    positioning_srs: *root.SRSPosResourceID,
+    srs: root.SRSResourceID,
+    positioning_srs: root.SRSPosResourceID,
     dl_prs: *root.DL_PRS,
     choice_extension: []root.ReferenceSignal_ExtIEs,
 
@@ -40,68 +40,58 @@ pub const ReferenceSignal = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ReferenceSignalVariantIndex(v: *const ReferenceSignal) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .nzp_csi_rs => 0,
-        .ssb => 1,
-        .srs => 2,
-        .positioning_srs => 3,
-        .dl_prs => 4,
-        .choice_extension => 5,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferenceSignal) runtime.Error!void {
     b.setPath("ReferenceSignal");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .nzp_csi_rs => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 6);
             b.setPath("ReferenceSignal.nZP-CSI-RS");
-            try internal.encode_NZP_CSI_RS_ResourceID(b, &payload.*);
+            try internal.encode_NZP_CSI_RS_ResourceID(b, &payload);
             return;
         },
         .ssb => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 6);
             b.setPath("ReferenceSignal.sSB");
             try internal.encode_SSB(b, &payload.*);
             return;
         },
         .srs => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 6);
             b.setPath("ReferenceSignal.sRS");
-            try internal.encode_SRSResourceID(b, &payload.*);
+            try internal.encode_SRSResourceID(b, &payload);
             return;
         },
         .positioning_srs => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 6);
             b.setPath("ReferenceSignal.positioningSRS");
-            try internal.encode_SRSPosResourceID(b, &payload.*);
+            try internal.encode_SRSPosResourceID(b, &payload);
             return;
         },
         .dl_prs => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 6);
             b.setPath("ReferenceSignal.dL-PRS");
             try internal.encode_DL_PRS(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 6);
             b.setPath("ReferenceSignal.choice-extension");
             try runtime.encodeList(b, root.ReferenceSignal_ExtIEs, payload, 0, -1, false, internal.encode_ReferenceSignal_ExtIEs);
@@ -118,40 +108,26 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReferenceSignal {
     switch (idx) {
         0 => {
             b.setPath("ReferenceSignal.nZP-CSI-RS");
-            var _val: root.NZP_CSI_RS_ResourceID = undefined;
-            _val = try internal.decode_NZP_CSI_RS_ResourceID(b);
-            const _ptr = try b.create(root.NZP_CSI_RS_ResourceID);
-            _ptr.* = _val;
-            return .{ .nzp_csi_rs = _ptr };
+            return .{ .nzp_csi_rs = try internal.decode_NZP_CSI_RS_ResourceID(b) };
         },
         1 => {
             b.setPath("ReferenceSignal.sSB");
-            var _val: root.SSB = undefined;
-            _val = try internal.decode_SSB(b);
+            const _val = try internal.decode_SSB(b);
             const _ptr = try b.create(root.SSB);
             _ptr.* = _val;
             return .{ .ssb = _ptr };
         },
         2 => {
             b.setPath("ReferenceSignal.sRS");
-            var _val: root.SRSResourceID = undefined;
-            _val = try internal.decode_SRSResourceID(b);
-            const _ptr = try b.create(root.SRSResourceID);
-            _ptr.* = _val;
-            return .{ .srs = _ptr };
+            return .{ .srs = try internal.decode_SRSResourceID(b) };
         },
         3 => {
             b.setPath("ReferenceSignal.positioningSRS");
-            var _val: root.SRSPosResourceID = undefined;
-            _val = try internal.decode_SRSPosResourceID(b);
-            const _ptr = try b.create(root.SRSPosResourceID);
-            _ptr.* = _val;
-            return .{ .positioning_srs = _ptr };
+            return .{ .positioning_srs = try internal.decode_SRSPosResourceID(b) };
         },
         4 => {
             b.setPath("ReferenceSignal.dL-PRS");
-            var _val: root.DL_PRS = undefined;
-            _val = try internal.decode_DL_PRS(b);
+            const _val = try internal.decode_DL_PRS(b);
             const _ptr = try b.create(root.DL_PRS);
             _ptr.* = _val;
             return .{ .dl_prs = _ptr };

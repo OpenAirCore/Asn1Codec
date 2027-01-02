@@ -5,10 +5,9 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType3_Crs_IntfMitigNeighCellsCE_r15 = enum(i64) { enabled = 0, };
-
 // SystemInformationBlockType3 is a SEQUENCE type
 pub const SystemInformationBlockType3 = struct {
+    pub const Crs_IntfMitigNeighCellsCE_r15Enum = enum(i64) { enabled = 0, };
     cell_reselection_info_common: root.SystemInformationBlockType3_CellReselectionInfoCommon = .{},
     cell_reselection_serving_freq_info: root.SystemInformationBlockType3_CellReselectionServingFreqInfo = .{},
     intra_freq_cell_reselection_info: root.SystemInformationBlockType3_IntraFreqCellReselectionInfo = .{},
@@ -30,7 +29,7 @@ pub const SystemInformationBlockType3 = struct {
     cell_reselection_info_common_v1460: ?root.CellReselectionInfoCommon_v1460 = null,
     cell_reselection_info_hsdn_r15: ?root.CellReselectionInfoHSDN_r15 = null,
     cell_selection_info_ce_v1530: ?root.CellSelectionInfoCE_v1530 = null,
-    crs_intf_mitig_neigh_cells_ce_r15: ?SystemInformationBlockType3_Crs_IntfMitigNeighCellsCE_r15 = null,
+    crs_intf_mitig_neigh_cells_ce_r15: ?SystemInformationBlockType3.Crs_IntfMitigNeighCellsCE_r15Enum = null,
     cell_reselection_serving_freq_info_v1610: ?root.CellReselectionServingFreqInfo_v1610 = null,
     t_service_r17: ?root.TimeOffsetUTC_r17 = null,
     satellite_assistance_info_list_r18: ?[]root.SatelliteId_r18 = null,
@@ -71,10 +70,18 @@ pub const SystemInformationBlockType3 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -116,7 +123,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
         var ext_count: usize = 12;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -124,8 +133,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -162,28 +169,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             if (v.s_intra_search_v920 != null) {
                 group_payload_1.setPath("SystemInformationBlockType3.s-IntraSearch-v920");
                 if (v.s_intra_search_v920) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SystemInformationBlockType3_S_IntraSearch_v920(group_payload_1, &val.*);
                 }
             }
             if (v.s_non_intra_search_v920 != null) {
                 group_payload_1.setPath("SystemInformationBlockType3.s-NonIntraSearch-v920");
                 if (v.s_non_intra_search_v920) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SystemInformationBlockType3_S_NonIntraSearch_v920(group_payload_1, &val.*);
                 }
             }
             if (v.q_qual_min_r9 != null) {
                 group_payload_1.setPath("SystemInformationBlockType3.q-QualMin-r9");
                 if (v.q_qual_min_r9) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_Q_QualMin_r9(group_payload_1, &val.*);
                 }
             }
             if (v.thresh_serving_low_q_r9 != null) {
                 group_payload_1.setPath("SystemInformationBlockType3.threshServingLowQ-r9");
                 if (v.thresh_serving_low_q_r9) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ReselectionThresholdQ_r9(group_payload_1, &val.*);
                 }
             }
@@ -204,7 +207,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             if (v.q_qual_min_wb_r11 != null) {
                 group_payload_2.setPath("SystemInformationBlockType3.q-QualMinWB-r11");
                 if (v.q_qual_min_wb_r11) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_Q_QualMin_r9(group_payload_2, &val.*);
                 }
             }
@@ -225,7 +227,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             if (v.q_qual_min_rsrq_on_all_symbols_r12 != null) {
                 group_payload_3.setPath("SystemInformationBlockType3.q-QualMinRSRQ-OnAllSymbols-r12");
                 if (v.q_qual_min_rsrq_on_all_symbols_r12) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_Q_QualMin_r9(group_payload_3, &val.*);
                 }
             }
@@ -249,28 +250,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             if (v.cell_reselection_serving_freq_info_v1310 != null) {
                 group_payload_4.setPath("SystemInformationBlockType3.cellReselectionServingFreqInfo-v1310");
                 if (v.cell_reselection_serving_freq_info_v1310) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CellReselectionServingFreqInfo_v1310(group_payload_4, &val.*);
                 }
             }
             if (v.redistribution_serving_info_r13 != null) {
                 group_payload_4.setPath("SystemInformationBlockType3.redistributionServingInfo-r13");
                 if (v.redistribution_serving_info_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RedistributionServingInfo_r13(group_payload_4, &val.*);
                 }
             }
             if (v.cell_selection_info_ce_r13 != null) {
                 group_payload_4.setPath("SystemInformationBlockType3.cellSelectionInfoCE-r13");
                 if (v.cell_selection_info_ce_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CellSelectionInfoCE_r13(group_payload_4, &val.*);
                 }
             }
             if (v.t_reselection_eutra_ce_r13 != null) {
                 group_payload_4.setPath("SystemInformationBlockType3.t-ReselectionEUTRA-CE-r13");
                 if (v.t_reselection_eutra_ce_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_T_ReselectionEUTRA_CE_r13(group_payload_4, &val.*);
                 }
             }
@@ -291,7 +288,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             if (v.cell_selection_info_ce1_r13 != null) {
                 group_payload_5.setPath("SystemInformationBlockType3.cellSelectionInfoCE1-r13");
                 if (v.cell_selection_info_ce1_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CellSelectionInfoCE1_r13(group_payload_5, &val.*);
                 }
             }
@@ -312,7 +308,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             if (v.cell_selection_info_ce1_v1360 != null) {
                 group_payload_6.setPath("SystemInformationBlockType3.cellSelectionInfoCE1-v1360");
                 if (v.cell_selection_info_ce1_v1360) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CellSelectionInfoCE1_v1360(group_payload_6, &val.*);
                 }
             }
@@ -333,7 +328,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             if (v.cell_reselection_info_common_v1460 != null) {
                 group_payload_7.setPath("SystemInformationBlockType3.cellReselectionInfoCommon-v1460");
                 if (v.cell_reselection_info_common_v1460) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CellReselectionInfoCommon_v1460(group_payload_7, &val.*);
                 }
             }
@@ -356,21 +350,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             if (v.cell_reselection_info_hsdn_r15 != null) {
                 group_payload_8.setPath("SystemInformationBlockType3.cellReselectionInfoHSDN-r15");
                 if (v.cell_reselection_info_hsdn_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CellReselectionInfoHSDN_r15(group_payload_8, &val.*);
                 }
             }
             if (v.cell_selection_info_ce_v1530 != null) {
                 group_payload_8.setPath("SystemInformationBlockType3.cellSelectionInfoCE-v1530");
                 if (v.cell_selection_info_ce_v1530) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CellSelectionInfoCE_v1530(group_payload_8, &val.*);
                 }
             }
             if (v.crs_intf_mitig_neigh_cells_ce_r15 != null) {
                 group_payload_8.setPath("SystemInformationBlockType3.crs-IntfMitigNeighCellsCE-r15");
                 if (v.crs_intf_mitig_neigh_cells_ce_r15) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_238: i64 = @intFromEnum(val.*);
                     try group_payload_8.encodeEnumerated(_enum_int_238, 1);
                 }
@@ -392,7 +383,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             if (v.cell_reselection_serving_freq_info_v1610 != null) {
                 group_payload_9.setPath("SystemInformationBlockType3.cellReselectionServingFreqInfo-v1610");
                 if (v.cell_reselection_serving_freq_info_v1610) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CellReselectionServingFreqInfo_v1610(group_payload_9, &val.*);
                 }
             }
@@ -413,7 +403,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             if (v.t_service_r17 != null) {
                 group_payload_10.setPath("SystemInformationBlockType3.t-Service-r17");
                 if (v.t_service_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_TimeOffsetUTC_r17(group_payload_10, &val.*);
                 }
             }
@@ -436,21 +425,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3) ru
             if (v.satellite_assistance_info_list_r18 != null) {
                 group_payload_11.setPath("SystemInformationBlockType3.satelliteAssistanceInfoList-r18");
                 if (v.satellite_assistance_info_list_r18) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_11, root.SatelliteId_r18, val.*, 1, 4, false, internal.encode_SatelliteId_r18);
                 }
             }
             if (v.freq_band_info_aerial_r18 != null) {
                 group_payload_11.setPath("SystemInformationBlockType3.freqBandInfoAerial-r18");
                 if (v.freq_band_info_aerial_r18) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NS_PmaxListAerial_r18(group_payload_11, &val.*);
                 }
             }
             if (v.multi_band_info_list_aerial_r18 != null) {
                 group_payload_11.setPath("SystemInformationBlockType3.multiBandInfoListAerial-r18");
                 if (v.multi_band_info_list_aerial_r18) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MultiBandInfoListAerial_r18(group_payload_11, &val.*);
                 }
             }
@@ -518,7 +504,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType3
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -719,5 +705,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType3
 
 pub fn validateImpl(v: *const SystemInformationBlockType3) runtime.Error!void {
     _ = v;
-    return;
 }

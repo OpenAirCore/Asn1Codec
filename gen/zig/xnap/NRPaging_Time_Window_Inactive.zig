@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NRPaging_Time_Window_Inactive is an ENUMERATED type
 pub const NRPaging_Time_Window_Inactive = enum(i64) {
@@ -64,42 +62,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRPaging_Time_Window_Inacti
         const _raw = std.math.add(i64, 32, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 31);
-    return switch (_raw) {
-        0 => .s1,
-        1 => .s2,
-        2 => .s3,
-        3 => .s4,
-        4 => .s5,
-        5 => .s6,
-        6 => .s7,
-        7 => .s8,
-        8 => .s9,
-        9 => .s10,
-        10 => .s11,
-        11 => .s12,
-        12 => .s13,
-        13 => .s14,
-        14 => .s15,
-        15 => .s16,
-        16 => .s17,
-        17 => .s18,
-        18 => .s19,
-        19 => .s20,
-        20 => .s21,
-        21 => .s22,
-        22 => .s23,
-        23 => .s24,
-        24 => .s25,
-        25 => .s26,
-        26 => .s27,
-        27 => .s28,
-        28 => .s29,
-        29 => .s30,
-        30 => .s31,
-        31 => .s32,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 31));
 }
 
 pub fn validateImpl(v: *const NRPaging_Time_Window_Inactive) runtime.Error!void { _ = v; }

@@ -38,10 +38,18 @@ pub const LPP_Message = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LPP_Message) runtime.Error!void
     if (v.transaction_id != null) {
         b.setPath("LPP_Message.transactionID");
         if (v.transaction_id) |*val| {
-            runtime.ignore(val);
             try internal.encode_LPP_TransactionID(b, &val.*);
         }
     }
@@ -65,21 +72,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LPP_Message) runtime.Error!void
     if (v.sequence_number != null) {
         b.setPath("LPP_Message.sequenceNumber");
         if (v.sequence_number) |*val| {
-            runtime.ignore(val);
             try internal.encode_SequenceNumber(b, &val.*);
         }
     }
     if (v.acknowledgement != null) {
         b.setPath("LPP_Message.acknowledgement");
         if (v.acknowledgement) |*val| {
-            runtime.ignore(val);
             try internal.encode_Acknowledgement(b, &val.*);
         }
     }
     if (v.lpp_message_body != null) {
         b.setPath("LPP_Message.lpp-MessageBody");
         if (v.lpp_message_body) |*val| {
-            runtime.ignore(val);
             try internal.encode_LPP_MessageBody(b, &val.*);
         }
     }
@@ -126,5 +130,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LPP_Message {
 
 pub fn validateImpl(v: *const LPP_Message) runtime.Error!void {
     _ = v;
-    return;
 }

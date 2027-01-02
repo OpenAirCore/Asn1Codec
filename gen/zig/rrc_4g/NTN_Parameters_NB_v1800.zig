@@ -3,43 +3,41 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const NTN_Parameters_NB_v1800_Ntn_LocationBasedMeasTrigger_EFC_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_LocationBasedMeasTrigger_EMC_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_TimeBasedMeasTrigger_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_RRC_HarqDisableSingleTB_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_OverriddenHarqDisableSingleTB_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_DCI_HarqDisableSingleTB_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_RRC_HarqDisableMultiTB_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_OverriddenHarqDisableMultiTB_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_DCI_HarqDisableMultiTB_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_UplinkHarq_ModeB_SingleTB_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_UplinkHarq_ModeB_MultiTB_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_HarqEnhScenarioSupport_r18 = enum(i64) { ngso = 0, gso = 1, };
-pub const NTN_Parameters_NB_v1800_Ntn_Triggered_GNSS_Fix_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_Autonomous_GNSS_Fix_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_UplinkTxExtension_r18 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_NB_v1800_Ntn_GNSS_EnhScenarioSupport_r18 = enum(i64) { ngso = 0, gso = 1, };
 
 // NTN_Parameters_NB_v1800 is a SEQUENCE type
 pub const NTN_Parameters_NB_v1800 = struct {
-    ntn_location_based_meas_trigger_efc_r18: ?NTN_Parameters_NB_v1800_Ntn_LocationBasedMeasTrigger_EFC_r18 = null,
-    ntn_location_based_meas_trigger_emc_r18: ?NTN_Parameters_NB_v1800_Ntn_LocationBasedMeasTrigger_EMC_r18 = null,
-    ntn_time_based_meas_trigger_r18: ?NTN_Parameters_NB_v1800_Ntn_TimeBasedMeasTrigger_r18 = null,
-    ntn_rrc_harq_disable_single_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_RRC_HarqDisableSingleTB_r18 = null,
-    ntn_overridden_harq_disable_single_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_OverriddenHarqDisableSingleTB_r18 = null,
-    ntn_dci_harq_disable_single_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_DCI_HarqDisableSingleTB_r18 = null,
-    ntn_rrc_harq_disable_multi_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_RRC_HarqDisableMultiTB_r18 = null,
-    ntn_overridden_harq_disable_multi_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_OverriddenHarqDisableMultiTB_r18 = null,
-    ntn_dci_harq_disable_multi_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_DCI_HarqDisableMultiTB_r18 = null,
-    ntn_uplink_harq_mode_b_single_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_UplinkHarq_ModeB_SingleTB_r18 = null,
-    ntn_uplink_harq_mode_b_multi_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_UplinkHarq_ModeB_MultiTB_r18 = null,
-    ntn_harq_enh_scenario_support_r18: ?NTN_Parameters_NB_v1800_Ntn_HarqEnhScenarioSupport_r18 = null,
-    ntn_triggered_gnss_fix_r18: ?NTN_Parameters_NB_v1800_Ntn_Triggered_GNSS_Fix_r18 = null,
-    ntn_autonomous_gnss_fix_r18: ?NTN_Parameters_NB_v1800_Ntn_Autonomous_GNSS_Fix_r18 = null,
-    ntn_uplink_tx_extension_r18: ?NTN_Parameters_NB_v1800_Ntn_UplinkTxExtension_r18 = null,
-    ntn_gnss_enh_scenario_support_r18: ?NTN_Parameters_NB_v1800_Ntn_GNSS_EnhScenarioSupport_r18 = null,
+    pub const Ntn_LocationBasedMeasTrigger_EFC_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_LocationBasedMeasTrigger_EMC_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_TimeBasedMeasTrigger_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_RRC_HarqDisableSingleTB_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_OverriddenHarqDisableSingleTB_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_DCI_HarqDisableSingleTB_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_RRC_HarqDisableMultiTB_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_OverriddenHarqDisableMultiTB_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_DCI_HarqDisableMultiTB_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_UplinkHarq_ModeB_SingleTB_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_UplinkHarq_ModeB_MultiTB_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_HarqEnhScenarioSupport_r18Enum = enum(i64) { ngso = 0, gso = 1, };
+    pub const Ntn_Triggered_GNSS_Fix_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_Autonomous_GNSS_Fix_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_UplinkTxExtension_r18Enum = enum(i64) { supported = 0, };
+    pub const Ntn_GNSS_EnhScenarioSupport_r18Enum = enum(i64) { ngso = 0, gso = 1, };
+    ntn_location_based_meas_trigger_efc_r18: ?NTN_Parameters_NB_v1800.Ntn_LocationBasedMeasTrigger_EFC_r18Enum = null,
+    ntn_location_based_meas_trigger_emc_r18: ?NTN_Parameters_NB_v1800.Ntn_LocationBasedMeasTrigger_EMC_r18Enum = null,
+    ntn_time_based_meas_trigger_r18: ?NTN_Parameters_NB_v1800.Ntn_TimeBasedMeasTrigger_r18Enum = null,
+    ntn_rrc_harq_disable_single_tb_r18: ?NTN_Parameters_NB_v1800.Ntn_RRC_HarqDisableSingleTB_r18Enum = null,
+    ntn_overridden_harq_disable_single_tb_r18: ?NTN_Parameters_NB_v1800.Ntn_OverriddenHarqDisableSingleTB_r18Enum = null,
+    ntn_dci_harq_disable_single_tb_r18: ?NTN_Parameters_NB_v1800.Ntn_DCI_HarqDisableSingleTB_r18Enum = null,
+    ntn_rrc_harq_disable_multi_tb_r18: ?NTN_Parameters_NB_v1800.Ntn_RRC_HarqDisableMultiTB_r18Enum = null,
+    ntn_overridden_harq_disable_multi_tb_r18: ?NTN_Parameters_NB_v1800.Ntn_OverriddenHarqDisableMultiTB_r18Enum = null,
+    ntn_dci_harq_disable_multi_tb_r18: ?NTN_Parameters_NB_v1800.Ntn_DCI_HarqDisableMultiTB_r18Enum = null,
+    ntn_uplink_harq_mode_b_single_tb_r18: ?NTN_Parameters_NB_v1800.Ntn_UplinkHarq_ModeB_SingleTB_r18Enum = null,
+    ntn_uplink_harq_mode_b_multi_tb_r18: ?NTN_Parameters_NB_v1800.Ntn_UplinkHarq_ModeB_MultiTB_r18Enum = null,
+    ntn_harq_enh_scenario_support_r18: ?NTN_Parameters_NB_v1800.Ntn_HarqEnhScenarioSupport_r18Enum = null,
+    ntn_triggered_gnss_fix_r18: ?NTN_Parameters_NB_v1800.Ntn_Triggered_GNSS_Fix_r18Enum = null,
+    ntn_autonomous_gnss_fix_r18: ?NTN_Parameters_NB_v1800.Ntn_Autonomous_GNSS_Fix_r18Enum = null,
+    ntn_uplink_tx_extension_r18: ?NTN_Parameters_NB_v1800.Ntn_UplinkTxExtension_r18Enum = null,
+    ntn_gnss_enh_scenario_support_r18: ?NTN_Parameters_NB_v1800.Ntn_GNSS_EnhScenarioSupport_r18Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -66,10 +64,18 @@ pub const NTN_Parameters_NB_v1800 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -96,7 +102,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_location_based_meas_trigger_efc_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-LocationBasedMeasTrigger-EFC-r18");
         if (v.ntn_location_based_meas_trigger_efc_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1532: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1532, 1);
         }
@@ -104,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_location_based_meas_trigger_emc_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-LocationBasedMeasTrigger-EMC-r18");
         if (v.ntn_location_based_meas_trigger_emc_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1533: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1533, 1);
         }
@@ -112,7 +116,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_time_based_meas_trigger_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-TimeBasedMeasTrigger-r18");
         if (v.ntn_time_based_meas_trigger_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1534: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1534, 1);
         }
@@ -120,7 +123,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_rrc_harq_disable_single_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-RRC-HarqDisableSingleTB-r18");
         if (v.ntn_rrc_harq_disable_single_tb_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1535: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1535, 1);
         }
@@ -128,7 +130,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_overridden_harq_disable_single_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-OverriddenHarqDisableSingleTB-r18");
         if (v.ntn_overridden_harq_disable_single_tb_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1536: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1536, 1);
         }
@@ -136,7 +137,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_dci_harq_disable_single_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-DCI-HarqDisableSingleTB-r18");
         if (v.ntn_dci_harq_disable_single_tb_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1537: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1537, 1);
         }
@@ -144,7 +144,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_rrc_harq_disable_multi_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-RRC-HarqDisableMultiTB-r18");
         if (v.ntn_rrc_harq_disable_multi_tb_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1538: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1538, 1);
         }
@@ -152,7 +151,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_overridden_harq_disable_multi_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-OverriddenHarqDisableMultiTB-r18");
         if (v.ntn_overridden_harq_disable_multi_tb_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1539: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1539, 1);
         }
@@ -160,7 +158,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_dci_harq_disable_multi_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-DCI-HarqDisableMultiTB-r18");
         if (v.ntn_dci_harq_disable_multi_tb_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1540: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1540, 1);
         }
@@ -168,7 +165,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_uplink_harq_mode_b_single_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-UplinkHarq-ModeB-SingleTB-r18");
         if (v.ntn_uplink_harq_mode_b_single_tb_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1541: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1541, 1);
         }
@@ -176,7 +172,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_uplink_harq_mode_b_multi_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-UplinkHarq-ModeB-MultiTB-r18");
         if (v.ntn_uplink_harq_mode_b_multi_tb_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1542: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1542, 1);
         }
@@ -184,7 +179,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_harq_enh_scenario_support_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-HarqEnhScenarioSupport-r18");
         if (v.ntn_harq_enh_scenario_support_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1543: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1543, 2);
         }
@@ -192,7 +186,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_triggered_gnss_fix_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-Triggered-GNSS-Fix-r18");
         if (v.ntn_triggered_gnss_fix_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1544: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1544, 1);
         }
@@ -200,7 +193,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_autonomous_gnss_fix_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-Autonomous-GNSS-Fix-r18");
         if (v.ntn_autonomous_gnss_fix_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1545: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1545, 1);
         }
@@ -208,7 +200,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_uplink_tx_extension_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-UplinkTxExtension-r18");
         if (v.ntn_uplink_tx_extension_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1546: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1546, 1);
         }
@@ -216,7 +207,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
     if (v.ntn_gnss_enh_scenario_support_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-GNSS-EnhScenarioSupport-r18");
         if (v.ntn_gnss_enh_scenario_support_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_1547: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1547, 2);
         }
@@ -346,5 +336,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NTN_Parameters_NB_v1800 {
 
 pub fn validateImpl(v: *const NTN_Parameters_NB_v1800) runtime.Error!void {
     _ = v;
-    return;
 }

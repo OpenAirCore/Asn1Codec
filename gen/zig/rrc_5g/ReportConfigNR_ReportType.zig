@@ -48,29 +48,22 @@ pub const ReportConfigNR_ReportType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ReportConfigNR_ReportTypeVariantIndex(v: *const ReportConfigNR_ReportType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .periodical => 0,
-        .event_triggered => 1,
-        .report_cgi => 2,
-        .report_sftd => 3,
-        .cond_trigger_config_r16 => 4,
-        .cli_periodical_r16 => 5,
-        .cli_event_triggered_r16 => 6,
-        .rx_tx_periodical_r17 => 7,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runtime.Error!void {
     b.setPath("ReportConfigNR_ReportType");
@@ -83,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             return;
         },
         .periodical => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("ReportConfigNR_ReportType.periodical");
@@ -91,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             return;
         },
         .event_triggered => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("ReportConfigNR_ReportType.eventTriggered");
@@ -99,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             return;
         },
         .report_cgi => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("ReportConfigNR_ReportType.reportCGI");
@@ -111,7 +101,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             return;
         },
         .report_sftd => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("ReportConfigNR_ReportType.reportSFTD");
@@ -123,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             return;
         },
         .cond_trigger_config_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("ReportConfigNR_ReportType.condTriggerConfig-r16");
@@ -135,7 +123,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             return;
         },
         .cli_periodical_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(3);
             b.setPath("ReportConfigNR_ReportType.cli-Periodical-r16");
@@ -147,7 +134,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             return;
         },
         .cli_event_triggered_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(4);
             b.setPath("ReportConfigNR_ReportType.cli-EventTriggered-r16");
@@ -159,7 +145,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             return;
         },
         .rx_tx_periodical_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(5);
             b.setPath("ReportConfigNR_ReportType.rxTxPeriodical-r17");
@@ -189,48 +174,42 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigNR_ReportType {
         switch (ext_idx) {
             0 => {
                 b.setPath("ReportConfigNR_ReportType.reportCGI");
-                var _val: root.ReportCGI = undefined;
-                _val = try internal.decode_ReportCGI(payload);
+                const _val = try internal.decode_ReportCGI(payload);
                 const _ptr = try payload.create(root.ReportCGI);
                 _ptr.* = _val;
                 return .{ .report_cgi = _ptr };
             },
             1 => {
                 b.setPath("ReportConfigNR_ReportType.reportSFTD");
-                var _val: root.ReportSFTD_NR = undefined;
-                _val = try internal.decode_ReportSFTD_NR(payload);
+                const _val = try internal.decode_ReportSFTD_NR(payload);
                 const _ptr = try payload.create(root.ReportSFTD_NR);
                 _ptr.* = _val;
                 return .{ .report_sftd = _ptr };
             },
             2 => {
                 b.setPath("ReportConfigNR_ReportType.condTriggerConfig-r16");
-                var _val: root.CondTriggerConfig_r16 = undefined;
-                _val = try internal.decode_CondTriggerConfig_r16(payload);
+                const _val = try internal.decode_CondTriggerConfig_r16(payload);
                 const _ptr = try payload.create(root.CondTriggerConfig_r16);
                 _ptr.* = _val;
                 return .{ .cond_trigger_config_r16 = _ptr };
             },
             3 => {
                 b.setPath("ReportConfigNR_ReportType.cli-Periodical-r16");
-                var _val: root.CLI_PeriodicalReportConfig_r16 = undefined;
-                _val = try internal.decode_CLI_PeriodicalReportConfig_r16(payload);
+                const _val = try internal.decode_CLI_PeriodicalReportConfig_r16(payload);
                 const _ptr = try payload.create(root.CLI_PeriodicalReportConfig_r16);
                 _ptr.* = _val;
                 return .{ .cli_periodical_r16 = _ptr };
             },
             4 => {
                 b.setPath("ReportConfigNR_ReportType.cli-EventTriggered-r16");
-                var _val: root.CLI_EventTriggerConfig_r16 = undefined;
-                _val = try internal.decode_CLI_EventTriggerConfig_r16(payload);
+                const _val = try internal.decode_CLI_EventTriggerConfig_r16(payload);
                 const _ptr = try payload.create(root.CLI_EventTriggerConfig_r16);
                 _ptr.* = _val;
                 return .{ .cli_event_triggered_r16 = _ptr };
             },
             5 => {
                 b.setPath("ReportConfigNR_ReportType.rxTxPeriodical-r17");
-                var _val: root.RxTxPeriodical_r17 = undefined;
-                _val = try internal.decode_RxTxPeriodical_r17(payload);
+                const _val = try internal.decode_RxTxPeriodical_r17(payload);
                 const _ptr = try payload.create(root.RxTxPeriodical_r17);
                 _ptr.* = _val;
                 return .{ .rx_tx_periodical_r17 = _ptr };
@@ -242,16 +221,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigNR_ReportType {
     switch (idx) {
         0 => {
             b.setPath("ReportConfigNR_ReportType.periodical");
-            var _val: root.PeriodicalReportConfig = undefined;
-            _val = try internal.decode_PeriodicalReportConfig(b);
+            const _val = try internal.decode_PeriodicalReportConfig(b);
             const _ptr = try b.create(root.PeriodicalReportConfig);
             _ptr.* = _val;
             return .{ .periodical = _ptr };
         },
         1 => {
             b.setPath("ReportConfigNR_ReportType.eventTriggered");
-            var _val: root.EventTriggerConfig = undefined;
-            _val = try internal.decode_EventTriggerConfig(b);
+            const _val = try internal.decode_EventTriggerConfig(b);
             const _ptr = try b.create(root.EventTriggerConfig);
             _ptr.* = _val;
             return .{ .event_triggered = _ptr };

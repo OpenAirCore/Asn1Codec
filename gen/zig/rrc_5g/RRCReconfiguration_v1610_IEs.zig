@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCReconfiguration_v1610_IEs_Daps_SourceRelease_r16 = enum(i64) { true = 0, };
-
 // RRCReconfiguration_v1610_IEs is a SEQUENCE type
 pub const RRCReconfiguration_v1610_IEs = struct {
+    pub const Daps_SourceRelease_r16Enum = enum(i64) { true = 0, };
     other_config_v1610: ?root.OtherConfig_v1610 = null,
     bap_config_r16: ?root.SetupRelease = null,
     iab_ip_address_configuration_list_r16: ?root.IAB_IP_AddressConfigurationList_r16 = null,
     conditional_reconfiguration_r16: ?root.ConditionalReconfiguration_r16 = null,
-    daps_source_release_r16: ?RRCReconfiguration_v1610_IEs_Daps_SourceRelease_r16 = null,
+    daps_source_release_r16: ?RRCReconfiguration_v1610_IEs.Daps_SourceRelease_r16Enum = null,
     t316_r16: ?root.SetupRelease = null,
     need_for_gaps_config_nr_r16: ?root.SetupRelease = null,
     on_demand_sib_request_r16: ?root.SetupRelease = null,
@@ -56,10 +55,18 @@ pub const RRCReconfiguration_v1610_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -83,35 +90,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1610_IEs) r
     if (v.other_config_v1610 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.otherConfig-v1610");
         if (v.other_config_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_OtherConfig_v1610(b, &val.*);
         }
     }
     if (v.bap_config_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.bap-Config-r16");
         if (v.bap_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.iab_ip_address_configuration_list_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.iab-IP-AddressConfigurationList-r16");
         if (v.iab_ip_address_configuration_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_IAB_IP_AddressConfigurationList_r16(b, &val.*);
         }
     }
     if (v.conditional_reconfiguration_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.conditionalReconfiguration-r16");
         if (v.conditional_reconfiguration_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_ConditionalReconfiguration_r16(b, &val.*);
         }
     }
     if (v.daps_source_release_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.daps-SourceRelease-r16");
         if (v.daps_source_release_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_31: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_31, 1);
         }
@@ -119,21 +121,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1610_IEs) r
     if (v.t316_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.t316-r16");
         if (v.t316_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.need_for_gaps_config_nr_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.needForGapsConfigNR-r16");
         if (v.need_for_gaps_config_nr_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.on_demand_sib_request_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.onDemandSIB-Request-r16");
         if (v.on_demand_sib_request_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
@@ -153,28 +152,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1610_IEs) r
     if (v.sl_config_dedicated_nr_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.sl-ConfigDedicatedNR-r16");
         if (v.sl_config_dedicated_nr_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sl_config_dedicated_eutra_info_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.sl-ConfigDedicatedEUTRA-Info-r16");
         if (v.sl_config_dedicated_eutra_info_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.target_cell_smtc_scg_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.targetCellSMTC-SCG-r16");
         if (v.target_cell_smtc_scg_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SSB_MTC(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_RRCReconfiguration_v1700_IEs(b, &val.*);
         }
     }
@@ -299,5 +294,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfiguration_v1610_IE
 
 pub fn validateImpl(v: *const RRCReconfiguration_v1610_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

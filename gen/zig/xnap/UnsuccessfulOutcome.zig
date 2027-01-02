@@ -36,10 +36,18 @@ pub const UnsuccessfulOutcome = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,13 +55,13 @@ pub const UnsuccessfulOutcome = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Error!void {
     b.setPath("UnsuccessfulOutcome");
-    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, @intFromEnum(v.criticality)));
+    b.setProcedureContext(v.procedure_code, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProcedureCode(b, &v.procedure_code);
     try internal.encode_Criticality(b, &v.criticality);
     if (b.encoding == .aper) b.alignToByte();
     var payload = b.newChild();
     defer payload.deinit();
-    switch (@as(i64, v.procedure_code)) {
+    switch (v.procedure_code) {
         root.ProcedureCode_id_ODSIB1ConfigurationProvision => {
             b.setPath("UnsuccessfulOutcome.Value.ODSIB1ConfigurationProvisionFailure");
             switch (v.value) {
@@ -228,171 +236,135 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UnsuccessfulOutcome {
     var v: UnsuccessfulOutcome = .{};
     v.procedure_code = try internal.decode_ProcedureCode(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, @intFromEnum(v.criticality)));
+    b.setProcedureContext(v.procedure_code, @as(i64, @intFromEnum(v.criticality)));
     if (b.encoding == .aper) b.alignToByte();
     const data = try b.decodeOctetString(0, -1);
     var payload = b.child(data);
-    switch (@as(i64, v.procedure_code)) {
+    switch (v.procedure_code) {
         root.ProcedureCode_id_ODSIB1ConfigurationProvision => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.ODSIB1ConfigurationProvisionFailure");
-            var val_tmp: root.ODSIB1ConfigurationProvisionFailure = undefined;
-            val_tmp = try internal.decode_ODSIB1ConfigurationProvisionFailure(&payload);
             const ptr = try b.create(root.ODSIB1ConfigurationProvisionFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ODSIB1ConfigurationProvisionFailure(&payload);
             v.value = .{ .odsib1_configuration_provision_failure = ptr };
         },
         root.ProcedureCode_id_cellActivation => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.CellActivationFailure");
-            var val_tmp: root.CellActivationFailure = undefined;
-            val_tmp = try internal.decode_CellActivationFailure(&payload);
             const ptr = try b.create(root.CellActivationFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CellActivationFailure(&payload);
             v.value = .{ .cell_activation_failure = ptr };
         },
         root.ProcedureCode_id_dataCollectionReportingInitiation => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.DataCollectionFailure");
-            var val_tmp: root.DataCollectionFailure = undefined;
-            val_tmp = try internal.decode_DataCollectionFailure(&payload);
             const ptr = try b.create(root.DataCollectionFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DataCollectionFailure(&payload);
             v.value = .{ .data_collection_failure = ptr };
         },
         root.ProcedureCode_id_handoverPreparation => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.HandoverPreparationFailure");
-            var val_tmp: root.HandoverPreparationFailure = undefined;
-            val_tmp = try internal.decode_HandoverPreparationFailure(&payload);
             const ptr = try b.create(root.HandoverPreparationFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_HandoverPreparationFailure(&payload);
             v.value = .{ .handover_preparation_failure = ptr };
         },
         root.ProcedureCode_id_iABTransportMigrationManagement => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.IABTransportMigrationManagementReject");
-            var val_tmp: root.IABTransportMigrationManagementReject = undefined;
-            val_tmp = try internal.decode_IABTransportMigrationManagementReject(&payload);
             const ptr = try b.create(root.IABTransportMigrationManagementReject);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IABTransportMigrationManagementReject(&payload);
             v.value = .{ .iab_transport_migration_management_reject = ptr };
         },
         root.ProcedureCode_id_lTMConfigurationUpdate => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.LTMConfigurationUpdateFailure");
-            var val_tmp: root.LTMConfigurationUpdateFailure = undefined;
-            val_tmp = try internal.decode_LTMConfigurationUpdateFailure(&payload);
             const ptr = try b.create(root.LTMConfigurationUpdateFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMConfigurationUpdateFailure(&payload);
             v.value = .{ .ltm_configuration_update_failure = ptr };
         },
         root.ProcedureCode_id_mNGRANnodeinitiatedSNGRANnodeModificationPreparation => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.SNodeModificationRequestReject");
-            var val_tmp: root.SNodeModificationRequestReject = undefined;
-            val_tmp = try internal.decode_SNodeModificationRequestReject(&payload);
             const ptr = try b.create(root.SNodeModificationRequestReject);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNodeModificationRequestReject(&payload);
             v.value = .{ .s_node_modification_request_reject = ptr };
         },
         root.ProcedureCode_id_mNGRANnodeinitiatedSNGRANnodeRelease => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.SNodeReleaseReject");
-            var val_tmp: root.SNodeReleaseReject = undefined;
-            val_tmp = try internal.decode_SNodeReleaseReject(&payload);
             const ptr = try b.create(root.SNodeReleaseReject);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNodeReleaseReject(&payload);
             v.value = .{ .s_node_release_reject = ptr };
         },
         root.ProcedureCode_id_mobilitySettingsChange => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.MobilityChangeFailure");
-            var val_tmp: root.MobilityChangeFailure = undefined;
-            val_tmp = try internal.decode_MobilityChangeFailure(&payload);
             const ptr = try b.create(root.MobilityChangeFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MobilityChangeFailure(&payload);
             v.value = .{ .mobility_change_failure = ptr };
         },
         root.ProcedureCode_id_nGRANnodeConfigurationUpdate => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.NGRANNodeConfigurationUpdateFailure");
-            var val_tmp: root.NGRANNodeConfigurationUpdateFailure = undefined;
-            val_tmp = try internal.decode_NGRANNodeConfigurationUpdateFailure(&payload);
             const ptr = try b.create(root.NGRANNodeConfigurationUpdateFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NGRANNodeConfigurationUpdateFailure(&payload);
             v.value = .{ .ngran_node_configuration_update_failure = ptr };
         },
         root.ProcedureCode_id_partialUEContextTransfer => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.PartialUEContextTransferFailure");
-            var val_tmp: root.PartialUEContextTransferFailure = undefined;
-            val_tmp = try internal.decode_PartialUEContextTransferFailure(&payload);
             const ptr = try b.create(root.PartialUEContextTransferFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PartialUEContextTransferFailure(&payload);
             v.value = .{ .partial_ue_context_transfer_failure = ptr };
         },
         root.ProcedureCode_id_resourceStatusReportingInitiation => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.ResourceStatusFailure");
-            var val_tmp: root.ResourceStatusFailure = undefined;
-            val_tmp = try internal.decode_ResourceStatusFailure(&payload);
             const ptr = try b.create(root.ResourceStatusFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ResourceStatusFailure(&payload);
             v.value = .{ .resource_status_failure = ptr };
         },
         root.ProcedureCode_id_retrieveUEContext => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.RetrieveUEContextFailure");
-            var val_tmp: root.RetrieveUEContextFailure = undefined;
-            val_tmp = try internal.decode_RetrieveUEContextFailure(&payload);
             const ptr = try b.create(root.RetrieveUEContextFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RetrieveUEContextFailure(&payload);
             v.value = .{ .retrieve_ue_context_failure = ptr };
         },
         root.ProcedureCode_id_sNGRANnodeAdditionPreparation => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.SNodeAdditionRequestReject");
-            var val_tmp: root.SNodeAdditionRequestReject = undefined;
-            val_tmp = try internal.decode_SNodeAdditionRequestReject(&payload);
             const ptr = try b.create(root.SNodeAdditionRequestReject);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNodeAdditionRequestReject(&payload);
             v.value = .{ .s_node_addition_request_reject = ptr };
         },
         root.ProcedureCode_id_sNGRANnodeChange => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.SNodeChangeRefuse");
-            var val_tmp: root.SNodeChangeRefuse = undefined;
-            val_tmp = try internal.decode_SNodeChangeRefuse(&payload);
             const ptr = try b.create(root.SNodeChangeRefuse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNodeChangeRefuse(&payload);
             v.value = .{ .s_node_change_refuse = ptr };
         },
         root.ProcedureCode_id_sNGRANnodeinitiatedSNGRANnodeModificationPreparation => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.SNodeModificationRefuse");
-            var val_tmp: root.SNodeModificationRefuse = undefined;
-            val_tmp = try internal.decode_SNodeModificationRefuse(&payload);
             const ptr = try b.create(root.SNodeModificationRefuse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNodeModificationRefuse(&payload);
             v.value = .{ .s_node_modification_refuse = ptr };
         },
         root.ProcedureCode_id_xnRemoval => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.XnRemovalFailure");
-            var val_tmp: root.XnRemovalFailure = undefined;
-            val_tmp = try internal.decode_XnRemovalFailure(&payload);
             const ptr = try b.create(root.XnRemovalFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_XnRemovalFailure(&payload);
             v.value = .{ .xn_removal_failure = ptr };
         },
         root.ProcedureCode_id_xnSetup => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.XnSetupFailure");
-            var val_tmp: root.XnSetupFailure = undefined;
-            val_tmp = try internal.decode_XnSetupFailure(&payload);
             const ptr = try b.create(root.XnSetupFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_XnSetupFailure(&payload);
             v.value = .{ .xn_setup_failure = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

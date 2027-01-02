@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PCCH_Config_DefaultPagingCycle = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, };
-pub const PCCH_Config_NB = enum(i64) { four_t = 0, two_t = 1, one_t = 2, half_t = 3, quarter_t = 4, one_eighth_t = 5, one_sixteenth_t = 6, one_thirty_second_t = 7, };
 
 // PCCH_Config is a SEQUENCE type
 pub const PCCH_Config = struct {
-    default_paging_cycle: PCCH_Config_DefaultPagingCycle = @as(PCCH_Config_DefaultPagingCycle, .rf32),
-    nb: PCCH_Config_NB = @as(PCCH_Config_NB, .four_t),
+    pub const DefaultPagingCycleEnum = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, };
+    pub const NBEnum = enum(i64) { four_t = 0, two_t = 1, one_t = 2, half_t = 3, quarter_t = 4, one_eighth_t = 5, one_sixteenth_t = 6, one_thirty_second_t = 7, };
+    default_paging_cycle: PCCH_Config.DefaultPagingCycleEnum = .rf32,
+    nb: PCCH_Config.NBEnum = .four_t,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const PCCH_Config = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,5 +78,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCCH_Config {
 
 pub fn validateImpl(v: *const PCCH_Config) runtime.Error!void {
     _ = v;
-    return;
 }

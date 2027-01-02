@@ -36,10 +36,18 @@ pub const MeasAndMobParameters = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,21 +61,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParameters) runtime.E
     if (v.meas_and_mob_parameters_common != null) {
         b.setPath("MeasAndMobParameters.measAndMobParametersCommon");
         if (v.meas_and_mob_parameters_common) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasAndMobParametersCommon(b, &val.*);
         }
     }
     if (v.meas_and_mob_parameters_xdd_diff != null) {
         b.setPath("MeasAndMobParameters.measAndMobParametersXDD-Diff");
         if (v.meas_and_mob_parameters_xdd_diff) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasAndMobParametersXDD_Diff(b, &val.*);
         }
     }
     if (v.meas_and_mob_parameters_frx_diff != null) {
         b.setPath("MeasAndMobParameters.measAndMobParametersFRX-Diff");
         if (v.meas_and_mob_parameters_frx_diff) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasAndMobParametersFRX_Diff(b, &val.*);
         }
     }
@@ -105,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParameters {
 
 pub fn validateImpl(v: *const MeasAndMobParameters) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CIOT_OptimisationPLMN_r13_Up_CIoT_EPS_Optimisation_r13 = enum(i64) { true = 0, };
-pub const CIOT_OptimisationPLMN_r13_Cp_CIoT_EPS_Optimisation_r13 = enum(i64) { true = 0, };
-pub const CIOT_OptimisationPLMN_r13_AttachWithoutPDN_Connectivity_r13 = enum(i64) { true = 0, };
 
 // CIOT_OptimisationPLMN_r13 is a SEQUENCE type
 pub const CIOT_OptimisationPLMN_r13 = struct {
-    up_c_io_t_eps_optimisation_r13: ?CIOT_OptimisationPLMN_r13_Up_CIoT_EPS_Optimisation_r13 = null,
-    cp_c_io_t_eps_optimisation_r13: ?CIOT_OptimisationPLMN_r13_Cp_CIoT_EPS_Optimisation_r13 = null,
-    attach_without_pdn_connectivity_r13: ?CIOT_OptimisationPLMN_r13_AttachWithoutPDN_Connectivity_r13 = null,
+    pub const Up_CIoT_EPS_Optimisation_r13Enum = enum(i64) { true = 0, };
+    pub const Cp_CIoT_EPS_Optimisation_r13Enum = enum(i64) { true = 0, };
+    pub const AttachWithoutPDN_Connectivity_r13Enum = enum(i64) { true = 0, };
+    up_c_io_t_eps_optimisation_r13: ?CIOT_OptimisationPLMN_r13.Up_CIoT_EPS_Optimisation_r13Enum = null,
+    cp_c_io_t_eps_optimisation_r13: ?CIOT_OptimisationPLMN_r13.Cp_CIoT_EPS_Optimisation_r13Enum = null,
+    attach_without_pdn_connectivity_r13: ?CIOT_OptimisationPLMN_r13.AttachWithoutPDN_Connectivity_r13Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const CIOT_OptimisationPLMN_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CIOT_OptimisationPLMN_r13) runt
     if (v.up_c_io_t_eps_optimisation_r13 != null) {
         b.setPath("CIOT_OptimisationPLMN_r13.up-CIoT-EPS-Optimisation-r13");
         if (v.up_c_io_t_eps_optimisation_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_234: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_234, 1);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CIOT_OptimisationPLMN_r13) runt
     if (v.cp_c_io_t_eps_optimisation_r13 != null) {
         b.setPath("CIOT_OptimisationPLMN_r13.cp-CIoT-EPS-Optimisation-r13");
         if (v.cp_c_io_t_eps_optimisation_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_235: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_235, 1);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CIOT_OptimisationPLMN_r13) runt
     if (v.attach_without_pdn_connectivity_r13 != null) {
         b.setPath("CIOT_OptimisationPLMN_r13.attachWithoutPDN-Connectivity-r13");
         if (v.attach_without_pdn_connectivity_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_236: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_236, 1);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CIOT_OptimisationPLMN_r13 {
 
 pub fn validateImpl(v: *const CIOT_OptimisationPLMN_r13) runtime.Error!void {
     _ = v;
-    return;
 }

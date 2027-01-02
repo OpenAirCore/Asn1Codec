@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SL_Parameters_v1310_DiscSysInfoReporting_r13 = enum(i64) { supported = 0, };
-pub const SL_Parameters_v1310_CommMultipleTx_r13 = enum(i64) { supported = 0, };
-pub const SL_Parameters_v1310_DiscInterFreqTx_r13 = enum(i64) { supported = 0, };
-pub const SL_Parameters_v1310_DiscPeriodicSLSS_r13 = enum(i64) { supported = 0, };
 
 // SL_Parameters_v1310 is a SEQUENCE type
 pub const SL_Parameters_v1310 = struct {
-    disc_sys_info_reporting_r13: ?SL_Parameters_v1310_DiscSysInfoReporting_r13 = null,
-    comm_multiple_tx_r13: ?SL_Parameters_v1310_CommMultipleTx_r13 = null,
-    disc_inter_freq_tx_r13: ?SL_Parameters_v1310_DiscInterFreqTx_r13 = null,
-    disc_periodic_slss_r13: ?SL_Parameters_v1310_DiscPeriodicSLSS_r13 = null,
+    pub const DiscSysInfoReporting_r13Enum = enum(i64) { supported = 0, };
+    pub const CommMultipleTx_r13Enum = enum(i64) { supported = 0, };
+    pub const DiscInterFreqTx_r13Enum = enum(i64) { supported = 0, };
+    pub const DiscPeriodicSLSS_r13Enum = enum(i64) { supported = 0, };
+    disc_sys_info_reporting_r13: ?SL_Parameters_v1310.DiscSysInfoReporting_r13Enum = null,
+    comm_multiple_tx_r13: ?SL_Parameters_v1310.CommMultipleTx_r13Enum = null,
+    disc_inter_freq_tx_r13: ?SL_Parameters_v1310.DiscInterFreqTx_r13Enum = null,
+    disc_periodic_slss_r13: ?SL_Parameters_v1310.DiscPeriodicSLSS_r13Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const SL_Parameters_v1310 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_v1310) runtime.Er
     if (v.disc_sys_info_reporting_r13 != null) {
         b.setPath("SL_Parameters_v1310.discSysInfoReporting-r13");
         if (v.disc_sys_info_reporting_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1199: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1199, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_v1310) runtime.Er
     if (v.comm_multiple_tx_r13 != null) {
         b.setPath("SL_Parameters_v1310.commMultipleTx-r13");
         if (v.comm_multiple_tx_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1200: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1200, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_v1310) runtime.Er
     if (v.disc_inter_freq_tx_r13 != null) {
         b.setPath("SL_Parameters_v1310.discInterFreqTx-r13");
         if (v.disc_inter_freq_tx_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1201: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1201, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_v1310) runtime.Er
     if (v.disc_periodic_slss_r13 != null) {
         b.setPath("SL_Parameters_v1310.discPeriodicSLSS-r13");
         if (v.disc_periodic_slss_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1202: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1202, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_Parameters_v1310 {
 
 pub fn validateImpl(v: *const SL_Parameters_v1310) runtime.Error!void {
     _ = v;
-    return;
 }

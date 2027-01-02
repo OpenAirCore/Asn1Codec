@@ -36,36 +36,34 @@ pub const RLF_Report_r16_Nr_RLF_Report_r16_PreviousPCellId_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RLF_Report_r16_Nr_RLF_Report_r16_PreviousPCellId_r16VariantIndex(v: *const RLF_Report_r16_Nr_RLF_Report_r16_PreviousPCellId_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .nr_previous_cell_r16 => 0,
-        .eutra_previous_cell_r16 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r16_Nr_RLF_Report_r16_PreviousPCellId_r16) runtime.Error!void {
     b.setPath("RLF_Report_r16_Nr_RLF_Report_r16_PreviousPCellId_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .nr_previous_cell_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("RLF_Report_r16_Nr_RLF_Report_r16_PreviousPCellId_r16.nrPreviousCell-r16");
             try internal.encode_CGI_Info_Logging_r16(b, &payload.*);
             return;
         },
         .eutra_previous_cell_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("RLF_Report_r16_Nr_RLF_Report_r16_PreviousPCellId_r16.eutraPreviousCell-r16");
             try internal.encode_CGI_InfoEUTRALogging(b, &payload.*);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_Report_r16_Nr_RLF_Repor
     switch (idx) {
         0 => {
             b.setPath("RLF_Report_r16_Nr_RLF_Report_r16_PreviousPCellId_r16.nrPreviousCell-r16");
-            var _val: root.CGI_Info_Logging_r16 = undefined;
-            _val = try internal.decode_CGI_Info_Logging_r16(b);
+            const _val = try internal.decode_CGI_Info_Logging_r16(b);
             const _ptr = try b.create(root.CGI_Info_Logging_r16);
             _ptr.* = _val;
             return .{ .nr_previous_cell_r16 = _ptr };
         },
         1 => {
             b.setPath("RLF_Report_r16_Nr_RLF_Report_r16_PreviousPCellId_r16.eutraPreviousCell-r16");
-            var _val: root.CGI_InfoEUTRALogging = undefined;
-            _val = try internal.decode_CGI_InfoEUTRALogging(b);
+            const _val = try internal.decode_CGI_InfoEUTRALogging(b);
             const _ptr = try b.create(root.CGI_InfoEUTRALogging);
             _ptr.* = _val;
             return .{ .eutra_previous_cell_r16 = _ptr };

@@ -39,10 +39,18 @@ pub const AreaScopeOfMDT_NR_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -86,43 +94,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaScopeOfMDT_NR_ExtIEsVal
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PNI_NPNBasedMDT = undefined;
-            val_tmp = try internal.decode_PNI_NPNBasedMDT(b);
             const ptr = try b.create(root.PNI_NPNBasedMDT);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PNI_NPNBasedMDT(b);
             return .{ .pni_npn_based_mdt = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SNPN_CellBasedMDT = undefined;
-            val_tmp = try internal.decode_SNPN_CellBasedMDT(b);
             const ptr = try b.create(root.SNPN_CellBasedMDT);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNPN_CellBasedMDT(b);
             return .{ .snpn_cell_based_mdt = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SNPN_TAIBasedMDT = undefined;
-            val_tmp = try internal.decode_SNPN_TAIBasedMDT(b);
             const ptr = try b.create(root.SNPN_TAIBasedMDT);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNPN_TAIBasedMDT(b);
             return .{ .snpn_tai_based_mdt = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SNPN_BasedMDT = undefined;
-            val_tmp = try internal.decode_SNPN_BasedMDT(b);
             const ptr = try b.create(root.SNPN_BasedMDT);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNPN_BasedMDT(b);
             return .{ .snpn_based_mdt = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GeographyBasedMDT = undefined;
-            val_tmp = try internal.decode_GeographyBasedMDT(b);
             const ptr = try b.create(root.GeographyBasedMDT);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GeographyBasedMDT(b);
             return .{ .geography_based_mdt = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

@@ -76,8 +76,8 @@ pub const Decoder = struct {
 
     pub fn fail(self: *Decoder, err: Error) Error {
         if (self.diag) |d| {
-            if (!d.captured) {
-                d.captured = true;
+            if (!d.present) {
+                d.present = true;
                 d.direction = .decode;
                 d.encoding = self.encoding;
                 d.path = self.current_path;
@@ -102,6 +102,15 @@ pub const Decoder = struct {
         const total = self.data.len * 8;
         if (self.bit_pos >= total) return 0;
         return total - self.bit_pos;
+    }
+
+    pub fn remainingBitsAreZero(self: *const Decoder) bool {
+        const total = self.data.len * 8;
+        var i = self.bit_pos;
+        while (i < total) : (i += 1) {
+            if (getBit(self.data, i) != 0) return false;
+        }
+        return true;
     }
 
     pub fn enter(self: *Decoder) Error!void {
@@ -263,8 +272,22 @@ pub const Decoder = struct {
     }
 
     pub fn decodeUnconstrainedInt(self: *Decoder) Error!i64 {
-        const data_in = try self.decodeOctetString(0, -1);
-        return decodeTwoComplement(data_in) catch return self.fail(error.ConstraintViolation);
+        var buf: [8]u8 = undefined;
+        var total: usize = 0;
+        while (true) {
+            if (self.encoding == .aper) self.alignToByte();
+            const res = try self.decodeLengthDeterminant();
+            if (res.len < 0) return self.fail(error.ConstraintViolation);
+            const chunk: usize = std.math.cast(usize, res.len) orelse return self.fail(error.ConstraintViolation);
+            if (chunk > buf.len - total) return self.fail(error.ConstraintViolation);
+            var i: usize = 0;
+            while (i < chunk) : (i += 1) {
+                buf[total + i] = @intCast(try self.readBits(8));
+            }
+            total += chunk;
+            if (!res.fragmented) break;
+        }
+        return decodeTwoComplement(buf[0..total]) catch return self.fail(error.ConstraintViolation);
     }
 
     pub fn decodeEnumerated(self: *Decoder, count: i64) Error!i64 {
@@ -422,18 +445,17 @@ pub const Decoder = struct {
         return data_out;
     }
 
-    fn appendBits(self: *Decoder, dst_in: []const u8, dst_bits: usize, src: []const u8, src_bits: usize) Error![]u8 {
-        if (src_bits == 0) return @constCast(dst_in);
-        const total_bits = dst_bits + src_bits;
+    fn appendBits(self: *Decoder, out: *std.ArrayList(u8), dst_bits: usize, src: []const u8, src_bits: usize) Error!void {
+        if (src_bits == 0) return;
+        const total_bits = std.math.add(usize, dst_bits, src_bits) catch return self.fail(error.ConstraintViolation);
         const needed = (total_bits + 7) / 8;
-        const dst = self.allocator.alloc(u8, needed) catch return self.fail(error.OutOfMemory);
-        @memset(dst, 0);
-        if (dst_in.len > 0) @memcpy(dst[0..@min(dst_in.len, needed)], dst_in[0..@min(dst_in.len, needed)]);
+        if (needed > out.items.len) {
+            out.appendNTimes(self.allocator, 0, needed - out.items.len) catch return self.fail(error.OutOfMemory);
+        }
         var i: usize = 0;
         while (i < src_bits) : (i += 1) {
-            setBit(dst, dst_bits + i, getBit(src, i));
+            setBit(out.items, dst_bits + i, getBit(src, i));
         }
-        return dst;
     }
 
     pub fn decodeBitString(self: *Decoder, min_bits: i64, max_bits: i64) Error!BitString {
@@ -450,16 +472,20 @@ pub const Decoder = struct {
         } else if (max_bits > 0 and max_bits < 65536) {
             bit_len = try self.decodeConstrainedInt(min_bits, max_bits);
         } else {
+            var out = std.ArrayList(u8).empty;
+            errdefer out.deinit(self.allocator);
             var all_bits: usize = 0;
-            var all_data: []const u8 = &.{};
             while (true) {
                 const res = try self.decodeLengthDeterminant();
                 if (res.len < 0) return self.fail(error.ConstraintViolation);
                 const chunk = try self.decodeBitStringContents(res.len);
                 const bits_n: usize = @intCast(res.len);
-                all_data = try self.appendBits(all_data, all_bits, chunk, bits_n);
+                try self.appendBits(&out, all_bits, chunk, bits_n);
                 all_bits += bits_n;
-                if (!res.fragmented) return .{ .data = all_data, .bit_len = all_bits };
+                if (!res.fragmented) {
+                    const owned = out.toOwnedSlice(self.allocator) catch return self.fail(error.OutOfMemory);
+                    return .{ .data = owned, .bit_len = all_bits };
+                }
             }
         }
         if (min_bits >= 0 and bit_len < min_bits) return self.fail(error.ConstraintViolation);
@@ -481,17 +507,21 @@ pub const Decoder = struct {
             const data_out = try self.decodeBitStringContents(bit_len);
             return .{ .data = data_out, .bit_len = @intCast(bit_len) };
         }
+        var out = std.ArrayList(u8).empty;
+        errdefer out.deinit(self.allocator);
         var all_bits: usize = 0;
-        var all_data: []const u8 = &.{};
         while (true) {
             const res = try self.decodeLengthDeterminantAper();
             if (res.len < 0) return self.fail(error.ConstraintViolation);
             if (res.len > 16) self.alignToByte();
             const chunk = try self.decodeBitStringContents(res.len);
             const bits_n: usize = @intCast(res.len);
-            all_data = try self.appendBits(all_data, all_bits, chunk, bits_n);
+            try self.appendBits(&out, all_bits, chunk, bits_n);
             all_bits += bits_n;
-            if (!res.fragmented) return .{ .data = all_data, .bit_len = all_bits };
+            if (!res.fragmented) {
+                const owned = out.toOwnedSlice(self.allocator) catch return self.fail(error.OutOfMemory);
+                return .{ .data = owned, .bit_len = all_bits };
+            }
         }
     }
 

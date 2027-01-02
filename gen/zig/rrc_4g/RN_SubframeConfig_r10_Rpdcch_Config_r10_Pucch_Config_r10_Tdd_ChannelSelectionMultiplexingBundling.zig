@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_ChannelSelectionMultiplexingBundling is a SEQUENCE type
 pub const RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_ChannelSelectionMultiplexingBundling = struct {
@@ -34,10 +33,18 @@ pub const RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_ChannelSe
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +55,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RN_SubframeConfig_r10_Rpdcch_Co
     b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_ChannelSelectionMultiplexingBundling.n1PUCCH-AN-List-r10");
     try runtime.encodeList(b, i64, v.n1_pucch_an_list_r10, 1, 4, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-            try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 2047);
+            try enc.encodeConstrainedInt(item_val.*, 0, 2047);
         }
     }.item);
 }
@@ -59,9 +66,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RN_SubframeConfig_r10_Rpdcc
     b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_ChannelSelectionMultiplexingBundling");
     var v: RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_ChannelSelectionMultiplexingBundling = .{};
     b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_ChannelSelectionMultiplexingBundling.n1PUCCH-AN-List-r10");
-    v.n1_pucch_an_list_r10 =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+    v.n1_pucch_an_list_r10 = try runtime.decodeList(b, i64, 1, 4, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-            return try dec.decodeConstrainedInt(0, 2047);
+            return dec.decodeConstrainedInt(0, 2047);
         }
     }.item);
     return v;
@@ -70,5 +77,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RN_SubframeConfig_r10_Rpdcc
 
 pub fn validateImpl(v: *const RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_ChannelSelectionMultiplexingBundling) runtime.Error!void {
     _ = v;
-    return;
 }

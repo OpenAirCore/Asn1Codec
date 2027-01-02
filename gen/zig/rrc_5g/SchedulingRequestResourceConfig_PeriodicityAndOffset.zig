@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SchedulingRequestResourceConfig_PeriodicityAndOffset is a CHOICE type
 pub const SchedulingRequestResourceConfig_PeriodicityAndOffset = union(enum) {
@@ -49,35 +48,22 @@ pub const SchedulingRequestResourceConfig_PeriodicityAndOffset = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SchedulingRequestResourceConfig_PeriodicityAndOffsetVariantIndex(v: *const SchedulingRequestResourceConfig_PeriodicityAndOffset) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .sym2 => 0,
-        .sym6or7 => 1,
-        .sl1 => 2,
-        .sl2 => 3,
-        .sl4 => 4,
-        .sl5 => 5,
-        .sl8 => 6,
-        .sl10 => 7,
-        .sl16 => 8,
-        .sl20 => 9,
-        .sl40 => 10,
-        .sl80 => 11,
-        .sl160 => 12,
-        .sl320 => 13,
-        .sl640 => 14,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SchedulingRequestResourceConfig_PeriodicityAndOffset) runtime.Error!void {
     b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset");
@@ -102,87 +88,75 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SchedulingRequestResourceConfig
             return;
         },
         .sl2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 15);
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl2");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1);
+            try b.encodeConstrainedInt(payload, 0, 1);
             return;
         },
         .sl4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 15);
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl4");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 3);
+            try b.encodeConstrainedInt(payload, 0, 3);
             return;
         },
         .sl5 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 15);
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl5");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 4);
+            try b.encodeConstrainedInt(payload, 0, 4);
             return;
         },
         .sl8 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 15);
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl8");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 7);
+            try b.encodeConstrainedInt(payload, 0, 7);
             return;
         },
         .sl10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 15);
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl10");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 9);
+            try b.encodeConstrainedInt(payload, 0, 9);
             return;
         },
         .sl16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 15);
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl16");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 15);
+            try b.encodeConstrainedInt(payload, 0, 15);
             return;
         },
         .sl20 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(9, 15);
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl20");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 19);
+            try b.encodeConstrainedInt(payload, 0, 19);
             return;
         },
         .sl40 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(10, 15);
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl40");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try b.encodeConstrainedInt(payload, 0, 39);
             return;
         },
         .sl80 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(11, 15);
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl80");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try b.encodeConstrainedInt(payload, 0, 79);
             return;
         },
         .sl160 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(12, 15);
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl160");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try b.encodeConstrainedInt(payload, 0, 159);
             return;
         },
         .sl320 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(13, 15);
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl320");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 319);
+            try b.encodeConstrainedInt(payload, 0, 319);
             return;
         },
         .sl640 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(14, 15);
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl640");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
     }
@@ -211,75 +185,51 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SchedulingRequestResourceCo
         },
         3 => {
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl2");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1);
-            return .{ .sl2 = _val };
+            return .{ .sl2 = try b.decodeConstrainedInt(0, 1) };
         },
         4 => {
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl4");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 3);
-            return .{ .sl4 = _val };
+            return .{ .sl4 = try b.decodeConstrainedInt(0, 3) };
         },
         5 => {
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl5");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 4);
-            return .{ .sl5 = _val };
+            return .{ .sl5 = try b.decodeConstrainedInt(0, 4) };
         },
         6 => {
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl8");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 7);
-            return .{ .sl8 = _val };
+            return .{ .sl8 = try b.decodeConstrainedInt(0, 7) };
         },
         7 => {
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl10");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 9);
-            return .{ .sl10 = _val };
+            return .{ .sl10 = try b.decodeConstrainedInt(0, 9) };
         },
         8 => {
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl16");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 15);
-            return .{ .sl16 = _val };
+            return .{ .sl16 = try b.decodeConstrainedInt(0, 15) };
         },
         9 => {
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl20");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 19);
-            return .{ .sl20 = _val };
+            return .{ .sl20 = try b.decodeConstrainedInt(0, 19) };
         },
         10 => {
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl40");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 39);
-            return .{ .sl40 = _val };
+            return .{ .sl40 = try b.decodeConstrainedInt(0, 39) };
         },
         11 => {
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl80");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 79);
-            return .{ .sl80 = _val };
+            return .{ .sl80 = try b.decodeConstrainedInt(0, 79) };
         },
         12 => {
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl160");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 159);
-            return .{ .sl160 = _val };
+            return .{ .sl160 = try b.decodeConstrainedInt(0, 159) };
         },
         13 => {
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl320");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 319);
-            return .{ .sl320 = _val };
+            return .{ .sl320 = try b.decodeConstrainedInt(0, 319) };
         },
         14 => {
             b.setPath("SchedulingRequestResourceConfig_PeriodicityAndOffset.sl640");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .sl640 = _val };
+            return .{ .sl640 = try b.decodeConstrainedInt(0, 639) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

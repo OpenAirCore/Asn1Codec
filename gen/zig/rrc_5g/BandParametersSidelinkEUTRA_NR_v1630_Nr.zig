@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const BandParametersSidelinkEUTRA_NR_v1630_Nr_Tx_Sidelink_r16 = enum(i64) { supported = 0, };
-pub const BandParametersSidelinkEUTRA_NR_v1630_Nr_Rx_Sidelink_r16 = enum(i64) { supported = 0, };
-pub const BandParametersSidelinkEUTRA_NR_v1630_Nr_Sl_CrossCarrierScheduling_r16 = enum(i64) { supported = 0, };
 
 // BandParametersSidelinkEUTRA_NR_v1630_Nr is a SEQUENCE type
 pub const BandParametersSidelinkEUTRA_NR_v1630_Nr = struct {
-    tx_sidelink_r16: ?BandParametersSidelinkEUTRA_NR_v1630_Nr_Tx_Sidelink_r16 = null,
-    rx_sidelink_r16: ?BandParametersSidelinkEUTRA_NR_v1630_Nr_Rx_Sidelink_r16 = null,
-    sl_cross_carrier_scheduling_r16: ?BandParametersSidelinkEUTRA_NR_v1630_Nr_Sl_CrossCarrierScheduling_r16 = null,
+    pub const Tx_Sidelink_r16Enum = enum(i64) { supported = 0, };
+    pub const Rx_Sidelink_r16Enum = enum(i64) { supported = 0, };
+    pub const Sl_CrossCarrierScheduling_r16Enum = enum(i64) { supported = 0, };
+    tx_sidelink_r16: ?BandParametersSidelinkEUTRA_NR_v1630_Nr.Tx_Sidelink_r16Enum = null,
+    rx_sidelink_r16: ?BandParametersSidelinkEUTRA_NR_v1630_Nr.Rx_Sidelink_r16Enum = null,
+    sl_cross_carrier_scheduling_r16: ?BandParametersSidelinkEUTRA_NR_v1630_Nr.Sl_CrossCarrierScheduling_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const BandParametersSidelinkEUTRA_NR_v1630_Nr = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParametersSidelinkEUTRA_NR_
     if (v.tx_sidelink_r16 != null) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1630_Nr.tx-Sidelink-r16");
         if (v.tx_sidelink_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2057: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2057, 1);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParametersSidelinkEUTRA_NR_
     if (v.rx_sidelink_r16 != null) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1630_Nr.rx-Sidelink-r16");
         if (v.rx_sidelink_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2058: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2058, 1);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParametersSidelinkEUTRA_NR_
     if (v.sl_cross_carrier_scheduling_r16 != null) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1630_Nr.sl-CrossCarrierScheduling-r16");
         if (v.sl_cross_carrier_scheduling_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2059: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2059, 1);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParametersSidelinkEUTRA
 
 pub fn validateImpl(v: *const BandParametersSidelinkEUTRA_NR_v1630_Nr) runtime.Error!void {
     _ = v;
-    return;
 }

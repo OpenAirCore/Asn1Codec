@@ -37,44 +37,40 @@ pub const CQI_ReportAperiodicHybrid_r14_Triggers_r14 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CQI_ReportAperiodicHybrid_r14_Triggers_r14VariantIndex(v: *const CQI_ReportAperiodicHybrid_r14_Triggers_r14) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .one_bit_r14 => 0,
-        .two_bit_r14 => 1,
-        .three_bit_r14 => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportAperiodicHybrid_r14_Triggers_r14) runtime.Error!void {
     b.setPath("CQI_ReportAperiodicHybrid_r14_Triggers_r14");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .one_bit_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("CQI_ReportAperiodicHybrid_r14_Triggers_r14.oneBit-r14");
             try internal.encode_CQI_ReportAperiodicHybrid_r14_Triggers_r14_OneBit_r14(b, payload);
             return;
         },
         .two_bit_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("CQI_ReportAperiodicHybrid_r14_Triggers_r14.twoBit-r14");
             try internal.encode_CQI_ReportAperiodicHybrid_r14_Triggers_r14_TwoBit_r14(b, payload);
             return;
         },
         .three_bit_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("CQI_ReportAperiodicHybrid_r14_Triggers_r14.threeBit-r14");
             try internal.encode_CQI_ReportAperiodicHybrid_r14_Triggers_r14_ThreeBit_r14(b, payload);
@@ -91,24 +87,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportAperiodicHybrid_r
     switch (idx) {
         0 => {
             b.setPath("CQI_ReportAperiodicHybrid_r14_Triggers_r14.oneBit-r14");
-            var _val: root.CQI_ReportAperiodicHybrid_r14_Triggers_r14_OneBit_r14 = undefined;
-            _val = try internal.decode_CQI_ReportAperiodicHybrid_r14_Triggers_r14_OneBit_r14(b);
+            const _val = try internal.decode_CQI_ReportAperiodicHybrid_r14_Triggers_r14_OneBit_r14(b);
             const _ptr = try b.create(root.CQI_ReportAperiodicHybrid_r14_Triggers_r14_OneBit_r14);
             _ptr.* = _val;
             return .{ .one_bit_r14 = _ptr };
         },
         1 => {
             b.setPath("CQI_ReportAperiodicHybrid_r14_Triggers_r14.twoBit-r14");
-            var _val: root.CQI_ReportAperiodicHybrid_r14_Triggers_r14_TwoBit_r14 = undefined;
-            _val = try internal.decode_CQI_ReportAperiodicHybrid_r14_Triggers_r14_TwoBit_r14(b);
+            const _val = try internal.decode_CQI_ReportAperiodicHybrid_r14_Triggers_r14_TwoBit_r14(b);
             const _ptr = try b.create(root.CQI_ReportAperiodicHybrid_r14_Triggers_r14_TwoBit_r14);
             _ptr.* = _val;
             return .{ .two_bit_r14 = _ptr };
         },
         2 => {
             b.setPath("CQI_ReportAperiodicHybrid_r14_Triggers_r14.threeBit-r14");
-            var _val: root.CQI_ReportAperiodicHybrid_r14_Triggers_r14_ThreeBit_r14 = undefined;
-            _val = try internal.decode_CQI_ReportAperiodicHybrid_r14_Triggers_r14_ThreeBit_r14(b);
+            const _val = try internal.decode_CQI_ReportAperiodicHybrid_r14_Triggers_r14_ThreeBit_r14(b);
             const _ptr = try b.create(root.CQI_ReportAperiodicHybrid_r14_Triggers_r14_ThreeBit_r14);
             _ptr.* = _val;
             return .{ .three_bit_r14 = _ptr };

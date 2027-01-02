@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUCCH_Resource_IntraSlotFrequencyHopping = enum(i64) { enabled = 0, };
-
 // PUCCH_Resource is a SEQUENCE type
 pub const PUCCH_Resource = struct {
+    pub const IntraSlotFrequencyHoppingEnum = enum(i64) { enabled = 0, };
     pucch_resource_id: root.PUCCH_ResourceId = 0,
     starting_prb: root.PRB_Id = 0,
-    intra_slot_frequency_hopping: ?PUCCH_Resource_IntraSlotFrequencyHopping = null,
+    intra_slot_frequency_hopping: ?PUCCH_Resource.IntraSlotFrequencyHoppingEnum = null,
     second_hop_prb: ?root.PRB_Id = null,
     format: root.PUCCH_Resource_Format = .{ .none = {} },
 
@@ -40,10 +39,18 @@ pub const PUCCH_Resource = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Resource) runtime.Error!v
     if (v.intra_slot_frequency_hopping != null) {
         b.setPath("PUCCH_Resource.intraSlotFrequencyHopping");
         if (v.intra_slot_frequency_hopping) |*val| {
-            runtime.ignore(val);
             const _enum_int_474: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_474, 1);
         }
@@ -68,7 +74,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Resource) runtime.Error!v
     if (v.second_hop_prb != null) {
         b.setPath("PUCCH_Resource.secondHopPRB");
         if (v.second_hop_prb) |*val| {
-            runtime.ignore(val);
             try internal.encode_PRB_Id(b, &val.*);
         }
     }
@@ -107,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_Resource {
 
 pub fn validateImpl(v: *const PUCCH_Resource) runtime.Error!void {
     _ = v;
-    return;
 }

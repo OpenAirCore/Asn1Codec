@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MN_only_MDT_collection is an ENUMERATED type
 pub const MN_only_MDT_collection = enum(i64) {
@@ -33,11 +31,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MN_only_MDT_collection {
         const _raw = std.math.add(i64, 1, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 0);
-    return switch (_raw) {
-        0 => .mn_only,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 0));
 }
 
 pub fn validateImpl(v: *const MN_only_MDT_collection) runtime.Error!void { _ = v; }

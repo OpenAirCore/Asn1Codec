@@ -8,25 +8,25 @@ const internal = @import("_internal.zig");
 // PagingIEsValue is a CHOICE type for PagingIEs values
 pub const PagingIEsValue = union(enum) {
     none: void,
-    ue_identity_index_value: *root.UEIdentityIndexValue,
+    ue_identity_index_value: root.UEIdentityIndexValue,
     ue_paging_id: *root.UEPagingID,
-    paging_drx: *root.PagingDRX,
-    cn_domain: *root.CNDomain,
-    tai_list: *root.TAIList,
-    csg_id_list: *root.CSG_IdList,
-    paging_priority: *root.PagingPriority,
-    ue_radio_capability_for_paging: *root.UERadioCapabilityForPaging,
+    paging_drx: root.PagingDRX,
+    cn_domain: root.CNDomain,
+    tai_list: root.TAIList,
+    csg_id_list: root.CSG_IdList,
+    paging_priority: root.PagingPriority,
+    ue_radio_capability_for_paging: root.UERadioCapabilityForPaging,
     assistance_data_for_paging: *root.AssistanceDataForPaging,
     paging_e_drx_information: *root.Paging_eDRXInformation,
-    extended_ue_identity_index_value: *root.Extended_UEIdentityIndexValue,
+    extended_ue_identity_index_value: root.Extended_UEIdentityIndexValue,
     nb_io_t_paging_e_drx_information: *root.NB_IoT_Paging_eDRXInformation,
-    nb_io_t_ue_identity_index_value: *root.NB_IoT_UEIdentityIndexValue,
-    enhanced_coverage_restricted: *root.EnhancedCoverageRestricted,
-    ce_mode_b_restricted: *root.CE_ModeBRestricted,
-    data_size: *root.DataSize,
+    nb_io_t_ue_identity_index_value: root.NB_IoT_UEIdentityIndexValue,
+    enhanced_coverage_restricted: root.EnhancedCoverageRestricted,
+    ce_mode_b_restricted: root.CE_ModeBRestricted,
+    data_size: root.DataSize,
     wus_assistance_information: *root.WUS_Assistance_Information,
-    nb_io_t_paging_drx: *root.NB_IoT_PagingDRX,
-    paging_cause: *root.PagingCause,
+    nb_io_t_paging_drx: root.NB_IoT_PagingDRX,
+    paging_cause: root.PagingCause,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -53,10 +53,18 @@ pub const PagingIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -90,28 +98,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingIEsValue) runtime.Error!v
     switch (v.*) {
         .none => {},
         .ue_identity_index_value => |payload| {
-            try internal.encode_UEIdentityIndexValue(b, payload);
+            try internal.encode_UEIdentityIndexValue(b, &payload);
         },
         .ue_paging_id => |payload| {
             try internal.encode_UEPagingID(b, payload);
         },
         .paging_drx => |payload| {
-            try internal.encode_PagingDRX(b, payload);
+            try internal.encode_PagingDRX(b, &payload);
         },
         .cn_domain => |payload| {
-            try internal.encode_CNDomain(b, payload);
+            try internal.encode_CNDomain(b, &payload);
         },
         .tai_list => |payload| {
-            try internal.encode_TAIList(b, payload);
+            try internal.encode_TAIList(b, &payload);
         },
         .csg_id_list => |payload| {
-            try internal.encode_CSG_IdList(b, payload);
+            try internal.encode_CSG_IdList(b, &payload);
         },
         .paging_priority => |payload| {
-            try internal.encode_PagingPriority(b, payload);
+            try internal.encode_PagingPriority(b, &payload);
         },
         .ue_radio_capability_for_paging => |payload| {
-            try internal.encode_UERadioCapabilityForPaging(b, payload);
+            try internal.encode_UERadioCapabilityForPaging(b, &payload);
         },
         .assistance_data_for_paging => |payload| {
             try internal.encode_AssistanceDataForPaging(b, payload);
@@ -120,31 +128,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingIEsValue) runtime.Error!v
             try internal.encode_Paging_eDRXInformation(b, payload);
         },
         .extended_ue_identity_index_value => |payload| {
-            try internal.encode_Extended_UEIdentityIndexValue(b, payload);
+            try internal.encode_Extended_UEIdentityIndexValue(b, &payload);
         },
         .nb_io_t_paging_e_drx_information => |payload| {
             try internal.encode_NB_IoT_Paging_eDRXInformation(b, payload);
         },
         .nb_io_t_ue_identity_index_value => |payload| {
-            try internal.encode_NB_IoT_UEIdentityIndexValue(b, payload);
+            try internal.encode_NB_IoT_UEIdentityIndexValue(b, &payload);
         },
         .enhanced_coverage_restricted => |payload| {
-            try internal.encode_EnhancedCoverageRestricted(b, payload);
+            try internal.encode_EnhancedCoverageRestricted(b, &payload);
         },
         .ce_mode_b_restricted => |payload| {
-            try internal.encode_CE_ModeBRestricted(b, payload);
+            try internal.encode_CE_ModeBRestricted(b, &payload);
         },
         .data_size => |payload| {
-            try internal.encode_DataSize(b, payload);
+            try internal.encode_DataSize(b, &payload);
         },
         .wus_assistance_information => |payload| {
             try internal.encode_WUS_Assistance_Information(b, payload);
         },
         .nb_io_t_paging_drx => |payload| {
-            try internal.encode_NB_IoT_PagingDRX(b, payload);
+            try internal.encode_NB_IoT_PagingDRX(b, &payload);
         },
         .paging_cause => |payload| {
-            try internal.encode_PagingCause(b, payload);
+            try internal.encode_PagingCause(b, &payload);
         },
     }
 }
@@ -156,156 +164,71 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingIEsValue {
     const idx = try b.decodeEnumerated(19);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEIdentityIndexValue = undefined;
-            val_tmp = try internal.decode_UEIdentityIndexValue(b);
-            const ptr = try b.create(root.UEIdentityIndexValue);
-            ptr.* = val_tmp;
-            return .{ .ue_identity_index_value = ptr };
+            return .{ .ue_identity_index_value = try internal.decode_UEIdentityIndexValue(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEPagingID = undefined;
-            val_tmp = try internal.decode_UEPagingID(b);
             const ptr = try b.create(root.UEPagingID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEPagingID(b);
             return .{ .ue_paging_id = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PagingDRX = undefined;
-            val_tmp = try internal.decode_PagingDRX(b);
-            const ptr = try b.create(root.PagingDRX);
-            ptr.* = val_tmp;
-            return .{ .paging_drx = ptr };
+            return .{ .paging_drx = try internal.decode_PagingDRX(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CNDomain = undefined;
-            val_tmp = try internal.decode_CNDomain(b);
-            const ptr = try b.create(root.CNDomain);
-            ptr.* = val_tmp;
-            return .{ .cn_domain = ptr };
+            return .{ .cn_domain = try internal.decode_CNDomain(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TAIList = undefined;
-            val_tmp = try internal.decode_TAIList(b);
-            const ptr = try b.create(root.TAIList);
-            ptr.* = val_tmp;
-            return .{ .tai_list = ptr };
+            return .{ .tai_list = try internal.decode_TAIList(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CSG_IdList = undefined;
-            val_tmp = try internal.decode_CSG_IdList(b);
-            const ptr = try b.create(root.CSG_IdList);
-            ptr.* = val_tmp;
-            return .{ .csg_id_list = ptr };
+            return .{ .csg_id_list = try internal.decode_CSG_IdList(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PagingPriority = undefined;
-            val_tmp = try internal.decode_PagingPriority(b);
-            const ptr = try b.create(root.PagingPriority);
-            ptr.* = val_tmp;
-            return .{ .paging_priority = ptr };
+            return .{ .paging_priority = try internal.decode_PagingPriority(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UERadioCapabilityForPaging = undefined;
-            val_tmp = try internal.decode_UERadioCapabilityForPaging(b);
-            const ptr = try b.create(root.UERadioCapabilityForPaging);
-            ptr.* = val_tmp;
-            return .{ .ue_radio_capability_for_paging = ptr };
+            return .{ .ue_radio_capability_for_paging = try internal.decode_UERadioCapabilityForPaging(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.AssistanceDataForPaging = undefined;
-            val_tmp = try internal.decode_AssistanceDataForPaging(b);
             const ptr = try b.create(root.AssistanceDataForPaging);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_AssistanceDataForPaging(b);
             return .{ .assistance_data_for_paging = ptr };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Paging_eDRXInformation = undefined;
-            val_tmp = try internal.decode_Paging_eDRXInformation(b);
             const ptr = try b.create(root.Paging_eDRXInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Paging_eDRXInformation(b);
             return .{ .paging_e_drx_information = ptr };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Extended_UEIdentityIndexValue = undefined;
-            val_tmp = try internal.decode_Extended_UEIdentityIndexValue(b);
-            const ptr = try b.create(root.Extended_UEIdentityIndexValue);
-            ptr.* = val_tmp;
-            return .{ .extended_ue_identity_index_value = ptr };
+            return .{ .extended_ue_identity_index_value = try internal.decode_Extended_UEIdentityIndexValue(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NB_IoT_Paging_eDRXInformation = undefined;
-            val_tmp = try internal.decode_NB_IoT_Paging_eDRXInformation(b);
             const ptr = try b.create(root.NB_IoT_Paging_eDRXInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NB_IoT_Paging_eDRXInformation(b);
             return .{ .nb_io_t_paging_e_drx_information = ptr };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NB_IoT_UEIdentityIndexValue = undefined;
-            val_tmp = try internal.decode_NB_IoT_UEIdentityIndexValue(b);
-            const ptr = try b.create(root.NB_IoT_UEIdentityIndexValue);
-            ptr.* = val_tmp;
-            return .{ .nb_io_t_ue_identity_index_value = ptr };
+            return .{ .nb_io_t_ue_identity_index_value = try internal.decode_NB_IoT_UEIdentityIndexValue(b) };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EnhancedCoverageRestricted = undefined;
-            val_tmp = try internal.decode_EnhancedCoverageRestricted(b);
-            const ptr = try b.create(root.EnhancedCoverageRestricted);
-            ptr.* = val_tmp;
-            return .{ .enhanced_coverage_restricted = ptr };
+            return .{ .enhanced_coverage_restricted = try internal.decode_EnhancedCoverageRestricted(b) };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CE_ModeBRestricted = undefined;
-            val_tmp = try internal.decode_CE_ModeBRestricted(b);
-            const ptr = try b.create(root.CE_ModeBRestricted);
-            ptr.* = val_tmp;
-            return .{ .ce_mode_b_restricted = ptr };
+            return .{ .ce_mode_b_restricted = try internal.decode_CE_ModeBRestricted(b) };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DataSize = undefined;
-            val_tmp = try internal.decode_DataSize(b);
-            const ptr = try b.create(root.DataSize);
-            ptr.* = val_tmp;
-            return .{ .data_size = ptr };
+            return .{ .data_size = try internal.decode_DataSize(b) };
         },
         16 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.WUS_Assistance_Information = undefined;
-            val_tmp = try internal.decode_WUS_Assistance_Information(b);
             const ptr = try b.create(root.WUS_Assistance_Information);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_WUS_Assistance_Information(b);
             return .{ .wus_assistance_information = ptr };
         },
         17 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NB_IoT_PagingDRX = undefined;
-            val_tmp = try internal.decode_NB_IoT_PagingDRX(b);
-            const ptr = try b.create(root.NB_IoT_PagingDRX);
-            ptr.* = val_tmp;
-            return .{ .nb_io_t_paging_drx = ptr };
+            return .{ .nb_io_t_paging_drx = try internal.decode_NB_IoT_PagingDRX(b) };
         },
         18 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PagingCause = undefined;
-            val_tmp = try internal.decode_PagingCause(b);
-            const ptr = try b.create(root.PagingCause);
-            ptr.* = val_tmp;
-            return .{ .paging_cause = ptr };
+            return .{ .paging_cause = try internal.decode_PagingCause(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

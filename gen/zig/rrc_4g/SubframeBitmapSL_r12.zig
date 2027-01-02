@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SubframeBitmapSL_r12 is a CHOICE type
 pub const SubframeBitmapSL_r12 = union(enum) {
@@ -41,76 +40,64 @@ pub const SubframeBitmapSL_r12 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SubframeBitmapSL_r12VariantIndex(v: *const SubframeBitmapSL_r12) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .bs4_r12 => 0,
-        .bs8_r12 => 1,
-        .bs12_r12 => 2,
-        .bs16_r12 => 3,
-        .bs30_r12 => 4,
-        .bs40_r12 => 5,
-        .bs42_r12 => 6,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SubframeBitmapSL_r12) runtime.Error!void {
     b.setPath("SubframeBitmapSL_r12");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .bs4_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 7);
             b.setPath("SubframeBitmapSL_r12.bs4-r12");
             try b.encodeBitString((payload).data, 4, 4, 4);
             return;
         },
         .bs8_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 7);
             b.setPath("SubframeBitmapSL_r12.bs8-r12");
             try b.encodeBitString((payload).data, 8, 8, 8);
             return;
         },
         .bs12_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 7);
             b.setPath("SubframeBitmapSL_r12.bs12-r12");
             try b.encodeBitString((payload).data, 12, 12, 12);
             return;
         },
         .bs16_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 7);
             b.setPath("SubframeBitmapSL_r12.bs16-r12");
             try b.encodeBitString((payload).data, 16, 16, 16);
             return;
         },
         .bs30_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 7);
             b.setPath("SubframeBitmapSL_r12.bs30-r12");
             try b.encodeBitString((payload).data, 30, 30, 30);
             return;
         },
         .bs40_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 7);
             b.setPath("SubframeBitmapSL_r12.bs40-r12");
             try b.encodeBitString((payload).data, 40, 40, 40);
             return;
         },
         .bs42_r12 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 7);
             b.setPath("SubframeBitmapSL_r12.bs42-r12");
             try b.encodeBitString((payload).data, 42, 42, 42);
@@ -127,45 +114,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SubframeBitmapSL_r12 {
     switch (idx) {
         0 => {
             b.setPath("SubframeBitmapSL_r12.bs4-r12");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .bs4_r12 = _val };
+            return .{ .bs4_r12 = try b.decodeBitString(4, 4) };
         },
         1 => {
             b.setPath("SubframeBitmapSL_r12.bs8-r12");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .bs8_r12 = _val };
+            return .{ .bs8_r12 = try b.decodeBitString(8, 8) };
         },
         2 => {
             b.setPath("SubframeBitmapSL_r12.bs12-r12");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(12, 12);
-            return .{ .bs12_r12 = _val };
+            return .{ .bs12_r12 = try b.decodeBitString(12, 12) };
         },
         3 => {
             b.setPath("SubframeBitmapSL_r12.bs16-r12");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(16, 16);
-            return .{ .bs16_r12 = _val };
+            return .{ .bs16_r12 = try b.decodeBitString(16, 16) };
         },
         4 => {
             b.setPath("SubframeBitmapSL_r12.bs30-r12");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(30, 30);
-            return .{ .bs30_r12 = _val };
+            return .{ .bs30_r12 = try b.decodeBitString(30, 30) };
         },
         5 => {
             b.setPath("SubframeBitmapSL_r12.bs40-r12");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(40, 40);
-            return .{ .bs40_r12 = _val };
+            return .{ .bs40_r12 = try b.decodeBitString(40, 40) };
         },
         6 => {
             b.setPath("SubframeBitmapSL_r12.bs42-r12");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(42, 42);
-            return .{ .bs42_r12 = _val };
+            return .{ .bs42_r12 = try b.decodeBitString(42, 42) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

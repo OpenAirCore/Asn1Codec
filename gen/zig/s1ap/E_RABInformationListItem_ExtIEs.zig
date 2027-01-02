@@ -37,10 +37,18 @@ pub const E_RABInformationListItem_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const E_RABInformationListItem_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABInformationListItem_ExtIEs) runtime.Error!void {
     b.setPath("E_RABInformationListItem_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABInformationListItem_ExtIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TransportLayerAddress(child, payload);
+            try internal.encode_TransportLayerAddress(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -94,7 +102,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABInformationListItem_Ex
     var v: E_RABInformationListItem_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_DAPSRequestInfo => {
             b.setPath("E_RABInformationListItem_ExtIEs.extension.DAPSRequestInfo");
@@ -102,10 +110,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABInformationListItem_Ex
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DAPSRequestInfo = undefined;
-            val_tmp = try internal.decode_DAPSRequestInfo(child);
             const ptr = try b.create(root.DAPSRequestInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DAPSRequestInfo(child);
             v.extension = .{ .daps_request_info = ptr };
         },
         root.ProtocolIEID_id_SourceTransportLayerAddress => {
@@ -114,11 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABInformationListItem_Ex
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(child);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            v.extension = .{ .transport_layer_address = ptr };
+            v.extension = .{ .transport_layer_address = try internal.decode_TransportLayerAddress(child) };
         },
         root.ProtocolIEID_id_SecurityIndication => {
             b.setPath("E_RABInformationListItem_ExtIEs.extension.SecurityIndication");
@@ -126,10 +128,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABInformationListItem_Ex
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SecurityIndication = undefined;
-            val_tmp = try internal.decode_SecurityIndication(child);
             const ptr = try b.create(root.SecurityIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecurityIndication(child);
             v.extension = .{ .security_indication = ptr };
         },
         root.ProtocolIEID_id_SourceNodeTransportLayerAddress => {
@@ -138,11 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABInformationListItem_Ex
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(child);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            v.extension = .{ .transport_layer_address = ptr };
+            v.extension = .{ .transport_layer_address = try internal.decode_TransportLayerAddress(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -166,7 +162,7 @@ pub fn validateImpl(v: *const E_RABInformationListItem_ExtIEs) runtime.Error!voi
         root.ProtocolIEID_id_SourceTransportLayerAddress => {
             switch (v.extension) {
                 .transport_layer_address => |payload| {
-                    internal.validate_TransportLayerAddress(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransportLayerAddress(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -186,7 +182,7 @@ pub fn validateImpl(v: *const E_RABInformationListItem_ExtIEs) runtime.Error!voi
         root.ProtocolIEID_id_SourceNodeTransportLayerAddress => {
             switch (v.extension) {
                 .transport_layer_address => |payload| {
-                    internal.validate_TransportLayerAddress(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransportLayerAddress(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

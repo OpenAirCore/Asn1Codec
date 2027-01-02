@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // InvalidSymbolPattern_r16_Symbols_r16 is a CHOICE type
 pub const InvalidSymbolPattern_r16_Symbols_r16 = union(enum) {
@@ -36,36 +35,34 @@ pub const InvalidSymbolPattern_r16_Symbols_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn InvalidSymbolPattern_r16_Symbols_r16VariantIndex(v: *const InvalidSymbolPattern_r16_Symbols_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .one_slot => 0,
-        .two_slots => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InvalidSymbolPattern_r16_Symbols_r16) runtime.Error!void {
     b.setPath("InvalidSymbolPattern_r16_Symbols_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .one_slot => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("InvalidSymbolPattern_r16_Symbols_r16.oneSlot");
             try b.encodeBitString((payload).data, 14, 14, 14);
             return;
         },
         .two_slots => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("InvalidSymbolPattern_r16_Symbols_r16.twoSlots");
             try b.encodeBitString((payload).data, 28, 28, 28);
@@ -82,15 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InvalidSymbolPattern_r16_Sy
     switch (idx) {
         0 => {
             b.setPath("InvalidSymbolPattern_r16_Symbols_r16.oneSlot");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(14, 14);
-            return .{ .one_slot = _val };
+            return .{ .one_slot = try b.decodeBitString(14, 14) };
         },
         1 => {
             b.setPath("InvalidSymbolPattern_r16_Symbols_r16.twoSlots");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(28, 28);
-            return .{ .two_slots = _val };
+            return .{ .two_slots = try b.decodeBitString(28, 28) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

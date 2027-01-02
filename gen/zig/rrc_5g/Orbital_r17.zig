@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // Orbital_r17 is a SEQUENCE type
 pub const Orbital_r17 = struct {
@@ -39,10 +38,18 @@ pub const Orbital_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,17 +58,17 @@ pub const Orbital_r17 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Orbital_r17) runtime.Error!void {
     b.setPath("Orbital_r17");
     b.setPath("Orbital_r17.semiMajorAxis-r17");
-    try b.encodeConstrainedInt(@as(i64, v.semi_major_axis_r17), 0, 8589934591);
+    try b.encodeConstrainedInt(v.semi_major_axis_r17, 0, 8589934591);
     b.setPath("Orbital_r17.eccentricity-r17");
-    try b.encodeConstrainedInt(@as(i64, v.eccentricity_r17), 0, 1048575);
+    try b.encodeConstrainedInt(v.eccentricity_r17, 0, 1048575);
     b.setPath("Orbital_r17.periapsis-r17");
-    try b.encodeConstrainedInt(@as(i64, v.periapsis_r17), 0, 268435455);
+    try b.encodeConstrainedInt(v.periapsis_r17, 0, 268435455);
     b.setPath("Orbital_r17.longitude-r17");
-    try b.encodeConstrainedInt(@as(i64, v.longitude_r17), 0, 268435455);
+    try b.encodeConstrainedInt(v.longitude_r17, 0, 268435455);
     b.setPath("Orbital_r17.inclination-r17");
-    try b.encodeConstrainedInt(@as(i64, v.inclination_r17), -67108864, 67108863);
+    try b.encodeConstrainedInt(v.inclination_r17, -67108864, 67108863);
     b.setPath("Orbital_r17.meanAnomaly-r17");
-    try b.encodeConstrainedInt(@as(i64, v.mean_anomaly_r17), 0, 268435455);
+    try b.encodeConstrainedInt(v.mean_anomaly_r17, 0, 268435455);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Orbital_r17 {
@@ -87,5 +94,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Orbital_r17 {
 
 pub fn validateImpl(v: *const Orbital_r17) runtime.Error!void {
     _ = v;
-    return;
 }

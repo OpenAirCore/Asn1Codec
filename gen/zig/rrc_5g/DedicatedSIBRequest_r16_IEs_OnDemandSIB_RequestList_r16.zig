@@ -35,10 +35,18 @@ pub const DedicatedSIBRequest_r16_IEs_OnDemandSIB_RequestList_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DedicatedSIBRequest_r16_IEs_OnD
     if (v.requested_sib_list_r16 != null) {
         b.setPath("DedicatedSIBRequest_r16_IEs_OnDemandSIB_RequestList_r16.requestedSIB-List-r16");
         if (v.requested_sib_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SIB_ReqInfo_r16, val.*, 1, 8, false, internal.encode_SIB_ReqInfo_r16);
         }
     }
     if (v.requested_pos_sib_list_r16 != null) {
         b.setPath("DedicatedSIBRequest_r16_IEs_OnDemandSIB_RequestList_r16.requestedPosSIB-List-r16");
         if (v.requested_pos_sib_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PosSIB_ReqInfo_r16, val.*, 1, 32, false, internal.encode_PosSIB_ReqInfo_r16);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DedicatedSIBRequest_r16_IEs
 
 pub fn validateImpl(v: *const DedicatedSIBRequest_r16_IEs_OnDemandSIB_RequestList_r16) runtime.Error!void {
     _ = v;
-    return;
 }

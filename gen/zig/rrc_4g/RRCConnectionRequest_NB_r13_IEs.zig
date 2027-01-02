@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCConnectionRequest_NB_r13_IEs_MultiToneSupport_r13 = enum(i64) { true = 0, };
-pub const RRCConnectionRequest_NB_r13_IEs_MultiCarrierSupport_r13 = enum(i64) { true = 0, };
-
 // RRCConnectionRequest_NB_r13_IEs is a SEQUENCE type
 pub const RRCConnectionRequest_NB_r13_IEs = struct {
+    pub const MultiToneSupport_r13Enum = enum(i64) { true = 0, };
+    pub const MultiCarrierSupport_r13Enum = enum(i64) { true = 0, };
     ue_identity_r13: root.InitialUE_Identity = .{ .none = {} },
     establishment_cause_r13: root.EstablishmentCause_NB_r13 = @as(root.EstablishmentCause_NB_r13, .mt_access),
-    multi_tone_support_r13: ?RRCConnectionRequest_NB_r13_IEs_MultiToneSupport_r13 = null,
-    multi_carrier_support_r13: ?RRCConnectionRequest_NB_r13_IEs_MultiCarrierSupport_r13 = null,
+    multi_tone_support_r13: ?RRCConnectionRequest_NB_r13_IEs.MultiToneSupport_r13Enum = null,
+    multi_carrier_support_r13: ?RRCConnectionRequest_NB_r13_IEs.MultiCarrierSupport_r13Enum = null,
     early_contention_resolution_r14: bool = false,
     cqi_npdcch_r14: root.CQI_NPDCCH_NB_r14 = @as(root.CQI_NPDCCH_NB_r14, .no_measurements),
     spare: runtime.BitString = .{},
@@ -43,10 +42,18 @@ pub const RRCConnectionRequest_NB_r13_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionRequest_NB_r13_IEs
     if (v.multi_tone_support_r13 != null) {
         b.setPath("RRCConnectionRequest_NB_r13_IEs.multiToneSupport-r13");
         if (v.multi_tone_support_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1332: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1332, 1);
         }
@@ -71,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionRequest_NB_r13_IEs
     if (v.multi_carrier_support_r13 != null) {
         b.setPath("RRCConnectionRequest_NB_r13_IEs.multiCarrierSupport-r13");
         if (v.multi_carrier_support_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1333: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1333, 1);
         }
@@ -119,5 +124,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionRequest_NB_r13
 
 pub fn validateImpl(v: *const RRCConnectionRequest_NB_r13_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

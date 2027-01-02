@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16_MaxNumberResWithinSlotAcrossCC_OneFR_r16 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n12 = 3, n16 = 4, n32 = 5, n64 = 6, n128 = 7, };
-pub const Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16_MaxNumberResAcrossCC_OneFR_r16 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n12 = 3, n16 = 4, n32 = 5, n40 = 6, n48 = 7, n64 = 8, n72 = 9, n80 = 10, n96 = 11, n128 = 12, n256 = 13, };
 
 // Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16 is a SEQUENCE type
 pub const Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16 = struct {
-    max_number_res_within_slot_across_cc_one_fr_r16: ?Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16_MaxNumberResWithinSlotAcrossCC_OneFR_r16 = null,
-    max_number_res_across_cc_one_fr_r16: ?Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16_MaxNumberResAcrossCC_OneFR_r16 = null,
+    pub const MaxNumberResWithinSlotAcrossCC_OneFR_r16Enum = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n12 = 3, n16 = 4, n32 = 5, n64 = 6, n128 = 7, };
+    pub const MaxNumberResAcrossCC_OneFR_r16Enum = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n12 = 3, n16 = 4, n32 = 5, n40 = 6, n48 = 7, n64 = 8, n72 = 9, n80 = 10, n96 = 11, n128 = 12, n256 = 13, };
+    max_number_res_within_slot_across_cc_one_fr_r16: ?Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16.MaxNumberResWithinSlotAcrossCC_OneFR_r16Enum = null,
+    max_number_res_across_cc_one_fr_r16: ?Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16.MaxNumberResAcrossCC_OneFR_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff_MaxTotal
     if (v.max_number_res_within_slot_across_cc_one_fr_r16 != null) {
         b.setPath("Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16.maxNumberResWithinSlotAcrossCC-OneFR-r16");
         if (v.max_number_res_within_slot_across_cc_one_fr_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2280: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2280, 8);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff_MaxTotal
     if (v.max_number_res_across_cc_one_fr_r16 != null) {
         b.setPath("Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16.maxNumberResAcrossCC-OneFR-r16");
         if (v.max_number_res_across_cc_one_fr_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2281: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2281, 14);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersFRX_Diff_MaxT
 
 pub fn validateImpl(v: *const Phy_ParametersFRX_Diff_MaxTotalResourcesForOneFreqRange_r16) runtime.Error!void {
     _ = v;
-    return;
 }

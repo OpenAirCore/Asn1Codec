@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // FeatureSetUplinkPerCC_v1540_Mimo_NonCB_PUSCH is a SEQUENCE type
 pub const FeatureSetUplinkPerCC_v1540_Mimo_NonCB_PUSCH = struct {
@@ -35,10 +34,18 @@ pub const FeatureSetUplinkPerCC_v1540_Mimo_NonCB_PUSCH = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,9 +54,9 @@ pub const FeatureSetUplinkPerCC_v1540_Mimo_NonCB_PUSCH = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplinkPerCC_v1540_Mimo_NonCB_PUSCH) runtime.Error!void {
     b.setPath("FeatureSetUplinkPerCC_v1540_Mimo_NonCB_PUSCH");
     b.setPath("FeatureSetUplinkPerCC_v1540_Mimo_NonCB_PUSCH.maxNumberSRS-ResourcePerSet");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_srs_resource_per_set), 1, 4);
+    try b.encodeConstrainedInt(v.max_number_srs_resource_per_set, 1, 4);
     b.setPath("FeatureSetUplinkPerCC_v1540_Mimo_NonCB_PUSCH.maxNumberSimultaneousSRS-ResourceTx");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_simultaneous_srs_resource_tx), 1, 4);
+    try b.encodeConstrainedInt(v.max_number_simultaneous_srs_resource_tx, 1, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplinkPerCC_v1540_Mimo_NonCB_PUSCH {
@@ -67,5 +74,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplinkPerCC_v1540
 
 pub fn validateImpl(v: *const FeatureSetUplinkPerCC_v1540_Mimo_NonCB_PUSCH) runtime.Error!void {
     _ = v;
-    return;
 }

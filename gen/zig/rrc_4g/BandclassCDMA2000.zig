@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // BandclassCDMA2000 is an ENUMERATED type
 pub const BandclassCDMA2000 = enum(i64) {
@@ -64,42 +62,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandclassCDMA2000 {
         const _raw = std.math.add(i64, 32, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 31);
-    return switch (_raw) {
-        0 => .bc0,
-        1 => .bc1,
-        2 => .bc2,
-        3 => .bc3,
-        4 => .bc4,
-        5 => .bc5,
-        6 => .bc6,
-        7 => .bc7,
-        8 => .bc8,
-        9 => .bc9,
-        10 => .bc10,
-        11 => .bc11,
-        12 => .bc12,
-        13 => .bc13,
-        14 => .bc14,
-        15 => .bc15,
-        16 => .bc16,
-        17 => .bc17,
-        18 => .bc18_v9a0,
-        19 => .bc19_v9a0,
-        20 => .bc20_v9a0,
-        21 => .bc21_v9a0,
-        22 => .spare10,
-        23 => .spare9,
-        24 => .spare8,
-        25 => .spare7,
-        26 => .spare6,
-        27 => .spare5,
-        28 => .spare4,
-        29 => .spare3,
-        30 => .spare2,
-        31 => .spare1,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 31));
 }
 
 pub fn validateImpl(v: *const BandclassCDMA2000) runtime.Error!void { _ = v; }

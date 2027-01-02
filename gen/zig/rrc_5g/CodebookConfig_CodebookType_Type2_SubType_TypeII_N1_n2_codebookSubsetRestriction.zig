@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction is a CHOICE type
 pub const CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction = union(enum) {
@@ -47,124 +46,100 @@ pub const CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetR
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestrictionVariantIndex(v: *const CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .two_one => 0,
-        .two_two => 1,
-        .four_one => 2,
-        .three_two => 3,
-        .six_one => 4,
-        .four_two => 5,
-        .eight_one => 6,
-        .four_three => 7,
-        .six_two => 8,
-        .twelve_one => 9,
-        .four_four => 10,
-        .eight_two => 11,
-        .sixteen_one => 12,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction) runtime.Error!void {
     b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .two_one => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 13);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.two-one");
             try b.encodeBitString((payload).data, 16, 16, 16);
             return;
         },
         .two_two => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 13);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.two-two");
             try b.encodeBitString((payload).data, 43, 43, 43);
             return;
         },
         .four_one => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 13);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.four-one");
             try b.encodeBitString((payload).data, 32, 32, 32);
             return;
         },
         .three_two => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 13);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.three-two");
             try b.encodeBitString((payload).data, 59, 59, 59);
             return;
         },
         .six_one => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 13);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.six-one");
             try b.encodeBitString((payload).data, 48, 48, 48);
             return;
         },
         .four_two => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 13);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.four-two");
             try b.encodeBitString((payload).data, 75, 75, 75);
             return;
         },
         .eight_one => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 13);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.eight-one");
             try b.encodeBitString((payload).data, 64, 64, 64);
             return;
         },
         .four_three => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 13);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.four-three");
             try b.encodeBitString((payload).data, 107, 107, 107);
             return;
         },
         .six_two => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 13);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.six-two");
             try b.encodeBitString((payload).data, 107, 107, 107);
             return;
         },
         .twelve_one => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(9, 13);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.twelve-one");
             try b.encodeBitString((payload).data, 96, 96, 96);
             return;
         },
         .four_four => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(10, 13);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.four-four");
             try b.encodeBitString((payload).data, 139, 139, 139);
             return;
         },
         .eight_two => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(11, 13);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.eight-two");
             try b.encodeBitString((payload).data, 139, 139, 139);
             return;
         },
         .sixteen_one => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(12, 13);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.sixteen-one");
             try b.encodeBitString((payload).data, 128, 128, 128);
@@ -181,81 +156,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookConfig_CodebookType
     switch (idx) {
         0 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.two-one");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(16, 16);
-            return .{ .two_one = _val };
+            return .{ .two_one = try b.decodeBitString(16, 16) };
         },
         1 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.two-two");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(43, 43);
-            return .{ .two_two = _val };
+            return .{ .two_two = try b.decodeBitString(43, 43) };
         },
         2 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.four-one");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(32, 32);
-            return .{ .four_one = _val };
+            return .{ .four_one = try b.decodeBitString(32, 32) };
         },
         3 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.three-two");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(59, 59);
-            return .{ .three_two = _val };
+            return .{ .three_two = try b.decodeBitString(59, 59) };
         },
         4 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.six-one");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(48, 48);
-            return .{ .six_one = _val };
+            return .{ .six_one = try b.decodeBitString(48, 48) };
         },
         5 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.four-two");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(75, 75);
-            return .{ .four_two = _val };
+            return .{ .four_two = try b.decodeBitString(75, 75) };
         },
         6 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.eight-one");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(64, 64);
-            return .{ .eight_one = _val };
+            return .{ .eight_one = try b.decodeBitString(64, 64) };
         },
         7 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.four-three");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(107, 107);
-            return .{ .four_three = _val };
+            return .{ .four_three = try b.decodeBitString(107, 107) };
         },
         8 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.six-two");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(107, 107);
-            return .{ .six_two = _val };
+            return .{ .six_two = try b.decodeBitString(107, 107) };
         },
         9 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.twelve-one");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(96, 96);
-            return .{ .twelve_one = _val };
+            return .{ .twelve_one = try b.decodeBitString(96, 96) };
         },
         10 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.four-four");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(139, 139);
-            return .{ .four_four = _val };
+            return .{ .four_four = try b.decodeBitString(139, 139) };
         },
         11 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.eight-two");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(139, 139);
-            return .{ .eight_two = _val };
+            return .{ .eight_two = try b.decodeBitString(139, 139) };
         },
         12 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType_TypeII_N1_n2_codebookSubsetRestriction.sixteen-one");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(128, 128);
-            return .{ .sixteen_one = _val };
+            return .{ .sixteen_one = try b.decodeBitString(128, 128) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

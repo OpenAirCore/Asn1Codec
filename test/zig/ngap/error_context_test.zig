@@ -12,7 +12,7 @@ test "ngap diagnostics and decode limits" {
     };
     var diag: runtime.Diagnostic = .{};
     try std.testing.expectError(error.BufferUnderflow, m.NGAP_PDU.decodeOwned(std.testing.allocator, input[0 .. input.len - 4], .{}, &diag));
-    try std.testing.expect(diag.captured);
+    try std.testing.expect(diag.present);
     try std.testing.expect(diag.path.len > 0);
     try std.testing.expectEqual(runtime.Encoding.aper, diag.encoding);
     try std.testing.expectEqual(runtime.Direction.decode, diag.direction);
@@ -21,7 +21,7 @@ test "ngap diagnostics and decode limits" {
 
     var diag2: runtime.Diagnostic = .{};
     try std.testing.expectError(error.ResourceLimit, m.NGAP_PDU.decodeOwned(std.testing.allocator, input, .{ .limits = .{ .max_allocated_bytes = 8 } }, &diag2));
-    try std.testing.expect(diag2.captured);
+    try std.testing.expect(diag2.present);
     try std.testing.expectEqual(@as(?runtime.Error, error.ResourceLimit), diag2.code);
 
     var diag3: runtime.Diagnostic = .{};
@@ -40,18 +40,31 @@ test "ngap encodeInto and reusable arena decode" {
     var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
     defer arena.deinit();
     var diag: runtime.Diagnostic = .{};
-    const msg = try m.NGAP_PDU.decodeOwnedWithArena(&arena, input, .{ .require_full_input = true }, &diag);
+    const msg = try m.NGAP_PDU.decodeWithArena(&arena, input, .{ .require_full_input = true }, &diag);
     var buf: [256]u8 = undefined;
     const n = try msg.encodeInto(&buf, .{}, &diag);
     try std.testing.expectEqualSlices(u8, input, buf[0..n]);
     try std.testing.expectError(error.BufferOverflow, msg.encodeInto(buf[0..1], .{}, &diag));
 
     _ = arena.reset(.retain_capacity);
-    const msg2 = try m.NGAP_PDU.decodeInto(arena.allocator(), input, .{}, &diag);
+    const msg2 = try m.NGAP_PDU.decodeWithAllocator(arena.allocator(), input, .{}, &diag);
     try std.testing.expectEqual(@as(i64, 21), msg2.initiating_message.procedure_code);
 
     var trailing: [input.len + 1]u8 = undefined;
     @memcpy(trailing[0..input.len], input);
     trailing[input.len] = 0;
-    try std.testing.expectError(error.TrailingData, m.NGAP_PDU.decodeOwnedWithArena(&arena, &trailing, .{ .require_full_input = true }, &diag));
+    try std.testing.expectError(error.TrailingData, m.NGAP_PDU.decodeWithArena(&arena, &trailing, .{ .require_full_input = true }, &diag));
+}
+
+test "ngap simple type codec namespace" {
+    var val: m.ProtocolIE_ID = 27;
+    const bytes = try m.codec.ProtocolIE_ID.encodeAlloc(&val, std.testing.allocator, .{}, null);
+    defer std.testing.allocator.free(bytes);
+    var decoded = try m.codec.ProtocolIE_ID.decodeOwned(std.testing.allocator, bytes, .{}, null);
+    defer decoded.deinit();
+    try std.testing.expectEqual(val, decoded.value);
+    const buf = try std.testing.allocator.alloc(u8, 8);
+    defer std.testing.allocator.free(buf);
+    const n = try m.codec.ProtocolIE_ID.encodeInto(&val, buf, .{}, null);
+    try std.testing.expectEqualSlices(u8, bytes, buf[0..n]);
 }

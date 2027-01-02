@@ -8,13 +8,13 @@ const internal = @import("_internal.zig");
 // IABTransportMigrationManagementResponse_IEsValue is a CHOICE type for IABTransportMigrationManagementResponse_IEs values
 pub const IABTransportMigrationManagementResponse_IEsValue = union(enum) {
     none: void,
-    ng_ra_nnode_ue_xn_apid: *root.NG_RANnodeUEXnAPID,
-    traffic_added_list: *root.TrafficAddedList,
-    traffic_modified_list: *root.TrafficModifiedList,
-    traffic_not_added_list: *root.TrafficNotAddedList,
-    traffic_not_modified_list: *root.TrafficNotModifiedList,
+    ng_ra_nnode_ue_xn_apid: root.NG_RANnodeUEXnAPID,
+    traffic_added_list: root.TrafficAddedList,
+    traffic_modified_list: root.TrafficModifiedList,
+    traffic_not_added_list: root.TrafficNotAddedList,
+    traffic_not_modified_list: root.TrafficNotModifiedList,
     iab_tnl_address_response: *root.IAB_TNL_Address_Response,
-    traffic_released_list: *root.TrafficReleasedList,
+    traffic_released_list: root.TrafficReleasedList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +41,18 @@ pub const IABTransportMigrationManagementResponse_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,25 +74,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationManagement
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .traffic_added_list => |payload| {
-            try internal.encode_TrafficAddedList(b, payload);
+            try internal.encode_TrafficAddedList(b, &payload);
         },
         .traffic_modified_list => |payload| {
-            try internal.encode_TrafficModifiedList(b, payload);
+            try internal.encode_TrafficModifiedList(b, &payload);
         },
         .traffic_not_added_list => |payload| {
-            try internal.encode_TrafficNotAddedList(b, payload);
+            try internal.encode_TrafficNotAddedList(b, &payload);
         },
         .traffic_not_modified_list => |payload| {
-            try internal.encode_TrafficNotModifiedList(b, payload);
+            try internal.encode_TrafficNotModifiedList(b, &payload);
         },
         .iab_tnl_address_response => |payload| {
             try internal.encode_IAB_TNL_Address_Response(b, payload);
         },
         .traffic_released_list => |payload| {
-            try internal.encode_TrafficReleasedList(b, payload);
+            try internal.encode_TrafficReleasedList(b, &payload);
         },
     }
 }
@@ -96,60 +104,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationManage
     const idx = try b.decodeEnumerated(7);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            return .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            return .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TrafficAddedList = undefined;
-            val_tmp = try internal.decode_TrafficAddedList(b);
-            const ptr = try b.create(root.TrafficAddedList);
-            ptr.* = val_tmp;
-            return .{ .traffic_added_list = ptr };
+            return .{ .traffic_added_list = try internal.decode_TrafficAddedList(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TrafficModifiedList = undefined;
-            val_tmp = try internal.decode_TrafficModifiedList(b);
-            const ptr = try b.create(root.TrafficModifiedList);
-            ptr.* = val_tmp;
-            return .{ .traffic_modified_list = ptr };
+            return .{ .traffic_modified_list = try internal.decode_TrafficModifiedList(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TrafficNotAddedList = undefined;
-            val_tmp = try internal.decode_TrafficNotAddedList(b);
-            const ptr = try b.create(root.TrafficNotAddedList);
-            ptr.* = val_tmp;
-            return .{ .traffic_not_added_list = ptr };
+            return .{ .traffic_not_added_list = try internal.decode_TrafficNotAddedList(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TrafficNotModifiedList = undefined;
-            val_tmp = try internal.decode_TrafficNotModifiedList(b);
-            const ptr = try b.create(root.TrafficNotModifiedList);
-            ptr.* = val_tmp;
-            return .{ .traffic_not_modified_list = ptr };
+            return .{ .traffic_not_modified_list = try internal.decode_TrafficNotModifiedList(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IAB_TNL_Address_Response = undefined;
-            val_tmp = try internal.decode_IAB_TNL_Address_Response(b);
             const ptr = try b.create(root.IAB_TNL_Address_Response);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IAB_TNL_Address_Response(b);
             return .{ .iab_tnl_address_response = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TrafficReleasedList = undefined;
-            val_tmp = try internal.decode_TrafficReleasedList(b);
-            const ptr = try b.create(root.TrafficReleasedList);
-            ptr.* = val_tmp;
-            return .{ .traffic_released_list = ptr };
+            return .{ .traffic_released_list = try internal.decode_TrafficReleasedList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

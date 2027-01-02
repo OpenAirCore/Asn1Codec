@@ -8,11 +8,11 @@ const internal = @import("_internal.zig");
 // SNodeReleaseRequestAcknowledge_IEsValue is a CHOICE type for SNodeReleaseRequestAcknowledge_IEs values
 pub const SNodeReleaseRequestAcknowledge_IEsValue = union(enum) {
     none: void,
-    ng_ra_nnode_ue_xn_apid: *root.NG_RANnodeUEXnAPID,
+    ng_ra_nnode_ue_xn_apid: root.NG_RANnodeUEXnAPID,
     pdu_session_to_be_released_list_rel_req_ack: *root.PDUSessionToBeReleasedList_RelReqAck,
     criticality_diagnostics: *root.CriticalityDiagnostics,
     scgue_history_information: *root.SCGUEHistoryInformation,
-    sn_mobility_information: *root.SNMobilityInformation,
+    sn_mobility_information: root.SNMobilityInformation,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +39,18 @@ pub const SNodeReleaseRequestAcknowledge_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeReleaseRequestAcknowledge_
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_to_be_released_list_rel_req_ack => |payload| {
             try internal.encode_PDUSessionToBeReleasedList_RelReqAck(b, payload);
@@ -74,7 +82,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeReleaseRequestAcknowledge_
             try internal.encode_SCGUEHistoryInformation(b, payload);
         },
         .sn_mobility_information => |payload| {
-            try internal.encode_SNMobilityInformation(b, payload);
+            try internal.encode_SNMobilityInformation(b, &payload);
         },
     }
 }
@@ -86,44 +94,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeReleaseRequestAcknowle
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            return .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            return .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionToBeReleasedList_RelReqAck = undefined;
-            val_tmp = try internal.decode_PDUSessionToBeReleasedList_RelReqAck(b);
             const ptr = try b.create(root.PDUSessionToBeReleasedList_RelReqAck);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PDUSessionToBeReleasedList_RelReqAck(b);
             return .{ .pdu_session_to_be_released_list_rel_req_ack = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SCGUEHistoryInformation = undefined;
-            val_tmp = try internal.decode_SCGUEHistoryInformation(b);
             const ptr = try b.create(root.SCGUEHistoryInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SCGUEHistoryInformation(b);
             return .{ .scgue_history_information = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SNMobilityInformation = undefined;
-            val_tmp = try internal.decode_SNMobilityInformation(b);
-            const ptr = try b.create(root.SNMobilityInformation);
-            ptr.* = val_tmp;
-            return .{ .sn_mobility_information = ptr };
+            return .{ .sn_mobility_information = try internal.decode_SNMobilityInformation(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

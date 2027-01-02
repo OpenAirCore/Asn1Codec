@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const QuantityConfigUTRA_MeasQuantityUTRA_FDD = enum(i64) { cpich_rscp = 0, cpich_ec_n0 = 1, };
-pub const QuantityConfigUTRA_MeasQuantityUTRA_TDD = enum(i64) { pccpch_rscp = 0, };
-
 // QuantityConfigUTRA is a SEQUENCE type
 pub const QuantityConfigUTRA = struct {
-    meas_quantity_utra_fdd: QuantityConfigUTRA_MeasQuantityUTRA_FDD = @as(QuantityConfigUTRA_MeasQuantityUTRA_FDD, .cpich_rscp),
-    meas_quantity_utra_tdd: QuantityConfigUTRA_MeasQuantityUTRA_TDD = @as(QuantityConfigUTRA_MeasQuantityUTRA_TDD, .pccpch_rscp),
+    pub const MeasQuantityUTRA_FDDEnum = enum(i64) { cpich_rscp = 0, cpich_ec_n0 = 1, };
+    pub const MeasQuantityUTRA_TDDEnum = enum(i64) { pccpch_rscp = 0, };
+    meas_quantity_utra_fdd: QuantityConfigUTRA.MeasQuantityUTRA_FDDEnum = .cpich_rscp,
+    meas_quantity_utra_tdd: QuantityConfigUTRA.MeasQuantityUTRA_TDDEnum = .pccpch_rscp,
     filter_coefficient: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +38,18 @@ pub const QuantityConfigUTRA = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -85,5 +92,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfigUTRA {
 
 pub fn validateImpl(v: *const QuantityConfigUTRA) runtime.Error!void {
     _ = v;
-    return;
 }

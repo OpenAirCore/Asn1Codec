@@ -37,10 +37,18 @@ pub const UEContextModificationRequiredIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const UEContextModificationRequiredIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIEs) runtime.Error!void {
     b.setPath("UEContextModificationRequiredIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_UE_F1AP_ID(child, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_DU_UE_F1AP_ID(child, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ResourceCoordinationTransferContainer(child, payload);
+            try internal.encode_ResourceCoordinationTransferContainer(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DRBs_Required_ToBeModified_List(child, payload);
+            try internal.encode_DRBs_Required_ToBeModified_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SRBs_Required_ToBeReleased_List(child, payload);
+            try internal.encode_SRBs_Required_ToBeReleased_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DRBs_Required_ToBeReleased_List(child, payload);
+            try internal.encode_DRBs_Required_ToBeReleased_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +142,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_BHChannels_Required_ToBeReleased_List(child, payload);
+            try internal.encode_BHChannels_Required_ToBeReleased_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SLDRBs_Required_ToBeModified_List(child, payload);
+            try internal.encode_SLDRBs_Required_ToBeModified_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -152,7 +160,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SLDRBs_Required_ToBeReleased_List(child, payload);
+            try internal.encode_SLDRBs_Required_ToBeReleased_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TargetCellList(child, payload);
+            try internal.encode_TargetCellList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -170,7 +178,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UuRLCChannelRequiredToBeModifiedList(child, payload);
+            try internal.encode_UuRLCChannelRequiredToBeModifiedList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -179,7 +187,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UuRLCChannelRequiredToBeReleasedList(child, payload);
+            try internal.encode_UuRLCChannelRequiredToBeReleasedList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -188,7 +196,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PC5RLCChannelRequiredToBeModifiedList(child, payload);
+            try internal.encode_PC5RLCChannelRequiredToBeModifiedList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -197,7 +205,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PC5RLCChannelRequiredToBeReleasedList(child, payload);
+            try internal.encode_PC5RLCChannelRequiredToBeReleasedList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -206,7 +214,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UE_MulticastMRBs_RequiredToBeModified_List(child, payload);
+            try internal.encode_UE_MulticastMRBs_RequiredToBeModified_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -215,7 +223,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UE_MulticastMRBs_RequiredToBeReleased_List(child, payload);
+            try internal.encode_UE_MulticastMRBs_RequiredToBeReleased_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -224,7 +232,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_LTMCells_ToBeReleased_List(child, payload);
+            try internal.encode_LTMCells_ToBeReleased_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -233,7 +241,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequiredIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_LTMConfig_to_Modify_List(child, payload);
+            try internal.encode_LTMConfig_to_Modify_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -247,7 +255,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
     var v: UEContextModificationRequiredIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_gNB_CU_UE_F1AP_ID => {
             b.setPath("UEContextModificationRequiredIEs.value.GNB_CU_UE_F1AP_ID");
@@ -255,11 +263,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_ue_f1_ap_id = ptr };
+            v.value = .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_gNB_DU_UE_F1AP_ID => {
             b.setPath("UEContextModificationRequiredIEs.value.GNB_DU_UE_F1AP_ID");
@@ -267,11 +271,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(child);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_du_ue_f1_ap_id = ptr };
+            v.value = .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(child) };
         },
         root.ProtocolIEID_id_ResourceCoordinationTransferContainer => {
             b.setPath("UEContextModificationRequiredIEs.value.ResourceCoordinationTransferContainer");
@@ -279,11 +279,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ResourceCoordinationTransferContainer = undefined;
-            val_tmp = try internal.decode_ResourceCoordinationTransferContainer(child);
-            const ptr = try b.create(root.ResourceCoordinationTransferContainer);
-            ptr.* = val_tmp;
-            v.value = .{ .resource_coordination_transfer_container = ptr };
+            v.value = .{ .resource_coordination_transfer_container = try internal.decode_ResourceCoordinationTransferContainer(child) };
         },
         root.ProtocolIEID_id_DUtoCURRCInformation => {
             b.setPath("UEContextModificationRequiredIEs.value.DUtoCURRCInformation");
@@ -291,10 +287,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DUtoCURRCInformation = undefined;
-            val_tmp = try internal.decode_DUtoCURRCInformation(child);
             const ptr = try b.create(root.DUtoCURRCInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DUtoCURRCInformation(child);
             v.value = .{ .d_uto_currc_information = ptr };
         },
         root.ProtocolIEID_id_DRBs_Required_ToBeModified_List => {
@@ -303,11 +297,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DRBs_Required_ToBeModified_List = undefined;
-            val_tmp = try internal.decode_DRBs_Required_ToBeModified_List(child);
-            const ptr = try b.create(root.DRBs_Required_ToBeModified_List);
-            ptr.* = val_tmp;
-            v.value = .{ .dr_bs_required_to_be_modified_list = ptr };
+            v.value = .{ .dr_bs_required_to_be_modified_list = try internal.decode_DRBs_Required_ToBeModified_List(child) };
         },
         root.ProtocolIEID_id_SRBs_Required_ToBeReleased_List => {
             b.setPath("UEContextModificationRequiredIEs.value.SRBs_Required_ToBeReleased_List");
@@ -315,11 +305,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRBs_Required_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_SRBs_Required_ToBeReleased_List(child);
-            const ptr = try b.create(root.SRBs_Required_ToBeReleased_List);
-            ptr.* = val_tmp;
-            v.value = .{ .sr_bs_required_to_be_released_list = ptr };
+            v.value = .{ .sr_bs_required_to_be_released_list = try internal.decode_SRBs_Required_ToBeReleased_List(child) };
         },
         root.ProtocolIEID_id_DRBs_Required_ToBeReleased_List => {
             b.setPath("UEContextModificationRequiredIEs.value.DRBs_Required_ToBeReleased_List");
@@ -327,11 +313,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DRBs_Required_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_DRBs_Required_ToBeReleased_List(child);
-            const ptr = try b.create(root.DRBs_Required_ToBeReleased_List);
-            ptr.* = val_tmp;
-            v.value = .{ .dr_bs_required_to_be_released_list = ptr };
+            v.value = .{ .dr_bs_required_to_be_released_list = try internal.decode_DRBs_Required_ToBeReleased_List(child) };
         },
         root.ProtocolIEID_id_Cause => {
             b.setPath("UEContextModificationRequiredIEs.value.Cause");
@@ -339,10 +321,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(child);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(child);
             v.value = .{ .cause = ptr };
         },
         root.ProtocolIEID_id_BHChannels_Required_ToBeReleased_List => {
@@ -351,11 +331,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.BHChannels_Required_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_BHChannels_Required_ToBeReleased_List(child);
-            const ptr = try b.create(root.BHChannels_Required_ToBeReleased_List);
-            ptr.* = val_tmp;
-            v.value = .{ .bh_channels_required_to_be_released_list = ptr };
+            v.value = .{ .bh_channels_required_to_be_released_list = try internal.decode_BHChannels_Required_ToBeReleased_List(child) };
         },
         root.ProtocolIEID_id_SLDRBs_Required_ToBeModified_List => {
             b.setPath("UEContextModificationRequiredIEs.value.SLDRBs_Required_ToBeModified_List");
@@ -363,11 +339,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SLDRBs_Required_ToBeModified_List = undefined;
-            val_tmp = try internal.decode_SLDRBs_Required_ToBeModified_List(child);
-            const ptr = try b.create(root.SLDRBs_Required_ToBeModified_List);
-            ptr.* = val_tmp;
-            v.value = .{ .sldr_bs_required_to_be_modified_list = ptr };
+            v.value = .{ .sldr_bs_required_to_be_modified_list = try internal.decode_SLDRBs_Required_ToBeModified_List(child) };
         },
         root.ProtocolIEID_id_SLDRBs_Required_ToBeReleased_List => {
             b.setPath("UEContextModificationRequiredIEs.value.SLDRBs_Required_ToBeReleased_List");
@@ -375,11 +347,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SLDRBs_Required_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_SLDRBs_Required_ToBeReleased_List(child);
-            const ptr = try b.create(root.SLDRBs_Required_ToBeReleased_List);
-            ptr.* = val_tmp;
-            v.value = .{ .sldr_bs_required_to_be_released_list = ptr };
+            v.value = .{ .sldr_bs_required_to_be_released_list = try internal.decode_SLDRBs_Required_ToBeReleased_List(child) };
         },
         root.ProtocolIEID_id_targetCellsToCancel => {
             b.setPath("UEContextModificationRequiredIEs.value.TargetCellList");
@@ -387,11 +355,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TargetCellList = undefined;
-            val_tmp = try internal.decode_TargetCellList(child);
-            const ptr = try b.create(root.TargetCellList);
-            ptr.* = val_tmp;
-            v.value = .{ .target_cell_list = ptr };
+            v.value = .{ .target_cell_list = try internal.decode_TargetCellList(child) };
         },
         root.ProtocolIEID_id_UuRLCChannelRequiredToBeModifiedList => {
             b.setPath("UEContextModificationRequiredIEs.value.UuRLCChannelRequiredToBeModifiedList");
@@ -399,11 +363,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UuRLCChannelRequiredToBeModifiedList = undefined;
-            val_tmp = try internal.decode_UuRLCChannelRequiredToBeModifiedList(child);
-            const ptr = try b.create(root.UuRLCChannelRequiredToBeModifiedList);
-            ptr.* = val_tmp;
-            v.value = .{ .uu_rlc_channel_required_to_be_modified_list = ptr };
+            v.value = .{ .uu_rlc_channel_required_to_be_modified_list = try internal.decode_UuRLCChannelRequiredToBeModifiedList(child) };
         },
         root.ProtocolIEID_id_UuRLCChannelRequiredToBeReleasedList => {
             b.setPath("UEContextModificationRequiredIEs.value.UuRLCChannelRequiredToBeReleasedList");
@@ -411,11 +371,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UuRLCChannelRequiredToBeReleasedList = undefined;
-            val_tmp = try internal.decode_UuRLCChannelRequiredToBeReleasedList(child);
-            const ptr = try b.create(root.UuRLCChannelRequiredToBeReleasedList);
-            ptr.* = val_tmp;
-            v.value = .{ .uu_rlc_channel_required_to_be_released_list = ptr };
+            v.value = .{ .uu_rlc_channel_required_to_be_released_list = try internal.decode_UuRLCChannelRequiredToBeReleasedList(child) };
         },
         root.ProtocolIEID_id_PC5RLCChannelRequiredToBeModifiedList => {
             b.setPath("UEContextModificationRequiredIEs.value.PC5RLCChannelRequiredToBeModifiedList");
@@ -423,11 +379,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PC5RLCChannelRequiredToBeModifiedList = undefined;
-            val_tmp = try internal.decode_PC5RLCChannelRequiredToBeModifiedList(child);
-            const ptr = try b.create(root.PC5RLCChannelRequiredToBeModifiedList);
-            ptr.* = val_tmp;
-            v.value = .{ .pc5_rlc_channel_required_to_be_modified_list = ptr };
+            v.value = .{ .pc5_rlc_channel_required_to_be_modified_list = try internal.decode_PC5RLCChannelRequiredToBeModifiedList(child) };
         },
         root.ProtocolIEID_id_PC5RLCChannelRequiredToBeReleasedList => {
             b.setPath("UEContextModificationRequiredIEs.value.PC5RLCChannelRequiredToBeReleasedList");
@@ -435,11 +387,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PC5RLCChannelRequiredToBeReleasedList = undefined;
-            val_tmp = try internal.decode_PC5RLCChannelRequiredToBeReleasedList(child);
-            const ptr = try b.create(root.PC5RLCChannelRequiredToBeReleasedList);
-            ptr.* = val_tmp;
-            v.value = .{ .pc5_rlc_channel_required_to_be_released_list = ptr };
+            v.value = .{ .pc5_rlc_channel_required_to_be_released_list = try internal.decode_PC5RLCChannelRequiredToBeReleasedList(child) };
         },
         root.ProtocolIEID_id_UE_MulticastMRBs_RequiredToBeModified_List => {
             b.setPath("UEContextModificationRequiredIEs.value.UE_MulticastMRBs_RequiredToBeModified_List");
@@ -447,11 +395,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_MulticastMRBs_RequiredToBeModified_List = undefined;
-            val_tmp = try internal.decode_UE_MulticastMRBs_RequiredToBeModified_List(child);
-            const ptr = try b.create(root.UE_MulticastMRBs_RequiredToBeModified_List);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_multicast_mr_bs_required_to_be_modified_list = ptr };
+            v.value = .{ .ue_multicast_mr_bs_required_to_be_modified_list = try internal.decode_UE_MulticastMRBs_RequiredToBeModified_List(child) };
         },
         root.ProtocolIEID_id_UE_MulticastMRBs_RequiredToBeReleased_List => {
             b.setPath("UEContextModificationRequiredIEs.value.UE_MulticastMRBs_RequiredToBeReleased_List");
@@ -459,11 +403,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UE_MulticastMRBs_RequiredToBeReleased_List = undefined;
-            val_tmp = try internal.decode_UE_MulticastMRBs_RequiredToBeReleased_List(child);
-            const ptr = try b.create(root.UE_MulticastMRBs_RequiredToBeReleased_List);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_multicast_mr_bs_required_to_be_released_list = ptr };
+            v.value = .{ .ue_multicast_mr_bs_required_to_be_released_list = try internal.decode_UE_MulticastMRBs_RequiredToBeReleased_List(child) };
         },
         root.ProtocolIEID_id_LTMCells_ToBeReleased_List => {
             b.setPath("UEContextModificationRequiredIEs.value.LTMCells_ToBeReleased_List");
@@ -471,11 +411,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTMCells_ToBeReleased_List = undefined;
-            val_tmp = try internal.decode_LTMCells_ToBeReleased_List(child);
-            const ptr = try b.create(root.LTMCells_ToBeReleased_List);
-            ptr.* = val_tmp;
-            v.value = .{ .ltm_cells_to_be_released_list = ptr };
+            v.value = .{ .ltm_cells_to_be_released_list = try internal.decode_LTMCells_ToBeReleased_List(child) };
         },
         root.ProtocolIEID_id_LTMConfig_to_Modify_List => {
             b.setPath("UEContextModificationRequiredIEs.value.LTMConfig_to_Modify_List");
@@ -483,11 +419,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRequir
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTMConfig_to_Modify_List = undefined;
-            val_tmp = try internal.decode_LTMConfig_to_Modify_List(child);
-            const ptr = try b.create(root.LTMConfig_to_Modify_List);
-            ptr.* = val_tmp;
-            v.value = .{ .ltm_config_to_modify_list = ptr };
+            v.value = .{ .ltm_config_to_modify_list = try internal.decode_LTMConfig_to_Modify_List(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -501,7 +433,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_gNB_CU_UE_F1AP_ID => {
             switch (v.value) {
                 .gnb_cu_ue_f1_ap_id => |payload| {
-                    internal.validate_GNB_CU_UE_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_UE_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -511,7 +443,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_gNB_DU_UE_F1AP_ID => {
             switch (v.value) {
                 .gnb_du_ue_f1_ap_id => |payload| {
-                    internal.validate_GNB_DU_UE_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_DU_UE_F1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -521,7 +453,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_ResourceCoordinationTransferContainer => {
             switch (v.value) {
                 .resource_coordination_transfer_container => |payload| {
-                    internal.validate_ResourceCoordinationTransferContainer(payload) catch return error.ConstraintViolation;
+                    internal.validate_ResourceCoordinationTransferContainer(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -541,7 +473,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_DRBs_Required_ToBeModified_List => {
             switch (v.value) {
                 .dr_bs_required_to_be_modified_list => |payload| {
-                    internal.validate_DRBs_Required_ToBeModified_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_DRBs_Required_ToBeModified_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -551,7 +483,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_SRBs_Required_ToBeReleased_List => {
             switch (v.value) {
                 .sr_bs_required_to_be_released_list => |payload| {
-                    internal.validate_SRBs_Required_ToBeReleased_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRBs_Required_ToBeReleased_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -561,7 +493,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_DRBs_Required_ToBeReleased_List => {
             switch (v.value) {
                 .dr_bs_required_to_be_released_list => |payload| {
-                    internal.validate_DRBs_Required_ToBeReleased_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_DRBs_Required_ToBeReleased_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -581,7 +513,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_BHChannels_Required_ToBeReleased_List => {
             switch (v.value) {
                 .bh_channels_required_to_be_released_list => |payload| {
-                    internal.validate_BHChannels_Required_ToBeReleased_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_BHChannels_Required_ToBeReleased_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -591,7 +523,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_SLDRBs_Required_ToBeModified_List => {
             switch (v.value) {
                 .sldr_bs_required_to_be_modified_list => |payload| {
-                    internal.validate_SLDRBs_Required_ToBeModified_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_SLDRBs_Required_ToBeModified_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -601,7 +533,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_SLDRBs_Required_ToBeReleased_List => {
             switch (v.value) {
                 .sldr_bs_required_to_be_released_list => |payload| {
-                    internal.validate_SLDRBs_Required_ToBeReleased_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_SLDRBs_Required_ToBeReleased_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -611,7 +543,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_targetCellsToCancel => {
             switch (v.value) {
                 .target_cell_list => |payload| {
-                    internal.validate_TargetCellList(payload) catch return error.ConstraintViolation;
+                    internal.validate_TargetCellList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -621,7 +553,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_UuRLCChannelRequiredToBeModifiedList => {
             switch (v.value) {
                 .uu_rlc_channel_required_to_be_modified_list => |payload| {
-                    internal.validate_UuRLCChannelRequiredToBeModifiedList(payload) catch return error.ConstraintViolation;
+                    internal.validate_UuRLCChannelRequiredToBeModifiedList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -631,7 +563,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_UuRLCChannelRequiredToBeReleasedList => {
             switch (v.value) {
                 .uu_rlc_channel_required_to_be_released_list => |payload| {
-                    internal.validate_UuRLCChannelRequiredToBeReleasedList(payload) catch return error.ConstraintViolation;
+                    internal.validate_UuRLCChannelRequiredToBeReleasedList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -641,7 +573,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_PC5RLCChannelRequiredToBeModifiedList => {
             switch (v.value) {
                 .pc5_rlc_channel_required_to_be_modified_list => |payload| {
-                    internal.validate_PC5RLCChannelRequiredToBeModifiedList(payload) catch return error.ConstraintViolation;
+                    internal.validate_PC5RLCChannelRequiredToBeModifiedList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -651,7 +583,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_PC5RLCChannelRequiredToBeReleasedList => {
             switch (v.value) {
                 .pc5_rlc_channel_required_to_be_released_list => |payload| {
-                    internal.validate_PC5RLCChannelRequiredToBeReleasedList(payload) catch return error.ConstraintViolation;
+                    internal.validate_PC5RLCChannelRequiredToBeReleasedList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -661,7 +593,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_UE_MulticastMRBs_RequiredToBeModified_List => {
             switch (v.value) {
                 .ue_multicast_mr_bs_required_to_be_modified_list => |payload| {
-                    internal.validate_UE_MulticastMRBs_RequiredToBeModified_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_UE_MulticastMRBs_RequiredToBeModified_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -671,7 +603,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_UE_MulticastMRBs_RequiredToBeReleased_List => {
             switch (v.value) {
                 .ue_multicast_mr_bs_required_to_be_released_list => |payload| {
-                    internal.validate_UE_MulticastMRBs_RequiredToBeReleased_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_UE_MulticastMRBs_RequiredToBeReleased_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -681,7 +613,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_LTMCells_ToBeReleased_List => {
             switch (v.value) {
                 .ltm_cells_to_be_released_list => |payload| {
-                    internal.validate_LTMCells_ToBeReleased_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_LTMCells_ToBeReleased_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -691,7 +623,7 @@ pub fn validateImpl(v: *const UEContextModificationRequiredIEs) runtime.Error!vo
         root.ProtocolIEID_id_LTMConfig_to_Modify_List => {
             switch (v.value) {
                 .ltm_config_to_modify_list => |payload| {
-                    internal.validate_LTMConfig_to_Modify_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_LTMConfig_to_Modify_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

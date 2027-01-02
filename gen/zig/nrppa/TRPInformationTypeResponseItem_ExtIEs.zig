@@ -37,10 +37,18 @@ pub const TRPInformationTypeResponseItem_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const TRPInformationTypeResponseItem_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPInformationTypeResponseItem_ExtIEs) runtime.Error!void {
     b.setPath("TRPInformationTypeResponseItem_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPInformationTypeResponseItem_
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TRPType(child, payload);
+            try internal.encode_TRPType(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPInformationTypeResponseItem_
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TRPTxTEGAssociation(child, payload);
+            try internal.encode_TRPTxTEGAssociation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -121,7 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationTypeResponseI
     var v: TRPInformationTypeResponseItem_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_TRPType => {
             b.setPath("TRPInformationTypeResponseItem_ExtIEs.value.TRPType");
@@ -129,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationTypeResponseI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TRPType = undefined;
-            val_tmp = try internal.decode_TRPType(child);
-            const ptr = try b.create(root.TRPType);
-            ptr.* = val_tmp;
-            v.value = .{ .trp_type = ptr };
+            v.value = .{ .trp_type = try internal.decode_TRPType(child) };
         },
         root.ProtocolIEID_id_OnDemandPRS => {
             b.setPath("TRPInformationTypeResponseItem_ExtIEs.value.OnDemandPRS_Info");
@@ -141,10 +145,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationTypeResponseI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.OnDemandPRS_Info = undefined;
-            val_tmp = try internal.decode_OnDemandPRS_Info(child);
             const ptr = try b.create(root.OnDemandPRS_Info);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_OnDemandPRS_Info(child);
             v.value = .{ .on_demand_prs_info = ptr };
         },
         root.ProtocolIEID_id_TRPTxTEGAssociation => {
@@ -153,11 +155,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationTypeResponseI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TRPTxTEGAssociation = undefined;
-            val_tmp = try internal.decode_TRPTxTEGAssociation(child);
-            const ptr = try b.create(root.TRPTxTEGAssociation);
-            ptr.* = val_tmp;
-            v.value = .{ .trp_tx_teg_association = ptr };
+            v.value = .{ .trp_tx_teg_association = try internal.decode_TRPTxTEGAssociation(child) };
         },
         root.ProtocolIEID_id_TRPBeamAntennaInformation => {
             b.setPath("TRPInformationTypeResponseItem_ExtIEs.value.TRPBeamAntennaInformation");
@@ -165,10 +163,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationTypeResponseI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TRPBeamAntennaInformation = undefined;
-            val_tmp = try internal.decode_TRPBeamAntennaInformation(child);
             const ptr = try b.create(root.TRPBeamAntennaInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TRPBeamAntennaInformation(child);
             v.value = .{ .trp_beam_antenna_information = ptr };
         },
         root.ProtocolIEID_id_Mobile_TRP_LocationInformation => {
@@ -177,10 +173,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationTypeResponseI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Mobile_TRP_LocationInformation = undefined;
-            val_tmp = try internal.decode_Mobile_TRP_LocationInformation(child);
             const ptr = try b.create(root.Mobile_TRP_LocationInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Mobile_TRP_LocationInformation(child);
             v.value = .{ .mobile_trp_location_information = ptr };
         },
         root.ProtocolIEID_id_CommonTAParameters => {
@@ -189,10 +183,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationTypeResponseI
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CommonTAParameters = undefined;
-            val_tmp = try internal.decode_CommonTAParameters(child);
             const ptr = try b.create(root.CommonTAParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CommonTAParameters(child);
             v.value = .{ .common_ta_parameters = ptr };
         },
         else => {
@@ -207,7 +199,7 @@ pub fn validateImpl(v: *const TRPInformationTypeResponseItem_ExtIEs) runtime.Err
         root.ProtocolIEID_id_TRPType => {
             switch (v.value) {
                 .trp_type => |payload| {
-                    internal.validate_TRPType(payload) catch return error.ConstraintViolation;
+                    internal.validate_TRPType(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -227,7 +219,7 @@ pub fn validateImpl(v: *const TRPInformationTypeResponseItem_ExtIEs) runtime.Err
         root.ProtocolIEID_id_TRPTxTEGAssociation => {
             switch (v.value) {
                 .trp_tx_teg_association => |payload| {
-                    internal.validate_TRPTxTEGAssociation(payload) catch return error.ConstraintViolation;
+                    internal.validate_TRPTxTEGAssociation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

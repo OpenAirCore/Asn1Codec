@@ -13,7 +13,7 @@ pub const OverloadResponseUnknownExtension = struct {
 
 pub const OverloadResponse = union(enum) {
     none: void,
-    overload_action: *root.OverloadAction,
+    overload_action: root.OverloadAction,
     unknown_extension: OverloadResponseUnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -41,22 +41,22 @@ pub const OverloadResponse = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn OverloadResponseVariantIndex(v: *const OverloadResponse) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .overload_action => 0,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OverloadResponse) runtime.Error!void {
     b.setPath("OverloadResponse");
@@ -69,11 +69,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OverloadResponse) runtime.Error
             return;
         },
         .overload_action => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 1);
             b.setPath("OverloadResponse.overloadAction");
-            try internal.encode_OverloadAction(b, &payload.*);
+            try internal.encode_OverloadAction(b, &payload);
             return;
         },
     }
@@ -93,11 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OverloadResponse {
     switch (idx) {
         0 => {
             b.setPath("OverloadResponse.overloadAction");
-            var _val: root.OverloadAction = undefined;
-            _val = try internal.decode_OverloadAction(b);
-            const _ptr = try b.create(root.OverloadAction);
-            _ptr.* = _val;
-            return .{ .overload_action = _ptr };
+            return .{ .overload_action = try internal.decode_OverloadAction(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

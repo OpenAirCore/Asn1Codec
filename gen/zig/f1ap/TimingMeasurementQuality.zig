@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const TimingMeasurementQuality_Resolution = enum(i64) { m0dot1 = 0, m1 = 1, m10 = 2, m30 = 3, _, };
-
 // TimingMeasurementQuality is a SEQUENCE type
 pub const TimingMeasurementQuality = struct {
+    pub const ResolutionEnum = enum(i64) { m0dot1 = 0, m1 = 1, m10 = 2, m30 = 3, _, };
     measurement_quality: i64 = 0,
-    resolution: TimingMeasurementQuality_Resolution = @as(TimingMeasurementQuality_Resolution, .m0dot1),
+    resolution: TimingMeasurementQuality.ResolutionEnum = .m0dot1,
     ie_extensions: ?[]root.TimingMeasurementQuality_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const TimingMeasurementQuality = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TimingMeasurementQuality) runti
     b.setPath("TimingMeasurementQuality");
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("TimingMeasurementQuality.measurementQuality");
-    try b.encodeConstrainedInt(@as(i64, v.measurement_quality), 0, 31);
+    try b.encodeConstrainedInt(v.measurement_quality, 0, 31);
     b.setPath("TimingMeasurementQuality.resolution");
     const _enum_int_280: i64 = @intFromEnum(v.resolution);
     if (_enum_int_280 < 4) {
@@ -64,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TimingMeasurementQuality) runti
     if (v.ie_extensions != null) {
         b.setPath("TimingMeasurementQuality.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.TimingMeasurementQuality_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_TimingMeasurementQuality_ExtIEs);
         }
     }
@@ -99,5 +105,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimingMeasurementQuality {
 
 pub fn validateImpl(v: *const TimingMeasurementQuality) runtime.Error!void {
     _ = v;
-    return;
 }

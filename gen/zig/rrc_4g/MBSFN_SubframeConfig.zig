@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MBSFN_SubframeConfig_RadioframeAllocationPeriod = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, };
-
 // MBSFN_SubframeConfig is a SEQUENCE type
 pub const MBSFN_SubframeConfig = struct {
-    radioframe_allocation_period: MBSFN_SubframeConfig_RadioframeAllocationPeriod = @as(MBSFN_SubframeConfig_RadioframeAllocationPeriod, .n1),
+    pub const RadioframeAllocationPeriodEnum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, };
+    radioframe_allocation_period: MBSFN_SubframeConfig.RadioframeAllocationPeriodEnum = .n1,
     radioframe_allocation_offset: i64 = 0,
     subframe_allocation: root.MBSFN_SubframeConfig_SubframeAllocation = .{ .none = {} },
 
@@ -38,10 +37,18 @@ pub const MBSFN_SubframeConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,7 +60,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSFN_SubframeConfig) runtime.E
     const _enum_int_1263: i64 = @intFromEnum(v.radioframe_allocation_period);
     try b.encodeEnumerated(_enum_int_1263, 6);
     b.setPath("MBSFN_SubframeConfig.radioframeAllocationOffset");
-    try b.encodeConstrainedInt(@as(i64, v.radioframe_allocation_offset), 0, 7);
+    try b.encodeConstrainedInt(v.radioframe_allocation_offset, 0, 7);
     b.setPath("MBSFN_SubframeConfig.subframeAllocation");
     try internal.encode_MBSFN_SubframeConfig_SubframeAllocation(b, &v.subframe_allocation);
 }
@@ -75,5 +82,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFN_SubframeConfig {
 
 pub fn validateImpl(v: *const MBSFN_SubframeConfig) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,29 +3,27 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Nprach_Periodicity_r15 = enum(i64) { ms80 = 0, ms160 = 1, ms320 = 2, ms640 = 3, ms1280 = 4, ms2560 = 5, ms5120 = 6, ms10240 = 7, };
-pub const NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Nprach_StartTime_r15 = enum(i64) { ms10 = 0, ms20 = 1, ms40 = 2, ms80 = 3, ms160 = 4, ms320 = 5, ms640 = 6, ms1280 = 7, ms2560 = 8, ms5120 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-pub const NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Nprach_SubcarrierOffset_r15 = enum(i64) { n0 = 0, n12 = 1, n24 = 2, n36 = 3, n2 = 4, n18 = 5, n34 = 6, spare1 = 7, };
-pub const NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Nprach_NumSubcarriers_r15 = enum(i64) { n12 = 0, n24 = 1, n36 = 2, n48 = 3, };
-pub const NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Nprach_SubcarrierMSG3_RangeStart_r15 = enum(i64) { zero = 0, one_third = 1, two_third = 2, one = 3, };
-pub const NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Npdcch_NumRepetitions_RA_r15 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, r512 = 9, r1024 = 10, r2048 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-pub const NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Npdcch_StartSF_CSS_RA_r15 = enum(i64) { v4 = 0, v8 = 1, v16 = 2, v32 = 3, v48 = 4, v64 = 5, v96 = 6, v128 = 7, };
-pub const NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Npdcch_Offset_RA_r15 = enum(i64) { zero = 0, one_eighth = 1, one_fourth = 2, three_eighth = 3, };
-pub const NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Nprach_NumCBRA_StartSubcarriers_r15 = enum(i64) { n8 = 0, n10 = 1, n11 = 2, n12 = 3, n20 = 4, n22 = 5, n23 = 6, n24 = 7, n32 = 8, n34 = 9, n35 = 10, n36 = 11, n40 = 12, n44 = 13, n46 = 14, n48 = 15, };
 
 // NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15 is a SEQUENCE type
 pub const NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15 = struct {
-    nprach_periodicity_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Nprach_Periodicity_r15 = null,
-    nprach_start_time_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Nprach_StartTime_r15 = null,
-    nprach_subcarrier_offset_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Nprach_SubcarrierOffset_r15 = null,
-    nprach_num_subcarriers_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Nprach_NumSubcarriers_r15 = null,
-    nprach_subcarrier_msg3_range_start_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Nprach_SubcarrierMSG3_RangeStart_r15 = null,
-    npdcch_num_repetitions_ra_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Npdcch_NumRepetitions_RA_r15 = null,
-    npdcch_start_sf_css_ra_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Npdcch_StartSF_CSS_RA_r15 = null,
-    npdcch_offset_ra_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Npdcch_Offset_RA_r15 = null,
-    nprach_num_cbra_start_subcarriers_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15_Nprach_NumCBRA_StartSubcarriers_r15 = null,
+    pub const Nprach_Periodicity_r15Enum = enum(i64) { ms80 = 0, ms160 = 1, ms320 = 2, ms640 = 3, ms1280 = 4, ms2560 = 5, ms5120 = 6, ms10240 = 7, };
+    pub const Nprach_StartTime_r15Enum = enum(i64) { ms10 = 0, ms20 = 1, ms40 = 2, ms80 = 3, ms160 = 4, ms320 = 5, ms640 = 6, ms1280 = 7, ms2560 = 8, ms5120 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    pub const Nprach_SubcarrierOffset_r15Enum = enum(i64) { n0 = 0, n12 = 1, n24 = 2, n36 = 3, n2 = 4, n18 = 5, n34 = 6, spare1 = 7, };
+    pub const Nprach_NumSubcarriers_r15Enum = enum(i64) { n12 = 0, n24 = 1, n36 = 2, n48 = 3, };
+    pub const Nprach_SubcarrierMSG3_RangeStart_r15Enum = enum(i64) { zero = 0, one_third = 1, two_third = 2, one = 3, };
+    pub const Npdcch_NumRepetitions_RA_r15Enum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, r512 = 9, r1024 = 10, r2048 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    pub const Npdcch_StartSF_CSS_RA_r15Enum = enum(i64) { v4 = 0, v8 = 1, v16 = 2, v32 = 3, v48 = 4, v64 = 5, v96 = 6, v128 = 7, };
+    pub const Npdcch_Offset_RA_r15Enum = enum(i64) { zero = 0, one_eighth = 1, one_fourth = 2, three_eighth = 3, };
+    pub const Nprach_NumCBRA_StartSubcarriers_r15Enum = enum(i64) { n8 = 0, n10 = 1, n11 = 2, n12 = 3, n20 = 4, n22 = 5, n23 = 6, n24 = 7, n32 = 8, n34 = 9, n35 = 10, n36 = 11, n40 = 12, n44 = 13, n46 = 14, n48 = 15, };
+    nprach_periodicity_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.Nprach_Periodicity_r15Enum = null,
+    nprach_start_time_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.Nprach_StartTime_r15Enum = null,
+    nprach_subcarrier_offset_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.Nprach_SubcarrierOffset_r15Enum = null,
+    nprach_num_subcarriers_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.Nprach_NumSubcarriers_r15Enum = null,
+    nprach_subcarrier_msg3_range_start_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.Nprach_SubcarrierMSG3_RangeStart_r15Enum = null,
+    npdcch_num_repetitions_ra_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.Npdcch_NumRepetitions_RA_r15Enum = null,
+    npdcch_start_sf_css_ra_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.Npdcch_StartSF_CSS_RA_r15Enum = null,
+    npdcch_offset_ra_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.Npdcch_Offset_RA_r15Enum = null,
+    nprach_num_cbra_start_subcarriers_r15: ?NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.Nprach_NumCBRA_StartSubcarriers_r15Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -55,10 +53,18 @@ pub const NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -80,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ParametersTDD_NB_r15_Npr
     if (v.nprach_periodicity_r15 != null) {
         b.setPath("NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.nprach-Periodicity-r15");
         if (v.nprach_periodicity_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1987: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1987, 8);
         }
@@ -88,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ParametersTDD_NB_r15_Npr
     if (v.nprach_start_time_r15 != null) {
         b.setPath("NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.nprach-StartTime-r15");
         if (v.nprach_start_time_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1988: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1988, 16);
         }
@@ -96,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ParametersTDD_NB_r15_Npr
     if (v.nprach_subcarrier_offset_r15 != null) {
         b.setPath("NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.nprach-SubcarrierOffset-r15");
         if (v.nprach_subcarrier_offset_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1989: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1989, 8);
         }
@@ -104,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ParametersTDD_NB_r15_Npr
     if (v.nprach_num_subcarriers_r15 != null) {
         b.setPath("NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.nprach-NumSubcarriers-r15");
         if (v.nprach_num_subcarriers_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1990: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1990, 4);
         }
@@ -112,7 +114,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ParametersTDD_NB_r15_Npr
     if (v.nprach_subcarrier_msg3_range_start_r15 != null) {
         b.setPath("NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.nprach-SubcarrierMSG3-RangeStart-r15");
         if (v.nprach_subcarrier_msg3_range_start_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1991: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1991, 4);
         }
@@ -120,7 +121,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ParametersTDD_NB_r15_Npr
     if (v.npdcch_num_repetitions_ra_r15 != null) {
         b.setPath("NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.npdcch-NumRepetitions-RA-r15");
         if (v.npdcch_num_repetitions_ra_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1992: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1992, 16);
         }
@@ -128,7 +128,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ParametersTDD_NB_r15_Npr
     if (v.npdcch_start_sf_css_ra_r15 != null) {
         b.setPath("NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.npdcch-StartSF-CSS-RA-r15");
         if (v.npdcch_start_sf_css_ra_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1993: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1993, 8);
         }
@@ -136,7 +135,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ParametersTDD_NB_r15_Npr
     if (v.npdcch_offset_ra_r15 != null) {
         b.setPath("NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.npdcch-Offset-RA-r15");
         if (v.npdcch_offset_ra_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1994: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1994, 4);
         }
@@ -144,7 +142,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ParametersTDD_NB_r15_Npr
     if (v.nprach_num_cbra_start_subcarriers_r15 != null) {
         b.setPath("NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15.nprach-NumCBRA-StartSubcarriers-r15");
         if (v.nprach_num_cbra_start_subcarriers_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1995: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1995, 16);
         }
@@ -157,12 +154,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ParametersTDD_NB_r15_Npr
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -254,7 +246,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACH_ParametersTDD_NB_r15
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -264,7 +256,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACH_ParametersTDD_NB_r15
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -276,5 +267,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACH_ParametersTDD_NB_r15
 
 pub fn validateImpl(v: *const NPRACH_ParametersTDD_NB_r15_Nprach_Parameters_r15) runtime.Error!void {
     _ = v;
-    return;
 }

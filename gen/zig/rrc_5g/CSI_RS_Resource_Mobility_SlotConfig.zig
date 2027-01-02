@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CSI_RS_Resource_Mobility_SlotConfig is a CHOICE type
 pub const CSI_RS_Resource_Mobility_SlotConfig = union(enum) {
@@ -39,63 +38,55 @@ pub const CSI_RS_Resource_Mobility_SlotConfig = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CSI_RS_Resource_Mobility_SlotConfigVariantIndex(v: *const CSI_RS_Resource_Mobility_SlotConfig) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ms4 => 0,
-        .ms5 => 1,
-        .ms10 => 2,
-        .ms20 => 3,
-        .ms40 => 4,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_Resource_Mobility_SlotConfig) runtime.Error!void {
     b.setPath("CSI_RS_Resource_Mobility_SlotConfig");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ms4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 5);
             b.setPath("CSI_RS_Resource_Mobility_SlotConfig.ms4");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 31);
+            try b.encodeConstrainedInt(payload, 0, 31);
             return;
         },
         .ms5 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 5);
             b.setPath("CSI_RS_Resource_Mobility_SlotConfig.ms5");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 39);
+            try b.encodeConstrainedInt(payload, 0, 39);
             return;
         },
         .ms10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 5);
             b.setPath("CSI_RS_Resource_Mobility_SlotConfig.ms10");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try b.encodeConstrainedInt(payload, 0, 79);
             return;
         },
         .ms20 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 5);
             b.setPath("CSI_RS_Resource_Mobility_SlotConfig.ms20");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try b.encodeConstrainedInt(payload, 0, 159);
             return;
         },
         .ms40 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 5);
             b.setPath("CSI_RS_Resource_Mobility_SlotConfig.ms40");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 319);
+            try b.encodeConstrainedInt(payload, 0, 319);
             return;
         },
     }
@@ -109,33 +100,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_Resource_Mobility_Sl
     switch (idx) {
         0 => {
             b.setPath("CSI_RS_Resource_Mobility_SlotConfig.ms4");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 31);
-            return .{ .ms4 = _val };
+            return .{ .ms4 = try b.decodeConstrainedInt(0, 31) };
         },
         1 => {
             b.setPath("CSI_RS_Resource_Mobility_SlotConfig.ms5");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 39);
-            return .{ .ms5 = _val };
+            return .{ .ms5 = try b.decodeConstrainedInt(0, 39) };
         },
         2 => {
             b.setPath("CSI_RS_Resource_Mobility_SlotConfig.ms10");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 79);
-            return .{ .ms10 = _val };
+            return .{ .ms10 = try b.decodeConstrainedInt(0, 79) };
         },
         3 => {
             b.setPath("CSI_RS_Resource_Mobility_SlotConfig.ms20");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 159);
-            return .{ .ms20 = _val };
+            return .{ .ms20 = try b.decodeConstrainedInt(0, 159) };
         },
         4 => {
             b.setPath("CSI_RS_Resource_Mobility_SlotConfig.ms40");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 319);
-            return .{ .ms40 = _val };
+            return .{ .ms40 = try b.decodeConstrainedInt(0, 319) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SC_MTCH_Info_r13_P_a_r13 = enum(i64) { db_6 = 0, db_4dot77 = 1, db_3 = 2, db_1dot77 = 3, db0 = 4, db1 = 5, db2 = 6, db3 = 7, };
-
 // SC_MTCH_Info_r13 is a SEQUENCE type
 pub const SC_MTCH_Info_r13 = struct {
+    pub const P_a_r13Enum = enum(i64) { db_6 = 0, db_4dot77 = 1, db_3 = 2, db_1dot77 = 3, db0 = 4, db1 = 5, db2 = 6, db3 = 7, };
     mbms_session_info_r13: root.MBMSSessionInfo_r13 = .{},
     g_rnti_r13: runtime.BitString = .{},
     sc_mtch_scheduling_info_r13: ?root.SC_MTCH_SchedulingInfo_r13 = null,
     sc_mtch_neighbour_cell_r13: ?runtime.BitString = null,
-    p_a_r13: ?SC_MTCH_Info_r13_P_a_r13 = null,
+    p_a_r13: ?SC_MTCH_Info_r13.P_a_r13Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -43,10 +42,18 @@ pub const SC_MTCH_Info_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,14 +73,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SC_MTCH_Info_r13) runtime.Error
     if (v.sc_mtch_scheduling_info_r13 != null) {
         b.setPath("SC_MTCH_Info_r13.sc-mtch-schedulingInfo-r13");
         if (v.sc_mtch_scheduling_info_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SC_MTCH_SchedulingInfo_r13(b, &val.*);
         }
     }
     if (v.sc_mtch_neighbour_cell_r13 != null) {
         b.setPath("SC_MTCH_Info_r13.sc-mtch-neighbourCell-r13");
         if (v.sc_mtch_neighbour_cell_r13) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 8, 8, 8);
         }
     }
@@ -81,7 +86,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SC_MTCH_Info_r13) runtime.Error
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -89,8 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SC_MTCH_Info_r13) runtime.Error
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -103,7 +108,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SC_MTCH_Info_r13) runtime.Error
             if (v.p_a_r13 != null) {
                 group_payload_0.setPath("SC_MTCH_Info_r13.p-a-r13");
                 if (v.p_a_r13) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1270: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1270, 8);
                 }
@@ -161,7 +165,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SC_MTCH_Info_r13 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -193,5 +197,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SC_MTCH_Info_r13 {
 
 pub fn validateImpl(v: *const SC_MTCH_Info_r13) runtime.Error!void {
     _ = v;
-    return;
 }

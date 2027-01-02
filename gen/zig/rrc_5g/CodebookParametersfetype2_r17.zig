@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CodebookParametersfetype2_r17_Fetype2Rank3Rank4_r17 = enum(i64) { supported = 0, };
 
 // CodebookParametersfetype2_r17 is a SEQUENCE type
 pub const CodebookParametersfetype2_r17 = struct {
+    pub const Fetype2Rank3Rank4_r17Enum = enum(i64) { supported = 0, };
     fetype2basic_r17: []i64 = &.{},
     fetype2_rank1_r17: ?[]i64 = null,
     fetype2_rank2_r17: ?[]i64 = null,
-    fetype2_rank3_rank4_r17: ?CodebookParametersfetype2_r17_Fetype2Rank3Rank4_r17 = null,
+    fetype2_rank3_rank4_r17: ?CodebookParametersfetype2_r17.Fetype2Rank3Rank4_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +37,18 @@ pub const CodebookParametersfetype2_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,16 +62,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookParametersfetype2_r17) 
     b.setPath("CodebookParametersfetype2_r17.fetype2basic-r17");
     try runtime.encodeList(b, i64, v.fetype2basic_r17, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-            try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+            try enc.encodeConstrainedInt(item_val.*, 0, 511);
         }
     }.item);
     if (v.fetype2_rank1_r17 != null) {
         b.setPath("CodebookParametersfetype2_r17.fetype2Rank1-r17");
         if (v.fetype2_rank1_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 8, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -73,10 +78,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookParametersfetype2_r17) 
     if (v.fetype2_rank2_r17 != null) {
         b.setPath("CodebookParametersfetype2_r17.fetype2Rank2-r17");
         if (v.fetype2_rank2_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 8, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -84,7 +88,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookParametersfetype2_r17) 
     if (v.fetype2_rank3_rank4_r17 != null) {
         b.setPath("CodebookParametersfetype2_r17.fetype2Rank3Rank4-r17");
         if (v.fetype2_rank3_rank4_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_815: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_815, 1);
         }
@@ -100,16 +103,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookParametersfetype2_r
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("CodebookParametersfetype2_r17.fetype2basic-r17");
-    v.fetype2basic_r17 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+    v.fetype2basic_r17 = try runtime.decodeList(b, i64, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-            return try dec.decodeConstrainedInt(0, 511);
+            return dec.decodeConstrainedInt(0, 511);
         }
     }.item);
     if (_p_1) {
         b.setPath("CodebookParametersfetype2_r17.fetype2Rank1-r17");
-        v.fetype2_rank1_r17 =  try runtime.decodeList(b, i64, 1, 8, false, struct {
+        v.fetype2_rank1_r17 = try runtime.decodeList(b, i64, 1, 8, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -117,9 +120,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookParametersfetype2_r
     }
     if (_p_2) {
         b.setPath("CodebookParametersfetype2_r17.fetype2Rank2-r17");
-        v.fetype2_rank2_r17 =  try runtime.decodeList(b, i64, 1, 8, false, struct {
+        v.fetype2_rank2_r17 = try runtime.decodeList(b, i64, 1, 8, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -137,5 +140,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookParametersfetype2_r
 
 pub fn validateImpl(v: *const CodebookParametersfetype2_r17) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16_DeactivatedCarrier_r16 = enum(i64) { deactivated = 0, };
-
 // UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16 is a CHOICE type
 pub const UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16 = union(enum) {
+    pub const DeactivatedCarrier_r16Enum = enum(i64) { deactivated = 0, };
     none: void,
-    bwp_id_r16: *root.BWP_Id,
-    deactivated_carrier_r16: UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16_DeactivatedCarrier_r16,
+    bwp_id_r16: root.BWP_Id,
+    deactivated_carrier_r16: UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16.DeactivatedCarrier_r16Enum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,36 +37,34 @@ pub const UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16VariantIndex(v: *const UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .bwp_id_r16 => 0,
-        .deactivated_carrier_r16 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16) runtime.Error!void {
     b.setPath("UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .bwp_id_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16.bwp-Id-r16");
-            try internal.encode_BWP_Id(b, &payload.*);
+            try internal.encode_BWP_Id(b, &payload);
             return;
         },
         .deactivated_carrier_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16.deactivatedCarrier-r16");
             const _enum_int_2054: i64 = @intFromEnum(payload);
@@ -85,17 +82,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkTxDirectCurrentCarrie
     switch (idx) {
         0 => {
             b.setPath("UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16.bwp-Id-r16");
-            var _val: root.BWP_Id = undefined;
-            _val = try internal.decode_BWP_Id(b);
-            const _ptr = try b.create(root.BWP_Id);
-            _ptr.* = _val;
-            return .{ .bwp_id_r16 = _ptr };
+            return .{ .bwp_id_r16 = try internal.decode_BWP_Id(b) };
         },
         1 => {
             b.setPath("UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16.deactivatedCarrier-r16");
-            var _val: UplinkTxDirectCurrentCarrierInfo_r16_ServCellInfo_r16_DeactivatedCarrier_r16 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(1));
-            return .{ .deactivated_carrier_r16 = _val };
+            return .{ .deactivated_carrier_r16 = @enumFromInt(try b.decodeEnumerated(1)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

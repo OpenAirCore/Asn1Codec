@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_DurationTimeWindow_r18 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n12 = 5, n16 = 6, _, };
-
 // NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18 is a SEQUENCE type
 pub const NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18 = struct {
+    pub const Nr_DurationTimeWindow_r18Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n12 = 5, n16 = 6, _, };
     nr_start_sfn_time_window_r18: i64 = 0,
     nr_periodic_or_one_shot_time_window_r18: ?root.NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18 = null,
     nr_symbol_offset_time_window_r18: ?i64 = null,
-    nr_duration_time_window_r18: NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_DurationTimeWindow_r18 = @as(NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_DurationTimeWindow_r18, .n1),
+    nr_duration_time_window_r18: NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18.Nr_DurationTimeWindow_r18Enum = .n1,
     nr_selected_dl_prs_frequency_layer_index_r18: ?i64 = null,
     nr_selected_dl_prs_index_list_per_freq_r18: ?[]root.NR_SelectedDL_PRS_IndexPerTRP_r18 = null,
     nr_measurements_to_perform_in_time_window_r18: ?runtime.BitString = null,
@@ -45,10 +44,18 @@ pub const NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,19 +71,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_MeasurementTimeWindow
     try b.encodeBoolean(v.nr_selected_dl_prs_index_list_per_freq_r18 != null);
     try b.encodeBoolean(v.nr_measurements_to_perform_in_time_window_r18 != null);
     b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18.nr-StartSFN-TimeWindow-r18");
-    try b.encodeConstrainedInt(@as(i64, v.nr_start_sfn_time_window_r18), 0, 1023);
+    try b.encodeConstrainedInt(v.nr_start_sfn_time_window_r18, 0, 1023);
     if (v.nr_periodic_or_one_shot_time_window_r18 != null) {
         b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18.nr-PeriodicOrOneShotTimeWindow-r18");
         if (v.nr_periodic_or_one_shot_time_window_r18) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18(b, &val.*);
         }
     }
     if (v.nr_symbol_offset_time_window_r18 != null) {
         b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18.nr-SymbolOffsetTimeWindow-r18");
         if (v.nr_symbol_offset_time_window_r18) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 13);
+            try b.encodeConstrainedInt(val.*, 0, 13);
         }
     }
     b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18.nr-DurationTimeWindow-r18");
@@ -91,21 +96,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_MeasurementTimeWindow
     if (v.nr_selected_dl_prs_frequency_layer_index_r18 != null) {
         b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18.nr-SelectedDL-PRS-FrequencyLayerIndex-r18");
         if (v.nr_selected_dl_prs_frequency_layer_index_r18) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 3);
+            try b.encodeConstrainedInt(val.*, 0, 3);
         }
     }
     if (v.nr_selected_dl_prs_index_list_per_freq_r18 != null) {
         b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18.nr-SelectedDL-PRS-IndexListPerFreq-r18");
         if (v.nr_selected_dl_prs_index_list_per_freq_r18) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.NR_SelectedDL_PRS_IndexPerTRP_r18, val.*, 1, 64, false, internal.encode_NR_SelectedDL_PRS_IndexPerTRP_r18);
         }
     }
     if (v.nr_measurements_to_perform_in_time_window_r18 != null) {
         b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18.nr-MeasurementsToPerformInTimeWindow-r18");
         if (v.nr_measurements_to_perform_in_time_window_r18) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 16);
         }
     }
@@ -117,12 +119,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_MeasurementTimeWindow
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -197,7 +194,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_MeasurementTimeWi
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -207,7 +204,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_MeasurementTimeWi
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -219,5 +215,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_MeasurementTimeWi
 
 pub fn validateImpl(v: *const NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -9,9 +9,9 @@ const internal = @import("_internal.zig");
 pub const BroadcastPLMNinTAISupport_Item_ExtIEsValue = union(enum) {
     none: void,
     npn_support: *root.NPN_Support,
-    extended_slice_support_list: *root.ExtendedSliceSupportList,
-    tainsag_support_list: *root.TAINSAGSupportList,
-    tai_slice_unavailable_cell_list: *root.TAISliceUnavailableCellList,
+    extended_slice_support_list: root.ExtendedSliceSupportList,
+    tainsag_support_list: root.TAINSAGSupportList,
+    tai_slice_unavailable_cell_list: root.TAISliceUnavailableCellList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +38,18 @@ pub const BroadcastPLMNinTAISupport_Item_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,13 +71,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastPLMNinTAISupport_Item_
             try internal.encode_NPN_Support(b, payload);
         },
         .extended_slice_support_list => |payload| {
-            try internal.encode_ExtendedSliceSupportList(b, payload);
+            try internal.encode_ExtendedSliceSupportList(b, &payload);
         },
         .tainsag_support_list => |payload| {
-            try internal.encode_TAINSAGSupportList(b, payload);
+            try internal.encode_TAINSAGSupportList(b, &payload);
         },
         .tai_slice_unavailable_cell_list => |payload| {
-            try internal.encode_TAISliceUnavailableCellList(b, payload);
+            try internal.encode_TAISliceUnavailableCellList(b, &payload);
         },
     }
 }
@@ -81,36 +89,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastPLMNinTAISupport_I
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NPN_Support = undefined;
-            val_tmp = try internal.decode_NPN_Support(b);
             const ptr = try b.create(root.NPN_Support);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NPN_Support(b);
             return .{ .npn_support = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ExtendedSliceSupportList = undefined;
-            val_tmp = try internal.decode_ExtendedSliceSupportList(b);
-            const ptr = try b.create(root.ExtendedSliceSupportList);
-            ptr.* = val_tmp;
-            return .{ .extended_slice_support_list = ptr };
+            return .{ .extended_slice_support_list = try internal.decode_ExtendedSliceSupportList(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TAINSAGSupportList = undefined;
-            val_tmp = try internal.decode_TAINSAGSupportList(b);
-            const ptr = try b.create(root.TAINSAGSupportList);
-            ptr.* = val_tmp;
-            return .{ .tainsag_support_list = ptr };
+            return .{ .tainsag_support_list = try internal.decode_TAINSAGSupportList(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TAISliceUnavailableCellList = undefined;
-            val_tmp = try internal.decode_TAISliceUnavailableCellList(b);
-            const ptr = try b.create(root.TAISliceUnavailableCellList);
-            ptr.* = val_tmp;
-            return .{ .tai_slice_unavailable_cell_list = ptr };
+            return .{ .tai_slice_unavailable_cell_list = try internal.decode_TAISliceUnavailableCellList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

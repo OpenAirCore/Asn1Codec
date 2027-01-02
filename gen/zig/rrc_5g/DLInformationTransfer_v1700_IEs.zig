@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const DLInformationTransfer_v1700_IEs_Ta_PDC_r17 = enum(i64) { activate = 0, deactivate = 1, };
-pub const DLInformationTransfer_v1700_IEs_Sib9Fallback_r17 = enum(i64) { true = 0, };
-
 // DLInformationTransfer_v1700_IEs is a SEQUENCE type
 pub const DLInformationTransfer_v1700_IEs = struct {
+    pub const Ta_PDC_r17Enum = enum(i64) { activate = 0, deactivate = 1, };
+    pub const Sib9Fallback_r17Enum = enum(i64) { true = 0, };
     dedicated_info_f1c_r17: ?root.DedicatedInfoF1c_r17 = null,
     rx_tx_time_diff_g_nb_r17: ?root.RxTxTimeDiff_r17 = null,
-    ta_pdc_r17: ?DLInformationTransfer_v1700_IEs_Ta_PDC_r17 = null,
-    sib9_fallback_r17: ?DLInformationTransfer_v1700_IEs_Sib9Fallback_r17 = null,
+    ta_pdc_r17: ?DLInformationTransfer_v1700_IEs.Ta_PDC_r17Enum = null,
+    sib9_fallback_r17: ?DLInformationTransfer_v1700_IEs.Sib9Fallback_r17Enum = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
@@ -42,10 +41,18 @@ pub const DLInformationTransfer_v1700_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,21 +68,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLInformationTransfer_v1700_IEs
     if (v.dedicated_info_f1c_r17 != null) {
         b.setPath("DLInformationTransfer_v1700_IEs.dedicatedInfoF1c-r17");
         if (v.dedicated_info_f1c_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_DedicatedInfoF1c_r17(b, &val.*);
         }
     }
     if (v.rx_tx_time_diff_g_nb_r17 != null) {
         b.setPath("DLInformationTransfer_v1700_IEs.rxTxTimeDiff-gNB-r17");
         if (v.rx_tx_time_diff_g_nb_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_RxTxTimeDiff_r17(b, &val.*);
         }
     }
     if (v.ta_pdc_r17 != null) {
         b.setPath("DLInformationTransfer_v1700_IEs.ta-PDC-r17");
         if (v.ta_pdc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_6: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_6, 2);
         }
@@ -83,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLInformationTransfer_v1700_IEs
     if (v.sib9_fallback_r17 != null) {
         b.setPath("DLInformationTransfer_v1700_IEs.sib9Fallback-r17");
         if (v.sib9_fallback_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_7: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_7, 1);
         }
@@ -142,5 +145,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLInformationTransfer_v1700
 
 pub fn validateImpl(v: *const DLInformationTransfer_v1700_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

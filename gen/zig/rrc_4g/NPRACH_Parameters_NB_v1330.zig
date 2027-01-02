@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const NPRACH_Parameters_NB_v1330_Nprach_NumCBRA_StartSubcarriers_r13 = enum(i64) { n8 = 0, n10 = 1, n11 = 2, n12 = 3, n20 = 4, n22 = 5, n23 = 6, n24 = 7, n32 = 8, n34 = 9, n35 = 10, n36 = 11, n40 = 12, n44 = 13, n46 = 14, n48 = 15, };
 
 // NPRACH_Parameters_NB_v1330 is a SEQUENCE type
 pub const NPRACH_Parameters_NB_v1330 = struct {
-    nprach_num_cbra_start_subcarriers_r13: NPRACH_Parameters_NB_v1330_Nprach_NumCBRA_StartSubcarriers_r13 = @as(NPRACH_Parameters_NB_v1330_Nprach_NumCBRA_StartSubcarriers_r13, .n8),
+    pub const Nprach_NumCBRA_StartSubcarriers_r13Enum = enum(i64) { n8 = 0, n10 = 1, n11 = 2, n12 = 3, n20 = 4, n22 = 5, n23 = 6, n24 = 7, n32 = 8, n34 = 9, n35 = 10, n36 = 11, n40 = 12, n44 = 13, n46 = 14, n48 = 15, };
+    nprach_num_cbra_start_subcarriers_r13: NPRACH_Parameters_NB_v1330.Nprach_NumCBRA_StartSubcarriers_r13Enum = .n8,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const NPRACH_Parameters_NB_v1330 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,5 +71,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACH_Parameters_NB_v1330 
 
 pub fn validateImpl(v: *const NPRACH_Parameters_NB_v1330) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PropDelayDiffReportConfig_r17_ThreshPropDelayDiff_r17 = enum(i64) { ms0dot5 = 0, ms1 = 1, ms2 = 2, ms3 = 3, ms4 = 4, ms5 = 5, ms6 = 6, ms7 = 7, ms8 = 8, ms9 = 9, ms10 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-
 // PropDelayDiffReportConfig_r17 is a SEQUENCE type
 pub const PropDelayDiffReportConfig_r17 = struct {
-    thresh_prop_delay_diff_r17: ?PropDelayDiffReportConfig_r17_ThreshPropDelayDiff_r17 = null,
+    pub const ThreshPropDelayDiff_r17Enum = enum(i64) { ms0dot5 = 0, ms1 = 1, ms2 = 2, ms3 = 3, ms4 = 4, ms5 = 5, ms6 = 6, ms7 = 7, ms8 = 8, ms9 = 9, ms10 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    thresh_prop_delay_diff_r17: ?PropDelayDiffReportConfig_r17.ThreshPropDelayDiff_r17Enum = null,
     neigh_cell_info_list_r17: ?[]root.NeighbourCellInfo_r17 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +36,18 @@ pub const PropDelayDiffReportConfig_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PropDelayDiffReportConfig_r17) 
     if (v.thresh_prop_delay_diff_r17 != null) {
         b.setPath("PropDelayDiffReportConfig_r17.threshPropDelayDiff-r17");
         if (v.thresh_prop_delay_diff_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1788: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1788, 16);
         }
@@ -61,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PropDelayDiffReportConfig_r17) 
     if (v.neigh_cell_info_list_r17 != null) {
         b.setPath("PropDelayDiffReportConfig_r17.neighCellInfoList-r17");
         if (v.neigh_cell_info_list_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.NeighbourCellInfo_r17, val.*, 1, 4, false, internal.encode_NeighbourCellInfo_r17);
         }
     }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PropDelayDiffReportConfig_r
 
 pub fn validateImpl(v: *const PropDelayDiffReportConfig_r17) runtime.Error!void {
     _ = v;
-    return;
 }

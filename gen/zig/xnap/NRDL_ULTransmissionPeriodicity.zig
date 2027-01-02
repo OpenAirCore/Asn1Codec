@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NRDL_ULTransmissionPeriodicity is an ENUMERATED type
 pub const NRDL_ULTransmissionPeriodicity = enum(i64) {
@@ -50,28 +48,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRDL_ULTransmissionPeriodic
         const _raw = std.math.add(i64, 18, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 17);
-    return switch (_raw) {
-        0 => .ms0p5,
-        1 => .ms0p625,
-        2 => .ms1,
-        3 => .ms1p25,
-        4 => .ms2,
-        5 => .ms2p5,
-        6 => .ms3,
-        7 => .ms4,
-        8 => .ms5,
-        9 => .ms10,
-        10 => .ms20,
-        11 => .ms40,
-        12 => .ms60,
-        13 => .ms80,
-        14 => .ms100,
-        15 => .ms120,
-        16 => .ms140,
-        17 => .ms160,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 17));
 }
 
 pub fn validateImpl(v: *const NRDL_ULTransmissionPeriodicity) runtime.Error!void { _ = v; }

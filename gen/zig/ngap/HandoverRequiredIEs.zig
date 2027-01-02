@@ -37,10 +37,18 @@ pub const HandoverRequiredIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const HandoverRequiredIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequiredIEs) runtime.Error!void {
     b.setPath("HandoverRequiredIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequiredIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AMF_UE_NGAP_ID(child, payload);
+            try internal.encode_AMF_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequiredIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RAN_UE_NGAP_ID(child, payload);
+            try internal.encode_RAN_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequiredIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_HandoverType(child, payload);
+            try internal.encode_HandoverType(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequiredIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DirectForwardingPathAvailability(child, payload);
+            try internal.encode_DirectForwardingPathAvailability(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequiredIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSessionResourceListHORqd(child, payload);
+            try internal.encode_PDUSessionResourceListHORqd(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequiredIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SourceToTarget_TransparentContainer(child, payload);
+            try internal.encode_SourceToTarget_TransparentContainer(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -139,7 +147,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequiredIEs {
     var v: HandoverRequiredIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             b.setPath("HandoverRequiredIEs.value.AMF_UE_NGAP_ID");
@@ -147,11 +155,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequiredIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_AMF_UE_NGAP_ID(child);
-            const ptr = try b.create(root.AMF_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .amf_ue_ngap_id = ptr };
+            v.value = .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             b.setPath("HandoverRequiredIEs.value.RAN_UE_NGAP_ID");
@@ -159,11 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequiredIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(child);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .ran_ue_ngap_id = ptr };
+            v.value = .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_HandoverType => {
             b.setPath("HandoverRequiredIEs.value.HandoverType");
@@ -171,11 +171,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequiredIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.HandoverType = undefined;
-            val_tmp = try internal.decode_HandoverType(child);
-            const ptr = try b.create(root.HandoverType);
-            ptr.* = val_tmp;
-            v.value = .{ .handover_type = ptr };
+            v.value = .{ .handover_type = try internal.decode_HandoverType(child) };
         },
         root.ProtocolIEID_id_Cause => {
             b.setPath("HandoverRequiredIEs.value.Cause");
@@ -183,10 +179,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequiredIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Cause = undefined;
-            val_tmp = try internal.decode_Cause(child);
             const ptr = try b.create(root.Cause);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Cause(child);
             v.value = .{ .cause = ptr };
         },
         root.ProtocolIEID_id_TargetID => {
@@ -195,10 +189,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequiredIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TargetID = undefined;
-            val_tmp = try internal.decode_TargetID(child);
             const ptr = try b.create(root.TargetID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TargetID(child);
             v.value = .{ .target_id = ptr };
         },
         root.ProtocolIEID_id_DirectForwardingPathAvailability => {
@@ -207,11 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequiredIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DirectForwardingPathAvailability = undefined;
-            val_tmp = try internal.decode_DirectForwardingPathAvailability(child);
-            const ptr = try b.create(root.DirectForwardingPathAvailability);
-            ptr.* = val_tmp;
-            v.value = .{ .direct_forwarding_path_availability = ptr };
+            v.value = .{ .direct_forwarding_path_availability = try internal.decode_DirectForwardingPathAvailability(child) };
         },
         root.ProtocolIEID_id_PDUSessionResourceListHORqd => {
             b.setPath("HandoverRequiredIEs.value.PDUSessionResourceListHORqd");
@@ -219,11 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequiredIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionResourceListHORqd = undefined;
-            val_tmp = try internal.decode_PDUSessionResourceListHORqd(child);
-            const ptr = try b.create(root.PDUSessionResourceListHORqd);
-            ptr.* = val_tmp;
-            v.value = .{ .pdu_session_resource_list_ho_rqd = ptr };
+            v.value = .{ .pdu_session_resource_list_ho_rqd = try internal.decode_PDUSessionResourceListHORqd(child) };
         },
         root.ProtocolIEID_id_SourceToTarget_TransparentContainer => {
             b.setPath("HandoverRequiredIEs.value.SourceToTarget_TransparentContainer");
@@ -231,11 +215,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequiredIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SourceToTarget_TransparentContainer = undefined;
-            val_tmp = try internal.decode_SourceToTarget_TransparentContainer(child);
-            const ptr = try b.create(root.SourceToTarget_TransparentContainer);
-            ptr.* = val_tmp;
-            v.value = .{ .source_to_target_transparent_container = ptr };
+            v.value = .{ .source_to_target_transparent_container = try internal.decode_SourceToTarget_TransparentContainer(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -249,7 +229,7 @@ pub fn validateImpl(v: *const HandoverRequiredIEs) runtime.Error!void {
         root.ProtocolIEID_id_AMF_UE_NGAP_ID => {
             switch (v.value) {
                 .amf_ue_ngap_id => |payload| {
-                    internal.validate_AMF_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_AMF_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -259,7 +239,7 @@ pub fn validateImpl(v: *const HandoverRequiredIEs) runtime.Error!void {
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             switch (v.value) {
                 .ran_ue_ngap_id => |payload| {
-                    internal.validate_RAN_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAN_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -269,7 +249,7 @@ pub fn validateImpl(v: *const HandoverRequiredIEs) runtime.Error!void {
         root.ProtocolIEID_id_HandoverType => {
             switch (v.value) {
                 .handover_type => |payload| {
-                    internal.validate_HandoverType(payload) catch return error.ConstraintViolation;
+                    internal.validate_HandoverType(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -299,7 +279,7 @@ pub fn validateImpl(v: *const HandoverRequiredIEs) runtime.Error!void {
         root.ProtocolIEID_id_DirectForwardingPathAvailability => {
             switch (v.value) {
                 .direct_forwarding_path_availability => |payload| {
-                    internal.validate_DirectForwardingPathAvailability(payload) catch return error.ConstraintViolation;
+                    internal.validate_DirectForwardingPathAvailability(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -309,7 +289,7 @@ pub fn validateImpl(v: *const HandoverRequiredIEs) runtime.Error!void {
         root.ProtocolIEID_id_PDUSessionResourceListHORqd => {
             switch (v.value) {
                 .pdu_session_resource_list_ho_rqd => |payload| {
-                    internal.validate_PDUSessionResourceListHORqd(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionResourceListHORqd(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -319,7 +299,7 @@ pub fn validateImpl(v: *const HandoverRequiredIEs) runtime.Error!void {
         root.ProtocolIEID_id_SourceToTarget_TransparentContainer => {
             switch (v.value) {
                 .source_to_target_transparent_container => |payload| {
-                    internal.validate_SourceToTarget_TransparentContainer(payload) catch return error.ConstraintViolation;
+                    internal.validate_SourceToTarget_TransparentContainer(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

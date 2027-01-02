@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // LoS_NLoSInformation is a CHOICE type
 pub const LoS_NLoSInformation = union(enum) {
     none: void,
-    lo_s_n_lo_s_indicator_soft: *root.LoS_NLoSIndicatorSoft,
-    lo_s_n_lo_s_indicator_hard: *root.LoS_NLoSIndicatorHard,
+    lo_s_n_lo_s_indicator_soft: root.LoS_NLoSIndicatorSoft,
+    lo_s_n_lo_s_indicator_hard: root.LoS_NLoSIndicatorHard,
     choice_extension: []root.LoS_NLoSInformation_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,44 +37,40 @@ pub const LoS_NLoSInformation = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn LoS_NLoSInformationVariantIndex(v: *const LoS_NLoSInformation) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .lo_s_n_lo_s_indicator_soft => 0,
-        .lo_s_n_lo_s_indicator_hard => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LoS_NLoSInformation) runtime.Error!void {
     b.setPath("LoS_NLoSInformation");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .lo_s_n_lo_s_indicator_soft => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("LoS_NLoSInformation.loS-NLoSIndicatorSoft");
-            try internal.encode_LoS_NLoSIndicatorSoft(b, &payload.*);
+            try internal.encode_LoS_NLoSIndicatorSoft(b, &payload);
             return;
         },
         .lo_s_n_lo_s_indicator_hard => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("LoS_NLoSInformation.loS-NLoSIndicatorHard");
-            try internal.encode_LoS_NLoSIndicatorHard(b, &payload.*);
+            try internal.encode_LoS_NLoSIndicatorHard(b, &payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("LoS_NLoSInformation.choice-Extension");
             try runtime.encodeList(b, root.LoS_NLoSInformation_ExtIEs, payload, 0, -1, false, internal.encode_LoS_NLoSInformation_ExtIEs);
@@ -91,19 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LoS_NLoSInformation {
     switch (idx) {
         0 => {
             b.setPath("LoS_NLoSInformation.loS-NLoSIndicatorSoft");
-            var _val: root.LoS_NLoSIndicatorSoft = undefined;
-            _val = try internal.decode_LoS_NLoSIndicatorSoft(b);
-            const _ptr = try b.create(root.LoS_NLoSIndicatorSoft);
-            _ptr.* = _val;
-            return .{ .lo_s_n_lo_s_indicator_soft = _ptr };
+            return .{ .lo_s_n_lo_s_indicator_soft = try internal.decode_LoS_NLoSIndicatorSoft(b) };
         },
         1 => {
             b.setPath("LoS_NLoSInformation.loS-NLoSIndicatorHard");
-            var _val: root.LoS_NLoSIndicatorHard = undefined;
-            _val = try internal.decode_LoS_NLoSIndicatorHard(b);
-            const _ptr = try b.create(root.LoS_NLoSIndicatorHard);
-            _ptr.* = _val;
-            return .{ .lo_s_n_lo_s_indicator_hard = _ptr };
+            return .{ .lo_s_n_lo_s_indicator_hard = try internal.decode_LoS_NLoSIndicatorHard(b) };
         },
         2 => {
             b.setPath("LoS_NLoSInformation.choice-Extension");

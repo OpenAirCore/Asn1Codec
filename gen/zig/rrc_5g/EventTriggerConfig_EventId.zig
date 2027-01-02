@@ -49,30 +49,22 @@ pub const EventTriggerConfig_EventId = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn EventTriggerConfig_EventIdVariantIndex(v: *const EventTriggerConfig_EventId) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .event_a1 => 0,
-        .event_a2 => 1,
-        .event_a3 => 2,
-        .event_a4 => 3,
-        .event_a5 => 4,
-        .event_a6 => 5,
-        .event_x1_r17 => 6,
-        .event_x2_r17 => 7,
-        .event_d1_r17 => 8,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig_EventId) runtime.Error!void {
     b.setPath("EventTriggerConfig_EventId");
@@ -85,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig_EventId) run
             return;
         },
         .event_a1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 6);
             b.setPath("EventTriggerConfig_EventId.eventA1");
@@ -93,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig_EventId) run
             return;
         },
         .event_a2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 6);
             b.setPath("EventTriggerConfig_EventId.eventA2");
@@ -101,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig_EventId) run
             return;
         },
         .event_a3 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 6);
             b.setPath("EventTriggerConfig_EventId.eventA3");
@@ -109,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig_EventId) run
             return;
         },
         .event_a4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 6);
             b.setPath("EventTriggerConfig_EventId.eventA4");
@@ -117,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig_EventId) run
             return;
         },
         .event_a5 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(4, 6);
             b.setPath("EventTriggerConfig_EventId.eventA5");
@@ -125,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig_EventId) run
             return;
         },
         .event_a6 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(5, 6);
             b.setPath("EventTriggerConfig_EventId.eventA6");
@@ -133,7 +119,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig_EventId) run
             return;
         },
         .event_x1_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("EventTriggerConfig_EventId.eventX1-r17");
@@ -145,7 +130,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig_EventId) run
             return;
         },
         .event_x2_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("EventTriggerConfig_EventId.eventX2-r17");
@@ -157,7 +141,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig_EventId) run
             return;
         },
         .event_d1_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("EventTriggerConfig_EventId.eventD1-r17");
@@ -187,24 +170,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfig_EventId 
         switch (ext_idx) {
             0 => {
                 b.setPath("EventTriggerConfig_EventId.eventX1-r17");
-                var _val: root.EventTriggerConfig_EventId_EventX1_r17 = undefined;
-                _val = try internal.decode_EventTriggerConfig_EventId_EventX1_r17(payload);
+                const _val = try internal.decode_EventTriggerConfig_EventId_EventX1_r17(payload);
                 const _ptr = try payload.create(root.EventTriggerConfig_EventId_EventX1_r17);
                 _ptr.* = _val;
                 return .{ .event_x1_r17 = _ptr };
             },
             1 => {
                 b.setPath("EventTriggerConfig_EventId.eventX2-r17");
-                var _val: root.EventTriggerConfig_EventId_EventX2_r17 = undefined;
-                _val = try internal.decode_EventTriggerConfig_EventId_EventX2_r17(payload);
+                const _val = try internal.decode_EventTriggerConfig_EventId_EventX2_r17(payload);
                 const _ptr = try payload.create(root.EventTriggerConfig_EventId_EventX2_r17);
                 _ptr.* = _val;
                 return .{ .event_x2_r17 = _ptr };
             },
             2 => {
                 b.setPath("EventTriggerConfig_EventId.eventD1-r17");
-                var _val: root.EventTriggerConfig_EventId_EventD1_r17 = undefined;
-                _val = try internal.decode_EventTriggerConfig_EventId_EventD1_r17(payload);
+                const _val = try internal.decode_EventTriggerConfig_EventId_EventD1_r17(payload);
                 const _ptr = try payload.create(root.EventTriggerConfig_EventId_EventD1_r17);
                 _ptr.* = _val;
                 return .{ .event_d1_r17 = _ptr };
@@ -216,48 +196,42 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfig_EventId 
     switch (idx) {
         0 => {
             b.setPath("EventTriggerConfig_EventId.eventA1");
-            var _val: root.EventTriggerConfig_EventId_EventA1 = undefined;
-            _val = try internal.decode_EventTriggerConfig_EventId_EventA1(b);
+            const _val = try internal.decode_EventTriggerConfig_EventId_EventA1(b);
             const _ptr = try b.create(root.EventTriggerConfig_EventId_EventA1);
             _ptr.* = _val;
             return .{ .event_a1 = _ptr };
         },
         1 => {
             b.setPath("EventTriggerConfig_EventId.eventA2");
-            var _val: root.EventTriggerConfig_EventId_EventA2 = undefined;
-            _val = try internal.decode_EventTriggerConfig_EventId_EventA2(b);
+            const _val = try internal.decode_EventTriggerConfig_EventId_EventA2(b);
             const _ptr = try b.create(root.EventTriggerConfig_EventId_EventA2);
             _ptr.* = _val;
             return .{ .event_a2 = _ptr };
         },
         2 => {
             b.setPath("EventTriggerConfig_EventId.eventA3");
-            var _val: root.EventTriggerConfig_EventId_EventA3 = undefined;
-            _val = try internal.decode_EventTriggerConfig_EventId_EventA3(b);
+            const _val = try internal.decode_EventTriggerConfig_EventId_EventA3(b);
             const _ptr = try b.create(root.EventTriggerConfig_EventId_EventA3);
             _ptr.* = _val;
             return .{ .event_a3 = _ptr };
         },
         3 => {
             b.setPath("EventTriggerConfig_EventId.eventA4");
-            var _val: root.EventTriggerConfig_EventId_EventA4 = undefined;
-            _val = try internal.decode_EventTriggerConfig_EventId_EventA4(b);
+            const _val = try internal.decode_EventTriggerConfig_EventId_EventA4(b);
             const _ptr = try b.create(root.EventTriggerConfig_EventId_EventA4);
             _ptr.* = _val;
             return .{ .event_a4 = _ptr };
         },
         4 => {
             b.setPath("EventTriggerConfig_EventId.eventA5");
-            var _val: root.EventTriggerConfig_EventId_EventA5 = undefined;
-            _val = try internal.decode_EventTriggerConfig_EventId_EventA5(b);
+            const _val = try internal.decode_EventTriggerConfig_EventId_EventA5(b);
             const _ptr = try b.create(root.EventTriggerConfig_EventId_EventA5);
             _ptr.* = _val;
             return .{ .event_a5 = _ptr };
         },
         5 => {
             b.setPath("EventTriggerConfig_EventId.eventA6");
-            var _val: root.EventTriggerConfig_EventId_EventA6 = undefined;
-            _val = try internal.decode_EventTriggerConfig_EventId_EventA6(b);
+            const _val = try internal.decode_EventTriggerConfig_EventId_EventA6(b);
             const _ptr = try b.create(root.EventTriggerConfig_EventId_EventA6);
             _ptr.* = _val;
             return .{ .event_a6 = _ptr };

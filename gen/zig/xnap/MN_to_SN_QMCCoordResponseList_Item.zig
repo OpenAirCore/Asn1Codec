@@ -5,21 +5,20 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MN_to_SN_QMCCoordResponseList_Item_QoEConfigSendingPath = enum(i64) { mn = 0, sn = 1, _, };
-pub const MN_to_SN_QMCCoordResponseList_Item_QoEReportingPathResponse = enum(i64) { accepted = 0, rejected = 1, _, };
-pub const MN_to_SN_QMCCoordResponseList_Item_RVQoEReportingPathResponse = enum(i64) { accepted = 0, rejected = 1, _, };
-pub const MN_to_SN_QMCCoordResponseList_Item_FurtherRVQoEInterestResponse = enum(i64) { interested = 0, not_interested = 1, _, };
-pub const MN_to_SN_QMCCoordResponseList_Item_FurtherRVQoEReportingPathResponse = enum(i64) { srb4 = 0, srb5 = 1, _, };
-
 // MN_to_SN_QMCCoordResponseList_Item is a SEQUENCE type
 pub const MN_to_SN_QMCCoordResponseList_Item = struct {
+    pub const QoEConfigSendingPathEnum = enum(i64) { mn = 0, sn = 1, _, };
+    pub const QoEReportingPathResponseEnum = enum(i64) { accepted = 0, rejected = 1, _, };
+    pub const RVQoEReportingPathResponseEnum = enum(i64) { accepted = 0, rejected = 1, _, };
+    pub const FurtherRVQoEInterestResponseEnum = enum(i64) { interested = 0, not_interested = 1, _, };
+    pub const FurtherRVQoEReportingPathResponseEnum = enum(i64) { srb4 = 0, srb5 = 1, _, };
     qoe_reference: root.QOEReference = &.{},
     qoe_meas_config_app_layer_id: ?root.QOEMeasConfAppLayerID = null,
-    qo_e_config_sending_path: ?MN_to_SN_QMCCoordResponseList_Item_QoEConfigSendingPath = null,
-    qo_e_reporting_path_response: ?MN_to_SN_QMCCoordResponseList_Item_QoEReportingPathResponse = null,
-    rv_qo_e_reporting_path_response: ?MN_to_SN_QMCCoordResponseList_Item_RVQoEReportingPathResponse = null,
-    further_rv_qo_e_interest_response: ?MN_to_SN_QMCCoordResponseList_Item_FurtherRVQoEInterestResponse = null,
-    further_rv_qo_e_reporting_path_response: ?MN_to_SN_QMCCoordResponseList_Item_FurtherRVQoEReportingPathResponse = null,
+    qo_e_config_sending_path: ?MN_to_SN_QMCCoordResponseList_Item.QoEConfigSendingPathEnum = null,
+    qo_e_reporting_path_response: ?MN_to_SN_QMCCoordResponseList_Item.QoEReportingPathResponseEnum = null,
+    rv_qo_e_reporting_path_response: ?MN_to_SN_QMCCoordResponseList_Item.RVQoEReportingPathResponseEnum = null,
+    further_rv_qo_e_interest_response: ?MN_to_SN_QMCCoordResponseList_Item.FurtherRVQoEInterestResponseEnum = null,
+    further_rv_qo_e_reporting_path_response: ?MN_to_SN_QMCCoordResponseList_Item.FurtherRVQoEReportingPathResponseEnum = null,
     preferred_rv_qo_e_config: ?root.RVQoEConfig = null,
     ie_extensions: ?[]root.MN_to_SN_QMCCoordResponseList_Item_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -51,10 +50,18 @@ pub const MN_to_SN_QMCCoordResponseList_Item = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -77,14 +84,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MN_to_SN_QMCCoordResponseList_I
     if (v.qoe_meas_config_app_layer_id != null) {
         b.setPath("MN_to_SN_QMCCoordResponseList_Item.qOEMeasConfigAppLayerID");
         if (v.qoe_meas_config_app_layer_id) |*val| {
-            runtime.ignore(val);
             try internal.encode_QOEMeasConfAppLayerID(b, &val.*);
         }
     }
     if (v.qo_e_config_sending_path != null) {
         b.setPath("MN_to_SN_QMCCoordResponseList_Item.qoEConfigSendingPath");
         if (v.qo_e_config_sending_path) |*val| {
-            runtime.ignore(val);
             const _enum_int_208: i64 = @intFromEnum(val.*);
             if (_enum_int_208 < 2) {
                 try b.encodeBoolean(false);
@@ -98,7 +103,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MN_to_SN_QMCCoordResponseList_I
     if (v.qo_e_reporting_path_response != null) {
         b.setPath("MN_to_SN_QMCCoordResponseList_Item.qoEReportingPathResponse");
         if (v.qo_e_reporting_path_response) |*val| {
-            runtime.ignore(val);
             const _enum_int_209: i64 = @intFromEnum(val.*);
             if (_enum_int_209 < 2) {
                 try b.encodeBoolean(false);
@@ -112,7 +116,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MN_to_SN_QMCCoordResponseList_I
     if (v.rv_qo_e_reporting_path_response != null) {
         b.setPath("MN_to_SN_QMCCoordResponseList_Item.rVQoEReportingPathResponse");
         if (v.rv_qo_e_reporting_path_response) |*val| {
-            runtime.ignore(val);
             const _enum_int_210: i64 = @intFromEnum(val.*);
             if (_enum_int_210 < 2) {
                 try b.encodeBoolean(false);
@@ -126,7 +129,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MN_to_SN_QMCCoordResponseList_I
     if (v.further_rv_qo_e_interest_response != null) {
         b.setPath("MN_to_SN_QMCCoordResponseList_Item.furtherRVQoEInterestResponse");
         if (v.further_rv_qo_e_interest_response) |*val| {
-            runtime.ignore(val);
             const _enum_int_211: i64 = @intFromEnum(val.*);
             if (_enum_int_211 < 2) {
                 try b.encodeBoolean(false);
@@ -140,7 +142,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MN_to_SN_QMCCoordResponseList_I
     if (v.further_rv_qo_e_reporting_path_response != null) {
         b.setPath("MN_to_SN_QMCCoordResponseList_Item.furtherRVQoEReportingPathResponse");
         if (v.further_rv_qo_e_reporting_path_response) |*val| {
-            runtime.ignore(val);
             const _enum_int_212: i64 = @intFromEnum(val.*);
             if (_enum_int_212 < 2) {
                 try b.encodeBoolean(false);
@@ -154,14 +155,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MN_to_SN_QMCCoordResponseList_I
     if (v.preferred_rv_qo_e_config != null) {
         b.setPath("MN_to_SN_QMCCoordResponseList_Item.preferredRVQoEConfig");
         if (v.preferred_rv_qo_e_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_RVQoEConfig(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("MN_to_SN_QMCCoordResponseList_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.MN_to_SN_QMCCoordResponseList_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_MN_to_SN_QMCCoordResponseList_Item_ExtIEs);
         }
     }
@@ -173,12 +172,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MN_to_SN_QMCCoordResponseList_I
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -300,7 +294,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MN_to_SN_QMCCoordResponseLi
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -310,7 +304,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MN_to_SN_QMCCoordResponseLi
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -322,5 +315,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MN_to_SN_QMCCoordResponseLi
 
 pub fn validateImpl(v: *const MN_to_SN_QMCCoordResponseList_Item) runtime.Error!void {
     _ = v;
-    return;
 }

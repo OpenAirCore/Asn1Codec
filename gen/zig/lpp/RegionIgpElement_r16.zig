@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RegionIgpElement_r16 is a SEQUENCE type
 pub const RegionIgpElement_r16 = struct {
@@ -67,10 +66,18 @@ pub const RegionIgpElement_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -81,67 +88,67 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RegionIgpElement_r16) runtime.E
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("RegionIgpElement_r16.regionID-r16");
-    try b.encodeConstrainedInt(@as(i64, v.region_id_r16), 0, 15);
+    try b.encodeConstrainedInt(v.region_id_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givei1-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei1_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei1_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd1-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd1_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd1_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei2-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei2_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei2_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd2-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd2_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd2_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei3-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei3_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei3_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd3-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd3_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd3_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei4-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei4_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei4_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd4-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd4_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd4_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei5-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei5_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei5_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd5-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd5_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd5_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei6-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei6_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei6_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd6-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd6_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd6_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei7-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei7_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei7_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd7-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd7_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd7_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei8-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei8_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei8_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd8-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd8_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd8_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei9-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei9_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei9_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd9-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd9_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd9_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei10-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei10_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei10_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd10-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd10_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd10_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei11-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei11_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei11_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd11-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd11_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd11_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei12-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei12_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei12_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd12-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd12_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd12_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei13-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei13_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei13_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd13-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd13_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd13_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei14-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei14_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei14_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd14-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd14_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd14_r16, 0, 511);
     b.setPath("RegionIgpElement_r16.givei15-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givei15_r16), 0, 15);
+    try b.encodeConstrainedInt(v.givei15_r16, 0, 15);
     b.setPath("RegionIgpElement_r16.givd15-r16");
-    try b.encodeConstrainedInt(@as(i64, v.givd15_r16), 0, 511);
+    try b.encodeConstrainedInt(v.givd15_r16, 0, 511);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -150,12 +157,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RegionIgpElement_r16) runtime.E
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -246,7 +248,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RegionIgpElement_r16 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -256,7 +258,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RegionIgpElement_r16 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -268,5 +269,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RegionIgpElement_r16 {
 
 pub fn validateImpl(v: *const RegionIgpElement_r16) runtime.Error!void {
     _ = v;
-    return;
 }

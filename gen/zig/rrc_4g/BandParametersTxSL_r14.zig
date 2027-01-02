@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BandParametersTxSL_r14_V2x_eNB_Scheduled_r14 = enum(i64) { supported = 0, };
-pub const BandParametersTxSL_r14_V2x_HighPower_r14 = enum(i64) { supported = 0, };
-
 // BandParametersTxSL_r14 is a SEQUENCE type
 pub const BandParametersTxSL_r14 = struct {
+    pub const V2x_eNB_Scheduled_r14Enum = enum(i64) { supported = 0, };
+    pub const V2x_HighPower_r14Enum = enum(i64) { supported = 0, };
     v2x_bandwidth_class_tx_sl_r14: root.V2X_BandwidthClassSL_r14 = &.{},
-    v2x_e_nb_scheduled_r14: ?BandParametersTxSL_r14_V2x_eNB_Scheduled_r14 = null,
-    v2x_high_power_r14: ?BandParametersTxSL_r14_V2x_HighPower_r14 = null,
+    v2x_e_nb_scheduled_r14: ?BandParametersTxSL_r14.V2x_eNB_Scheduled_r14Enum = null,
+    v2x_high_power_r14: ?BandParametersTxSL_r14.V2x_HighPower_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const BandParametersTxSL_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParametersTxSL_r14) runtime
     if (v.v2x_e_nb_scheduled_r14 != null) {
         b.setPath("BandParametersTxSL_r14.v2x-eNB-Scheduled-r14");
         if (v.v2x_e_nb_scheduled_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_893: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_893, 1);
         }
@@ -65,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParametersTxSL_r14) runtime
     if (v.v2x_high_power_r14 != null) {
         b.setPath("BandParametersTxSL_r14.v2x-HighPower-r14");
         if (v.v2x_high_power_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_894: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_894, 1);
         }
@@ -99,5 +104,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParametersTxSL_r14 {
 
 pub fn validateImpl(v: *const BandParametersTxSL_r14) runtime.Error!void {
     _ = v;
-    return;
 }

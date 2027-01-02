@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const BCBearerContextF1U_TNLInfoatCU = union(enum) {
     none: void,
     locationindependent: *root.MBSF1UInformationAtCU,
-    locationdependent: *root.LocationDependentMBSF1UInformationAtCU,
+    locationdependent: root.LocationDependentMBSF1UInformationAtCU,
     choice_extension: []root.BCBearerContextF1U_TNLInfoatCU_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,44 +37,40 @@ pub const BCBearerContextF1U_TNLInfoatCU = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn BCBearerContextF1U_TNLInfoatCUVariantIndex(v: *const BCBearerContextF1U_TNLInfoatCU) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .locationindependent => 0,
-        .locationdependent => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BCBearerContextF1U_TNLInfoatCU) runtime.Error!void {
     b.setPath("BCBearerContextF1U_TNLInfoatCU");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .locationindependent => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("BCBearerContextF1U_TNLInfoatCU.locationindependent");
             try internal.encode_MBSF1UInformationAtCU(b, &payload.*);
             return;
         },
         .locationdependent => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("BCBearerContextF1U_TNLInfoatCU.locationdependent");
-            try internal.encode_LocationDependentMBSF1UInformationAtCU(b, &payload.*);
+            try internal.encode_LocationDependentMBSF1UInformationAtCU(b, &payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("BCBearerContextF1U_TNLInfoatCU.choice-extension");
             try runtime.encodeList(b, root.BCBearerContextF1U_TNLInfoatCU_ExtIEs, payload, 0, -1, false, internal.encode_BCBearerContextF1U_TNLInfoatCU_ExtIEs);
@@ -91,19 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BCBearerContextF1U_TNLInfoa
     switch (idx) {
         0 => {
             b.setPath("BCBearerContextF1U_TNLInfoatCU.locationindependent");
-            var _val: root.MBSF1UInformationAtCU = undefined;
-            _val = try internal.decode_MBSF1UInformationAtCU(b);
+            const _val = try internal.decode_MBSF1UInformationAtCU(b);
             const _ptr = try b.create(root.MBSF1UInformationAtCU);
             _ptr.* = _val;
             return .{ .locationindependent = _ptr };
         },
         1 => {
             b.setPath("BCBearerContextF1U_TNLInfoatCU.locationdependent");
-            var _val: root.LocationDependentMBSF1UInformationAtCU = undefined;
-            _val = try internal.decode_LocationDependentMBSF1UInformationAtCU(b);
-            const _ptr = try b.create(root.LocationDependentMBSF1UInformationAtCU);
-            _ptr.* = _val;
-            return .{ .locationdependent = _ptr };
+            return .{ .locationdependent = try internal.decode_LocationDependentMBSF1UInformationAtCU(b) };
         },
         2 => {
             b.setPath("BCBearerContextF1U_TNLInfoatCU.choice-extension");

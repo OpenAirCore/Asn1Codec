@@ -3,21 +3,19 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const NTN_Parameters_r17_Ntn_Connectivity_EPC_r17 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_r17_Ntn_TA_Report_r17 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_r17_Ntn_PUR_TimerDelay_r17 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_r17_Ntn_OffsetTimingEnh_r17 = enum(i64) { supported = 0, };
-pub const NTN_Parameters_r17_Ntn_ScenarioSupport_r17 = enum(i64) { ngso = 0, gso = 1, };
 
 // NTN_Parameters_r17 is a SEQUENCE type
 pub const NTN_Parameters_r17 = struct {
-    ntn_connectivity_epc_r17: ?NTN_Parameters_r17_Ntn_Connectivity_EPC_r17 = null,
-    ntn_ta_report_r17: ?NTN_Parameters_r17_Ntn_TA_Report_r17 = null,
-    ntn_pur_timer_delay_r17: ?NTN_Parameters_r17_Ntn_PUR_TimerDelay_r17 = null,
-    ntn_offset_timing_enh_r17: ?NTN_Parameters_r17_Ntn_OffsetTimingEnh_r17 = null,
-    ntn_scenario_support_r17: ?NTN_Parameters_r17_Ntn_ScenarioSupport_r17 = null,
+    pub const Ntn_Connectivity_EPC_r17Enum = enum(i64) { supported = 0, };
+    pub const Ntn_TA_Report_r17Enum = enum(i64) { supported = 0, };
+    pub const Ntn_PUR_TimerDelay_r17Enum = enum(i64) { supported = 0, };
+    pub const Ntn_OffsetTimingEnh_r17Enum = enum(i64) { supported = 0, };
+    pub const Ntn_ScenarioSupport_r17Enum = enum(i64) { ngso = 0, gso = 1, };
+    ntn_connectivity_epc_r17: ?NTN_Parameters_r17.Ntn_Connectivity_EPC_r17Enum = null,
+    ntn_ta_report_r17: ?NTN_Parameters_r17.Ntn_TA_Report_r17Enum = null,
+    ntn_pur_timer_delay_r17: ?NTN_Parameters_r17.Ntn_PUR_TimerDelay_r17Enum = null,
+    ntn_offset_timing_enh_r17: ?NTN_Parameters_r17.Ntn_OffsetTimingEnh_r17Enum = null,
+    ntn_scenario_support_r17: ?NTN_Parameters_r17.Ntn_ScenarioSupport_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +42,18 @@ pub const NTN_Parameters_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_r17) runtime.Err
     if (v.ntn_connectivity_epc_r17 != null) {
         b.setPath("NTN_Parameters_r17.ntn-Connectivity-EPC-r17");
         if (v.ntn_connectivity_epc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_696: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_696, 1);
         }
@@ -71,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_r17) runtime.Err
     if (v.ntn_ta_report_r17 != null) {
         b.setPath("NTN_Parameters_r17.ntn-TA-Report-r17");
         if (v.ntn_ta_report_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_697: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_697, 1);
         }
@@ -79,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_r17) runtime.Err
     if (v.ntn_pur_timer_delay_r17 != null) {
         b.setPath("NTN_Parameters_r17.ntn-PUR-TimerDelay-r17");
         if (v.ntn_pur_timer_delay_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_698: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_698, 1);
         }
@@ -87,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_r17) runtime.Err
     if (v.ntn_offset_timing_enh_r17 != null) {
         b.setPath("NTN_Parameters_r17.ntn-OffsetTimingEnh-r17");
         if (v.ntn_offset_timing_enh_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_699: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_699, 1);
         }
@@ -95,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_r17) runtime.Err
     if (v.ntn_scenario_support_r17 != null) {
         b.setPath("NTN_Parameters_r17.ntn-ScenarioSupport-r17");
         if (v.ntn_scenario_support_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_700: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_700, 2);
         }
@@ -148,5 +149,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NTN_Parameters_r17 {
 
 pub fn validateImpl(v: *const NTN_Parameters_r17) runtime.Error!void {
     _ = v;
-    return;
 }

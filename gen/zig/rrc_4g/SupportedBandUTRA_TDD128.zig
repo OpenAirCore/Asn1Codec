@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SupportedBandUTRA_TDD128 is an ENUMERATED type
 pub const SupportedBandUTRA_TDD128 = enum(i64) {
@@ -48,26 +46,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedBandUTRA_TDD128 {
         const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 15);
-    return switch (_raw) {
-        0 => .a,
-        1 => .b,
-        2 => .c,
-        3 => .d,
-        4 => .e,
-        5 => .f,
-        6 => .g,
-        7 => .h,
-        8 => .i,
-        9 => .j,
-        10 => .k,
-        11 => .l,
-        12 => .m,
-        13 => .n,
-        14 => .o,
-        15 => .p,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 15));
 }
 
 pub fn validateImpl(v: *const SupportedBandUTRA_TDD128) runtime.Error!void { _ = v; }

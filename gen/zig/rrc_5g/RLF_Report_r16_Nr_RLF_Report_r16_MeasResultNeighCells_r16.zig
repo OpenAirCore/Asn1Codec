@@ -35,10 +35,18 @@ pub const RLF_Report_r16_Nr_RLF_Report_r16_MeasResultNeighCells_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r16_Nr_RLF_Report_r1
     if (v.meas_result_list_nr_r16 != null) {
         b.setPath("RLF_Report_r16_Nr_RLF_Report_r16_MeasResultNeighCells_r16.measResultListNR-r16");
         if (v.meas_result_list_nr_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasResultList2NR_r16(b, &val.*);
         }
     }
     if (v.meas_result_list_eutra_r16 != null) {
         b.setPath("RLF_Report_r16_Nr_RLF_Report_r16_MeasResultNeighCells_r16.measResultListEUTRA-r16");
         if (v.meas_result_list_eutra_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasResultList2EUTRA_r16(b, &val.*);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_Report_r16_Nr_RLF_Repor
 
 pub fn validateImpl(v: *const RLF_Report_r16_Nr_RLF_Report_r16_MeasResultNeighCells_r16) runtime.Error!void {
     _ = v;
-    return;
 }

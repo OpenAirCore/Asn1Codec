@@ -36,10 +36,18 @@ pub const SatelliteInfo_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const SatelliteInfo_r17 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SatelliteInfo_r17) runtime.Error!void {
     b.setPath("SatelliteInfo_r17");
     b.setPath("SatelliteInfo_r17.satelliteId-r17");
-    try b.encodeConstrainedInt(@as(i64, v.satellite_id_r17), 0, 255);
+    try b.encodeConstrainedInt(v.satellite_id_r17, 0, 255);
     b.setPath("SatelliteInfo_r17.serviceInfo-r17");
     try internal.encode_SatelliteInfo_r17_ServiceInfo_r17(b, &v.service_info_r17);
     b.setPath("SatelliteInfo_r17.footprintInfo-r17");
@@ -72,5 +80,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SatelliteInfo_r17 {
 
 pub fn validateImpl(v: *const SatelliteInfo_r17) runtime.Error!void {
     _ = v;
-    return;
 }

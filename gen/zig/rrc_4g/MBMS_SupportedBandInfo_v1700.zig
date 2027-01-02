@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MBMS_SupportedBandInfo_v1700_Pmch_Bandwidth_n40_r17 = enum(i64) { supported = 0, };
-pub const MBMS_SupportedBandInfo_v1700_Pmch_Bandwidth_n35_r17 = enum(i64) { supported = 0, };
-pub const MBMS_SupportedBandInfo_v1700_Pmch_Bandwidth_n30_r17 = enum(i64) { supported = 0, };
 
 // MBMS_SupportedBandInfo_v1700 is a SEQUENCE type
 pub const MBMS_SupportedBandInfo_v1700 = struct {
-    pmch_bandwidth_n40_r17: ?MBMS_SupportedBandInfo_v1700_Pmch_Bandwidth_n40_r17 = null,
-    pmch_bandwidth_n35_r17: ?MBMS_SupportedBandInfo_v1700_Pmch_Bandwidth_n35_r17 = null,
-    pmch_bandwidth_n30_r17: ?MBMS_SupportedBandInfo_v1700_Pmch_Bandwidth_n30_r17 = null,
+    pub const Pmch_Bandwidth_n40_r17Enum = enum(i64) { supported = 0, };
+    pub const Pmch_Bandwidth_n35_r17Enum = enum(i64) { supported = 0, };
+    pub const Pmch_Bandwidth_n30_r17Enum = enum(i64) { supported = 0, };
+    pmch_bandwidth_n40_r17: ?MBMS_SupportedBandInfo_v1700.Pmch_Bandwidth_n40_r17Enum = null,
+    pmch_bandwidth_n35_r17: ?MBMS_SupportedBandInfo_v1700.Pmch_Bandwidth_n35_r17Enum = null,
+    pmch_bandwidth_n30_r17: ?MBMS_SupportedBandInfo_v1700.Pmch_Bandwidth_n30_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const MBMS_SupportedBandInfo_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_SupportedBandInfo_v1700) r
     if (v.pmch_bandwidth_n40_r17 != null) {
         b.setPath("MBMS_SupportedBandInfo_v1700.pmch-Bandwidth-n40-r17");
         if (v.pmch_bandwidth_n40_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1118: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1118, 1);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_SupportedBandInfo_v1700) r
     if (v.pmch_bandwidth_n35_r17 != null) {
         b.setPath("MBMS_SupportedBandInfo_v1700.pmch-Bandwidth-n35-r17");
         if (v.pmch_bandwidth_n35_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1119: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1119, 1);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_SupportedBandInfo_v1700) r
     if (v.pmch_bandwidth_n30_r17 != null) {
         b.setPath("MBMS_SupportedBandInfo_v1700.pmch-Bandwidth-n30-r17");
         if (v.pmch_bandwidth_n30_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1120: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1120, 1);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_SupportedBandInfo_v170
 
 pub fn validateImpl(v: *const MBMS_SupportedBandInfo_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

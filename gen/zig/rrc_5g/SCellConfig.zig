@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SCellConfig_SCellState_r16 = enum(i64) { activated = 0, };
-pub const SCellConfig_SecondaryDRX_GroupConfig_r16 = enum(i64) { true = 0, };
-
 // SCellConfig is a SEQUENCE type
 pub const SCellConfig = struct {
+    pub const SCellState_r16Enum = enum(i64) { activated = 0, };
+    pub const SecondaryDRX_GroupConfig_r16Enum = enum(i64) { true = 0, };
     s_cell_index: root.SCellIndex = 0,
     s_cell_config_common: ?root.ServingCellConfigCommon = null,
     s_cell_config_dedicated: ?root.ServingCellConfig = null,
     smtc: ?root.SSB_MTC = null,
-    s_cell_state_r16: ?SCellConfig_SCellState_r16 = null,
-    secondary_drx_group_config_r16: ?SCellConfig_SecondaryDRX_GroupConfig_r16 = null,
+    s_cell_state_r16: ?SCellConfig.SCellState_r16Enum = null,
+    secondary_drx_group_config_r16: ?SCellConfig.SecondaryDRX_GroupConfig_r16Enum = null,
     pre_conf_gap_status_r17: ?runtime.BitString = null,
     good_serving_cell_evaluation_bfd_r17: ?root.GoodServingCellEvaluation_r17 = null,
     s_cell_sib20_r17: ?root.SetupRelease = null,
@@ -48,10 +47,18 @@ pub const SCellConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -74,14 +81,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellConfig) runtime.Error!void
     if (v.s_cell_config_common != null) {
         b.setPath("SCellConfig.sCellConfigCommon");
         if (v.s_cell_config_common) |*val| {
-            runtime.ignore(val);
             try internal.encode_ServingCellConfigCommon(b, &val.*);
         }
     }
     if (v.s_cell_config_dedicated != null) {
         b.setPath("SCellConfig.sCellConfigDedicated");
         if (v.s_cell_config_dedicated) |*val| {
-            runtime.ignore(val);
             try internal.encode_ServingCellConfig(b, &val.*);
         }
     }
@@ -89,7 +94,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellConfig) runtime.Error!void
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -97,8 +104,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellConfig) runtime.Error!void
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -111,7 +116,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellConfig) runtime.Error!void
             if (v.smtc != null) {
                 group_payload_0.setPath("SCellConfig.smtc");
                 if (v.smtc) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SSB_MTC(group_payload_0, &val.*);
                 }
             }
@@ -133,7 +137,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellConfig) runtime.Error!void
             if (v.s_cell_state_r16 != null) {
                 group_payload_1.setPath("SCellConfig.sCellState-r16");
                 if (v.s_cell_state_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_197: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_197, 1);
                 }
@@ -141,7 +144,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellConfig) runtime.Error!void
             if (v.secondary_drx_group_config_r16 != null) {
                 group_payload_1.setPath("SCellConfig.secondaryDRX-GroupConfig-r16");
                 if (v.secondary_drx_group_config_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_198: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_198, 1);
                 }
@@ -165,21 +167,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellConfig) runtime.Error!void
             if (v.pre_conf_gap_status_r17 != null) {
                 group_payload_2.setPath("SCellConfig.preConfGapStatus-r17");
                 if (v.pre_conf_gap_status_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_2.encodeBitString((val.*).data, 8, 8, 8);
                 }
             }
             if (v.good_serving_cell_evaluation_bfd_r17 != null) {
                 group_payload_2.setPath("SCellConfig.goodServingCellEvaluationBFD-r17");
                 if (v.good_serving_cell_evaluation_bfd_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_GoodServingCellEvaluation_r17(group_payload_2, &val.*);
                 }
             }
             if (v.s_cell_sib20_r17 != null) {
                 group_payload_2.setPath("SCellConfig.sCellSIB20-r17");
                 if (v.s_cell_sib20_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_2, &val.*);
                 }
             }
@@ -239,7 +238,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCellConfig {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -310,5 +309,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCellConfig {
 
 pub fn validateImpl(v: *const SCellConfig) runtime.Error!void {
     _ = v;
-    return;
 }

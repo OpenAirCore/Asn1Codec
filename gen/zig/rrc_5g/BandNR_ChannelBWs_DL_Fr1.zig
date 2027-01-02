@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // BandNR_ChannelBWs_DL_Fr1 is a SEQUENCE type
 pub const BandNR_ChannelBWs_DL_Fr1 = struct {
@@ -36,10 +35,18 @@ pub const BandNR_ChannelBWs_DL_Fr1 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,21 +60,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR_ChannelBWs_DL_Fr1) runti
     if (v.scs_15k_hz != null) {
         b.setPath("BandNR_ChannelBWs_DL_Fr1.scs-15kHz");
         if (v.scs_15k_hz) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 10, 10, 10);
         }
     }
     if (v.scs_30k_hz != null) {
         b.setPath("BandNR_ChannelBWs_DL_Fr1.scs-30kHz");
         if (v.scs_30k_hz) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 10, 10, 10);
         }
     }
     if (v.scs_60k_hz != null) {
         b.setPath("BandNR_ChannelBWs_DL_Fr1.scs-60kHz");
         if (v.scs_60k_hz) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 10, 10, 10);
         }
     }
@@ -105,5 +109,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandNR_ChannelBWs_DL_Fr1 {
 
 pub fn validateImpl(v: *const BandNR_ChannelBWs_DL_Fr1) runtime.Error!void {
     _ = v;
-    return;
 }

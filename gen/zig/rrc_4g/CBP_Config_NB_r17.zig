@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CBP_Config_NB_r17_NB_r17 = enum(i64) { four_t = 0, two_t = 1, one_t = 2, half_t = 3, quarter_t = 4, one8th_t = 5, one16th_t = 6, one32nd_t = 7, one64th_t = 8, one128th_t = 9, one256th_t = 10, one512th_t = 11, one1024th_t = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-pub const CBP_Config_NB_r17_Ue_SpecificDRX_CycleMin_r17 = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, };
-
 // CBP_Config_NB_r17 is a SEQUENCE type
 pub const CBP_Config_NB_r17 = struct {
+    pub const NB_r17Enum = enum(i64) { four_t = 0, two_t = 1, one_t = 2, half_t = 3, quarter_t = 4, one8th_t = 5, one16th_t = 6, one32nd_t = 7, one64th_t = 8, one128th_t = 9, one256th_t = 10, one512th_t = 11, one1024th_t = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    pub const Ue_SpecificDRX_CycleMin_r17Enum = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, };
     nrsrp_min_r17: root.RSRP_Range = 0,
-    nb_r17: ?CBP_Config_NB_r17_NB_r17 = null,
-    ue_specific_drx_cycle_min_r17: ?CBP_Config_NB_r17_Ue_SpecificDRX_CycleMin_r17 = null,
+    nb_r17: ?CBP_Config_NB_r17.NB_r17Enum = null,
+    ue_specific_drx_cycle_min_r17: ?CBP_Config_NB_r17.Ue_SpecificDRX_CycleMin_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const CBP_Config_NB_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CBP_Config_NB_r17) runtime.Erro
     if (v.nb_r17 != null) {
         b.setPath("CBP_Config_NB_r17.nB-r17");
         if (v.nb_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1406: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1406, 16);
         }
@@ -65,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CBP_Config_NB_r17) runtime.Erro
     if (v.ue_specific_drx_cycle_min_r17 != null) {
         b.setPath("CBP_Config_NB_r17.ue-SpecificDRX-CycleMin-r17");
         if (v.ue_specific_drx_cycle_min_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1407: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1407, 4);
         }
@@ -99,5 +104,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CBP_Config_NB_r17 {
 
 pub fn validateImpl(v: *const CBP_Config_NB_r17) runtime.Error!void {
     _ = v;
-    return;
 }

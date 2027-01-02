@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NR_UE_RxTx_TEG_Info_r17_Case2_r17 is a SEQUENCE type
 pub const NR_UE_RxTx_TEG_Info_r17_Case2_r17 = struct {
@@ -35,10 +34,18 @@ pub const NR_UE_RxTx_TEG_Info_r17_Case2_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,9 +54,9 @@ pub const NR_UE_RxTx_TEG_Info_r17_Case2_r17 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_UE_RxTx_TEG_Info_r17_Case2_r17) runtime.Error!void {
     b.setPath("NR_UE_RxTx_TEG_Info_r17_Case2_r17");
     b.setPath("NR_UE_RxTx_TEG_Info_r17_Case2_r17.nr-UE-RxTx-TEG-ID-r17");
-    try b.encodeConstrainedInt(@as(i64, v.nr_ue_rx_tx_teg_id_r17), 0, 255);
+    try b.encodeConstrainedInt(v.nr_ue_rx_tx_teg_id_r17, 0, 255);
     b.setPath("NR_UE_RxTx_TEG_Info_r17_Case2_r17.nr-UE-Tx-TEG-Index-r17");
-    try b.encodeConstrainedInt(@as(i64, v.nr_ue_tx_teg_index_r17), 1, 256);
+    try b.encodeConstrainedInt(v.nr_ue_tx_teg_index_r17, 1, 256);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_UE_RxTx_TEG_Info_r17_Case2_r17 {
@@ -67,5 +74,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_UE_RxTx_TEG_Info_r17_Cas
 
 pub fn validateImpl(v: *const NR_UE_RxTx_TEG_Info_r17_Case2_r17) runtime.Error!void {
     _ = v;
-    return;
 }

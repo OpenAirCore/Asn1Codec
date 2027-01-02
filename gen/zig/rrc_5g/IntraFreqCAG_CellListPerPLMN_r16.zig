@@ -35,10 +35,18 @@ pub const IntraFreqCAG_CellListPerPLMN_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,7 +55,7 @@ pub const IntraFreqCAG_CellListPerPLMN_r16 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IntraFreqCAG_CellListPerPLMN_r16) runtime.Error!void {
     b.setPath("IntraFreqCAG_CellListPerPLMN_r16");
     b.setPath("IntraFreqCAG_CellListPerPLMN_r16.plmn-IdentityIndex-r16");
-    try b.encodeConstrainedInt(@as(i64, v.plmn_identity_index_r16), 1, root.maxPLMN);
+    try b.encodeConstrainedInt(v.plmn_identity_index_r16, 1, root.maxPLMN);
     b.setPath("IntraFreqCAG_CellListPerPLMN_r16.cag-CellList-r16");
     try runtime.encodeList(b, root.PCI_Range, v.cag_cell_list_r16, 1, 16, false, internal.encode_PCI_Range);
 }
@@ -67,5 +75,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntraFreqCAG_CellListPerPLM
 
 pub fn validateImpl(v: *const IntraFreqCAG_CellListPerPLMN_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CodebookComboParametersAddition_r16_Type1MP_Type2_null_r16 is a SEQUENCE type
 pub const CodebookComboParametersAddition_r16_Type1MP_Type2_null_r16 = struct {
@@ -34,10 +33,18 @@ pub const CodebookComboParametersAddition_r16_Type1MP_Type2_null_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +55,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParametersAddition
     b.setPath("CodebookComboParametersAddition_r16_Type1MP_Type2_null_r16.supportedCSI-RS-ResourceListAdd-r16");
     try runtime.encodeList(b, i64, v.supported_csi_rs_resource_list_add_r16, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-            try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+            try enc.encodeConstrainedInt(item_val.*, 0, 511);
         }
     }.item);
 }
@@ -59,9 +66,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParametersAddi
     b.setPath("CodebookComboParametersAddition_r16_Type1MP_Type2_null_r16");
     var v: CodebookComboParametersAddition_r16_Type1MP_Type2_null_r16 = .{};
     b.setPath("CodebookComboParametersAddition_r16_Type1MP_Type2_null_r16.supportedCSI-RS-ResourceListAdd-r16");
-    v.supported_csi_rs_resource_list_add_r16 =  try runtime.decodeList(b, i64, 1, 16, false, struct {
+    v.supported_csi_rs_resource_list_add_r16 = try runtime.decodeList(b, i64, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-            return try dec.decodeConstrainedInt(0, 511);
+            return dec.decodeConstrainedInt(0, 511);
         }
     }.item);
     return v;
@@ -70,5 +77,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParametersAddi
 
 pub fn validateImpl(v: *const CodebookComboParametersAddition_r16_Type1MP_Type2_null_r16) runtime.Error!void {
     _ = v;
-    return;
 }

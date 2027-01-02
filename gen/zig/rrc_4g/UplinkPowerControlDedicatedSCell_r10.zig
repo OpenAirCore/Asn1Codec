@@ -5,18 +5,17 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UplinkPowerControlDedicatedSCell_r10_DeltaMCS_Enabled_r10 = enum(i64) { en0 = 0, en1 = 1, };
-pub const UplinkPowerControlDedicatedSCell_r10_PathlossReferenceLinking_r10 = enum(i64) { p_cell = 0, s_cell = 1, };
-
 // UplinkPowerControlDedicatedSCell_r10 is a SEQUENCE type
 pub const UplinkPowerControlDedicatedSCell_r10 = struct {
+    pub const DeltaMCS_Enabled_r10Enum = enum(i64) { en0 = 0, en1 = 1, };
+    pub const PathlossReferenceLinking_r10Enum = enum(i64) { p_cell = 0, s_cell = 1, };
     p0_ue_pusch_r10: i64 = 0,
-    delta_mcs_enabled_r10: UplinkPowerControlDedicatedSCell_r10_DeltaMCS_Enabled_r10 = @as(UplinkPowerControlDedicatedSCell_r10_DeltaMCS_Enabled_r10, .en0),
+    delta_mcs_enabled_r10: UplinkPowerControlDedicatedSCell_r10.DeltaMCS_Enabled_r10Enum = .en0,
     accumulation_enabled_r10: bool = false,
     psrs_offset_r10: i64 = 0,
     psrs_offset_ap_r10: ?i64 = null,
     filter_coefficient_r10: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
-    pathloss_reference_linking_r10: UplinkPowerControlDedicatedSCell_r10_PathlossReferenceLinking_r10 = @as(UplinkPowerControlDedicatedSCell_r10_PathlossReferenceLinking_r10, .p_cell),
+    pathloss_reference_linking_r10: UplinkPowerControlDedicatedSCell_r10.PathlossReferenceLinking_r10Enum = .p_cell,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -43,10 +42,18 @@ pub const UplinkPowerControlDedicatedSCell_r10 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,19 +64,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkPowerControlDedicatedSCel
     try b.encodeBoolean(v.psrs_offset_ap_r10 != null);
     try b.encodeBoolean(v.filter_coefficient_r10 != @as(root.FilterCoefficient, .fc4));
     b.setPath("UplinkPowerControlDedicatedSCell_r10.p0-UE-PUSCH-r10");
-    try b.encodeConstrainedInt(@as(i64, v.p0_ue_pusch_r10), -8, 7);
+    try b.encodeConstrainedInt(v.p0_ue_pusch_r10, -8, 7);
     b.setPath("UplinkPowerControlDedicatedSCell_r10.deltaMCS-Enabled-r10");
     const _enum_int_520: i64 = @intFromEnum(v.delta_mcs_enabled_r10);
     try b.encodeEnumerated(_enum_int_520, 2);
     b.setPath("UplinkPowerControlDedicatedSCell_r10.accumulationEnabled-r10");
     try b.encodeBoolean(v.accumulation_enabled_r10);
     b.setPath("UplinkPowerControlDedicatedSCell_r10.pSRS-Offset-r10");
-    try b.encodeConstrainedInt(@as(i64, v.psrs_offset_r10), 0, 15);
+    try b.encodeConstrainedInt(v.psrs_offset_r10, 0, 15);
     if (v.psrs_offset_ap_r10 != null) {
         b.setPath("UplinkPowerControlDedicatedSCell_r10.pSRS-OffsetAp-r10");
         if (v.psrs_offset_ap_r10) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
     if (v.filter_coefficient_r10 != @as(root.FilterCoefficient, .fc4)) {
@@ -116,5 +122,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkPowerControlDedicated
 
 pub fn validateImpl(v: *const UplinkPowerControlDedicatedSCell_r10) runtime.Error!void {
     _ = v;
-    return;
 }

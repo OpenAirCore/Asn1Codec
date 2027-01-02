@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MIMO_ParametersPerBand_BeamSwitchTiming_v1710_Scs_480kHz = enum(i64) { sym56 = 0, sym112 = 1, sym192 = 2, sym896 = 3, sym1344 = 4, };
-pub const MIMO_ParametersPerBand_BeamSwitchTiming_v1710_Scs_960kHz = enum(i64) { sym112 = 0, sym224 = 1, sym384 = 2, sym1792 = 3, sym2688 = 4, };
 
 // MIMO_ParametersPerBand_BeamSwitchTiming_v1710 is a SEQUENCE type
 pub const MIMO_ParametersPerBand_BeamSwitchTiming_v1710 = struct {
-    scs_480k_hz: ?MIMO_ParametersPerBand_BeamSwitchTiming_v1710_Scs_480kHz = null,
-    scs_960k_hz: ?MIMO_ParametersPerBand_BeamSwitchTiming_v1710_Scs_960kHz = null,
+    pub const Scs_480kHzEnum = enum(i64) { sym56 = 0, sym112 = 1, sym192 = 2, sym896 = 3, sym1344 = 4, };
+    pub const Scs_960kHzEnum = enum(i64) { sym112 = 0, sym224 = 1, sym384 = 2, sym1792 = 3, sym2688 = 4, };
+    scs_480k_hz: ?MIMO_ParametersPerBand_BeamSwitchTiming_v1710.Scs_480kHzEnum = null,
+    scs_960k_hz: ?MIMO_ParametersPerBand_BeamSwitchTiming_v1710.Scs_960kHzEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const MIMO_ParametersPerBand_BeamSwitchTiming_v1710 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_BeamSwit
     if (v.scs_480k_hz != null) {
         b.setPath("MIMO_ParametersPerBand_BeamSwitchTiming_v1710.scs-480kHz");
         if (v.scs_480k_hz) |*val| {
-            runtime.ignore(val);
             const _enum_int_2245: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2245, 5);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_BeamSwit
     if (v.scs_960k_hz != null) {
         b.setPath("MIMO_ParametersPerBand_BeamSwitchTiming_v1710.scs-960kHz");
         if (v.scs_960k_hz) |*val| {
-            runtime.ignore(val);
             const _enum_int_2246: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2246, 5);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_Beam
 
 pub fn validateImpl(v: *const MIMO_ParametersPerBand_BeamSwitchTiming_v1710) runtime.Error!void {
     _ = v;
-    return;
 }

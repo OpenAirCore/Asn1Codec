@@ -3,29 +3,27 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MeasParameters_v1250_TimerT312_r12 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1250_AlternativeTimeToTrigger_r12 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1250_IncMonEUTRA_r12 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1250_IncMonUTRA_r12 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1250_ExtendedMaxMeasId_r12 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1250_ExtendedRSRQ_LowerRange_r12 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1250_Rsrq_OnAllSymbols_r12 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1250_Crs_DiscoverySignalsMeas_r12 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1250_Csi_RS_DiscoverySignalsMeas_r12 = enum(i64) { supported = 0, };
 
 // MeasParameters_v1250 is a SEQUENCE type
 pub const MeasParameters_v1250 = struct {
-    timer_t312_r12: ?MeasParameters_v1250_TimerT312_r12 = null,
-    alternative_time_to_trigger_r12: ?MeasParameters_v1250_AlternativeTimeToTrigger_r12 = null,
-    inc_mon_eutra_r12: ?MeasParameters_v1250_IncMonEUTRA_r12 = null,
-    inc_mon_utra_r12: ?MeasParameters_v1250_IncMonUTRA_r12 = null,
-    extended_max_meas_id_r12: ?MeasParameters_v1250_ExtendedMaxMeasId_r12 = null,
-    extended_rsrq_lower_range_r12: ?MeasParameters_v1250_ExtendedRSRQ_LowerRange_r12 = null,
-    rsrq_on_all_symbols_r12: ?MeasParameters_v1250_Rsrq_OnAllSymbols_r12 = null,
-    crs_discovery_signals_meas_r12: ?MeasParameters_v1250_Crs_DiscoverySignalsMeas_r12 = null,
-    csi_rs_discovery_signals_meas_r12: ?MeasParameters_v1250_Csi_RS_DiscoverySignalsMeas_r12 = null,
+    pub const TimerT312_r12Enum = enum(i64) { supported = 0, };
+    pub const AlternativeTimeToTrigger_r12Enum = enum(i64) { supported = 0, };
+    pub const IncMonEUTRA_r12Enum = enum(i64) { supported = 0, };
+    pub const IncMonUTRA_r12Enum = enum(i64) { supported = 0, };
+    pub const ExtendedMaxMeasId_r12Enum = enum(i64) { supported = 0, };
+    pub const ExtendedRSRQ_LowerRange_r12Enum = enum(i64) { supported = 0, };
+    pub const Rsrq_OnAllSymbols_r12Enum = enum(i64) { supported = 0, };
+    pub const Crs_DiscoverySignalsMeas_r12Enum = enum(i64) { supported = 0, };
+    pub const Csi_RS_DiscoverySignalsMeas_r12Enum = enum(i64) { supported = 0, };
+    timer_t312_r12: ?MeasParameters_v1250.TimerT312_r12Enum = null,
+    alternative_time_to_trigger_r12: ?MeasParameters_v1250.AlternativeTimeToTrigger_r12Enum = null,
+    inc_mon_eutra_r12: ?MeasParameters_v1250.IncMonEUTRA_r12Enum = null,
+    inc_mon_utra_r12: ?MeasParameters_v1250.IncMonUTRA_r12Enum = null,
+    extended_max_meas_id_r12: ?MeasParameters_v1250.ExtendedMaxMeasId_r12Enum = null,
+    extended_rsrq_lower_range_r12: ?MeasParameters_v1250.ExtendedRSRQ_LowerRange_r12Enum = null,
+    rsrq_on_all_symbols_r12: ?MeasParameters_v1250.Rsrq_OnAllSymbols_r12Enum = null,
+    crs_discovery_signals_meas_r12: ?MeasParameters_v1250.Crs_DiscoverySignalsMeas_r12Enum = null,
+    csi_rs_discovery_signals_meas_r12: ?MeasParameters_v1250.Csi_RS_DiscoverySignalsMeas_r12Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -52,10 +50,18 @@ pub const MeasParameters_v1250 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -75,7 +81,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1250) runtime.E
     if (v.timer_t312_r12 != null) {
         b.setPath("MeasParameters_v1250.timerT312-r12");
         if (v.timer_t312_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_918: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_918, 1);
         }
@@ -83,7 +88,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1250) runtime.E
     if (v.alternative_time_to_trigger_r12 != null) {
         b.setPath("MeasParameters_v1250.alternativeTimeToTrigger-r12");
         if (v.alternative_time_to_trigger_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_919: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_919, 1);
         }
@@ -91,7 +95,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1250) runtime.E
     if (v.inc_mon_eutra_r12 != null) {
         b.setPath("MeasParameters_v1250.incMonEUTRA-r12");
         if (v.inc_mon_eutra_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_920: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_920, 1);
         }
@@ -99,7 +102,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1250) runtime.E
     if (v.inc_mon_utra_r12 != null) {
         b.setPath("MeasParameters_v1250.incMonUTRA-r12");
         if (v.inc_mon_utra_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_921: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_921, 1);
         }
@@ -107,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1250) runtime.E
     if (v.extended_max_meas_id_r12 != null) {
         b.setPath("MeasParameters_v1250.extendedMaxMeasId-r12");
         if (v.extended_max_meas_id_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_922: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_922, 1);
         }
@@ -115,7 +116,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1250) runtime.E
     if (v.extended_rsrq_lower_range_r12 != null) {
         b.setPath("MeasParameters_v1250.extendedRSRQ-LowerRange-r12");
         if (v.extended_rsrq_lower_range_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_923: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_923, 1);
         }
@@ -123,7 +123,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1250) runtime.E
     if (v.rsrq_on_all_symbols_r12 != null) {
         b.setPath("MeasParameters_v1250.rsrq-OnAllSymbols-r12");
         if (v.rsrq_on_all_symbols_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_924: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_924, 1);
         }
@@ -131,7 +130,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1250) runtime.E
     if (v.crs_discovery_signals_meas_r12 != null) {
         b.setPath("MeasParameters_v1250.crs-DiscoverySignalsMeas-r12");
         if (v.crs_discovery_signals_meas_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_925: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_925, 1);
         }
@@ -139,7 +137,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1250) runtime.E
     if (v.csi_rs_discovery_signals_meas_r12 != null) {
         b.setPath("MeasParameters_v1250.csi-RS-DiscoverySignalsMeas-r12");
         if (v.csi_rs_discovery_signals_meas_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_926: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_926, 1);
         }
@@ -220,5 +217,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasParameters_v1250 {
 
 pub fn validateImpl(v: *const MeasParameters_v1250) runtime.Error!void {
     _ = v;
-    return;
 }

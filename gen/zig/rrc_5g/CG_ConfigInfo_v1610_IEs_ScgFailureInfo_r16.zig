@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16_FailureType_r16 = enum(i64) { scg_lbt_failure_r16 = 0, beam_failure_recovery_failure_r16 = 1, t312_expiry_r16 = 2, bh_rlf_r16 = 3, beam_failure_r17 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
-
 // CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16 is a SEQUENCE type
 pub const CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16 = struct {
-    failure_type_r16: CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16_FailureType_r16 = @as(CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16_FailureType_r16, .scg_lbt_failure_r16),
+    pub const FailureType_r16Enum = enum(i64) { scg_lbt_failure_r16 = 0, beam_failure_recovery_failure_r16 = 1, t312_expiry_r16 = 2, bh_rlf_r16 = 3, beam_failure_r17 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
+    failure_type_r16: CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16.FailureType_r16Enum = .scg_lbt_failure_r16,
     meas_result_scg_r16: ?*root.MeasResultSCG_Failure = null,
     meas_result_scg_r16_raw: ?[]const u8 = null,
     meas_result_scg_r16_raw_decode_error: ?runtime.Error = null,
@@ -45,10 +44,18 @@ pub const CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -103,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_v1610_IEs_Scg
 
 pub fn validateImpl(v: *const CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16) runtime.Error!void {
     _ = v;
-    return;
 }

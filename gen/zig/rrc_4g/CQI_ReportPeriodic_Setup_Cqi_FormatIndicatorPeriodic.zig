@@ -36,22 +36,22 @@ pub const CQI_ReportPeriodic_Setup_Cqi_FormatIndicatorPeriodic = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CQI_ReportPeriodic_Setup_Cqi_FormatIndicatorPeriodicVariantIndex(v: *const CQI_ReportPeriodic_Setup_Cqi_FormatIndicatorPeriodic) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .wideband_cqi => 0,
-        .subband_cqi => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportPeriodic_Setup_Cqi_FormatIndicatorPeriodic) runtime.Error!void {
     b.setPath("CQI_ReportPeriodic_Setup_Cqi_FormatIndicatorPeriodic");
@@ -64,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportPeriodic_Setup_Cqi_Fo
             return;
         },
         .subband_cqi => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("CQI_ReportPeriodic_Setup_Cqi_FormatIndicatorPeriodic.subbandCQI");
             try internal.encode_CQI_ReportPeriodic_Setup_Cqi_FormatIndicatorPeriodic_SubbandCQI(b, payload);
@@ -86,8 +85,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportPeriodic_Setup_Cq
         },
         1 => {
             b.setPath("CQI_ReportPeriodic_Setup_Cqi_FormatIndicatorPeriodic.subbandCQI");
-            var _val: root.CQI_ReportPeriodic_Setup_Cqi_FormatIndicatorPeriodic_SubbandCQI = undefined;
-            _val = try internal.decode_CQI_ReportPeriodic_Setup_Cqi_FormatIndicatorPeriodic_SubbandCQI(b);
+            const _val = try internal.decode_CQI_ReportPeriodic_Setup_Cqi_FormatIndicatorPeriodic_SubbandCQI(b);
             const _ptr = try b.create(root.CQI_ReportPeriodic_Setup_Cqi_FormatIndicatorPeriodic_SubbandCQI);
             _ptr.* = _val;
             return .{ .subband_cqi = _ptr };

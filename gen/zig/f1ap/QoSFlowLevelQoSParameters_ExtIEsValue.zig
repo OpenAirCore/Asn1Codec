@@ -8,14 +8,14 @@ const internal = @import("_internal.zig");
 // QoSFlowLevelQoSParameters_ExtIEsValue is a CHOICE type for QoSFlowLevelQoSParameters_ExtIEs values
 pub const QoSFlowLevelQoSParameters_ExtIEsValue = union(enum) {
     none: void,
-    pdu_session_id: *root.PDUSessionID,
-    bit_rate: *root.BitRate,
-    qos_monitoring_request: *root.QosMonitoringRequest,
-    transport_layer_address: *root.TransportLayerAddress,
+    pdu_session_id: root.PDUSessionID,
+    bit_rate: root.BitRate,
+    qos_monitoring_request: root.QosMonitoringRequest,
+    transport_layer_address: root.TransportLayerAddress,
     pdu_set_qo_s_parameters: *root.PDUSetQoSParameters,
-    mmsid: *root.MMSID,
-    indication_of_bitrate_adaptation: *root.Indication_of_Bitrate_Adaptation,
-    dlpdu_set_information_marking_support_indication: *root.DLPDUSetInformationMarkingSupportIndication,
+    mmsid: root.MMSID,
+    indication_of_bitrate_adaptation: root.Indication_of_Bitrate_Adaptation,
+    dlpdu_set_information_marking_support_indication: root.DLPDUSetInformationMarkingSupportIndication,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +42,18 @@ pub const QoSFlowLevelQoSParameters_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,28 +76,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
     switch (v.*) {
         .none => {},
         .pdu_session_id => |payload| {
-            try internal.encode_PDUSessionID(b, payload);
+            try internal.encode_PDUSessionID(b, &payload);
         },
         .bit_rate => |payload| {
-            try internal.encode_BitRate(b, payload);
+            try internal.encode_BitRate(b, &payload);
         },
         .qos_monitoring_request => |payload| {
-            try internal.encode_QosMonitoringRequest(b, payload);
+            try internal.encode_QosMonitoringRequest(b, &payload);
         },
         .transport_layer_address => |payload| {
-            try internal.encode_TransportLayerAddress(b, payload);
+            try internal.encode_TransportLayerAddress(b, &payload);
         },
         .pdu_set_qo_s_parameters => |payload| {
             try internal.encode_PDUSetQoSParameters(b, payload);
         },
         .mmsid => |payload| {
-            try internal.encode_MMSID(b, payload);
+            try internal.encode_MMSID(b, &payload);
         },
         .indication_of_bitrate_adaptation => |payload| {
-            try internal.encode_Indication_of_Bitrate_Adaptation(b, payload);
+            try internal.encode_Indication_of_Bitrate_Adaptation(b, &payload);
         },
         .dlpdu_set_information_marking_support_indication => |payload| {
-            try internal.encode_DLPDUSetInformationMarkingSupportIndication(b, payload);
+            try internal.encode_DLPDUSetInformationMarkingSupportIndication(b, &payload);
         },
     }
 }
@@ -101,68 +109,30 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSessionID = undefined;
-            val_tmp = try internal.decode_PDUSessionID(b);
-            const ptr = try b.create(root.PDUSessionID);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_id = ptr };
+            return .{ .pdu_session_id = try internal.decode_PDUSessionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BitRate = undefined;
-            val_tmp = try internal.decode_BitRate(b);
-            const ptr = try b.create(root.BitRate);
-            ptr.* = val_tmp;
-            return .{ .bit_rate = ptr };
+            return .{ .bit_rate = try internal.decode_BitRate(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QosMonitoringRequest = undefined;
-            val_tmp = try internal.decode_QosMonitoringRequest(b);
-            const ptr = try b.create(root.QosMonitoringRequest);
-            ptr.* = val_tmp;
-            return .{ .qos_monitoring_request = ptr };
+            return .{ .qos_monitoring_request = try internal.decode_QosMonitoringRequest(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(b);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            return .{ .transport_layer_address = ptr };
+            return .{ .transport_layer_address = try internal.decode_TransportLayerAddress(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSetQoSParameters = undefined;
-            val_tmp = try internal.decode_PDUSetQoSParameters(b);
             const ptr = try b.create(root.PDUSetQoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PDUSetQoSParameters(b);
             return .{ .pdu_set_qo_s_parameters = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MMSID = undefined;
-            val_tmp = try internal.decode_MMSID(b);
-            const ptr = try b.create(root.MMSID);
-            ptr.* = val_tmp;
-            return .{ .mmsid = ptr };
+            return .{ .mmsid = try internal.decode_MMSID(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Indication_of_Bitrate_Adaptation = undefined;
-            val_tmp = try internal.decode_Indication_of_Bitrate_Adaptation(b);
-            const ptr = try b.create(root.Indication_of_Bitrate_Adaptation);
-            ptr.* = val_tmp;
-            return .{ .indication_of_bitrate_adaptation = ptr };
+            return .{ .indication_of_bitrate_adaptation = try internal.decode_Indication_of_Bitrate_Adaptation(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DLPDUSetInformationMarkingSupportIndication = undefined;
-            val_tmp = try internal.decode_DLPDUSetInformationMarkingSupportIndication(b);
-            const ptr = try b.create(root.DLPDUSetInformationMarkingSupportIndication);
-            ptr.* = val_tmp;
-            return .{ .dlpdu_set_information_marking_support_indication = ptr };
+            return .{ .dlpdu_set_information_marking_support_indication = try internal.decode_DLPDUSetInformationMarkingSupportIndication(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

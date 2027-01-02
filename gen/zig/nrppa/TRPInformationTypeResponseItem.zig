@@ -13,7 +13,7 @@ pub const TRPInformationTypeResponseItem = union(enum) {
     arfcn: i64,
     prs_configuration: *root.PRSConfiguration,
     ss_binformation: *root.SSBInfo,
-    sfn_initialisation_time: *root.RelativeTime1900,
+    sfn_initialisation_time: root.RelativeTime1900,
     spatial_direction_information: *root.SpatialDirectionInformation,
     geographical_coordinates: *root.GeographicalCoordinates,
     choice_extension: []root.TRPInformationTypeResponseItem_ExtIEs,
@@ -43,92 +43,76 @@ pub const TRPInformationTypeResponseItem = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn TRPInformationTypeResponseItemVariantIndex(v: *const TRPInformationTypeResponseItem) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .pci_nr => 0,
-        .cgi_nr => 1,
-        .arfcn => 2,
-        .prs_configuration => 3,
-        .ss_binformation => 4,
-        .sfn_initialisation_time => 5,
-        .spatial_direction_information => 6,
-        .geographical_coordinates => 7,
-        .choice_extension => 8,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPInformationTypeResponseItem) runtime.Error!void {
     b.setPath("TRPInformationTypeResponseItem");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .pci_nr => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 9);
             b.setPath("TRPInformationTypeResponseItem.pCI-NR");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1007);
+            try b.encodeConstrainedInt(payload, 0, 1007);
             return;
         },
         .cgi_nr => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 9);
             b.setPath("TRPInformationTypeResponseItem.cGI-NR");
             try internal.encode_CGI_NR(b, &payload.*);
             return;
         },
         .arfcn => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 9);
             b.setPath("TRPInformationTypeResponseItem.aRFCN");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 3279165);
+            try b.encodeConstrainedInt(payload, 0, 3279165);
             return;
         },
         .prs_configuration => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 9);
             b.setPath("TRPInformationTypeResponseItem.pRSConfiguration");
             try internal.encode_PRSConfiguration(b, &payload.*);
             return;
         },
         .ss_binformation => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 9);
             b.setPath("TRPInformationTypeResponseItem.sSBinformation");
             try internal.encode_SSBInfo(b, &payload.*);
             return;
         },
         .sfn_initialisation_time => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 9);
             b.setPath("TRPInformationTypeResponseItem.sFNInitialisationTime");
-            try internal.encode_RelativeTime1900(b, &payload.*);
+            try internal.encode_RelativeTime1900(b, &payload);
             return;
         },
         .spatial_direction_information => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 9);
             b.setPath("TRPInformationTypeResponseItem.spatialDirectionInformation");
             try internal.encode_SpatialDirectionInformation(b, &payload.*);
             return;
         },
         .geographical_coordinates => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 9);
             b.setPath("TRPInformationTypeResponseItem.geographicalCoordinates");
             try internal.encode_GeographicalCoordinates(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 9);
             b.setPath("TRPInformationTypeResponseItem.choice-extension");
             try runtime.encodeList(b, root.TRPInformationTypeResponseItem_ExtIEs, payload, 0, -1, false, internal.encode_TRPInformationTypeResponseItem_ExtIEs);
@@ -145,60 +129,47 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationTypeResponseI
     switch (idx) {
         0 => {
             b.setPath("TRPInformationTypeResponseItem.pCI-NR");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1007);
-            return .{ .pci_nr = _val };
+            return .{ .pci_nr = try b.decodeConstrainedInt(0, 1007) };
         },
         1 => {
             b.setPath("TRPInformationTypeResponseItem.cGI-NR");
-            var _val: root.CGI_NR = undefined;
-            _val = try internal.decode_CGI_NR(b);
+            const _val = try internal.decode_CGI_NR(b);
             const _ptr = try b.create(root.CGI_NR);
             _ptr.* = _val;
             return .{ .cgi_nr = _ptr };
         },
         2 => {
             b.setPath("TRPInformationTypeResponseItem.aRFCN");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 3279165);
-            return .{ .arfcn = _val };
+            return .{ .arfcn = try b.decodeConstrainedInt(0, 3279165) };
         },
         3 => {
             b.setPath("TRPInformationTypeResponseItem.pRSConfiguration");
-            var _val: root.PRSConfiguration = undefined;
-            _val = try internal.decode_PRSConfiguration(b);
+            const _val = try internal.decode_PRSConfiguration(b);
             const _ptr = try b.create(root.PRSConfiguration);
             _ptr.* = _val;
             return .{ .prs_configuration = _ptr };
         },
         4 => {
             b.setPath("TRPInformationTypeResponseItem.sSBinformation");
-            var _val: root.SSBInfo = undefined;
-            _val = try internal.decode_SSBInfo(b);
+            const _val = try internal.decode_SSBInfo(b);
             const _ptr = try b.create(root.SSBInfo);
             _ptr.* = _val;
             return .{ .ss_binformation = _ptr };
         },
         5 => {
             b.setPath("TRPInformationTypeResponseItem.sFNInitialisationTime");
-            var _val: root.RelativeTime1900 = undefined;
-            _val = try internal.decode_RelativeTime1900(b);
-            const _ptr = try b.create(root.RelativeTime1900);
-            _ptr.* = _val;
-            return .{ .sfn_initialisation_time = _ptr };
+            return .{ .sfn_initialisation_time = try internal.decode_RelativeTime1900(b) };
         },
         6 => {
             b.setPath("TRPInformationTypeResponseItem.spatialDirectionInformation");
-            var _val: root.SpatialDirectionInformation = undefined;
-            _val = try internal.decode_SpatialDirectionInformation(b);
+            const _val = try internal.decode_SpatialDirectionInformation(b);
             const _ptr = try b.create(root.SpatialDirectionInformation);
             _ptr.* = _val;
             return .{ .spatial_direction_information = _ptr };
         },
         7 => {
             b.setPath("TRPInformationTypeResponseItem.geographicalCoordinates");
-            var _val: root.GeographicalCoordinates = undefined;
-            _val = try internal.decode_GeographicalCoordinates(b);
+            const _val = try internal.decode_GeographicalCoordinates(b);
             const _ptr = try b.create(root.GeographicalCoordinates);
             _ptr.* = _val;
             return .{ .geographical_coordinates = _ptr };

@@ -5,22 +5,21 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_InterUE_CoordinationScheme1_r17_Sl_IUC_Explicit_r17 = enum(i64) { enabled = 0, disabled = 1, };
-pub const SL_InterUE_CoordinationScheme1_r17_Sl_IUC_Condition_r17 = enum(i64) { enabled = 0, disabled = 1, };
-pub const SL_InterUE_CoordinationScheme1_r17_Sl_Condition1_A_2_r17 = enum(i64) { disabled = 0, };
-pub const SL_InterUE_CoordinationScheme1_r17_Sl_ContainerCoordInfo_r17 = enum(i64) { enabled = 0, disabled = 1, };
-pub const SL_InterUE_CoordinationScheme1_r17_Sl_ContainerRequest_r17 = enum(i64) { enabled = 0, disabled = 1, };
-pub const SL_InterUE_CoordinationScheme1_r17_Sl_DetermineResourceType_r17 = enum(i64) { uea = 0, ueb = 1, };
-
 // SL_InterUE_CoordinationScheme1_r17 is a SEQUENCE type
 pub const SL_InterUE_CoordinationScheme1_r17 = struct {
-    sl_iuc_explicit_r17: ?SL_InterUE_CoordinationScheme1_r17_Sl_IUC_Explicit_r17 = null,
-    sl_iuc_condition_r17: ?SL_InterUE_CoordinationScheme1_r17_Sl_IUC_Condition_r17 = null,
-    sl_condition1_a_2_r17: ?SL_InterUE_CoordinationScheme1_r17_Sl_Condition1_A_2_r17 = null,
+    pub const Sl_IUC_Explicit_r17Enum = enum(i64) { enabled = 0, disabled = 1, };
+    pub const Sl_IUC_Condition_r17Enum = enum(i64) { enabled = 0, disabled = 1, };
+    pub const Sl_Condition1_A_2_r17Enum = enum(i64) { disabled = 0, };
+    pub const Sl_ContainerCoordInfo_r17Enum = enum(i64) { enabled = 0, disabled = 1, };
+    pub const Sl_ContainerRequest_r17Enum = enum(i64) { enabled = 0, disabled = 1, };
+    pub const Sl_DetermineResourceType_r17Enum = enum(i64) { uea = 0, ueb = 1, };
+    sl_iuc_explicit_r17: ?SL_InterUE_CoordinationScheme1_r17.Sl_IUC_Explicit_r17Enum = null,
+    sl_iuc_condition_r17: ?SL_InterUE_CoordinationScheme1_r17.Sl_IUC_Condition_r17Enum = null,
+    sl_condition1_a_2_r17: ?SL_InterUE_CoordinationScheme1_r17.Sl_Condition1_A_2_r17Enum = null,
     sl_threshold_rsrp_condition1_b_1_option1_list_r17: ?[]root.SL_ThresholdRSRP_Condition1_B_1_r17 = null,
     sl_threshold_rsrp_condition1_b_1_option2_list_r17: ?[]root.SL_ThresholdRSRP_Condition1_B_1_r17 = null,
-    sl_container_coord_info_r17: ?SL_InterUE_CoordinationScheme1_r17_Sl_ContainerCoordInfo_r17 = null,
-    sl_container_request_r17: ?SL_InterUE_CoordinationScheme1_r17_Sl_ContainerRequest_r17 = null,
+    sl_container_coord_info_r17: ?SL_InterUE_CoordinationScheme1_r17.Sl_ContainerCoordInfo_r17Enum = null,
+    sl_container_request_r17: ?SL_InterUE_CoordinationScheme1_r17.Sl_ContainerRequest_r17Enum = null,
     sl_trigger_condition_coord_info_r17: ?i64 = null,
     sl_trigger_condition_request_r17: ?i64 = null,
     sl_priority_coord_info_explicit_r17: ?i64 = null,
@@ -30,7 +29,7 @@ pub const SL_InterUE_CoordinationScheme1_r17 = struct {
     sl_max_slot_offset_triv_r17: ?i64 = null,
     sl_num_sub_ch_preferred_resource_set_r17: ?i64 = null,
     sl_reserved_period_preferred_resource_set_r17: ?i64 = null,
-    sl_determine_resource_type_r17: ?SL_InterUE_CoordinationScheme1_r17_Sl_DetermineResourceType_r17 = null,
+    sl_determine_resource_type_r17: ?SL_InterUE_CoordinationScheme1_r17.Sl_DetermineResourceType_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -60,10 +59,18 @@ pub const SL_InterUE_CoordinationScheme1_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -93,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_InterUE_CoordinationScheme1_
     if (v.sl_iuc_explicit_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-IUC-Explicit-r17");
         if (v.sl_iuc_explicit_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1818: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1818, 2);
         }
@@ -101,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_InterUE_CoordinationScheme1_
     if (v.sl_iuc_condition_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-IUC-Condition-r17");
         if (v.sl_iuc_condition_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1819: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1819, 2);
         }
@@ -109,7 +114,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_InterUE_CoordinationScheme1_
     if (v.sl_condition1_a_2_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-Condition1-A-2-r17");
         if (v.sl_condition1_a_2_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1820: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1820, 1);
         }
@@ -117,21 +121,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_InterUE_CoordinationScheme1_
     if (v.sl_threshold_rsrp_condition1_b_1_option1_list_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-ThresholdRSRP-Condition1-B-1-Option1List-r17");
         if (v.sl_threshold_rsrp_condition1_b_1_option1_list_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_ThresholdRSRP_Condition1_B_1_r17, val.*, 1, 8, false, internal.encode_SL_ThresholdRSRP_Condition1_B_1_r17);
         }
     }
     if (v.sl_threshold_rsrp_condition1_b_1_option2_list_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-ThresholdRSRP-Condition1-B-1-Option2List-r17");
         if (v.sl_threshold_rsrp_condition1_b_1_option2_list_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_ThresholdRSRP_Condition1_B_1_r17, val.*, 1, 8, false, internal.encode_SL_ThresholdRSRP_Condition1_B_1_r17);
         }
     }
     if (v.sl_container_coord_info_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-ContainerCoordInfo-r17");
         if (v.sl_container_coord_info_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1821: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1821, 2);
         }
@@ -139,7 +140,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_InterUE_CoordinationScheme1_
     if (v.sl_container_request_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-ContainerRequest-r17");
         if (v.sl_container_request_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1822: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1822, 2);
         }
@@ -147,70 +147,60 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_InterUE_CoordinationScheme1_
     if (v.sl_trigger_condition_coord_info_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-TriggerConditionCoordInfo-r17");
         if (v.sl_trigger_condition_coord_info_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+            try b.encodeConstrainedInt(val.*, 0, 1);
         }
     }
     if (v.sl_trigger_condition_request_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-TriggerConditionRequest-r17");
         if (v.sl_trigger_condition_request_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+            try b.encodeConstrainedInt(val.*, 0, 1);
         }
     }
     if (v.sl_priority_coord_info_explicit_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-PriorityCoordInfoExplicit-r17");
         if (v.sl_priority_coord_info_explicit_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 8);
+            try b.encodeConstrainedInt(val.*, 1, 8);
         }
     }
     if (v.sl_priority_coord_info_condition_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-PriorityCoordInfoCondition-r17");
         if (v.sl_priority_coord_info_condition_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 8);
+            try b.encodeConstrainedInt(val.*, 1, 8);
         }
     }
     if (v.sl_priority_request_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-PriorityRequest-r17");
         if (v.sl_priority_request_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 8);
+            try b.encodeConstrainedInt(val.*, 1, 8);
         }
     }
     if (v.sl_priority_preferred_resource_set_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-PriorityPreferredResourceSet-r17");
         if (v.sl_priority_preferred_resource_set_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 8);
+            try b.encodeConstrainedInt(val.*, 1, 8);
         }
     }
     if (v.sl_max_slot_offset_triv_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-MaxSlotOffsetTRIV-r17");
         if (v.sl_max_slot_offset_triv_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 8000);
+            try b.encodeConstrainedInt(val.*, 1, 8000);
         }
     }
     if (v.sl_num_sub_ch_preferred_resource_set_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-NumSubCH-PreferredResourceSet-r17");
         if (v.sl_num_sub_ch_preferred_resource_set_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 27);
+            try b.encodeConstrainedInt(val.*, 1, 27);
         }
     }
     if (v.sl_reserved_period_preferred_resource_set_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-ReservedPeriodPreferredResourceSet-r17");
         if (v.sl_reserved_period_preferred_resource_set_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 16);
+            try b.encodeConstrainedInt(val.*, 1, 16);
         }
     }
     if (v.sl_determine_resource_type_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-DetermineResourceType-r17");
         if (v.sl_determine_resource_type_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1823: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1823, 2);
         }
@@ -223,12 +213,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_InterUE_CoordinationScheme1_
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -376,7 +361,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_InterUE_CoordinationSche
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -386,7 +371,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_InterUE_CoordinationSche
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -398,5 +382,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_InterUE_CoordinationSche
 
 pub fn validateImpl(v: *const SL_InterUE_CoordinationScheme1_r17) runtime.Error!void {
     _ = v;
-    return;
 }

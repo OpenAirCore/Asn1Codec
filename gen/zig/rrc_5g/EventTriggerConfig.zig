@@ -5,30 +5,29 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const EventTriggerConfig_ReportAmount = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, infinity = 7, };
-pub const EventTriggerConfig_ReportAddNeighMeas = enum(i64) { setup = 0, };
-pub const EventTriggerConfig_IncludeCommonLocationInfo_r16 = enum(i64) { true = 0, };
-pub const EventTriggerConfig_CoarseLocationRequest_r17 = enum(i64) { true = 0, };
-
 // EventTriggerConfig is a SEQUENCE type
 pub const EventTriggerConfig = struct {
+    pub const ReportAmountEnum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, infinity = 7, };
+    pub const ReportAddNeighMeasEnum = enum(i64) { setup = 0, };
+    pub const IncludeCommonLocationInfo_r16Enum = enum(i64) { true = 0, };
+    pub const CoarseLocationRequest_r17Enum = enum(i64) { true = 0, };
     event_id: root.EventTriggerConfig_EventId = .{ .none = {} },
     rs_type: root.NR_RS_Type = @as(root.NR_RS_Type, .ssb),
     report_interval: root.ReportInterval = @as(root.ReportInterval, .ms120),
-    report_amount: EventTriggerConfig_ReportAmount = @as(EventTriggerConfig_ReportAmount, .r1),
+    report_amount: EventTriggerConfig.ReportAmountEnum = .r1,
     report_quantity_cell: root.MeasReportQuantity = .{},
     max_report_cells: i64 = 0,
     report_quantity_rs_indexes: ?root.MeasReportQuantity = null,
     max_nrof_rs_indexes_to_report: ?i64 = null,
     include_beam_measurements: bool = false,
-    report_add_neigh_meas: ?EventTriggerConfig_ReportAddNeighMeas = null,
+    report_add_neigh_meas: ?EventTriggerConfig.ReportAddNeighMeasEnum = null,
     meas_rssi_report_config_r16: ?root.MeasRSSI_ReportConfig_r16 = null,
     use_t312_r16: ?bool = null,
-    include_common_location_info_r16: ?EventTriggerConfig_IncludeCommonLocationInfo_r16 = null,
+    include_common_location_info_r16: ?EventTriggerConfig.IncludeCommonLocationInfo_r16Enum = null,
     include_bt_meas_r16: ?root.SetupRelease = null,
     include_wlan_meas_r16: ?root.SetupRelease = null,
     include_sensor_meas_r16: ?root.SetupRelease = null,
-    coarse_location_request_r17: ?EventTriggerConfig_CoarseLocationRequest_r17 = null,
+    coarse_location_request_r17: ?EventTriggerConfig.CoarseLocationRequest_r17Enum = null,
     report_quantity_relay_r17: ?root.SL_MeasReportQuantity_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -59,10 +58,18 @@ pub const EventTriggerConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -95,19 +102,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig) runtime.Err
     b.setPath("EventTriggerConfig.reportQuantityCell");
     try internal.encode_MeasReportQuantity(b, &v.report_quantity_cell);
     b.setPath("EventTriggerConfig.maxReportCells");
-    try b.encodeConstrainedInt(@as(i64, v.max_report_cells), 1, root.maxCellReport);
+    try b.encodeConstrainedInt(v.max_report_cells, 1, root.maxCellReport);
     if (v.report_quantity_rs_indexes != null) {
         b.setPath("EventTriggerConfig.reportQuantityRS-Indexes");
         if (v.report_quantity_rs_indexes) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasReportQuantity(b, &val.*);
         }
     }
     if (v.max_nrof_rs_indexes_to_report != null) {
         b.setPath("EventTriggerConfig.maxNrofRS-IndexesToReport");
         if (v.max_nrof_rs_indexes_to_report) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, root.maxNrofIndexesToReport);
+            try b.encodeConstrainedInt(val.*, 1, root.maxNrofIndexesToReport);
         }
     }
     b.setPath("EventTriggerConfig.includeBeamMeasurements");
@@ -115,7 +120,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig) runtime.Err
     if (v.report_add_neigh_meas != null) {
         b.setPath("EventTriggerConfig.reportAddNeighMeas");
         if (v.report_add_neigh_meas) |*val| {
-            runtime.ignore(val);
             const _enum_int_584: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_584, 1);
         }
@@ -124,7 +128,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig) runtime.Err
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -132,8 +138,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig) runtime.Err
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -151,21 +155,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig) runtime.Err
             if (v.meas_rssi_report_config_r16 != null) {
                 group_payload_0.setPath("EventTriggerConfig.measRSSI-ReportConfig-r16");
                 if (v.meas_rssi_report_config_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasRSSI_ReportConfig_r16(group_payload_0, &val.*);
                 }
             }
             if (v.use_t312_r16 != null) {
                 group_payload_0.setPath("EventTriggerConfig.useT312-r16");
                 if (v.use_t312_r16) |*val| {
-                    runtime.ignore(val);
                     try group_payload_0.encodeBoolean(val.*);
                 }
             }
             if (v.include_common_location_info_r16 != null) {
                 group_payload_0.setPath("EventTriggerConfig.includeCommonLocationInfo-r16");
                 if (v.include_common_location_info_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_585: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_585, 1);
                 }
@@ -173,21 +174,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig) runtime.Err
             if (v.include_bt_meas_r16 != null) {
                 group_payload_0.setPath("EventTriggerConfig.includeBT-Meas-r16");
                 if (v.include_bt_meas_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.include_wlan_meas_r16 != null) {
                 group_payload_0.setPath("EventTriggerConfig.includeWLAN-Meas-r16");
                 if (v.include_wlan_meas_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.include_sensor_meas_r16 != null) {
                 group_payload_0.setPath("EventTriggerConfig.includeSensor-Meas-r16");
                 if (v.include_sensor_meas_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
@@ -209,7 +207,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig) runtime.Err
             if (v.coarse_location_request_r17 != null) {
                 group_payload_1.setPath("EventTriggerConfig.coarseLocationRequest-r17");
                 if (v.coarse_location_request_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_586: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_586, 1);
                 }
@@ -217,7 +214,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig) runtime.Err
             if (v.report_quantity_relay_r17 != null) {
                 group_payload_1.setPath("EventTriggerConfig.reportQuantityRelay-r17");
                 if (v.report_quantity_relay_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SL_MeasReportQuantity_r16(group_payload_1, &val.*);
                 }
             }
@@ -298,7 +294,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfig {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -381,5 +377,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfig {
 
 pub fn validateImpl(v: *const EventTriggerConfig) runtime.Error!void {
     _ = v;
-    return;
 }

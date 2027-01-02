@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // OnDemandSIB1 is a CHOICE type
 pub const OnDemandSIB1 = union(enum) {
     none: void,
-    provision: *root.OndemandSIB1Config,
+    provision: root.OndemandSIB1Config,
     stop_provison: void,
     choice_extension: []root.OnDemandSIB1_ExtIEs,
 
@@ -37,33 +37,31 @@ pub const OnDemandSIB1 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn OnDemandSIB1VariantIndex(v: *const OnDemandSIB1) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .provision => 0,
-        .stop_provison => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OnDemandSIB1) runtime.Error!void {
     b.setPath("OnDemandSIB1");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .provision => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("OnDemandSIB1.provision");
-            try internal.encode_OndemandSIB1Config(b, &payload.*);
+            try internal.encode_OndemandSIB1Config(b, &payload);
             return;
         },
         .stop_provison => {
@@ -73,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OnDemandSIB1) runtime.Error!voi
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("OnDemandSIB1.choice-extension");
             try runtime.encodeList(b, root.OnDemandSIB1_ExtIEs, payload, 0, -1, false, internal.encode_OnDemandSIB1_ExtIEs);
@@ -90,11 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OnDemandSIB1 {
     switch (idx) {
         0 => {
             b.setPath("OnDemandSIB1.provision");
-            var _val: root.OndemandSIB1Config = undefined;
-            _val = try internal.decode_OndemandSIB1Config(b);
-            const _ptr = try b.create(root.OndemandSIB1Config);
-            _ptr.* = _val;
-            return .{ .provision = _ptr };
+            return .{ .provision = try internal.decode_OndemandSIB1Config(b) };
         },
         1 => {
             b.setPath("OnDemandSIB1.stopProvison");

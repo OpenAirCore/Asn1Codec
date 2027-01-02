@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NG_RANAccessPointPosition_LatitudeSign = enum(i64) { north = 0, south = 1, };
-pub const NG_RANAccessPointPosition_DirectionOfAltitude = enum(i64) { height = 0, depth = 1, };
-
 // NG_RANAccessPointPosition is a SEQUENCE type
 pub const NG_RANAccessPointPosition = struct {
-    latitude_sign: NG_RANAccessPointPosition_LatitudeSign = @as(NG_RANAccessPointPosition_LatitudeSign, .north),
+    pub const LatitudeSignEnum = enum(i64) { north = 0, south = 1, };
+    pub const DirectionOfAltitudeEnum = enum(i64) { height = 0, depth = 1, };
+    latitude_sign: NG_RANAccessPointPosition.LatitudeSignEnum = .north,
     latitude: i64 = 0,
     longitude: i64 = 0,
-    direction_of_altitude: NG_RANAccessPointPosition_DirectionOfAltitude = @as(NG_RANAccessPointPosition_DirectionOfAltitude, .height),
+    direction_of_altitude: NG_RANAccessPointPosition.DirectionOfAltitudeEnum = .height,
     altitude: i64 = 0,
     uncertainty_semi_major: i64 = 0,
     uncertainty_semi_minor: i64 = 0,
@@ -50,10 +49,18 @@ pub const NG_RANAccessPointPosition = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,28 +75,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NG_RANAccessPointPosition) runt
     const _enum_int_34: i64 = @intFromEnum(v.latitude_sign);
     try b.encodeEnumerated(_enum_int_34, 2);
     b.setPath("NG_RANAccessPointPosition.latitude");
-    try b.encodeConstrainedInt(@as(i64, v.latitude), 0, 8388607);
+    try b.encodeConstrainedInt(v.latitude, 0, 8388607);
     b.setPath("NG_RANAccessPointPosition.longitude");
-    try b.encodeConstrainedInt(@as(i64, v.longitude), -8388608, 8388607);
+    try b.encodeConstrainedInt(v.longitude, -8388608, 8388607);
     b.setPath("NG_RANAccessPointPosition.directionOfAltitude");
     const _enum_int_35: i64 = @intFromEnum(v.direction_of_altitude);
     try b.encodeEnumerated(_enum_int_35, 2);
     b.setPath("NG_RANAccessPointPosition.altitude");
-    try b.encodeConstrainedInt(@as(i64, v.altitude), 0, 32767);
+    try b.encodeConstrainedInt(v.altitude, 0, 32767);
     b.setPath("NG_RANAccessPointPosition.uncertaintySemi-major");
-    try b.encodeConstrainedInt(@as(i64, v.uncertainty_semi_major), 0, 127);
+    try b.encodeConstrainedInt(v.uncertainty_semi_major, 0, 127);
     b.setPath("NG_RANAccessPointPosition.uncertaintySemi-minor");
-    try b.encodeConstrainedInt(@as(i64, v.uncertainty_semi_minor), 0, 127);
+    try b.encodeConstrainedInt(v.uncertainty_semi_minor, 0, 127);
     b.setPath("NG_RANAccessPointPosition.orientationOfMajorAxis");
-    try b.encodeConstrainedInt(@as(i64, v.orientation_of_major_axis), 0, 179);
+    try b.encodeConstrainedInt(v.orientation_of_major_axis, 0, 179);
     b.setPath("NG_RANAccessPointPosition.uncertaintyAltitude");
-    try b.encodeConstrainedInt(@as(i64, v.uncertainty_altitude), 0, 127);
+    try b.encodeConstrainedInt(v.uncertainty_altitude, 0, 127);
     b.setPath("NG_RANAccessPointPosition.confidence");
-    try b.encodeConstrainedInt(@as(i64, v.confidence), 0, 100);
+    try b.encodeConstrainedInt(v.confidence, 0, 100);
     if (v.ie_extensions != null) {
         b.setPath("NG_RANAccessPointPosition.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.NG_RANAccessPointPosition_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NG_RANAccessPointPosition_ExtIEs);
         }
     }
@@ -101,12 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NG_RANAccessPointPosition) runt
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -162,7 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NG_RANAccessPointPosition {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -172,7 +173,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NG_RANAccessPointPosition {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -184,5 +184,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NG_RANAccessPointPosition {
 
 pub fn validateImpl(v: *const NG_RANAccessPointPosition) runtime.Error!void {
     _ = v;
-    return;
 }

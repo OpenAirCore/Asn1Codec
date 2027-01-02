@@ -46,10 +46,18 @@ pub const GNSS_CommonAssistDataReq = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,28 +80,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_CommonAssistDataReq) runti
     if (v.gnss_reference_time_req != null) {
         b.setPath("GNSS_CommonAssistDataReq.gnss-ReferenceTimeReq");
         if (v.gnss_reference_time_req) |*val| {
-            runtime.ignore(val);
             try internal.encode_GNSS_ReferenceTimeReq(b, &val.*);
         }
     }
     if (v.gnss_reference_location_req != null) {
         b.setPath("GNSS_CommonAssistDataReq.gnss-ReferenceLocationReq");
         if (v.gnss_reference_location_req) |*val| {
-            runtime.ignore(val);
             try internal.encode_GNSS_ReferenceLocationReq(b, &val.*);
         }
     }
     if (v.gnss_ionospheric_model_req != null) {
         b.setPath("GNSS_CommonAssistDataReq.gnss-IonosphericModelReq");
         if (v.gnss_ionospheric_model_req) |*val| {
-            runtime.ignore(val);
             try internal.encode_GNSS_IonosphericModelReq(b, &val.*);
         }
     }
     if (v.gnss_earth_orientation_parameters_req != null) {
         b.setPath("GNSS_CommonAssistDataReq.gnss-EarthOrientationParametersReq");
         if (v.gnss_earth_orientation_parameters_req) |*val| {
-            runtime.ignore(val);
             try internal.encode_GNSS_EarthOrientationParametersReq(b, &val.*);
         }
     }
@@ -101,7 +105,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_CommonAssistDataReq) runti
         var ext_count: usize = 4;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -109,8 +115,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_CommonAssistDataReq) runti
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -124,14 +128,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_CommonAssistDataReq) runti
             if (v.gnss_rtk_reference_station_info_req_r15 != null) {
                 group_payload_0.setPath("GNSS_CommonAssistDataReq.gnss-RTK-ReferenceStationInfoReq-r15");
                 if (v.gnss_rtk_reference_station_info_req_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_GNSS_RTK_ReferenceStationInfoReq_r15(group_payload_0, &val.*);
                 }
             }
             if (v.gnss_rtk_auxiliary_station_data_req_r15 != null) {
                 group_payload_0.setPath("GNSS_CommonAssistDataReq.gnss-RTK-AuxiliaryStationDataReq-r15");
                 if (v.gnss_rtk_auxiliary_station_data_req_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_GNSS_RTK_AuxiliaryStationDataReq_r15(group_payload_0, &val.*);
                 }
             }
@@ -152,7 +154,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_CommonAssistDataReq) runti
             if (v.gnss_ssr_correction_points_req_r16 != null) {
                 group_payload_1.setPath("GNSS_CommonAssistDataReq.gnss-SSR-CorrectionPointsReq-r16");
                 if (v.gnss_ssr_correction_points_req_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_GNSS_SSR_CorrectionPointsReq_r16(group_payload_1, &val.*);
                 }
             }
@@ -174,14 +175,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_CommonAssistDataReq) runti
             if (v.gnss_integrity_service_parameters_req_r17 != null) {
                 group_payload_2.setPath("GNSS_CommonAssistDataReq.gnss-Integrity-ServiceParametersReq-r17");
                 if (v.gnss_integrity_service_parameters_req_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_GNSS_Integrity_ServiceParametersReq_r17(group_payload_2, &val.*);
                 }
             }
             if (v.gnss_integrity_service_alert_req_r17 != null) {
                 group_payload_2.setPath("GNSS_CommonAssistDataReq.gnss-Integrity-ServiceAlertReq-r17");
                 if (v.gnss_integrity_service_alert_req_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_GNSS_Integrity_ServiceAlertReq_r17(group_payload_2, &val.*);
                 }
             }
@@ -202,7 +201,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_CommonAssistDataReq) runti
             if (v.gnss_ssr_iod_update_req_r18 != null) {
                 group_payload_3.setPath("GNSS_CommonAssistDataReq.gnss-SSR-IOD-UpdateReq-r18");
                 if (v.gnss_ssr_iod_update_req_r18) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_GNSS_SSR_IOD_UpdateReq_r18(group_payload_3, &val.*);
                 }
             }
@@ -274,7 +272,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_CommonAssistDataReq {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -347,5 +345,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_CommonAssistDataReq {
 
 pub fn validateImpl(v: *const GNSS_CommonAssistDataReq) runtime.Error!void {
     _ = v;
-    return;
 }

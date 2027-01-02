@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NR_Multi_RTT_ReportConfig_r16 is a SEQUENCE type
 pub const NR_Multi_RTT_ReportConfig_r16 = struct {
@@ -35,10 +34,18 @@ pub const NR_Multi_RTT_ReportConfig_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,15 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_ReportConfig_r16) 
     if (v.max_dl_prs_rx_tx_time_diff_meas_per_trp_r16 != null) {
         b.setPath("NR_Multi_RTT_ReportConfig_r16.maxDL-PRS-RxTxTimeDiffMeasPerTRP-r16");
         if (v.max_dl_prs_rx_tx_time_diff_meas_per_trp_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 4);
+            try b.encodeConstrainedInt(val.*, 1, 4);
         }
     }
     if (v.timing_reporting_granularity_factor_r16 != null) {
         b.setPath("NR_Multi_RTT_ReportConfig_r16.timingReportingGranularityFactor-r16");
         if (v.timing_reporting_granularity_factor_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 5);
+            try b.encodeConstrainedInt(val.*, 0, 5);
         }
     }
 }
@@ -89,5 +94,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_ReportConfig_r
 
 pub fn validateImpl(v: *const NR_Multi_RTT_ReportConfig_r16) runtime.Error!void {
     _ = v;
-    return;
 }

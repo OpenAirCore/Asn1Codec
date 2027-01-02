@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MinSchedulingOffsetPreference_r16_PreferredK2_r16_PreferredK2_SCS_15kHz_r16 = enum(i64) { sl1 = 0, sl2 = 1, sl4 = 2, sl6 = 3, };
-pub const MinSchedulingOffsetPreference_r16_PreferredK2_r16_PreferredK2_SCS_30kHz_r16 = enum(i64) { sl1 = 0, sl2 = 1, sl4 = 2, sl6 = 3, };
-pub const MinSchedulingOffsetPreference_r16_PreferredK2_r16_PreferredK2_SCS_60kHz_r16 = enum(i64) { sl2 = 0, sl4 = 1, sl8 = 2, sl12 = 3, };
-pub const MinSchedulingOffsetPreference_r16_PreferredK2_r16_PreferredK2_SCS_120kHz_r16 = enum(i64) { sl2 = 0, sl4 = 1, sl8 = 2, sl12 = 3, };
 
 // MinSchedulingOffsetPreference_r16_PreferredK2_r16 is a SEQUENCE type
 pub const MinSchedulingOffsetPreference_r16_PreferredK2_r16 = struct {
-    preferred_k2_scs_15k_hz_r16: ?MinSchedulingOffsetPreference_r16_PreferredK2_r16_PreferredK2_SCS_15kHz_r16 = null,
-    preferred_k2_scs_30k_hz_r16: ?MinSchedulingOffsetPreference_r16_PreferredK2_r16_PreferredK2_SCS_30kHz_r16 = null,
-    preferred_k2_scs_60k_hz_r16: ?MinSchedulingOffsetPreference_r16_PreferredK2_r16_PreferredK2_SCS_60kHz_r16 = null,
-    preferred_k2_scs_120k_hz_r16: ?MinSchedulingOffsetPreference_r16_PreferredK2_r16_PreferredK2_SCS_120kHz_r16 = null,
+    pub const PreferredK2_SCS_15kHz_r16Enum = enum(i64) { sl1 = 0, sl2 = 1, sl4 = 2, sl6 = 3, };
+    pub const PreferredK2_SCS_30kHz_r16Enum = enum(i64) { sl1 = 0, sl2 = 1, sl4 = 2, sl6 = 3, };
+    pub const PreferredK2_SCS_60kHz_r16Enum = enum(i64) { sl2 = 0, sl4 = 1, sl8 = 2, sl12 = 3, };
+    pub const PreferredK2_SCS_120kHz_r16Enum = enum(i64) { sl2 = 0, sl4 = 1, sl8 = 2, sl12 = 3, };
+    preferred_k2_scs_15k_hz_r16: ?MinSchedulingOffsetPreference_r16_PreferredK2_r16.PreferredK2_SCS_15kHz_r16Enum = null,
+    preferred_k2_scs_30k_hz_r16: ?MinSchedulingOffsetPreference_r16_PreferredK2_r16.PreferredK2_SCS_30kHz_r16Enum = null,
+    preferred_k2_scs_60k_hz_r16: ?MinSchedulingOffsetPreference_r16_PreferredK2_r16.PreferredK2_SCS_60kHz_r16Enum = null,
+    preferred_k2_scs_120k_hz_r16: ?MinSchedulingOffsetPreference_r16_PreferredK2_r16.PreferredK2_SCS_120kHz_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const MinSchedulingOffsetPreference_r16_PreferredK2_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MinSchedulingOffsetPreference_r
     if (v.preferred_k2_scs_15k_hz_r16 != null) {
         b.setPath("MinSchedulingOffsetPreference_r16_PreferredK2_r16.preferredK2-SCS-15kHz-r16");
         if (v.preferred_k2_scs_15k_hz_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1956: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1956, 4);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MinSchedulingOffsetPreference_r
     if (v.preferred_k2_scs_30k_hz_r16 != null) {
         b.setPath("MinSchedulingOffsetPreference_r16_PreferredK2_r16.preferredK2-SCS-30kHz-r16");
         if (v.preferred_k2_scs_30k_hz_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1957: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1957, 4);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MinSchedulingOffsetPreference_r
     if (v.preferred_k2_scs_60k_hz_r16 != null) {
         b.setPath("MinSchedulingOffsetPreference_r16_PreferredK2_r16.preferredK2-SCS-60kHz-r16");
         if (v.preferred_k2_scs_60k_hz_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1958: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1958, 4);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MinSchedulingOffsetPreference_r
     if (v.preferred_k2_scs_120k_hz_r16 != null) {
         b.setPath("MinSchedulingOffsetPreference_r16_PreferredK2_r16.preferredK2-SCS-120kHz-r16");
         if (v.preferred_k2_scs_120k_hz_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1959: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1959, 4);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MinSchedulingOffsetPreferen
 
 pub fn validateImpl(v: *const MinSchedulingOffsetPreference_r16_PreferredK2_r16) runtime.Error!void {
     _ = v;
-    return;
 }

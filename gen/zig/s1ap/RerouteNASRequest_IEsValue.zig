@@ -8,12 +8,12 @@ const internal = @import("_internal.zig");
 // RerouteNASRequest_IEsValue is a CHOICE type for RerouteNASRequest_IEs values
 pub const RerouteNASRequest_IEsValue = union(enum) {
     none: void,
-    enb_ue_s1_ap_id: *root.ENB_UE_S1AP_ID,
-    mme_ue_s1_ap_id: *root.MME_UE_S1AP_ID,
+    enb_ue_s1_ap_id: root.ENB_UE_S1AP_ID,
+    mme_ue_s1_ap_id: root.MME_UE_S1AP_ID,
     octet_string: []u8,
-    mme_group_id: *root.MME_Group_ID,
+    mme_group_id: root.MME_Group_ID,
     additional_guti: *root.Additional_GUTI,
-    ue_usage_type: *root.UE_Usage_Type,
+    ue_usage_type: root.UE_Usage_Type,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +40,18 @@ pub const RerouteNASRequest_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,22 +72,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RerouteNASRequest_IEsValue) run
     switch (v.*) {
         .none => {},
         .enb_ue_s1_ap_id => |payload| {
-            try internal.encode_ENB_UE_S1AP_ID(b, payload);
+            try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .mme_ue_s1_ap_id => |payload| {
-            try internal.encode_MME_UE_S1AP_ID(b, payload);
+            try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .octet_string => |payload| {
             try b.encodeOctetString(payload, 0, -1);
         },
         .mme_group_id => |payload| {
-            try internal.encode_MME_Group_ID(b, payload);
+            try internal.encode_MME_Group_ID(b, &payload);
         },
         .additional_guti => |payload| {
             try internal.encode_Additional_GUTI(b, payload);
         },
         .ue_usage_type => |payload| {
-            try internal.encode_UE_Usage_Type(b, payload);
+            try internal.encode_UE_Usage_Type(b, &payload);
         },
     }
 }
@@ -91,47 +99,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RerouteNASRequest_IEsValue 
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(b);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .enb_ue_s1_ap_id = ptr };
+            return .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_MME_UE_S1AP_ID(b);
-            const ptr = try b.create(root.MME_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .mme_ue_s1_ap_id = ptr };
+            return .{ .mme_ue_s1_ap_id = try internal.decode_MME_UE_S1AP_ID(b) };
         },
         2 => {
             return .{ .octet_string = try b.decodeOctetString(0, -1) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MME_Group_ID = undefined;
-            val_tmp = try internal.decode_MME_Group_ID(b);
-            const ptr = try b.create(root.MME_Group_ID);
-            ptr.* = val_tmp;
-            return .{ .mme_group_id = ptr };
+            return .{ .mme_group_id = try internal.decode_MME_Group_ID(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Additional_GUTI = undefined;
-            val_tmp = try internal.decode_Additional_GUTI(b);
             const ptr = try b.create(root.Additional_GUTI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Additional_GUTI(b);
             return .{ .additional_guti = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_Usage_Type = undefined;
-            val_tmp = try internal.decode_UE_Usage_Type(b);
-            const ptr = try b.create(root.UE_Usage_Type);
-            ptr.* = val_tmp;
-            return .{ .ue_usage_type = ptr };
+            return .{ .ue_usage_type = try internal.decode_UE_Usage_Type(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // SNodeChangeConfirm_IEsValue is a CHOICE type for SNodeChangeConfirm_IEs values
 pub const SNodeChangeConfirm_IEsValue = union(enum) {
     none: void,
-    ng_ra_nnode_ue_xn_apid: *root.NG_RANnodeUEXnAPID,
-    pdu_session_sn_change_confirm_list: *root.PDUSession_SNChangeConfirm_List,
+    ng_ra_nnode_ue_xn_apid: root.NG_RANnodeUEXnAPID,
+    pdu_session_sn_change_confirm_list: root.PDUSession_SNChangeConfirm_List,
     criticality_diagnostics: *root.CriticalityDiagnostics,
     cpc_information_confirm: *root.CPCInformationConfirm,
     octet_string: []u8,
@@ -40,10 +40,18 @@ pub const SNodeChangeConfirm_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,10 +72,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeChangeConfirm_IEsValue) ru
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .pdu_session_sn_change_confirm_list => |payload| {
-            try internal.encode_PDUSession_SNChangeConfirm_List(b, payload);
+            try internal.encode_PDUSession_SNChangeConfirm_List(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
@@ -91,46 +99,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeChangeConfirm_IEsValue
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            return .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            return .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDUSession_SNChangeConfirm_List = undefined;
-            val_tmp = try internal.decode_PDUSession_SNChangeConfirm_List(b);
-            const ptr = try b.create(root.PDUSession_SNChangeConfirm_List);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_sn_change_confirm_list = ptr };
+            return .{ .pdu_session_sn_change_confirm_list = try internal.decode_PDUSession_SNChangeConfirm_List(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CPCInformationConfirm = undefined;
-            val_tmp = try internal.decode_CPCInformationConfirm(b);
             const ptr = try b.create(root.CPCInformationConfirm);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CPCInformationConfirm(b);
             return .{ .cpc_information_confirm = ptr };
         },
         4 => {
             return .{ .octet_string = try b.decodeOctetString(0, -1) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMPSCellInformation_ChangeConfirm = undefined;
-            val_tmp = try internal.decode_LTMPSCellInformation_ChangeConfirm(b);
             const ptr = try b.create(root.LTMPSCellInformation_ChangeConfirm);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMPSCellInformation_ChangeConfirm(b);
             return .{ .ltmps_cell_information_change_confirm = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

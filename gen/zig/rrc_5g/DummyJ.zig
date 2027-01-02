@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const DummyJ_AbsenceOfAnyOtherTechnology_r16 = enum(i64) { true = 0, };
 
 // DummyJ is a SEQUENCE type
 pub const DummyJ = struct {
+    pub const AbsenceOfAnyOtherTechnology_r16Enum = enum(i64) { true = 0, };
     max_energy_detection_threshold_r16: i64 = 0,
     energy_detection_threshold_offset_r16: i64 = 0,
     ul_to_dl_cot_sharing_ed_threshold_r16: ?i64 = null,
-    absence_of_any_other_technology_r16: ?DummyJ_AbsenceOfAnyOtherTechnology_r16 = null,
+    absence_of_any_other_technology_r16: ?DummyJ.AbsenceOfAnyOtherTechnology_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +37,18 @@ pub const DummyJ = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,20 +59,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DummyJ) runtime.Error!void {
     try b.encodeBoolean(v.ul_to_dl_cot_sharing_ed_threshold_r16 != null);
     try b.encodeBoolean(v.absence_of_any_other_technology_r16 != null);
     b.setPath("DummyJ.maxEnergyDetectionThreshold-r16");
-    try b.encodeConstrainedInt(@as(i64, v.max_energy_detection_threshold_r16), -85, -52);
+    try b.encodeConstrainedInt(v.max_energy_detection_threshold_r16, -85, -52);
     b.setPath("DummyJ.energyDetectionThresholdOffset-r16");
-    try b.encodeConstrainedInt(@as(i64, v.energy_detection_threshold_offset_r16), -20, -13);
+    try b.encodeConstrainedInt(v.energy_detection_threshold_offset_r16, -20, -13);
     if (v.ul_to_dl_cot_sharing_ed_threshold_r16 != null) {
         b.setPath("DummyJ.ul-toDL-COT-SharingED-Threshold-r16");
         if (v.ul_to_dl_cot_sharing_ed_threshold_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -85, -52);
+            try b.encodeConstrainedInt(val.*, -85, -52);
         }
     }
     if (v.absence_of_any_other_technology_r16 != null) {
         b.setPath("DummyJ.absenceOfAnyOtherTechnology-r16");
         if (v.absence_of_any_other_technology_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_636: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_636, 1);
         }
@@ -102,5 +106,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DummyJ {
 
 pub fn validateImpl(v: *const DummyJ) runtime.Error!void {
     _ = v;
-    return;
 }

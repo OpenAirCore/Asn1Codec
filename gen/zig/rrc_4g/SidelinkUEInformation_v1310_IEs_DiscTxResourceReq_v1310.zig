@@ -35,10 +35,18 @@ pub const SidelinkUEInformation_v1310_IEs_DiscTxResourceReq_v1310 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SidelinkUEInformation_v1310_IEs
     if (v.carrier_freq_disc_tx_r13 != null) {
         b.setPath("SidelinkUEInformation_v1310_IEs_DiscTxResourceReq_v1310.carrierFreqDiscTx-r13");
         if (v.carrier_freq_disc_tx_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, root.maxFreq);
+            try b.encodeConstrainedInt(val.*, 1, root.maxFreq);
         }
     }
     if (v.disc_tx_resource_req_add_freq_r13 != null) {
         b.setPath("SidelinkUEInformation_v1310_IEs_DiscTxResourceReq_v1310.discTxResourceReqAddFreq-r13");
         if (v.disc_tx_resource_req_add_freq_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_DiscTxResourceReqPerFreqList_r13(b, &val.*);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SidelinkUEInformation_v1310
 
 pub fn validateImpl(v: *const SidelinkUEInformation_v1310_IEs_DiscTxResourceReq_v1310) runtime.Error!void {
     _ = v;
-    return;
 }

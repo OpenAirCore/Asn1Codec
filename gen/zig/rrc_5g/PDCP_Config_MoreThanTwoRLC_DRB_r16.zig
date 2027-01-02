@@ -35,10 +35,18 @@ pub const PDCP_Config_MoreThanTwoRLC_DRB_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config_MoreThanTwoRLC_DRB_
     if (v.split_secondary_path_r16 != null) {
         b.setPath("PDCP_Config_MoreThanTwoRLC_DRB_r16.splitSecondaryPath-r16");
         if (v.split_secondary_path_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_LogicalChannelIdentity(b, &val.*);
         }
     }
     if (v.duplication_state_r16 != null) {
         b.setPath("PDCP_Config_MoreThanTwoRLC_DRB_r16.duplicationState-r16");
         if (v.duplication_state_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, bool, val.*, 3, 3, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const bool) runtime.Error!void {
                     try enc.encodeBoolean(item_val.*);
@@ -83,9 +89,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Config_MoreThanTwoRLC_
     }
     if (_p_1) {
         b.setPath("PDCP_Config_MoreThanTwoRLC_DRB_r16.duplicationState-r16");
-        v.duplication_state_r16 =  try runtime.decodeList(b, bool, 3, 3, false, struct {
+        v.duplication_state_r16 = try runtime.decodeList(b, bool, 3, 3, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!bool {
-                return try dec.decodeBoolean();
+                return dec.decodeBoolean();
             }
         }.item);
     } else {
@@ -97,5 +103,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Config_MoreThanTwoRLC_
 
 pub fn validateImpl(v: *const PDCP_Config_MoreThanTwoRLC_DRB_r16) runtime.Error!void {
     _ = v;
-    return;
 }

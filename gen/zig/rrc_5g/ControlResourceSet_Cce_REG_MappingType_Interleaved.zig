@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const ControlResourceSet_Cce_REG_MappingType_Interleaved_Reg_BundleSize = enum(i64) { n2 = 0, n3 = 1, n6 = 2, };
-pub const ControlResourceSet_Cce_REG_MappingType_Interleaved_InterleaverSize = enum(i64) { n2 = 0, n3 = 1, n6 = 2, };
 
 // ControlResourceSet_Cce_REG_MappingType_Interleaved is a SEQUENCE type
 pub const ControlResourceSet_Cce_REG_MappingType_Interleaved = struct {
-    reg_bundle_size: ControlResourceSet_Cce_REG_MappingType_Interleaved_Reg_BundleSize = @as(ControlResourceSet_Cce_REG_MappingType_Interleaved_Reg_BundleSize, .n2),
-    interleaver_size: ControlResourceSet_Cce_REG_MappingType_Interleaved_InterleaverSize = @as(ControlResourceSet_Cce_REG_MappingType_Interleaved_InterleaverSize, .n2),
+    pub const Reg_BundleSizeEnum = enum(i64) { n2 = 0, n3 = 1, n6 = 2, };
+    pub const InterleaverSizeEnum = enum(i64) { n2 = 0, n3 = 1, n6 = 2, };
+    reg_bundle_size: ControlResourceSet_Cce_REG_MappingType_Interleaved.Reg_BundleSizeEnum = .n2,
+    interleaver_size: ControlResourceSet_Cce_REG_MappingType_Interleaved.InterleaverSizeEnum = .n2,
     shift_index: ?i64 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +37,18 @@ pub const ControlResourceSet_Cce_REG_MappingType_Interleaved = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,8 +66,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ControlResourceSet_Cce_REG_Mapp
     if (v.shift_index != null) {
         b.setPath("ControlResourceSet_Cce_REG_MappingType_Interleaved.shiftIndex");
         if (v.shift_index) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 274);
+            try b.encodeConstrainedInt(val.*, 0, 274);
         }
     }
 }
@@ -88,5 +93,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ControlResourceSet_Cce_REG_
 
 pub fn validateImpl(v: *const ControlResourceSet_Cce_REG_MappingType_Interleaved) runtime.Error!void {
     _ = v;
-    return;
 }

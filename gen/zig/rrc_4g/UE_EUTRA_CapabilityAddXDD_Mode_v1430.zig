@@ -35,10 +35,18 @@ pub const UE_EUTRA_CapabilityAddXDD_Mode_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_CapabilityAddXDD_Mode_
     if (v.phy_layer_parameters_v1430 != null) {
         b.setPath("UE_EUTRA_CapabilityAddXDD_Mode_v1430.phyLayerParameters-v1430");
         if (v.phy_layer_parameters_v1430) |*val| {
-            runtime.ignore(val);
             try internal.encode_PhyLayerParameters_v1430(b, &val.*);
         }
     }
     if (v.mmtel_parameters_r14 != null) {
         b.setPath("UE_EUTRA_CapabilityAddXDD_Mode_v1430.mmtel-Parameters-r14");
         if (v.mmtel_parameters_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_MMTEL_Parameters_r14(b, &val.*);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_CapabilityAddXDD_M
 
 pub fn validateImpl(v: *const UE_EUTRA_CapabilityAddXDD_Mode_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CSI_MultiTRP_SupportedCombinations_r17_MaxNumTx_Ports_r17 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n12 = 3, n16 = 4, n24 = 5, n32 = 6, };
 
 // CSI_MultiTRP_SupportedCombinations_r17 is a SEQUENCE type
 pub const CSI_MultiTRP_SupportedCombinations_r17 = struct {
-    max_num_tx_ports_r17: CSI_MultiTRP_SupportedCombinations_r17_MaxNumTx_Ports_r17 = @as(CSI_MultiTRP_SupportedCombinations_r17_MaxNumTx_Ports_r17, .n2),
+    pub const MaxNumTx_Ports_r17Enum = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n12 = 3, n16 = 4, n24 = 5, n32 = 6, };
+    max_num_tx_ports_r17: CSI_MultiTRP_SupportedCombinations_r17.MaxNumTx_Ports_r17Enum = .n2,
     max_total_num_cmr_r17: i64 = 0,
     max_total_num_tx_ports_nzp_csi_rs_r17: i64 = 0,
 
@@ -38,10 +36,18 @@ pub const CSI_MultiTRP_SupportedCombinations_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,9 +59,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_MultiTRP_SupportedCombinati
     const _enum_int_1225: i64 = @intFromEnum(v.max_num_tx_ports_r17);
     try b.encodeEnumerated(_enum_int_1225, 7);
     b.setPath("CSI_MultiTRP_SupportedCombinations_r17.maxTotalNumCMR-r17");
-    try b.encodeConstrainedInt(@as(i64, v.max_total_num_cmr_r17), 2, 64);
+    try b.encodeConstrainedInt(v.max_total_num_cmr_r17, 2, 64);
     b.setPath("CSI_MultiTRP_SupportedCombinations_r17.maxTotalNumTx-PortsNZP-CSI-RS-r17");
-    try b.encodeConstrainedInt(@as(i64, v.max_total_num_tx_ports_nzp_csi_rs_r17), 2, 256);
+    try b.encodeConstrainedInt(v.max_total_num_tx_ports_nzp_csi_rs_r17, 2, 256);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_MultiTRP_SupportedCombinations_r17 {
@@ -75,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_MultiTRP_SupportedCombi
 
 pub fn validateImpl(v: *const CSI_MultiTRP_SupportedCombinations_r17) runtime.Error!void {
     _ = v;
-    return;
 }

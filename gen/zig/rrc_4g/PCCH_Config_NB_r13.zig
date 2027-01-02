@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PCCH_Config_NB_r13_DefaultPagingCycle_r13 = enum(i64) { rf128 = 0, rf256 = 1, rf512 = 2, rf1024 = 3, };
-pub const PCCH_Config_NB_r13_NB_r13 = enum(i64) { four_t = 0, two_t = 1, one_t = 2, half_t = 3, quarter_t = 4, one8th_t = 5, one16th_t = 6, one32nd_t = 7, one64th_t = 8, one128th_t = 9, one256th_t = 10, one512th_t = 11, one1024th_t = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-pub const PCCH_Config_NB_r13_Npdcch_NumRepetitionPaging_r13 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, r512 = 9, r1024 = 10, r2048 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
 
 // PCCH_Config_NB_r13 is a SEQUENCE type
 pub const PCCH_Config_NB_r13 = struct {
-    default_paging_cycle_r13: PCCH_Config_NB_r13_DefaultPagingCycle_r13 = @as(PCCH_Config_NB_r13_DefaultPagingCycle_r13, .rf128),
-    nb_r13: PCCH_Config_NB_r13_NB_r13 = @as(PCCH_Config_NB_r13_NB_r13, .four_t),
-    npdcch_num_repetition_paging_r13: PCCH_Config_NB_r13_Npdcch_NumRepetitionPaging_r13 = @as(PCCH_Config_NB_r13_Npdcch_NumRepetitionPaging_r13, .r1),
+    pub const DefaultPagingCycle_r13Enum = enum(i64) { rf128 = 0, rf256 = 1, rf512 = 2, rf1024 = 3, };
+    pub const NB_r13Enum = enum(i64) { four_t = 0, two_t = 1, one_t = 2, half_t = 3, quarter_t = 4, one8th_t = 5, one16th_t = 6, one32nd_t = 7, one64th_t = 8, one128th_t = 9, one256th_t = 10, one512th_t = 11, one1024th_t = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    pub const Npdcch_NumRepetitionPaging_r13Enum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, r512 = 9, r1024 = 10, r2048 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    default_paging_cycle_r13: PCCH_Config_NB_r13.DefaultPagingCycle_r13Enum = .rf128,
+    nb_r13: PCCH_Config_NB_r13.NB_r13Enum = .four_t,
+    npdcch_num_repetition_paging_r13: PCCH_Config_NB_r13.Npdcch_NumRepetitionPaging_r13Enum = .r1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const PCCH_Config_NB_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -79,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCCH_Config_NB_r13 {
 
 pub fn validateImpl(v: *const PCCH_Config_NB_r13) runtime.Error!void {
     _ = v;
-    return;
 }

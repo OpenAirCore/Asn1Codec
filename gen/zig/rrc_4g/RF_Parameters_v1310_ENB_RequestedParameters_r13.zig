@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RF_Parameters_v1310_ENB_RequestedParameters_r13_ReducedIntNonContCombRequested_r13 = enum(i64) { true = 0, };
-pub const RF_Parameters_v1310_ENB_RequestedParameters_r13_SkipFallbackCombRequested_r13 = enum(i64) { true = 0, };
 
 // RF_Parameters_v1310_ENB_RequestedParameters_r13 is a SEQUENCE type
 pub const RF_Parameters_v1310_ENB_RequestedParameters_r13 = struct {
-    reduced_int_non_cont_comb_requested_r13: ?RF_Parameters_v1310_ENB_RequestedParameters_r13_ReducedIntNonContCombRequested_r13 = null,
+    pub const ReducedIntNonContCombRequested_r13Enum = enum(i64) { true = 0, };
+    pub const SkipFallbackCombRequested_r13Enum = enum(i64) { true = 0, };
+    reduced_int_non_cont_comb_requested_r13: ?RF_Parameters_v1310_ENB_RequestedParameters_r13.ReducedIntNonContCombRequested_r13Enum = null,
     requested_c_cs_dl_r13: ?i64 = null,
     requested_c_cs_ul_r13: ?i64 = null,
-    skip_fallback_comb_requested_r13: ?RF_Parameters_v1310_ENB_RequestedParameters_r13_SkipFallbackCombRequested_r13 = null,
+    skip_fallback_comb_requested_r13: ?RF_Parameters_v1310_ENB_RequestedParameters_r13.SkipFallbackCombRequested_r13Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const RF_Parameters_v1310_ENB_RequestedParameters_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters_v1310_ENB_Request
     if (v.reduced_int_non_cont_comb_requested_r13 != null) {
         b.setPath("RF_Parameters_v1310_ENB_RequestedParameters_r13.reducedIntNonContCombRequested-r13");
         if (v.reduced_int_non_cont_comb_requested_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1902: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1902, 1);
         }
@@ -66,21 +71,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters_v1310_ENB_Request
     if (v.requested_c_cs_dl_r13 != null) {
         b.setPath("RF_Parameters_v1310_ENB_RequestedParameters_r13.requestedCCsDL-r13");
         if (v.requested_c_cs_dl_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 2, 32);
+            try b.encodeConstrainedInt(val.*, 2, 32);
         }
     }
     if (v.requested_c_cs_ul_r13 != null) {
         b.setPath("RF_Parameters_v1310_ENB_RequestedParameters_r13.requestedCCsUL-r13");
         if (v.requested_c_cs_ul_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 2, 32);
+            try b.encodeConstrainedInt(val.*, 2, 32);
         }
     }
     if (v.skip_fallback_comb_requested_r13 != null) {
         b.setPath("RF_Parameters_v1310_ENB_RequestedParameters_r13.skipFallbackCombRequested-r13");
         if (v.skip_fallback_comb_requested_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1903: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1903, 1);
         }
@@ -126,5 +128,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RF_Parameters_v1310_ENB_Req
 
 pub fn validateImpl(v: *const RF_Parameters_v1310_ENB_RequestedParameters_r13) runtime.Error!void {
     _ = v;
-    return;
 }

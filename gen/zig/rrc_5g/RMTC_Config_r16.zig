@@ -5,23 +5,22 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RMTC_Config_r16_Rmtc_Periodicity_r16 = enum(i64) { ms40 = 0, ms80 = 1, ms160 = 2, ms320 = 3, ms640 = 4, };
-pub const RMTC_Config_r16_MeasDurationSymbols_r16 = enum(i64) { sym1 = 0, sym14or12 = 1, sym28or24 = 2, sym42or36 = 3, sym70or60 = 4, };
-pub const RMTC_Config_r16_Ref_SCS_CP_r16 = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60_ncp = 2, k_hz60_ecp = 3, };
-pub const RMTC_Config_r16_Rmtc_Bandwidth_r17 = enum(i64) { mhz100 = 0, mhz400 = 1, mhz800 = 2, mhz1600 = 3, mhz2000 = 4, };
-pub const RMTC_Config_r16_MeasDurationSymbols_v1700 = enum(i64) { sym140 = 0, sym560 = 1, sym1120 = 2, };
-pub const RMTC_Config_r16_Ref_SCS_CP_v1700 = enum(i64) { k_hz120 = 0, k_hz480 = 1, k_hz960 = 2, };
-
 // RMTC_Config_r16 is a SEQUENCE type
 pub const RMTC_Config_r16 = struct {
-    rmtc_periodicity_r16: RMTC_Config_r16_Rmtc_Periodicity_r16 = @as(RMTC_Config_r16_Rmtc_Periodicity_r16, .ms40),
+    pub const Rmtc_Periodicity_r16Enum = enum(i64) { ms40 = 0, ms80 = 1, ms160 = 2, ms320 = 3, ms640 = 4, };
+    pub const MeasDurationSymbols_r16Enum = enum(i64) { sym1 = 0, sym14or12 = 1, sym28or24 = 2, sym42or36 = 3, sym70or60 = 4, };
+    pub const Ref_SCS_CP_r16Enum = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60_ncp = 2, k_hz60_ecp = 3, };
+    pub const Rmtc_Bandwidth_r17Enum = enum(i64) { mhz100 = 0, mhz400 = 1, mhz800 = 2, mhz1600 = 3, mhz2000 = 4, };
+    pub const MeasDurationSymbols_v1700Enum = enum(i64) { sym140 = 0, sym560 = 1, sym1120 = 2, };
+    pub const Ref_SCS_CP_v1700Enum = enum(i64) { k_hz120 = 0, k_hz480 = 1, k_hz960 = 2, };
+    rmtc_periodicity_r16: RMTC_Config_r16.Rmtc_Periodicity_r16Enum = .ms40,
     rmtc_subframe_offset_r16: ?i64 = null,
-    meas_duration_symbols_r16: RMTC_Config_r16_MeasDurationSymbols_r16 = @as(RMTC_Config_r16_MeasDurationSymbols_r16, .sym1),
+    meas_duration_symbols_r16: RMTC_Config_r16.MeasDurationSymbols_r16Enum = .sym1,
     rmtc_frequency_r16: root.ARFCN_ValueNR = 0,
-    ref_scs_cp_r16: RMTC_Config_r16_Ref_SCS_CP_r16 = @as(RMTC_Config_r16_Ref_SCS_CP_r16, .k_hz15),
-    rmtc_bandwidth_r17: ?RMTC_Config_r16_Rmtc_Bandwidth_r17 = null,
-    meas_duration_symbols_v1700: ?RMTC_Config_r16_MeasDurationSymbols_v1700 = null,
-    ref_scs_cp_v1700: ?RMTC_Config_r16_Ref_SCS_CP_v1700 = null,
+    ref_scs_cp_r16: RMTC_Config_r16.Ref_SCS_CP_r16Enum = .k_hz15,
+    rmtc_bandwidth_r17: ?RMTC_Config_r16.Rmtc_Bandwidth_r17Enum = null,
+    meas_duration_symbols_v1700: ?RMTC_Config_r16.MeasDurationSymbols_v1700Enum = null,
+    ref_scs_cp_v1700: ?RMTC_Config_r16.Ref_SCS_CP_v1700Enum = null,
     tci_state_info_r17: ?root.RMTC_Config_r16_Tci_StateInfo_r17 = null,
     ref_bwp_id_r17: ?root.BWP_Id = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -53,10 +52,18 @@ pub const RMTC_Config_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -78,8 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RMTC_Config_r16) runtime.Error!
     if (v.rmtc_subframe_offset_r16 != null) {
         b.setPath("RMTC_Config_r16.rmtc-SubframeOffset-r16");
         if (v.rmtc_subframe_offset_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 639);
+            try b.encodeConstrainedInt(val.*, 0, 639);
         }
     }
     b.setPath("RMTC_Config_r16.measDurationSymbols-r16");
@@ -94,7 +100,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RMTC_Config_r16) runtime.Error!
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -102,8 +110,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RMTC_Config_r16) runtime.Error!
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -119,7 +125,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RMTC_Config_r16) runtime.Error!
             if (v.rmtc_bandwidth_r17 != null) {
                 group_payload_0.setPath("RMTC_Config_r16.rmtc-Bandwidth-r17");
                 if (v.rmtc_bandwidth_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_336: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_336, 5);
                 }
@@ -127,7 +132,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RMTC_Config_r16) runtime.Error!
             if (v.meas_duration_symbols_v1700 != null) {
                 group_payload_0.setPath("RMTC_Config_r16.measDurationSymbols-v1700");
                 if (v.meas_duration_symbols_v1700) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_337: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_337, 3);
                 }
@@ -135,7 +139,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RMTC_Config_r16) runtime.Error!
             if (v.ref_scs_cp_v1700 != null) {
                 group_payload_0.setPath("RMTC_Config_r16.ref-SCS-CP-v1700");
                 if (v.ref_scs_cp_v1700) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_338: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_338, 3);
                 }
@@ -143,7 +146,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RMTC_Config_r16) runtime.Error!
             if (v.tci_state_info_r17 != null) {
                 group_payload_0.setPath("RMTC_Config_r16.tci-StateInfo-r17");
                 if (v.tci_state_info_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RMTC_Config_r16_Tci_StateInfo_r17(group_payload_0, &val.*);
                 }
             }
@@ -164,7 +166,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RMTC_Config_r16) runtime.Error!
             if (v.ref_bwp_id_r17 != null) {
                 group_payload_1.setPath("RMTC_Config_r16.ref-BWPId-r17");
                 if (v.ref_bwp_id_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BWP_Id(group_payload_1, &val.*);
                 }
             }
@@ -222,7 +223,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RMTC_Config_r16 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -284,5 +285,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RMTC_Config_r16 {
 
 pub fn validateImpl(v: *const RMTC_Config_r16) runtime.Error!void {
     _ = v;
-    return;
 }

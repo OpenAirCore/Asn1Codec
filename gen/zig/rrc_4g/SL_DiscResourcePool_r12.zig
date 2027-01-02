@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_DiscResourcePool_r12_DiscPeriod_r12 = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, rf512 = 4, rf1024 = 5, rf16_v1310 = 6, spare = 7, };
-
 // SL_DiscResourcePool_r12 is a SEQUENCE type
 pub const SL_DiscResourcePool_r12 = struct {
+    pub const DiscPeriod_r12Enum = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, rf512 = 4, rf1024 = 5, rf16_v1310 = 6, spare = 7, };
     cp_len_r12: root.SL_CP_Len_r12 = @as(root.SL_CP_Len_r12, .normal),
-    disc_period_r12: SL_DiscResourcePool_r12_DiscPeriod_r12 = @as(SL_DiscResourcePool_r12_DiscPeriod_r12, .rf32),
+    disc_period_r12: SL_DiscResourcePool_r12.DiscPeriod_r12Enum = .rf32,
     num_retx_r12: i64 = 0,
     num_repetition_r12: i64 = 0,
     tf_resource_config_r12: root.SL_TF_ResourceConfig_r12 = .{},
@@ -49,10 +48,18 @@ pub const SL_DiscResourcePool_r12 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -74,22 +81,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscResourcePool_r12) runtim
     const _enum_int_1286: i64 = @intFromEnum(v.disc_period_r12);
     try b.encodeEnumerated(_enum_int_1286, 8);
     b.setPath("SL_DiscResourcePool_r12.numRetx-r12");
-    try b.encodeConstrainedInt(@as(i64, v.num_retx_r12), 0, 3);
+    try b.encodeConstrainedInt(v.num_retx_r12, 0, 3);
     b.setPath("SL_DiscResourcePool_r12.numRepetition-r12");
-    try b.encodeConstrainedInt(@as(i64, v.num_repetition_r12), 1, 50);
+    try b.encodeConstrainedInt(v.num_repetition_r12, 1, 50);
     b.setPath("SL_DiscResourcePool_r12.tf-ResourceConfig-r12");
     try internal.encode_SL_TF_ResourceConfig_r12(b, &v.tf_resource_config_r12);
     if (v.tx_parameters_r12 != null) {
         b.setPath("SL_DiscResourcePool_r12.txParameters-r12");
         if (v.tx_parameters_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_DiscResourcePool_r12_TxParameters_r12(b, &val.*);
         }
     }
     if (v.rx_parameters_r12 != null) {
         b.setPath("SL_DiscResourcePool_r12.rxParameters-r12");
         if (v.rx_parameters_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_DiscResourcePool_r12_RxParameters_r12(b, &val.*);
         }
     }
@@ -97,7 +102,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscResourcePool_r12) runtim
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -105,8 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscResourcePool_r12) runtim
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -121,21 +126,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscResourcePool_r12) runtim
             if (v.disc_period_v1310 != null) {
                 group_payload_0.setPath("SL_DiscResourcePool_r12.discPeriod-v1310");
                 if (v.disc_period_v1310) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SL_DiscResourcePool_r12_DiscPeriod_v1310(group_payload_0, &val.*);
                 }
             }
             if (v.rx_params_add_neigh_freq_r13 != null) {
                 group_payload_0.setPath("SL_DiscResourcePool_r12.rxParamsAddNeighFreq-r13");
                 if (v.rx_params_add_neigh_freq_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SL_DiscResourcePool_r12_RxParamsAddNeighFreq_r13(group_payload_0, &val.*);
                 }
             }
             if (v.tx_params_add_neigh_freq_r13 != null) {
                 group_payload_0.setPath("SL_DiscResourcePool_r12.txParamsAddNeighFreq-r13");
                 if (v.tx_params_add_neigh_freq_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SL_DiscResourcePool_r12_TxParamsAddNeighFreq_r13(group_payload_0, &val.*);
                 }
             }
@@ -156,7 +158,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscResourcePool_r12) runtim
             if (v.tx_params_add_neigh_freq_v1370 != null) {
                 group_payload_1.setPath("SL_DiscResourcePool_r12.txParamsAddNeighFreq-v1370");
                 if (v.tx_params_add_neigh_freq_v1370) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SL_DiscResourcePool_r12_TxParamsAddNeighFreq_v1370(group_payload_1, &val.*);
                 }
             }
@@ -222,7 +223,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DiscResourcePool_r12 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -277,5 +278,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DiscResourcePool_r12 {
 
 pub fn validateImpl(v: *const SL_DiscResourcePool_r12) runtime.Error!void {
     _ = v;
-    return;
 }

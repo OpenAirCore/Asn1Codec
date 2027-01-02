@@ -3,27 +3,25 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup_MaxNumber_SubframePDSCH_Repetitions_r15 = enum(i64) { n4 = 0, n6 = 1, };
-pub const PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup_MaxNumber_SlotSubslotPDSCH_Repetitions_r15 = enum(i64) { n4 = 0, n6 = 1, };
-pub const PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup_Rv_SubframePDSCH_Repetitions_r15 = enum(i64) { dlrvseq1 = 0, dlrvseq2 = 1, };
-pub const PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup_Rv_SlotsublotPDSCH_Repetitions_r15 = enum(i64) { dlrvseq1 = 0, dlrvseq2 = 1, };
-pub const PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup_Mcs_restrictionSubframePDSCH_Repetitions_r15 = enum(i64) { n0 = 0, n1 = 1, };
-pub const PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup_Mcs_restrictionSlotSubslotPDSCH_Repetitions_r15 = enum(i64) { n0 = 0, n1 = 1, };
 
 // PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup is a SEQUENCE type
 pub const PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup = struct {
+    pub const MaxNumber_SubframePDSCH_Repetitions_r15Enum = enum(i64) { n4 = 0, n6 = 1, };
+    pub const MaxNumber_SlotSubslotPDSCH_Repetitions_r15Enum = enum(i64) { n4 = 0, n6 = 1, };
+    pub const Rv_SubframePDSCH_Repetitions_r15Enum = enum(i64) { dlrvseq1 = 0, dlrvseq2 = 1, };
+    pub const Rv_SlotsublotPDSCH_Repetitions_r15Enum = enum(i64) { dlrvseq1 = 0, dlrvseq2 = 1, };
+    pub const Mcs_restrictionSubframePDSCH_Repetitions_r15Enum = enum(i64) { n0 = 0, n1 = 1, };
+    pub const Mcs_restrictionSlotSubslotPDSCH_Repetitions_r15Enum = enum(i64) { n0 = 0, n1 = 1, };
     blind_subframe_pdsch_repetitions_r15: bool = false,
     blind_slot_subslot_pdsch_repetitions_r15: bool = false,
-    max_number_subframe_pdsch_repetitions_r15: ?PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup_MaxNumber_SubframePDSCH_Repetitions_r15 = null,
-    max_number_slot_subslot_pdsch_repetitions_r15: ?PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup_MaxNumber_SlotSubslotPDSCH_Repetitions_r15 = null,
-    rv_subframe_pdsch_repetitions_r15: ?PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup_Rv_SubframePDSCH_Repetitions_r15 = null,
-    rv_slotsublot_pdsch_repetitions_r15: ?PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup_Rv_SlotsublotPDSCH_Repetitions_r15 = null,
+    max_number_subframe_pdsch_repetitions_r15: ?PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.MaxNumber_SubframePDSCH_Repetitions_r15Enum = null,
+    max_number_slot_subslot_pdsch_repetitions_r15: ?PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.MaxNumber_SlotSubslotPDSCH_Repetitions_r15Enum = null,
+    rv_subframe_pdsch_repetitions_r15: ?PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.Rv_SubframePDSCH_Repetitions_r15Enum = null,
+    rv_slotsublot_pdsch_repetitions_r15: ?PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.Rv_SlotsublotPDSCH_Repetitions_r15Enum = null,
     number_of_processes_subframe_pdsch_repetitions_r15: ?i64 = null,
     number_of_processes_slot_subslot_pdsch_repetitions_r15: ?i64 = null,
-    mcs_restriction_subframe_pdsch_repetitions_r15: ?PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup_Mcs_restrictionSubframePDSCH_Repetitions_r15 = null,
-    mcs_restriction_slot_subslot_pdsch_repetitions_r15: ?PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup_Mcs_restrictionSlotSubslotPDSCH_Repetitions_r15 = null,
+    mcs_restriction_subframe_pdsch_repetitions_r15: ?PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.Mcs_restrictionSubframePDSCH_Repetitions_r15Enum = null,
+    mcs_restriction_slot_subslot_pdsch_repetitions_r15: ?PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.Mcs_restrictionSlotSubslotPDSCH_Repetitions_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -50,10 +48,18 @@ pub const PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setu
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -76,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
     if (v.max_number_subframe_pdsch_repetitions_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.maxNumber-SubframePDSCH-Repetitions-r15");
         if (v.max_number_subframe_pdsch_repetitions_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_2068: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2068, 2);
         }
@@ -84,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
     if (v.max_number_slot_subslot_pdsch_repetitions_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.maxNumber-SlotSubslotPDSCH-Repetitions-r15");
         if (v.max_number_slot_subslot_pdsch_repetitions_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_2069: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2069, 2);
         }
@@ -92,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
     if (v.rv_subframe_pdsch_repetitions_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.rv-SubframePDSCH-Repetitions-r15");
         if (v.rv_subframe_pdsch_repetitions_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_2070: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2070, 2);
         }
@@ -100,7 +103,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
     if (v.rv_slotsublot_pdsch_repetitions_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.rv-SlotsublotPDSCH-Repetitions-r15");
         if (v.rv_slotsublot_pdsch_repetitions_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_2071: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2071, 2);
         }
@@ -108,21 +110,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
     if (v.number_of_processes_subframe_pdsch_repetitions_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.numberOfProcesses-SubframePDSCH-Repetitions-r15");
         if (v.number_of_processes_subframe_pdsch_repetitions_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 16);
+            try b.encodeConstrainedInt(val.*, 1, 16);
         }
     }
     if (v.number_of_processes_slot_subslot_pdsch_repetitions_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.numberOfProcesses-SlotSubslotPDSCH-Repetitions-r15");
         if (v.number_of_processes_slot_subslot_pdsch_repetitions_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 16);
+            try b.encodeConstrainedInt(val.*, 1, 16);
         }
     }
     if (v.mcs_restriction_subframe_pdsch_repetitions_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.mcs-restrictionSubframePDSCH-Repetitions-r15");
         if (v.mcs_restriction_subframe_pdsch_repetitions_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_2072: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2072, 2);
         }
@@ -130,7 +129,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
     if (v.mcs_restriction_slot_subslot_pdsch_repetitions_r15 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup.mcs-restrictionSlotSubslotPDSCH-Repetitions-r15");
         if (v.mcs_restriction_slot_subslot_pdsch_repetitions_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_2073: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2073, 2);
         }
@@ -208,5 +206,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
 
 pub fn validateImpl(v: *const PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

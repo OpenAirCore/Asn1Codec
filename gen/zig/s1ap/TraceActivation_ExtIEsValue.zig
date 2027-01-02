@@ -10,7 +10,7 @@ pub const TraceActivation_ExtIEsValue = union(enum) {
     none: void,
     mdt_configuration: *root.MDT_Configuration,
     ue_app_layer_meas_config: *root.UEAppLayerMeasConfig,
-    mdt_configuration_nr: *root.MDT_ConfigurationNR,
+    mdt_configuration_nr: root.MDT_ConfigurationNR,
     uri_address: *root.URI_Address,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +38,18 @@ pub const TraceActivation_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +74,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TraceActivation_ExtIEsValue) ru
             try internal.encode_UEAppLayerMeasConfig(b, payload);
         },
         .mdt_configuration_nr => |payload| {
-            try internal.encode_MDT_ConfigurationNR(b, payload);
+            try internal.encode_MDT_ConfigurationNR(b, &payload);
         },
         .uri_address => |payload| {
             try internal.encode_URI_Address(b, payload);
@@ -81,35 +89,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TraceActivation_ExtIEsValue
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MDT_Configuration = undefined;
-            val_tmp = try internal.decode_MDT_Configuration(b);
             const ptr = try b.create(root.MDT_Configuration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MDT_Configuration(b);
             return .{ .mdt_configuration = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEAppLayerMeasConfig = undefined;
-            val_tmp = try internal.decode_UEAppLayerMeasConfig(b);
             const ptr = try b.create(root.UEAppLayerMeasConfig);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEAppLayerMeasConfig(b);
             return .{ .ue_app_layer_meas_config = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MDT_ConfigurationNR = undefined;
-            val_tmp = try internal.decode_MDT_ConfigurationNR(b);
-            const ptr = try b.create(root.MDT_ConfigurationNR);
-            ptr.* = val_tmp;
-            return .{ .mdt_configuration_nr = ptr };
+            return .{ .mdt_configuration_nr = try internal.decode_MDT_ConfigurationNR(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.URI_Address = undefined;
-            val_tmp = try internal.decode_URI_Address(b);
             const ptr = try b.create(root.URI_Address);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_URI_Address(b);
             return .{ .uri_address = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

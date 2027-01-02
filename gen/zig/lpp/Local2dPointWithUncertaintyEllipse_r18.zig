@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const Local2dPointWithUncertaintyEllipse_r18_CartesianCoordinatesUnits_r18 = enum(i64) { mm = 0, cm = 1, dm = 2, m = 3, _, };
-
 // Local2dPointWithUncertaintyEllipse_r18 is a SEQUENCE type
 pub const Local2dPointWithUncertaintyEllipse_r18 = struct {
+    pub const CartesianCoordinatesUnits_r18Enum = enum(i64) { mm = 0, cm = 1, dm = 2, m = 3, _, };
     local_origin_r18: root.ReferencePoint_r16 = .{},
-    cartesian_coordinates_units_r18: Local2dPointWithUncertaintyEllipse_r18_CartesianCoordinatesUnits_r18 = @as(Local2dPointWithUncertaintyEllipse_r18_CartesianCoordinatesUnits_r18, .mm),
+    cartesian_coordinates_units_r18: Local2dPointWithUncertaintyEllipse_r18.CartesianCoordinatesUnits_r18Enum = .mm,
     x_value_r18: root.X_Value_r18 = .{},
     y_value_r18: root.Y_Value_r18 = .{},
     uncertainty_semi_major_r18: i64 = 0,
@@ -43,10 +42,18 @@ pub const Local2dPointWithUncertaintyEllipse_r18 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,13 +77,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Local2dPointWithUncertaintyElli
     b.setPath("Local2dPointWithUncertaintyEllipse_r18.y-value-r18");
     try internal.encode_Y_Value_r18(b, &v.y_value_r18);
     b.setPath("Local2dPointWithUncertaintyEllipse_r18.uncertaintySemiMajor-r18");
-    try b.encodeConstrainedInt(@as(i64, v.uncertainty_semi_major_r18), 0, 127);
+    try b.encodeConstrainedInt(v.uncertainty_semi_major_r18, 0, 127);
     b.setPath("Local2dPointWithUncertaintyEllipse_r18.uncertaintySemiMinor-r18");
-    try b.encodeConstrainedInt(@as(i64, v.uncertainty_semi_minor_r18), 0, 127);
+    try b.encodeConstrainedInt(v.uncertainty_semi_minor_r18, 0, 127);
     b.setPath("Local2dPointWithUncertaintyEllipse_r18.orientationMajorAxis-r18");
-    try b.encodeConstrainedInt(@as(i64, v.orientation_major_axis_r18), 0, 179);
+    try b.encodeConstrainedInt(v.orientation_major_axis_r18, 0, 179);
     b.setPath("Local2dPointWithUncertaintyEllipse_r18.confidence-r18");
-    try b.encodeConstrainedInt(@as(i64, v.confidence_r18), 0, 100);
+    try b.encodeConstrainedInt(v.confidence_r18, 0, 100);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Local2dPointWithUncertaintyEllipse_r18 {
@@ -113,5 +120,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Local2dPointWithUncertainty
 
 pub fn validateImpl(v: *const Local2dPointWithUncertaintyEllipse_r18) runtime.Error!void {
     _ = v;
-    return;
 }

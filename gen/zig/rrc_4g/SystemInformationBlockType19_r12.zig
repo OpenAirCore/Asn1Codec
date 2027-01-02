@@ -42,10 +42,18 @@ pub const SystemInformationBlockType19_r12 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,21 +72,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType19_r1
     if (v.disc_config_r12 != null) {
         b.setPath("SystemInformationBlockType19_r12.discConfig-r12");
         if (v.disc_config_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_SystemInformationBlockType19_r12_DiscConfig_r12(b, &val.*);
         }
     }
     if (v.disc_inter_freq_list_r12 != null) {
         b.setPath("SystemInformationBlockType19_r12.discInterFreqList-r12");
         if (v.disc_inter_freq_list_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CarrierFreqInfoList_r12(b, &val.*);
         }
     }
     if (v.late_non_critical_extension != null) {
         b.setPath("SystemInformationBlockType19_r12.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -86,7 +91,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType19_r1
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -94,8 +101,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType19_r1
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -110,21 +115,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType19_r1
             if (v.disc_config_v1310 != null) {
                 group_payload_0.setPath("SystemInformationBlockType19_r12.discConfig-v1310");
                 if (v.disc_config_v1310) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SystemInformationBlockType19_r12_DiscConfig_v1310(group_payload_0, &val.*);
                 }
             }
             if (v.disc_config_relay_r13 != null) {
                 group_payload_0.setPath("SystemInformationBlockType19_r12.discConfigRelay-r13");
                 if (v.disc_config_relay_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SystemInformationBlockType19_r12_DiscConfigRelay_r13(group_payload_0, &val.*);
                 }
             }
             if (v.disc_config_ps_13 != null) {
                 group_payload_0.setPath("SystemInformationBlockType19_r12.discConfigPS-13");
                 if (v.disc_config_ps_13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SystemInformationBlockType19_r12_DiscConfigPS_13(group_payload_0, &val.*);
                 }
             }
@@ -186,7 +188,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -232,5 +234,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType19_r12) runtime.Error!void {
     _ = v;
-    return;
 }

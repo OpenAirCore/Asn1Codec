@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const HighSpeedEnhParameters_r14_MeasurementEnhancements_r14 = enum(i64) { supported = 0, };
-pub const HighSpeedEnhParameters_r14_DemodulationEnhancements_r14 = enum(i64) { supported = 0, };
-pub const HighSpeedEnhParameters_r14_Prach_Enhancements_r14 = enum(i64) { supported = 0, };
 
 // HighSpeedEnhParameters_r14 is a SEQUENCE type
 pub const HighSpeedEnhParameters_r14 = struct {
-    measurement_enhancements_r14: ?HighSpeedEnhParameters_r14_MeasurementEnhancements_r14 = null,
-    demodulation_enhancements_r14: ?HighSpeedEnhParameters_r14_DemodulationEnhancements_r14 = null,
-    prach_enhancements_r14: ?HighSpeedEnhParameters_r14_Prach_Enhancements_r14 = null,
+    pub const MeasurementEnhancements_r14Enum = enum(i64) { supported = 0, };
+    pub const DemodulationEnhancements_r14Enum = enum(i64) { supported = 0, };
+    pub const Prach_Enhancements_r14Enum = enum(i64) { supported = 0, };
+    measurement_enhancements_r14: ?HighSpeedEnhParameters_r14.MeasurementEnhancements_r14Enum = null,
+    demodulation_enhancements_r14: ?HighSpeedEnhParameters_r14.DemodulationEnhancements_r14Enum = null,
+    prach_enhancements_r14: ?HighSpeedEnhParameters_r14.Prach_Enhancements_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const HighSpeedEnhParameters_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HighSpeedEnhParameters_r14) run
     if (v.measurement_enhancements_r14 != null) {
         b.setPath("HighSpeedEnhParameters_r14.measurementEnhancements-r14");
         if (v.measurement_enhancements_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1227: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1227, 1);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HighSpeedEnhParameters_r14) run
     if (v.demodulation_enhancements_r14 != null) {
         b.setPath("HighSpeedEnhParameters_r14.demodulationEnhancements-r14");
         if (v.demodulation_enhancements_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1228: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1228, 1);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HighSpeedEnhParameters_r14) run
     if (v.prach_enhancements_r14 != null) {
         b.setPath("HighSpeedEnhParameters_r14.prach-Enhancements-r14");
         if (v.prach_enhancements_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1229: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1229, 1);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HighSpeedEnhParameters_r14 
 
 pub fn validateImpl(v: *const HighSpeedEnhParameters_r14) runtime.Error!void {
     _ = v;
-    return;
 }

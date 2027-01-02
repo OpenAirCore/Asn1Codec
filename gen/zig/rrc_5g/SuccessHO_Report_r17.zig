@@ -45,10 +45,18 @@ pub const SuccessHO_Report_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,49 +80,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessHO_Report_r17) runtime.E
     if (v.meas_result_neigh_cells_r17 != null) {
         b.setPath("SuccessHO_Report_r17.measResultNeighCells-r17");
         if (v.meas_result_neigh_cells_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SuccessHO_Report_r17_MeasResultNeighCells_r17(b, &val.*);
         }
     }
     if (v.location_info_r17 != null) {
         b.setPath("SuccessHO_Report_r17.locationInfo-r17");
         if (v.location_info_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_LocationInfo_r16(b, &val.*);
         }
     }
     if (v.time_since_cho_reconfig_r17 != null) {
         b.setPath("SuccessHO_Report_r17.timeSinceCHO-Reconfig-r17");
         if (v.time_since_cho_reconfig_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_TimeSinceCHO_Reconfig_r17(b, &val.*);
         }
     }
     if (v.shr_cause_r17 != null) {
         b.setPath("SuccessHO_Report_r17.shr-Cause-r17");
         if (v.shr_cause_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SHR_Cause_r17(b, &val.*);
         }
     }
     if (v.ra_information_common_r17 != null) {
         b.setPath("SuccessHO_Report_r17.ra-InformationCommon-r17");
         if (v.ra_information_common_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_RA_InformationCommon_r16(b, &val.*);
         }
     }
     if (v.up_interruption_time_at_ho_r17 != null) {
         b.setPath("SuccessHO_Report_r17.upInterruptionTimeAtHO-r17");
         if (v.up_interruption_time_at_ho_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_UPInterruptionTimeAtHO_r17(b, &val.*);
         }
     }
     if (v.c_rnti_r17 != null) {
         b.setPath("SuccessHO_Report_r17.c-RNTI-r17");
         if (v.c_rnti_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_RNTI_Value(b, &val.*);
         }
     }
@@ -126,12 +127,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessHO_Report_r17) runtime.E
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -213,7 +209,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuccessHO_Report_r17 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -223,7 +219,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuccessHO_Report_r17 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -235,5 +230,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuccessHO_Report_r17 {
 
 pub fn validateImpl(v: *const SuccessHO_Report_r17) runtime.Error!void {
     _ = v;
-    return;
 }

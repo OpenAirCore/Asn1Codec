@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // UEPagingCapability_ExtIEsValue is a CHOICE type for UEPagingCapability_ExtIEs values
 pub const UEPagingCapability_ExtIEsValue = union(enum) {
     none: void,
-    red_cap_indication: *root.RedCapIndication,
-    paging_adaptation_indication: *root.PagingAdaptationIndication,
+    red_cap_indication: root.RedCapIndication,
+    paging_adaptation_indication: root.PagingAdaptationIndication,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const UEPagingCapability_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,10 +64,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEPagingCapability_ExtIEsValue)
     switch (v.*) {
         .none => {},
         .red_cap_indication => |payload| {
-            try internal.encode_RedCapIndication(b, payload);
+            try internal.encode_RedCapIndication(b, &payload);
         },
         .paging_adaptation_indication => |payload| {
-            try internal.encode_PagingAdaptationIndication(b, payload);
+            try internal.encode_PagingAdaptationIndication(b, &payload);
         },
     }
 }
@@ -71,20 +79,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEPagingCapability_ExtIEsVa
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RedCapIndication = undefined;
-            val_tmp = try internal.decode_RedCapIndication(b);
-            const ptr = try b.create(root.RedCapIndication);
-            ptr.* = val_tmp;
-            return .{ .red_cap_indication = ptr };
+            return .{ .red_cap_indication = try internal.decode_RedCapIndication(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PagingAdaptationIndication = undefined;
-            val_tmp = try internal.decode_PagingAdaptationIndication(b);
-            const ptr = try b.create(root.PagingAdaptationIndication);
-            ptr.* = val_tmp;
-            return .{ .paging_adaptation_indication = ptr };
+            return .{ .paging_adaptation_indication = try internal.decode_PagingAdaptationIndication(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

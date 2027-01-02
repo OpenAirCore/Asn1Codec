@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SNPN_AccessInfo_r17_ExtCH_Supported_r17 = enum(i64) { true = 0, };
-pub const SNPN_AccessInfo_r17_ExtCH_WithoutConfigAllowed_r17 = enum(i64) { true = 0, };
-pub const SNPN_AccessInfo_r17_OnboardingEnabled_r17 = enum(i64) { true = 0, };
-pub const SNPN_AccessInfo_r17_ImsEmergencySupportForSNPN_r17 = enum(i64) { true = 0, };
 
 // SNPN_AccessInfo_r17 is a SEQUENCE type
 pub const SNPN_AccessInfo_r17 = struct {
-    ext_ch_supported_r17: ?SNPN_AccessInfo_r17_ExtCH_Supported_r17 = null,
-    ext_ch_without_config_allowed_r17: ?SNPN_AccessInfo_r17_ExtCH_WithoutConfigAllowed_r17 = null,
-    onboarding_enabled_r17: ?SNPN_AccessInfo_r17_OnboardingEnabled_r17 = null,
-    ims_emergency_support_for_snpn_r17: ?SNPN_AccessInfo_r17_ImsEmergencySupportForSNPN_r17 = null,
+    pub const ExtCH_Supported_r17Enum = enum(i64) { true = 0, };
+    pub const ExtCH_WithoutConfigAllowed_r17Enum = enum(i64) { true = 0, };
+    pub const OnboardingEnabled_r17Enum = enum(i64) { true = 0, };
+    pub const ImsEmergencySupportForSNPN_r17Enum = enum(i64) { true = 0, };
+    ext_ch_supported_r17: ?SNPN_AccessInfo_r17.ExtCH_Supported_r17Enum = null,
+    ext_ch_without_config_allowed_r17: ?SNPN_AccessInfo_r17.ExtCH_WithoutConfigAllowed_r17Enum = null,
+    onboarding_enabled_r17: ?SNPN_AccessInfo_r17.OnboardingEnabled_r17Enum = null,
+    ims_emergency_support_for_snpn_r17: ?SNPN_AccessInfo_r17.ImsEmergencySupportForSNPN_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const SNPN_AccessInfo_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNPN_AccessInfo_r17) runtime.Er
     if (v.ext_ch_supported_r17 != null) {
         b.setPath("SNPN_AccessInfo_r17.extCH-Supported-r17");
         if (v.ext_ch_supported_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_182: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_182, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNPN_AccessInfo_r17) runtime.Er
     if (v.ext_ch_without_config_allowed_r17 != null) {
         b.setPath("SNPN_AccessInfo_r17.extCH-WithoutConfigAllowed-r17");
         if (v.ext_ch_without_config_allowed_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_183: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_183, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNPN_AccessInfo_r17) runtime.Er
     if (v.onboarding_enabled_r17 != null) {
         b.setPath("SNPN_AccessInfo_r17.onboardingEnabled-r17");
         if (v.onboarding_enabled_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_184: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_184, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNPN_AccessInfo_r17) runtime.Er
     if (v.ims_emergency_support_for_snpn_r17 != null) {
         b.setPath("SNPN_AccessInfo_r17.imsEmergencySupportForSNPN-r17");
         if (v.ims_emergency_support_for_snpn_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_185: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_185, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNPN_AccessInfo_r17 {
 
 pub fn validateImpl(v: *const SNPN_AccessInfo_r17) runtime.Error!void {
     _ = v;
-    return;
 }

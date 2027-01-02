@@ -8,12 +8,12 @@ const internal = @import("_internal.zig");
 // DLDataNotificationIEsValue is a CHOICE type for DLDataNotificationIEs values
 pub const DLDataNotificationIEsValue = union(enum) {
     none: void,
-    gnb_cu_cp_ue_e1_ap_id: *root.GNB_CU_CP_UE_E1AP_ID,
-    gnb_cu_up_ue_e1_ap_id: *root.GNB_CU_UP_UE_E1AP_ID,
-    ppi: *root.PPI,
-    pdu_session_to_notify_list: *root.PDU_Session_To_Notify_List,
+    gnb_cu_cp_ue_e1_ap_id: root.GNB_CU_CP_UE_E1AP_ID,
+    gnb_cu_up_ue_e1_ap_id: root.GNB_CU_UP_UE_E1AP_ID,
+    ppi: root.PPI,
+    pdu_session_to_notify_list: root.PDU_Session_To_Notify_List,
     mt_sdt_information: *root.MT_SDT_Information,
-    sdt_data_size_threshold_crossed: *root.SDT_data_size_threshold_Crossed,
+    sdt_data_size_threshold_crossed: root.SDT_data_size_threshold_Crossed,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +40,18 @@ pub const DLDataNotificationIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,22 +72,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDataNotificationIEsValue) run
     switch (v.*) {
         .none => {},
         .gnb_cu_cp_ue_e1_ap_id => |payload| {
-            try internal.encode_GNB_CU_CP_UE_E1AP_ID(b, payload);
+            try internal.encode_GNB_CU_CP_UE_E1AP_ID(b, &payload);
         },
         .gnb_cu_up_ue_e1_ap_id => |payload| {
-            try internal.encode_GNB_CU_UP_UE_E1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UP_UE_E1AP_ID(b, &payload);
         },
         .ppi => |payload| {
-            try internal.encode_PPI(b, payload);
+            try internal.encode_PPI(b, &payload);
         },
         .pdu_session_to_notify_list => |payload| {
-            try internal.encode_PDU_Session_To_Notify_List(b, payload);
+            try internal.encode_PDU_Session_To_Notify_List(b, &payload);
         },
         .mt_sdt_information => |payload| {
             try internal.encode_MT_SDT_Information(b, payload);
         },
         .sdt_data_size_threshold_crossed => |payload| {
-            try internal.encode_SDT_data_size_threshold_Crossed(b, payload);
+            try internal.encode_SDT_data_size_threshold_Crossed(b, &payload);
         },
     }
 }
@@ -91,52 +99,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLDataNotificationIEsValue 
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_CP_UE_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_CP_UE_E1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_CP_UE_E1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_cp_ue_e1_ap_id = ptr };
+            return .{ .gnb_cu_cp_ue_e1_ap_id = try internal.decode_GNB_CU_CP_UE_E1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_UP_UE_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UP_UE_E1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_UP_UE_E1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_up_ue_e1_ap_id = ptr };
+            return .{ .gnb_cu_up_ue_e1_ap_id = try internal.decode_GNB_CU_UP_UE_E1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PPI = undefined;
-            val_tmp = try internal.decode_PPI(b);
-            const ptr = try b.create(root.PPI);
-            ptr.* = val_tmp;
-            return .{ .ppi = ptr };
+            return .{ .ppi = try internal.decode_PPI(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDU_Session_To_Notify_List = undefined;
-            val_tmp = try internal.decode_PDU_Session_To_Notify_List(b);
-            const ptr = try b.create(root.PDU_Session_To_Notify_List);
-            ptr.* = val_tmp;
-            return .{ .pdu_session_to_notify_list = ptr };
+            return .{ .pdu_session_to_notify_list = try internal.decode_PDU_Session_To_Notify_List(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MT_SDT_Information = undefined;
-            val_tmp = try internal.decode_MT_SDT_Information(b);
             const ptr = try b.create(root.MT_SDT_Information);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MT_SDT_Information(b);
             return .{ .mt_sdt_information = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SDT_data_size_threshold_Crossed = undefined;
-            val_tmp = try internal.decode_SDT_data_size_threshold_Crossed(b);
-            const ptr = try b.create(root.SDT_data_size_threshold_Crossed);
-            ptr.* = val_tmp;
-            return .{ .sdt_data_size_threshold_crossed = ptr };
+            return .{ .sdt_data_size_threshold_crossed = try internal.decode_SDT_data_size_threshold_Crossed(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MeasConfigMN_GapPurpose = enum(i64) { per_ue = 0, per_fr1 = 1, };
-
 // MeasConfigMN is a SEQUENCE type
 pub const MeasConfigMN = struct {
+    pub const GapPurposeEnum = enum(i64) { per_ue = 0, per_fr1 = 1, };
     measured_frequencies_mn: ?[]root.NR_FreqInfo = null,
     meas_gap_config: ?root.SetupRelease = null,
-    gap_purpose: ?MeasConfigMN_GapPurpose = null,
+    gap_purpose: ?MeasConfigMN.GapPurposeEnum = null,
     meas_gap_config_fr2: ?root.SetupRelease = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -42,10 +41,18 @@ pub const MeasConfigMN = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,21 +69,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasConfigMN) runtime.Error!voi
     if (v.measured_frequencies_mn != null) {
         b.setPath("MeasConfigMN.measuredFrequenciesMN");
         if (v.measured_frequencies_mn) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.NR_FreqInfo, val.*, 1, root.maxMeasFreqsMN, false, internal.encode_NR_FreqInfo);
         }
     }
     if (v.meas_gap_config != null) {
         b.setPath("MeasConfigMN.measGapConfig");
         if (v.meas_gap_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.gap_purpose != null) {
         b.setPath("MeasConfigMN.gapPurpose");
         if (v.gap_purpose) |*val| {
-            runtime.ignore(val);
             const _enum_int_1932: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1932, 2);
         }
@@ -85,7 +89,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasConfigMN) runtime.Error!voi
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -93,8 +99,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasConfigMN) runtime.Error!voi
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -107,7 +111,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasConfigMN) runtime.Error!voi
             if (v.meas_gap_config_fr2 != null) {
                 group_payload_0.setPath("MeasConfigMN.measGapConfigFR2");
                 if (v.meas_gap_config_fr2) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
@@ -167,7 +170,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasConfigMN {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -199,5 +202,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasConfigMN {
 
 pub fn validateImpl(v: *const MeasConfigMN) runtime.Error!void {
     _ = v;
-    return;
 }

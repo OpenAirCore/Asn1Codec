@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType33_r18_NeighValidityDuration_r18 = enum(i64) { s5 = 0, s10 = 1, s15 = 2, s20 = 3, s25 = 4, s30 = 5, s35 = 6, s40 = 7, s45 = 8, s50 = 9, s55 = 10, s60 = 11, s120 = 12, s180 = 13, s240 = 14, s900 = 15, };
-
 // SystemInformationBlockType33_r18 is a SEQUENCE type
 pub const SystemInformationBlockType33_r18 = struct {
+    pub const NeighValidityDuration_r18Enum = enum(i64) { s5 = 0, s10 = 1, s15 = 2, s20 = 3, s25 = 4, s30 = 5, s35 = 6, s40 = 7, s45 = 8, s50 = 9, s55 = 10, s60 = 11, s120 = 12, s180 = 13, s240 = 14, s900 = 15, };
     neigh_satellite_info_list_r18: ?root.NeighSatelliteInfoList_r18 = null,
-    neigh_validity_duration_r18: ?SystemInformationBlockType33_r18_NeighValidityDuration_r18 = null,
+    neigh_validity_duration_r18: ?SystemInformationBlockType33_r18.NeighValidityDuration_r18Enum = null,
     late_non_critical_extension: ?[]u8 = null,
     neigh_satellite_info_list_nr_r19: ?root.NeighSatelliteInfoListNR_r19 = null,
     neigh_satellite_info_list_v1900: ?root.NeighSatelliteInfoList_v1900 = null,
@@ -43,10 +42,18 @@ pub const SystemInformationBlockType33_r18 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,14 +71,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType33_r1
     if (v.neigh_satellite_info_list_r18 != null) {
         b.setPath("SystemInformationBlockType33_r18.neighSatelliteInfoList-r18");
         if (v.neigh_satellite_info_list_r18) |*val| {
-            runtime.ignore(val);
             try internal.encode_NeighSatelliteInfoList_r18(b, &val.*);
         }
     }
     if (v.neigh_validity_duration_r18 != null) {
         b.setPath("SystemInformationBlockType33_r18.neighValidityDuration-r18");
         if (v.neigh_validity_duration_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_284: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_284, 16);
         }
@@ -79,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType33_r1
     if (v.late_non_critical_extension != null) {
         b.setPath("SystemInformationBlockType33_r18.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -87,7 +91,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType33_r1
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -95,8 +101,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType33_r1
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -110,14 +114,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType33_r1
             if (v.neigh_satellite_info_list_nr_r19 != null) {
                 group_payload_0.setPath("SystemInformationBlockType33_r18.neighSatelliteInfoListNR-r19");
                 if (v.neigh_satellite_info_list_nr_r19) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NeighSatelliteInfoListNR_r19(group_payload_0, &val.*);
                 }
             }
             if (v.neigh_satellite_info_list_v1900 != null) {
                 group_payload_0.setPath("SystemInformationBlockType33_r18.neighSatelliteInfoList-v1900");
                 if (v.neigh_satellite_info_list_v1900) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NeighSatelliteInfoList_v1900(group_payload_0, &val.*);
                 }
             }
@@ -178,7 +180,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType3
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -217,5 +219,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType3
 
 pub fn validateImpl(v: *const SystemInformationBlockType33_r18) runtime.Error!void {
     _ = v;
-    return;
 }

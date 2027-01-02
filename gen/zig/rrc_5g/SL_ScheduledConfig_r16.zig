@@ -42,10 +42,18 @@ pub const SL_ScheduledConfig_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,24 +73,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ScheduledConfig_r16) runtime
     if (v.mac_main_config_sl_r16 != null) {
         b.setPath("SL_ScheduledConfig_r16.mac-MainConfigSL-r16");
         if (v.mac_main_config_sl_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_MAC_MainConfigSL_r16(b, &val.*);
         }
     }
     if (v.sl_cs_rnti_r16 != null) {
         b.setPath("SL_ScheduledConfig_r16.sl-CS-RNTI-r16");
         if (v.sl_cs_rnti_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RNTI_Value(b, &val.*);
         }
     }
     if (v.sl_psfch_to_pucch_r16 != null) {
         b.setPath("SL_ScheduledConfig_r16.sl-PSFCH-ToPUCCH-r16");
         if (v.sl_psfch_to_pucch_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 8, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 15);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 15);
                 }
             }.item);
         }
@@ -90,7 +95,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ScheduledConfig_r16) runtime
     if (v.sl_configured_grant_config_list_r16 != null) {
         b.setPath("SL_ScheduledConfig_r16.sl-ConfiguredGrantConfigList-r16");
         if (v.sl_configured_grant_config_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_ConfiguredGrantConfigList_r16(b, &val.*);
         }
     }
@@ -98,7 +102,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ScheduledConfig_r16) runtime
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -106,8 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ScheduledConfig_r16) runtime
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -120,10 +124,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ScheduledConfig_r16) runtime
             if (v.sl_dci_to_sl_trans_r16 != null) {
                 group_payload_0.setPath("SL_ScheduledConfig_r16.sl-DCI-ToSL-Trans-r16");
                 if (v.sl_dci_to_sl_trans_r16) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_0, i64, val.*, 1, 8, false, struct {
                         fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                            try enc.encodeConstrainedInt(@as(i64, item_val.*), 1, 32);
+                            try enc.encodeConstrainedInt(item_val.*, 1, 32);
                         }
                     }.item);
                 }
@@ -173,9 +176,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ScheduledConfig_r16 {
     }
     if (_p_3) {
         b.setPath("SL_ScheduledConfig_r16.sl-PSFCH-ToPUCCH-r16");
-        v.sl_psfch_to_pucch_r16 =  try runtime.decodeList(b, i64, 1, 8, false, struct {
+        v.sl_psfch_to_pucch_r16 = try runtime.decodeList(b, i64, 1, 8, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 15);
+                return dec.decodeConstrainedInt(0, 15);
             }
         }.item);
     } else {
@@ -197,7 +200,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ScheduledConfig_r16 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -214,9 +217,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ScheduledConfig_r16 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SL_ScheduledConfig_r16.sl-DCI-ToSL-Trans-r16");
-                        v.sl_dci_to_sl_trans_r16 =  try runtime.decodeList(payload, i64, 1, 8, false, struct {
+                        v.sl_dci_to_sl_trans_r16 = try runtime.decodeList(payload, i64, 1, 8, false, struct {
                             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                                return try dec.decodeConstrainedInt(1, 32);
+                                return dec.decodeConstrainedInt(1, 32);
                             }
                         }.item);
                     } else {
@@ -233,5 +236,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ScheduledConfig_r16 {
 
 pub fn validateImpl(v: *const SL_ScheduledConfig_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const OLPC_SRS_Pos_r16_Olpc_SRS_PosBasedOnPRS_Serving_r16 = enum(i64) { supported = 0, };
-pub const OLPC_SRS_Pos_r16_Olpc_SRS_PosBasedOnSSB_Neigh_r16 = enum(i64) { supported = 0, };
-pub const OLPC_SRS_Pos_r16_Olpc_SRS_PosBasedOnPRS_Neigh_r16 = enum(i64) { supported = 0, };
-pub const OLPC_SRS_Pos_r16_MaxNumberPathLossEstimatePerServing_r16 = enum(i64) { n1 = 0, n4 = 1, n8 = 2, n16 = 3, };
 
 // OLPC_SRS_Pos_r16 is a SEQUENCE type
 pub const OLPC_SRS_Pos_r16 = struct {
-    olpc_srs_pos_based_on_prs_serving_r16: ?OLPC_SRS_Pos_r16_Olpc_SRS_PosBasedOnPRS_Serving_r16 = null,
-    olpc_srs_pos_based_on_ssb_neigh_r16: ?OLPC_SRS_Pos_r16_Olpc_SRS_PosBasedOnSSB_Neigh_r16 = null,
-    olpc_srs_pos_based_on_prs_neigh_r16: ?OLPC_SRS_Pos_r16_Olpc_SRS_PosBasedOnPRS_Neigh_r16 = null,
-    max_number_path_loss_estimate_per_serving_r16: ?OLPC_SRS_Pos_r16_MaxNumberPathLossEstimatePerServing_r16 = null,
+    pub const Olpc_SRS_PosBasedOnPRS_Serving_r16Enum = enum(i64) { supported = 0, };
+    pub const Olpc_SRS_PosBasedOnSSB_Neigh_r16Enum = enum(i64) { supported = 0, };
+    pub const Olpc_SRS_PosBasedOnPRS_Neigh_r16Enum = enum(i64) { supported = 0, };
+    pub const MaxNumberPathLossEstimatePerServing_r16Enum = enum(i64) { n1 = 0, n4 = 1, n8 = 2, n16 = 3, };
+    olpc_srs_pos_based_on_prs_serving_r16: ?OLPC_SRS_Pos_r16.Olpc_SRS_PosBasedOnPRS_Serving_r16Enum = null,
+    olpc_srs_pos_based_on_ssb_neigh_r16: ?OLPC_SRS_Pos_r16.Olpc_SRS_PosBasedOnSSB_Neigh_r16Enum = null,
+    olpc_srs_pos_based_on_prs_neigh_r16: ?OLPC_SRS_Pos_r16.Olpc_SRS_PosBasedOnPRS_Neigh_r16Enum = null,
+    max_number_path_loss_estimate_per_serving_r16: ?OLPC_SRS_Pos_r16.MaxNumberPathLossEstimatePerServing_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const OLPC_SRS_Pos_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OLPC_SRS_Pos_r16) runtime.Error
     if (v.olpc_srs_pos_based_on_prs_serving_r16 != null) {
         b.setPath("OLPC_SRS_Pos_r16.olpc-SRS-PosBasedOnPRS-Serving-r16");
         if (v.olpc_srs_pos_based_on_prs_serving_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1253: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1253, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OLPC_SRS_Pos_r16) runtime.Error
     if (v.olpc_srs_pos_based_on_ssb_neigh_r16 != null) {
         b.setPath("OLPC_SRS_Pos_r16.olpc-SRS-PosBasedOnSSB-Neigh-r16");
         if (v.olpc_srs_pos_based_on_ssb_neigh_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1254: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1254, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OLPC_SRS_Pos_r16) runtime.Error
     if (v.olpc_srs_pos_based_on_prs_neigh_r16 != null) {
         b.setPath("OLPC_SRS_Pos_r16.olpc-SRS-PosBasedOnPRS-Neigh-r16");
         if (v.olpc_srs_pos_based_on_prs_neigh_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1255: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1255, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OLPC_SRS_Pos_r16) runtime.Error
     if (v.max_number_path_loss_estimate_per_serving_r16 != null) {
         b.setPath("OLPC_SRS_Pos_r16.maxNumberPathLossEstimatePerServing-r16");
         if (v.max_number_path_loss_estimate_per_serving_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1256: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1256, 4);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OLPC_SRS_Pos_r16 {
 
 pub fn validateImpl(v: *const OLPC_SRS_Pos_r16) runtime.Error!void {
     _ = v;
-    return;
 }

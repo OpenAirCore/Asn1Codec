@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RF_Parameters_v1570_Dl_1024QAM_ScalingFactor_r15 = enum(i64) { v1 = 0, v1dot2 = 1, v1dot25 = 2, };
 
 // RF_Parameters_v1570 is a SEQUENCE type
 pub const RF_Parameters_v1570 = struct {
-    dl_1024_qam_scaling_factor_r15: RF_Parameters_v1570_Dl_1024QAM_ScalingFactor_r15 = @as(RF_Parameters_v1570_Dl_1024QAM_ScalingFactor_r15, .v1),
+    pub const Dl_1024QAM_ScalingFactor_r15Enum = enum(i64) { v1 = 0, v1dot2 = 1, v1dot25 = 2, };
+    dl_1024_qam_scaling_factor_r15: RF_Parameters_v1570.Dl_1024QAM_ScalingFactor_r15Enum = .v1,
     dl_1024_qam_total_weighted_layers_r15: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +35,18 @@ pub const RF_Parameters_v1570 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters_v1570) runtime.Er
     const _enum_int_860: i64 = @intFromEnum(v.dl_1024_qam_scaling_factor_r15);
     try b.encodeEnumerated(_enum_int_860, 3);
     b.setPath("RF_Parameters_v1570.dl-1024QAM-TotalWeightedLayers-r15");
-    try b.encodeConstrainedInt(@as(i64, v.dl_1024_qam_total_weighted_layers_r15), 0, 10);
+    try b.encodeConstrainedInt(v.dl_1024_qam_total_weighted_layers_r15, 0, 10);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RF_Parameters_v1570 {
@@ -70,5 +76,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RF_Parameters_v1570 {
 
 pub fn validateImpl(v: *const RF_Parameters_v1570) runtime.Error!void {
     _ = v;
-    return;
 }

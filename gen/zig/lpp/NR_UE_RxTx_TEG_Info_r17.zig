@@ -43,24 +43,22 @@ pub const NR_UE_RxTx_TEG_Info_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NR_UE_RxTx_TEG_Info_r17VariantIndex(v: *const NR_UE_RxTx_TEG_Info_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .case1_r17 => 0,
-        .case2_r17 => 1,
-        .case3_r17 => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_UE_RxTx_TEG_Info_r17) runtime.Error!void {
     b.setPath("NR_UE_RxTx_TEG_Info_r17");
@@ -73,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_UE_RxTx_TEG_Info_r17) runtim
             return;
         },
         .case1_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("NR_UE_RxTx_TEG_Info_r17.case1-r17");
@@ -81,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_UE_RxTx_TEG_Info_r17) runtim
             return;
         },
         .case2_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("NR_UE_RxTx_TEG_Info_r17.case2-r17");
@@ -89,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_UE_RxTx_TEG_Info_r17) runtim
             return;
         },
         .case3_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("NR_UE_RxTx_TEG_Info_r17.case3-r17");
@@ -113,24 +108,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_UE_RxTx_TEG_Info_r17 {
     switch (idx) {
         0 => {
             b.setPath("NR_UE_RxTx_TEG_Info_r17.case1-r17");
-            var _val: root.NR_UE_RxTx_TEG_Info_r17_Case1_r17 = undefined;
-            _val = try internal.decode_NR_UE_RxTx_TEG_Info_r17_Case1_r17(b);
+            const _val = try internal.decode_NR_UE_RxTx_TEG_Info_r17_Case1_r17(b);
             const _ptr = try b.create(root.NR_UE_RxTx_TEG_Info_r17_Case1_r17);
             _ptr.* = _val;
             return .{ .case1_r17 = _ptr };
         },
         1 => {
             b.setPath("NR_UE_RxTx_TEG_Info_r17.case2-r17");
-            var _val: root.NR_UE_RxTx_TEG_Info_r17_Case2_r17 = undefined;
-            _val = try internal.decode_NR_UE_RxTx_TEG_Info_r17_Case2_r17(b);
+            const _val = try internal.decode_NR_UE_RxTx_TEG_Info_r17_Case2_r17(b);
             const _ptr = try b.create(root.NR_UE_RxTx_TEG_Info_r17_Case2_r17);
             _ptr.* = _val;
             return .{ .case2_r17 = _ptr };
         },
         2 => {
             b.setPath("NR_UE_RxTx_TEG_Info_r17.case3-r17");
-            var _val: root.NR_UE_RxTx_TEG_Info_r17_Case3_r17 = undefined;
-            _val = try internal.decode_NR_UE_RxTx_TEG_Info_r17_Case3_r17(b);
+            const _val = try internal.decode_NR_UE_RxTx_TEG_Info_r17_Case3_r17(b);
             const _ptr = try b.create(root.NR_UE_RxTx_TEG_Info_r17_Case3_r17);
             _ptr.* = _val;
             return .{ .case3_r17 = _ptr };

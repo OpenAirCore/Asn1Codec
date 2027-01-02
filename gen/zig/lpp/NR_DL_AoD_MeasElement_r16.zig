@@ -5,10 +5,9 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NR_DL_AoD_MeasElement_r16_Nr_ReportDL_PRS_MeasBasedOnSingleOrMultiHopRx_r18 = enum(i64) { single_hop = 0, multiple_hop = 1, };
-
 // NR_DL_AoD_MeasElement_r16 is a SEQUENCE type
 pub const NR_DL_AoD_MeasElement_r16 = struct {
+    pub const Nr_ReportDL_PRS_MeasBasedOnSingleOrMultiHopRx_r18Enum = enum(i64) { single_hop = 0, multiple_hop = 1, };
     dl_prs_id_r16: i64 = 0,
     nr_phys_cell_id_r16: ?root.NR_PhysCellID_r16 = null,
     nr_cell_global_id_r16: ?root.NCGI_r15 = null,
@@ -22,7 +21,7 @@ pub const NR_DL_AoD_MeasElement_r16 = struct {
     nr_dl_prs_first_path_rsrp_result_r17: ?i64 = null,
     nr_los_nlos_indicator_r17: ?root.NR_DL_AoD_MeasElement_r16_Nr_los_nlos_Indicator_r17 = null,
     nr_dl_ao_d_additional_measurements_ext_r17: ?root.NR_DL_AoD_AdditionalMeasurementsExt_r17 = null,
-    nr_report_dl_prs_meas_based_on_single_or_multi_hop_rx_r18: ?NR_DL_AoD_MeasElement_r16_Nr_ReportDL_PRS_MeasBasedOnSingleOrMultiHopRx_r18 = null,
+    nr_report_dl_prs_meas_based_on_single_or_multi_hop_rx_r18: ?NR_DL_AoD_MeasElement_r16.Nr_ReportDL_PRS_MeasBasedOnSingleOrMultiHopRx_r18Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -52,10 +51,18 @@ pub const NR_DL_AoD_MeasElement_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -77,57 +84,50 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AoD_MeasElement_r16) runt
     try b.encodeBoolean(v.nr_dl_prs_rx_beam_index_r16 != null);
     try b.encodeBoolean(v.nr_dl_ao_d_additional_measurements_r16 != null);
     b.setPath("NR_DL_AoD_MeasElement_r16.dl-PRS-ID-r16");
-    try b.encodeConstrainedInt(@as(i64, v.dl_prs_id_r16), 0, 255);
+    try b.encodeConstrainedInt(v.dl_prs_id_r16, 0, 255);
     if (v.nr_phys_cell_id_r16 != null) {
         b.setPath("NR_DL_AoD_MeasElement_r16.nr-PhysCellID-r16");
         if (v.nr_phys_cell_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_PhysCellID_r16(b, &val.*);
         }
     }
     if (v.nr_cell_global_id_r16 != null) {
         b.setPath("NR_DL_AoD_MeasElement_r16.nr-CellGlobalID-r16");
         if (v.nr_cell_global_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_NCGI_r15(b, &val.*);
         }
     }
     if (v.nr_arfcn_r16 != null) {
         b.setPath("NR_DL_AoD_MeasElement_r16.nr-ARFCN-r16");
         if (v.nr_arfcn_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_ARFCN_ValueNR_r15(b, &val.*);
         }
     }
     if (v.nr_dl_prs_resource_id_r16 != null) {
         b.setPath("NR_DL_AoD_MeasElement_r16.nr-DL-PRS-ResourceID-r16");
         if (v.nr_dl_prs_resource_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_DL_PRS_ResourceID_r16(b, &val.*);
         }
     }
     if (v.nr_dl_prs_resource_set_id_r16 != null) {
         b.setPath("NR_DL_AoD_MeasElement_r16.nr-DL-PRS-ResourceSetID-r16");
         if (v.nr_dl_prs_resource_set_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_DL_PRS_ResourceSetID_r16(b, &val.*);
         }
     }
     b.setPath("NR_DL_AoD_MeasElement_r16.nr-TimeStamp-r16");
     try internal.encode_NR_TimeStamp_r16(b, &v.nr_time_stamp_r16);
     b.setPath("NR_DL_AoD_MeasElement_r16.nr-DL-PRS-RSRP-Result-r16");
-    try b.encodeConstrainedInt(@as(i64, v.nr_dl_prs_rsrp_result_r16), 0, 126);
+    try b.encodeConstrainedInt(v.nr_dl_prs_rsrp_result_r16, 0, 126);
     if (v.nr_dl_prs_rx_beam_index_r16 != null) {
         b.setPath("NR_DL_AoD_MeasElement_r16.nr-DL-PRS-RxBeamIndex-r16");
         if (v.nr_dl_prs_rx_beam_index_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 8);
+            try b.encodeConstrainedInt(val.*, 1, 8);
         }
     }
     if (v.nr_dl_ao_d_additional_measurements_r16 != null) {
         b.setPath("NR_DL_AoD_MeasElement_r16.nr-DL-AoD-AdditionalMeasurements-r16");
         if (v.nr_dl_ao_d_additional_measurements_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_DL_AoD_AdditionalMeasurements_r16(b, &val.*);
         }
     }
@@ -135,7 +135,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AoD_MeasElement_r16) runt
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -143,8 +145,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AoD_MeasElement_r16) runt
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -159,21 +159,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AoD_MeasElement_r16) runt
             if (v.nr_dl_prs_first_path_rsrp_result_r17 != null) {
                 group_payload_0.setPath("NR_DL_AoD_MeasElement_r16.nr-DL-PRS-FirstPathRSRP-Result-r17");
                 if (v.nr_dl_prs_first_path_rsrp_result_r17) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 126);
+                    try group_payload_0.encodeConstrainedInt(val.*, 0, 126);
                 }
             }
             if (v.nr_los_nlos_indicator_r17 != null) {
                 group_payload_0.setPath("NR_DL_AoD_MeasElement_r16.nr-los-nlos-Indicator-r17");
                 if (v.nr_los_nlos_indicator_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_DL_AoD_MeasElement_r16_Nr_los_nlos_Indicator_r17(group_payload_0, &val.*);
                 }
             }
             if (v.nr_dl_ao_d_additional_measurements_ext_r17 != null) {
                 group_payload_0.setPath("NR_DL_AoD_MeasElement_r16.nr-DL-AoD-AdditionalMeasurementsExt-r17");
                 if (v.nr_dl_ao_d_additional_measurements_ext_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_DL_AoD_AdditionalMeasurementsExt_r17(group_payload_0, &val.*);
                 }
             }
@@ -194,7 +191,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AoD_MeasElement_r16) runt
             if (v.nr_report_dl_prs_meas_based_on_single_or_multi_hop_rx_r18 != null) {
                 group_payload_1.setPath("NR_DL_AoD_MeasElement_r16.nr-ReportDL-PRS-MeasBasedOnSingleOrMultiHopRx-r18");
                 if (v.nr_report_dl_prs_meas_based_on_single_or_multi_hop_rx_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_639: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_639, 2);
                 }
@@ -292,7 +288,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AoD_MeasElement_r16 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -347,5 +343,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AoD_MeasElement_r16 {
 
 pub fn validateImpl(v: *const NR_DL_AoD_MeasElement_r16) runtime.Error!void {
     _ = v;
-    return;
 }

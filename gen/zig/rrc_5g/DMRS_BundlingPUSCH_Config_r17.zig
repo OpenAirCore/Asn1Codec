@@ -3,18 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const DMRS_BundlingPUSCH_Config_r17_Pusch_DMRS_Bundling_r17 = enum(i64) { enabled = 0, };
-pub const DMRS_BundlingPUSCH_Config_r17_Pusch_WindowRestart_r17 = enum(i64) { enabled = 0, };
-pub const DMRS_BundlingPUSCH_Config_r17_Pusch_FrequencyHoppingInterval_r17 = enum(i64) { s2 = 0, s4 = 1, s5 = 2, s6 = 3, s8 = 4, s10 = 5, s12 = 6, s14 = 7, s16 = 8, s20 = 9, };
 
 // DMRS_BundlingPUSCH_Config_r17 is a SEQUENCE type
 pub const DMRS_BundlingPUSCH_Config_r17 = struct {
-    pusch_dmrs_bundling_r17: ?DMRS_BundlingPUSCH_Config_r17_Pusch_DMRS_Bundling_r17 = null,
+    pub const Pusch_DMRS_Bundling_r17Enum = enum(i64) { enabled = 0, };
+    pub const Pusch_WindowRestart_r17Enum = enum(i64) { enabled = 0, };
+    pub const Pusch_FrequencyHoppingInterval_r17Enum = enum(i64) { s2 = 0, s4 = 1, s5 = 2, s6 = 3, s8 = 4, s10 = 5, s12 = 6, s14 = 7, s16 = 8, s20 = 9, };
+    pusch_dmrs_bundling_r17: ?DMRS_BundlingPUSCH_Config_r17.Pusch_DMRS_Bundling_r17Enum = null,
     pusch_time_domain_window_length_r17: ?i64 = null,
-    pusch_window_restart_r17: ?DMRS_BundlingPUSCH_Config_r17_Pusch_WindowRestart_r17 = null,
-    pusch_frequency_hopping_interval_r17: ?DMRS_BundlingPUSCH_Config_r17_Pusch_FrequencyHoppingInterval_r17 = null,
+    pusch_window_restart_r17: ?DMRS_BundlingPUSCH_Config_r17.Pusch_WindowRestart_r17Enum = null,
+    pusch_frequency_hopping_interval_r17: ?DMRS_BundlingPUSCH_Config_r17.Pusch_FrequencyHoppingInterval_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -44,10 +42,18 @@ pub const DMRS_BundlingPUSCH_Config_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DMRS_BundlingPUSCH_Config_r17) 
     if (v.pusch_dmrs_bundling_r17 != null) {
         b.setPath("DMRS_BundlingPUSCH_Config_r17.pusch-DMRS-Bundling-r17");
         if (v.pusch_dmrs_bundling_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_252: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_252, 1);
         }
@@ -72,14 +77,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DMRS_BundlingPUSCH_Config_r17) 
     if (v.pusch_time_domain_window_length_r17 != null) {
         b.setPath("DMRS_BundlingPUSCH_Config_r17.pusch-TimeDomainWindowLength-r17");
         if (v.pusch_time_domain_window_length_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 2, 32);
+            try b.encodeConstrainedInt(val.*, 2, 32);
         }
     }
     if (v.pusch_window_restart_r17 != null) {
         b.setPath("DMRS_BundlingPUSCH_Config_r17.pusch-WindowRestart-r17");
         if (v.pusch_window_restart_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_253: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_253, 1);
         }
@@ -87,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DMRS_BundlingPUSCH_Config_r17) 
     if (v.pusch_frequency_hopping_interval_r17 != null) {
         b.setPath("DMRS_BundlingPUSCH_Config_r17.pusch-FrequencyHoppingInterval-r17");
         if (v.pusch_frequency_hopping_interval_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_254: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_254, 10);
         }
@@ -100,12 +102,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DMRS_BundlingPUSCH_Config_r17) 
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -162,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DMRS_BundlingPUSCH_Config_r
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -172,7 +169,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DMRS_BundlingPUSCH_Config_r
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -184,5 +180,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DMRS_BundlingPUSCH_Config_r
 
 pub fn validateImpl(v: *const DMRS_BundlingPUSCH_Config_r17) runtime.Error!void {
     _ = v;
-    return;
 }

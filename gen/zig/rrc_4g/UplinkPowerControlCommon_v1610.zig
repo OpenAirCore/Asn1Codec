@@ -35,10 +35,18 @@ pub const UplinkPowerControlCommon_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,7 +57,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkPowerControlCommon_v1610)
     b.setPath("UplinkPowerControlCommon_v1610.alphaSRS-Add-r16");
     try internal.encode_Alpha_r12(b, &v.alpha_srs_add_r16);
     b.setPath("UplinkPowerControlCommon_v1610.p0-NominalSRS-Add-r16");
-    try b.encodeConstrainedInt(@as(i64, v.p0_nominal_srs_add_r16), -126, 24);
+    try b.encodeConstrainedInt(v.p0_nominal_srs_add_r16, -126, 24);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkPowerControlCommon_v1610 {
@@ -67,5 +75,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkPowerControlCommon_v1
 
 pub fn validateImpl(v: *const UplinkPowerControlCommon_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

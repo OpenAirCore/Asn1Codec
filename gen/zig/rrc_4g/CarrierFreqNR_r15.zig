@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CarrierFreqNR_r15_SubcarrierSpacingSSB_r15 = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz120 = 2, k_hz240 = 3, };
-
 // CarrierFreqNR_r15 is a SEQUENCE type
 pub const CarrierFreqNR_r15 = struct {
+    pub const SubcarrierSpacingSSB_r15Enum = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz120 = 2, k_hz240 = 3, };
     carrier_freq_r15: root.ARFCN_ValueNR_r15 = 0,
     multi_band_info_list_r15: ?root.MultiFrequencyBandListNR_r15 = null,
     multi_band_info_list_sul_r15: ?root.MultiFrequencyBandListNR_r15 = null,
     meas_timing_config_r15: ?root.MTC_SSB_NR_r15 = null,
-    subcarrier_spacing_ssb_r15: CarrierFreqNR_r15_SubcarrierSpacingSSB_r15 = @as(CarrierFreqNR_r15_SubcarrierSpacingSSB_r15, .k_hz15),
+    subcarrier_spacing_ssb_r15: CarrierFreqNR_r15.SubcarrierSpacingSSB_r15Enum = .k_hz15,
     ss_rssi_measurement_r15: ?root.SS_RSSI_Measurement_r15 = null,
     cell_reselection_priority_r15: ?root.CellReselectionPriority = null,
     cell_reselection_sub_priority_r15: ?root.CellReselectionSubPriority_r13 = null,
@@ -63,10 +62,18 @@ pub const CarrierFreqNR_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -99,21 +106,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqNR_r15) runtime.Erro
     if (v.multi_band_info_list_r15 != null) {
         b.setPath("CarrierFreqNR_r15.multiBandInfoList-r15");
         if (v.multi_band_info_list_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_MultiFrequencyBandListNR_r15(b, &val.*);
         }
     }
     if (v.multi_band_info_list_sul_r15 != null) {
         b.setPath("CarrierFreqNR_r15.multiBandInfoListSUL-r15");
         if (v.multi_band_info_list_sul_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_MultiFrequencyBandListNR_r15(b, &val.*);
         }
     }
     if (v.meas_timing_config_r15 != null) {
         b.setPath("CarrierFreqNR_r15.measTimingConfig-r15");
         if (v.meas_timing_config_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_MTC_SSB_NR_r15(b, &val.*);
         }
     }
@@ -123,21 +127,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqNR_r15) runtime.Erro
     if (v.ss_rssi_measurement_r15 != null) {
         b.setPath("CarrierFreqNR_r15.ss-RSSI-Measurement-r15");
         if (v.ss_rssi_measurement_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SS_RSSI_Measurement_r15(b, &val.*);
         }
     }
     if (v.cell_reselection_priority_r15 != null) {
         b.setPath("CarrierFreqNR_r15.cellReselectionPriority-r15");
         if (v.cell_reselection_priority_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellReselectionPriority(b, &val.*);
         }
     }
     if (v.cell_reselection_sub_priority_r15 != null) {
         b.setPath("CarrierFreqNR_r15.cellReselectionSubPriority-r15");
         if (v.cell_reselection_sub_priority_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellReselectionSubPriority_r13(b, &val.*);
         }
     }
@@ -148,17 +149,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqNR_r15) runtime.Erro
     if (v.thresh_x_q_r15 != null) {
         b.setPath("CarrierFreqNR_r15.threshX-Q-r15");
         if (v.thresh_x_q_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_CarrierFreqNR_r15_ThreshX_Q_r15(b, &val.*);
         }
     }
     b.setPath("CarrierFreqNR_r15.q-RxLevMin-r15");
-    try b.encodeConstrainedInt(@as(i64, v.q_rx_lev_min_r15), -70, -22);
+    try b.encodeConstrainedInt(v.q_rx_lev_min_r15, -70, -22);
     if (v.q_rx_lev_min_sul_r15 != null) {
         b.setPath("CarrierFreqNR_r15.q-RxLevMinSUL-r15");
         if (v.q_rx_lev_min_sul_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -70, -22);
+            try b.encodeConstrainedInt(val.*, -70, -22);
         }
     }
     b.setPath("CarrierFreqNR_r15.p-MaxNR-r15");
@@ -166,15 +165,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqNR_r15) runtime.Erro
     if (v.ns_pmax_list_nr_r15 != null) {
         b.setPath("CarrierFreqNR_r15.ns-PmaxListNR-r15");
         if (v.ns_pmax_list_nr_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_NS_PmaxListNR_r15(b, &val.*);
         }
     }
     if (v.q_qual_min_r15 != null) {
         b.setPath("CarrierFreqNR_r15.q-QualMin-r15");
         if (v.q_qual_min_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -43, -12);
+            try b.encodeConstrainedInt(val.*, -43, -12);
         }
     }
     b.setPath("CarrierFreqNR_r15.deriveSSB-IndexFromCell-r15");
@@ -182,14 +179,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqNR_r15) runtime.Erro
     if (v.max_rs_index_cell_qual_r15 != null) {
         b.setPath("CarrierFreqNR_r15.maxRS-IndexCellQual-r15");
         if (v.max_rs_index_cell_qual_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_MaxRS_IndexCellQualNR_r15(b, &val.*);
         }
     }
     if (v.thresh_rs_index_r15 != null) {
         b.setPath("CarrierFreqNR_r15.threshRS-Index-r15");
         if (v.thresh_rs_index_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_ThresholdListNR_r15(b, &val.*);
         }
     }
@@ -197,7 +192,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqNR_r15) runtime.Erro
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -205,8 +202,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqNR_r15) runtime.Erro
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -221,21 +216,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqNR_r15) runtime.Erro
             if (v.multi_band_ns_pmax_list_nr_v1550 != null) {
                 group_payload_0.setPath("CarrierFreqNR_r15.multiBandNsPmaxListNR-v1550");
                 if (v.multi_band_ns_pmax_list_nr_v1550) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MultiBandNsPmaxListNR_1_v1550(group_payload_0, &val.*);
                 }
             }
             if (v.multi_band_ns_pmax_list_nr_sul_v1550 != null) {
                 group_payload_0.setPath("CarrierFreqNR_r15.multiBandNsPmaxListNR-SUL-v1550");
                 if (v.multi_band_ns_pmax_list_nr_sul_v1550) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MultiBandNsPmaxListNR_v1550(group_payload_0, &val.*);
                 }
             }
             if (v.ssb_to_measure_r15 != null) {
                 group_payload_0.setPath("CarrierFreqNR_r15.ssb-ToMeasure-r15");
                 if (v.ssb_to_measure_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SSB_ToMeasure_r15(group_payload_0, &val.*);
                 }
             }
@@ -258,21 +250,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqNR_r15) runtime.Erro
             if (v.ns_pmax_list_nr_v1760 != null) {
                 group_payload_1.setPath("CarrierFreqNR_r15.ns-PmaxListNR-v1760");
                 if (v.ns_pmax_list_nr_v1760) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NS_PmaxListNR_v1760(group_payload_1, &val.*);
                 }
             }
             if (v.multi_band_ns_pmax_list_nr_v1760 != null) {
                 group_payload_1.setPath("CarrierFreqNR_r15.multiBandNsPmaxListNR-v1760");
                 if (v.multi_band_ns_pmax_list_nr_v1760) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MultiBandNsPmaxListNR_1_v1760(group_payload_1, &val.*);
                 }
             }
             if (v.multi_band_ns_pmax_list_nr_sul_v1760 != null) {
                 group_payload_1.setPath("CarrierFreqNR_r15.multiBandNsPmaxListNR-SUL-v1760");
                 if (v.multi_band_ns_pmax_list_nr_sul_v1760) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MultiBandNsPmaxListNR_v1760(group_payload_1, &val.*);
                 }
             }
@@ -414,7 +403,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqNR_r15 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -483,5 +472,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqNR_r15 {
 
 pub fn validateImpl(v: *const CarrierFreqNR_r15) runtime.Error!void {
     _ = v;
-    return;
 }

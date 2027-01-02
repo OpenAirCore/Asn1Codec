@@ -3,25 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const UE_TimersAndConstants_T300 = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
-pub const UE_TimersAndConstants_T301 = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
-pub const UE_TimersAndConstants_T310 = enum(i64) { ms0 = 0, ms50 = 1, ms100 = 2, ms200 = 3, ms500 = 4, ms1000 = 5, ms2000 = 6, };
-pub const UE_TimersAndConstants_N310 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n10 = 6, n20 = 7, };
-pub const UE_TimersAndConstants_T311 = enum(i64) { ms1000 = 0, ms3000 = 1, ms5000 = 2, ms10000 = 3, ms15000 = 4, ms20000 = 5, ms30000 = 6, };
-pub const UE_TimersAndConstants_N311 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, };
-pub const UE_TimersAndConstants_T319 = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
 
 // UE_TimersAndConstants is a SEQUENCE type
 pub const UE_TimersAndConstants = struct {
-    t300: UE_TimersAndConstants_T300 = @as(UE_TimersAndConstants_T300, .ms100),
-    t301: UE_TimersAndConstants_T301 = @as(UE_TimersAndConstants_T301, .ms100),
-    t310: UE_TimersAndConstants_T310 = @as(UE_TimersAndConstants_T310, .ms0),
-    n310: UE_TimersAndConstants_N310 = @as(UE_TimersAndConstants_N310, .n1),
-    t311: UE_TimersAndConstants_T311 = @as(UE_TimersAndConstants_T311, .ms1000),
-    n311: UE_TimersAndConstants_N311 = @as(UE_TimersAndConstants_N311, .n1),
-    t319: UE_TimersAndConstants_T319 = @as(UE_TimersAndConstants_T319, .ms100),
+    pub const T300Enum = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
+    pub const T301Enum = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
+    pub const T310Enum = enum(i64) { ms0 = 0, ms50 = 1, ms100 = 2, ms200 = 3, ms500 = 4, ms1000 = 5, ms2000 = 6, };
+    pub const N310Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n10 = 6, n20 = 7, };
+    pub const T311Enum = enum(i64) { ms1000 = 0, ms3000 = 1, ms5000 = 2, ms10000 = 3, ms15000 = 4, ms20000 = 5, ms30000 = 6, };
+    pub const N311Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, };
+    pub const T319Enum = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
+    t300: UE_TimersAndConstants.T300Enum = .ms100,
+    t301: UE_TimersAndConstants.T301Enum = .ms100,
+    t310: UE_TimersAndConstants.T310Enum = .ms0,
+    n310: UE_TimersAndConstants.N310Enum = .n1,
+    t311: UE_TimersAndConstants.T311Enum = .ms1000,
+    n311: UE_TimersAndConstants.N311Enum = .n1,
+    t319: UE_TimersAndConstants.T319Enum = .ms100,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -51,10 +49,18 @@ pub const UE_TimersAndConstants = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -93,12 +99,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_TimersAndConstants) runtime.
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -141,7 +142,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_TimersAndConstants {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -151,7 +152,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_TimersAndConstants {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -163,5 +163,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_TimersAndConstants {
 
 pub fn validateImpl(v: *const UE_TimersAndConstants) runtime.Error!void {
     _ = v;
-    return;
 }

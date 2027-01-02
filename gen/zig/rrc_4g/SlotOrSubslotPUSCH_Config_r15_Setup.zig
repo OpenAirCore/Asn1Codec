@@ -47,10 +47,18 @@ pub const SlotOrSubslotPUSCH_Config_r15_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -73,24 +81,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SlotOrSubslotPUSCH_Config_r15_S
     if (v.beta_offset_slot_ack_index_r15 != null) {
         b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.betaOffsetSlot-ACK-Index-r15");
         if (v.beta_offset_slot_ack_index_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
     if (v.beta_offset2_slot_ack_index_r15 != null) {
         b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.betaOffset2Slot-ACK-Index-r15");
         if (v.beta_offset2_slot_ack_index_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
     if (v.beta_offset_subslot_ack_index_r15 != null) {
         b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.betaOffsetSubslot-ACK-Index-r15");
         if (v.beta_offset_subslot_ack_index_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 2, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 15);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 15);
                 }
             }.item);
         }
@@ -98,10 +103,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SlotOrSubslotPUSCH_Config_r15_S
     if (v.beta_offset2_subslot_ack_index_r15 != null) {
         b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.betaOffset2Subslot-ACK-Index-r15");
         if (v.beta_offset2_subslot_ack_index_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 2, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 15);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 15);
                 }
             }.item);
         }
@@ -109,17 +113,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SlotOrSubslotPUSCH_Config_r15_S
     if (v.beta_offset_slot_ri_index_r15 != null) {
         b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.betaOffsetSlot-RI-Index-r15");
         if (v.beta_offset_slot_ri_index_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
     if (v.beta_offset_subslot_ri_index_r15 != null) {
         b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.betaOffsetSubslot-RI-Index-r15");
         if (v.beta_offset_subslot_ri_index_r15) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 2, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 15);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 15);
                 }
             }.item);
         }
@@ -127,29 +129,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SlotOrSubslotPUSCH_Config_r15_S
     if (v.beta_offset_slot_cqi_index_r15 != null) {
         b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.betaOffsetSlot-CQI-Index-r15");
         if (v.beta_offset_slot_cqi_index_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
     if (v.beta_offset_subslot_cqi_index_r15 != null) {
         b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.betaOffsetSubslot-CQI-Index-r15");
         if (v.beta_offset_subslot_cqi_index_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
     if (v.enable256_qam_slot_or_subslot_r15 != null) {
         b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.enable256QAM-SlotOrSubslot-r15");
         if (v.enable256_qam_slot_or_subslot_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_Enable256QAM_r14(b, &val.*);
         }
     }
     if (v.resource_allocation_offset_r15 != null) {
         b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.resourceAllocationOffset-r15");
         if (v.resource_allocation_offset_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 2);
+            try b.encodeConstrainedInt(val.*, 1, 2);
         }
     }
     b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.ul-DMRS-IFDMA-SlotOrSubslot-r15");
@@ -162,12 +160,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SlotOrSubslotPUSCH_Config_r15_S
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -209,9 +202,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotOrSubslotPUSCH_Config_r
     }
     if (_p_2) {
         b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.betaOffsetSubslot-ACK-Index-r15");
-        v.beta_offset_subslot_ack_index_r15 =  try runtime.decodeList(b, i64, 1, 2, false, struct {
+        v.beta_offset_subslot_ack_index_r15 = try runtime.decodeList(b, i64, 1, 2, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 15);
+                return dec.decodeConstrainedInt(0, 15);
             }
         }.item);
     } else {
@@ -219,9 +212,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotOrSubslotPUSCH_Config_r
     }
     if (_p_3) {
         b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.betaOffset2Subslot-ACK-Index-r15");
-        v.beta_offset2_subslot_ack_index_r15 =  try runtime.decodeList(b, i64, 1, 2, false, struct {
+        v.beta_offset2_subslot_ack_index_r15 = try runtime.decodeList(b, i64, 1, 2, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 15);
+                return dec.decodeConstrainedInt(0, 15);
             }
         }.item);
     } else {
@@ -235,9 +228,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotOrSubslotPUSCH_Config_r
     }
     if (_p_5) {
         b.setPath("SlotOrSubslotPUSCH_Config_r15_Setup.betaOffsetSubslot-RI-Index-r15");
-        v.beta_offset_subslot_ri_index_r15 =  try runtime.decodeList(b, i64, 1, 2, false, struct {
+        v.beta_offset_subslot_ri_index_r15 = try runtime.decodeList(b, i64, 1, 2, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 15);
+                return dec.decodeConstrainedInt(0, 15);
             }
         }.item);
     } else {
@@ -280,7 +273,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotOrSubslotPUSCH_Config_r
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -290,7 +283,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotOrSubslotPUSCH_Config_r
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -302,5 +294,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotOrSubslotPUSCH_Config_r
 
 pub fn validateImpl(v: *const SlotOrSubslotPUSCH_Config_r15_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

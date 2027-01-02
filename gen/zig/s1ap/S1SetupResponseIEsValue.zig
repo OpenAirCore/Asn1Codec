@@ -9,13 +9,13 @@ const internal = @import("_internal.zig");
 pub const S1SetupResponseIEsValue = union(enum) {
     none: void,
     mm_ename: *root.MMEname,
-    served_gumme_is: *root.ServedGUMMEIs,
-    relative_mme_capacity: *root.RelativeMMECapacity,
-    mme_relay_support_indicator: *root.MMERelaySupportIndicator,
+    served_gumme_is: root.ServedGUMMEIs,
+    relative_mme_capacity: root.RelativeMMECapacity,
+    mme_relay_support_indicator: root.MMERelaySupportIndicator,
     criticality_diagnostics: *root.CriticalityDiagnostics,
-    ue_retention_information: *root.UE_RetentionInformation,
-    served_dc_ns: *root.ServedDCNs,
-    iab_supported: *root.IAB_Supported,
+    ue_retention_information: root.UE_RetentionInformation,
+    served_dc_ns: root.ServedDCNs,
+    iab_supported: root.IAB_Supported,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +42,18 @@ pub const S1SetupResponseIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -71,25 +79,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S1SetupResponseIEsValue) runtim
             try internal.encode_MMEname(b, payload);
         },
         .served_gumme_is => |payload| {
-            try internal.encode_ServedGUMMEIs(b, payload);
+            try internal.encode_ServedGUMMEIs(b, &payload);
         },
         .relative_mme_capacity => |payload| {
-            try internal.encode_RelativeMMECapacity(b, payload);
+            try internal.encode_RelativeMMECapacity(b, &payload);
         },
         .mme_relay_support_indicator => |payload| {
-            try internal.encode_MMERelaySupportIndicator(b, payload);
+            try internal.encode_MMERelaySupportIndicator(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .ue_retention_information => |payload| {
-            try internal.encode_UE_RetentionInformation(b, payload);
+            try internal.encode_UE_RetentionInformation(b, &payload);
         },
         .served_dc_ns => |payload| {
-            try internal.encode_ServedDCNs(b, payload);
+            try internal.encode_ServedDCNs(b, &payload);
         },
         .iab_supported => |payload| {
-            try internal.encode_IAB_Supported(b, payload);
+            try internal.encode_IAB_Supported(b, &payload);
         },
     }
 }
@@ -101,68 +109,32 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S1SetupResponseIEsValue {
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MMEname = undefined;
-            val_tmp = try internal.decode_MMEname(b);
             const ptr = try b.create(root.MMEname);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MMEname(b);
             return .{ .mm_ename = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ServedGUMMEIs = undefined;
-            val_tmp = try internal.decode_ServedGUMMEIs(b);
-            const ptr = try b.create(root.ServedGUMMEIs);
-            ptr.* = val_tmp;
-            return .{ .served_gumme_is = ptr };
+            return .{ .served_gumme_is = try internal.decode_ServedGUMMEIs(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RelativeMMECapacity = undefined;
-            val_tmp = try internal.decode_RelativeMMECapacity(b);
-            const ptr = try b.create(root.RelativeMMECapacity);
-            ptr.* = val_tmp;
-            return .{ .relative_mme_capacity = ptr };
+            return .{ .relative_mme_capacity = try internal.decode_RelativeMMECapacity(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MMERelaySupportIndicator = undefined;
-            val_tmp = try internal.decode_MMERelaySupportIndicator(b);
-            const ptr = try b.create(root.MMERelaySupportIndicator);
-            ptr.* = val_tmp;
-            return .{ .mme_relay_support_indicator = ptr };
+            return .{ .mme_relay_support_indicator = try internal.decode_MMERelaySupportIndicator(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UE_RetentionInformation = undefined;
-            val_tmp = try internal.decode_UE_RetentionInformation(b);
-            const ptr = try b.create(root.UE_RetentionInformation);
-            ptr.* = val_tmp;
-            return .{ .ue_retention_information = ptr };
+            return .{ .ue_retention_information = try internal.decode_UE_RetentionInformation(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ServedDCNs = undefined;
-            val_tmp = try internal.decode_ServedDCNs(b);
-            const ptr = try b.create(root.ServedDCNs);
-            ptr.* = val_tmp;
-            return .{ .served_dc_ns = ptr };
+            return .{ .served_dc_ns = try internal.decode_ServedDCNs(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IAB_Supported = undefined;
-            val_tmp = try internal.decode_IAB_Supported(b);
-            const ptr = try b.create(root.IAB_Supported);
-            ptr.* = val_tmp;
-            return .{ .iab_supported = ptr };
+            return .{ .iab_supported = try internal.decode_IAB_Supported(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

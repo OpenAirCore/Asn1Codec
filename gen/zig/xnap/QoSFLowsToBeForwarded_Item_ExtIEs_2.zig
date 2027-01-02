@@ -37,10 +37,18 @@ pub const QoSFLowsToBeForwarded_Item_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const QoSFLowsToBeForwarded_Item_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFLowsToBeForwarded_Item_ExtIEs) runtime.Error!void {
     b.setPath("QoSFLowsToBeForwarded_Item_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFLowsToBeForwarded_Item_ExtI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ULForwardingProposal(child, payload);
+            try internal.encode_ULForwardingProposal(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFLowsToBeForwarded_Item_ExtI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TransportLayerAddress(child, payload);
+            try internal.encode_TransportLayerAddress(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFLowsToBeForwarded_Item_
     var v: QoSFLowsToBeForwarded_Item_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_ULForwardingProposal => {
             b.setPath("QoSFLowsToBeForwarded_Item_ExtIEs.extension.ULForwardingProposal");
@@ -93,11 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFLowsToBeForwarded_Item_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ULForwardingProposal = undefined;
-            val_tmp = try internal.decode_ULForwardingProposal(child);
-            const ptr = try b.create(root.ULForwardingProposal);
-            ptr.* = val_tmp;
-            v.extension = .{ .ul_forwarding_proposal = ptr };
+            v.extension = .{ .ul_forwarding_proposal = try internal.decode_ULForwardingProposal(child) };
         },
         root.ProtocolIEID_id_SourceDLForwardingIPAddress => {
             b.setPath("QoSFLowsToBeForwarded_Item_ExtIEs.extension.TransportLayerAddress");
@@ -105,11 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFLowsToBeForwarded_Item_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(child);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            v.extension = .{ .transport_layer_address = ptr };
+            v.extension = .{ .transport_layer_address = try internal.decode_TransportLayerAddress(child) };
         },
         root.ProtocolIEID_id_SourceNodeDLForwardingIPAddress => {
             b.setPath("QoSFLowsToBeForwarded_Item_ExtIEs.extension.TransportLayerAddress");
@@ -117,11 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFLowsToBeForwarded_Item_
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(child);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            v.extension = .{ .transport_layer_address = ptr };
+            v.extension = .{ .transport_layer_address = try internal.decode_TransportLayerAddress(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -135,7 +131,7 @@ pub fn validateImpl(v: *const QoSFLowsToBeForwarded_Item_ExtIEs) runtime.Error!v
         root.ProtocolIEID_id_ULForwardingProposal => {
             switch (v.extension) {
                 .ul_forwarding_proposal => |payload| {
-                    internal.validate_ULForwardingProposal(payload) catch return error.ConstraintViolation;
+                    internal.validate_ULForwardingProposal(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -145,7 +141,7 @@ pub fn validateImpl(v: *const QoSFLowsToBeForwarded_Item_ExtIEs) runtime.Error!v
         root.ProtocolIEID_id_SourceDLForwardingIPAddress => {
             switch (v.extension) {
                 .transport_layer_address => |payload| {
-                    internal.validate_TransportLayerAddress(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransportLayerAddress(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -155,7 +151,7 @@ pub fn validateImpl(v: *const QoSFLowsToBeForwarded_Item_ExtIEs) runtime.Error!v
         root.ProtocolIEID_id_SourceNodeDLForwardingIPAddress => {
             switch (v.extension) {
                 .transport_layer_address => |payload| {
-                    internal.validate_TransportLayerAddress(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransportLayerAddress(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

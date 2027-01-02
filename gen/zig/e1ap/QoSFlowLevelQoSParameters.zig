@@ -5,19 +5,18 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const QoSFlowLevelQoSParameters_Reflective_QoS_Attribute = enum(i64) { subject_to = 0, _, };
-pub const QoSFlowLevelQoSParameters_Additional_QoS_Information = enum(i64) { more_likely = 0, _, };
-pub const QoSFlowLevelQoSParameters_Reflective_QoS_Indicator = enum(i64) { enabled = 0, _, };
-
 // QoSFlowLevelQoSParameters is a SEQUENCE type
 pub const QoSFlowLevelQoSParameters = struct {
+    pub const Reflective_QoS_AttributeEnum = enum(i64) { subject_to = 0, _, };
+    pub const Additional_QoS_InformationEnum = enum(i64) { more_likely = 0, _, };
+    pub const Reflective_QoS_IndicatorEnum = enum(i64) { enabled = 0, _, };
     qo_s_characteristics: root.QoS_Characteristics = .{ .none = {} },
     ngra_nallocation_retention_priority: root.NGRANAllocationAndRetentionPriority = .{},
     gbr_qo_s_flow_information: ?root.GBR_QoSFlowInformation = null,
-    reflective_qo_s_attribute: ?QoSFlowLevelQoSParameters_Reflective_QoS_Attribute = null,
-    additional_qo_s_information: ?QoSFlowLevelQoSParameters_Additional_QoS_Information = null,
+    reflective_qo_s_attribute: ?QoSFlowLevelQoSParameters.Reflective_QoS_AttributeEnum = null,
+    additional_qo_s_information: ?QoSFlowLevelQoSParameters.Additional_QoS_InformationEnum = null,
     paging_policy_index: ?i64 = null,
-    reflective_qo_s_indicator: ?QoSFlowLevelQoSParameters_Reflective_QoS_Indicator = null,
+    reflective_qo_s_indicator: ?QoSFlowLevelQoSParameters.Reflective_QoS_IndicatorEnum = null,
     ie_extensions: ?[]root.QoSFlowLevelQoSParameters_ExtIEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -45,10 +44,18 @@ pub const QoSFlowLevelQoSParameters = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,14 +76,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters) runt
     if (v.gbr_qo_s_flow_information != null) {
         b.setPath("QoSFlowLevelQoSParameters.gBR-QoS-Flow-Information");
         if (v.gbr_qo_s_flow_information) |*val| {
-            runtime.ignore(val);
             try internal.encode_GBR_QoSFlowInformation(b, &val.*);
         }
     }
     if (v.reflective_qo_s_attribute != null) {
         b.setPath("QoSFlowLevelQoSParameters.reflective-QoS-Attribute");
         if (v.reflective_qo_s_attribute) |*val| {
-            runtime.ignore(val);
             const _enum_int_74: i64 = @intFromEnum(val.*);
             if (_enum_int_74 < 1) {
                 try b.encodeBoolean(false);
@@ -90,7 +95,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters) runt
     if (v.additional_qo_s_information != null) {
         b.setPath("QoSFlowLevelQoSParameters.additional-QoS-Information");
         if (v.additional_qo_s_information) |*val| {
-            runtime.ignore(val);
             const _enum_int_75: i64 = @intFromEnum(val.*);
             if (_enum_int_75 < 1) {
                 try b.encodeBoolean(false);
@@ -104,14 +108,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters) runt
     if (v.paging_policy_index != null) {
         b.setPath("QoSFlowLevelQoSParameters.paging-Policy-Index");
         if (v.paging_policy_index) |*val| {
-            runtime.ignore(val);
-            try b.encodeExtensibleInt(@as(i64, val.*), 1, 8);
+            try b.encodeExtensibleInt(val.*, 1, 8);
         }
     }
     if (v.reflective_qo_s_indicator != null) {
         b.setPath("QoSFlowLevelQoSParameters.reflective-QoS-Indicator");
         if (v.reflective_qo_s_indicator) |*val| {
-            runtime.ignore(val);
             const _enum_int_76: i64 = @intFromEnum(val.*);
             if (_enum_int_76 < 1) {
                 try b.encodeBoolean(false);
@@ -125,7 +127,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters) runt
     if (v.ie_extensions != null) {
         b.setPath("QoSFlowLevelQoSParameters.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.QoSFlowLevelQoSParameters_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_QoSFlowLevelQoSParameters_ExtIEs);
         }
     }
@@ -209,12 +210,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters {
 
 pub fn validateImpl(v: *const QoSFlowLevelQoSParameters) runtime.Error!void {
     if (v.ie_extensions) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_QoSFlowLevelQoSParameters_ExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_QoSFlowLevelQoSParameters_ExtIEs);
     }
-    return;
 }

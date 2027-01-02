@@ -38,10 +38,18 @@ pub const ScheduledLocationTime_r17_NetworkTime_r17_NrTime_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,16 +66,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ScheduledLocationTime_r17_Netwo
     if (v.nr_cell_global_id_r17 != null) {
         b.setPath("ScheduledLocationTime_r17_NetworkTime_r17_NrTime_r17.nr-CellGlobalID-r17");
         if (v.nr_cell_global_id_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_NCGI_r15(b, &val.*);
         }
     }
     b.setPath("ScheduledLocationTime_r17_NetworkTime_r17_NrTime_r17.nr-SFN-r17");
-    try b.encodeConstrainedInt(@as(i64, v.nr_sfn_r17), 0, 1023);
+    try b.encodeConstrainedInt(v.nr_sfn_r17, 0, 1023);
     if (v.nr_slot_r17 != null) {
         b.setPath("ScheduledLocationTime_r17_NetworkTime_r17_NrTime_r17.nr-Slot-r17");
         if (v.nr_slot_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_ScheduledLocationTime_r17_NetworkTime_r17_NrTime_r17_Nr_Slot_r17(b, &val.*);
         }
     }
@@ -104,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ScheduledLocationTime_r17_N
 
 pub fn validateImpl(v: *const ScheduledLocationTime_r17_NetworkTime_r17_NrTime_r17) runtime.Error!void {
     _ = v;
-    return;
 }

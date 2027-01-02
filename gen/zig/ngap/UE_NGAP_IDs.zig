@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const UE_NGAP_IDs = union(enum) {
     none: void,
     ue_ngap_id_pair: *root.UE_NGAP_ID_pair,
-    amf_ue_ngap_id: *root.AMF_UE_NGAP_ID,
+    amf_ue_ngap_id: root.AMF_UE_NGAP_ID,
     choice_extensions: []root.UE_NGAP_IDs_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,44 +37,40 @@ pub const UE_NGAP_IDs = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UE_NGAP_IDsVariantIndex(v: *const UE_NGAP_IDs) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ue_ngap_id_pair => 0,
-        .amf_ue_ngap_id => 1,
-        .choice_extensions => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NGAP_IDs) runtime.Error!void {
     b.setPath("UE_NGAP_IDs");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ue_ngap_id_pair => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("UE_NGAP_IDs.uE-NGAP-ID-pair");
             try internal.encode_UE_NGAP_ID_pair(b, &payload.*);
             return;
         },
         .amf_ue_ngap_id => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("UE_NGAP_IDs.aMF-UE-NGAP-ID");
-            try internal.encode_AMF_UE_NGAP_ID(b, &payload.*);
+            try internal.encode_AMF_UE_NGAP_ID(b, &payload);
             return;
         },
         .choice_extensions => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("UE_NGAP_IDs.choice-Extensions");
             try runtime.encodeList(b, root.UE_NGAP_IDs_ExtIEs, payload, 0, -1, false, internal.encode_UE_NGAP_IDs_ExtIEs);
@@ -91,19 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NGAP_IDs {
     switch (idx) {
         0 => {
             b.setPath("UE_NGAP_IDs.uE-NGAP-ID-pair");
-            var _val: root.UE_NGAP_ID_pair = undefined;
-            _val = try internal.decode_UE_NGAP_ID_pair(b);
+            const _val = try internal.decode_UE_NGAP_ID_pair(b);
             const _ptr = try b.create(root.UE_NGAP_ID_pair);
             _ptr.* = _val;
             return .{ .ue_ngap_id_pair = _ptr };
         },
         1 => {
             b.setPath("UE_NGAP_IDs.aMF-UE-NGAP-ID");
-            var _val: root.AMF_UE_NGAP_ID = undefined;
-            _val = try internal.decode_AMF_UE_NGAP_ID(b);
-            const _ptr = try b.create(root.AMF_UE_NGAP_ID);
-            _ptr.* = _val;
-            return .{ .amf_ue_ngap_id = _ptr };
+            return .{ .amf_ue_ngap_id = try internal.decode_AMF_UE_NGAP_ID(b) };
         },
         2 => {
             b.setPath("UE_NGAP_IDs.choice-Extensions");

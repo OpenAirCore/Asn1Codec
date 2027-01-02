@@ -37,10 +37,18 @@ pub const DownlinkNonUEAssociatedLPPaTransport_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const DownlinkNonUEAssociatedLPPaTransport_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNonUEAssociatedLPPaTransport_IEs) runtime.Error!void {
     b.setPath("DownlinkNonUEAssociatedLPPaTransport_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNonUEAssociatedLPPaTran
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Routing_ID(child, payload);
+            try internal.encode_Routing_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNonUEAssociatedLPPaTran
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_LPPa_PDU(child, payload);
+            try internal.encode_LPPa_PDU(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNonUEAssociatedLPPa
     var v: DownlinkNonUEAssociatedLPPaTransport_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_Routing_ID => {
             b.setPath("DownlinkNonUEAssociatedLPPaTransport_IEs.value.Routing_ID");
@@ -93,11 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNonUEAssociatedLPPa
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Routing_ID = undefined;
-            val_tmp = try internal.decode_Routing_ID(child);
-            const ptr = try b.create(root.Routing_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .routing_id = ptr };
+            v.value = .{ .routing_id = try internal.decode_Routing_ID(child) };
         },
         root.ProtocolIEID_id_LPPa_PDU => {
             b.setPath("DownlinkNonUEAssociatedLPPaTransport_IEs.value.LPPa_PDU");
@@ -105,11 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNonUEAssociatedLPPa
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LPPa_PDU = undefined;
-            val_tmp = try internal.decode_LPPa_PDU(child);
-            const ptr = try b.create(root.LPPa_PDU);
-            ptr.* = val_tmp;
-            v.value = .{ .lp_pa_pdu = ptr };
+            v.value = .{ .lp_pa_pdu = try internal.decode_LPPa_PDU(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -123,7 +123,7 @@ pub fn validateImpl(v: *const DownlinkNonUEAssociatedLPPaTransport_IEs) runtime.
         root.ProtocolIEID_id_Routing_ID => {
             switch (v.value) {
                 .routing_id => |payload| {
-                    internal.validate_Routing_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_Routing_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -133,7 +133,7 @@ pub fn validateImpl(v: *const DownlinkNonUEAssociatedLPPaTransport_IEs) runtime.
         root.ProtocolIEID_id_LPPa_PDU => {
             switch (v.value) {
                 .lp_pa_pdu => |payload| {
-                    internal.validate_LPPa_PDU(payload) catch return error.ConstraintViolation;
+                    internal.validate_LPPa_PDU(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

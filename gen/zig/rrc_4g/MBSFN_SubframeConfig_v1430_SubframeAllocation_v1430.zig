@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MBSFN_SubframeConfig_v1430_SubframeAllocation_v1430 is a CHOICE type
 pub const MBSFN_SubframeConfig_v1430_SubframeAllocation_v1430 = union(enum) {
@@ -36,36 +35,34 @@ pub const MBSFN_SubframeConfig_v1430_SubframeAllocation_v1430 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MBSFN_SubframeConfig_v1430_SubframeAllocation_v1430VariantIndex(v: *const MBSFN_SubframeConfig_v1430_SubframeAllocation_v1430) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .one_frame_v1430 => 0,
-        .four_frames_v1430 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSFN_SubframeConfig_v1430_SubframeAllocation_v1430) runtime.Error!void {
     b.setPath("MBSFN_SubframeConfig_v1430_SubframeAllocation_v1430");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .one_frame_v1430 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("MBSFN_SubframeConfig_v1430_SubframeAllocation_v1430.oneFrame-v1430");
             try b.encodeBitString((payload).data, 2, 2, 2);
             return;
         },
         .four_frames_v1430 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("MBSFN_SubframeConfig_v1430_SubframeAllocation_v1430.fourFrames-v1430");
             try b.encodeBitString((payload).data, 8, 8, 8);
@@ -82,15 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFN_SubframeConfig_v1430_
     switch (idx) {
         0 => {
             b.setPath("MBSFN_SubframeConfig_v1430_SubframeAllocation_v1430.oneFrame-v1430");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(2, 2);
-            return .{ .one_frame_v1430 = _val };
+            return .{ .one_frame_v1430 = try b.decodeBitString(2, 2) };
         },
         1 => {
             b.setPath("MBSFN_SubframeConfig_v1430_SubframeAllocation_v1430.fourFrames-v1430");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .four_frames_v1430 = _val };
+            return .{ .four_frames_v1430 = try b.decodeBitString(8, 8) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

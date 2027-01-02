@@ -3,20 +3,18 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const DummyD_MaxNumberTxPortsPerResource = enum(i64) { p4 = 0, p8 = 1, p12 = 2, p16 = 3, p24 = 4, p32 = 5, };
-pub const DummyD_AmplitudeScalingType = enum(i64) { wideband = 0, wideband_and_subband = 1, };
-pub const DummyD_AmplitudeSubsetRestriction = enum(i64) { supported = 0, };
 
 // DummyD is a SEQUENCE type
 pub const DummyD = struct {
-    max_number_tx_ports_per_resource: DummyD_MaxNumberTxPortsPerResource = @as(DummyD_MaxNumberTxPortsPerResource, .p4),
+    pub const MaxNumberTxPortsPerResourceEnum = enum(i64) { p4 = 0, p8 = 1, p12 = 2, p16 = 3, p24 = 4, p32 = 5, };
+    pub const AmplitudeScalingTypeEnum = enum(i64) { wideband = 0, wideband_and_subband = 1, };
+    pub const AmplitudeSubsetRestrictionEnum = enum(i64) { supported = 0, };
+    max_number_tx_ports_per_resource: DummyD.MaxNumberTxPortsPerResourceEnum = .p4,
     max_number_resources: i64 = 0,
     total_number_tx_ports: i64 = 0,
     parameter_lx: i64 = 0,
-    amplitude_scaling_type: DummyD_AmplitudeScalingType = @as(DummyD_AmplitudeScalingType, .wideband),
-    amplitude_subset_restriction: ?DummyD_AmplitudeSubsetRestriction = null,
+    amplitude_scaling_type: DummyD.AmplitudeScalingTypeEnum = .wideband,
+    amplitude_subset_restriction: ?DummyD.AmplitudeSubsetRestrictionEnum = null,
     max_number_csi_rs_per_resource_set: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -44,10 +42,18 @@ pub const DummyD = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,24 +66,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DummyD) runtime.Error!void {
     const _enum_int_862: i64 = @intFromEnum(v.max_number_tx_ports_per_resource);
     try b.encodeEnumerated(_enum_int_862, 6);
     b.setPath("DummyD.maxNumberResources");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_resources), 1, 64);
+    try b.encodeConstrainedInt(v.max_number_resources, 1, 64);
     b.setPath("DummyD.totalNumberTxPorts");
-    try b.encodeConstrainedInt(@as(i64, v.total_number_tx_ports), 2, 256);
+    try b.encodeConstrainedInt(v.total_number_tx_ports, 2, 256);
     b.setPath("DummyD.parameterLx");
-    try b.encodeConstrainedInt(@as(i64, v.parameter_lx), 2, 4);
+    try b.encodeConstrainedInt(v.parameter_lx, 2, 4);
     b.setPath("DummyD.amplitudeScalingType");
     const _enum_int_863: i64 = @intFromEnum(v.amplitude_scaling_type);
     try b.encodeEnumerated(_enum_int_863, 2);
     if (v.amplitude_subset_restriction != null) {
         b.setPath("DummyD.amplitudeSubsetRestriction");
         if (v.amplitude_subset_restriction) |*val| {
-            runtime.ignore(val);
             const _enum_int_864: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_864, 1);
         }
     }
     b.setPath("DummyD.maxNumberCSI-RS-PerResourceSet");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_csi_rs_per_resource_set), 1, 8);
+    try b.encodeConstrainedInt(v.max_number_csi_rs_per_resource_set, 1, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DummyD {
@@ -110,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DummyD {
 
 pub fn validateImpl(v: *const DummyD) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // CellIdentity_5GC_r15 is a CHOICE type
 pub const CellIdentity_5GC_r15 = union(enum) {
     none: void,
-    cell_identity_r15: *root.CellIdentity,
+    cell_identity_r15: root.CellIdentity,
     cell_id_index_r15: i64,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,39 +36,37 @@ pub const CellIdentity_5GC_r15 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CellIdentity_5GC_r15VariantIndex(v: *const CellIdentity_5GC_r15) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cell_identity_r15 => 0,
-        .cell_id_index_r15 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellIdentity_5GC_r15) runtime.Error!void {
     b.setPath("CellIdentity_5GC_r15");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .cell_identity_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("CellIdentity_5GC_r15.cellIdentity-r15");
-            try internal.encode_CellIdentity(b, &payload.*);
+            try internal.encode_CellIdentity(b, &payload);
             return;
         },
         .cell_id_index_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("CellIdentity_5GC_r15.cellId-Index-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, 6);
+            try b.encodeConstrainedInt(payload, 1, 6);
             return;
         },
     }
@@ -82,17 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellIdentity_5GC_r15 {
     switch (idx) {
         0 => {
             b.setPath("CellIdentity_5GC_r15.cellIdentity-r15");
-            var _val: root.CellIdentity = undefined;
-            _val = try internal.decode_CellIdentity(b);
-            const _ptr = try b.create(root.CellIdentity);
-            _ptr.* = _val;
-            return .{ .cell_identity_r15 = _ptr };
+            return .{ .cell_identity_r15 = try internal.decode_CellIdentity(b) };
         },
         1 => {
             b.setPath("CellIdentity_5GC_r15.cellId-Index-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, 6);
-            return .{ .cell_id_index_r15 = _val };
+            return .{ .cell_id_index_r15 = try b.decodeConstrainedInt(1, 6) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

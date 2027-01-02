@@ -42,23 +42,22 @@ pub const GNSS_NavigationModelReq = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn GNSS_NavigationModelReqVariantIndex(v: *const GNSS_NavigationModelReq) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .stored_nav_list => 0,
-        .req_nav_list => 1,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_NavigationModelReq) runtime.Error!void {
     b.setPath("GNSS_NavigationModelReq");
@@ -71,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_NavigationModelReq) runtim
             return;
         },
         .stored_nav_list => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("GNSS_NavigationModelReq.storedNavList");
@@ -79,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_NavigationModelReq) runtim
             return;
         },
         .req_nav_list => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("GNSS_NavigationModelReq.reqNavList");
@@ -103,16 +100,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_NavigationModelReq {
     switch (idx) {
         0 => {
             b.setPath("GNSS_NavigationModelReq.storedNavList");
-            var _val: root.StoredNavListInfo = undefined;
-            _val = try internal.decode_StoredNavListInfo(b);
+            const _val = try internal.decode_StoredNavListInfo(b);
             const _ptr = try b.create(root.StoredNavListInfo);
             _ptr.* = _val;
             return .{ .stored_nav_list = _ptr };
         },
         1 => {
             b.setPath("GNSS_NavigationModelReq.reqNavList");
-            var _val: root.ReqNavListInfo = undefined;
-            _val = try internal.decode_ReqNavListInfo(b);
+            const _val = try internal.decode_ReqNavListInfo(b);
             const _ptr = try b.create(root.ReqNavListInfo);
             _ptr.* = _val;
             return .{ .req_nav_list = _ptr };

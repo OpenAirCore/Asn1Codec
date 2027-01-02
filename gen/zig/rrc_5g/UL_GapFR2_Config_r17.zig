@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UL_GapFR2_Config_r17_Ugl_r17 = enum(i64) { ms0dot125 = 0, ms0dot25 = 1, ms0dot5 = 2, ms1 = 3, };
-pub const UL_GapFR2_Config_r17_Ugrp_r17 = enum(i64) { ms5 = 0, ms20 = 1, ms40 = 2, ms160 = 3, };
-
 // UL_GapFR2_Config_r17 is a SEQUENCE type
 pub const UL_GapFR2_Config_r17 = struct {
+    pub const Ugl_r17Enum = enum(i64) { ms0dot125 = 0, ms0dot25 = 1, ms0dot5 = 2, ms1 = 3, };
+    pub const Ugrp_r17Enum = enum(i64) { ms5 = 0, ms20 = 1, ms40 = 2, ms160 = 3, };
     gap_offset_r17: i64 = 0,
-    ugl_r17: UL_GapFR2_Config_r17_Ugl_r17 = @as(UL_GapFR2_Config_r17_Ugl_r17, .ms0dot125),
-    ugrp_r17: UL_GapFR2_Config_r17_Ugrp_r17 = @as(UL_GapFR2_Config_r17_Ugrp_r17, .ms5),
+    ugl_r17: UL_GapFR2_Config_r17.Ugl_r17Enum = .ms0dot125,
+    ugrp_r17: UL_GapFR2_Config_r17.Ugrp_r17Enum = .ms5,
     ref_fr2_serv_cell_async_ca_r17: ?root.ServCellIndex = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,10 +39,18 @@ pub const UL_GapFR2_Config_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,7 +60,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_GapFR2_Config_r17) runtime.E
     b.setPath("UL_GapFR2_Config_r17");
     try b.encodeBoolean(v.ref_fr2_serv_cell_async_ca_r17 != null);
     b.setPath("UL_GapFR2_Config_r17.gapOffset-r17");
-    try b.encodeConstrainedInt(@as(i64, v.gap_offset_r17), 0, 159);
+    try b.encodeConstrainedInt(v.gap_offset_r17, 0, 159);
     b.setPath("UL_GapFR2_Config_r17.ugl-r17");
     const _enum_int_707: i64 = @intFromEnum(v.ugl_r17);
     try b.encodeEnumerated(_enum_int_707, 4);
@@ -63,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_GapFR2_Config_r17) runtime.E
     if (v.ref_fr2_serv_cell_async_ca_r17 != null) {
         b.setPath("UL_GapFR2_Config_r17.refFR2-ServCellAsyncCA-r17");
         if (v.ref_fr2_serv_cell_async_ca_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_ServCellIndex(b, &val.*);
         }
     }
@@ -93,5 +99,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_GapFR2_Config_r17 {
 
 pub fn validateImpl(v: *const UL_GapFR2_Config_r17) runtime.Error!void {
     _ = v;
-    return;
 }

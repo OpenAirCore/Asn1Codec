@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MAC_MainConfig_DormantStateTimers_r15_Setup_SCellHibernationTimer_r15 = enum(i64) { rf2 = 0, rf4 = 1, rf8 = 2, rf16 = 3, rf32 = 4, rf64 = 5, rf128 = 6, spare = 7, };
-pub const MAC_MainConfig_DormantStateTimers_r15_Setup_DormantSCellDeactivationTimer_r15 = enum(i64) { rf2 = 0, rf4 = 1, rf8 = 2, rf16 = 3, rf32 = 4, rf64 = 5, rf128 = 6, rf320 = 7, rf640 = 8, rf1280 = 9, rf2560 = 10, rf5120 = 11, rf10240 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
 
 // MAC_MainConfig_DormantStateTimers_r15_Setup is a SEQUENCE type
 pub const MAC_MainConfig_DormantStateTimers_r15_Setup = struct {
-    s_cell_hibernation_timer_r15: ?MAC_MainConfig_DormantStateTimers_r15_Setup_SCellHibernationTimer_r15 = null,
-    dormant_s_cell_deactivation_timer_r15: ?MAC_MainConfig_DormantStateTimers_r15_Setup_DormantSCellDeactivationTimer_r15 = null,
+    pub const SCellHibernationTimer_r15Enum = enum(i64) { rf2 = 0, rf4 = 1, rf8 = 2, rf16 = 3, rf32 = 4, rf64 = 5, rf128 = 6, spare = 7, };
+    pub const DormantSCellDeactivationTimer_r15Enum = enum(i64) { rf2 = 0, rf4 = 1, rf8 = 2, rf16 = 3, rf32 = 4, rf64 = 5, rf128 = 6, rf320 = 7, rf640 = 8, rf1280 = 9, rf2560 = 10, rf5120 = 11, rf10240 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    s_cell_hibernation_timer_r15: ?MAC_MainConfig_DormantStateTimers_r15_Setup.SCellHibernationTimer_r15Enum = null,
+    dormant_s_cell_deactivation_timer_r15: ?MAC_MainConfig_DormantStateTimers_r15_Setup.DormantSCellDeactivationTimer_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const MAC_MainConfig_DormantStateTimers_r15_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig_DormantStateTime
     if (v.s_cell_hibernation_timer_r15 != null) {
         b.setPath("MAC_MainConfig_DormantStateTimers_r15_Setup.sCellHibernationTimer-r15");
         if (v.s_cell_hibernation_timer_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_2047: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2047, 8);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig_DormantStateTime
     if (v.dormant_s_cell_deactivation_timer_r15 != null) {
         b.setPath("MAC_MainConfig_DormantStateTimers_r15_Setup.dormantSCellDeactivationTimer-r15");
         if (v.dormant_s_cell_deactivation_timer_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_2048: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2048, 16);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig_DormantState
 
 pub fn validateImpl(v: *const MAC_MainConfig_DormantStateTimers_r15_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

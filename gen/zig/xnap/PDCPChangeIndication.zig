@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PDCPChangeIndication_From_S_NG_RAN_node = enum(i64) { s_ng_ran_node_key_update_required = 0, pdcp_data_recovery_required = 1, _, };
-pub const PDCPChangeIndication_From_M_NG_RAN_node = enum(i64) { pdcp_data_recovery_required = 0, _, };
-
 // PDCPChangeIndication is a CHOICE type
 pub const PDCPChangeIndication = union(enum) {
+    pub const From_S_NG_RAN_nodeEnum = enum(i64) { s_ng_ran_node_key_update_required = 0, pdcp_data_recovery_required = 1, _, };
+    pub const From_M_NG_RAN_nodeEnum = enum(i64) { pdcp_data_recovery_required = 0, _, };
     none: void,
-    from_s_ng_ran_node: PDCPChangeIndication_From_S_NG_RAN_node,
-    from_m_ng_ran_node: PDCPChangeIndication_From_M_NG_RAN_node,
+    from_s_ng_ran_node: PDCPChangeIndication.From_S_NG_RAN_nodeEnum,
+    from_m_ng_ran_node: PDCPChangeIndication.From_M_NG_RAN_nodeEnum,
     choice_extension: []root.PDCPChangeIndication_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,30 +39,28 @@ pub const PDCPChangeIndication = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PDCPChangeIndicationVariantIndex(v: *const PDCPChangeIndication) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .from_s_ng_ran_node => 0,
-        .from_m_ng_ran_node => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCPChangeIndication) runtime.Error!void {
     b.setPath("PDCPChangeIndication");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .from_s_ng_ran_node => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("PDCPChangeIndication.from-S-NG-RAN-node");
             const _enum_int_136: i64 = @intFromEnum(payload);
@@ -77,7 +74,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCPChangeIndication) runtime.E
             return;
         },
         .from_m_ng_ran_node => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("PDCPChangeIndication.from-M-NG-RAN-node");
             const _enum_int_137: i64 = @intFromEnum(payload);
@@ -91,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCPChangeIndication) runtime.E
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("PDCPChangeIndication.choice-extension");
             try runtime.encodeList(b, root.PDCPChangeIndication_ExtIEs, payload, 0, -1, false, internal.encode_PDCPChangeIndication_ExtIEs);
@@ -108,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCPChangeIndication {
     switch (idx) {
         0 => {
             b.setPath("PDCPChangeIndication.from-S-NG-RAN-node");
-            var _val: PDCPChangeIndication_From_S_NG_RAN_node = undefined;
+            var _val: PDCPChangeIndication.From_S_NG_RAN_nodeEnum = undefined;
             const _ext_val_138 = try b.decodeBoolean();
             if (_ext_val_138) {
                 const _ns_val_139 = try b.decodeNormallySmallLength();
@@ -121,7 +116,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCPChangeIndication {
         },
         1 => {
             b.setPath("PDCPChangeIndication.from-M-NG-RAN-node");
-            var _val: PDCPChangeIndication_From_M_NG_RAN_node = undefined;
+            var _val: PDCPChangeIndication.From_M_NG_RAN_nodeEnum = undefined;
             const _ext_val_141 = try b.decodeBoolean();
             if (_ext_val_141) {
                 const _ns_val_142 = try b.decodeNormallySmallLength();

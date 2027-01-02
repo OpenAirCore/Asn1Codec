@@ -3,21 +3,19 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const BeamManagementSSB_CSI_RS_MaxNumberSSB_CSI_RS_ResourceOneTx = enum(i64) { n0 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, };
-pub const BeamManagementSSB_CSI_RS_MaxNumberCSI_RS_Resource = enum(i64) { n0 = 0, n4 = 1, n8 = 2, n16 = 3, n32 = 4, n64 = 5, };
-pub const BeamManagementSSB_CSI_RS_MaxNumberCSI_RS_ResourceTwoTx = enum(i64) { n0 = 0, n4 = 1, n8 = 2, n16 = 3, n32 = 4, n64 = 5, };
-pub const BeamManagementSSB_CSI_RS_SupportedCSI_RS_Density = enum(i64) { one = 0, three = 1, one_and_three = 2, };
-pub const BeamManagementSSB_CSI_RS_MaxNumberAperiodicCSI_RS_Resource = enum(i64) { n0 = 0, n1 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
 
 // BeamManagementSSB_CSI_RS is a SEQUENCE type
 pub const BeamManagementSSB_CSI_RS = struct {
-    max_number_ssb_csi_rs_resource_one_tx: BeamManagementSSB_CSI_RS_MaxNumberSSB_CSI_RS_ResourceOneTx = @as(BeamManagementSSB_CSI_RS_MaxNumberSSB_CSI_RS_ResourceOneTx, .n0),
-    max_number_csi_rs_resource: BeamManagementSSB_CSI_RS_MaxNumberCSI_RS_Resource = @as(BeamManagementSSB_CSI_RS_MaxNumberCSI_RS_Resource, .n0),
-    max_number_csi_rs_resource_two_tx: BeamManagementSSB_CSI_RS_MaxNumberCSI_RS_ResourceTwoTx = @as(BeamManagementSSB_CSI_RS_MaxNumberCSI_RS_ResourceTwoTx, .n0),
-    supported_csi_rs_density: ?BeamManagementSSB_CSI_RS_SupportedCSI_RS_Density = null,
-    max_number_aperiodic_csi_rs_resource: BeamManagementSSB_CSI_RS_MaxNumberAperiodicCSI_RS_Resource = @as(BeamManagementSSB_CSI_RS_MaxNumberAperiodicCSI_RS_Resource, .n0),
+    pub const MaxNumberSSB_CSI_RS_ResourceOneTxEnum = enum(i64) { n0 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, };
+    pub const MaxNumberCSI_RS_ResourceEnum = enum(i64) { n0 = 0, n4 = 1, n8 = 2, n16 = 3, n32 = 4, n64 = 5, };
+    pub const MaxNumberCSI_RS_ResourceTwoTxEnum = enum(i64) { n0 = 0, n4 = 1, n8 = 2, n16 = 3, n32 = 4, n64 = 5, };
+    pub const SupportedCSI_RS_DensityEnum = enum(i64) { one = 0, three = 1, one_and_three = 2, };
+    pub const MaxNumberAperiodicCSI_RS_ResourceEnum = enum(i64) { n0 = 0, n1 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+    max_number_ssb_csi_rs_resource_one_tx: BeamManagementSSB_CSI_RS.MaxNumberSSB_CSI_RS_ResourceOneTxEnum = .n0,
+    max_number_csi_rs_resource: BeamManagementSSB_CSI_RS.MaxNumberCSI_RS_ResourceEnum = .n0,
+    max_number_csi_rs_resource_two_tx: BeamManagementSSB_CSI_RS.MaxNumberCSI_RS_ResourceTwoTxEnum = .n0,
+    supported_csi_rs_density: ?BeamManagementSSB_CSI_RS.SupportedCSI_RS_DensityEnum = null,
+    max_number_aperiodic_csi_rs_resource: BeamManagementSSB_CSI_RS.MaxNumberAperiodicCSI_RS_ResourceEnum = .n0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +42,18 @@ pub const BeamManagementSSB_CSI_RS = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,7 +74,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamManagementSSB_CSI_RS) runti
     if (v.supported_csi_rs_density != null) {
         b.setPath("BeamManagementSSB_CSI_RS.supportedCSI-RS-Density");
         if (v.supported_csi_rs_density) |*val| {
-            runtime.ignore(val);
             const _enum_int_1215: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1215, 3);
         }
@@ -104,5 +109,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BeamManagementSSB_CSI_RS {
 
 pub fn validateImpl(v: *const BeamManagementSSB_CSI_RS) runtime.Error!void {
     _ = v;
-    return;
 }

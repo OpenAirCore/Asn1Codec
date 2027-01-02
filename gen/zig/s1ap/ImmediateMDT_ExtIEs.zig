@@ -37,10 +37,18 @@ pub const ImmediateMDT_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const ImmediateMDT_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ImmediateMDT_ExtIEs) runtime.Error!void {
     b.setPath("ImmediateMDT_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ImmediateMDT_ExtIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MDT_Location_Info(child, payload);
+            try internal.encode_MDT_Location_Info(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -148,7 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEs {
     var v: ImmediateMDT_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_M3Configuration => {
             b.setPath("ImmediateMDT_ExtIEs.extension.M3Configuration");
@@ -156,10 +164,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.M3Configuration = undefined;
-            val_tmp = try internal.decode_M3Configuration(child);
             const ptr = try b.create(root.M3Configuration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_M3Configuration(child);
             v.extension = .{ .m3_configuration = ptr };
         },
         root.ProtocolIEID_id_M4Configuration => {
@@ -168,10 +174,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.M4Configuration = undefined;
-            val_tmp = try internal.decode_M4Configuration(child);
             const ptr = try b.create(root.M4Configuration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_M4Configuration(child);
             v.extension = .{ .m4_configuration = ptr };
         },
         root.ProtocolIEID_id_M5Configuration => {
@@ -180,10 +184,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.M5Configuration = undefined;
-            val_tmp = try internal.decode_M5Configuration(child);
             const ptr = try b.create(root.M5Configuration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_M5Configuration(child);
             v.extension = .{ .m5_configuration = ptr };
         },
         root.ProtocolIEID_id_MDT_Location_Info => {
@@ -192,11 +194,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MDT_Location_Info = undefined;
-            val_tmp = try internal.decode_MDT_Location_Info(child);
-            const ptr = try b.create(root.MDT_Location_Info);
-            ptr.* = val_tmp;
-            v.extension = .{ .mdt_location_info = ptr };
+            v.extension = .{ .mdt_location_info = try internal.decode_MDT_Location_Info(child) };
         },
         root.ProtocolIEID_id_M6Configuration => {
             b.setPath("ImmediateMDT_ExtIEs.extension.M6Configuration");
@@ -204,10 +202,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.M6Configuration = undefined;
-            val_tmp = try internal.decode_M6Configuration(child);
             const ptr = try b.create(root.M6Configuration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_M6Configuration(child);
             v.extension = .{ .m6_configuration = ptr };
         },
         root.ProtocolIEID_id_M7Configuration => {
@@ -216,10 +212,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.M7Configuration = undefined;
-            val_tmp = try internal.decode_M7Configuration(child);
             const ptr = try b.create(root.M7Configuration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_M7Configuration(child);
             v.extension = .{ .m7_configuration = ptr };
         },
         root.ProtocolIEID_id_BluetoothMeasurementConfiguration => {
@@ -228,10 +222,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.BluetoothMeasurementConfiguration = undefined;
-            val_tmp = try internal.decode_BluetoothMeasurementConfiguration(child);
             const ptr = try b.create(root.BluetoothMeasurementConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BluetoothMeasurementConfiguration(child);
             v.extension = .{ .bluetooth_measurement_configuration = ptr };
         },
         root.ProtocolIEID_id_WLANMeasurementConfiguration => {
@@ -240,10 +232,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.WLANMeasurementConfiguration = undefined;
-            val_tmp = try internal.decode_WLANMeasurementConfiguration(child);
             const ptr = try b.create(root.WLANMeasurementConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_WLANMeasurementConfiguration(child);
             v.extension = .{ .wlan_measurement_configuration = ptr };
         },
         root.ProtocolIEID_id_SensorMeasurementConfiguration => {
@@ -252,10 +242,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SensorMeasurementConfiguration = undefined;
-            val_tmp = try internal.decode_SensorMeasurementConfiguration(child);
             const ptr = try b.create(root.SensorMeasurementConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SensorMeasurementConfiguration(child);
             v.extension = .{ .sensor_measurement_configuration = ptr };
         },
         else => {
@@ -300,7 +288,7 @@ pub fn validateImpl(v: *const ImmediateMDT_ExtIEs) runtime.Error!void {
         root.ProtocolIEID_id_MDT_Location_Info => {
             switch (v.extension) {
                 .mdt_location_info => |payload| {
-                    internal.validate_MDT_Location_Info(payload) catch return error.ConstraintViolation;
+                    internal.validate_MDT_Location_Info(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

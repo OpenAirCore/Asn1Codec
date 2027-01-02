@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // NRModeInfoFDD_ExtIEsValue is a CHOICE type for NRModeInfoFDD_ExtIEs values
 pub const NRModeInfoFDD_ExtIEsValue = union(enum) {
     none: void,
-    nr_carrier_list: *root.NRCarrierList,
+    nr_carrier_list: root.NRCarrierList,
     gnb_du_cell_resource_configuration: *root.GNB_DU_Cell_Resource_Configuration,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,10 +36,18 @@ pub const NRModeInfoFDD_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +64,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRModeInfoFDD_ExtIEsValue) runt
     switch (v.*) {
         .none => {},
         .nr_carrier_list => |payload| {
-            try internal.encode_NRCarrierList(b, payload);
+            try internal.encode_NRCarrierList(b, &payload);
         },
         .gnb_du_cell_resource_configuration => |payload| {
             try internal.encode_GNB_DU_Cell_Resource_Configuration(b, payload);
@@ -71,19 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRModeInfoFDD_ExtIEsValue {
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRCarrierList = undefined;
-            val_tmp = try internal.decode_NRCarrierList(b);
-            const ptr = try b.create(root.NRCarrierList);
-            ptr.* = val_tmp;
-            return .{ .nr_carrier_list = ptr };
+            return .{ .nr_carrier_list = try internal.decode_NRCarrierList(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_Cell_Resource_Configuration = undefined;
-            val_tmp = try internal.decode_GNB_DU_Cell_Resource_Configuration(b);
             const ptr = try b.create(root.GNB_DU_Cell_Resource_Configuration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_DU_Cell_Resource_Configuration(b);
             return .{ .gnb_du_cell_resource_configuration = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

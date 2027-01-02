@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MBSInterestIndication_r17_IEs_Mbs_Priority_r17 = enum(i64) { true = 0, };
-
 // MBSInterestIndication_r17_IEs is a SEQUENCE type
 pub const MBSInterestIndication_r17_IEs = struct {
+    pub const Mbs_Priority_r17Enum = enum(i64) { true = 0, };
     mbs_freq_list_r17: ?root.CarrierFreqListMBS_r17 = null,
-    mbs_priority_r17: ?MBSInterestIndication_r17_IEs_Mbs_Priority_r17 = null,
+    mbs_priority_r17: ?MBSInterestIndication_r17_IEs.Mbs_Priority_r17Enum = null,
     mbs_service_list_r17: ?root.MBS_ServiceList_r17 = null,
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?void = null,
@@ -41,10 +40,18 @@ pub const MBSInterestIndication_r17_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,14 +67,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSInterestIndication_r17_IEs) 
     if (v.mbs_freq_list_r17 != null) {
         b.setPath("MBSInterestIndication_r17_IEs.mbs-FreqList-r17");
         if (v.mbs_freq_list_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_CarrierFreqListMBS_r17(b, &val.*);
         }
     }
     if (v.mbs_priority_r17 != null) {
         b.setPath("MBSInterestIndication_r17_IEs.mbs-Priority-r17");
         if (v.mbs_priority_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_16: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_16, 1);
         }
@@ -75,14 +80,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSInterestIndication_r17_IEs) 
     if (v.mbs_service_list_r17 != null) {
         b.setPath("MBSInterestIndication_r17_IEs.mbs-ServiceList-r17");
         if (v.mbs_service_list_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_MBS_ServiceList_r17(b, &val.*);
         }
     }
     if (v.late_non_critical_extension != null) {
         b.setPath("MBSInterestIndication_r17_IEs.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -140,5 +143,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSInterestIndication_r17_I
 
 pub fn validateImpl(v: *const MBSInterestIndication_r17_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

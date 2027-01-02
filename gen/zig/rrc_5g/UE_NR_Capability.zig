@@ -57,10 +57,18 @@ pub const UE_NR_Capability = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -86,14 +94,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability) runtime.Error
     if (v.rlc_parameters != null) {
         b.setPath("UE_NR_Capability.rlc-Parameters");
         if (v.rlc_parameters) |*val| {
-            runtime.ignore(val);
             try internal.encode_RLC_Parameters(b, &val.*);
         }
     }
     if (v.mac_parameters != null) {
         b.setPath("UE_NR_Capability.mac-Parameters");
         if (v.mac_parameters) |*val| {
-            runtime.ignore(val);
             try internal.encode_MAC_Parameters(b, &val.*);
         }
     }
@@ -104,49 +110,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability) runtime.Error
     if (v.meas_and_mob_parameters != null) {
         b.setPath("UE_NR_Capability.measAndMobParameters");
         if (v.meas_and_mob_parameters) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasAndMobParameters(b, &val.*);
         }
     }
     if (v.fdd_add_ue_nr_capabilities != null) {
         b.setPath("UE_NR_Capability.fdd-Add-UE-NR-Capabilities");
         if (v.fdd_add_ue_nr_capabilities) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_CapabilityAddXDD_Mode(b, &val.*);
         }
     }
     if (v.tdd_add_ue_nr_capabilities != null) {
         b.setPath("UE_NR_Capability.tdd-Add-UE-NR-Capabilities");
         if (v.tdd_add_ue_nr_capabilities) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_CapabilityAddXDD_Mode(b, &val.*);
         }
     }
     if (v.fr1_add_ue_nr_capabilities != null) {
         b.setPath("UE_NR_Capability.fr1-Add-UE-NR-Capabilities");
         if (v.fr1_add_ue_nr_capabilities) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_CapabilityAddFRX_Mode(b, &val.*);
         }
     }
     if (v.fr2_add_ue_nr_capabilities != null) {
         b.setPath("UE_NR_Capability.fr2-Add-UE-NR-Capabilities");
         if (v.fr2_add_ue_nr_capabilities) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_NR_CapabilityAddFRX_Mode(b, &val.*);
         }
     }
     if (v.feature_sets != null) {
         b.setPath("UE_NR_Capability.featureSets");
         if (v.feature_sets) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeatureSets(b, &val.*);
         }
     }
     if (v.feature_set_combinations != null) {
         b.setPath("UE_NR_Capability.featureSetCombinations");
         if (v.feature_set_combinations) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.FeatureSetCombination, val.*, 1, root.maxFeatureSetCombinations, false, internal.encode_FeatureSetCombination);
         }
     }
@@ -284,5 +283,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NR_Capability {
 
 pub fn validateImpl(v: *const UE_NR_Capability) runtime.Error!void {
     _ = v;
-    return;
 }

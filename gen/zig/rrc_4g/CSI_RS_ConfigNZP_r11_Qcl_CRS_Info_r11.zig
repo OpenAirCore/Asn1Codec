@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11_Crs_PortsCount_r11 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, spare1 = 3, };
-
 // CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11 is a SEQUENCE type
 pub const CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11 = struct {
+    pub const Crs_PortsCount_r11Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, spare1 = 3, };
     qcl_scrambling_identity_r11: i64 = 0,
-    crs_ports_count_r11: CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11_Crs_PortsCount_r11 = @as(CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11_Crs_PortsCount_r11, .n1),
+    crs_ports_count_r11: CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11.Crs_PortsCount_r11Enum = .n1,
     mbsfn_subframe_config_list_r11: ?root.CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11_Mbsfn_SubframeConfigList_r11 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNZP_r11_Qcl_CRS_In
     b.setPath("CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11");
     try b.encodeBoolean(v.mbsfn_subframe_config_list_r11 != null);
     b.setPath("CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11.qcl-ScramblingIdentity-r11");
-    try b.encodeConstrainedInt(@as(i64, v.qcl_scrambling_identity_r11), 0, 503);
+    try b.encodeConstrainedInt(v.qcl_scrambling_identity_r11, 0, 503);
     b.setPath("CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11.crs-PortsCount-r11");
     const _enum_int_1690: i64 = @intFromEnum(v.crs_ports_count_r11);
     try b.encodeEnumerated(_enum_int_1690, 4);
     if (v.mbsfn_subframe_config_list_r11 != null) {
         b.setPath("CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11.mbsfn-SubframeConfigList-r11");
         if (v.mbsfn_subframe_config_list_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11_Mbsfn_SubframeConfigList_r11(b, &val.*);
         }
     }
@@ -86,5 +92,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigNZP_r11_Qcl_CR
 
 pub fn validateImpl(v: *const CSI_RS_ConfigNZP_r11_Qcl_CRS_Info_r11) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -95,10 +95,18 @@ pub const InitiatingMessageValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -370,430 +378,308 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitiatingMessageValue {
     const idx = try b.decodeEnumerated(61);
     switch (idx) {
         0 => {
-            var val_tmp: root.HandoverRequest = undefined;
-            val_tmp = try internal.decode_HandoverRequest(b);
             const ptr = try b.create(root.HandoverRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_HandoverRequest(b);
             return .{ .handover_request = ptr };
         },
         1 => {
-            var val_tmp: root.SNStatusTransfer = undefined;
-            val_tmp = try internal.decode_SNStatusTransfer(b);
             const ptr = try b.create(root.SNStatusTransfer);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNStatusTransfer(b);
             return .{ .sn_status_transfer = ptr };
         },
         2 => {
-            var val_tmp: root.HandoverCancel = undefined;
-            val_tmp = try internal.decode_HandoverCancel(b);
             const ptr = try b.create(root.HandoverCancel);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_HandoverCancel(b);
             return .{ .handover_cancel = ptr };
         },
         3 => {
-            var val_tmp: root.RetrieveUEContextRequest = undefined;
-            val_tmp = try internal.decode_RetrieveUEContextRequest(b);
             const ptr = try b.create(root.RetrieveUEContextRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RetrieveUEContextRequest(b);
             return .{ .retrieve_ue_context_request = ptr };
         },
         4 => {
-            var val_tmp: root.RANPaging = undefined;
-            val_tmp = try internal.decode_RANPaging(b);
             const ptr = try b.create(root.RANPaging);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RANPaging(b);
             return .{ .ran_paging = ptr };
         },
         5 => {
-            var val_tmp: root.XnUAddressIndication = undefined;
-            val_tmp = try internal.decode_XnUAddressIndication(b);
             const ptr = try b.create(root.XnUAddressIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_XnUAddressIndication(b);
             return .{ .xn_u_address_indication = ptr };
         },
         6 => {
-            var val_tmp: root.UEContextRelease = undefined;
-            val_tmp = try internal.decode_UEContextRelease(b);
             const ptr = try b.create(root.UEContextRelease);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UEContextRelease(b);
             return .{ .ue_context_release = ptr };
         },
         7 => {
-            var val_tmp: root.SNodeAdditionRequest = undefined;
-            val_tmp = try internal.decode_SNodeAdditionRequest(b);
             const ptr = try b.create(root.SNodeAdditionRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNodeAdditionRequest(b);
             return .{ .s_node_addition_request = ptr };
         },
         8 => {
-            var val_tmp: root.SNodeReconfigurationComplete = undefined;
-            val_tmp = try internal.decode_SNodeReconfigurationComplete(b);
             const ptr = try b.create(root.SNodeReconfigurationComplete);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNodeReconfigurationComplete(b);
             return .{ .s_node_reconfiguration_complete = ptr };
         },
         9 => {
-            var val_tmp: root.SNodeModificationRequest = undefined;
-            val_tmp = try internal.decode_SNodeModificationRequest(b);
             const ptr = try b.create(root.SNodeModificationRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNodeModificationRequest(b);
             return .{ .s_node_modification_request = ptr };
         },
         10 => {
-            var val_tmp: root.SNodeModificationRequired = undefined;
-            val_tmp = try internal.decode_SNodeModificationRequired(b);
             const ptr = try b.create(root.SNodeModificationRequired);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNodeModificationRequired(b);
             return .{ .s_node_modification_required = ptr };
         },
         11 => {
-            var val_tmp: root.SNodeReleaseRequest = undefined;
-            val_tmp = try internal.decode_SNodeReleaseRequest(b);
             const ptr = try b.create(root.SNodeReleaseRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNodeReleaseRequest(b);
             return .{ .s_node_release_request = ptr };
         },
         12 => {
-            var val_tmp: root.SNodeReleaseRequired = undefined;
-            val_tmp = try internal.decode_SNodeReleaseRequired(b);
             const ptr = try b.create(root.SNodeReleaseRequired);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNodeReleaseRequired(b);
             return .{ .s_node_release_required = ptr };
         },
         13 => {
-            var val_tmp: root.SNodeCounterCheckRequest = undefined;
-            val_tmp = try internal.decode_SNodeCounterCheckRequest(b);
             const ptr = try b.create(root.SNodeCounterCheckRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNodeCounterCheckRequest(b);
             return .{ .s_node_counter_check_request = ptr };
         },
         14 => {
-            var val_tmp: root.SNodeChangeRequired = undefined;
-            val_tmp = try internal.decode_SNodeChangeRequired(b);
             const ptr = try b.create(root.SNodeChangeRequired);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNodeChangeRequired(b);
             return .{ .s_node_change_required = ptr };
         },
         15 => {
-            var val_tmp: root.RRCTransfer = undefined;
-            val_tmp = try internal.decode_RRCTransfer(b);
             const ptr = try b.create(root.RRCTransfer);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RRCTransfer(b);
             return .{ .rrc_transfer = ptr };
         },
         16 => {
-            var val_tmp: root.XnRemovalRequest = undefined;
-            val_tmp = try internal.decode_XnRemovalRequest(b);
             const ptr = try b.create(root.XnRemovalRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_XnRemovalRequest(b);
             return .{ .xn_removal_request = ptr };
         },
         17 => {
-            var val_tmp: root.XnSetupRequest = undefined;
-            val_tmp = try internal.decode_XnSetupRequest(b);
             const ptr = try b.create(root.XnSetupRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_XnSetupRequest(b);
             return .{ .xn_setup_request = ptr };
         },
         18 => {
-            var val_tmp: root.NGRANNodeConfigurationUpdate = undefined;
-            val_tmp = try internal.decode_NGRANNodeConfigurationUpdate(b);
             const ptr = try b.create(root.NGRANNodeConfigurationUpdate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NGRANNodeConfigurationUpdate(b);
             return .{ .ngran_node_configuration_update = ptr };
         },
         19 => {
-            var val_tmp: root.PartialUEContextTransfer = undefined;
-            val_tmp = try internal.decode_PartialUEContextTransfer(b);
             const ptr = try b.create(root.PartialUEContextTransfer);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PartialUEContextTransfer(b);
             return .{ .partial_ue_context_transfer = ptr };
         },
         20 => {
-            var val_tmp: root.E_UTRA_NR_CellResourceCoordinationRequest = undefined;
-            val_tmp = try internal.decode_E_UTRA_NR_CellResourceCoordinationRequest(b);
             const ptr = try b.create(root.E_UTRA_NR_CellResourceCoordinationRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_E_UTRA_NR_CellResourceCoordinationRequest(b);
             return .{ .e_utra_nr_cell_resource_coordination_request = ptr };
         },
         21 => {
-            var val_tmp: root.CellActivationRequest = undefined;
-            val_tmp = try internal.decode_CellActivationRequest(b);
             const ptr = try b.create(root.CellActivationRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CellActivationRequest(b);
             return .{ .cell_activation_request = ptr };
         },
         22 => {
-            var val_tmp: root.ResetRequest = undefined;
-            val_tmp = try internal.decode_ResetRequest(b);
             const ptr = try b.create(root.ResetRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ResetRequest(b);
             return .{ .reset_request = ptr };
         },
         23 => {
-            var val_tmp: root.ErrorIndication = undefined;
-            val_tmp = try internal.decode_ErrorIndication(b);
             const ptr = try b.create(root.ErrorIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ErrorIndication(b);
             return .{ .error_indication = ptr };
         },
         24 => {
-            var val_tmp: root.NotificationControlIndication = undefined;
-            val_tmp = try internal.decode_NotificationControlIndication(b);
             const ptr = try b.create(root.NotificationControlIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NotificationControlIndication(b);
             return .{ .notification_control_indication = ptr };
         },
         25 => {
-            var val_tmp: root.ActivityNotification = undefined;
-            val_tmp = try internal.decode_ActivityNotification(b);
             const ptr = try b.create(root.ActivityNotification);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ActivityNotification(b);
             return .{ .activity_notification = ptr };
         },
         26 => {
-            var val_tmp: root.PrivateMessage = undefined;
-            val_tmp = try internal.decode_PrivateMessage(b);
             const ptr = try b.create(root.PrivateMessage);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PrivateMessage(b);
             return .{ .private_message = ptr };
         },
         27 => {
-            var val_tmp: root.SecondaryRATDataUsageReport = undefined;
-            val_tmp = try internal.decode_SecondaryRATDataUsageReport(b);
             const ptr = try b.create(root.SecondaryRATDataUsageReport);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecondaryRATDataUsageReport(b);
             return .{ .secondary_rat_data_usage_report = ptr };
         },
         28 => {
-            var val_tmp: root.DeactivateTrace = undefined;
-            val_tmp = try internal.decode_DeactivateTrace(b);
             const ptr = try b.create(root.DeactivateTrace);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DeactivateTrace(b);
             return .{ .deactivate_trace = ptr };
         },
         29 => {
-            var val_tmp: root.TraceStart = undefined;
-            val_tmp = try internal.decode_TraceStart(b);
             const ptr = try b.create(root.TraceStart);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TraceStart(b);
             return .{ .trace_start = ptr };
         },
         30 => {
-            var val_tmp: root.HandoverSuccess = undefined;
-            val_tmp = try internal.decode_HandoverSuccess(b);
             const ptr = try b.create(root.HandoverSuccess);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_HandoverSuccess(b);
             return .{ .handover_success = ptr };
         },
         31 => {
-            var val_tmp: root.ConditionalHandoverCancel = undefined;
-            val_tmp = try internal.decode_ConditionalHandoverCancel(b);
             const ptr = try b.create(root.ConditionalHandoverCancel);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ConditionalHandoverCancel(b);
             return .{ .conditional_handover_cancel = ptr };
         },
         32 => {
-            var val_tmp: root.EarlyStatusTransfer = undefined;
-            val_tmp = try internal.decode_EarlyStatusTransfer(b);
             const ptr = try b.create(root.EarlyStatusTransfer);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EarlyStatusTransfer(b);
             return .{ .early_status_transfer = ptr };
         },
         33 => {
-            var val_tmp: root.FailureIndication = undefined;
-            val_tmp = try internal.decode_FailureIndication(b);
             const ptr = try b.create(root.FailureIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_FailureIndication(b);
             return .{ .failure_indication = ptr };
         },
         34 => {
-            var val_tmp: root.HandoverReport = undefined;
-            val_tmp = try internal.decode_HandoverReport(b);
             const ptr = try b.create(root.HandoverReport);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_HandoverReport(b);
             return .{ .handover_report = ptr };
         },
         35 => {
-            var val_tmp: root.SCGFailureIndication = undefined;
-            val_tmp = try internal.decode_SCGFailureIndication(b);
             const ptr = try b.create(root.SCGFailureIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SCGFailureIndication(b);
             return .{ .scg_failure_indication = ptr };
         },
         36 => {
-            var val_tmp: root.ResourceStatusRequest = undefined;
-            val_tmp = try internal.decode_ResourceStatusRequest(b);
             const ptr = try b.create(root.ResourceStatusRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ResourceStatusRequest(b);
             return .{ .resource_status_request = ptr };
         },
         37 => {
-            var val_tmp: root.ResourceStatusUpdate = undefined;
-            val_tmp = try internal.decode_ResourceStatusUpdate(b);
             const ptr = try b.create(root.ResourceStatusUpdate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ResourceStatusUpdate(b);
             return .{ .resource_status_update = ptr };
         },
         38 => {
-            var val_tmp: root.MobilityChangeRequest = undefined;
-            val_tmp = try internal.decode_MobilityChangeRequest(b);
             const ptr = try b.create(root.MobilityChangeRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MobilityChangeRequest(b);
             return .{ .mobility_change_request = ptr };
         },
         39 => {
-            var val_tmp: root.AccessAndMobilityIndication = undefined;
-            val_tmp = try internal.decode_AccessAndMobilityIndication(b);
             const ptr = try b.create(root.AccessAndMobilityIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_AccessAndMobilityIndication(b);
             return .{ .access_and_mobility_indication = ptr };
         },
         40 => {
-            var val_tmp: root.CellTrafficTrace = undefined;
-            val_tmp = try internal.decode_CellTrafficTrace(b);
             const ptr = try b.create(root.CellTrafficTrace);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CellTrafficTrace(b);
             return .{ .cell_traffic_trace = ptr };
         },
         41 => {
-            var val_tmp: root.RANMulticastGroupPaging = undefined;
-            val_tmp = try internal.decode_RANMulticastGroupPaging(b);
             const ptr = try b.create(root.RANMulticastGroupPaging);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RANMulticastGroupPaging(b);
             return .{ .ran_multicast_group_paging = ptr };
         },
         42 => {
-            var val_tmp: root.ScgFailureInformationReport = undefined;
-            val_tmp = try internal.decode_ScgFailureInformationReport(b);
             const ptr = try b.create(root.ScgFailureInformationReport);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ScgFailureInformationReport(b);
             return .{ .scg_failure_information_report = ptr };
         },
         43 => {
-            var val_tmp: root.ScgFailureTransfer = undefined;
-            val_tmp = try internal.decode_ScgFailureTransfer(b);
             const ptr = try b.create(root.ScgFailureTransfer);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ScgFailureTransfer(b);
             return .{ .scg_failure_transfer = ptr };
         },
         44 => {
-            var val_tmp: root.F1CTrafficTransfer = undefined;
-            val_tmp = try internal.decode_F1CTrafficTransfer(b);
             const ptr = try b.create(root.F1CTrafficTransfer);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_F1CTrafficTransfer(b);
             return .{ .f1_c_traffic_transfer = ptr };
         },
         45 => {
-            var val_tmp: root.IABTransportMigrationManagementRequest = undefined;
-            val_tmp = try internal.decode_IABTransportMigrationManagementRequest(b);
             const ptr = try b.create(root.IABTransportMigrationManagementRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IABTransportMigrationManagementRequest(b);
             return .{ .iab_transport_migration_management_request = ptr };
         },
         46 => {
-            var val_tmp: root.IABTransportMigrationModificationRequest = undefined;
-            val_tmp = try internal.decode_IABTransportMigrationModificationRequest(b);
             const ptr = try b.create(root.IABTransportMigrationModificationRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IABTransportMigrationModificationRequest(b);
             return .{ .iab_transport_migration_modification_request = ptr };
         },
         47 => {
-            var val_tmp: root.IABResourceCoordinationRequest = undefined;
-            val_tmp = try internal.decode_IABResourceCoordinationRequest(b);
             const ptr = try b.create(root.IABResourceCoordinationRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IABResourceCoordinationRequest(b);
             return .{ .iab_resource_coordination_request = ptr };
         },
         48 => {
-            var val_tmp: root.RetrieveUEContextConfirm = undefined;
-            val_tmp = try internal.decode_RetrieveUEContextConfirm(b);
             const ptr = try b.create(root.RetrieveUEContextConfirm);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RetrieveUEContextConfirm(b);
             return .{ .retrieve_ue_context_confirm = ptr };
         },
         49 => {
-            var val_tmp: root.CPCCancel = undefined;
-            val_tmp = try internal.decode_CPCCancel(b);
             const ptr = try b.create(root.CPCCancel);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CPCCancel(b);
             return .{ .cpc_cancel = ptr };
         },
         50 => {
-            var val_tmp: root.RachIndication = undefined;
-            val_tmp = try internal.decode_RachIndication(b);
             const ptr = try b.create(root.RachIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RachIndication(b);
             return .{ .rach_indication = ptr };
         },
         51 => {
-            var val_tmp: root.DataCollectionRequest = undefined;
-            val_tmp = try internal.decode_DataCollectionRequest(b);
             const ptr = try b.create(root.DataCollectionRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DataCollectionRequest(b);
             return .{ .data_collection_request = ptr };
         },
         52 => {
-            var val_tmp: root.DataCollectionUpdate = undefined;
-            val_tmp = try internal.decode_DataCollectionUpdate(b);
             const ptr = try b.create(root.DataCollectionUpdate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DataCollectionUpdate(b);
             return .{ .data_collection_update = ptr };
         },
         53 => {
-            var val_tmp: root.ODSIB1ConfigurationProvisionRequest = undefined;
-            val_tmp = try internal.decode_ODSIB1ConfigurationProvisionRequest(b);
             const ptr = try b.create(root.ODSIB1ConfigurationProvisionRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ODSIB1ConfigurationProvisionRequest(b);
             return .{ .odsib1_configuration_provision_request = ptr };
         },
         54 => {
-            var val_tmp: root.ODSIB1ConfigurationProvisionStatusUpdate = undefined;
-            val_tmp = try internal.decode_ODSIB1ConfigurationProvisionStatusUpdate(b);
             const ptr = try b.create(root.ODSIB1ConfigurationProvisionStatusUpdate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ODSIB1ConfigurationProvisionStatusUpdate(b);
             return .{ .odsib1_configuration_provision_status_update = ptr };
         },
         55 => {
-            var val_tmp: root.LTMConfigurationUpdate = undefined;
-            val_tmp = try internal.decode_LTMConfigurationUpdate(b);
             const ptr = try b.create(root.LTMConfigurationUpdate);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMConfigurationUpdate(b);
             return .{ .ltm_configuration_update = ptr };
         },
         56 => {
-            var val_tmp: root.CSIRSCoordinationRequest = undefined;
-            val_tmp = try internal.decode_CSIRSCoordinationRequest(b);
             const ptr = try b.create(root.CSIRSCoordinationRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CSIRSCoordinationRequest(b);
             return .{ .csirs_coordination_request = ptr };
         },
         57 => {
-            var val_tmp: root.CellSwitchNotification = undefined;
-            val_tmp = try internal.decode_CellSwitchNotification(b);
             const ptr = try b.create(root.CellSwitchNotification);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CellSwitchNotification(b);
             return .{ .cell_switch_notification = ptr };
         },
         58 => {
-            var val_tmp: root.TAInformationTransfer = undefined;
-            val_tmp = try internal.decode_TAInformationTransfer(b);
             const ptr = try b.create(root.TAInformationTransfer);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TAInformationTransfer(b);
             return .{ .ta_information_transfer = ptr };
         },
         59 => {
-            var val_tmp: root.LTMCancel = undefined;
-            val_tmp = try internal.decode_LTMCancel(b);
             const ptr = try b.create(root.LTMCancel);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMCancel(b);
             return .{ .ltm_cancel = ptr };
         },
         60 => {
-            var val_tmp: root.CLI_Indication = undefined;
-            val_tmp = try internal.decode_CLI_Indication(b);
             const ptr = try b.create(root.CLI_Indication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CLI_Indication(b);
             return .{ .cli_indication = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

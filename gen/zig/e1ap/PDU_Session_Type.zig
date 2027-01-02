@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PDU_Session_Type is an ENUMERATED type
 pub const PDU_Session_Type = enum(i64) {
@@ -37,15 +35,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Type {
         const _raw = std.math.add(i64, 5, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 4);
-    return switch (_raw) {
-        0 => .ipv4,
-        1 => .ipv6,
-        2 => .ipv4v6,
-        3 => .ethernet,
-        4 => .unstructured,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 4));
 }
 
 pub fn validateImpl(v: *const PDU_Session_Type) runtime.Error!void { _ = v; }

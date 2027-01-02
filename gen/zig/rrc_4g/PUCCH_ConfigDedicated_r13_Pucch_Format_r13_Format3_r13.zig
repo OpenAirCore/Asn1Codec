@@ -35,10 +35,18 @@ pub const PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format3_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,10 +59,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigDedicated_r13_Pucch
     if (v.n3_pucch_an_list_r13 != null) {
         b.setPath("PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format3_r13.n3PUCCH-AN-List-r13");
         if (v.n3_pucch_an_list_r13) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 4, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 549);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 549);
                 }
             }.item);
         }
@@ -62,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigDedicated_r13_Pucch
     if (v.two_antenna_port_activated_pucch_format3_r13 != null) {
         b.setPath("PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format3_r13.twoAntennaPortActivatedPUCCH-Format3-r13");
         if (v.two_antenna_port_activated_pucch_format3_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format3_r13_TwoAntennaPortActivatedPUCCH_Format3_r13(b, &val.*);
         }
     }
@@ -77,9 +83,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigDedicated_r13_P
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format3_r13.n3PUCCH-AN-List-r13");
-        v.n3_pucch_an_list_r13 =  try runtime.decodeList(b, i64, 1, 4, false, struct {
+        v.n3_pucch_an_list_r13 = try runtime.decodeList(b, i64, 1, 4, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 549);
+                return dec.decodeConstrainedInt(0, 549);
             }
         }.item);
     } else {
@@ -97,5 +103,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigDedicated_r13_P
 
 pub fn validateImpl(v: *const PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format3_r13) runtime.Error!void {
     _ = v;
-    return;
 }

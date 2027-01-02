@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const E_CSFB_r9_MobilityCDMA2000_HRPD_r9 = enum(i64) { handover = 0, redirection = 1, };
-
 // E_CSFB_r9 is a SEQUENCE type
 pub const E_CSFB_r9 = struct {
+    pub const MobilityCDMA2000_HRPD_r9Enum = enum(i64) { handover = 0, redirection = 1, };
     message_cont_cdma2000_1_xrtt_r9: ?[]u8 = null,
-    mobility_cdma2000_hrpd_r9: ?E_CSFB_r9_MobilityCDMA2000_HRPD_r9 = null,
+    mobility_cdma2000_hrpd_r9: ?E_CSFB_r9.MobilityCDMA2000_HRPD_r9Enum = null,
     message_cont_cdma2000_hrpd_r9: ?[]u8 = null,
     redirect_carrier_cdma2000_hrpd_r9: ?root.CarrierFreqCDMA2000 = null,
 
@@ -39,10 +38,18 @@ pub const E_CSFB_r9 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,14 +64,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CSFB_r9) runtime.Error!void {
     if (v.message_cont_cdma2000_1_xrtt_r9 != null) {
         b.setPath("E_CSFB_r9.messageContCDMA2000-1XRTT-r9");
         if (v.message_cont_cdma2000_1_xrtt_r9) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.mobility_cdma2000_hrpd_r9 != null) {
         b.setPath("E_CSFB_r9.mobilityCDMA2000-HRPD-r9");
         if (v.mobility_cdma2000_hrpd_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_35: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_35, 2);
         }
@@ -72,14 +77,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CSFB_r9) runtime.Error!void {
     if (v.message_cont_cdma2000_hrpd_r9 != null) {
         b.setPath("E_CSFB_r9.messageContCDMA2000-HRPD-r9");
         if (v.message_cont_cdma2000_hrpd_r9) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.redirect_carrier_cdma2000_hrpd_r9 != null) {
         b.setPath("E_CSFB_r9.redirectCarrierCDMA2000-HRPD-r9");
         if (v.redirect_carrier_cdma2000_hrpd_r9) |*val| {
-            runtime.ignore(val);
             try internal.encode_CarrierFreqCDMA2000(b, &val.*);
         }
     }
@@ -124,5 +127,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CSFB_r9 {
 
 pub fn validateImpl(v: *const E_CSFB_r9) runtime.Error!void {
     _ = v;
-    return;
 }

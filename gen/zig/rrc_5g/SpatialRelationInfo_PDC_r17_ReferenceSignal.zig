@@ -13,9 +13,9 @@ pub const SpatialRelationInfo_PDC_r17_ReferenceSignalUnknownExtension = struct {
 
 pub const SpatialRelationInfo_PDC_r17_ReferenceSignal = union(enum) {
     none: void,
-    ssb_index: *root.SSB_Index,
-    csi_rs_index: *root.NZP_CSI_RS_ResourceId,
-    dl_prs_pdc: *root.NR_DL_PRS_ResourceID_r17,
+    ssb_index: root.SSB_Index,
+    csi_rs_index: root.NZP_CSI_RS_ResourceId,
+    dl_prs_pdc: root.NR_DL_PRS_ResourceID_r17,
     srs: *root.SpatialRelationInfo_PDC_r17_ReferenceSignal_Srs,
     unknown_extension: SpatialRelationInfo_PDC_r17_ReferenceSignalUnknownExtension,
 
@@ -44,25 +44,22 @@ pub const SpatialRelationInfo_PDC_r17_ReferenceSignal = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SpatialRelationInfo_PDC_r17_ReferenceSignalVariantIndex(v: *const SpatialRelationInfo_PDC_r17_ReferenceSignal) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ssb_index => 0,
-        .csi_rs_index => 1,
-        .dl_prs_pdc => 2,
-        .srs => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SpatialRelationInfo_PDC_r17_ReferenceSignal) runtime.Error!void {
     b.setPath("SpatialRelationInfo_PDC_r17_ReferenceSignal");
@@ -75,31 +72,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SpatialRelationInfo_PDC_r17_Ref
             return;
         },
         .ssb_index => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 4);
             b.setPath("SpatialRelationInfo_PDC_r17_ReferenceSignal.ssb-Index");
-            try internal.encode_SSB_Index(b, &payload.*);
+            try internal.encode_SSB_Index(b, &payload);
             return;
         },
         .csi_rs_index => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 4);
             b.setPath("SpatialRelationInfo_PDC_r17_ReferenceSignal.csi-RS-Index");
-            try internal.encode_NZP_CSI_RS_ResourceId(b, &payload.*);
+            try internal.encode_NZP_CSI_RS_ResourceId(b, &payload);
             return;
         },
         .dl_prs_pdc => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 4);
             b.setPath("SpatialRelationInfo_PDC_r17_ReferenceSignal.dl-PRS-PDC");
-            try internal.encode_NR_DL_PRS_ResourceID_r17(b, &payload.*);
+            try internal.encode_NR_DL_PRS_ResourceID_r17(b, &payload);
             return;
         },
         .srs => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 4);
             b.setPath("SpatialRelationInfo_PDC_r17_ReferenceSignal.srs");
@@ -123,32 +116,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SpatialRelationInfo_PDC_r17
     switch (idx) {
         0 => {
             b.setPath("SpatialRelationInfo_PDC_r17_ReferenceSignal.ssb-Index");
-            var _val: root.SSB_Index = undefined;
-            _val = try internal.decode_SSB_Index(b);
-            const _ptr = try b.create(root.SSB_Index);
-            _ptr.* = _val;
-            return .{ .ssb_index = _ptr };
+            return .{ .ssb_index = try internal.decode_SSB_Index(b) };
         },
         1 => {
             b.setPath("SpatialRelationInfo_PDC_r17_ReferenceSignal.csi-RS-Index");
-            var _val: root.NZP_CSI_RS_ResourceId = undefined;
-            _val = try internal.decode_NZP_CSI_RS_ResourceId(b);
-            const _ptr = try b.create(root.NZP_CSI_RS_ResourceId);
-            _ptr.* = _val;
-            return .{ .csi_rs_index = _ptr };
+            return .{ .csi_rs_index = try internal.decode_NZP_CSI_RS_ResourceId(b) };
         },
         2 => {
             b.setPath("SpatialRelationInfo_PDC_r17_ReferenceSignal.dl-PRS-PDC");
-            var _val: root.NR_DL_PRS_ResourceID_r17 = undefined;
-            _val = try internal.decode_NR_DL_PRS_ResourceID_r17(b);
-            const _ptr = try b.create(root.NR_DL_PRS_ResourceID_r17);
-            _ptr.* = _val;
-            return .{ .dl_prs_pdc = _ptr };
+            return .{ .dl_prs_pdc = try internal.decode_NR_DL_PRS_ResourceID_r17(b) };
         },
         3 => {
             b.setPath("SpatialRelationInfo_PDC_r17_ReferenceSignal.srs");
-            var _val: root.SpatialRelationInfo_PDC_r17_ReferenceSignal_Srs = undefined;
-            _val = try internal.decode_SpatialRelationInfo_PDC_r17_ReferenceSignal_Srs(b);
+            const _val = try internal.decode_SpatialRelationInfo_PDC_r17_ReferenceSignal_Srs(b);
             const _ptr = try b.create(root.SpatialRelationInfo_PDC_r17_ReferenceSignal_Srs);
             _ptr.* = _val;
             return .{ .srs = _ptr };

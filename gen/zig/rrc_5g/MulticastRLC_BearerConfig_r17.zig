@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MulticastRLC_BearerConfig_r17_IsPTM_Entity_r17 = enum(i64) { true = 0, };
-
 // MulticastRLC_BearerConfig_r17 is a SEQUENCE type
 pub const MulticastRLC_BearerConfig_r17 = struct {
+    pub const IsPTM_Entity_r17Enum = enum(i64) { true = 0, };
     served_mbs_radio_bearer_r17: root.MRB_Identity_r17 = 0,
-    is_ptm_entity_r17: ?MulticastRLC_BearerConfig_r17_IsPTM_Entity_r17 = null,
+    is_ptm_entity_r17: ?MulticastRLC_BearerConfig_r17.IsPTM_Entity_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const MulticastRLC_BearerConfig_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +61,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastRLC_BearerConfig_r17) 
     if (v.is_ptm_entity_r17 != null) {
         b.setPath("MulticastRLC_BearerConfig_r17.isPTM-Entity-r17");
         if (v.is_ptm_entity_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_597: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_597, 1);
         }
@@ -81,5 +87,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastRLC_BearerConfig_r
 
 pub fn validateImpl(v: *const MulticastRLC_BearerConfig_r17) runtime.Error!void {
     _ = v;
-    return;
 }

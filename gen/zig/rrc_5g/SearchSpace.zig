@@ -40,10 +40,18 @@ pub const SearchSpace = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,42 +70,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace) runtime.Error!void
     if (v.control_resource_set_id != null) {
         b.setPath("SearchSpace.controlResourceSetId");
         if (v.control_resource_set_id) |*val| {
-            runtime.ignore(val);
             try internal.encode_ControlResourceSetId(b, &val.*);
         }
     }
     if (v.monitoring_slot_periodicity_and_offset != null) {
         b.setPath("SearchSpace.monitoringSlotPeriodicityAndOffset");
         if (v.monitoring_slot_periodicity_and_offset) |*val| {
-            runtime.ignore(val);
             try internal.encode_SearchSpace_MonitoringSlotPeriodicityAndOffset(b, &val.*);
         }
     }
     if (v.duration != null) {
         b.setPath("SearchSpace.duration");
         if (v.duration) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 2, 2559);
+            try b.encodeConstrainedInt(val.*, 2, 2559);
         }
     }
     if (v.monitoring_symbols_within_slot != null) {
         b.setPath("SearchSpace.monitoringSymbolsWithinSlot");
         if (v.monitoring_symbols_within_slot) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 14, 14, 14);
         }
     }
     if (v.nrof_candidates != null) {
         b.setPath("SearchSpace.nrofCandidates");
         if (v.nrof_candidates) |*val| {
-            runtime.ignore(val);
             try internal.encode_SearchSpace_NrofCandidates(b, &val.*);
         }
     }
     if (v.search_space_type != null) {
         b.setPath("SearchSpace.searchSpaceType");
         if (v.search_space_type) |*val| {
-            runtime.ignore(val);
             try internal.encode_SearchSpace_SearchSpaceType(b, &val.*);
         }
     }
@@ -158,5 +160,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpace {
 
 pub fn validateImpl(v: *const SearchSpace) runtime.Error!void {
     _ = v;
-    return;
 }

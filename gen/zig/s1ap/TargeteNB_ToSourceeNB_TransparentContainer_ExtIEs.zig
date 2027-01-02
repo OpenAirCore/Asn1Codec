@@ -37,10 +37,18 @@ pub const TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs) runtime.Error!void {
     b.setPath("TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargeteNB_ToSourceeNB_Transpare
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DAPSResponseInfoList(child, payload);
+            try internal.encode_DAPSResponseInfoList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargeteNB_ToSourceeNB_Transpare
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RACSIndication(child, payload);
+            try internal.encode_RACSIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargeteNB_ToSourceeNB_Transpare
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_E_RABSecurityResultList(child, payload);
+            try internal.encode_E_RABSecurityResultList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargeteNB_ToSourceeNB_Transpare
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Direct_Forwarding_Path_Availability(child, payload);
+            try internal.encode_Direct_Forwarding_Path_Availability(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargeteNB_ToSourceeNB_Trans
     var v: TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_DAPSResponseInfoList => {
             b.setPath("TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs.extension.DAPSResponseInfoList");
@@ -111,11 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargeteNB_ToSourceeNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DAPSResponseInfoList = undefined;
-            val_tmp = try internal.decode_DAPSResponseInfoList(child);
-            const ptr = try b.create(root.DAPSResponseInfoList);
-            ptr.* = val_tmp;
-            v.extension = .{ .daps_response_info_list = ptr };
+            v.extension = .{ .daps_response_info_list = try internal.decode_DAPSResponseInfoList(child) };
         },
         root.ProtocolIEID_id_RACSIndication => {
             b.setPath("TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs.extension.RACSIndication");
@@ -123,11 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargeteNB_ToSourceeNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RACSIndication = undefined;
-            val_tmp = try internal.decode_RACSIndication(child);
-            const ptr = try b.create(root.RACSIndication);
-            ptr.* = val_tmp;
-            v.extension = .{ .racs_indication = ptr };
+            v.extension = .{ .racs_indication = try internal.decode_RACSIndication(child) };
         },
         root.ProtocolIEID_id_E_RABSecurityResultList => {
             b.setPath("TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs.extension.E_RABSecurityResultList");
@@ -135,11 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargeteNB_ToSourceeNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.E_RABSecurityResultList = undefined;
-            val_tmp = try internal.decode_E_RABSecurityResultList(child);
-            const ptr = try b.create(root.E_RABSecurityResultList);
-            ptr.* = val_tmp;
-            v.extension = .{ .e_rab_security_result_list = ptr };
+            v.extension = .{ .e_rab_security_result_list = try internal.decode_E_RABSecurityResultList(child) };
         },
         root.ProtocolIEID_id_Direct_Forwarding_Path_Availability => {
             b.setPath("TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs.extension.Direct_Forwarding_Path_Availability");
@@ -147,11 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargeteNB_ToSourceeNB_Trans
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Direct_Forwarding_Path_Availability = undefined;
-            val_tmp = try internal.decode_Direct_Forwarding_Path_Availability(child);
-            const ptr = try b.create(root.Direct_Forwarding_Path_Availability);
-            ptr.* = val_tmp;
-            v.extension = .{ .direct_forwarding_path_availability = ptr };
+            v.extension = .{ .direct_forwarding_path_availability = try internal.decode_Direct_Forwarding_Path_Availability(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -165,7 +157,7 @@ pub fn validateImpl(v: *const TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs)
         root.ProtocolIEID_id_DAPSResponseInfoList => {
             switch (v.extension) {
                 .daps_response_info_list => |payload| {
-                    internal.validate_DAPSResponseInfoList(payload) catch return error.ConstraintViolation;
+                    internal.validate_DAPSResponseInfoList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -175,7 +167,7 @@ pub fn validateImpl(v: *const TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs)
         root.ProtocolIEID_id_RACSIndication => {
             switch (v.extension) {
                 .racs_indication => |payload| {
-                    internal.validate_RACSIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_RACSIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -185,7 +177,7 @@ pub fn validateImpl(v: *const TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs)
         root.ProtocolIEID_id_E_RABSecurityResultList => {
             switch (v.extension) {
                 .e_rab_security_result_list => |payload| {
-                    internal.validate_E_RABSecurityResultList(payload) catch return error.ConstraintViolation;
+                    internal.validate_E_RABSecurityResultList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -195,7 +187,7 @@ pub fn validateImpl(v: *const TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs)
         root.ProtocolIEID_id_Direct_Forwarding_Path_Availability => {
             switch (v.extension) {
                 .direct_forwarding_path_availability => |payload| {
-                    internal.validate_Direct_Forwarding_Path_Availability(payload) catch return error.ConstraintViolation;
+                    internal.validate_Direct_Forwarding_Path_Availability(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

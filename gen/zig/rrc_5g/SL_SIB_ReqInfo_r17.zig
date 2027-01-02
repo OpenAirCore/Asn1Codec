@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SL_SIB_ReqInfo_r17 is an ENUMERATED type
 pub const SL_SIB_ReqInfo_r17 = enum(i64) {
@@ -64,42 +62,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_SIB_ReqInfo_r17 {
         const _raw = std.math.add(i64, 32, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 31);
-    return switch (_raw) {
-        0 => .sib1,
-        1 => .sib2,
-        2 => .sib3,
-        3 => .sib4,
-        4 => .sib5,
-        5 => .sib6,
-        6 => .sib7,
-        7 => .sib8,
-        8 => .sib9,
-        9 => .sib10,
-        10 => .sib11,
-        11 => .sib12,
-        12 => .sib13,
-        13 => .sib14,
-        14 => .sib15,
-        15 => .sib16,
-        16 => .sib17,
-        17 => .sib18,
-        18 => .sib19,
-        19 => .sib20,
-        20 => .sib21,
-        21 => .spare11,
-        22 => .spare10,
-        23 => .spare9,
-        24 => .spare8,
-        25 => .spare7,
-        26 => .spare6,
-        27 => .spare5,
-        28 => .spare4,
-        29 => .spare3,
-        30 => .spare2,
-        31 => .spare1,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 31));
 }
 
 pub fn validateImpl(v: *const SL_SIB_ReqInfo_r17) runtime.Error!void { _ = v; }

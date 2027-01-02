@@ -14,7 +14,7 @@ pub const UE_S1AP_IDsUnknownExtension = struct {
 pub const UE_S1AP_IDs = union(enum) {
     none: void,
     ue_s1_ap_id_pair: *root.UE_S1AP_ID_pair,
-    mme_ue_s1_ap_id: *root.MME_UE_S1AP_ID,
+    mme_ue_s1_ap_id: root.MME_UE_S1AP_ID,
     unknown_extension: UE_S1AP_IDsUnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -42,23 +42,22 @@ pub const UE_S1AP_IDs = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UE_S1AP_IDsVariantIndex(v: *const UE_S1AP_IDs) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ue_s1_ap_id_pair => 0,
-        .mme_ue_s1_ap_id => 1,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_S1AP_IDs) runtime.Error!void {
     b.setPath("UE_S1AP_IDs");
@@ -71,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_S1AP_IDs) runtime.Error!void
             return;
         },
         .ue_s1_ap_id_pair => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("UE_S1AP_IDs.uE-S1AP-ID-pair");
@@ -79,11 +77,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_S1AP_IDs) runtime.Error!void
             return;
         },
         .mme_ue_s1_ap_id => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("UE_S1AP_IDs.mME-UE-S1AP-ID");
-            try internal.encode_MME_UE_S1AP_ID(b, &payload.*);
+            try internal.encode_MME_UE_S1AP_ID(b, &payload);
             return;
         },
     }
@@ -103,19 +100,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_S1AP_IDs {
     switch (idx) {
         0 => {
             b.setPath("UE_S1AP_IDs.uE-S1AP-ID-pair");
-            var _val: root.UE_S1AP_ID_pair = undefined;
-            _val = try internal.decode_UE_S1AP_ID_pair(b);
+            const _val = try internal.decode_UE_S1AP_ID_pair(b);
             const _ptr = try b.create(root.UE_S1AP_ID_pair);
             _ptr.* = _val;
             return .{ .ue_s1_ap_id_pair = _ptr };
         },
         1 => {
             b.setPath("UE_S1AP_IDs.mME-UE-S1AP-ID");
-            var _val: root.MME_UE_S1AP_ID = undefined;
-            _val = try internal.decode_MME_UE_S1AP_ID(b);
-            const _ptr = try b.create(root.MME_UE_S1AP_ID);
-            _ptr.* = _val;
-            return .{ .mme_ue_s1_ap_id = _ptr };
+            return .{ .mme_ue_s1_ap_id = try internal.decode_MME_UE_S1AP_ID(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

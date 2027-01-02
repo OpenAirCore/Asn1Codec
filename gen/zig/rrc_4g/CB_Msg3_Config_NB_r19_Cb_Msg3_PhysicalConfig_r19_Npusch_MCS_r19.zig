@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19 is a CHOICE type
 pub const CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19 = union(enum) {
@@ -36,39 +35,37 @@ pub const CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19 = unio
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19VariantIndex(v: *const CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .single_tone => 0,
-        .multi_tone => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19) runtime.Error!void {
     b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .single_tone => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19.singleTone");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 10);
+            try b.encodeConstrainedInt(payload, 0, 10);
             return;
         },
         .multi_tone => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19.multiTone");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 13);
+            try b.encodeConstrainedInt(payload, 0, 13);
             return;
         },
     }
@@ -82,15 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CB_Msg3_Config_NB_r19_Cb_Ms
     switch (idx) {
         0 => {
             b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19.singleTone");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 10);
-            return .{ .single_tone = _val };
+            return .{ .single_tone = try b.decodeConstrainedInt(0, 10) };
         },
         1 => {
             b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19.multiTone");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 13);
-            return .{ .multi_tone = _val };
+            return .{ .multi_tone = try b.decodeConstrainedInt(0, 13) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

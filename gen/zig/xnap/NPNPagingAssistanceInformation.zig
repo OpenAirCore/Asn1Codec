@@ -36,36 +36,34 @@ pub const NPNPagingAssistanceInformation = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NPNPagingAssistanceInformationVariantIndex(v: *const NPNPagingAssistanceInformation) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .pni_npn_information => 0,
-        .choice_extension => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NPNPagingAssistanceInformation) runtime.Error!void {
     b.setPath("NPNPagingAssistanceInformation");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .pni_npn_information => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("NPNPagingAssistanceInformation.pni-npn-Information");
             try internal.encode_NPNPagingAssistanceInformation_PNI_NPN(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("NPNPagingAssistanceInformation.choice-extension");
             try runtime.encodeList(b, root.NPNPagingAssistanceInformation_ExtIEs, payload, 0, -1, false, internal.encode_NPNPagingAssistanceInformation_ExtIEs);
@@ -82,8 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPNPagingAssistanceInformat
     switch (idx) {
         0 => {
             b.setPath("NPNPagingAssistanceInformation.pni-npn-Information");
-            var _val: root.NPNPagingAssistanceInformation_PNI_NPN = undefined;
-            _val = try internal.decode_NPNPagingAssistanceInformation_PNI_NPN(b);
+            const _val = try internal.decode_NPNPagingAssistanceInformation_PNI_NPN(b);
             const _ptr = try b.create(root.NPNPagingAssistanceInformation_PNI_NPN);
             _ptr.* = _val;
             return .{ .pni_npn_information = _ptr };

@@ -9,7 +9,6 @@ pub const Error = error{
     TrailingData,
     ConstraintViolation,
     ResourceLimit,
-    InvalidChoice,
     InvalidEnum,
     Unsupported,
 };
@@ -40,10 +39,17 @@ pub const DecodeOptions = struct {
     validate_after_decode: bool = false,
     /// Reject input that contains whole unconsumed trailing bytes.
     require_full_input: bool = false,
+    /// Reject non-zero trailing/padding bits after the decoded value.
+    require_zero_padding: bool = false,
 };
 
 pub const EncodeOptions = struct {
     encoding: ?Encoding = null,
+    /// Initial output capacity hint for `encodeAlloc`.
+    initial_capacity: usize = 0,
+    /// Allocator used for nested temporary encoders in `encodeInto` after
+    /// the internal stack scratch buffer is exhausted.
+    scratch_allocator: ?Allocator = null,
 };
 
 pub const DecodeBudget = struct {
@@ -75,7 +81,7 @@ pub const DecodeBudget = struct {
 pub const Direction = enum { encode, decode };
 
 pub const Diagnostic = struct {
-    captured: bool = false,
+    present: bool = false,
     direction: Direction = .decode,
     encoding: Encoding = .uper,
     type_name: []const u8 = "",

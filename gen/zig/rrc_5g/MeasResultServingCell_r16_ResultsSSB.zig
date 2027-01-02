@@ -36,10 +36,18 @@ pub const MeasResultServingCell_r16_ResultsSSB = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,7 +60,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultServingCell_r16_Resul
     b.setPath("MeasResultServingCell_r16_ResultsSSB.best-ssb-Results");
     try internal.encode_MeasQuantityResults(b, &v.best_ssb_results);
     b.setPath("MeasResultServingCell_r16_ResultsSSB.numberOfGoodSSB");
-    try b.encodeConstrainedInt(@as(i64, v.number_of_good_ssb), 1, 64);
+    try b.encodeConstrainedInt(v.number_of_good_ssb, 1, 64);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultServingCell_r16_ResultsSSB {
@@ -72,5 +80,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultServingCell_r16_R
 
 pub fn validateImpl(v: *const MeasResultServingCell_r16_ResultsSSB) runtime.Error!void {
     _ = v;
-    return;
 }

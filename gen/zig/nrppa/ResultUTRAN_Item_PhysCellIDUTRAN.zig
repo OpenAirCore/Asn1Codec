@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // ResultUTRAN_Item_PhysCellIDUTRAN is a CHOICE type
 pub const ResultUTRAN_Item_PhysCellIDUTRAN = union(enum) {
     none: void,
-    phys_cell_idutra_fdd: *root.PhysCellIDUTRA_FDD,
-    phys_cell_idutra_tdd: *root.PhysCellIDUTRA_TDD,
+    phys_cell_idutra_fdd: root.PhysCellIDUTRA_FDD,
+    phys_cell_idutra_tdd: root.PhysCellIDUTRA_TDD,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,39 +36,37 @@ pub const ResultUTRAN_Item_PhysCellIDUTRAN = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ResultUTRAN_Item_PhysCellIDUTRANVariantIndex(v: *const ResultUTRAN_Item_PhysCellIDUTRAN) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .phys_cell_idutra_fdd => 0,
-        .phys_cell_idutra_tdd => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResultUTRAN_Item_PhysCellIDUTRAN) runtime.Error!void {
     b.setPath("ResultUTRAN_Item_PhysCellIDUTRAN");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .phys_cell_idutra_fdd => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("ResultUTRAN_Item_PhysCellIDUTRAN.physCellIDUTRA-FDD");
-            try internal.encode_PhysCellIDUTRA_FDD(b, &payload.*);
+            try internal.encode_PhysCellIDUTRA_FDD(b, &payload);
             return;
         },
         .phys_cell_idutra_tdd => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("ResultUTRAN_Item_PhysCellIDUTRAN.physCellIDUTRA-TDD");
-            try internal.encode_PhysCellIDUTRA_TDD(b, &payload.*);
+            try internal.encode_PhysCellIDUTRA_TDD(b, &payload);
             return;
         },
     }
@@ -82,19 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResultUTRAN_Item_PhysCellID
     switch (idx) {
         0 => {
             b.setPath("ResultUTRAN_Item_PhysCellIDUTRAN.physCellIDUTRA-FDD");
-            var _val: root.PhysCellIDUTRA_FDD = undefined;
-            _val = try internal.decode_PhysCellIDUTRA_FDD(b);
-            const _ptr = try b.create(root.PhysCellIDUTRA_FDD);
-            _ptr.* = _val;
-            return .{ .phys_cell_idutra_fdd = _ptr };
+            return .{ .phys_cell_idutra_fdd = try internal.decode_PhysCellIDUTRA_FDD(b) };
         },
         1 => {
             b.setPath("ResultUTRAN_Item_PhysCellIDUTRAN.physCellIDUTRA-TDD");
-            var _val: root.PhysCellIDUTRA_TDD = undefined;
-            _val = try internal.decode_PhysCellIDUTRA_TDD(b);
-            const _ptr = try b.create(root.PhysCellIDUTRA_TDD);
-            _ptr.* = _val;
-            return .{ .phys_cell_idutra_tdd = _ptr };
+            return .{ .phys_cell_idutra_tdd = try internal.decode_PhysCellIDUTRA_TDD(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

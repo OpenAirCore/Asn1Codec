@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // DRX_ConfigExt_v1700 is a SEQUENCE type
 pub const DRX_ConfigExt_v1700 = struct {
@@ -35,10 +34,18 @@ pub const DRX_ConfigExt_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,9 +54,9 @@ pub const DRX_ConfigExt_v1700 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_ConfigExt_v1700) runtime.Error!void {
     b.setPath("DRX_ConfigExt_v1700");
     b.setPath("DRX_ConfigExt_v1700.drx-HARQ-RTT-TimerDL-r17");
-    try b.encodeConstrainedInt(@as(i64, v.drx_harq_rtt_timer_dl_r17), 0, 448);
+    try b.encodeConstrainedInt(v.drx_harq_rtt_timer_dl_r17, 0, 448);
     b.setPath("DRX_ConfigExt_v1700.drx-HARQ-RTT-TimerUL-r17");
-    try b.encodeConstrainedInt(@as(i64, v.drx_harq_rtt_timer_ul_r17), 0, 448);
+    try b.encodeConstrainedInt(v.drx_harq_rtt_timer_ul_r17, 0, 448);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_ConfigExt_v1700 {
@@ -67,5 +74,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_ConfigExt_v1700 {
 
 pub fn validateImpl(v: *const DRX_ConfigExt_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

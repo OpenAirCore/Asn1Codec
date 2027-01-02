@@ -46,10 +46,18 @@ pub const SL_V2X_ConfigCommon_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -73,91 +81,78 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_V2X_ConfigCommon_r14) runtim
     if (v.v2x_comm_rx_pool_r14 != null) {
         b.setPath("SL_V2X_ConfigCommon_r14.v2x-CommRxPool-r14");
         if (v.v2x_comm_rx_pool_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CommRxPoolListV2X_r14(b, &val.*);
         }
     }
     if (v.v2x_comm_tx_pool_normal_common_r14 != null) {
         b.setPath("SL_V2X_ConfigCommon_r14.v2x-CommTxPoolNormalCommon-r14");
         if (v.v2x_comm_tx_pool_normal_common_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CommTxPoolListV2X_r14(b, &val.*);
         }
     }
     if (v.p2x_comm_tx_pool_normal_common_r14 != null) {
         b.setPath("SL_V2X_ConfigCommon_r14.p2x-CommTxPoolNormalCommon-r14");
         if (v.p2x_comm_tx_pool_normal_common_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CommTxPoolListV2X_r14(b, &val.*);
         }
     }
     if (v.v2x_comm_tx_pool_exceptional_r14 != null) {
         b.setPath("SL_V2X_ConfigCommon_r14.v2x-CommTxPoolExceptional-r14");
         if (v.v2x_comm_tx_pool_exceptional_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CommResourcePoolV2X_r14(b, &val.*);
         }
     }
     if (v.v2x_sync_config_r14 != null) {
         b.setPath("SL_V2X_ConfigCommon_r14.v2x-SyncConfig-r14");
         if (v.v2x_sync_config_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_SyncConfigListV2X_r14(b, &val.*);
         }
     }
     if (v.v2x_inter_freq_info_list_r14 != null) {
         b.setPath("SL_V2X_ConfigCommon_r14.v2x-InterFreqInfoList-r14");
         if (v.v2x_inter_freq_info_list_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_InterFreqInfoListV2X_r14(b, &val.*);
         }
     }
     if (v.v2x_resource_selection_config_r14 != null) {
         b.setPath("SL_V2X_ConfigCommon_r14.v2x-ResourceSelectionConfig-r14");
         if (v.v2x_resource_selection_config_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CommTxPoolSensingConfig_r14(b, &val.*);
         }
     }
     if (v.zone_config_r14 != null) {
         b.setPath("SL_V2X_ConfigCommon_r14.zoneConfig-r14");
         if (v.zone_config_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_ZoneConfig_r14(b, &val.*);
         }
     }
     if (v.type_tx_sync_r14 != null) {
         b.setPath("SL_V2X_ConfigCommon_r14.typeTxSync-r14");
         if (v.type_tx_sync_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_TypeTxSync_r14(b, &val.*);
         }
     }
     if (v.thres_sl_tx_prioritization_r14 != null) {
         b.setPath("SL_V2X_ConfigCommon_r14.thresSL-TxPrioritization-r14");
         if (v.thres_sl_tx_prioritization_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_Priority_r13(b, &val.*);
         }
     }
     if (v.anchor_carrier_freq_list_r14 != null) {
         b.setPath("SL_V2X_ConfigCommon_r14.anchorCarrierFreqList-r14");
         if (v.anchor_carrier_freq_list_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_AnchorCarrierFreqList_V2X_r14(b, &val.*);
         }
     }
     if (v.offset_dfn_r14 != null) {
         b.setPath("SL_V2X_ConfigCommon_r14.offsetDFN-r14");
         if (v.offset_dfn_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 1000);
+            try b.encodeConstrainedInt(val.*, 0, 1000);
         }
     }
     if (v.cbr_common_tx_config_list_r14 != null) {
         b.setPath("SL_V2X_ConfigCommon_r14.cbr-CommonTxConfigList-r14");
         if (v.cbr_common_tx_config_list_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CBR_CommonTxConfigList_r14(b, &val.*);
         }
     }
@@ -265,5 +260,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_V2X_ConfigCommon_r14 {
 
 pub fn validateImpl(v: *const SL_V2X_ConfigCommon_r14) runtime.Error!void {
     _ = v;
-    return;
 }

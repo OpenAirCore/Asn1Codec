@@ -5,20 +5,19 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUCCH_FormatConfig_InterslotFrequencyHopping = enum(i64) { enabled = 0, };
-pub const PUCCH_FormatConfig_AdditionalDMRS = enum(i64) { true = 0, };
-pub const PUCCH_FormatConfig_NrofSlots = enum(i64) { n2 = 0, n4 = 1, n8 = 2, };
-pub const PUCCH_FormatConfig_Pi2BPSK = enum(i64) { enabled = 0, };
-pub const PUCCH_FormatConfig_SimultaneousHARQ_ACK_CSI = enum(i64) { true = 0, };
-
 // PUCCH_FormatConfig is a SEQUENCE type
 pub const PUCCH_FormatConfig = struct {
-    interslot_frequency_hopping: ?PUCCH_FormatConfig_InterslotFrequencyHopping = null,
-    additional_dmrs: ?PUCCH_FormatConfig_AdditionalDMRS = null,
+    pub const InterslotFrequencyHoppingEnum = enum(i64) { enabled = 0, };
+    pub const AdditionalDMRSEnum = enum(i64) { true = 0, };
+    pub const NrofSlotsEnum = enum(i64) { n2 = 0, n4 = 1, n8 = 2, };
+    pub const Pi2BPSKEnum = enum(i64) { enabled = 0, };
+    pub const SimultaneousHARQ_ACK_CSIEnum = enum(i64) { true = 0, };
+    interslot_frequency_hopping: ?PUCCH_FormatConfig.InterslotFrequencyHoppingEnum = null,
+    additional_dmrs: ?PUCCH_FormatConfig.AdditionalDMRSEnum = null,
     max_code_rate: ?root.PUCCH_MaxCodeRate = null,
-    nrof_slots: ?PUCCH_FormatConfig_NrofSlots = null,
-    pi2_bpsk: ?PUCCH_FormatConfig_Pi2BPSK = null,
-    simultaneous_harq_ack_csi: ?PUCCH_FormatConfig_SimultaneousHARQ_ACK_CSI = null,
+    nrof_slots: ?PUCCH_FormatConfig.NrofSlotsEnum = null,
+    pi2_bpsk: ?PUCCH_FormatConfig.Pi2BPSKEnum = null,
+    simultaneous_harq_ack_csi: ?PUCCH_FormatConfig.SimultaneousHARQ_ACK_CSIEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -45,10 +44,18 @@ pub const PUCCH_FormatConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_FormatConfig) runtime.Err
     if (v.interslot_frequency_hopping != null) {
         b.setPath("PUCCH_FormatConfig.interslotFrequencyHopping");
         if (v.interslot_frequency_hopping) |*val| {
-            runtime.ignore(val);
             const _enum_int_469: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_469, 1);
         }
@@ -73,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_FormatConfig) runtime.Err
     if (v.additional_dmrs != null) {
         b.setPath("PUCCH_FormatConfig.additionalDMRS");
         if (v.additional_dmrs) |*val| {
-            runtime.ignore(val);
             const _enum_int_470: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_470, 1);
         }
@@ -81,14 +86,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_FormatConfig) runtime.Err
     if (v.max_code_rate != null) {
         b.setPath("PUCCH_FormatConfig.maxCodeRate");
         if (v.max_code_rate) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUCCH_MaxCodeRate(b, &val.*);
         }
     }
     if (v.nrof_slots != null) {
         b.setPath("PUCCH_FormatConfig.nrofSlots");
         if (v.nrof_slots) |*val| {
-            runtime.ignore(val);
             const _enum_int_471: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_471, 3);
         }
@@ -96,7 +99,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_FormatConfig) runtime.Err
     if (v.pi2_bpsk != null) {
         b.setPath("PUCCH_FormatConfig.pi2BPSK");
         if (v.pi2_bpsk) |*val| {
-            runtime.ignore(val);
             const _enum_int_472: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_472, 1);
         }
@@ -104,7 +106,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_FormatConfig) runtime.Err
     if (v.simultaneous_harq_ack_csi != null) {
         b.setPath("PUCCH_FormatConfig.simultaneousHARQ-ACK-CSI");
         if (v.simultaneous_harq_ack_csi) |*val| {
-            runtime.ignore(val);
             const _enum_int_473: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_473, 1);
         }
@@ -164,5 +165,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_FormatConfig {
 
 pub fn validateImpl(v: *const PUCCH_FormatConfig) runtime.Error!void {
     _ = v;
-    return;
 }

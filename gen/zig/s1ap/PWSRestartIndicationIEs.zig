@@ -37,10 +37,18 @@ pub const PWSRestartIndicationIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PWSRestartIndicationIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSRestartIndicationIEs) runtime.Error!void {
     b.setPath("PWSRestartIndicationIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSRestartIndicationIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ECGIListForRestart(child, payload);
+            try internal.encode_ECGIListForRestart(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSRestartIndicationIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TAIListForRestart(child, payload);
+            try internal.encode_TAIListForRestart(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSRestartIndicationIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_EmergencyAreaIDListForRestart(child, payload);
+            try internal.encode_EmergencyAreaIDListForRestart(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSRestartIndicationIEs {
     var v: PWSRestartIndicationIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_ECGIListForRestart => {
             b.setPath("PWSRestartIndicationIEs.value.ECGIListForRestart");
@@ -111,11 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSRestartIndicationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ECGIListForRestart = undefined;
-            val_tmp = try internal.decode_ECGIListForRestart(child);
-            const ptr = try b.create(root.ECGIListForRestart);
-            ptr.* = val_tmp;
-            v.value = .{ .ecgi_list_for_restart = ptr };
+            v.value = .{ .ecgi_list_for_restart = try internal.decode_ECGIListForRestart(child) };
         },
         root.ProtocolIEID_id_Global_ENB_ID => {
             b.setPath("PWSRestartIndicationIEs.value.Global_ENB_ID");
@@ -123,10 +127,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSRestartIndicationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Global_ENB_ID = undefined;
-            val_tmp = try internal.decode_Global_ENB_ID(child);
             const ptr = try b.create(root.Global_ENB_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Global_ENB_ID(child);
             v.value = .{ .global_enb_id = ptr };
         },
         root.ProtocolIEID_id_TAIListForRestart => {
@@ -135,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSRestartIndicationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TAIListForRestart = undefined;
-            val_tmp = try internal.decode_TAIListForRestart(child);
-            const ptr = try b.create(root.TAIListForRestart);
-            ptr.* = val_tmp;
-            v.value = .{ .tai_list_for_restart = ptr };
+            v.value = .{ .tai_list_for_restart = try internal.decode_TAIListForRestart(child) };
         },
         root.ProtocolIEID_id_EmergencyAreaIDListForRestart => {
             b.setPath("PWSRestartIndicationIEs.value.EmergencyAreaIDListForRestart");
@@ -147,11 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSRestartIndicationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.EmergencyAreaIDListForRestart = undefined;
-            val_tmp = try internal.decode_EmergencyAreaIDListForRestart(child);
-            const ptr = try b.create(root.EmergencyAreaIDListForRestart);
-            ptr.* = val_tmp;
-            v.value = .{ .emergency_area_id_list_for_restart = ptr };
+            v.value = .{ .emergency_area_id_list_for_restart = try internal.decode_EmergencyAreaIDListForRestart(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -165,7 +159,7 @@ pub fn validateImpl(v: *const PWSRestartIndicationIEs) runtime.Error!void {
         root.ProtocolIEID_id_ECGIListForRestart => {
             switch (v.value) {
                 .ecgi_list_for_restart => |payload| {
-                    internal.validate_ECGIListForRestart(payload) catch return error.ConstraintViolation;
+                    internal.validate_ECGIListForRestart(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -185,7 +179,7 @@ pub fn validateImpl(v: *const PWSRestartIndicationIEs) runtime.Error!void {
         root.ProtocolIEID_id_TAIListForRestart => {
             switch (v.value) {
                 .tai_list_for_restart => |payload| {
-                    internal.validate_TAIListForRestart(payload) catch return error.ConstraintViolation;
+                    internal.validate_TAIListForRestart(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -195,7 +189,7 @@ pub fn validateImpl(v: *const PWSRestartIndicationIEs) runtime.Error!void {
         root.ProtocolIEID_id_EmergencyAreaIDListForRestart => {
             switch (v.value) {
                 .emergency_area_id_list_for_restart => |payload| {
-                    internal.validate_EmergencyAreaIDListForRestart(payload) catch return error.ConstraintViolation;
+                    internal.validate_EmergencyAreaIDListForRestart(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

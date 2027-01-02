@@ -36,36 +36,34 @@ pub const BCCH_DL_SCH_MessageType_BR_r13_C1 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn BCCH_DL_SCH_MessageType_BR_r13_C1VariantIndex(v: *const BCCH_DL_SCH_MessageType_BR_r13_C1) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .system_information_br_r13 => 0,
-        .system_information_block_type1_br_r13 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BCCH_DL_SCH_MessageType_BR_r13_C1) runtime.Error!void {
     b.setPath("BCCH_DL_SCH_MessageType_BR_r13_C1");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .system_information_br_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("BCCH_DL_SCH_MessageType_BR_r13_C1.systemInformation-BR-r13");
             try internal.encode_SystemInformation_BR_r13(b, &payload.*);
             return;
         },
         .system_information_block_type1_br_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("BCCH_DL_SCH_MessageType_BR_r13_C1.systemInformationBlockType1-BR-r13");
             try internal.encode_SystemInformationBlockType1_BR_r13(b, &payload.*);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BCCH_DL_SCH_MessageType_BR_
     switch (idx) {
         0 => {
             b.setPath("BCCH_DL_SCH_MessageType_BR_r13_C1.systemInformation-BR-r13");
-            var _val: root.SystemInformation_BR_r13 = undefined;
-            _val = try internal.decode_SystemInformation_BR_r13(b);
+            const _val = try internal.decode_SystemInformation_BR_r13(b);
             const _ptr = try b.create(root.SystemInformation_BR_r13);
             _ptr.* = _val;
             return .{ .system_information_br_r13 = _ptr };
         },
         1 => {
             b.setPath("BCCH_DL_SCH_MessageType_BR_r13_C1.systemInformationBlockType1-BR-r13");
-            var _val: root.SystemInformationBlockType1_BR_r13 = undefined;
-            _val = try internal.decode_SystemInformationBlockType1_BR_r13(b);
+            const _val = try internal.decode_SystemInformationBlockType1_BR_r13(b);
             const _ptr = try b.create(root.SystemInformationBlockType1_BR_r13);
             _ptr.* = _val;
             return .{ .system_information_block_type1_br_r13 = _ptr };

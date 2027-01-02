@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CellSelectionInfoCE1_v1360 is a SEQUENCE type
 pub const CellSelectionInfoCE1_v1360 = struct {
@@ -34,10 +33,18 @@ pub const CellSelectionInfoCE1_v1360 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -46,7 +53,7 @@ pub const CellSelectionInfoCE1_v1360 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellSelectionInfoCE1_v1360) runtime.Error!void {
     b.setPath("CellSelectionInfoCE1_v1360");
     b.setPath("CellSelectionInfoCE1_v1360.delta-RxLevMinCE1-v1360");
-    try b.encodeConstrainedInt(@as(i64, v.delta_rx_lev_min_ce1_v1360), -8, -1);
+    try b.encodeConstrainedInt(v.delta_rx_lev_min_ce1_v1360, -8, -1);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSelectionInfoCE1_v1360 {
@@ -62,5 +69,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSelectionInfoCE1_v1360 
 
 pub fn validateImpl(v: *const CellSelectionInfoCE1_v1360) runtime.Error!void {
     _ = v;
-    return;
 }

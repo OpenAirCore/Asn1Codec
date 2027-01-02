@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd is a SEQUENCE type
 pub const NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd = struct {
@@ -37,10 +36,18 @@ pub const NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,13 +56,13 @@ pub const NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd) runtime.Error!void {
     b.setPath("NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd");
     b.setPath("NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd.reserved1");
-    try b.encodeConstrainedInt(@as(i64, v.reserved1), 0, 8388607);
+    try b.encodeConstrainedInt(v.reserved1, 0, 8388607);
     b.setPath("NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd.reserved2");
-    try b.encodeConstrainedInt(@as(i64, v.reserved2), 0, 16777215);
+    try b.encodeConstrainedInt(v.reserved2, 0, 16777215);
     b.setPath("NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd.reserved3");
-    try b.encodeConstrainedInt(@as(i64, v.reserved3), 0, 16777215);
+    try b.encodeConstrainedInt(v.reserved3, 0, 16777215);
     b.setPath("NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd.reserved4");
-    try b.encodeConstrainedInt(@as(i64, v.reserved4), 0, 65535);
+    try b.encodeConstrainedInt(v.reserved4, 0, 65535);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd {
@@ -77,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NavModelNAV_KeplerianSet_Ad
 
 pub fn validateImpl(v: *const NavModelNAV_KeplerianSet_AddNAVparam_EphemSF1Rsvd) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,41 +3,39 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_NumOfCarriersIntraBandContiguous_r18 = enum(i64) { two = 0, three = 1, twoandthree = 2, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedBW_TwoCarriersFR1_r18 = enum(i64) { mhz20 = 0, mhz40 = 1, mhz50 = 2, mhz80 = 3, mhz100 = 4, mhz160 = 5, mhz180 = 6, mhz190 = 7, mhz200 = 8, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedBW_TwoCarriersFR2_r18 = enum(i64) { mhz50 = 0, mhz100 = 1, mhz200 = 2, mhz400 = 3, mhz600 = 4, mhz800 = 5, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedBW_ThreeCarriersFR1_r18 = enum(i64) { mhz80 = 0, mhz100 = 1, mhz160 = 2, mhz200 = 3, mhz240 = 4, mhz300 = 5, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedBW_ThreeCarriersFR2_r18 = enum(i64) { mhz50 = 0, mhz100 = 1, mhz200 = 2, mhz300 = 3, mhz400 = 4, mhz600 = 5, mhz800 = 6, mhz1000 = 7, mhz1200 = 8, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceSet_r18 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n12 = 4, n16 = 5, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourcePeriodic_r18 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceAperiodic_r18 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, n8 = 4, n16 = 5, n32 = 6, n64 = 7, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceSemi_r18 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, n8 = 4, n16 = 5, n32 = 6, n64 = 7, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourcePeriodicPerSlot_r18 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceAperiodicPerSlot_r18 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, n10 = 8, n12 = 9, n14 = 10, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceSemiPerSlot_r18 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, n10 = 8, n12 = 9, n14 = 10, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_GuardPeriod_r18 = enum(i64) { n0 = 0, n30 = 1, n100 = 2, n140 = 3, n200 = 4, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_PowerClassForTwoAggregatedCarriers_r18 = enum(i64) { pc2 = 0, pc3 = 1, };
-pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18_PowerClassForThreeAggregatedCarriers_r18 = enum(i64) { pc2 = 0, pc3 = 1, };
 
 // PosSRS_BWA_IndependentCA_RRC_Connected_r18 is a SEQUENCE type
 pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18 = struct {
-    num_of_carriers_intra_band_contiguous_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18_NumOfCarriersIntraBandContiguous_r18 = @as(PosSRS_BWA_IndependentCA_RRC_Connected_r18_NumOfCarriersIntraBandContiguous_r18, .two),
-    maximum_aggregated_bw_two_carriers_fr1_r18: ?PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedBW_TwoCarriersFR1_r18 = null,
-    maximum_aggregated_bw_two_carriers_fr2_r18: ?PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedBW_TwoCarriersFR2_r18 = null,
-    maximum_aggregated_bw_three_carriers_fr1_r18: ?PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedBW_ThreeCarriersFR1_r18 = null,
-    maximum_aggregated_bw_three_carriers_fr2_r18: ?PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedBW_ThreeCarriersFR2_r18 = null,
-    maximum_aggregated_resource_set_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceSet_r18 = @as(PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceSet_r18, .n1),
-    maximum_aggregated_resource_periodic_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourcePeriodic_r18 = @as(PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourcePeriodic_r18, .n1),
-    maximum_aggregated_resource_aperiodic_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceAperiodic_r18 = @as(PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceAperiodic_r18, .n0),
-    maximum_aggregated_resource_semi_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceSemi_r18 = @as(PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceSemi_r18, .n0),
-    maximum_aggregated_resource_periodic_per_slot_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourcePeriodicPerSlot_r18 = @as(PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourcePeriodicPerSlot_r18, .n1),
-    maximum_aggregated_resource_aperiodic_per_slot_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceAperiodicPerSlot_r18 = @as(PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceAperiodicPerSlot_r18, .n0),
-    maximum_aggregated_resource_semi_per_slot_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceSemiPerSlot_r18 = @as(PosSRS_BWA_IndependentCA_RRC_Connected_r18_MaximumAggregatedResourceSemiPerSlot_r18, .n0),
-    guard_period_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18_GuardPeriod_r18 = @as(PosSRS_BWA_IndependentCA_RRC_Connected_r18_GuardPeriod_r18, .n0),
-    power_class_for_two_aggregated_carriers_r18: ?PosSRS_BWA_IndependentCA_RRC_Connected_r18_PowerClassForTwoAggregatedCarriers_r18 = null,
-    power_class_for_three_aggregated_carriers_r18: ?PosSRS_BWA_IndependentCA_RRC_Connected_r18_PowerClassForThreeAggregatedCarriers_r18 = null,
+    pub const NumOfCarriersIntraBandContiguous_r18Enum = enum(i64) { two = 0, three = 1, twoandthree = 2, };
+    pub const MaximumAggregatedBW_TwoCarriersFR1_r18Enum = enum(i64) { mhz20 = 0, mhz40 = 1, mhz50 = 2, mhz80 = 3, mhz100 = 4, mhz160 = 5, mhz180 = 6, mhz190 = 7, mhz200 = 8, };
+    pub const MaximumAggregatedBW_TwoCarriersFR2_r18Enum = enum(i64) { mhz50 = 0, mhz100 = 1, mhz200 = 2, mhz400 = 3, mhz600 = 4, mhz800 = 5, };
+    pub const MaximumAggregatedBW_ThreeCarriersFR1_r18Enum = enum(i64) { mhz80 = 0, mhz100 = 1, mhz160 = 2, mhz200 = 3, mhz240 = 4, mhz300 = 5, };
+    pub const MaximumAggregatedBW_ThreeCarriersFR2_r18Enum = enum(i64) { mhz50 = 0, mhz100 = 1, mhz200 = 2, mhz300 = 3, mhz400 = 4, mhz600 = 5, mhz800 = 6, mhz1000 = 7, mhz1200 = 8, };
+    pub const MaximumAggregatedResourceSet_r18Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n12 = 4, n16 = 5, };
+    pub const MaximumAggregatedResourcePeriodic_r18Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+    pub const MaximumAggregatedResourceAperiodic_r18Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, n8 = 4, n16 = 5, n32 = 6, n64 = 7, };
+    pub const MaximumAggregatedResourceSemi_r18Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, n8 = 4, n16 = 5, n32 = 6, n64 = 7, };
+    pub const MaximumAggregatedResourcePeriodicPerSlot_r18Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
+    pub const MaximumAggregatedResourceAperiodicPerSlot_r18Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, n10 = 8, n12 = 9, n14 = 10, };
+    pub const MaximumAggregatedResourceSemiPerSlot_r18Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, n10 = 8, n12 = 9, n14 = 10, };
+    pub const GuardPeriod_r18Enum = enum(i64) { n0 = 0, n30 = 1, n100 = 2, n140 = 3, n200 = 4, };
+    pub const PowerClassForTwoAggregatedCarriers_r18Enum = enum(i64) { pc2 = 0, pc3 = 1, };
+    pub const PowerClassForThreeAggregatedCarriers_r18Enum = enum(i64) { pc2 = 0, pc3 = 1, };
+    num_of_carriers_intra_band_contiguous_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18.NumOfCarriersIntraBandContiguous_r18Enum = .two,
+    maximum_aggregated_bw_two_carriers_fr1_r18: ?PosSRS_BWA_IndependentCA_RRC_Connected_r18.MaximumAggregatedBW_TwoCarriersFR1_r18Enum = null,
+    maximum_aggregated_bw_two_carriers_fr2_r18: ?PosSRS_BWA_IndependentCA_RRC_Connected_r18.MaximumAggregatedBW_TwoCarriersFR2_r18Enum = null,
+    maximum_aggregated_bw_three_carriers_fr1_r18: ?PosSRS_BWA_IndependentCA_RRC_Connected_r18.MaximumAggregatedBW_ThreeCarriersFR1_r18Enum = null,
+    maximum_aggregated_bw_three_carriers_fr2_r18: ?PosSRS_BWA_IndependentCA_RRC_Connected_r18.MaximumAggregatedBW_ThreeCarriersFR2_r18Enum = null,
+    maximum_aggregated_resource_set_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18.MaximumAggregatedResourceSet_r18Enum = .n1,
+    maximum_aggregated_resource_periodic_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18.MaximumAggregatedResourcePeriodic_r18Enum = .n1,
+    maximum_aggregated_resource_aperiodic_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18.MaximumAggregatedResourceAperiodic_r18Enum = .n0,
+    maximum_aggregated_resource_semi_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18.MaximumAggregatedResourceSemi_r18Enum = .n0,
+    maximum_aggregated_resource_periodic_per_slot_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18.MaximumAggregatedResourcePeriodicPerSlot_r18Enum = .n1,
+    maximum_aggregated_resource_aperiodic_per_slot_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18.MaximumAggregatedResourceAperiodicPerSlot_r18Enum = .n0,
+    maximum_aggregated_resource_semi_per_slot_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18.MaximumAggregatedResourceSemiPerSlot_r18Enum = .n0,
+    guard_period_r18: PosSRS_BWA_IndependentCA_RRC_Connected_r18.GuardPeriod_r18Enum = .n0,
+    power_class_for_two_aggregated_carriers_r18: ?PosSRS_BWA_IndependentCA_RRC_Connected_r18.PowerClassForTwoAggregatedCarriers_r18Enum = null,
+    power_class_for_three_aggregated_carriers_r18: ?PosSRS_BWA_IndependentCA_RRC_Connected_r18.PowerClassForThreeAggregatedCarriers_r18Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -67,10 +65,18 @@ pub const PosSRS_BWA_IndependentCA_RRC_Connected_r18 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -92,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_BWA_IndependentCA_RRC_Co
     if (v.maximum_aggregated_bw_two_carriers_fr1_r18 != null) {
         b.setPath("PosSRS_BWA_IndependentCA_RRC_Connected_r18.maximumAggregatedBW-TwoCarriersFR1-r18");
         if (v.maximum_aggregated_bw_two_carriers_fr1_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_271: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_271, 9);
         }
@@ -100,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_BWA_IndependentCA_RRC_Co
     if (v.maximum_aggregated_bw_two_carriers_fr2_r18 != null) {
         b.setPath("PosSRS_BWA_IndependentCA_RRC_Connected_r18.maximumAggregatedBW-TwoCarriersFR2-r18");
         if (v.maximum_aggregated_bw_two_carriers_fr2_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_272: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_272, 6);
         }
@@ -108,7 +112,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_BWA_IndependentCA_RRC_Co
     if (v.maximum_aggregated_bw_three_carriers_fr1_r18 != null) {
         b.setPath("PosSRS_BWA_IndependentCA_RRC_Connected_r18.maximumAggregatedBW-ThreeCarriersFR1-r18");
         if (v.maximum_aggregated_bw_three_carriers_fr1_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_273: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_273, 6);
         }
@@ -116,7 +119,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_BWA_IndependentCA_RRC_Co
     if (v.maximum_aggregated_bw_three_carriers_fr2_r18 != null) {
         b.setPath("PosSRS_BWA_IndependentCA_RRC_Connected_r18.maximumAggregatedBW-ThreeCarriersFR2-r18");
         if (v.maximum_aggregated_bw_three_carriers_fr2_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_274: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_274, 9);
         }
@@ -148,7 +150,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_BWA_IndependentCA_RRC_Co
     if (v.power_class_for_two_aggregated_carriers_r18 != null) {
         b.setPath("PosSRS_BWA_IndependentCA_RRC_Connected_r18.powerClassForTwoAggregatedCarriers-r18");
         if (v.power_class_for_two_aggregated_carriers_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_283: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_283, 2);
         }
@@ -156,7 +157,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_BWA_IndependentCA_RRC_Co
     if (v.power_class_for_three_aggregated_carriers_r18 != null) {
         b.setPath("PosSRS_BWA_IndependentCA_RRC_Connected_r18.powerClassForThreeAggregatedCarriers-r18");
         if (v.power_class_for_three_aggregated_carriers_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_284: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_284, 2);
         }
@@ -169,12 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_BWA_IndependentCA_RRC_Co
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -263,7 +258,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRS_BWA_IndependentCA_RR
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -273,7 +268,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRS_BWA_IndependentCA_RR
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -285,5 +279,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRS_BWA_IndependentCA_RR
 
 pub fn validateImpl(v: *const PosSRS_BWA_IndependentCA_RRC_Connected_r18) runtime.Error!void {
     _ = v;
-    return;
 }

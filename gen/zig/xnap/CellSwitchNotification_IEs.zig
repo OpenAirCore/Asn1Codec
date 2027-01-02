@@ -37,10 +37,18 @@ pub const CellSwitchNotification_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const CellSwitchNotification_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellSwitchNotification_IEs) runtime.Error!void {
     b.setPath("CellSwitchNotification_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellSwitchNotification_IEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NG_RANnodeUEXnAPID(child, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellSwitchNotification_IEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_LTMUEAssociationInformation_List(child, payload);
+            try internal.encode_LTMUEAssociationInformation_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellSwitchNotification_IEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CellSwitchTAInformation_List(child, payload);
+            try internal.encode_CellSwitchTAInformation_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -112,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSwitchNotification_IEs 
     var v: CellSwitchNotification_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_sourceNG_RANnodeUEXnAPID => {
             b.setPath("CellSwitchNotification_IEs.value.NG_RANnodeUEXnAPID");
@@ -120,11 +128,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSwitchNotification_IEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_targetNG_RANnodeUEXnAPID => {
             b.setPath("CellSwitchNotification_IEs.value.NG_RANnodeUEXnAPID");
@@ -132,11 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSwitchNotification_IEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            v.value = .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(child) };
         },
         root.ProtocolIEID_id_targetCellGlobalID => {
             b.setPath("CellSwitchNotification_IEs.value.Target_CGI");
@@ -144,10 +144,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSwitchNotification_IEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Target_CGI = undefined;
-            val_tmp = try internal.decode_Target_CGI(child);
             const ptr = try b.create(root.Target_CGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Target_CGI(child);
             v.value = .{ .target_cgi = ptr };
         },
         root.ProtocolIEID_id_LTMCellSwitchInformation => {
@@ -156,10 +154,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSwitchNotification_IEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTMCellSwitchInformation = undefined;
-            val_tmp = try internal.decode_LTMCellSwitchInformation(child);
             const ptr = try b.create(root.LTMCellSwitchInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMCellSwitchInformation(child);
             v.value = .{ .ltm_cell_switch_information = ptr };
         },
         root.ProtocolIEID_id_LTMUEAssociationInformation_List => {
@@ -168,11 +164,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSwitchNotification_IEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTMUEAssociationInformation_List = undefined;
-            val_tmp = try internal.decode_LTMUEAssociationInformation_List(child);
-            const ptr = try b.create(root.LTMUEAssociationInformation_List);
-            ptr.* = val_tmp;
-            v.value = .{ .ltmue_association_information_list = ptr };
+            v.value = .{ .ltmue_association_information_list = try internal.decode_LTMUEAssociationInformation_List(child) };
         },
         root.ProtocolIEID_id_CellSwitchTAInformation_List => {
             b.setPath("CellSwitchNotification_IEs.value.CellSwitchTAInformation_List");
@@ -180,11 +172,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSwitchNotification_IEs 
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CellSwitchTAInformation_List = undefined;
-            val_tmp = try internal.decode_CellSwitchTAInformation_List(child);
-            const ptr = try b.create(root.CellSwitchTAInformation_List);
-            ptr.* = val_tmp;
-            v.value = .{ .cell_switch_ta_information_list = ptr };
+            v.value = .{ .cell_switch_ta_information_list = try internal.decode_CellSwitchTAInformation_List(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -198,7 +186,7 @@ pub fn validateImpl(v: *const CellSwitchNotification_IEs) runtime.Error!void {
         root.ProtocolIEID_id_sourceNG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -208,7 +196,7 @@ pub fn validateImpl(v: *const CellSwitchNotification_IEs) runtime.Error!void {
         root.ProtocolIEID_id_targetNG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -238,7 +226,7 @@ pub fn validateImpl(v: *const CellSwitchNotification_IEs) runtime.Error!void {
         root.ProtocolIEID_id_LTMUEAssociationInformation_List => {
             switch (v.value) {
                 .ltmue_association_information_list => |payload| {
-                    internal.validate_LTMUEAssociationInformation_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_LTMUEAssociationInformation_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -248,7 +236,7 @@ pub fn validateImpl(v: *const CellSwitchNotification_IEs) runtime.Error!void {
         root.ProtocolIEID_id_CellSwitchTAInformation_List => {
             switch (v.value) {
                 .cell_switch_ta_information_list => |payload| {
-                    internal.validate_CellSwitchTAInformation_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_CellSwitchTAInformation_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PRACH_ConfigInfo is a SEQUENCE type
 pub const PRACH_ConfigInfo = struct {
@@ -37,10 +36,18 @@ pub const PRACH_ConfigInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,13 +56,13 @@ pub const PRACH_ConfigInfo = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PRACH_ConfigInfo) runtime.Error!void {
     b.setPath("PRACH_ConfigInfo");
     b.setPath("PRACH_ConfigInfo.prach-ConfigIndex");
-    try b.encodeConstrainedInt(@as(i64, v.prach_config_index), 0, 63);
+    try b.encodeConstrainedInt(v.prach_config_index, 0, 63);
     b.setPath("PRACH_ConfigInfo.highSpeedFlag");
     try b.encodeBoolean(v.high_speed_flag);
     b.setPath("PRACH_ConfigInfo.zeroCorrelationZoneConfig");
-    try b.encodeConstrainedInt(@as(i64, v.zero_correlation_zone_config), 0, 15);
+    try b.encodeConstrainedInt(v.zero_correlation_zone_config, 0, 15);
     b.setPath("PRACH_ConfigInfo.prach-FreqOffset");
-    try b.encodeConstrainedInt(@as(i64, v.prach_freq_offset), 0, 94);
+    try b.encodeConstrainedInt(v.prach_freq_offset, 0, 94);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRACH_ConfigInfo {
@@ -77,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRACH_ConfigInfo {
 
 pub fn validateImpl(v: *const PRACH_ConfigInfo) runtime.Error!void {
     _ = v;
-    return;
 }

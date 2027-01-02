@@ -13,9 +13,9 @@ pub const BroadcastCompletedAreaListUnknownExtension = struct {
 
 pub const BroadcastCompletedAreaList = union(enum) {
     none: void,
-    cell_id_broadcast: *root.CellID_Broadcast,
-    tai_broadcast: *root.TAI_Broadcast,
-    emergency_area_id_broadcast: *root.EmergencyAreaID_Broadcast,
+    cell_id_broadcast: root.CellID_Broadcast,
+    tai_broadcast: root.TAI_Broadcast,
+    emergency_area_id_broadcast: root.EmergencyAreaID_Broadcast,
     unknown_extension: BroadcastCompletedAreaListUnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -43,24 +43,22 @@ pub const BroadcastCompletedAreaList = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn BroadcastCompletedAreaListVariantIndex(v: *const BroadcastCompletedAreaList) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cell_id_broadcast => 0,
-        .tai_broadcast => 1,
-        .emergency_area_id_broadcast => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastCompletedAreaList) runtime.Error!void {
     b.setPath("BroadcastCompletedAreaList");
@@ -73,27 +71,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastCompletedAreaList) run
             return;
         },
         .cell_id_broadcast => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("BroadcastCompletedAreaList.cellID-Broadcast");
-            try internal.encode_CellID_Broadcast(b, &payload.*);
+            try internal.encode_CellID_Broadcast(b, &payload);
             return;
         },
         .tai_broadcast => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("BroadcastCompletedAreaList.tAI-Broadcast");
-            try internal.encode_TAI_Broadcast(b, &payload.*);
+            try internal.encode_TAI_Broadcast(b, &payload);
             return;
         },
         .emergency_area_id_broadcast => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("BroadcastCompletedAreaList.emergencyAreaID-Broadcast");
-            try internal.encode_EmergencyAreaID_Broadcast(b, &payload.*);
+            try internal.encode_EmergencyAreaID_Broadcast(b, &payload);
             return;
         },
     }
@@ -113,27 +108,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastCompletedAreaList 
     switch (idx) {
         0 => {
             b.setPath("BroadcastCompletedAreaList.cellID-Broadcast");
-            var _val: root.CellID_Broadcast = undefined;
-            _val = try internal.decode_CellID_Broadcast(b);
-            const _ptr = try b.create(root.CellID_Broadcast);
-            _ptr.* = _val;
-            return .{ .cell_id_broadcast = _ptr };
+            return .{ .cell_id_broadcast = try internal.decode_CellID_Broadcast(b) };
         },
         1 => {
             b.setPath("BroadcastCompletedAreaList.tAI-Broadcast");
-            var _val: root.TAI_Broadcast = undefined;
-            _val = try internal.decode_TAI_Broadcast(b);
-            const _ptr = try b.create(root.TAI_Broadcast);
-            _ptr.* = _val;
-            return .{ .tai_broadcast = _ptr };
+            return .{ .tai_broadcast = try internal.decode_TAI_Broadcast(b) };
         },
         2 => {
             b.setPath("BroadcastCompletedAreaList.emergencyAreaID-Broadcast");
-            var _val: root.EmergencyAreaID_Broadcast = undefined;
-            _val = try internal.decode_EmergencyAreaID_Broadcast(b);
-            const _ptr = try b.create(root.EmergencyAreaID_Broadcast);
-            _ptr.* = _val;
-            return .{ .emergency_area_id_broadcast = _ptr };
+            return .{ .emergency_area_id_broadcast = try internal.decode_EmergencyAreaID_Broadcast(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

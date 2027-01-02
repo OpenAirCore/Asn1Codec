@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // UACAction is an ENUMERATED type
 pub const UACAction = enum(i64) {
@@ -36,14 +34,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UACAction {
         const _raw = std.math.add(i64, 4, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 3);
-    return switch (_raw) {
-        0 => .reject_non_emergency_mo_dt,
-        1 => .reject_rrc_cr_signalling,
-        2 => .permit_emergency_sessions_and_mobile_terminated_services_only,
-        3 => .permit_high_priority_sessions_and_mobile_terminated_services_only,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 3));
 }
 
 pub fn validateImpl(v: *const UACAction) runtime.Error!void { _ = v; }

@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SRS_SwitchingTimeEUTRA_SwitchingTimeDL = enum(i64) { n0 = 0, n0dot5 = 1, n1 = 2, n1dot5 = 3, n2 = 4, n2dot5 = 5, n3 = 6, n3dot5 = 7, n4 = 8, n4dot5 = 9, n5 = 10, n5dot5 = 11, n6 = 12, n6dot5 = 13, n7 = 14, };
-pub const SRS_SwitchingTimeEUTRA_SwitchingTimeUL = enum(i64) { n0 = 0, n0dot5 = 1, n1 = 2, n1dot5 = 3, n2 = 4, n2dot5 = 5, n3 = 6, n3dot5 = 7, n4 = 8, n4dot5 = 9, n5 = 10, n5dot5 = 11, n6 = 12, n6dot5 = 13, n7 = 14, };
 
 // SRS_SwitchingTimeEUTRA is a SEQUENCE type
 pub const SRS_SwitchingTimeEUTRA = struct {
-    switching_time_dl: ?SRS_SwitchingTimeEUTRA_SwitchingTimeDL = null,
-    switching_time_ul: ?SRS_SwitchingTimeEUTRA_SwitchingTimeUL = null,
+    pub const SwitchingTimeDLEnum = enum(i64) { n0 = 0, n0dot5 = 1, n1 = 2, n1dot5 = 3, n2 = 4, n2dot5 = 5, n3 = 6, n3dot5 = 7, n4 = 8, n4dot5 = 9, n5 = 10, n5dot5 = 11, n6 = 12, n6dot5 = 13, n7 = 14, };
+    pub const SwitchingTimeULEnum = enum(i64) { n0 = 0, n0dot5 = 1, n1 = 2, n1dot5 = 3, n2 = 4, n2dot5 = 5, n3 = 6, n3dot5 = 7, n4 = 8, n4dot5 = 9, n5 = 10, n5dot5 = 11, n6 = 12, n6dot5 = 13, n7 = 14, };
+    switching_time_dl: ?SRS_SwitchingTimeEUTRA.SwitchingTimeDLEnum = null,
+    switching_time_ul: ?SRS_SwitchingTimeEUTRA.SwitchingTimeULEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const SRS_SwitchingTimeEUTRA = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_SwitchingTimeEUTRA) runtime
     if (v.switching_time_dl != null) {
         b.setPath("SRS_SwitchingTimeEUTRA.switchingTimeDL");
         if (v.switching_time_dl) |*val| {
-            runtime.ignore(val);
             const _enum_int_1640: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1640, 15);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_SwitchingTimeEUTRA) runtime
     if (v.switching_time_ul != null) {
         b.setPath("SRS_SwitchingTimeEUTRA.switchingTimeUL");
         if (v.switching_time_ul) |*val| {
-            runtime.ignore(val);
             const _enum_int_1641: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1641, 15);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_SwitchingTimeEUTRA {
 
 pub fn validateImpl(v: *const SRS_SwitchingTimeEUTRA) runtime.Error!void {
     _ = v;
-    return;
 }

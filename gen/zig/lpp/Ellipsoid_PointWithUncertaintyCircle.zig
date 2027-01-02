@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const Ellipsoid_PointWithUncertaintyCircle_LatitudeSign = enum(i64) { north = 0, south = 1, };
 
 // Ellipsoid_PointWithUncertaintyCircle is a SEQUENCE type
 pub const Ellipsoid_PointWithUncertaintyCircle = struct {
-    latitude_sign: Ellipsoid_PointWithUncertaintyCircle_LatitudeSign = @as(Ellipsoid_PointWithUncertaintyCircle_LatitudeSign, .north),
+    pub const LatitudeSignEnum = enum(i64) { north = 0, south = 1, };
+    latitude_sign: Ellipsoid_PointWithUncertaintyCircle.LatitudeSignEnum = .north,
     degrees_latitude: i64 = 0,
     degrees_longitude: i64 = 0,
     uncertainty: i64 = 0,
@@ -39,10 +37,18 @@ pub const Ellipsoid_PointWithUncertaintyCircle = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,11 +60,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Ellipsoid_PointWithUncertaintyC
     const _enum_int_2: i64 = @intFromEnum(v.latitude_sign);
     try b.encodeEnumerated(_enum_int_2, 2);
     b.setPath("Ellipsoid_PointWithUncertaintyCircle.degreesLatitude");
-    try b.encodeConstrainedInt(@as(i64, v.degrees_latitude), 0, 8388607);
+    try b.encodeConstrainedInt(v.degrees_latitude, 0, 8388607);
     b.setPath("Ellipsoid_PointWithUncertaintyCircle.degreesLongitude");
-    try b.encodeConstrainedInt(@as(i64, v.degrees_longitude), -8388608, 8388607);
+    try b.encodeConstrainedInt(v.degrees_longitude, -8388608, 8388607);
     b.setPath("Ellipsoid_PointWithUncertaintyCircle.uncertainty");
-    try b.encodeConstrainedInt(@as(i64, v.uncertainty), 0, 127);
+    try b.encodeConstrainedInt(v.uncertainty, 0, 127);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Ellipsoid_PointWithUncertaintyCircle {
@@ -80,5 +86,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Ellipsoid_PointWithUncertai
 
 pub fn validateImpl(v: *const Ellipsoid_PointWithUncertaintyCircle) runtime.Error!void {
     _ = v;
-    return;
 }

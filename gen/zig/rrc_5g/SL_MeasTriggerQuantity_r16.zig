@@ -13,7 +13,7 @@ pub const SL_MeasTriggerQuantity_r16UnknownExtension = struct {
 
 pub const SL_MeasTriggerQuantity_r16 = union(enum) {
     none: void,
-    sl_rsrp_r16: *root.RSRP_Range,
+    sl_rsrp_r16: root.RSRP_Range,
     unknown_extension: SL_MeasTriggerQuantity_r16UnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -41,22 +41,22 @@ pub const SL_MeasTriggerQuantity_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SL_MeasTriggerQuantity_r16VariantIndex(v: *const SL_MeasTriggerQuantity_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .sl_rsrp_r16 => 0,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_MeasTriggerQuantity_r16) runtime.Error!void {
     b.setPath("SL_MeasTriggerQuantity_r16");
@@ -69,11 +69,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_MeasTriggerQuantity_r16) run
             return;
         },
         .sl_rsrp_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 1);
             b.setPath("SL_MeasTriggerQuantity_r16.sl-RSRP-r16");
-            try internal.encode_RSRP_Range(b, &payload.*);
+            try internal.encode_RSRP_Range(b, &payload);
             return;
         },
     }
@@ -93,11 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_MeasTriggerQuantity_r16 
     switch (idx) {
         0 => {
             b.setPath("SL_MeasTriggerQuantity_r16.sl-RSRP-r16");
-            var _val: root.RSRP_Range = undefined;
-            _val = try internal.decode_RSRP_Range(b);
-            const _ptr = try b.create(root.RSRP_Range);
-            _ptr.* = _val;
-            return .{ .sl_rsrp_r16 = _ptr };
+            return .{ .sl_rsrp_r16 = try internal.decode_RSRP_Range(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

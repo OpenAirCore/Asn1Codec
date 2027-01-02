@@ -37,44 +37,40 @@ pub const RespondingNodeTypeConfigUpdateAck = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RespondingNodeTypeConfigUpdateAckVariantIndex(v: *const RespondingNodeTypeConfigUpdateAck) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ng_e_nb => 0,
-        .gnb => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RespondingNodeTypeConfigUpdateAck) runtime.Error!void {
     b.setPath("RespondingNodeTypeConfigUpdateAck");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ng_e_nb => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("RespondingNodeTypeConfigUpdateAck.ng-eNB");
             try internal.encode_RespondingNodeTypeConfigUpdateAck_ng_eNB(b, &payload.*);
             return;
         },
         .gnb => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("RespondingNodeTypeConfigUpdateAck.gNB");
             try internal.encode_RespondingNodeTypeConfigUpdateAck_gNB(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("RespondingNodeTypeConfigUpdateAck.choice-extension");
             try runtime.encodeList(b, root.RespondingNodeTypeConfigUpdateAck_ExtIEs, payload, 0, -1, false, internal.encode_RespondingNodeTypeConfigUpdateAck_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RespondingNodeTypeConfigUpd
     switch (idx) {
         0 => {
             b.setPath("RespondingNodeTypeConfigUpdateAck.ng-eNB");
-            var _val: root.RespondingNodeTypeConfigUpdateAck_ng_eNB = undefined;
-            _val = try internal.decode_RespondingNodeTypeConfigUpdateAck_ng_eNB(b);
+            const _val = try internal.decode_RespondingNodeTypeConfigUpdateAck_ng_eNB(b);
             const _ptr = try b.create(root.RespondingNodeTypeConfigUpdateAck_ng_eNB);
             _ptr.* = _val;
             return .{ .ng_e_nb = _ptr };
         },
         1 => {
             b.setPath("RespondingNodeTypeConfigUpdateAck.gNB");
-            var _val: root.RespondingNodeTypeConfigUpdateAck_gNB = undefined;
-            _val = try internal.decode_RespondingNodeTypeConfigUpdateAck_gNB(b);
+            const _val = try internal.decode_RespondingNodeTypeConfigUpdateAck_gNB(b);
             const _ptr = try b.create(root.RespondingNodeTypeConfigUpdateAck_gNB);
             _ptr.* = _val;
             return .{ .gnb = _ptr };

@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CSI_RS_ResourceMapping_FrequencyDomainAllocation is a CHOICE type
 pub const CSI_RS_ResourceMapping_FrequencyDomainAllocation = union(enum) {
@@ -38,52 +37,46 @@ pub const CSI_RS_ResourceMapping_FrequencyDomainAllocation = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CSI_RS_ResourceMapping_FrequencyDomainAllocationVariantIndex(v: *const CSI_RS_ResourceMapping_FrequencyDomainAllocation) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .row1 => 0,
-        .row2 => 1,
-        .row4 => 2,
-        .other => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ResourceMapping_FrequencyDomainAllocation) runtime.Error!void {
     b.setPath("CSI_RS_ResourceMapping_FrequencyDomainAllocation");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .row1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("CSI_RS_ResourceMapping_FrequencyDomainAllocation.row1");
             try b.encodeBitString((payload).data, 4, 4, 4);
             return;
         },
         .row2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("CSI_RS_ResourceMapping_FrequencyDomainAllocation.row2");
             try b.encodeBitString((payload).data, 12, 12, 12);
             return;
         },
         .row4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("CSI_RS_ResourceMapping_FrequencyDomainAllocation.row4");
             try b.encodeBitString((payload).data, 3, 3, 3);
             return;
         },
         .other => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("CSI_RS_ResourceMapping_FrequencyDomainAllocation.other");
             try b.encodeBitString((payload).data, 6, 6, 6);
@@ -100,27 +93,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ResourceMapping_Freq
     switch (idx) {
         0 => {
             b.setPath("CSI_RS_ResourceMapping_FrequencyDomainAllocation.row1");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .row1 = _val };
+            return .{ .row1 = try b.decodeBitString(4, 4) };
         },
         1 => {
             b.setPath("CSI_RS_ResourceMapping_FrequencyDomainAllocation.row2");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(12, 12);
-            return .{ .row2 = _val };
+            return .{ .row2 = try b.decodeBitString(12, 12) };
         },
         2 => {
             b.setPath("CSI_RS_ResourceMapping_FrequencyDomainAllocation.row4");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(3, 3);
-            return .{ .row4 = _val };
+            return .{ .row4 = try b.decodeBitString(3, 3) };
         },
         3 => {
             b.setPath("CSI_RS_ResourceMapping_FrequencyDomainAllocation.other");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(6, 6);
-            return .{ .other = _val };
+            return .{ .other = try b.decodeBitString(6, 6) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

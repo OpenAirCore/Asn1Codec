@@ -38,10 +38,18 @@ pub const NonDynamicPQIDescriptor = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,32 +62,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NonDynamicPQIDescriptor) runtim
     try b.encodeBoolean(v.max_data_burst_volume != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("NonDynamicPQIDescriptor.fiveQI");
-    try b.encodeExtensibleInt(@as(i64, v.five_qi), 0, 255);
+    try b.encodeExtensibleInt(v.five_qi, 0, 255);
     if (v.qo_s_priority_level != null) {
         b.setPath("NonDynamicPQIDescriptor.qoSPriorityLevel");
         if (v.qo_s_priority_level) |*val| {
-            runtime.ignore(val);
-            try b.encodeExtensibleInt(@as(i64, val.*), 1, 8);
+            try b.encodeExtensibleInt(val.*, 1, 8);
         }
     }
     if (v.averaging_window != null) {
         b.setPath("NonDynamicPQIDescriptor.averagingWindow");
         if (v.averaging_window) |*val| {
-            runtime.ignore(val);
             try internal.encode_AveragingWindow(b, &val.*);
         }
     }
     if (v.max_data_burst_volume != null) {
         b.setPath("NonDynamicPQIDescriptor.maxDataBurstVolume");
         if (v.max_data_burst_volume) |*val| {
-            runtime.ignore(val);
             try internal.encode_MaxDataBurstVolume(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("NonDynamicPQIDescriptor.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.NonDynamicPQIDescriptor_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NonDynamicPQIDescriptor_ExtIEs);
         }
     }
@@ -126,5 +130,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NonDynamicPQIDescriptor {
 
 pub fn validateImpl(v: *const NonDynamicPQIDescriptor) runtime.Error!void {
     _ = v;
-    return;
 }

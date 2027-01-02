@@ -8,13 +8,13 @@ const internal = @import("_internal.zig");
 // IABTransportMigrationModificationRequest_IEsValue is a CHOICE type for IABTransportMigrationModificationRequest_IEs values
 pub const IABTransportMigrationModificationRequest_IEsValue = union(enum) {
     none: void,
-    ng_ra_nnode_ue_xn_apid: *root.NG_RANnodeUEXnAPID,
-    traffic_required_to_be_modified_list: *root.TrafficRequiredToBeModifiedList,
+    ng_ra_nnode_ue_xn_apid: root.NG_RANnodeUEXnAPID,
+    traffic_required_to_be_modified_list: root.TrafficRequiredToBeModifiedList,
     traffic_to_be_release_information: *root.TrafficToBeReleaseInformation,
     iab_tnl_address_response: *root.IAB_TNL_Address_Response,
-    iabtnl_address_to_be_released_list: *root.IABTNLAddressToBeReleasedList,
-    iab_authorization_status: *root.IABAuthorizationStatus,
-    mobile_iab_authorization_status: *root.MobileIAB_AuthorizationStatus,
+    iabtnl_address_to_be_released_list: root.IABTNLAddressToBeReleasedList,
+    iab_authorization_status: root.IABAuthorizationStatus,
+    mobile_iab_authorization_status: root.MobileIAB_AuthorizationStatus,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +41,18 @@ pub const IABTransportMigrationModificationRequest_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,10 +74,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationModificati
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, &payload);
         },
         .traffic_required_to_be_modified_list => |payload| {
-            try internal.encode_TrafficRequiredToBeModifiedList(b, payload);
+            try internal.encode_TrafficRequiredToBeModifiedList(b, &payload);
         },
         .traffic_to_be_release_information => |payload| {
             try internal.encode_TrafficToBeReleaseInformation(b, payload);
@@ -78,13 +86,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationModificati
             try internal.encode_IAB_TNL_Address_Response(b, payload);
         },
         .iabtnl_address_to_be_released_list => |payload| {
-            try internal.encode_IABTNLAddressToBeReleasedList(b, payload);
+            try internal.encode_IABTNLAddressToBeReleasedList(b, &payload);
         },
         .iab_authorization_status => |payload| {
-            try internal.encode_IABAuthorizationStatus(b, payload);
+            try internal.encode_IABAuthorizationStatus(b, &payload);
         },
         .mobile_iab_authorization_status => |payload| {
-            try internal.encode_MobileIAB_AuthorizationStatus(b, payload);
+            try internal.encode_MobileIAB_AuthorizationStatus(b, &payload);
         },
     }
 }
@@ -96,60 +104,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationModifi
     const idx = try b.decodeEnumerated(7);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
-            const ptr = try b.create(root.NG_RANnodeUEXnAPID);
-            ptr.* = val_tmp;
-            return .{ .ng_ra_nnode_ue_xn_apid = ptr };
+            return .{ .ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TrafficRequiredToBeModifiedList = undefined;
-            val_tmp = try internal.decode_TrafficRequiredToBeModifiedList(b);
-            const ptr = try b.create(root.TrafficRequiredToBeModifiedList);
-            ptr.* = val_tmp;
-            return .{ .traffic_required_to_be_modified_list = ptr };
+            return .{ .traffic_required_to_be_modified_list = try internal.decode_TrafficRequiredToBeModifiedList(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TrafficToBeReleaseInformation = undefined;
-            val_tmp = try internal.decode_TrafficToBeReleaseInformation(b);
             const ptr = try b.create(root.TrafficToBeReleaseInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TrafficToBeReleaseInformation(b);
             return .{ .traffic_to_be_release_information = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IAB_TNL_Address_Response = undefined;
-            val_tmp = try internal.decode_IAB_TNL_Address_Response(b);
             const ptr = try b.create(root.IAB_TNL_Address_Response);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IAB_TNL_Address_Response(b);
             return .{ .iab_tnl_address_response = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IABTNLAddressToBeReleasedList = undefined;
-            val_tmp = try internal.decode_IABTNLAddressToBeReleasedList(b);
-            const ptr = try b.create(root.IABTNLAddressToBeReleasedList);
-            ptr.* = val_tmp;
-            return .{ .iabtnl_address_to_be_released_list = ptr };
+            return .{ .iabtnl_address_to_be_released_list = try internal.decode_IABTNLAddressToBeReleasedList(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IABAuthorizationStatus = undefined;
-            val_tmp = try internal.decode_IABAuthorizationStatus(b);
-            const ptr = try b.create(root.IABAuthorizationStatus);
-            ptr.* = val_tmp;
-            return .{ .iab_authorization_status = ptr };
+            return .{ .iab_authorization_status = try internal.decode_IABAuthorizationStatus(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MobileIAB_AuthorizationStatus = undefined;
-            val_tmp = try internal.decode_MobileIAB_AuthorizationStatus(b);
-            const ptr = try b.create(root.MobileIAB_AuthorizationStatus);
-            ptr.* = val_tmp;
-            return .{ .mobile_iab_authorization_status = ptr };
+            return .{ .mobile_iab_authorization_status = try internal.decode_MobileIAB_AuthorizationStatus(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

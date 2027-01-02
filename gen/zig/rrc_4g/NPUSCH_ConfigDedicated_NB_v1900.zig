@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const NPUSCH_ConfigDedicated_NB_v1900_Npusch_OCC_Enabled_r19 = enum(i64) { true = 0, };
 
 // NPUSCH_ConfigDedicated_NB_v1900 is a SEQUENCE type
 pub const NPUSCH_ConfigDedicated_NB_v1900 = struct {
-    npusch_occ_enabled_r19: ?NPUSCH_ConfigDedicated_NB_v1900_Npusch_OCC_Enabled_r19 = null,
+    pub const Npusch_OCC_Enabled_r19Enum = enum(i64) { true = 0, };
+    npusch_occ_enabled_r19: ?NPUSCH_ConfigDedicated_NB_v1900.Npusch_OCC_Enabled_r19Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const NPUSCH_ConfigDedicated_NB_v1900 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPUSCH_ConfigDedicated_NB_v1900
     if (v.npusch_occ_enabled_r19 != null) {
         b.setPath("NPUSCH_ConfigDedicated_NB_v1900.npusch-OCC-Enabled-r19");
         if (v.npusch_occ_enabled_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_1466: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1466, 1);
         }
@@ -76,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPUSCH_ConfigDedicated_NB_v
 
 pub fn validateImpl(v: *const NPUSCH_ConfigDedicated_NB_v1900) runtime.Error!void {
     _ = v;
-    return;
 }

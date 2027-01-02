@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType19_r12_DiscConfig_v1310_GapRequestsAllowedCommon = enum(i64) { true = 0, };
-
 // SystemInformationBlockType19_r12_DiscConfig_v1310 is a SEQUENCE type
 pub const SystemInformationBlockType19_r12_DiscConfig_v1310 = struct {
+    pub const GapRequestsAllowedCommonEnum = enum(i64) { true = 0, };
     disc_inter_freq_list_v1310: ?root.SL_CarrierFreqInfoList_v1310 = null,
-    gap_requests_allowed_common: ?SystemInformationBlockType19_r12_DiscConfig_v1310_GapRequestsAllowedCommon = null,
+    gap_requests_allowed_common: ?SystemInformationBlockType19_r12_DiscConfig_v1310.GapRequestsAllowedCommonEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const SystemInformationBlockType19_r12_DiscConfig_v1310 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,14 +60,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType19_r1
     if (v.disc_inter_freq_list_v1310 != null) {
         b.setPath("SystemInformationBlockType19_r12_DiscConfig_v1310.discInterFreqList-v1310");
         if (v.disc_inter_freq_list_v1310) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CarrierFreqInfoList_v1310(b, &val.*);
         }
     }
     if (v.gap_requests_allowed_common != null) {
         b.setPath("SystemInformationBlockType19_r12_DiscConfig_v1310.gapRequestsAllowedCommon");
         if (v.gap_requests_allowed_common) |*val| {
-            runtime.ignore(val);
             const _enum_int_1667: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1667, 1);
         }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType19_r12_DiscConfig_v1310) runtime.Error!void {
     _ = v;
-    return;
 }

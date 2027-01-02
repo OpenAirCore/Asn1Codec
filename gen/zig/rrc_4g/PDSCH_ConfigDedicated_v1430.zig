@@ -3,21 +3,19 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PDSCH_ConfigDedicated_v1430_Ce_PDSCH_MaxBandwidth_r14 = enum(i64) { bw5 = 0, bw20 = 1, };
-pub const PDSCH_ConfigDedicated_v1430_Ce_PDSCH_TenProcesses_r14 = enum(i64) { on = 0, };
-pub const PDSCH_ConfigDedicated_v1430_Ce_HARQ_AckBundling_r14 = enum(i64) { on = 0, };
-pub const PDSCH_ConfigDedicated_v1430_Ce_SchedulingEnhancement_r14 = enum(i64) { range1 = 0, range2 = 1, };
-pub const PDSCH_ConfigDedicated_v1430_TbsIndexAlt2_r14 = enum(i64) { b33 = 0, };
 
 // PDSCH_ConfigDedicated_v1430 is a SEQUENCE type
 pub const PDSCH_ConfigDedicated_v1430 = struct {
-    ce_pdsch_max_bandwidth_r14: ?PDSCH_ConfigDedicated_v1430_Ce_PDSCH_MaxBandwidth_r14 = null,
-    ce_pdsch_ten_processes_r14: ?PDSCH_ConfigDedicated_v1430_Ce_PDSCH_TenProcesses_r14 = null,
-    ce_harq_ack_bundling_r14: ?PDSCH_ConfigDedicated_v1430_Ce_HARQ_AckBundling_r14 = null,
-    ce_scheduling_enhancement_r14: ?PDSCH_ConfigDedicated_v1430_Ce_SchedulingEnhancement_r14 = null,
-    tbs_index_alt2_r14: ?PDSCH_ConfigDedicated_v1430_TbsIndexAlt2_r14 = null,
+    pub const Ce_PDSCH_MaxBandwidth_r14Enum = enum(i64) { bw5 = 0, bw20 = 1, };
+    pub const Ce_PDSCH_TenProcesses_r14Enum = enum(i64) { on = 0, };
+    pub const Ce_HARQ_AckBundling_r14Enum = enum(i64) { on = 0, };
+    pub const Ce_SchedulingEnhancement_r14Enum = enum(i64) { range1 = 0, range2 = 1, };
+    pub const TbsIndexAlt2_r14Enum = enum(i64) { b33 = 0, };
+    ce_pdsch_max_bandwidth_r14: ?PDSCH_ConfigDedicated_v1430.Ce_PDSCH_MaxBandwidth_r14Enum = null,
+    ce_pdsch_ten_processes_r14: ?PDSCH_ConfigDedicated_v1430.Ce_PDSCH_TenProcesses_r14Enum = null,
+    ce_harq_ack_bundling_r14: ?PDSCH_ConfigDedicated_v1430.Ce_HARQ_AckBundling_r14Enum = null,
+    ce_scheduling_enhancement_r14: ?PDSCH_ConfigDedicated_v1430.Ce_SchedulingEnhancement_r14Enum = null,
+    tbs_index_alt2_r14: ?PDSCH_ConfigDedicated_v1430.TbsIndexAlt2_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +42,18 @@ pub const PDSCH_ConfigDedicated_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ConfigDedicated_v1430) ru
     if (v.ce_pdsch_max_bandwidth_r14 != null) {
         b.setPath("PDSCH_ConfigDedicated_v1430.ce-PDSCH-MaxBandwidth-r14");
         if (v.ce_pdsch_max_bandwidth_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_373: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_373, 2);
         }
@@ -71,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ConfigDedicated_v1430) ru
     if (v.ce_pdsch_ten_processes_r14 != null) {
         b.setPath("PDSCH_ConfigDedicated_v1430.ce-PDSCH-TenProcesses-r14");
         if (v.ce_pdsch_ten_processes_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_374: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_374, 1);
         }
@@ -79,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ConfigDedicated_v1430) ru
     if (v.ce_harq_ack_bundling_r14 != null) {
         b.setPath("PDSCH_ConfigDedicated_v1430.ce-HARQ-AckBundling-r14");
         if (v.ce_harq_ack_bundling_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_375: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_375, 1);
         }
@@ -87,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ConfigDedicated_v1430) ru
     if (v.ce_scheduling_enhancement_r14 != null) {
         b.setPath("PDSCH_ConfigDedicated_v1430.ce-SchedulingEnhancement-r14");
         if (v.ce_scheduling_enhancement_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_376: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_376, 2);
         }
@@ -95,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ConfigDedicated_v1430) ru
     if (v.tbs_index_alt2_r14 != null) {
         b.setPath("PDSCH_ConfigDedicated_v1430.tbsIndexAlt2-r14");
         if (v.tbs_index_alt2_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_377: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_377, 1);
         }
@@ -148,5 +149,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDSCH_ConfigDedicated_v1430
 
 pub fn validateImpl(v: *const PDSCH_ConfigDedicated_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

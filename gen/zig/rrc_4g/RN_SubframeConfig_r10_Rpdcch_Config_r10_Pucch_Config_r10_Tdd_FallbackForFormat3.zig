@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_FallbackForFormat3 is a SEQUENCE type
 pub const RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_FallbackForFormat3 = struct {
@@ -35,10 +34,18 @@ pub const RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_FallbackF
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,12 +55,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RN_SubframeConfig_r10_Rpdcch_Co
     b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_FallbackForFormat3");
     try b.encodeBoolean(v.n1_pucch_an_p1_r10 != null);
     b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_FallbackForFormat3.n1PUCCH-AN-P0-r10");
-    try b.encodeConstrainedInt(@as(i64, v.n1_pucch_an_p0_r10), 0, 2047);
+    try b.encodeConstrainedInt(v.n1_pucch_an_p0_r10, 0, 2047);
     if (v.n1_pucch_an_p1_r10 != null) {
         b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_FallbackForFormat3.n1PUCCH-AN-P1-r10");
         if (v.n1_pucch_an_p1_r10) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 2047);
+            try b.encodeConstrainedInt(val.*, 0, 2047);
         }
     }
 }
@@ -78,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RN_SubframeConfig_r10_Rpdcc
 
 pub fn validateImpl(v: *const RN_SubframeConfig_r10_Rpdcch_Config_r10_Pucch_Config_r10_Tdd_FallbackForFormat3) runtime.Error!void {
     _ = v;
-    return;
 }

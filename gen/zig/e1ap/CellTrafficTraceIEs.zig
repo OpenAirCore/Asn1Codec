@@ -37,10 +37,18 @@ pub const CellTrafficTraceIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const CellTrafficTraceIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellTrafficTraceIEs) runtime.Error!void {
     b.setPath("CellTrafficTraceIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellTrafficTraceIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_CP_UE_E1AP_ID(child, payload);
+            try internal.encode_GNB_CU_CP_UE_E1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellTrafficTraceIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_GNB_CU_UP_UE_E1AP_ID(child, payload);
+            try internal.encode_GNB_CU_UP_UE_E1AP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellTrafficTraceIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TraceID(child, payload);
+            try internal.encode_TraceID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellTrafficTraceIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TransportLayerAddress(child, payload);
+            try internal.encode_TransportLayerAddress(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellTrafficTraceIEs) runtime.Er
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PrivacyIndicator(child, payload);
+            try internal.encode_PrivacyIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -121,7 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellTrafficTraceIEs {
     var v: CellTrafficTraceIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_gNB_CU_CP_UE_E1AP_ID => {
             b.setPath("CellTrafficTraceIEs.value.GNB_CU_CP_UE_E1AP_ID");
@@ -129,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellTrafficTraceIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_CP_UE_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_CP_UE_E1AP_ID(child);
-            const ptr = try b.create(root.GNB_CU_CP_UE_E1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_cp_ue_e1_ap_id = ptr };
+            v.value = .{ .gnb_cu_cp_ue_e1_ap_id = try internal.decode_GNB_CU_CP_UE_E1AP_ID(child) };
         },
         root.ProtocolIEID_id_gNB_CU_UP_UE_E1AP_ID => {
             b.setPath("CellTrafficTraceIEs.value.GNB_CU_UP_UE_E1AP_ID");
@@ -141,11 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellTrafficTraceIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GNB_CU_UP_UE_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UP_UE_E1AP_ID(child);
-            const ptr = try b.create(root.GNB_CU_UP_UE_E1AP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .gnb_cu_up_ue_e1_ap_id = ptr };
+            v.value = .{ .gnb_cu_up_ue_e1_ap_id = try internal.decode_GNB_CU_UP_UE_E1AP_ID(child) };
         },
         root.ProtocolIEID_id_TraceID => {
             b.setPath("CellTrafficTraceIEs.value.TraceID");
@@ -153,11 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellTrafficTraceIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TraceID = undefined;
-            val_tmp = try internal.decode_TraceID(child);
-            const ptr = try b.create(root.TraceID);
-            ptr.* = val_tmp;
-            v.value = .{ .trace_id = ptr };
+            v.value = .{ .trace_id = try internal.decode_TraceID(child) };
         },
         root.ProtocolIEID_id_TraceCollectionEntityIPAddress => {
             b.setPath("CellTrafficTraceIEs.value.TransportLayerAddress");
@@ -165,11 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellTrafficTraceIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(child);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            v.value = .{ .transport_layer_address = ptr };
+            v.value = .{ .transport_layer_address = try internal.decode_TransportLayerAddress(child) };
         },
         root.ProtocolIEID_id_PrivacyIndicator => {
             b.setPath("CellTrafficTraceIEs.value.PrivacyIndicator");
@@ -177,11 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellTrafficTraceIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PrivacyIndicator = undefined;
-            val_tmp = try internal.decode_PrivacyIndicator(child);
-            const ptr = try b.create(root.PrivacyIndicator);
-            ptr.* = val_tmp;
-            v.value = .{ .privacy_indicator = ptr };
+            v.value = .{ .privacy_indicator = try internal.decode_PrivacyIndicator(child) };
         },
         root.ProtocolIEID_id_URIaddress => {
             b.setPath("CellTrafficTraceIEs.value.URIaddress");
@@ -189,10 +177,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellTrafficTraceIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.URIaddress = undefined;
-            val_tmp = try internal.decode_URIaddress(child);
             const ptr = try b.create(root.URIaddress);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_URIaddress(child);
             v.value = .{ .ur_iaddress = ptr };
         },
         else => {
@@ -207,7 +193,7 @@ pub fn validateImpl(v: *const CellTrafficTraceIEs) runtime.Error!void {
         root.ProtocolIEID_id_gNB_CU_CP_UE_E1AP_ID => {
             switch (v.value) {
                 .gnb_cu_cp_ue_e1_ap_id => |payload| {
-                    internal.validate_GNB_CU_CP_UE_E1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_CP_UE_E1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -217,7 +203,7 @@ pub fn validateImpl(v: *const CellTrafficTraceIEs) runtime.Error!void {
         root.ProtocolIEID_id_gNB_CU_UP_UE_E1AP_ID => {
             switch (v.value) {
                 .gnb_cu_up_ue_e1_ap_id => |payload| {
-                    internal.validate_GNB_CU_UP_UE_E1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_UP_UE_E1AP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -227,7 +213,7 @@ pub fn validateImpl(v: *const CellTrafficTraceIEs) runtime.Error!void {
         root.ProtocolIEID_id_TraceID => {
             switch (v.value) {
                 .trace_id => |payload| {
-                    internal.validate_TraceID(payload) catch return error.ConstraintViolation;
+                    internal.validate_TraceID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -237,7 +223,7 @@ pub fn validateImpl(v: *const CellTrafficTraceIEs) runtime.Error!void {
         root.ProtocolIEID_id_TraceCollectionEntityIPAddress => {
             switch (v.value) {
                 .transport_layer_address => |payload| {
-                    internal.validate_TransportLayerAddress(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransportLayerAddress(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -247,7 +233,7 @@ pub fn validateImpl(v: *const CellTrafficTraceIEs) runtime.Error!void {
         root.ProtocolIEID_id_PrivacyIndicator => {
             switch (v.value) {
                 .privacy_indicator => |payload| {
-                    internal.validate_PrivacyIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_PrivacyIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

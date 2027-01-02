@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MIMO_NonPrecodedCapabilities_r13_Config1_r13 = enum(i64) { supported = 0, };
-pub const MIMO_NonPrecodedCapabilities_r13_Config2_r13 = enum(i64) { supported = 0, };
-pub const MIMO_NonPrecodedCapabilities_r13_Config3_r13 = enum(i64) { supported = 0, };
-pub const MIMO_NonPrecodedCapabilities_r13_Config4_r13 = enum(i64) { supported = 0, };
 
 // MIMO_NonPrecodedCapabilities_r13 is a SEQUENCE type
 pub const MIMO_NonPrecodedCapabilities_r13 = struct {
-    config1_r13: ?MIMO_NonPrecodedCapabilities_r13_Config1_r13 = null,
-    config2_r13: ?MIMO_NonPrecodedCapabilities_r13_Config2_r13 = null,
-    config3_r13: ?MIMO_NonPrecodedCapabilities_r13_Config3_r13 = null,
-    config4_r13: ?MIMO_NonPrecodedCapabilities_r13_Config4_r13 = null,
+    pub const Config1_r13Enum = enum(i64) { supported = 0, };
+    pub const Config2_r13Enum = enum(i64) { supported = 0, };
+    pub const Config3_r13Enum = enum(i64) { supported = 0, };
+    pub const Config4_r13Enum = enum(i64) { supported = 0, };
+    config1_r13: ?MIMO_NonPrecodedCapabilities_r13.Config1_r13Enum = null,
+    config2_r13: ?MIMO_NonPrecodedCapabilities_r13.Config2_r13Enum = null,
+    config3_r13: ?MIMO_NonPrecodedCapabilities_r13.Config3_r13Enum = null,
+    config4_r13: ?MIMO_NonPrecodedCapabilities_r13.Config4_r13Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const MIMO_NonPrecodedCapabilities_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_NonPrecodedCapabilities_r1
     if (v.config1_r13 != null) {
         b.setPath("MIMO_NonPrecodedCapabilities_r13.config1-r13");
         if (v.config1_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_841: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_841, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_NonPrecodedCapabilities_r1
     if (v.config2_r13 != null) {
         b.setPath("MIMO_NonPrecodedCapabilities_r13.config2-r13");
         if (v.config2_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_842: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_842, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_NonPrecodedCapabilities_r1
     if (v.config3_r13 != null) {
         b.setPath("MIMO_NonPrecodedCapabilities_r13.config3-r13");
         if (v.config3_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_843: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_843, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_NonPrecodedCapabilities_r1
     if (v.config4_r13 != null) {
         b.setPath("MIMO_NonPrecodedCapabilities_r13.config4-r13");
         if (v.config4_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_844: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_844, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_NonPrecodedCapabilitie
 
 pub fn validateImpl(v: *const MIMO_NonPrecodedCapabilities_r13) runtime.Error!void {
     _ = v;
-    return;
 }

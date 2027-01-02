@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // BT_UniformRectangularArray_r18 is a SEQUENCE type
 pub const BT_UniformRectangularArray_r18 = struct {
@@ -37,10 +36,18 @@ pub const BT_UniformRectangularArray_r18 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -49,13 +56,13 @@ pub const BT_UniformRectangularArray_r18 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BT_UniformRectangularArray_r18) runtime.Error!void {
     b.setPath("BT_UniformRectangularArray_r18");
     b.setPath("BT_UniformRectangularArray_r18.bt-NoElementsY-r18");
-    try b.encodeConstrainedInt(@as(i64, v.bt_no_elements_y_r18), 1, 74);
+    try b.encodeConstrainedInt(v.bt_no_elements_y_r18, 1, 74);
     b.setPath("BT_UniformRectangularArray_r18.bt-NoElementsZ-r18");
-    try b.encodeConstrainedInt(@as(i64, v.bt_no_elements_z_r18), 1, 74);
+    try b.encodeConstrainedInt(v.bt_no_elements_z_r18, 1, 74);
     b.setPath("BT_UniformRectangularArray_r18.bt-InterElementDistY-r18");
-    try b.encodeConstrainedInt(@as(i64, v.bt_inter_element_dist_y_r18), 30, 135);
+    try b.encodeConstrainedInt(v.bt_inter_element_dist_y_r18, 30, 135);
     b.setPath("BT_UniformRectangularArray_r18.bt-InterElementDistZ-r18");
-    try b.encodeConstrainedInt(@as(i64, v.bt_inter_element_dist_z_r18), 30, 135);
+    try b.encodeConstrainedInt(v.bt_inter_element_dist_z_r18, 30, 135);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BT_UniformRectangularArray_r18 {
@@ -77,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BT_UniformRectangularArray_
 
 pub fn validateImpl(v: *const BT_UniformRectangularArray_r18) runtime.Error!void {
     _ = v;
-    return;
 }

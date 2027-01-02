@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // OtherRATMeasuredResultsValue_ExtensionIEValue is a CHOICE type for OtherRATMeasuredResultsValue_ExtensionIE values
 pub const OtherRATMeasuredResultsValue_ExtensionIEValue = union(enum) {
     none: void,
-    result_nr: *root.ResultNR,
-    result_eutra: *root.ResultEUTRA,
+    result_nr: root.ResultNR,
+    result_eutra: root.ResultEUTRA,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const OtherRATMeasuredResultsValue_ExtensionIEValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,10 +64,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherRATMeasuredResultsValue_Ex
     switch (v.*) {
         .none => {},
         .result_nr => |payload| {
-            try internal.encode_ResultNR(b, payload);
+            try internal.encode_ResultNR(b, &payload);
         },
         .result_eutra => |payload| {
-            try internal.encode_ResultEUTRA(b, payload);
+            try internal.encode_ResultEUTRA(b, &payload);
         },
     }
 }
@@ -71,20 +79,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherRATMeasuredResultsValu
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ResultNR = undefined;
-            val_tmp = try internal.decode_ResultNR(b);
-            const ptr = try b.create(root.ResultNR);
-            ptr.* = val_tmp;
-            return .{ .result_nr = ptr };
+            return .{ .result_nr = try internal.decode_ResultNR(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ResultEUTRA = undefined;
-            val_tmp = try internal.decode_ResultEUTRA(b);
-            const ptr = try b.create(root.ResultEUTRA);
-            ptr.* = val_tmp;
-            return .{ .result_eutra = ptr };
+            return .{ .result_eutra = try internal.decode_ResultEUTRA(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

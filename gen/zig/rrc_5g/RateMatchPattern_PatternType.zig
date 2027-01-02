@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const RateMatchPattern_PatternType = union(enum) {
     none: void,
     bitmaps: *root.RateMatchPattern_PatternType_Bitmaps,
-    control_resource_set: *root.ControlResourceSetId,
+    control_resource_set: root.ControlResourceSetId,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,39 +36,37 @@ pub const RateMatchPattern_PatternType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RateMatchPattern_PatternTypeVariantIndex(v: *const RateMatchPattern_PatternType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .bitmaps => 0,
-        .control_resource_set => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RateMatchPattern_PatternType) runtime.Error!void {
     b.setPath("RateMatchPattern_PatternType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .bitmaps => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("RateMatchPattern_PatternType.bitmaps");
             try internal.encode_RateMatchPattern_PatternType_Bitmaps(b, payload);
             return;
         },
         .control_resource_set => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("RateMatchPattern_PatternType.controlResourceSet");
-            try internal.encode_ControlResourceSetId(b, &payload.*);
+            try internal.encode_ControlResourceSetId(b, &payload);
             return;
         },
     }
@@ -82,19 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RateMatchPattern_PatternTyp
     switch (idx) {
         0 => {
             b.setPath("RateMatchPattern_PatternType.bitmaps");
-            var _val: root.RateMatchPattern_PatternType_Bitmaps = undefined;
-            _val = try internal.decode_RateMatchPattern_PatternType_Bitmaps(b);
+            const _val = try internal.decode_RateMatchPattern_PatternType_Bitmaps(b);
             const _ptr = try b.create(root.RateMatchPattern_PatternType_Bitmaps);
             _ptr.* = _val;
             return .{ .bitmaps = _ptr };
         },
         1 => {
             b.setPath("RateMatchPattern_PatternType.controlResourceSet");
-            var _val: root.ControlResourceSetId = undefined;
-            _val = try internal.decode_ControlResourceSetId(b);
-            const _ptr = try b.create(root.ControlResourceSetId);
-            _ptr.* = _val;
-            return .{ .control_resource_set = _ptr };
+            return .{ .control_resource_set = try internal.decode_ControlResourceSetId(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

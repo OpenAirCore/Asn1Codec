@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCConnectionReconfiguration_v920_IEs_FullConfig_r9 = enum(i64) { true = 0, };
-
 // RRCConnectionReconfiguration_v920_IEs is a SEQUENCE type
 pub const RRCConnectionReconfiguration_v920_IEs = struct {
+    pub const FullConfig_r9Enum = enum(i64) { true = 0, };
     other_config_r9: ?root.OtherConfig_r9 = null,
-    full_config_r9: ?RRCConnectionReconfiguration_v920_IEs_FullConfig_r9 = null,
+    full_config_r9: ?RRCConnectionReconfiguration_v920_IEs.FullConfig_r9Enum = null,
     non_critical_extension: ?root.RRCConnectionReconfiguration_v1020_IEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const RRCConnectionReconfiguration_v920_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionReconfiguration_v9
     if (v.other_config_r9 != null) {
         b.setPath("RRCConnectionReconfiguration_v920_IEs.otherConfig-r9");
         if (v.other_config_r9) |*val| {
-            runtime.ignore(val);
             try internal.encode_OtherConfig_r9(b, &val.*);
         }
     }
     if (v.full_config_r9 != null) {
         b.setPath("RRCConnectionReconfiguration_v920_IEs.fullConfig-r9");
         if (v.full_config_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_49: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_49, 1);
         }
@@ -70,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionReconfiguration_v9
     if (v.non_critical_extension != null) {
         b.setPath("RRCConnectionReconfiguration_v920_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_RRCConnectionReconfiguration_v1020_IEs(b, &val.*);
         }
     }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionReconfiguratio
 
 pub fn validateImpl(v: *const RRCConnectionReconfiguration_v920_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

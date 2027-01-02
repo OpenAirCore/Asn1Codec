@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUR_MPDCCH_Config_r16_Mpdcch_NumRepetition_r16 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, };
-pub const PUR_MPDCCH_Config_r16_Mpdcch_Offset_PUR_SS_r16 = enum(i64) { zero = 0, one_eighth = 1, one_quarter = 2, three_eighth = 3, one_half = 4, five_eighth = 5, three_quarter = 6, seven_eighth = 7, };
-
 // PUR_MPDCCH_Config_r16 is a SEQUENCE type
 pub const PUR_MPDCCH_Config_r16 = struct {
+    pub const Mpdcch_NumRepetition_r16Enum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, };
+    pub const Mpdcch_Offset_PUR_SS_r16Enum = enum(i64) { zero = 0, one_eighth = 1, one_quarter = 2, three_eighth = 3, one_half = 4, five_eighth = 5, three_quarter = 6, seven_eighth = 7, };
     mpdcch_freq_hopping_r16: bool = false,
     mpdcch_narrowband_r16: i64 = 0,
     mpdcch_prb_pairs_config_r16: root.PUR_MPDCCH_Config_r16_Mpdcch_PRB_PairsConfig_r16 = .{},
-    mpdcch_num_repetition_r16: PUR_MPDCCH_Config_r16_Mpdcch_NumRepetition_r16 = @as(PUR_MPDCCH_Config_r16_Mpdcch_NumRepetition_r16, .r1),
+    mpdcch_num_repetition_r16: PUR_MPDCCH_Config_r16.Mpdcch_NumRepetition_r16Enum = .r1,
     mpdcch_start_sf_uess_r16: root.PUR_MPDCCH_Config_r16_Mpdcch_StartSF_UESS_r16 = .{ .none = {} },
-    mpdcch_offset_pur_ss_r16: PUR_MPDCCH_Config_r16_Mpdcch_Offset_PUR_SS_r16 = @as(PUR_MPDCCH_Config_r16_Mpdcch_Offset_PUR_SS_r16, .zero),
+    mpdcch_offset_pur_ss_r16: PUR_MPDCCH_Config_r16.Mpdcch_Offset_PUR_SS_r16Enum = .zero,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const PUR_MPDCCH_Config_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +63,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_MPDCCH_Config_r16) runtime.
     b.setPath("PUR_MPDCCH_Config_r16.mpdcch-FreqHopping-r16");
     try b.encodeBoolean(v.mpdcch_freq_hopping_r16);
     b.setPath("PUR_MPDCCH_Config_r16.mpdcch-Narrowband-r16");
-    try b.encodeConstrainedInt(@as(i64, v.mpdcch_narrowband_r16), 1, 16);
+    try b.encodeConstrainedInt(v.mpdcch_narrowband_r16, 1, 16);
     b.setPath("PUR_MPDCCH_Config_r16.mpdcch-PRB-PairsConfig-r16");
     try internal.encode_PUR_MPDCCH_Config_r16_Mpdcch_PRB_PairsConfig_r16(b, &v.mpdcch_prb_pairs_config_r16);
     b.setPath("PUR_MPDCCH_Config_r16.mpdcch-NumRepetition-r16");
@@ -92,5 +99,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_MPDCCH_Config_r16 {
 
 pub fn validateImpl(v: *const PUR_MPDCCH_Config_r16) runtime.Error!void {
     _ = v;
-    return;
 }

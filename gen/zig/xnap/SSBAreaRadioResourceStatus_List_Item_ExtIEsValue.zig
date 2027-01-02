@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // SSBAreaRadioResourceStatus_List_Item_ExtIEsValue is a CHOICE type for SSBAreaRadioResourceStatus_List_Item_ExtIEs values
 pub const SSBAreaRadioResourceStatus_List_Item_ExtIEsValue = union(enum) {
     none: void,
-    dl_scheduling_pdcch_cce_usage: *root.DL_scheduling_PDCCH_CCE_usage,
-    ul_scheduling_pdcch_cce_usage: *root.UL_scheduling_PDCCH_CCE_usage,
+    dl_scheduling_pdcch_cce_usage: root.DL_scheduling_PDCCH_CCE_usage,
+    ul_scheduling_pdcch_cce_usage: root.UL_scheduling_PDCCH_CCE_usage,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const SSBAreaRadioResourceStatus_List_Item_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,10 +64,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSBAreaRadioResourceStatus_List
     switch (v.*) {
         .none => {},
         .dl_scheduling_pdcch_cce_usage => |payload| {
-            try internal.encode_DL_scheduling_PDCCH_CCE_usage(b, payload);
+            try internal.encode_DL_scheduling_PDCCH_CCE_usage(b, &payload);
         },
         .ul_scheduling_pdcch_cce_usage => |payload| {
-            try internal.encode_UL_scheduling_PDCCH_CCE_usage(b, payload);
+            try internal.encode_UL_scheduling_PDCCH_CCE_usage(b, &payload);
         },
     }
 }
@@ -71,20 +79,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSBAreaRadioResourceStatus_
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DL_scheduling_PDCCH_CCE_usage = undefined;
-            val_tmp = try internal.decode_DL_scheduling_PDCCH_CCE_usage(b);
-            const ptr = try b.create(root.DL_scheduling_PDCCH_CCE_usage);
-            ptr.* = val_tmp;
-            return .{ .dl_scheduling_pdcch_cce_usage = ptr };
+            return .{ .dl_scheduling_pdcch_cce_usage = try internal.decode_DL_scheduling_PDCCH_CCE_usage(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UL_scheduling_PDCCH_CCE_usage = undefined;
-            val_tmp = try internal.decode_UL_scheduling_PDCCH_CCE_usage(b);
-            const ptr = try b.create(root.UL_scheduling_PDCCH_CCE_usage);
-            ptr.* = val_tmp;
-            return .{ .ul_scheduling_pdcch_cce_usage = ptr };
+            return .{ .ul_scheduling_pdcch_cce_usage = try internal.decode_UL_scheduling_PDCCH_CCE_usage(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

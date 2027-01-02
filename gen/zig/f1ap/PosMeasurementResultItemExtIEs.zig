@@ -37,10 +37,18 @@ pub const PosMeasurementResultItemExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PosMeasurementResultItemExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementResultItemExtIEs) runtime.Error!void {
     b.setPath("PosMeasurementResultItemExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementResultItemExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ARP_ID(child, payload);
+            try internal.encode_ARP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementResultItemExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AggregatedPosSRSResourceIDList(child, payload);
+            try internal.encode_AggregatedPosSRSResourceIDList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementResultItemExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasuredFrequencyHops(child, payload);
+            try internal.encode_MeasuredFrequencyHops(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementResultItemExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasBasedOnAggregatedResources(child, payload);
+            try internal.encode_MeasBasedOnAggregatedResources(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -130,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
     var v: PosMeasurementResultItemExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_ARP_ID => {
             b.setPath("PosMeasurementResultItemExtIEs.extension.ARP_ID");
@@ -138,11 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ARP_ID = undefined;
-            val_tmp = try internal.decode_ARP_ID(child);
-            const ptr = try b.create(root.ARP_ID);
-            ptr.* = val_tmp;
-            v.extension = .{ .arp_id = ptr };
+            v.extension = .{ .arp_id = try internal.decode_ARP_ID(child) };
         },
         root.ProtocolIEID_id_SRSResourcetype => {
             b.setPath("PosMeasurementResultItemExtIEs.extension.SRSResourcetype");
@@ -150,10 +154,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRSResourcetype = undefined;
-            val_tmp = try internal.decode_SRSResourcetype(child);
             const ptr = try b.create(root.SRSResourcetype);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SRSResourcetype(child);
             v.extension = .{ .srs_resourcetype = ptr };
         },
         root.ProtocolIEID_id_LoS_NLoSInformation => {
@@ -162,10 +164,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LoS_NLoSInformation = undefined;
-            val_tmp = try internal.decode_LoS_NLoSInformation(child);
             const ptr = try b.create(root.LoS_NLoSInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LoS_NLoSInformation(child);
             v.extension = .{ .lo_s_n_lo_s_information = ptr };
         },
         root.ProtocolIEID_id_Mobile_TRP_LocationInformation => {
@@ -174,10 +174,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Mobile_TRP_LocationInformation = undefined;
-            val_tmp = try internal.decode_Mobile_TRP_LocationInformation(child);
             const ptr = try b.create(root.Mobile_TRP_LocationInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Mobile_TRP_LocationInformation(child);
             v.extension = .{ .mobile_trp_location_information = ptr };
         },
         root.ProtocolIEID_id_AggregatedPosSRSResourceIDList => {
@@ -186,11 +184,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AggregatedPosSRSResourceIDList = undefined;
-            val_tmp = try internal.decode_AggregatedPosSRSResourceIDList(child);
-            const ptr = try b.create(root.AggregatedPosSRSResourceIDList);
-            ptr.* = val_tmp;
-            v.extension = .{ .aggregated_pos_srs_resource_id_list = ptr };
+            v.extension = .{ .aggregated_pos_srs_resource_id_list = try internal.decode_AggregatedPosSRSResourceIDList(child) };
         },
         root.ProtocolIEID_id_MeasuredFrequencyHops => {
             b.setPath("PosMeasurementResultItemExtIEs.extension.MeasuredFrequencyHops");
@@ -198,11 +192,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MeasuredFrequencyHops = undefined;
-            val_tmp = try internal.decode_MeasuredFrequencyHops(child);
-            const ptr = try b.create(root.MeasuredFrequencyHops);
-            ptr.* = val_tmp;
-            v.extension = .{ .measured_frequency_hops = ptr };
+            v.extension = .{ .measured_frequency_hops = try internal.decode_MeasuredFrequencyHops(child) };
         },
         root.ProtocolIEID_id_MeasBasedOnAggregatedResources => {
             b.setPath("PosMeasurementResultItemExtIEs.extension.MeasBasedOnAggregatedResources");
@@ -210,11 +200,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MeasBasedOnAggregatedResources = undefined;
-            val_tmp = try internal.decode_MeasBasedOnAggregatedResources(child);
-            const ptr = try b.create(root.MeasBasedOnAggregatedResources);
-            ptr.* = val_tmp;
-            v.extension = .{ .meas_based_on_aggregated_resources = ptr };
+            v.extension = .{ .meas_based_on_aggregated_resources = try internal.decode_MeasBasedOnAggregatedResources(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -228,7 +214,7 @@ pub fn validateImpl(v: *const PosMeasurementResultItemExtIEs) runtime.Error!void
         root.ProtocolIEID_id_ARP_ID => {
             switch (v.extension) {
                 .arp_id => |payload| {
-                    internal.validate_ARP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_ARP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -268,7 +254,7 @@ pub fn validateImpl(v: *const PosMeasurementResultItemExtIEs) runtime.Error!void
         root.ProtocolIEID_id_AggregatedPosSRSResourceIDList => {
             switch (v.extension) {
                 .aggregated_pos_srs_resource_id_list => |payload| {
-                    internal.validate_AggregatedPosSRSResourceIDList(payload) catch return error.ConstraintViolation;
+                    internal.validate_AggregatedPosSRSResourceIDList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -278,7 +264,7 @@ pub fn validateImpl(v: *const PosMeasurementResultItemExtIEs) runtime.Error!void
         root.ProtocolIEID_id_MeasuredFrequencyHops => {
             switch (v.extension) {
                 .measured_frequency_hops => |payload| {
-                    internal.validate_MeasuredFrequencyHops(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasuredFrequencyHops(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -288,7 +274,7 @@ pub fn validateImpl(v: *const PosMeasurementResultItemExtIEs) runtime.Error!void
         root.ProtocolIEID_id_MeasBasedOnAggregatedResources => {
             switch (v.extension) {
                 .meas_based_on_aggregated_resources => |payload| {
-                    internal.validate_MeasBasedOnAggregatedResources(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasBasedOnAggregatedResources(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

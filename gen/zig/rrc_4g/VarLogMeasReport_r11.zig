@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const VarLogMeasReport_r11_SigLoggedMeasType_r18 = enum(i64) { true = 0, };
-
 // VarLogMeasReport_r11 is a SEQUENCE type
 pub const VarLogMeasReport_r11 = struct {
+    pub const SigLoggedMeasType_r18Enum = enum(i64) { true = 0, };
     trace_reference_r10: root.TraceReference_r10 = .{},
     trace_recording_session_ref_r10: []u8 = &.{},
     tce_id_r10: []u8 = &.{},
     plmn_identity_list_r11: root.PLMN_IdentityList3_r11 = &.{},
     absolute_time_info_r10: root.AbsoluteTimeInfo_r10 = .{},
     log_meas_info_list_r10: root.LogMeasInfoList2_r10 = &.{},
-    sig_logged_meas_type_r18: VarLogMeasReport_r11_SigLoggedMeasType_r18 = @as(VarLogMeasReport_r11_SigLoggedMeasType_r18, .true),
+    sig_logged_meas_type_r18: VarLogMeasReport_r11.SigLoggedMeasType_r18Enum = .true,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const VarLogMeasReport_r11 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -95,5 +102,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarLogMeasReport_r11 {
 
 pub fn validateImpl(v: *const VarLogMeasReport_r11) runtime.Error!void {
     _ = v;
-    return;
 }

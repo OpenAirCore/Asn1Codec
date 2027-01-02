@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // ServingCellConfigCommonSIB_Ssb_PositionsInBurst is a SEQUENCE type
 pub const ServingCellConfigCommonSIB_Ssb_PositionsInBurst = struct {
@@ -35,10 +34,18 @@ pub const ServingCellConfigCommonSIB_Ssb_PositionsInBurst = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,7 +59,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellConfigCommonSIB_Ssb_
     if (v.group_presence != null) {
         b.setPath("ServingCellConfigCommonSIB_Ssb_PositionsInBurst.groupPresence");
         if (v.group_presence) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 8, 8, 8);
         }
     }
@@ -78,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServingCellConfigCommonSIB_
 
 pub fn validateImpl(v: *const ServingCellConfigCommonSIB_Ssb_PositionsInBurst) runtime.Error!void {
     _ = v;
-    return;
 }

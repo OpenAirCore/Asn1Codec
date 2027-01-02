@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // LoggingInterval is an ENUMERATED type
 pub const LoggingInterval = enum(i64) {
@@ -43,21 +41,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LoggingInterval {
         const _raw = std.math.add(i64, 11, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 10);
-    return switch (_raw) {
-        0 => .ms320,
-        1 => .ms640,
-        2 => .ms1280,
-        3 => .ms2560,
-        4 => .ms5120,
-        5 => .ms10240,
-        6 => .ms20480,
-        7 => .ms30720,
-        8 => .ms40960,
-        9 => .ms61440,
-        10 => .infinity,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 10));
 }
 
 pub fn validateImpl(v: *const LoggingInterval) runtime.Error!void { _ = v; }

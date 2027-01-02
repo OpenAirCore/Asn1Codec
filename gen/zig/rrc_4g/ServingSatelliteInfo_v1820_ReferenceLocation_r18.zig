@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // ServingSatelliteInfo_v1820_ReferenceLocation_r18 is a CHOICE type
 pub const ServingSatelliteInfo_v1820_ReferenceLocation_r18 = union(enum) {
     none: void,
-    fixed_reference_location_r18: *root.ReferenceLocation_r18,
-    moving_reference_location_r18: *root.ReferenceLocation_r18,
+    fixed_reference_location_r18: root.ReferenceLocation_r18,
+    moving_reference_location_r18: root.ReferenceLocation_r18,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,39 +36,37 @@ pub const ServingSatelliteInfo_v1820_ReferenceLocation_r18 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ServingSatelliteInfo_v1820_ReferenceLocation_r18VariantIndex(v: *const ServingSatelliteInfo_v1820_ReferenceLocation_r18) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .fixed_reference_location_r18 => 0,
-        .moving_reference_location_r18 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingSatelliteInfo_v1820_ReferenceLocation_r18) runtime.Error!void {
     b.setPath("ServingSatelliteInfo_v1820_ReferenceLocation_r18");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .fixed_reference_location_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("ServingSatelliteInfo_v1820_ReferenceLocation_r18.fixedReferenceLocation-r18");
-            try internal.encode_ReferenceLocation_r18(b, &payload.*);
+            try internal.encode_ReferenceLocation_r18(b, &payload);
             return;
         },
         .moving_reference_location_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("ServingSatelliteInfo_v1820_ReferenceLocation_r18.movingReferenceLocation-r18");
-            try internal.encode_ReferenceLocation_r18(b, &payload.*);
+            try internal.encode_ReferenceLocation_r18(b, &payload);
             return;
         },
     }
@@ -82,19 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServingSatelliteInfo_v1820_
     switch (idx) {
         0 => {
             b.setPath("ServingSatelliteInfo_v1820_ReferenceLocation_r18.fixedReferenceLocation-r18");
-            var _val: root.ReferenceLocation_r18 = undefined;
-            _val = try internal.decode_ReferenceLocation_r18(b);
-            const _ptr = try b.create(root.ReferenceLocation_r18);
-            _ptr.* = _val;
-            return .{ .fixed_reference_location_r18 = _ptr };
+            return .{ .fixed_reference_location_r18 = try internal.decode_ReferenceLocation_r18(b) };
         },
         1 => {
             b.setPath("ServingSatelliteInfo_v1820_ReferenceLocation_r18.movingReferenceLocation-r18");
-            var _val: root.ReferenceLocation_r18 = undefined;
-            _val = try internal.decode_ReferenceLocation_r18(b);
-            const _ptr = try b.create(root.ReferenceLocation_r18);
-            _ptr.* = _val;
-            return .{ .moving_reference_location_r18 = _ptr };
+            return .{ .moving_reference_location_r18 = try internal.decode_ReferenceLocation_r18(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

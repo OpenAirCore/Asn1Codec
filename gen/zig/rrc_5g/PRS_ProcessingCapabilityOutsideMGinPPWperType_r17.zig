@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_PrsProcessingType_r17 = enum(i64) { type1_a = 0, type1_b = 1, type2 = 2, };
-pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_dl_PRS_BufferType_r17 = enum(i64) { type1 = 0, type2 = 1, _, };
-
 // PRS_ProcessingCapabilityOutsideMGinPPWperType_r17 is a SEQUENCE type
 pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r17 = struct {
-    prs_processing_type_r17: PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_PrsProcessingType_r17 = @as(PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_PrsProcessingType_r17, .type1_a),
-    ppw_dl_prs_buffer_type_r17: PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_dl_PRS_BufferType_r17 = @as(PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_dl_PRS_BufferType_r17, .type1),
+    pub const PrsProcessingType_r17Enum = enum(i64) { type1_a = 0, type1_b = 1, type2 = 2, };
+    pub const Ppw_dl_PRS_BufferType_r17Enum = enum(i64) { type1 = 0, type2 = 1, _, };
+    prs_processing_type_r17: PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.PrsProcessingType_r17Enum = .type1_a,
+    ppw_dl_prs_buffer_type_r17: PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.Ppw_dl_PRS_BufferType_r17Enum = .type1,
     ppw_duration_of_prs_processing_r17: ?root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17 = null,
     ppw_max_num_of_dl_prs_res_processed_per_slot_r17: root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_maxNumOfDL_PRS_ResProcessedPerSlot_r17 = .{},
     ppw_max_num_of_dl_bandwidth_r17: ?root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_maxNumOfDL_Bandwidth_r17 = null,
@@ -41,10 +40,18 @@ pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityOutside
     if (v.ppw_duration_of_prs_processing_r17 != null) {
         b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.ppw-durationOfPRS-Processing-r17");
         if (v.ppw_duration_of_prs_processing_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17(b, &val.*);
         }
     }
@@ -78,7 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityOutside
     if (v.ppw_max_num_of_dl_bandwidth_r17 != null) {
         b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.ppw-maxNumOfDL-Bandwidth-r17");
         if (v.ppw_max_num_of_dl_bandwidth_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_maxNumOfDL_Bandwidth_r17(b, &val.*);
         }
     }
@@ -122,5 +127,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityOut
 
 pub fn validateImpl(v: *const PRS_ProcessingCapabilityOutsideMGinPPWperType_r17) runtime.Error!void {
     _ = v;
-    return;
 }

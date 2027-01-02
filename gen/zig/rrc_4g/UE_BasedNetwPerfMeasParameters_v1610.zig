@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const UE_BasedNetwPerfMeasParameters_v1610_Ul_PDCP_AvgDelay_r16 = enum(i64) { supported = 0, };
 
 // UE_BasedNetwPerfMeasParameters_v1610 is a SEQUENCE type
 pub const UE_BasedNetwPerfMeasParameters_v1610 = struct {
-    ul_pdcp_avg_delay_r16: ?UE_BasedNetwPerfMeasParameters_v1610_Ul_PDCP_AvgDelay_r16 = null,
+    pub const Ul_PDCP_AvgDelay_r16Enum = enum(i64) { supported = 0, };
+    ul_pdcp_avg_delay_r16: ?UE_BasedNetwPerfMeasParameters_v1610.Ul_PDCP_AvgDelay_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const UE_BasedNetwPerfMeasParameters_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_BasedNetwPerfMeasParameters_
     if (v.ul_pdcp_avg_delay_r16 != null) {
         b.setPath("UE_BasedNetwPerfMeasParameters_v1610.ul-PDCP-AvgDelay-r16");
         if (v.ul_pdcp_avg_delay_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1075: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1075, 1);
         }
@@ -76,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_BasedNetwPerfMeasParamet
 
 pub fn validateImpl(v: *const UE_BasedNetwPerfMeasParameters_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

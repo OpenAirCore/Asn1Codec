@@ -37,10 +37,18 @@ pub const PWSFailureIndicationIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PWSFailureIndicationIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSFailureIndicationIEs) runtime.Error!void {
     b.setPath("PWSFailureIndicationIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSFailureIndicationIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PWSfailedECGIList(child, payload);
+            try internal.encode_PWSfailedECGIList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSFailureIndicationIEs {
     var v: PWSFailureIndicationIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_PWSfailedECGIList => {
             b.setPath("PWSFailureIndicationIEs.value.PWSfailedECGIList");
@@ -93,11 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSFailureIndicationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PWSfailedECGIList = undefined;
-            val_tmp = try internal.decode_PWSfailedECGIList(child);
-            const ptr = try b.create(root.PWSfailedECGIList);
-            ptr.* = val_tmp;
-            v.value = .{ .pw_sfailed_ecgi_list = ptr };
+            v.value = .{ .pw_sfailed_ecgi_list = try internal.decode_PWSfailedECGIList(child) };
         },
         root.ProtocolIEID_id_Global_ENB_ID => {
             b.setPath("PWSFailureIndicationIEs.value.Global_ENB_ID");
@@ -105,10 +109,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSFailureIndicationIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Global_ENB_ID = undefined;
-            val_tmp = try internal.decode_Global_ENB_ID(child);
             const ptr = try b.create(root.Global_ENB_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Global_ENB_ID(child);
             v.value = .{ .global_enb_id = ptr };
         },
         else => {
@@ -123,7 +125,7 @@ pub fn validateImpl(v: *const PWSFailureIndicationIEs) runtime.Error!void {
         root.ProtocolIEID_id_PWSfailedECGIList => {
             switch (v.value) {
                 .pw_sfailed_ecgi_list => |payload| {
-                    internal.validate_PWSfailedECGIList(payload) catch return error.ConstraintViolation;
+                    internal.validate_PWSfailedECGIList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

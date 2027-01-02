@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MBSFN_AreaInfo_r16_Mcch_Config_r16_Mcch_RepetitionPeriod_r16 = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf8 = 3, rf16 = 4, rf32 = 5, rf64 = 6, rf128 = 7, rf256 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-pub const MBSFN_AreaInfo_r16_Mcch_Config_r16_Mcch_ModificationPeriod_r16 = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf8 = 3, rf16 = 4, rf32 = 5, rf64 = 6, rf128 = 7, rf256 = 8, rf512 = 9, rf1024 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-pub const MBSFN_AreaInfo_r16_Mcch_Config_r16_SignallingMCS_r16 = enum(i64) { n2 = 0, n7 = 1, n13 = 2, n19 = 3, };
 
 // MBSFN_AreaInfo_r16_Mcch_Config_r16 is a SEQUENCE type
 pub const MBSFN_AreaInfo_r16_Mcch_Config_r16 = struct {
-    mcch_repetition_period_r16: MBSFN_AreaInfo_r16_Mcch_Config_r16_Mcch_RepetitionPeriod_r16 = @as(MBSFN_AreaInfo_r16_Mcch_Config_r16_Mcch_RepetitionPeriod_r16, .rf1),
-    mcch_modification_period_r16: MBSFN_AreaInfo_r16_Mcch_Config_r16_Mcch_ModificationPeriod_r16 = @as(MBSFN_AreaInfo_r16_Mcch_Config_r16_Mcch_ModificationPeriod_r16, .rf1),
+    pub const Mcch_RepetitionPeriod_r16Enum = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf8 = 3, rf16 = 4, rf32 = 5, rf64 = 6, rf128 = 7, rf256 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    pub const Mcch_ModificationPeriod_r16Enum = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf8 = 3, rf16 = 4, rf32 = 5, rf64 = 6, rf128 = 7, rf256 = 8, rf512 = 9, rf1024 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    pub const SignallingMCS_r16Enum = enum(i64) { n2 = 0, n7 = 1, n13 = 2, n19 = 3, };
+    mcch_repetition_period_r16: MBSFN_AreaInfo_r16_Mcch_Config_r16.Mcch_RepetitionPeriod_r16Enum = .rf1,
+    mcch_modification_period_r16: MBSFN_AreaInfo_r16_Mcch_Config_r16.Mcch_ModificationPeriod_r16Enum = .rf1,
     mcch_offset_r16: i64 = 0,
     sf_alloc_info_r16: runtime.BitString = .{},
-    signalling_mcs_r16: MBSFN_AreaInfo_r16_Mcch_Config_r16_SignallingMCS_r16 = @as(MBSFN_AreaInfo_r16_Mcch_Config_r16_SignallingMCS_r16, .n2),
+    signalling_mcs_r16: MBSFN_AreaInfo_r16_Mcch_Config_r16.SignallingMCS_r16Enum = .n2,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const MBSFN_AreaInfo_r16_Mcch_Config_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSFN_AreaInfo_r16_Mcch_Config_
     const _enum_int_1935: i64 = @intFromEnum(v.mcch_modification_period_r16);
     try b.encodeEnumerated(_enum_int_1935, 16);
     b.setPath("MBSFN_AreaInfo_r16_Mcch_Config_r16.mcch-Offset-r16");
-    try b.encodeConstrainedInt(@as(i64, v.mcch_offset_r16), 0, 10);
+    try b.encodeConstrainedInt(v.mcch_offset_r16, 0, 10);
     b.setPath("MBSFN_AreaInfo_r16_Mcch_Config_r16.sf-AllocInfo-r16");
     try b.encodeBitString((v.sf_alloc_info_r16).data, 10, 10, 10);
     b.setPath("MBSFN_AreaInfo_r16_Mcch_Config_r16.signallingMCS-r16");
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFN_AreaInfo_r16_Mcch_Con
 
 pub fn validateImpl(v: *const MBSFN_AreaInfo_r16_Mcch_Config_r16) runtime.Error!void {
     _ = v;
-    return;
 }

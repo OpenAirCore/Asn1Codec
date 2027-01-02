@@ -5,18 +5,17 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MRDC_Parameters_v1620_Tdm_restrictionTDD_endc_r16 = enum(i64) { supported = 0, };
-pub const MRDC_Parameters_v1620_Tdm_restrictionFDD_endc_r16 = enum(i64) { supported = 0, };
-pub const MRDC_Parameters_v1620_SingleUL_HARQ_offsetTDD_PCell_r16 = enum(i64) { supported = 0, };
-pub const MRDC_Parameters_v1620_Tdm_restrictionDualTX_FDD_endc_r16 = enum(i64) { supported = 0, };
-
 // MRDC_Parameters_v1620 is a SEQUENCE type
 pub const MRDC_Parameters_v1620 = struct {
+    pub const Tdm_restrictionTDD_endc_r16Enum = enum(i64) { supported = 0, };
+    pub const Tdm_restrictionFDD_endc_r16Enum = enum(i64) { supported = 0, };
+    pub const SingleUL_HARQ_offsetTDD_PCell_r16Enum = enum(i64) { supported = 0, };
+    pub const Tdm_restrictionDualTX_FDD_endc_r16Enum = enum(i64) { supported = 0, };
     max_uplink_duty_cycle_inter_band_endc_tdd_pc2_r16: ?root.MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16 = null,
-    tdm_restriction_tdd_endc_r16: ?MRDC_Parameters_v1620_Tdm_restrictionTDD_endc_r16 = null,
-    tdm_restriction_fdd_endc_r16: ?MRDC_Parameters_v1620_Tdm_restrictionFDD_endc_r16 = null,
-    single_ul_harq_offset_tdd_p_cell_r16: ?MRDC_Parameters_v1620_SingleUL_HARQ_offsetTDD_PCell_r16 = null,
-    tdm_restriction_dual_tx_fdd_endc_r16: ?MRDC_Parameters_v1620_Tdm_restrictionDualTX_FDD_endc_r16 = null,
+    tdm_restriction_tdd_endc_r16: ?MRDC_Parameters_v1620.Tdm_restrictionTDD_endc_r16Enum = null,
+    tdm_restriction_fdd_endc_r16: ?MRDC_Parameters_v1620.Tdm_restrictionFDD_endc_r16Enum = null,
+    single_ul_harq_offset_tdd_p_cell_r16: ?MRDC_Parameters_v1620.SingleUL_HARQ_offsetTDD_PCell_r16Enum = null,
+    tdm_restriction_dual_tx_fdd_endc_r16: ?MRDC_Parameters_v1620.Tdm_restrictionDualTX_FDD_endc_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -43,10 +42,18 @@ pub const MRDC_Parameters_v1620 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,14 +69,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters_v1620) runtime.
     if (v.max_uplink_duty_cycle_inter_band_endc_tdd_pc2_r16 != null) {
         b.setPath("MRDC_Parameters_v1620.maxUplinkDutyCycle-interBandENDC-TDD-PC2-r16");
         if (v.max_uplink_duty_cycle_inter_band_endc_tdd_pc2_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16(b, &val.*);
         }
     }
     if (v.tdm_restriction_tdd_endc_r16 != null) {
         b.setPath("MRDC_Parameters_v1620.tdm-restrictionTDD-endc-r16");
         if (v.tdm_restriction_tdd_endc_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1238: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1238, 1);
         }
@@ -77,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters_v1620) runtime.
     if (v.tdm_restriction_fdd_endc_r16 != null) {
         b.setPath("MRDC_Parameters_v1620.tdm-restrictionFDD-endc-r16");
         if (v.tdm_restriction_fdd_endc_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1239: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1239, 1);
         }
@@ -85,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters_v1620) runtime.
     if (v.single_ul_harq_offset_tdd_p_cell_r16 != null) {
         b.setPath("MRDC_Parameters_v1620.singleUL-HARQ-offsetTDD-PCell-r16");
         if (v.single_ul_harq_offset_tdd_p_cell_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1240: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1240, 1);
         }
@@ -93,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters_v1620) runtime.
     if (v.tdm_restriction_dual_tx_fdd_endc_r16 != null) {
         b.setPath("MRDC_Parameters_v1620.tdm-restrictionDualTX-FDD-endc-r16");
         if (v.tdm_restriction_dual_tx_fdd_endc_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1241: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1241, 1);
         }
@@ -146,5 +148,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRDC_Parameters_v1620 {
 
 pub fn validateImpl(v: *const MRDC_Parameters_v1620) runtime.Error!void {
     _ = v;
-    return;
 }

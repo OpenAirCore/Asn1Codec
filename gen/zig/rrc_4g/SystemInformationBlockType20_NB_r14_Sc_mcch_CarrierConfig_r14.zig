@@ -36,39 +36,37 @@ pub const SystemInformationBlockType20_NB_r14_Sc_mcch_CarrierConfig_r14 = union(
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SystemInformationBlockType20_NB_r14_Sc_mcch_CarrierConfig_r14VariantIndex(v: *const SystemInformationBlockType20_NB_r14_Sc_mcch_CarrierConfig_r14) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .dl_carrier_config_r14 => 0,
-        .dl_carrier_index_r14 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType20_NB_r14_Sc_mcch_CarrierConfig_r14) runtime.Error!void {
     b.setPath("SystemInformationBlockType20_NB_r14_Sc_mcch_CarrierConfig_r14");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .dl_carrier_config_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SystemInformationBlockType20_NB_r14_Sc_mcch_CarrierConfig_r14.dl-CarrierConfig-r14");
             try internal.encode_DL_CarrierConfigCommon_NB_r14(b, &payload.*);
             return;
         },
         .dl_carrier_index_r14 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SystemInformationBlockType20_NB_r14_Sc_mcch_CarrierConfig_r14.dl-CarrierIndex-r14");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 15);
+            try b.encodeConstrainedInt(payload, 0, 15);
             return;
         },
     }
@@ -82,17 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
     switch (idx) {
         0 => {
             b.setPath("SystemInformationBlockType20_NB_r14_Sc_mcch_CarrierConfig_r14.dl-CarrierConfig-r14");
-            var _val: root.DL_CarrierConfigCommon_NB_r14 = undefined;
-            _val = try internal.decode_DL_CarrierConfigCommon_NB_r14(b);
+            const _val = try internal.decode_DL_CarrierConfigCommon_NB_r14(b);
             const _ptr = try b.create(root.DL_CarrierConfigCommon_NB_r14);
             _ptr.* = _val;
             return .{ .dl_carrier_config_r14 = _ptr };
         },
         1 => {
             b.setPath("SystemInformationBlockType20_NB_r14_Sc_mcch_CarrierConfig_r14.dl-CarrierIndex-r14");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 15);
-            return .{ .dl_carrier_index_r14 = _val };
+            return .{ .dl_carrier_index_r14 = try b.decodeConstrainedInt(0, 15) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

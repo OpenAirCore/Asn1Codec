@@ -3,27 +3,25 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RLF_TimersAndConstants_NB_r13_Setup_T301_r13 = enum(i64) { ms2500 = 0, ms4000 = 1, ms6000 = 2, ms10000 = 3, ms15000 = 4, ms25000 = 5, ms40000 = 6, ms60000 = 7, };
-pub const RLF_TimersAndConstants_NB_r13_Setup_T310_r13 = enum(i64) { ms0 = 0, ms200 = 1, ms500 = 2, ms1000 = 3, ms2000 = 4, ms4000 = 5, ms8000 = 6, };
-pub const RLF_TimersAndConstants_NB_r13_Setup_N310_r13 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n10 = 6, n20 = 7, };
-pub const RLF_TimersAndConstants_NB_r13_Setup_T311_r13 = enum(i64) { ms1000 = 0, ms3000 = 1, ms5000 = 2, ms10000 = 3, ms15000 = 4, ms20000 = 5, ms30000 = 6, };
-pub const RLF_TimersAndConstants_NB_r13_Setup_N311_r13 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, };
-pub const RLF_TimersAndConstants_NB_r13_Setup_T311_v1350 = enum(i64) { ms40000 = 0, ms60000 = 1, ms90000 = 2, ms120000 = 3, };
-pub const RLF_TimersAndConstants_NB_r13_Setup_T301_v1530 = enum(i64) { ms80000 = 0, ms100000 = 1, ms120000 = 2, };
-pub const RLF_TimersAndConstants_NB_r13_Setup_T311_v1530 = enum(i64) { ms160000 = 0, ms200000 = 1, };
 
 // RLF_TimersAndConstants_NB_r13_Setup is a SEQUENCE type
 pub const RLF_TimersAndConstants_NB_r13_Setup = struct {
-    t301_r13: RLF_TimersAndConstants_NB_r13_Setup_T301_r13 = @as(RLF_TimersAndConstants_NB_r13_Setup_T301_r13, .ms2500),
-    t310_r13: RLF_TimersAndConstants_NB_r13_Setup_T310_r13 = @as(RLF_TimersAndConstants_NB_r13_Setup_T310_r13, .ms0),
-    n310_r13: RLF_TimersAndConstants_NB_r13_Setup_N310_r13 = @as(RLF_TimersAndConstants_NB_r13_Setup_N310_r13, .n1),
-    t311_r13: RLF_TimersAndConstants_NB_r13_Setup_T311_r13 = @as(RLF_TimersAndConstants_NB_r13_Setup_T311_r13, .ms1000),
-    n311_r13: RLF_TimersAndConstants_NB_r13_Setup_N311_r13 = @as(RLF_TimersAndConstants_NB_r13_Setup_N311_r13, .n1),
-    t311_v1350: ?RLF_TimersAndConstants_NB_r13_Setup_T311_v1350 = null,
-    t301_v1530: ?RLF_TimersAndConstants_NB_r13_Setup_T301_v1530 = null,
-    t311_v1530: ?RLF_TimersAndConstants_NB_r13_Setup_T311_v1530 = null,
+    pub const T301_r13Enum = enum(i64) { ms2500 = 0, ms4000 = 1, ms6000 = 2, ms10000 = 3, ms15000 = 4, ms25000 = 5, ms40000 = 6, ms60000 = 7, };
+    pub const T310_r13Enum = enum(i64) { ms0 = 0, ms200 = 1, ms500 = 2, ms1000 = 3, ms2000 = 4, ms4000 = 5, ms8000 = 6, };
+    pub const N310_r13Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n10 = 6, n20 = 7, };
+    pub const T311_r13Enum = enum(i64) { ms1000 = 0, ms3000 = 1, ms5000 = 2, ms10000 = 3, ms15000 = 4, ms20000 = 5, ms30000 = 6, };
+    pub const N311_r13Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, };
+    pub const T311_v1350Enum = enum(i64) { ms40000 = 0, ms60000 = 1, ms90000 = 2, ms120000 = 3, };
+    pub const T301_v1530Enum = enum(i64) { ms80000 = 0, ms100000 = 1, ms120000 = 2, };
+    pub const T311_v1530Enum = enum(i64) { ms160000 = 0, ms200000 = 1, };
+    t301_r13: RLF_TimersAndConstants_NB_r13_Setup.T301_r13Enum = .ms2500,
+    t310_r13: RLF_TimersAndConstants_NB_r13_Setup.T310_r13Enum = .ms0,
+    n310_r13: RLF_TimersAndConstants_NB_r13_Setup.N310_r13Enum = .n1,
+    t311_r13: RLF_TimersAndConstants_NB_r13_Setup.T311_r13Enum = .ms1000,
+    n311_r13: RLF_TimersAndConstants_NB_r13_Setup.N311_r13Enum = .n1,
+    t311_v1350: ?RLF_TimersAndConstants_NB_r13_Setup.T311_v1350Enum = null,
+    t301_v1530: ?RLF_TimersAndConstants_NB_r13_Setup.T301_v1530Enum = null,
+    t311_v1530: ?RLF_TimersAndConstants_NB_r13_Setup.T311_v1530Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -53,10 +51,18 @@ pub const RLF_TimersAndConstants_NB_r13_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -88,7 +94,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_TimersAndConstants_NB_r13_S
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -96,8 +104,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_TimersAndConstants_NB_r13_S
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -110,7 +116,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_TimersAndConstants_NB_r13_S
             if (v.t311_v1350 != null) {
                 group_payload_0.setPath("RLF_TimersAndConstants_NB_r13_Setup.t311-v1350");
                 if (v.t311_v1350) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_2016: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_2016, 4);
                 }
@@ -133,7 +138,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_TimersAndConstants_NB_r13_S
             if (v.t301_v1530 != null) {
                 group_payload_1.setPath("RLF_TimersAndConstants_NB_r13_Setup.t301-v1530");
                 if (v.t301_v1530) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_2017: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_2017, 3);
                 }
@@ -141,7 +145,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_TimersAndConstants_NB_r13_S
             if (v.t311_v1530 != null) {
                 group_payload_1.setPath("RLF_TimersAndConstants_NB_r13_Setup.t311-v1530");
                 if (v.t311_v1530) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_2018: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_2018, 2);
                 }
@@ -193,7 +196,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_TimersAndConstants_NB_r
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -241,5 +244,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_TimersAndConstants_NB_r
 
 pub fn validateImpl(v: *const RLF_TimersAndConstants_NB_r13_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

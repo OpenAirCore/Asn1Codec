@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_EUTRA_Capability_v1710_IEs_SidelinkRequested_r17 = enum(i64) { true = 0, };
-
 // UE_EUTRA_Capability_v1710_IEs is a SEQUENCE type
 pub const UE_EUTRA_Capability_v1710_IEs = struct {
+    pub const SidelinkRequested_r17Enum = enum(i64) { true = 0, };
     irat_parameters_nr_v1710: root.IRAT_ParametersNR_v1710 = .{},
     neigh_cell_si_acquisition_parameters_v1710: ?root.NeighCellSI_AcquisitionParameters_v1710 = null,
     sl_parameters_v1710: ?root.SL_Parameters_v1710 = null,
-    sidelink_requested_r17: ?UE_EUTRA_Capability_v1710_IEs_SidelinkRequested_r17 = null,
+    sidelink_requested_r17: ?UE_EUTRA_Capability_v1710_IEs.SidelinkRequested_r17Enum = null,
     non_critical_extension: ?root.UE_EUTRA_Capability_v1720_IEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,10 +39,18 @@ pub const UE_EUTRA_Capability_v1710_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,21 +67,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1710_IEs) 
     if (v.neigh_cell_si_acquisition_parameters_v1710 != null) {
         b.setPath("UE_EUTRA_Capability_v1710_IEs.neighCellSI-AcquisitionParameters-v1710");
         if (v.neigh_cell_si_acquisition_parameters_v1710) |*val| {
-            runtime.ignore(val);
             try internal.encode_NeighCellSI_AcquisitionParameters_v1710(b, &val.*);
         }
     }
     if (v.sl_parameters_v1710 != null) {
         b.setPath("UE_EUTRA_Capability_v1710_IEs.sl-Parameters-v1710");
         if (v.sl_parameters_v1710) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_Parameters_v1710(b, &val.*);
         }
     }
     if (v.sidelink_requested_r17 != null) {
         b.setPath("UE_EUTRA_Capability_v1710_IEs.sidelinkRequested-r17");
         if (v.sidelink_requested_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_661: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_661, 1);
         }
@@ -82,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1710_IEs) 
     if (v.non_critical_extension != null) {
         b.setPath("UE_EUTRA_Capability_v1710_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_EUTRA_Capability_v1720_IEs(b, &val.*);
         }
     }
@@ -129,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_Capability_v1710_I
 
 pub fn validateImpl(v: *const UE_EUTRA_Capability_v1710_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

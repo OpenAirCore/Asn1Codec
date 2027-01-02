@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const ConnEstFailureControl_ConnEstFailCount = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
-pub const ConnEstFailureControl_ConnEstFailOffsetValidity = enum(i64) { s30 = 0, s60 = 1, s120 = 2, s240 = 3, s300 = 4, s420 = 5, s600 = 6, s900 = 7, };
 
 // ConnEstFailureControl is a SEQUENCE type
 pub const ConnEstFailureControl = struct {
-    conn_est_fail_count: ConnEstFailureControl_ConnEstFailCount = @as(ConnEstFailureControl_ConnEstFailCount, .n1),
-    conn_est_fail_offset_validity: ConnEstFailureControl_ConnEstFailOffsetValidity = @as(ConnEstFailureControl_ConnEstFailOffsetValidity, .s30),
+    pub const ConnEstFailCountEnum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
+    pub const ConnEstFailOffsetValidityEnum = enum(i64) { s30 = 0, s60 = 1, s120 = 2, s240 = 3, s300 = 4, s420 = 5, s600 = 6, s900 = 7, };
+    conn_est_fail_count: ConnEstFailureControl.ConnEstFailCountEnum = .n1,
+    conn_est_fail_offset_validity: ConnEstFailureControl.ConnEstFailOffsetValidityEnum = .s30,
     conn_est_fail_offset: ?i64 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +37,18 @@ pub const ConnEstFailureControl = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,8 +66,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailureControl) runtime.
     if (v.conn_est_fail_offset != null) {
         b.setPath("ConnEstFailureControl.connEstFailOffset");
         if (v.conn_est_fail_offset) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 15);
+            try b.encodeConstrainedInt(val.*, 0, 15);
         }
     }
 }
@@ -88,5 +93,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnEstFailureControl {
 
 pub fn validateImpl(v: *const ConnEstFailureControl) runtime.Error!void {
     _ = v;
-    return;
 }

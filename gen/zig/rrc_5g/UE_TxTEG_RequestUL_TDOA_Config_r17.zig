@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const UE_TxTEG_RequestUL_TDOA_Config_r17_PeriodicReporting_r17 = enum(i64) { ms160 = 0, ms320 = 1, ms1280 = 2, ms2560 = 3, ms61440 = 4, ms81920 = 5, ms368640 = 6, ms737280 = 7, };
 
 // UE_TxTEG_RequestUL_TDOA_Config_r17 is a CHOICE type
 pub const UE_TxTEG_RequestUL_TDOA_Config_r17 = union(enum) {
+    pub const PeriodicReporting_r17Enum = enum(i64) { ms160 = 0, ms320 = 1, ms1280 = 2, ms2560 = 3, ms61440 = 4, ms81920 = 5, ms368640 = 6, ms737280 = 7, };
     none: void,
     one_shot_r17: void,
-    periodic_reporting_r17: UE_TxTEG_RequestUL_TDOA_Config_r17_PeriodicReporting_r17,
+    periodic_reporting_r17: UE_TxTEG_RequestUL_TDOA_Config_r17.PeriodicReporting_r17Enum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,22 +36,22 @@ pub const UE_TxTEG_RequestUL_TDOA_Config_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UE_TxTEG_RequestUL_TDOA_Config_r17VariantIndex(v: *const UE_TxTEG_RequestUL_TDOA_Config_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .one_shot_r17 => 0,
-        .periodic_reporting_r17 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_TxTEG_RequestUL_TDOA_Config_r17) runtime.Error!void {
     b.setPath("UE_TxTEG_RequestUL_TDOA_Config_r17");
@@ -66,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_TxTEG_RequestUL_TDOA_Config_
             return;
         },
         .periodic_reporting_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("UE_TxTEG_RequestUL_TDOA_Config_r17.periodicReporting-r17");
             const _enum_int_36: i64 = @intFromEnum(payload);
@@ -89,9 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_TxTEG_RequestUL_TDOA_Con
         },
         1 => {
             b.setPath("UE_TxTEG_RequestUL_TDOA_Config_r17.periodicReporting-r17");
-            var _val: UE_TxTEG_RequestUL_TDOA_Config_r17_PeriodicReporting_r17 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(8));
-            return .{ .periodic_reporting_r17 = _val };
+            return .{ .periodic_reporting_r17 = @enumFromInt(try b.decodeEnumerated(8)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

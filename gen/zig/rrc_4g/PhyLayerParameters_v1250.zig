@@ -5,28 +5,27 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PhyLayerParameters_v1250_E_HARQ_Pattern_FDD_r12 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1250_Enhanced_4TxCodebook_r12 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1250_Phy_TDD_ReConfig_TDD_PCell_r12 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1250_Phy_TDD_ReConfig_FDD_PCell_r12 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1250_Pusch_FeedbackMode_r12 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1250_Pusch_SRS_PowerControl_SubframeSet_r12 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1250_Csi_SubframeSet_r12 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1250_NoResourceRestrictionForTTIBundling_r12 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1250_DiscoverySignalsInDeactSCell_r12 = enum(i64) { supported = 0, };
-
 // PhyLayerParameters_v1250 is a SEQUENCE type
 pub const PhyLayerParameters_v1250 = struct {
-    e_harq_pattern_fdd_r12: ?PhyLayerParameters_v1250_E_HARQ_Pattern_FDD_r12 = null,
-    enhanced_4_tx_codebook_r12: ?PhyLayerParameters_v1250_Enhanced_4TxCodebook_r12 = null,
+    pub const E_HARQ_Pattern_FDD_r12Enum = enum(i64) { supported = 0, };
+    pub const Enhanced_4TxCodebook_r12Enum = enum(i64) { supported = 0, };
+    pub const Phy_TDD_ReConfig_TDD_PCell_r12Enum = enum(i64) { supported = 0, };
+    pub const Phy_TDD_ReConfig_FDD_PCell_r12Enum = enum(i64) { supported = 0, };
+    pub const Pusch_FeedbackMode_r12Enum = enum(i64) { supported = 0, };
+    pub const Pusch_SRS_PowerControl_SubframeSet_r12Enum = enum(i64) { supported = 0, };
+    pub const Csi_SubframeSet_r12Enum = enum(i64) { supported = 0, };
+    pub const NoResourceRestrictionForTTIBundling_r12Enum = enum(i64) { supported = 0, };
+    pub const DiscoverySignalsInDeactSCell_r12Enum = enum(i64) { supported = 0, };
+    e_harq_pattern_fdd_r12: ?PhyLayerParameters_v1250.E_HARQ_Pattern_FDD_r12Enum = null,
+    enhanced_4_tx_codebook_r12: ?PhyLayerParameters_v1250.Enhanced_4TxCodebook_r12Enum = null,
     tdd_fdd_ca_p_cell_duplex_r12: ?runtime.BitString = null,
-    phy_tdd_re_config_tdd_p_cell_r12: ?PhyLayerParameters_v1250_Phy_TDD_ReConfig_TDD_PCell_r12 = null,
-    phy_tdd_re_config_fdd_p_cell_r12: ?PhyLayerParameters_v1250_Phy_TDD_ReConfig_FDD_PCell_r12 = null,
-    pusch_feedback_mode_r12: ?PhyLayerParameters_v1250_Pusch_FeedbackMode_r12 = null,
-    pusch_srs_power_control_subframe_set_r12: ?PhyLayerParameters_v1250_Pusch_SRS_PowerControl_SubframeSet_r12 = null,
-    csi_subframe_set_r12: ?PhyLayerParameters_v1250_Csi_SubframeSet_r12 = null,
-    no_resource_restriction_for_tti_bundling_r12: ?PhyLayerParameters_v1250_NoResourceRestrictionForTTIBundling_r12 = null,
-    discovery_signals_in_deact_s_cell_r12: ?PhyLayerParameters_v1250_DiscoverySignalsInDeactSCell_r12 = null,
+    phy_tdd_re_config_tdd_p_cell_r12: ?PhyLayerParameters_v1250.Phy_TDD_ReConfig_TDD_PCell_r12Enum = null,
+    phy_tdd_re_config_fdd_p_cell_r12: ?PhyLayerParameters_v1250.Phy_TDD_ReConfig_FDD_PCell_r12Enum = null,
+    pusch_feedback_mode_r12: ?PhyLayerParameters_v1250.Pusch_FeedbackMode_r12Enum = null,
+    pusch_srs_power_control_subframe_set_r12: ?PhyLayerParameters_v1250.Pusch_SRS_PowerControl_SubframeSet_r12Enum = null,
+    csi_subframe_set_r12: ?PhyLayerParameters_v1250.Csi_SubframeSet_r12Enum = null,
+    no_resource_restriction_for_tti_bundling_r12: ?PhyLayerParameters_v1250.NoResourceRestrictionForTTIBundling_r12Enum = null,
+    discovery_signals_in_deact_s_cell_r12: ?PhyLayerParameters_v1250.DiscoverySignalsInDeactSCell_r12Enum = null,
     naics_capability_list_r12: ?root.NAICS_Capability_List_r12 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -54,10 +53,18 @@ pub const PhyLayerParameters_v1250 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -79,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1250) runti
     if (v.e_harq_pattern_fdd_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.e-HARQ-Pattern-FDD-r12");
         if (v.e_harq_pattern_fdd_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_766: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_766, 1);
         }
@@ -87,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1250) runti
     if (v.enhanced_4_tx_codebook_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.enhanced-4TxCodebook-r12");
         if (v.enhanced_4_tx_codebook_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_767: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_767, 1);
         }
@@ -95,14 +100,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1250) runti
     if (v.tdd_fdd_ca_p_cell_duplex_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.tdd-FDD-CA-PCellDuplex-r12");
         if (v.tdd_fdd_ca_p_cell_duplex_r12) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 2, 2, 2);
         }
     }
     if (v.phy_tdd_re_config_tdd_p_cell_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.phy-TDD-ReConfig-TDD-PCell-r12");
         if (v.phy_tdd_re_config_tdd_p_cell_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_768: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_768, 1);
         }
@@ -110,7 +113,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1250) runti
     if (v.phy_tdd_re_config_fdd_p_cell_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.phy-TDD-ReConfig-FDD-PCell-r12");
         if (v.phy_tdd_re_config_fdd_p_cell_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_769: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_769, 1);
         }
@@ -118,7 +120,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1250) runti
     if (v.pusch_feedback_mode_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.pusch-FeedbackMode-r12");
         if (v.pusch_feedback_mode_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_770: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_770, 1);
         }
@@ -126,7 +127,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1250) runti
     if (v.pusch_srs_power_control_subframe_set_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.pusch-SRS-PowerControl-SubframeSet-r12");
         if (v.pusch_srs_power_control_subframe_set_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_771: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_771, 1);
         }
@@ -134,7 +134,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1250) runti
     if (v.csi_subframe_set_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.csi-SubframeSet-r12");
         if (v.csi_subframe_set_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_772: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_772, 1);
         }
@@ -142,7 +141,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1250) runti
     if (v.no_resource_restriction_for_tti_bundling_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.noResourceRestrictionForTTIBundling-r12");
         if (v.no_resource_restriction_for_tti_bundling_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_773: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_773, 1);
         }
@@ -150,7 +148,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1250) runti
     if (v.discovery_signals_in_deact_s_cell_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.discoverySignalsInDeactSCell-r12");
         if (v.discovery_signals_in_deact_s_cell_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_774: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_774, 1);
         }
@@ -158,7 +155,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1250) runti
     if (v.naics_capability_list_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.naics-Capability-List-r12");
         if (v.naics_capability_list_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_NAICS_Capability_List_r12(b, &val.*);
         }
     }
@@ -252,5 +248,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1250 {
 
 pub fn validateImpl(v: *const PhyLayerParameters_v1250) runtime.Error!void {
     _ = v;
-    return;
 }

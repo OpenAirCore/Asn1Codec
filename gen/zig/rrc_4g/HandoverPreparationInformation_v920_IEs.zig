@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const HandoverPreparationInformation_v920_IEs_Ue_ConfigRelease_r9 = enum(i64) { rel9 = 0, rel10 = 1, rel11 = 2, rel12 = 3, v10j0 = 4, v11e0 = 5, v1280 = 6, rel13 = 7, rel14 = 8, rel15 = 9, rel16 = 10, rel17 = 11, rel18 = 12, rel19 = 13, _, };
-
 // HandoverPreparationInformation_v920_IEs is a SEQUENCE type
 pub const HandoverPreparationInformation_v920_IEs = struct {
-    ue_config_release_r9: ?HandoverPreparationInformation_v920_IEs_Ue_ConfigRelease_r9 = null,
+    pub const Ue_ConfigRelease_r9Enum = enum(i64) { rel9 = 0, rel10 = 1, rel11 = 2, rel12 = 3, v10j0 = 4, v11e0 = 5, v1280 = 6, rel13 = 7, rel14 = 8, rel15 = 9, rel16 = 10, rel17 = 11, rel18 = 12, rel19 = 13, _, };
+    ue_config_release_r9: ?HandoverPreparationInformation_v920_IEs.Ue_ConfigRelease_r9Enum = null,
     non_critical_extension: ?root.HandoverPreparationInformation_v9d0_IEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +36,18 @@ pub const HandoverPreparationInformation_v920_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverPreparationInformation_
     if (v.ue_config_release_r9 != null) {
         b.setPath("HandoverPreparationInformation_v920_IEs.ue-ConfigRelease-r9");
         if (v.ue_config_release_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_1628: i64 = @intFromEnum(val.*);
             if (_enum_int_1628 < 8) {
                 try b.encodeBoolean(false);
@@ -67,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverPreparationInformation_
     if (v.non_critical_extension != null) {
         b.setPath("HandoverPreparationInformation_v920_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_HandoverPreparationInformation_v9d0_IEs(b, &val.*);
         }
     }
@@ -105,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverPreparationInformat
 
 pub fn validateImpl(v: *const HandoverPreparationInformation_v920_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

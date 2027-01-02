@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_Capability_NB_v1530_IEs_EarlyData_UP_r15 = enum(i64) { supported = 0, };
-
 // UE_Capability_NB_v1530_IEs is a SEQUENCE type
 pub const UE_Capability_NB_v1530_IEs = struct {
-    early_data_up_r15: ?UE_Capability_NB_v1530_IEs_EarlyData_UP_r15 = null,
+    pub const EarlyData_UP_r15Enum = enum(i64) { supported = 0, };
+    early_data_up_r15: ?UE_Capability_NB_v1530_IEs.EarlyData_UP_r15Enum = null,
     rlc_parameters_r15: root.RLC_Parameters_NB_r15 = .{},
     mac_parameters_v1530: root.MAC_Parameters_NB_v1530 = .{},
     phy_layer_parameters_v1530: ?root.PhyLayerParameters_NB_v1530 = null,
@@ -41,10 +40,18 @@ pub const UE_Capability_NB_v1530_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_Capability_NB_v1530_IEs) run
     if (v.early_data_up_r15 != null) {
         b.setPath("UE_Capability_NB_v1530_IEs.earlyData-UP-r15");
         if (v.early_data_up_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1510: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1510, 1);
         }
@@ -71,21 +77,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_Capability_NB_v1530_IEs) run
     if (v.phy_layer_parameters_v1530 != null) {
         b.setPath("UE_Capability_NB_v1530_IEs.phyLayerParameters-v1530");
         if (v.phy_layer_parameters_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_PhyLayerParameters_NB_v1530(b, &val.*);
         }
     }
     if (v.tdd_ue_capability_r15 != null) {
         b.setPath("UE_Capability_NB_v1530_IEs.tdd-UE-Capability-r15");
         if (v.tdd_ue_capability_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_TDD_UE_Capability_NB_r15(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("UE_Capability_NB_v1530_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_Capability_NB_v15x0_IEs(b, &val.*);
         }
     }
@@ -134,5 +137,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_Capability_NB_v1530_IEs 
 
 pub fn validateImpl(v: *const UE_Capability_NB_v1530_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

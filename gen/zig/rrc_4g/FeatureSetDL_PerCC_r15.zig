@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FeatureSetDL_PerCC_r15_FourLayerTM3_TM4_r15 = enum(i64) { supported = 0, };
-pub const FeatureSetDL_PerCC_r15_SupportedCSI_Proc_r15 = enum(i64) { n1 = 0, n3 = 1, n4 = 2, };
-
 // FeatureSetDL_PerCC_r15 is a SEQUENCE type
 pub const FeatureSetDL_PerCC_r15 = struct {
-    four_layer_tm3_tm4_r15: ?FeatureSetDL_PerCC_r15_FourLayerTM3_TM4_r15 = null,
+    pub const FourLayerTM3_TM4_r15Enum = enum(i64) { supported = 0, };
+    pub const SupportedCSI_Proc_r15Enum = enum(i64) { n1 = 0, n3 = 1, n4 = 2, };
+    four_layer_tm3_tm4_r15: ?FeatureSetDL_PerCC_r15.FourLayerTM3_TM4_r15Enum = null,
     supported_mimo_capability_dl_mrdc_r15: ?root.MIMO_CapabilityDL_r10 = null,
-    supported_csi_proc_r15: ?FeatureSetDL_PerCC_r15_SupportedCSI_Proc_r15 = null,
+    supported_csi_proc_r15: ?FeatureSetDL_PerCC_r15.SupportedCSI_Proc_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const FeatureSetDL_PerCC_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDL_PerCC_r15) runtime
     if (v.four_layer_tm3_tm4_r15 != null) {
         b.setPath("FeatureSetDL_PerCC_r15.fourLayerTM3-TM4-r15");
         if (v.four_layer_tm3_tm4_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_898: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_898, 1);
         }
@@ -64,14 +70,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDL_PerCC_r15) runtime
     if (v.supported_mimo_capability_dl_mrdc_r15 != null) {
         b.setPath("FeatureSetDL_PerCC_r15.supportedMIMO-CapabilityDL-MRDC-r15");
         if (v.supported_mimo_capability_dl_mrdc_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_CapabilityDL_r10(b, &val.*);
         }
     }
     if (v.supported_csi_proc_r15 != null) {
         b.setPath("FeatureSetDL_PerCC_r15.supportedCSI-Proc-r15");
         if (v.supported_csi_proc_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_899: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_899, 3);
         }
@@ -110,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDL_PerCC_r15 {
 
 pub fn validateImpl(v: *const FeatureSetDL_PerCC_r15) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const RANMulticastGroupPaging_IEsValue = union(enum) {
     none: void,
     mbs_session_id: *root.MBS_Session_ID,
-    ue_identity_index_list_mbs_group_paging: *root.UEIdentityIndexList_MBSGroupPaging,
+    ue_identity_index_list_mbs_group_paging: root.UEIdentityIndexList_MBSGroupPaging,
     ran_paging_area: *root.RANPagingArea,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +37,18 @@ pub const RANMulticastGroupPaging_IEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,7 +69,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANMulticastGroupPaging_IEsValu
             try internal.encode_MBS_Session_ID(b, payload);
         },
         .ue_identity_index_list_mbs_group_paging => |payload| {
-            try internal.encode_UEIdentityIndexList_MBSGroupPaging(b, payload);
+            try internal.encode_UEIdentityIndexList_MBSGroupPaging(b, &payload);
         },
         .ran_paging_area => |payload| {
             try internal.encode_RANPagingArea(b, payload);
@@ -76,27 +84,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANMulticastGroupPaging_IEs
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_Session_ID = undefined;
-            val_tmp = try internal.decode_MBS_Session_ID(b);
             const ptr = try b.create(root.MBS_Session_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBS_Session_ID(b);
             return .{ .mbs_session_id = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEIdentityIndexList_MBSGroupPaging = undefined;
-            val_tmp = try internal.decode_UEIdentityIndexList_MBSGroupPaging(b);
-            const ptr = try b.create(root.UEIdentityIndexList_MBSGroupPaging);
-            ptr.* = val_tmp;
-            return .{ .ue_identity_index_list_mbs_group_paging = ptr };
+            return .{ .ue_identity_index_list_mbs_group_paging = try internal.decode_UEIdentityIndexList_MBSGroupPaging(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RANPagingArea = undefined;
-            val_tmp = try internal.decode_RANPagingArea(b);
             const ptr = try b.create(root.RANPagingArea);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RANPagingArea(b);
             return .{ .ran_paging_area = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

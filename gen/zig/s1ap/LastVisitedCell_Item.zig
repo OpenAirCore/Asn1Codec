@@ -14,9 +14,9 @@ pub const LastVisitedCell_ItemUnknownExtension = struct {
 pub const LastVisitedCell_Item = union(enum) {
     none: void,
     e_utran_cell: *root.LastVisitedEUTRANCellInformation,
-    utran_cell: *root.LastVisitedUTRANCellInformation,
+    utran_cell: root.LastVisitedUTRANCellInformation,
     geran_cell: *root.LastVisitedGERANCellInformation,
-    ng_ran_cell: *root.LastVisitedNGRANCellInformation,
+    ng_ran_cell: root.LastVisitedNGRANCellInformation,
     unknown_extension: LastVisitedCell_ItemUnknownExtension,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -44,25 +44,22 @@ pub const LastVisitedCell_Item = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn LastVisitedCell_ItemVariantIndex(v: *const LastVisitedCell_Item) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .e_utran_cell => 0,
-        .utran_cell => 1,
-        .geran_cell => 2,
-        .ng_ran_cell => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LastVisitedCell_Item) runtime.Error!void {
     b.setPath("LastVisitedCell_Item");
@@ -75,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LastVisitedCell_Item) runtime.E
             return;
         },
         .e_utran_cell => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("LastVisitedCell_Item.e-UTRAN-Cell");
@@ -83,15 +79,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LastVisitedCell_Item) runtime.E
             return;
         },
         .utran_cell => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("LastVisitedCell_Item.uTRAN-Cell");
-            try internal.encode_LastVisitedUTRANCellInformation(b, &payload.*);
+            try internal.encode_LastVisitedUTRANCellInformation(b, &payload);
             return;
         },
         .geran_cell => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("LastVisitedCell_Item.gERAN-Cell");
@@ -99,14 +93,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LastVisitedCell_Item) runtime.E
             return;
         },
         .ng_ran_cell => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("LastVisitedCell_Item.nG-RAN-Cell");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_LastVisitedNGRANCellInformation(child, &payload.*);
+            try internal.encode_LastVisitedNGRANCellInformation(child, &payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -129,11 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LastVisitedCell_Item {
         switch (ext_idx) {
             0 => {
                 b.setPath("LastVisitedCell_Item.nG-RAN-Cell");
-                var _val: root.LastVisitedNGRANCellInformation = undefined;
-                _val = try internal.decode_LastVisitedNGRANCellInformation(payload);
-                const _ptr = try payload.create(root.LastVisitedNGRANCellInformation);
-                _ptr.* = _val;
-                return .{ .ng_ran_cell = _ptr };
+                return .{ .ng_ran_cell = try internal.decode_LastVisitedNGRANCellInformation(payload) };
             },
             else => return .{ .unknown_extension = .{ .index = ext_idx, .value = data } },
         }
@@ -142,24 +131,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LastVisitedCell_Item {
     switch (idx) {
         0 => {
             b.setPath("LastVisitedCell_Item.e-UTRAN-Cell");
-            var _val: root.LastVisitedEUTRANCellInformation = undefined;
-            _val = try internal.decode_LastVisitedEUTRANCellInformation(b);
+            const _val = try internal.decode_LastVisitedEUTRANCellInformation(b);
             const _ptr = try b.create(root.LastVisitedEUTRANCellInformation);
             _ptr.* = _val;
             return .{ .e_utran_cell = _ptr };
         },
         1 => {
             b.setPath("LastVisitedCell_Item.uTRAN-Cell");
-            var _val: root.LastVisitedUTRANCellInformation = undefined;
-            _val = try internal.decode_LastVisitedUTRANCellInformation(b);
-            const _ptr = try b.create(root.LastVisitedUTRANCellInformation);
-            _ptr.* = _val;
-            return .{ .utran_cell = _ptr };
+            return .{ .utran_cell = try internal.decode_LastVisitedUTRANCellInformation(b) };
         },
         2 => {
             b.setPath("LastVisitedCell_Item.gERAN-Cell");
-            var _val: root.LastVisitedGERANCellInformation = undefined;
-            _val = try internal.decode_LastVisitedGERANCellInformation(b);
+            const _val = try internal.decode_LastVisitedGERANCellInformation(b);
             const _ptr = try b.create(root.LastVisitedGERANCellInformation);
             _ptr.* = _val;
             return .{ .geran_cell = _ptr };

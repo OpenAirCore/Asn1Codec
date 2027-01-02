@@ -41,76 +41,64 @@ pub const GNBRxTxTimeDiffMeas = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn GNBRxTxTimeDiffMeasVariantIndex(v: *const GNBRxTxTimeDiffMeas) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .k0 => 0,
-        .k1 => 1,
-        .k2 => 2,
-        .k3 => 3,
-        .k4 => 4,
-        .k5 => 5,
-        .choice_extension => 6,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBRxTxTimeDiffMeas) runtime.Error!void {
     b.setPath("GNBRxTxTimeDiffMeas");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .k0 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 7);
             b.setPath("GNBRxTxTimeDiffMeas.k0");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1970049);
+            try b.encodeConstrainedInt(payload, 0, 1970049);
             return;
         },
         .k1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 7);
             b.setPath("GNBRxTxTimeDiffMeas.k1");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 985025);
+            try b.encodeConstrainedInt(payload, 0, 985025);
             return;
         },
         .k2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 7);
             b.setPath("GNBRxTxTimeDiffMeas.k2");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 492513);
+            try b.encodeConstrainedInt(payload, 0, 492513);
             return;
         },
         .k3 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 7);
             b.setPath("GNBRxTxTimeDiffMeas.k3");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 246257);
+            try b.encodeConstrainedInt(payload, 0, 246257);
             return;
         },
         .k4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 7);
             b.setPath("GNBRxTxTimeDiffMeas.k4");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 123129);
+            try b.encodeConstrainedInt(payload, 0, 123129);
             return;
         },
         .k5 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 7);
             b.setPath("GNBRxTxTimeDiffMeas.k5");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 61565);
+            try b.encodeConstrainedInt(payload, 0, 61565);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 7);
             b.setPath("GNBRxTxTimeDiffMeas.choice-extension");
             try runtime.encodeList(b, root.GNBRxTxTimeDiffMeas_ExtIEs, payload, 0, -1, false, internal.encode_GNBRxTxTimeDiffMeas_ExtIEs);
@@ -127,39 +115,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBRxTxTimeDiffMeas {
     switch (idx) {
         0 => {
             b.setPath("GNBRxTxTimeDiffMeas.k0");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1970049);
-            return .{ .k0 = _val };
+            return .{ .k0 = try b.decodeConstrainedInt(0, 1970049) };
         },
         1 => {
             b.setPath("GNBRxTxTimeDiffMeas.k1");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 985025);
-            return .{ .k1 = _val };
+            return .{ .k1 = try b.decodeConstrainedInt(0, 985025) };
         },
         2 => {
             b.setPath("GNBRxTxTimeDiffMeas.k2");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 492513);
-            return .{ .k2 = _val };
+            return .{ .k2 = try b.decodeConstrainedInt(0, 492513) };
         },
         3 => {
             b.setPath("GNBRxTxTimeDiffMeas.k3");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 246257);
-            return .{ .k3 = _val };
+            return .{ .k3 = try b.decodeConstrainedInt(0, 246257) };
         },
         4 => {
             b.setPath("GNBRxTxTimeDiffMeas.k4");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 123129);
-            return .{ .k4 = _val };
+            return .{ .k4 = try b.decodeConstrainedInt(0, 123129) };
         },
         5 => {
             b.setPath("GNBRxTxTimeDiffMeas.k5");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 61565);
-            return .{ .k5 = _val };
+            return .{ .k5 = try b.decodeConstrainedInt(0, 61565) };
         },
         6 => {
             b.setPath("GNBRxTxTimeDiffMeas.choice-extension");

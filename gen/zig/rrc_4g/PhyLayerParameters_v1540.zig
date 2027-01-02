@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PhyLayerParameters_v1540_Crs_IM_TM1_toTM9_OneRX_Port_v1540 = enum(i64) { supported = 0, };
-pub const PhyLayerParameters_v1540_Cch_IM_RefRecTypeA_OneRX_Port_v1540 = enum(i64) { supported = 0, };
-
 // PhyLayerParameters_v1540 is a SEQUENCE type
 pub const PhyLayerParameters_v1540 = struct {
+    pub const Crs_IM_TM1_toTM9_OneRX_Port_v1540Enum = enum(i64) { supported = 0, };
+    pub const Cch_IM_RefRecTypeA_OneRX_Port_v1540Enum = enum(i64) { supported = 0, };
     stti_spt_capabilities_v1540: ?root.PhyLayerParameters_v1540_Stti_SPT_Capabilities_v1540 = null,
-    crs_im_tm1_to_tm9_one_rx_port_v1540: ?PhyLayerParameters_v1540_Crs_IM_TM1_toTM9_OneRX_Port_v1540 = null,
-    cch_im_ref_rec_type_a_one_rx_port_v1540: ?PhyLayerParameters_v1540_Cch_IM_RefRecTypeA_OneRX_Port_v1540 = null,
+    crs_im_tm1_to_tm9_one_rx_port_v1540: ?PhyLayerParameters_v1540.Crs_IM_TM1_toTM9_OneRX_Port_v1540Enum = null,
+    cch_im_ref_rec_type_a_one_rx_port_v1540: ?PhyLayerParameters_v1540.Cch_IM_RefRecTypeA_OneRX_Port_v1540Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const PhyLayerParameters_v1540 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,14 +63,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1540) runti
     if (v.stti_spt_capabilities_v1540 != null) {
         b.setPath("PhyLayerParameters_v1540.stti-SPT-Capabilities-v1540");
         if (v.stti_spt_capabilities_v1540) |*val| {
-            runtime.ignore(val);
             try internal.encode_PhyLayerParameters_v1540_Stti_SPT_Capabilities_v1540(b, &val.*);
         }
     }
     if (v.crs_im_tm1_to_tm9_one_rx_port_v1540 != null) {
         b.setPath("PhyLayerParameters_v1540.crs-IM-TM1-toTM9-OneRX-Port-v1540");
         if (v.crs_im_tm1_to_tm9_one_rx_port_v1540) |*val| {
-            runtime.ignore(val);
             const _enum_int_810: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_810, 1);
         }
@@ -71,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1540) runti
     if (v.cch_im_ref_rec_type_a_one_rx_port_v1540 != null) {
         b.setPath("PhyLayerParameters_v1540.cch-IM-RefRecTypeA-OneRX-Port-v1540");
         if (v.cch_im_ref_rec_type_a_one_rx_port_v1540) |*val| {
-            runtime.ignore(val);
             const _enum_int_811: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_811, 1);
         }
@@ -110,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1540 {
 
 pub fn validateImpl(v: *const PhyLayerParameters_v1540) runtime.Error!void {
     _ = v;
-    return;
 }

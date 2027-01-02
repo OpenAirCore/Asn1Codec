@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ConfigRestrictInfoDAPS_r16_PowerCoordination_r16_UplinkPowerSharingDAPS_Mode_r16 = enum(i64) { semi_static_mode1 = 0, semi_static_mode2 = 1, dynamic = 2, };
-
 // ConfigRestrictInfoDAPS_r16_PowerCoordination_r16 is a SEQUENCE type
 pub const ConfigRestrictInfoDAPS_r16_PowerCoordination_r16 = struct {
+    pub const UplinkPowerSharingDAPS_Mode_r16Enum = enum(i64) { semi_static_mode1 = 0, semi_static_mode2 = 1, dynamic = 2, };
     p_daps_source_r16: root.P_Max = 0,
     p_daps_target_r16: root.P_Max = 0,
-    uplink_power_sharing_daps_mode_r16: ConfigRestrictInfoDAPS_r16_PowerCoordination_r16_UplinkPowerSharingDAPS_Mode_r16 = @as(ConfigRestrictInfoDAPS_r16_PowerCoordination_r16_UplinkPowerSharingDAPS_Mode_r16, .semi_static_mode1),
+    uplink_power_sharing_daps_mode_r16: ConfigRestrictInfoDAPS_r16_PowerCoordination_r16.UplinkPowerSharingDAPS_Mode_r16Enum = .semi_static_mode1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +37,18 @@ pub const ConfigRestrictInfoDAPS_r16_PowerCoordination_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -75,5 +82,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfigRestrictInfoDAPS_r16_
 
 pub fn validateImpl(v: *const ConfigRestrictInfoDAPS_r16_PowerCoordination_r16) runtime.Error!void {
     _ = v;
-    return;
 }

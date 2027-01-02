@@ -35,10 +35,18 @@ pub const PDCP_Parameters_Udc_r17_OperatorDictionary_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,7 +55,7 @@ pub const PDCP_Parameters_Udc_r17_OperatorDictionary_r17 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Parameters_Udc_r17_OperatorDictionary_r17) runtime.Error!void {
     b.setPath("PDCP_Parameters_Udc_r17_OperatorDictionary_r17");
     b.setPath("PDCP_Parameters_Udc_r17_OperatorDictionary_r17.versionOfDictionary-r17");
-    try b.encodeConstrainedInt(@as(i64, v.version_of_dictionary_r17), 0, 15);
+    try b.encodeConstrainedInt(v.version_of_dictionary_r17, 0, 15);
     b.setPath("PDCP_Parameters_Udc_r17_OperatorDictionary_r17.associatedPLMN-ID-r17");
     try internal.encode_PLMN_Identity(b, &v.associated_plmn_id_r17);
 }
@@ -67,5 +75,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Parameters_Udc_r17_Ope
 
 pub fn validateImpl(v: *const PDCP_Parameters_Udc_r17_OperatorDictionary_r17) runtime.Error!void {
     _ = v;
-    return;
 }

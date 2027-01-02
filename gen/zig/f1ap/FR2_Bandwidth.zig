@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // FR2_Bandwidth is an ENUMERATED type
 pub const FR2_Bandwidth = enum(i64) {
@@ -40,14 +38,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FR2_Bandwidth {
         const _raw = std.math.add(i64, 4, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 3);
-    return switch (_raw) {
-        0 => .bw50,
-        1 => .bw100,
-        2 => .bw200,
-        3 => .bw400,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 3));
 }
 
 pub fn validateImpl(v: *const FR2_Bandwidth) runtime.Error!void { _ = v; }

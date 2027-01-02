@@ -38,52 +38,46 @@ pub const ResourceTypePos = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ResourceTypePosVariantIndex(v: *const ResourceTypePos) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .periodic => 0,
-        .semi_persistent => 1,
-        .aperiodic => 2,
-        .choice_extension => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceTypePos) runtime.Error!void {
     b.setPath("ResourceTypePos");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .periodic => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("ResourceTypePos.periodic");
             try internal.encode_ResourceTypePeriodicPos(b, &payload.*);
             return;
         },
         .semi_persistent => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("ResourceTypePos.semi-persistent");
             try internal.encode_ResourceTypeSemi_persistentPos(b, &payload.*);
             return;
         },
         .aperiodic => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("ResourceTypePos.aperiodic");
             try internal.encode_ResourceTypeAperiodicPos(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("ResourceTypePos.choice-extension");
             try runtime.encodeList(b, root.ResourceTypePos_ExtIEs, payload, 0, -1, false, internal.encode_ResourceTypePos_ExtIEs);
@@ -100,24 +94,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceTypePos {
     switch (idx) {
         0 => {
             b.setPath("ResourceTypePos.periodic");
-            var _val: root.ResourceTypePeriodicPos = undefined;
-            _val = try internal.decode_ResourceTypePeriodicPos(b);
+            const _val = try internal.decode_ResourceTypePeriodicPos(b);
             const _ptr = try b.create(root.ResourceTypePeriodicPos);
             _ptr.* = _val;
             return .{ .periodic = _ptr };
         },
         1 => {
             b.setPath("ResourceTypePos.semi-persistent");
-            var _val: root.ResourceTypeSemi_persistentPos = undefined;
-            _val = try internal.decode_ResourceTypeSemi_persistentPos(b);
+            const _val = try internal.decode_ResourceTypeSemi_persistentPos(b);
             const _ptr = try b.create(root.ResourceTypeSemi_persistentPos);
             _ptr.* = _val;
             return .{ .semi_persistent = _ptr };
         },
         2 => {
             b.setPath("ResourceTypePos.aperiodic");
-            var _val: root.ResourceTypeAperiodicPos = undefined;
-            _val = try internal.decode_ResourceTypeAperiodicPos(b);
+            const _val = try internal.decode_ResourceTypeAperiodicPos(b);
             const _ptr = try b.create(root.ResourceTypeAperiodicPos);
             _ptr.* = _val;
             return .{ .aperiodic = _ptr };

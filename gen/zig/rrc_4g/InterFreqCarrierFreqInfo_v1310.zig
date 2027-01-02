@@ -37,10 +37,18 @@ pub const InterFreqCarrierFreqInfo_v1310 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,28 +63,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo_v1310)
     if (v.cell_reselection_sub_priority_r13 != null) {
         b.setPath("InterFreqCarrierFreqInfo_v1310.cellReselectionSubPriority-r13");
         if (v.cell_reselection_sub_priority_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellReselectionSubPriority_r13(b, &val.*);
         }
     }
     if (v.redistribution_inter_freq_info_r13 != null) {
         b.setPath("InterFreqCarrierFreqInfo_v1310.redistributionInterFreqInfo-r13");
         if (v.redistribution_inter_freq_info_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_RedistributionInterFreqInfo_r13(b, &val.*);
         }
     }
     if (v.cell_selection_info_ce_r13 != null) {
         b.setPath("InterFreqCarrierFreqInfo_v1310.cellSelectionInfoCE-r13");
         if (v.cell_selection_info_ce_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellSelectionInfoCE_r13(b, &val.*);
         }
     }
     if (v.t_reselection_eutra_ce_r13 != null) {
         b.setPath("InterFreqCarrierFreqInfo_v1310.t-ReselectionEUTRA-CE-r13");
         if (v.t_reselection_eutra_ce_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_T_ReselectionEUTRA_CE_r13(b, &val.*);
         }
     }
@@ -121,5 +125,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo_v1
 
 pub fn validateImpl(v: *const InterFreqCarrierFreqInfo_v1310) runtime.Error!void {
     _ = v;
-    return;
 }

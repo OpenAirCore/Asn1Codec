@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SSBConfig_SSB_periodicity = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, _, };
-
 // SSBConfig is a SEQUENCE type
 pub const SSBConfig = struct {
+    pub const SSB_periodicityEnum = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, _, };
     ssb_freq_info: root.SSB_freqInfo = 0,
     ssb_subcarrier_spacing: root.SSB_subcarrierSpacing = @as(root.SSB_subcarrierSpacing, .k_hz15),
     ssb_transmit_power: i64 = 0,
-    ssb_periodicity: SSBConfig_SSB_periodicity = @as(SSBConfig_SSB_periodicity, .ms5),
+    ssb_periodicity: SSBConfig.SSB_periodicityEnum = .ms5,
     ssb_half_frame_offset: i64 = 0,
     ssb_sfn_offset: i64 = 0,
     ssb_position_in_burst: ?root.SSB_PositionsInBurst = null,
@@ -46,10 +45,18 @@ pub const SSBConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +73,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSBConfig) runtime.Error!void {
     b.setPath("SSBConfig.sSB-subcarrierSpacing");
     try internal.encode_SSB_subcarrierSpacing(b, &v.ssb_subcarrier_spacing);
     b.setPath("SSBConfig.sSB-Transmit-power");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_transmit_power), -60, 50);
+    try b.encodeConstrainedInt(v.ssb_transmit_power, -60, 50);
     b.setPath("SSBConfig.sSB-periodicity");
     const _enum_int_330: i64 = @intFromEnum(v.ssb_periodicity);
     if (_enum_int_330 < 6) {
@@ -77,20 +84,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSBConfig) runtime.Error!void {
         try b.encodeNormallySmallLength(_enum_int_330 - 6);
     }
     b.setPath("SSBConfig.sSB-half-frame-offset");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_half_frame_offset), 0, 1);
+    try b.encodeConstrainedInt(v.ssb_half_frame_offset, 0, 1);
     b.setPath("SSBConfig.sSB-SFN-offset");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_sfn_offset), 0, 15);
+    try b.encodeConstrainedInt(v.ssb_sfn_offset, 0, 15);
     if (v.ssb_position_in_burst != null) {
         b.setPath("SSBConfig.sSB-position-in-burst");
         if (v.ssb_position_in_burst) |*val| {
-            runtime.ignore(val);
             try internal.encode_SSB_PositionsInBurst(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("SSBConfig.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SSBConfig_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SSBConfig_ExtIEs);
         }
     }
@@ -102,12 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSBConfig) runtime.Error!void {
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -169,7 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSBConfig {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -179,7 +179,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSBConfig {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -191,5 +190,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSBConfig {
 
 pub fn validateImpl(v: *const SSBConfig) runtime.Error!void {
     _ = v;
-    return;
 }

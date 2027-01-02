@@ -104,8 +104,10 @@ type zigConstDef struct {
 }
 
 type zigInlineEnum struct {
-	name string
-	typ  ast.Type
+	name   string
+	local  string
+	nested bool
+	typ    ast.Type
 }
 
 type zigGen struct {
@@ -126,6 +128,7 @@ type zigGen struct {
 	allFieldNames map[string]map[string]bool       // for diagnostics? not needed
 	fileNames     map[string]string
 	inlineEnums   map[string][]zigInlineEnum
+	methodsCache  map[string]bool
 	tmpSeq        int
 }
 
@@ -148,6 +151,7 @@ func newZigGen(mod *ast.Module, opts Options, encoding string) *zigGen {
 		allFieldNames: make(map[string]map[string]bool),
 		fileNames:     make(map[string]string),
 		inlineEnums:   make(map[string][]zigInlineEnum),
+		methodsCache:  make(map[string]bool),
 	}
 }
 
@@ -278,9 +282,17 @@ func (z *zigGen) build() {
 		e := z.entries[name]
 		z.emitEntry(e)
 	}
+	for name, content := range z.files {
+		switch name {
+		case "root.zig", "_internal.zig", "codec.zig", "zzz_constants.zig":
+			continue
+		}
+		z.files[name] = stripUnusedHeaderImports(content)
+	}
 	z.emitConstantsFile()
 	z.emitRootFile()
 	z.emitInternalFile()
+	z.emitCodecFile()
 }
 
 func (z *zigGen) assignFileNames() {
@@ -288,6 +300,7 @@ func (z *zigGen) assignFileNames() {
 		strings.ToLower("root"):          true,
 		strings.ToLower("zzz_constants"): true,
 		strings.ToLower("_internal"):     true,
+		strings.ToLower("codec"):         true,
 	}
 	for _, name := range z.order {
 		base := semantic.SanitizeGoIdent(name)
@@ -409,6 +422,89 @@ func zigTypeRefQ(name string) string {
 	return "root." + zigTypeRef(name)
 }
 
+func zigCodecPublicName(prefix, name string) string {
+	return zigIdent(prefix + semantic.SanitizeGoIdent(name))
+}
+
+// entryHasTypeMethods reports whether the generated Zig type already exposes
+// the standard encode/decode/validate + high-level methods.
+func (z *zigGen) refTargetKind(name string) ast.Kind {
+	seen := map[string]bool{}
+	for {
+		safe := semantic.SanitizeGoIdent(name)
+		if seen[safe] {
+			return ""
+		}
+		seen[safe] = true
+		a := z.sem.FindAssignment(safe)
+		if a == nil || a.Type == nil {
+			return ""
+		}
+		switch a.Type.Kind {
+		case ast.KindRef:
+			if z.sem.ParamNames[safe] || semantic.BuiltinGoType(a.Type.Name) != "" {
+				return ast.KindRef
+			}
+			name = a.Type.Name
+		default:
+			return a.Type.Kind
+		}
+	}
+}
+
+func (z *zigGen) refUsesValueStorage(name string) bool {
+	switch z.refTargetKind(name) {
+	case ast.KindInteger, ast.KindBoolean, ast.KindNull, ast.KindOctetString,
+		ast.KindBitString, ast.KindEnumerated, ast.KindPrintableString,
+		ast.KindVisibleString, ast.KindUTF8String, ast.KindIA5String,
+		ast.KindNumericString, ast.KindSequenceOf, ast.KindObjectIdentifier:
+		return true
+	}
+	return false
+}
+
+func (z *zigGen) entryHasTypeMethods(name string) bool {
+	if v, ok := z.methodsCache[name]; ok {
+		return v
+	}
+	// Guard against direct alias cycles.
+	z.methodsCache[name] = false
+	e := z.entries[name]
+	if e == nil {
+		return false
+	}
+	result := false
+	switch e.kind {
+	case zigEntryIESet, zigEntryIESetChoice, zigEntryValueChoice:
+		result = true
+	case zigEntryAlias:
+		result = z.entryHasTypeMethods(e.aliasBase)
+	case zigEntryAssignment, zigEntrySynthetic:
+		if e.assignment != nil && e.assignment.Type != nil {
+			a := e.assignment
+			if _, _, ok := z.sem.ProcedureOpenTypeInfo(*a); ok {
+				result = true
+			} else {
+				switch a.Type.Kind {
+				case ast.KindSequence, ast.KindChoice:
+					result = true
+				case ast.KindRef:
+					if z.sem.ResolveParameterizedContainerList(*a.Type, nil, 0) == nil {
+						safeName := semantic.SanitizeGoIdent(a.Type.Name)
+						if !z.sem.ParamNames[safeName] && z.sem.ResolveGoType(a.Type.Name) == a.Type.Name {
+							if z.entries[safeName] != nil {
+								result = z.entryHasTypeMethods(safeName)
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	z.methodsCache[name] = result
+	return result
+}
+
 func zigEnumVariantName(value string) string {
 	return toZigFieldName(semantic.ToGoExportedName(value))
 }
@@ -445,11 +541,31 @@ func (z *zigGen) zigInlineEnumTypeExpr(t *ast.Type) string {
 	return b.String()
 }
 
-func (z *zigGen) inlineEnumTypeName(ownerName, fieldGoName string) string {
-	return zigIdent(ownerName + "_" + fieldGoName)
+func (z *zigGen) inlineEnumOwnerNested(ownerName string) bool {
+	e := z.entries[ownerName]
+	if e == nil || e.assignment == nil || e.assignment.Type == nil {
+		return false
+	}
+	switch e.assignment.Type.Kind {
+	case ast.KindSequence, ast.KindChoice:
+		return true
+	}
+	return false
 }
 
-func (z *zigGen) registerInlineEnum(ownerName, typeName string, t *ast.Type) {
+func (z *zigGen) inlineEnumTypeName(ownerName, fieldGoName string) (string, string, bool) {
+	local := zigIdent(fieldGoName + "Enum")
+	if local == zigIdent(ownerName) {
+		local = zigIdent(fieldGoName + "EnumType")
+	}
+	if z.inlineEnumOwnerNested(ownerName) {
+		return zigIdent(ownerName) + "." + local, local, true
+	}
+	name := zigIdent(ownerName + "_" + fieldGoName)
+	return name, name, false
+}
+
+func (z *zigGen) registerInlineEnum(ownerName, typeName, local string, nested bool, t *ast.Type) {
 	if t == nil {
 		return
 	}
@@ -458,18 +574,29 @@ func (z *zigGen) registerInlineEnum(ownerName, typeName string, t *ast.Type) {
 			return
 		}
 	}
-	z.inlineEnums[ownerName] = append(z.inlineEnums[ownerName], zigInlineEnum{name: typeName, typ: *t})
+	z.inlineEnums[ownerName] = append(z.inlineEnums[ownerName], zigInlineEnum{
+		name:   typeName,
+		local:  local,
+		nested: nested,
+		typ:    *t,
+	})
 }
 
-func (z *zigGen) emitInlineEnumDecls(b *zbuf, ownerName string) {
+func (z *zigGen) emitInlineEnumDecls(b *zbuf, ownerName, indent string) {
 	decls := z.inlineEnums[ownerName]
 	if len(decls) == 0 {
 		return
 	}
 	for _, decl := range decls {
-		b.add("pub const %s = %s;", decl.name, z.zigInlineEnumTypeExpr(&decl.typ))
+		if decl.nested {
+			b.add("%spub const %s = %s;", indent, decl.local, z.zigInlineEnumTypeExpr(&decl.typ))
+		} else {
+			b.add("%spub const %s = %s;", indent, decl.name, z.zigInlineEnumTypeExpr(&decl.typ))
+		}
 	}
-	b.add("")
+	if indent == "" {
+		b.add("")
+	}
 }
 
 func (z *zigGen) zigEnumDefaultExpr(typeExpr string, t *ast.Type) string {
@@ -478,6 +605,46 @@ func (z *zigGen) zigEnumDefaultExpr(typeExpr string, t *ast.Type) string {
 		return fmt.Sprintf("@as(%s, .%s)", typeExpr, variants[0])
 	}
 	return fmt.Sprintf("@as(%s, @enumFromInt(0))", typeExpr)
+}
+
+func stripUnusedHeaderImports(content string) string {
+	lines := strings.Split(content, "\n")
+	importLines := map[int]bool{}
+	var bodyLines []string
+	for i, line := range lines {
+		if strings.HasPrefix(line, "const ") && strings.Contains(line, "@import(") {
+			if strings.Contains(line, "@import(\"std\")") ||
+				strings.Contains(line, "@import(\"zigruntime\")") ||
+				strings.Contains(line, "@import(\"root.zig\")") ||
+				strings.Contains(line, "@import(\"_internal.zig\")") {
+				importLines[i] = true
+				continue
+			}
+		}
+		bodyLines = append(bodyLines, line)
+	}
+	body := strings.Join(bodyLines, "\n")
+	out := make([]string, 0, len(lines))
+	for i, line := range lines {
+		if importLines[i] {
+			keep := true
+			switch {
+			case strings.Contains(line, "@import(\"std\")"):
+				keep = strings.Contains(body, "std.")
+			case strings.Contains(line, "@import(\"zigruntime\")"):
+				keep = strings.Contains(body, "runtime.")
+			case strings.Contains(line, "@import(\"root.zig\")"):
+				keep = strings.Contains(body, "root.")
+			case strings.Contains(line, "@import(\"_internal.zig\")"):
+				keep = strings.Contains(body, "internal.")
+			}
+			if !keep {
+				continue
+			}
+		}
+		out = append(out, line)
+	}
+	return strings.Join(out, "\n")
 }
 
 func normalizeRootTypeExpr(typeName string) string {
@@ -702,8 +869,8 @@ func (z *zigGen) zigTypeOfAst(t ast.Type, ownerName, fieldGoName string) string 
 	case ast.KindBitString:
 		return "runtime.BitString"
 	case ast.KindEnumerated:
-		typeName := z.inlineEnumTypeName(ownerName, fieldGoName)
-		z.registerInlineEnum(ownerName, typeName, &t)
+		typeName, local, nested := z.inlineEnumTypeName(ownerName, fieldGoName)
+		z.registerInlineEnum(ownerName, typeName, local, nested, &t)
 		return typeName
 	case ast.KindObjectIdentifier:
 		return "[]u8"
@@ -955,9 +1122,9 @@ func (z *zigGen) fieldDefaultExpr(zi zigFieldInfo, t ast.Type, baseType string) 
 	case ast.KindEnumerated:
 		variants := z.enumVariantNames(&t)
 		if len(variants) > 0 {
-			return fmt.Sprintf("@as(%s, .%s)", baseType, variants[0])
+			return fmt.Sprintf(".%s", variants[0])
 		}
-		return fmt.Sprintf("@as(%s, @enumFromInt(0))", baseType)
+		return "@enumFromInt(0)"
 	case ast.KindInteger:
 		return "0"
 	case ast.KindBoolean:

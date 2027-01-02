@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CarrierInfoNB_r19_CarrierFreqOffset_r19 = enum(i64) { v_10 = 0, v_9 = 1, v_8 = 2, v_7 = 3, v_6 = 4, v_5 = 5, v_4 = 6, v_3 = 7, v_2 = 8, v_1 = 9, v_0dot5 = 10, v0 = 11, v1 = 12, v2 = 13, v3 = 14, v4 = 15, v5 = 16, v6 = 17, v7 = 18, v8 = 19, v9 = 20, };
-
 // CarrierInfoNB_r19 is a SEQUENCE type
 pub const CarrierInfoNB_r19 = struct {
+    pub const CarrierFreqOffset_r19Enum = enum(i64) { v_10 = 0, v_9 = 1, v_8 = 2, v_7 = 3, v_6 = 4, v_5 = 5, v_4 = 6, v_3 = 7, v_2 = 8, v_1 = 9, v_0dot5 = 10, v0 = 11, v1 = 12, v2 = 13, v3 = 14, v4 = 15, v5 = 16, v6 = 17, v7 = 18, v8 = 19, v9 = 20, };
     carrier_freq_r19: root.ARFCN_ValueEUTRA_r9 = 0,
-    carrier_freq_offset_r19: CarrierInfoNB_r19_CarrierFreqOffset_r19 = @as(CarrierInfoNB_r19_CarrierFreqOffset_r19, .v_10),
+    carrier_freq_offset_r19: CarrierInfoNB_r19.CarrierFreqOffset_r19Enum = .v_10,
     sat_assistance_info_list_r19: []root.SatelliteId_r18 = &.{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const CarrierInfoNB_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -75,5 +82,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierInfoNB_r19 {
 
 pub fn validateImpl(v: *const CarrierInfoNB_r19) runtime.Error!void {
     _ = v;
-    return;
 }

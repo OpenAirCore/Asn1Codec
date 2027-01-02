@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern is a CHOICE type
 pub const RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern = union(enum) {
@@ -41,76 +40,64 @@ pub const RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern = union(enu
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPatternVariantIndex(v: *const RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .n2 => 0,
-        .n4 => 1,
-        .n5 => 2,
-        .n8 => 3,
-        .n10 => 4,
-        .n20 => 5,
-        .n40 => 6,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern) runtime.Error!void {
     b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .n2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 7);
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n2");
             try b.encodeBitString((payload).data, 2, 2, 2);
             return;
         },
         .n4 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 7);
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n4");
             try b.encodeBitString((payload).data, 4, 4, 4);
             return;
         },
         .n5 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 7);
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n5");
             try b.encodeBitString((payload).data, 5, 5, 5);
             return;
         },
         .n8 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 7);
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n8");
             try b.encodeBitString((payload).data, 8, 8, 8);
             return;
         },
         .n10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 7);
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n10");
             try b.encodeBitString((payload).data, 10, 10, 10);
             return;
         },
         .n20 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 7);
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n20");
             try b.encodeBitString((payload).data, 20, 20, 20);
             return;
         },
         .n40 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 7);
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n40");
             try b.encodeBitString((payload).data, 40, 40, 40);
@@ -127,45 +114,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RateMatchPattern_PatternTyp
     switch (idx) {
         0 => {
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n2");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(2, 2);
-            return .{ .n2 = _val };
+            return .{ .n2 = try b.decodeBitString(2, 2) };
         },
         1 => {
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n4");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .n4 = _val };
+            return .{ .n4 = try b.decodeBitString(4, 4) };
         },
         2 => {
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n5");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(5, 5);
-            return .{ .n5 = _val };
+            return .{ .n5 = try b.decodeBitString(5, 5) };
         },
         3 => {
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n8");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .n8 = _val };
+            return .{ .n8 = try b.decodeBitString(8, 8) };
         },
         4 => {
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n10");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(10, 10);
-            return .{ .n10 = _val };
+            return .{ .n10 = try b.decodeBitString(10, 10) };
         },
         5 => {
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n20");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(20, 20);
-            return .{ .n20 = _val };
+            return .{ .n20 = try b.decodeBitString(20, 20) };
         },
         6 => {
             b.setPath("RateMatchPattern_PatternType_Bitmaps_PeriodicityAndPattern.n40");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(40, 40);
-            return .{ .n40 = _val };
+            return .{ .n40 = try b.decodeBitString(40, 40) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

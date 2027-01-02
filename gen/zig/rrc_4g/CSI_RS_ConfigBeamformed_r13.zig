@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CSI_RS_ConfigBeamformed_r13_AlternativeCodebookEnabledBeamformed_r13 = enum(i64) { true = 0, };
-pub const CSI_RS_ConfigBeamformed_r13_ChannelMeasRestriction_r13 = enum(i64) { on = 0, };
-
 // CSI_RS_ConfigBeamformed_r13 is a SEQUENCE type
 pub const CSI_RS_ConfigBeamformed_r13 = struct {
+    pub const AlternativeCodebookEnabledBeamformed_r13Enum = enum(i64) { true = 0, };
+    pub const ChannelMeasRestriction_r13Enum = enum(i64) { on = 0, };
     csi_rs_config_nzp_id_list_ext_r13: ?[]root.CSI_RS_ConfigNZPId_r13 = null,
     csi_im_config_id_list_r13: ?[]root.CSI_IM_ConfigId_r13 = null,
     p_c_and_cbsr_per_resource_config_list_r13: ?[]root.P_C_AndCBSR_Pair_r13 = null,
     ace_for4_tx_per_resource_config_list_r13: ?[]bool = null,
-    alternative_codebook_enabled_beamformed_r13: ?CSI_RS_ConfigBeamformed_r13_AlternativeCodebookEnabledBeamformed_r13 = null,
-    channel_meas_restriction_r13: ?CSI_RS_ConfigBeamformed_r13_ChannelMeasRestriction_r13 = null,
+    alternative_codebook_enabled_beamformed_r13: ?CSI_RS_ConfigBeamformed_r13.AlternativeCodebookEnabledBeamformed_r13Enum = null,
+    channel_meas_restriction_r13: ?CSI_RS_ConfigBeamformed_r13.ChannelMeasRestriction_r13Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const CSI_RS_ConfigBeamformed_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,28 +69,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigBeamformed_r13) ru
     if (v.csi_rs_config_nzp_id_list_ext_r13 != null) {
         b.setPath("CSI_RS_ConfigBeamformed_r13.csi-RS-ConfigNZPIdListExt-r13");
         if (v.csi_rs_config_nzp_id_list_ext_r13) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.CSI_RS_ConfigNZPId_r13, val.*, 1, 7, false, internal.encode_CSI_RS_ConfigNZPId_r13);
         }
     }
     if (v.csi_im_config_id_list_r13 != null) {
         b.setPath("CSI_RS_ConfigBeamformed_r13.csi-IM-ConfigIdList-r13");
         if (v.csi_im_config_id_list_r13) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.CSI_IM_ConfigId_r13, val.*, 1, 8, false, internal.encode_CSI_IM_ConfigId_r13);
         }
     }
     if (v.p_c_and_cbsr_per_resource_config_list_r13 != null) {
         b.setPath("CSI_RS_ConfigBeamformed_r13.p-C-AndCBSR-PerResourceConfigList-r13");
         if (v.p_c_and_cbsr_per_resource_config_list_r13) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.P_C_AndCBSR_Pair_r13, val.*, 1, 8, false, internal.encode_P_C_AndCBSR_Pair_r13);
         }
     }
     if (v.ace_for4_tx_per_resource_config_list_r13 != null) {
         b.setPath("CSI_RS_ConfigBeamformed_r13.ace-For4Tx-PerResourceConfigList-r13");
         if (v.ace_for4_tx_per_resource_config_list_r13) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, bool, val.*, 1, 7, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const bool) runtime.Error!void {
                     try enc.encodeBoolean(item_val.*);
@@ -94,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigBeamformed_r13) ru
     if (v.alternative_codebook_enabled_beamformed_r13 != null) {
         b.setPath("CSI_RS_ConfigBeamformed_r13.alternativeCodebookEnabledBeamformed-r13");
         if (v.alternative_codebook_enabled_beamformed_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_319: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_319, 1);
         }
@@ -102,7 +104,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigBeamformed_r13) ru
     if (v.channel_meas_restriction_r13 != null) {
         b.setPath("CSI_RS_ConfigBeamformed_r13.channelMeasRestriction-r13");
         if (v.channel_meas_restriction_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_320: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_320, 1);
         }
@@ -140,9 +141,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigBeamformed_r13
     }
     if (_p_3) {
         b.setPath("CSI_RS_ConfigBeamformed_r13.ace-For4Tx-PerResourceConfigList-r13");
-        v.ace_for4_tx_per_resource_config_list_r13 =  try runtime.decodeList(b, bool, 1, 7, false, struct {
+        v.ace_for4_tx_per_resource_config_list_r13 = try runtime.decodeList(b, bool, 1, 7, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!bool {
-                return try dec.decodeBoolean();
+                return dec.decodeBoolean();
             }
         }.item);
     } else {
@@ -166,5 +167,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigBeamformed_r13
 
 pub fn validateImpl(v: *const CSI_RS_ConfigBeamformed_r13) runtime.Error!void {
     _ = v;
-    return;
 }

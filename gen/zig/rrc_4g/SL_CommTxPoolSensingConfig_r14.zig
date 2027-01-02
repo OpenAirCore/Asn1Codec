@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_CommTxPoolSensingConfig_r14_ProbResourceKeep_r14 = enum(i64) { v0 = 0, v0dot2 = 1, v0dot4 = 2, v0dot6 = 3, v0dot8 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
-pub const SL_CommTxPoolSensingConfig_r14_Sl_ReselectAfter_r14 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n7 = 6, n8 = 7, n9 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
-
 // SL_CommTxPoolSensingConfig_r14 is a SEQUENCE type
 pub const SL_CommTxPoolSensingConfig_r14 = struct {
+    pub const ProbResourceKeep_r14Enum = enum(i64) { v0 = 0, v0dot2 = 1, v0dot4 = 2, v0dot6 = 3, v0dot8 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
+    pub const Sl_ReselectAfter_r14Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n7 = 6, n8 = 7, n9 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
     pssch_tx_config_list_r14: root.SL_PSSCH_TxConfigList_r14 = &.{},
     thres_pssch_rsrp_list_r14: root.SL_ThresPSSCH_RSRP_List_r14 = &.{},
     restrict_resource_reservation_period_r14: ?root.SL_RestrictResourceReservationPeriodList_r14 = null,
-    prob_resource_keep_r14: SL_CommTxPoolSensingConfig_r14_ProbResourceKeep_r14 = @as(SL_CommTxPoolSensingConfig_r14_ProbResourceKeep_r14, .v0),
+    prob_resource_keep_r14: SL_CommTxPoolSensingConfig_r14.ProbResourceKeep_r14Enum = .v0,
     p2x_sensing_config_r14: ?root.SL_CommTxPoolSensingConfig_r14_P2x_SensingConfig_r14 = null,
-    sl_reselect_after_r14: ?SL_CommTxPoolSensingConfig_r14_Sl_ReselectAfter_r14 = null,
+    sl_reselect_after_r14: ?SL_CommTxPoolSensingConfig_r14.Sl_ReselectAfter_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const SL_CommTxPoolSensingConfig_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_CommTxPoolSensingConfig_r14)
     if (v.restrict_resource_reservation_period_r14 != null) {
         b.setPath("SL_CommTxPoolSensingConfig_r14.restrictResourceReservationPeriod-r14");
         if (v.restrict_resource_reservation_period_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_RestrictResourceReservationPeriodList_r14(b, &val.*);
         }
     }
@@ -73,14 +79,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_CommTxPoolSensingConfig_r14)
     if (v.p2x_sensing_config_r14 != null) {
         b.setPath("SL_CommTxPoolSensingConfig_r14.p2x-SensingConfig-r14");
         if (v.p2x_sensing_config_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_CommTxPoolSensingConfig_r14_P2x_SensingConfig_r14(b, &val.*);
         }
     }
     if (v.sl_reselect_after_r14 != null) {
         b.setPath("SL_CommTxPoolSensingConfig_r14.sl-ReselectAfter-r14");
         if (v.sl_reselect_after_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1285: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1285, 16);
         }
@@ -125,5 +129,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_CommTxPoolSensingConfig_
 
 pub fn validateImpl(v: *const SL_CommTxPoolSensingConfig_r14) runtime.Error!void {
     _ = v;
-    return;
 }

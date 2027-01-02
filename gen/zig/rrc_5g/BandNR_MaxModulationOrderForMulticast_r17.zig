@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const BandNR_MaxModulationOrderForMulticast_r17_Fr1_r17 = enum(i64) { qam256 = 0, qam1024 = 1, };
-pub const BandNR_MaxModulationOrderForMulticast_r17_Fr2_r17 = enum(i64) { qam64 = 0, qam256 = 1, };
 
 // BandNR_MaxModulationOrderForMulticast_r17 is a CHOICE type
 pub const BandNR_MaxModulationOrderForMulticast_r17 = union(enum) {
+    pub const Fr1_r17Enum = enum(i64) { qam256 = 0, qam1024 = 1, };
+    pub const Fr2_r17Enum = enum(i64) { qam64 = 0, qam256 = 1, };
     none: void,
-    fr1_r17: BandNR_MaxModulationOrderForMulticast_r17_Fr1_r17,
-    fr2_r17: BandNR_MaxModulationOrderForMulticast_r17_Fr2_r17,
+    fr1_r17: BandNR_MaxModulationOrderForMulticast_r17.Fr1_r17Enum,
+    fr2_r17: BandNR_MaxModulationOrderForMulticast_r17.Fr2_r17Enum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,29 +37,28 @@ pub const BandNR_MaxModulationOrderForMulticast_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn BandNR_MaxModulationOrderForMulticast_r17VariantIndex(v: *const BandNR_MaxModulationOrderForMulticast_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .fr1_r17 => 0,
-        .fr2_r17 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR_MaxModulationOrderForMulticast_r17) runtime.Error!void {
     b.setPath("BandNR_MaxModulationOrderForMulticast_r17");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .fr1_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("BandNR_MaxModulationOrderForMulticast_r17.fr1-r17");
             const _enum_int_2299: i64 = @intFromEnum(payload);
@@ -69,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR_MaxModulationOrderForMul
             return;
         },
         .fr2_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("BandNR_MaxModulationOrderForMulticast_r17.fr2-r17");
             const _enum_int_2300: i64 = @intFromEnum(payload);
@@ -87,15 +83,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandNR_MaxModulationOrderFo
     switch (idx) {
         0 => {
             b.setPath("BandNR_MaxModulationOrderForMulticast_r17.fr1-r17");
-            var _val: BandNR_MaxModulationOrderForMulticast_r17_Fr1_r17 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(2));
-            return .{ .fr1_r17 = _val };
+            return .{ .fr1_r17 = @enumFromInt(try b.decodeEnumerated(2)) };
         },
         1 => {
             b.setPath("BandNR_MaxModulationOrderForMulticast_r17.fr2-r17");
-            var _val: BandNR_MaxModulationOrderForMulticast_r17_Fr2_r17 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(2));
-            return .{ .fr2_r17 = _val };
+            return .{ .fr2_r17 = @enumFromInt(try b.decodeEnumerated(2)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

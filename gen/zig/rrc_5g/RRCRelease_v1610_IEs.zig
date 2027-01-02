@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCRelease_v1610_IEs_VoiceFallbackIndication_r16 = enum(i64) { true = 0, };
-
 // RRCRelease_v1610_IEs is a SEQUENCE type
 pub const RRCRelease_v1610_IEs = struct {
-    voice_fallback_indication_r16: ?RRCRelease_v1610_IEs_VoiceFallbackIndication_r16 = null,
+    pub const VoiceFallbackIndication_r16Enum = enum(i64) { true = 0, };
+    voice_fallback_indication_r16: ?RRCRelease_v1610_IEs.VoiceFallbackIndication_r16Enum = null,
     meas_idle_config_r16: ?root.SetupRelease = null,
     non_critical_extension: ?root.RRCRelease_v1650_IEs = null,
 
@@ -38,10 +37,18 @@ pub const RRCRelease_v1610_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCRelease_v1610_IEs) runtime.E
     if (v.voice_fallback_indication_r16 != null) {
         b.setPath("RRCRelease_v1610_IEs.voiceFallbackIndication-r16");
         if (v.voice_fallback_indication_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_37: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_37, 1);
         }
@@ -63,14 +69,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCRelease_v1610_IEs) runtime.E
     if (v.meas_idle_config_r16 != null) {
         b.setPath("RRCRelease_v1610_IEs.measIdleConfig-r16");
         if (v.meas_idle_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCRelease_v1610_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_RRCRelease_v1650_IEs(b, &val.*);
         }
     }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCRelease_v1610_IEs {
 
 pub fn validateImpl(v: *const RRCRelease_v1610_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

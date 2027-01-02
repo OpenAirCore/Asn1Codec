@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19_Pusch_Periodicity_r19 = enum(i64) { sf2 = 0, sf4 = 1, sf8 = 2, sf16 = 3, sf32 = 4, sf64 = 5, sf128 = 6, sf256 = 7, };
 
 // CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19 is a SEQUENCE type
 pub const CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19 = struct {
-    pusch_periodicity_r19: CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19_Pusch_Periodicity_r19 = @as(CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19_Pusch_Periodicity_r19, .sf2),
+    pub const Pusch_Periodicity_r19Enum = enum(i64) { sf2 = 0, sf4 = 1, sf8 = 2, sf16 = 3, sf32 = 4, sf64 = 5, sf128 = 6, sf256 = 7, };
+    pusch_periodicity_r19: CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19.Pusch_Periodicity_r19Enum = .sf2,
     pusch_start_sfn_r19: i64 = 0,
     pusch_start_subframe_r19: i64 = 0,
 
@@ -38,10 +36,18 @@ pub const CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,9 +59,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CB_Msg3_Config_r19_Cb_Msg3_Time
     const _enum_int_1685: i64 = @intFromEnum(v.pusch_periodicity_r19);
     try b.encodeEnumerated(_enum_int_1685, 8);
     b.setPath("CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19.pusch-StartSFN-r19");
-    try b.encodeConstrainedInt(@as(i64, v.pusch_start_sfn_r19), 0, 1023);
+    try b.encodeConstrainedInt(v.pusch_start_sfn_r19, 0, 1023);
     b.setPath("CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19.pusch-StartSubframe-r19");
-    try b.encodeConstrainedInt(@as(i64, v.pusch_start_subframe_r19), 0, 9);
+    try b.encodeConstrainedInt(v.pusch_start_subframe_r19, 0, 9);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19 {
@@ -75,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CB_Msg3_Config_r19_Cb_Msg3_
 
 pub fn validateImpl(v: *const CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19) runtime.Error!void {
     _ = v;
-    return;
 }

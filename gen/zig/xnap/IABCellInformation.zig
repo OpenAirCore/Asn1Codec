@@ -47,10 +47,18 @@ pub const IABCellInformation = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -75,70 +83,60 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABCellInformation) runtime.Err
     if (v.iab_du_cell_resource_configuration_mode_info != null) {
         b.setPath("IABCellInformation.iAB-DU-Cell-Resource-Configuration-Mode-Info");
         if (v.iab_du_cell_resource_configuration_mode_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_IAB_DU_Cell_Resource_Configuration_Mode_Info(b, &val.*);
         }
     }
     if (v.iab_stc_info != null) {
         b.setPath("IABCellInformation.iAB-STC-Info");
         if (v.iab_stc_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_IAB_STC_Info(b, &val.*);
         }
     }
     if (v.rach_config_common != null) {
         b.setPath("IABCellInformation.rACH-Config-Common");
         if (v.rach_config_common) |*val| {
-            runtime.ignore(val);
             try internal.encode_RACH_Config_Common(b, &val.*);
         }
     }
     if (v.rach_config_common_iab != null) {
         b.setPath("IABCellInformation.rACH-Config-Common-IAB");
         if (v.rach_config_common_iab) |*val| {
-            runtime.ignore(val);
             try internal.encode_RACH_Config_Common_IAB(b, &val.*);
         }
     }
     if (v.csi_rs_configuration != null) {
         b.setPath("IABCellInformation.cSI-RS-Configuration");
         if (v.csi_rs_configuration) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.sr_configuration != null) {
         b.setPath("IABCellInformation.sR-Configuration");
         if (v.sr_configuration) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.pdcch_config_sib1 != null) {
         b.setPath("IABCellInformation.pDCCH-ConfigSIB1");
         if (v.pdcch_config_sib1) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.scs_common != null) {
         b.setPath("IABCellInformation.sCS-Common");
         if (v.scs_common) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
     if (v.multiplexing_info != null) {
         b.setPath("IABCellInformation.multiplexingInfo");
         if (v.multiplexing_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_MultiplexingInfo(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("IABCellInformation.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.IABCellInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_IABCellInformation_ExtIEs);
         }
     }
@@ -150,12 +148,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABCellInformation) runtime.Err
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -256,7 +249,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABCellInformation {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -266,7 +259,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABCellInformation {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -278,5 +270,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABCellInformation {
 
 pub fn validateImpl(v: *const IABCellInformation) runtime.Error!void {
     _ = v;
-    return;
 }

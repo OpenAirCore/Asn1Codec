@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BeamFailureDetectionSet_r17_BeamFailureInstanceMaxCount_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, };
-pub const BeamFailureDetectionSet_r17_BeamFailureDetectionTimer_r17 = enum(i64) { pbfd1 = 0, pbfd2 = 1, pbfd3 = 2, pbfd4 = 3, pbfd5 = 4, pbfd6 = 5, pbfd8 = 6, pbfd10 = 7, };
-
 // BeamFailureDetectionSet_r17 is a SEQUENCE type
 pub const BeamFailureDetectionSet_r17 = struct {
+    pub const BeamFailureInstanceMaxCount_r17Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, };
+    pub const BeamFailureDetectionTimer_r17Enum = enum(i64) { pbfd1 = 0, pbfd2 = 1, pbfd3 = 2, pbfd4 = 3, pbfd5 = 4, pbfd6 = 5, pbfd8 = 6, pbfd10 = 7, };
     bfd_resources_to_add_mod_list_r17: ?[]root.BeamLinkMonitoringRS_r17 = null,
     bfd_resources_to_release_list_r17: ?[]root.BeamLinkMonitoringRS_Id_r17 = null,
-    beam_failure_instance_max_count_r17: ?BeamFailureDetectionSet_r17_BeamFailureInstanceMaxCount_r17 = null,
-    beam_failure_detection_timer_r17: ?BeamFailureDetectionSet_r17_BeamFailureDetectionTimer_r17 = null,
+    beam_failure_instance_max_count_r17: ?BeamFailureDetectionSet_r17.BeamFailureInstanceMaxCount_r17Enum = null,
+    beam_failure_detection_timer_r17: ?BeamFailureDetectionSet_r17.BeamFailureDetectionTimer_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -43,10 +42,18 @@ pub const BeamFailureDetectionSet_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,21 +70,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureDetectionSet_r17) ru
     if (v.bfd_resources_to_add_mod_list_r17 != null) {
         b.setPath("BeamFailureDetectionSet_r17.bfdResourcesToAddModList-r17");
         if (v.bfd_resources_to_add_mod_list_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.BeamLinkMonitoringRS_r17, val.*, 1, 64, false, internal.encode_BeamLinkMonitoringRS_r17);
         }
     }
     if (v.bfd_resources_to_release_list_r17 != null) {
         b.setPath("BeamFailureDetectionSet_r17.bfdResourcesToReleaseList-r17");
         if (v.bfd_resources_to_release_list_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.BeamLinkMonitoringRS_Id_r17, val.*, 1, 64, false, internal.encode_BeamLinkMonitoringRS_Id_r17);
         }
     }
     if (v.beam_failure_instance_max_count_r17 != null) {
         b.setPath("BeamFailureDetectionSet_r17.beamFailureInstanceMaxCount-r17");
         if (v.beam_failure_instance_max_count_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_565: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_565, 8);
         }
@@ -85,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureDetectionSet_r17) ru
     if (v.beam_failure_detection_timer_r17 != null) {
         b.setPath("BeamFailureDetectionSet_r17.beamFailureDetectionTimer-r17");
         if (v.beam_failure_detection_timer_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_566: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_566, 8);
         }
@@ -98,12 +101,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureDetectionSet_r17) ru
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -160,7 +158,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BeamFailureDetectionSet_r17
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -170,7 +168,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BeamFailureDetectionSet_r17
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -182,5 +179,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BeamFailureDetectionSet_r17
 
 pub fn validateImpl(v: *const BeamFailureDetectionSet_r17) runtime.Error!void {
     _ = v;
-    return;
 }

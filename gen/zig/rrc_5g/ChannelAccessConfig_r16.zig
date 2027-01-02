@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ChannelAccessConfig_r16_AbsenceOfAnyOtherTechnology_r16 = enum(i64) { true = 0, };
-
 // ChannelAccessConfig_r16 is a SEQUENCE type
 pub const ChannelAccessConfig_r16 = struct {
+    pub const AbsenceOfAnyOtherTechnology_r16Enum = enum(i64) { true = 0, };
     energy_detection_config_r16: ?root.ChannelAccessConfig_r16_EnergyDetectionConfig_r16 = null,
     ul_to_dl_cot_sharing_ed_threshold_r16: ?i64 = null,
-    absence_of_any_other_technology_r16: ?ChannelAccessConfig_r16_AbsenceOfAnyOtherTechnology_r16 = null,
+    absence_of_any_other_technology_r16: ?ChannelAccessConfig_r16.AbsenceOfAnyOtherTechnology_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +37,18 @@ pub const ChannelAccessConfig_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,21 +62,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ChannelAccessConfig_r16) runtim
     if (v.energy_detection_config_r16 != null) {
         b.setPath("ChannelAccessConfig_r16.energyDetectionConfig-r16");
         if (v.energy_detection_config_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_ChannelAccessConfig_r16_EnergyDetectionConfig_r16(b, &val.*);
         }
     }
     if (v.ul_to_dl_cot_sharing_ed_threshold_r16 != null) {
         b.setPath("ChannelAccessConfig_r16.ul-toDL-COT-SharingED-Threshold-r16");
         if (v.ul_to_dl_cot_sharing_ed_threshold_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -85, -52);
+            try b.encodeConstrainedInt(val.*, -85, -52);
         }
     }
     if (v.absence_of_any_other_technology_r16 != null) {
         b.setPath("ChannelAccessConfig_r16.absenceOfAnyOtherTechnology-r16");
         if (v.absence_of_any_other_technology_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_637: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_637, 1);
         }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ChannelAccessConfig_r16 {
 
 pub fn validateImpl(v: *const ChannelAccessConfig_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -37,44 +37,40 @@ pub const SRS_Resource_ResourceType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SRS_Resource_ResourceTypeVariantIndex(v: *const SRS_Resource_ResourceType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .aperiodic => 0,
-        .semi_persistent => 1,
-        .periodic => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resource_ResourceType) runtime.Error!void {
     b.setPath("SRS_Resource_ResourceType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .aperiodic => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("SRS_Resource_ResourceType.aperiodic");
             _ = payload.*;
             return;
         },
         .semi_persistent => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("SRS_Resource_ResourceType.semi-persistent");
             try internal.encode_SRS_Resource_ResourceType_Semi_persistent(b, payload);
             return;
         },
         .periodic => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("SRS_Resource_ResourceType.periodic");
             try internal.encode_SRS_Resource_ResourceType_Periodic(b, payload);
@@ -100,16 +96,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Resource_ResourceType {
         },
         1 => {
             b.setPath("SRS_Resource_ResourceType.semi-persistent");
-            var _val: root.SRS_Resource_ResourceType_Semi_persistent = undefined;
-            _val = try internal.decode_SRS_Resource_ResourceType_Semi_persistent(b);
+            const _val = try internal.decode_SRS_Resource_ResourceType_Semi_persistent(b);
             const _ptr = try b.create(root.SRS_Resource_ResourceType_Semi_persistent);
             _ptr.* = _val;
             return .{ .semi_persistent = _ptr };
         },
         2 => {
             b.setPath("SRS_Resource_ResourceType.periodic");
-            var _val: root.SRS_Resource_ResourceType_Periodic = undefined;
-            _val = try internal.decode_SRS_Resource_ResourceType_Periodic(b);
+            const _val = try internal.decode_SRS_Resource_ResourceType_Periodic(b);
             const _ptr = try b.create(root.SRS_Resource_ResourceType_Periodic);
             _ptr.* = _val;
             return .{ .periodic = _ptr };

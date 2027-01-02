@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUCCH_ResourceExt_v1610_Pucch_RepetitionNrofSlots_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
-
 // PUCCH_ResourceExt_v1610 is a SEQUENCE type
 pub const PUCCH_ResourceExt_v1610 = struct {
+    pub const Pucch_RepetitionNrofSlots_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
     interlace_allocation_r16: ?root.PUCCH_ResourceExt_v1610_InterlaceAllocation_r16 = null,
     format_v1610: ?root.PUCCH_ResourceExt_v1610_Format_v1610 = null,
     format_ext_v1700: ?root.PUCCH_ResourceExt_v1610_FormatExt_v1700 = null,
-    pucch_repetition_nrof_slots_r17: ?PUCCH_ResourceExt_v1610_Pucch_RepetitionNrofSlots_r17 = null,
+    pucch_repetition_nrof_slots_r17: ?PUCCH_ResourceExt_v1610.Pucch_RepetitionNrofSlots_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -42,10 +41,18 @@ pub const PUCCH_ResourceExt_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,14 +69,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ResourceExt_v1610) runtim
     if (v.interlace_allocation_r16 != null) {
         b.setPath("PUCCH_ResourceExt_v1610.interlaceAllocation-r16");
         if (v.interlace_allocation_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUCCH_ResourceExt_v1610_InterlaceAllocation_r16(b, &val.*);
         }
     }
     if (v.format_v1610 != null) {
         b.setPath("PUCCH_ResourceExt_v1610.format-v1610");
         if (v.format_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUCCH_ResourceExt_v1610_Format_v1610(b, &val.*);
         }
     }
@@ -77,7 +82,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ResourceExt_v1610) runtim
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -85,8 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ResourceExt_v1610) runtim
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -100,14 +105,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ResourceExt_v1610) runtim
             if (v.format_ext_v1700 != null) {
                 group_payload_0.setPath("PUCCH_ResourceExt_v1610.formatExt-v1700");
                 if (v.format_ext_v1700) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_PUCCH_ResourceExt_v1610_FormatExt_v1700(group_payload_0, &val.*);
                 }
             }
             if (v.pucch_repetition_nrof_slots_r17 != null) {
                 group_payload_0.setPath("PUCCH_ResourceExt_v1610.pucch-RepetitionNrofSlots-r17");
                 if (v.pucch_repetition_nrof_slots_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_475: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_475, 4);
                 }
@@ -162,7 +165,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ResourceExt_v1610 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -201,5 +204,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ResourceExt_v1610 {
 
 pub fn validateImpl(v: *const PUCCH_ResourceExt_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

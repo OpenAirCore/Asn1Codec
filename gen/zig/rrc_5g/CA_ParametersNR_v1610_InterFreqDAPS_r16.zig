@@ -3,25 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqAsyncDAPS_r16 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqDiffSCS_DAPS_r16 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqMultiUL_TransmissionDAPS_r16 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqSemiStaticPowerSharingDAPS_Mode1_r16 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqSemiStaticPowerSharingDAPS_Mode2_r16 = enum(i64) { supported = 0, };
-pub const CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqDynamicPowerSharingDAPS_r16 = enum(i64) { short = 0, long = 1, };
-pub const CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqUL_TransCancellationDAPS_r16 = enum(i64) { supported = 0, };
 
 // CA_ParametersNR_v1610_InterFreqDAPS_r16 is a SEQUENCE type
 pub const CA_ParametersNR_v1610_InterFreqDAPS_r16 = struct {
-    inter_freq_async_daps_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqAsyncDAPS_r16 = null,
-    inter_freq_diff_scs_daps_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqDiffSCS_DAPS_r16 = null,
-    inter_freq_multi_ul_transmission_daps_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqMultiUL_TransmissionDAPS_r16 = null,
-    inter_freq_semi_static_power_sharing_daps_mode1_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqSemiStaticPowerSharingDAPS_Mode1_r16 = null,
-    inter_freq_semi_static_power_sharing_daps_mode2_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqSemiStaticPowerSharingDAPS_Mode2_r16 = null,
-    inter_freq_dynamic_power_sharing_daps_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqDynamicPowerSharingDAPS_r16 = null,
-    inter_freq_ul_trans_cancellation_daps_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16_InterFreqUL_TransCancellationDAPS_r16 = null,
+    pub const InterFreqAsyncDAPS_r16Enum = enum(i64) { supported = 0, };
+    pub const InterFreqDiffSCS_DAPS_r16Enum = enum(i64) { supported = 0, };
+    pub const InterFreqMultiUL_TransmissionDAPS_r16Enum = enum(i64) { supported = 0, };
+    pub const InterFreqSemiStaticPowerSharingDAPS_Mode1_r16Enum = enum(i64) { supported = 0, };
+    pub const InterFreqSemiStaticPowerSharingDAPS_Mode2_r16Enum = enum(i64) { supported = 0, };
+    pub const InterFreqDynamicPowerSharingDAPS_r16Enum = enum(i64) { short = 0, long = 1, };
+    pub const InterFreqUL_TransCancellationDAPS_r16Enum = enum(i64) { supported = 0, };
+    inter_freq_async_daps_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16.InterFreqAsyncDAPS_r16Enum = null,
+    inter_freq_diff_scs_daps_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16.InterFreqDiffSCS_DAPS_r16Enum = null,
+    inter_freq_multi_ul_transmission_daps_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16.InterFreqMultiUL_TransmissionDAPS_r16Enum = null,
+    inter_freq_semi_static_power_sharing_daps_mode1_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16.InterFreqSemiStaticPowerSharingDAPS_Mode1_r16Enum = null,
+    inter_freq_semi_static_power_sharing_daps_mode2_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16.InterFreqSemiStaticPowerSharingDAPS_Mode2_r16Enum = null,
+    inter_freq_dynamic_power_sharing_daps_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16.InterFreqDynamicPowerSharingDAPS_r16Enum = null,
+    inter_freq_ul_trans_cancellation_daps_r16: ?CA_ParametersNR_v1610_InterFreqDAPS_r16.InterFreqUL_TransCancellationDAPS_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -48,10 +46,18 @@ pub const CA_ParametersNR_v1610_InterFreqDAPS_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1610_InterFreq
     if (v.inter_freq_async_daps_r16 != null) {
         b.setPath("CA_ParametersNR_v1610_InterFreqDAPS_r16.interFreqAsyncDAPS-r16");
         if (v.inter_freq_async_daps_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2063: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2063, 1);
         }
@@ -77,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1610_InterFreq
     if (v.inter_freq_diff_scs_daps_r16 != null) {
         b.setPath("CA_ParametersNR_v1610_InterFreqDAPS_r16.interFreqDiffSCS-DAPS-r16");
         if (v.inter_freq_diff_scs_daps_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2064: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2064, 1);
         }
@@ -85,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1610_InterFreq
     if (v.inter_freq_multi_ul_transmission_daps_r16 != null) {
         b.setPath("CA_ParametersNR_v1610_InterFreqDAPS_r16.interFreqMultiUL-TransmissionDAPS-r16");
         if (v.inter_freq_multi_ul_transmission_daps_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2065: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2065, 1);
         }
@@ -93,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1610_InterFreq
     if (v.inter_freq_semi_static_power_sharing_daps_mode1_r16 != null) {
         b.setPath("CA_ParametersNR_v1610_InterFreqDAPS_r16.interFreqSemiStaticPowerSharingDAPS-Mode1-r16");
         if (v.inter_freq_semi_static_power_sharing_daps_mode1_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2066: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2066, 1);
         }
@@ -101,7 +103,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1610_InterFreq
     if (v.inter_freq_semi_static_power_sharing_daps_mode2_r16 != null) {
         b.setPath("CA_ParametersNR_v1610_InterFreqDAPS_r16.interFreqSemiStaticPowerSharingDAPS-Mode2-r16");
         if (v.inter_freq_semi_static_power_sharing_daps_mode2_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2067: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2067, 1);
         }
@@ -109,7 +110,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1610_InterFreq
     if (v.inter_freq_dynamic_power_sharing_daps_r16 != null) {
         b.setPath("CA_ParametersNR_v1610_InterFreqDAPS_r16.interFreqDynamicPowerSharingDAPS-r16");
         if (v.inter_freq_dynamic_power_sharing_daps_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2068: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2068, 2);
         }
@@ -117,7 +117,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1610_InterFreq
     if (v.inter_freq_ul_trans_cancellation_daps_r16 != null) {
         b.setPath("CA_ParametersNR_v1610_InterFreqDAPS_r16.interFreqUL-TransCancellationDAPS-r16");
         if (v.inter_freq_ul_trans_cancellation_daps_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_2069: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2069, 1);
         }
@@ -184,5 +183,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR_v1610_Inter
 
 pub fn validateImpl(v: *const CA_ParametersNR_v1610_InterFreqDAPS_r16) runtime.Error!void {
     _ = v;
-    return;
 }

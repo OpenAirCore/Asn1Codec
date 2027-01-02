@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PowerPrefIndicationConfig_r11_Setup_PowerPrefIndicationTimer_r11 = enum(i64) { s0 = 0, s0dot5 = 1, s1 = 2, s2 = 3, s5 = 4, s10 = 5, s20 = 6, s30 = 7, s60 = 8, s90 = 9, s120 = 10, s300 = 11, s600 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
 
 // PowerPrefIndicationConfig_r11_Setup is a SEQUENCE type
 pub const PowerPrefIndicationConfig_r11_Setup = struct {
-    power_pref_indication_timer_r11: PowerPrefIndicationConfig_r11_Setup_PowerPrefIndicationTimer_r11 = @as(PowerPrefIndicationConfig_r11_Setup_PowerPrefIndicationTimer_r11, .s0),
+    pub const PowerPrefIndicationTimer_r11Enum = enum(i64) { s0 = 0, s0dot5 = 1, s1 = 2, s2 = 3, s5 = 4, s10 = 5, s20 = 6, s30 = 7, s60 = 8, s90 = 9, s120 = 10, s300 = 11, s600 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    power_pref_indication_timer_r11: PowerPrefIndicationConfig_r11_Setup.PowerPrefIndicationTimer_r11Enum = .s0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const PowerPrefIndicationConfig_r11_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,5 +71,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PowerPrefIndicationConfig_r
 
 pub fn validateImpl(v: *const PowerPrefIndicationConfig_r11_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

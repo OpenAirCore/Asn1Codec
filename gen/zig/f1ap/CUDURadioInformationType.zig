@@ -36,36 +36,34 @@ pub const CUDURadioInformationType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CUDURadioInformationTypeVariantIndex(v: *const CUDURadioInformationType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rim => 0,
-        .choice_extension => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CUDURadioInformationType) runtime.Error!void {
     b.setPath("CUDURadioInformationType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rim => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("CUDURadioInformationType.rIM");
             try internal.encode_CUDURIMInformation(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("CUDURadioInformationType.choice-extension");
             try runtime.encodeList(b, root.CUDURadioInformationType_ExtIEs, payload, 0, -1, false, internal.encode_CUDURadioInformationType_ExtIEs);
@@ -82,8 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUDURadioInformationType {
     switch (idx) {
         0 => {
             b.setPath("CUDURadioInformationType.rIM");
-            var _val: root.CUDURIMInformation = undefined;
-            _val = try internal.decode_CUDURIMInformation(b);
+            const _val = try internal.decode_CUDURIMInformation(b);
             const _ptr = try b.create(root.CUDURIMInformation);
             _ptr.* = _val;
             return .{ .rim = _ptr };

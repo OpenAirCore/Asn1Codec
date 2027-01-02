@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SupportedBandGERAN is an ENUMERATED type
 pub const SupportedBandGERAN = enum(i64) {
@@ -48,26 +46,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedBandGERAN {
         const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 15);
-    return switch (_raw) {
-        0 => .gsm450,
-        1 => .gsm480,
-        2 => .gsm710,
-        3 => .gsm750,
-        4 => .gsm810,
-        5 => .gsm850,
-        6 => .gsm900_p,
-        7 => .gsm900_e,
-        8 => .gsm900_r,
-        9 => .gsm1800,
-        10 => .gsm1900,
-        11 => .spare5,
-        12 => .spare4,
-        13 => .spare3,
-        14 => .spare2,
-        15 => .spare1,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 15));
 }
 
 pub fn validateImpl(v: *const SupportedBandGERAN) runtime.Error!void { _ = v; }

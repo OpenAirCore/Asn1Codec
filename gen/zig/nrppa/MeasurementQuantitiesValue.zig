@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MeasurementQuantitiesValue is an ENUMERATED type
 pub const MeasurementQuantitiesValue = enum(i64) {
@@ -46,16 +44,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementQuantitiesValue 
         const _raw = std.math.add(i64, 6, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 5);
-    return switch (_raw) {
-        0 => .cell_id,
-        1 => .angle_of_arrival,
-        2 => .timing_advance_type1,
-        3 => .timing_advance_type2,
-        4 => .rsrp,
-        5 => .rsrq,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 5));
 }
 
 pub fn validateImpl(v: *const MeasurementQuantitiesValue) runtime.Error!void { _ = v; }

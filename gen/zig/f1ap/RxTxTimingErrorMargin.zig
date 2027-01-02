@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RxTxTimingErrorMargin is an ENUMERATED type
 pub const RxTxTimingErrorMargin = enum(i64) {
@@ -48,26 +46,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RxTxTimingErrorMargin {
         const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 15);
-    return switch (_raw) {
-        0 => .tc0dot5,
-        1 => .tc1,
-        2 => .tc2,
-        3 => .tc4,
-        4 => .tc8,
-        5 => .tc12,
-        6 => .tc16,
-        7 => .tc20,
-        8 => .tc24,
-        9 => .tc32,
-        10 => .tc40,
-        11 => .tc48,
-        12 => .tc64,
-        13 => .tc80,
-        14 => .tc96,
-        15 => .tc128,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 15));
 }
 
 pub fn validateImpl(v: *const RxTxTimingErrorMargin) runtime.Error!void { _ = v; }

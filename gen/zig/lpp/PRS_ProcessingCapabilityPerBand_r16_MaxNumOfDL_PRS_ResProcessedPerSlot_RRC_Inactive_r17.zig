@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17_Scs15_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n12 = 5, n16 = 6, n24 = 7, n32 = 8, n48 = 9, n64 = 10, };
-pub const PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17_Scs30_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n12 = 5, n16 = 6, n24 = 7, n32 = 8, n48 = 9, n64 = 10, };
-pub const PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17_Scs60_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n12 = 5, n16 = 6, n24 = 7, n32 = 8, n48 = 9, n64 = 10, };
-pub const PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17_Scs120_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n12 = 5, n16 = 6, n24 = 7, n32 = 8, n48 = 9, n64 = 10, };
 
 // PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17 is a SEQUENCE type
 pub const PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17 = struct {
-    scs15_r17: ?PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17_Scs15_r17 = null,
-    scs30_r17: ?PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17_Scs30_r17 = null,
-    scs60_r17: ?PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17_Scs60_r17 = null,
-    scs120_r17: ?PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17_Scs120_r17 = null,
+    pub const Scs15_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n12 = 5, n16 = 6, n24 = 7, n32 = 8, n48 = 9, n64 = 10, };
+    pub const Scs30_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n12 = 5, n16 = 6, n24 = 7, n32 = 8, n48 = 9, n64 = 10, };
+    pub const Scs60_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n12 = 5, n16 = 6, n24 = 7, n32 = 8, n48 = 9, n64 = 10, };
+    pub const Scs120_r17Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n12 = 5, n16 = 6, n24 = 7, n32 = 8, n48 = 9, n64 = 10, };
+    scs15_r17: ?PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17.Scs15_r17Enum = null,
+    scs30_r17: ?PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17.Scs30_r17Enum = null,
+    scs60_r17: ?PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17.Scs60_r17Enum = null,
+    scs120_r17: ?PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17.Scs120_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -45,10 +43,18 @@ pub const PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityPerBand
     if (v.scs15_r17 != null) {
         b.setPath("PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17.scs15-r17");
         if (v.scs15_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_806: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_806, 11);
         }
@@ -73,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityPerBand
     if (v.scs30_r17 != null) {
         b.setPath("PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17.scs30-r17");
         if (v.scs30_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_807: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_807, 11);
         }
@@ -81,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityPerBand
     if (v.scs60_r17 != null) {
         b.setPath("PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17.scs60-r17");
         if (v.scs60_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_808: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_808, 11);
         }
@@ -89,7 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityPerBand
     if (v.scs120_r17 != null) {
         b.setPath("PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17.scs120-r17");
         if (v.scs120_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_809: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_809, 11);
         }
@@ -102,12 +104,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityPerBand
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -164,7 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityPer
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -174,7 +171,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityPer
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -186,5 +182,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityPer
 
 pub fn validateImpl(v: *const PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17) runtime.Error!void {
     _ = v;
-    return;
 }

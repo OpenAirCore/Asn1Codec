@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CompleteCandidateConfig_Indicator is an ENUMERATED type
 pub const CompleteCandidateConfig_Indicator = enum(i64) {
@@ -33,11 +31,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CompleteCandidateConfig_Ind
         const _raw = std.math.add(i64, 1, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 0);
-    return switch (_raw) {
-        0 => .complete_candidate_config,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 0));
 }
 
 pub fn validateImpl(v: *const CompleteCandidateConfig_Indicator) runtime.Error!void { _ = v; }

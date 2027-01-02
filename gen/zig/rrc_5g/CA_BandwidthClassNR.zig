@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CA_BandwidthClassNR is an ENUMERATED type
 pub const CA_BandwidthClassNR = enum(i64) {
@@ -49,27 +47,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_BandwidthClassNR {
         const _raw = std.math.add(i64, 17, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 16);
-    return switch (_raw) {
-        0 => .a,
-        1 => .b,
-        2 => .c,
-        3 => .d,
-        4 => .e,
-        5 => .f,
-        6 => .g,
-        7 => .h,
-        8 => .i,
-        9 => .j,
-        10 => .k,
-        11 => .l,
-        12 => .m,
-        13 => .n,
-        14 => .o,
-        15 => .p,
-        16 => .q,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 16));
 }
 
 pub fn validateImpl(v: *const CA_BandwidthClassNR) runtime.Error!void { _ = v; }

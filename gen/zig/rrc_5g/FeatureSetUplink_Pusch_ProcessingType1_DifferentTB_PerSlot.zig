@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot_Scs_15kHz = enum(i64) { upto2 = 0, upto4 = 1, upto7 = 2, };
-pub const FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot_Scs_30kHz = enum(i64) { upto2 = 0, upto4 = 1, upto7 = 2, };
-pub const FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot_Scs_60kHz = enum(i64) { upto2 = 0, upto4 = 1, upto7 = 2, };
-pub const FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot_Scs_120kHz = enum(i64) { upto2 = 0, upto4 = 1, upto7 = 2, };
 
 // FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot is a SEQUENCE type
 pub const FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot = struct {
-    scs_15k_hz: ?FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot_Scs_15kHz = null,
-    scs_30k_hz: ?FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot_Scs_30kHz = null,
-    scs_60k_hz: ?FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot_Scs_60kHz = null,
-    scs_120k_hz: ?FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot_Scs_120kHz = null,
+    pub const Scs_15kHzEnum = enum(i64) { upto2 = 0, upto4 = 1, upto7 = 2, };
+    pub const Scs_30kHzEnum = enum(i64) { upto2 = 0, upto4 = 1, upto7 = 2, };
+    pub const Scs_60kHzEnum = enum(i64) { upto2 = 0, upto4 = 1, upto7 = 2, };
+    pub const Scs_120kHzEnum = enum(i64) { upto2 = 0, upto4 = 1, upto7 = 2, };
+    scs_15k_hz: ?FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot.Scs_15kHzEnum = null,
+    scs_30k_hz: ?FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot.Scs_30kHzEnum = null,
+    scs_60k_hz: ?FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot.Scs_60kHzEnum = null,
+    scs_120k_hz: ?FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot.Scs_120kHzEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_Pusch_Processi
     if (v.scs_15k_hz != null) {
         b.setPath("FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot.scs-15kHz");
         if (v.scs_15k_hz) |*val| {
-            runtime.ignore(val);
             const _enum_int_2121: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2121, 3);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_Pusch_Processi
     if (v.scs_30k_hz != null) {
         b.setPath("FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot.scs-30kHz");
         if (v.scs_30k_hz) |*val| {
-            runtime.ignore(val);
             const _enum_int_2122: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2122, 3);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_Pusch_Processi
     if (v.scs_60k_hz != null) {
         b.setPath("FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot.scs-60kHz");
         if (v.scs_60k_hz) |*val| {
-            runtime.ignore(val);
             const _enum_int_2123: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2123, 3);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_Pusch_Processi
     if (v.scs_120k_hz != null) {
         b.setPath("FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot.scs-120kHz");
         if (v.scs_120k_hz) |*val| {
-            runtime.ignore(val);
             const _enum_int_2124: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2124, 3);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_Pusch_Proc
 
 pub fn validateImpl(v: *const FeatureSetUplink_Pusch_ProcessingType1_DifferentTB_PerSlot) runtime.Error!void {
     _ = v;
-    return;
 }

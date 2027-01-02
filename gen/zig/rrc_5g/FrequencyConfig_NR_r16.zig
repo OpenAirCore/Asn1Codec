@@ -37,10 +37,18 @@ pub const FrequencyConfig_NR_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,7 +61,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FrequencyConfig_NR_r16) runtime
     b.setPath("FrequencyConfig_NR_r16.carrierCenterFreq-NR-r16");
     try internal.encode_ARFCN_ValueNR(b, &v.carrier_center_freq_nr_r16);
     b.setPath("FrequencyConfig_NR_r16.carrierBandwidth-NR-r16");
-    try b.encodeConstrainedInt(@as(i64, v.carrier_bandwidth_nr_r16), 1, root.maxNrofPhysicalResourceBlocks);
+    try b.encodeConstrainedInt(v.carrier_bandwidth_nr_r16, 1, root.maxNrofPhysicalResourceBlocks);
     b.setPath("FrequencyConfig_NR_r16.subcarrierSpacing-NR-r16");
     try internal.encode_SubcarrierSpacing(b, &v.subcarrier_spacing_nr_r16);
 }
@@ -77,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FrequencyConfig_NR_r16 {
 
 pub fn validateImpl(v: *const FrequencyConfig_NR_r16) runtime.Error!void {
     _ = v;
-    return;
 }

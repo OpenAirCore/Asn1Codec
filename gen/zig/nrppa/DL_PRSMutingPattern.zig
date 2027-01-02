@@ -41,76 +41,64 @@ pub const DL_PRSMutingPattern = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn DL_PRSMutingPatternVariantIndex(v: *const DL_PRSMutingPattern) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .two => 0,
-        .four => 1,
-        .six => 2,
-        .eight => 3,
-        .sixteen => 4,
-        .thirty_two => 5,
-        .choice_extension => 6,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRSMutingPattern) runtime.Error!void {
     b.setPath("DL_PRSMutingPattern");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .two => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 7);
             b.setPath("DL_PRSMutingPattern.two");
             try b.encodeBitString((payload).data, 2, 2, 2);
             return;
         },
         .four => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 7);
             b.setPath("DL_PRSMutingPattern.four");
             try b.encodeBitString((payload).data, 4, 4, 4);
             return;
         },
         .six => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 7);
             b.setPath("DL_PRSMutingPattern.six");
             try b.encodeBitString((payload).data, 6, 6, 6);
             return;
         },
         .eight => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 7);
             b.setPath("DL_PRSMutingPattern.eight");
             try b.encodeBitString((payload).data, 8, 8, 8);
             return;
         },
         .sixteen => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 7);
             b.setPath("DL_PRSMutingPattern.sixteen");
             try b.encodeBitString((payload).data, 16, 16, 16);
             return;
         },
         .thirty_two => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 7);
             b.setPath("DL_PRSMutingPattern.thirty-two");
             try b.encodeBitString((payload).data, 32, 32, 32);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 7);
             b.setPath("DL_PRSMutingPattern.choice-extension");
             try runtime.encodeList(b, root.DL_PRSMutingPattern_ExtIEs, payload, 0, -1, false, internal.encode_DL_PRSMutingPattern_ExtIEs);
@@ -127,39 +115,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_PRSMutingPattern {
     switch (idx) {
         0 => {
             b.setPath("DL_PRSMutingPattern.two");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(2, 2);
-            return .{ .two = _val };
+            return .{ .two = try b.decodeBitString(2, 2) };
         },
         1 => {
             b.setPath("DL_PRSMutingPattern.four");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(4, 4);
-            return .{ .four = _val };
+            return .{ .four = try b.decodeBitString(4, 4) };
         },
         2 => {
             b.setPath("DL_PRSMutingPattern.six");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(6, 6);
-            return .{ .six = _val };
+            return .{ .six = try b.decodeBitString(6, 6) };
         },
         3 => {
             b.setPath("DL_PRSMutingPattern.eight");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .eight = _val };
+            return .{ .eight = try b.decodeBitString(8, 8) };
         },
         4 => {
             b.setPath("DL_PRSMutingPattern.sixteen");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(16, 16);
-            return .{ .sixteen = _val };
+            return .{ .sixteen = try b.decodeBitString(16, 16) };
         },
         5 => {
             b.setPath("DL_PRSMutingPattern.thirty-two");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(32, 32);
-            return .{ .thirty_two = _val };
+            return .{ .thirty_two = try b.decodeBitString(32, 32) };
         },
         6 => {
             b.setPath("DL_PRSMutingPattern.choice-extension");

@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CG_StartingOffsets_r16 is a SEQUENCE type
 pub const CG_StartingOffsets_r16 = struct {
@@ -37,10 +36,18 @@ pub const CG_StartingOffsets_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,10 +62,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_StartingOffsets_r16) runtime
     if (v.cg_starting_full_bw_inside_cot_r16 != null) {
         b.setPath("CG_StartingOffsets_r16.cg-StartingFullBW-InsideCOT-r16");
         if (v.cg_starting_full_bw_inside_cot_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 7, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 6);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 6);
                 }
             }.item);
         }
@@ -66,10 +72,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_StartingOffsets_r16) runtime
     if (v.cg_starting_full_bw_outside_cot_r16 != null) {
         b.setPath("CG_StartingOffsets_r16.cg-StartingFullBW-OutsideCOT-r16");
         if (v.cg_starting_full_bw_outside_cot_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 7, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 6);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 6);
                 }
             }.item);
         }
@@ -77,15 +82,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_StartingOffsets_r16) runtime
     if (v.cg_starting_partial_bw_inside_cot_r16 != null) {
         b.setPath("CG_StartingOffsets_r16.cg-StartingPartialBW-InsideCOT-r16");
         if (v.cg_starting_partial_bw_inside_cot_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 6);
+            try b.encodeConstrainedInt(val.*, 0, 6);
         }
     }
     if (v.cg_starting_partial_bw_outside_cot_r16 != null) {
         b.setPath("CG_StartingOffsets_r16.cg-StartingPartialBW-OutsideCOT-r16");
         if (v.cg_starting_partial_bw_outside_cot_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 6);
+            try b.encodeConstrainedInt(val.*, 0, 6);
         }
     }
 }
@@ -101,9 +104,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_StartingOffsets_r16 {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CG_StartingOffsets_r16.cg-StartingFullBW-InsideCOT-r16");
-        v.cg_starting_full_bw_inside_cot_r16 =  try runtime.decodeList(b, i64, 1, 7, false, struct {
+        v.cg_starting_full_bw_inside_cot_r16 = try runtime.decodeList(b, i64, 1, 7, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 6);
+                return dec.decodeConstrainedInt(0, 6);
             }
         }.item);
     } else {
@@ -111,9 +114,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_StartingOffsets_r16 {
     }
     if (_p_1) {
         b.setPath("CG_StartingOffsets_r16.cg-StartingFullBW-OutsideCOT-r16");
-        v.cg_starting_full_bw_outside_cot_r16 =  try runtime.decodeList(b, i64, 1, 7, false, struct {
+        v.cg_starting_full_bw_outside_cot_r16 = try runtime.decodeList(b, i64, 1, 7, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 6);
+                return dec.decodeConstrainedInt(0, 6);
             }
         }.item);
     } else {
@@ -137,5 +140,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_StartingOffsets_r16 {
 
 pub fn validateImpl(v: *const CG_StartingOffsets_r16) runtime.Error!void {
     _ = v;
-    return;
 }

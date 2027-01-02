@@ -36,36 +36,34 @@ pub const DRB_ToAddMod_CnAssociation = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn DRB_ToAddMod_CnAssociationVariantIndex(v: *const DRB_ToAddMod_CnAssociation) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .eps_bearer_identity => 0,
-        .sdap_config => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToAddMod_CnAssociation) runtime.Error!void {
     b.setPath("DRB_ToAddMod_CnAssociation");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .eps_bearer_identity => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("DRB_ToAddMod_CnAssociation.eps-BearerIdentity");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 15);
+            try b.encodeConstrainedInt(payload, 0, 15);
             return;
         },
         .sdap_config => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("DRB_ToAddMod_CnAssociation.sdap-Config");
             try internal.encode_SDAP_Config(b, &payload.*);
@@ -82,14 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_ToAddMod_CnAssociation 
     switch (idx) {
         0 => {
             b.setPath("DRB_ToAddMod_CnAssociation.eps-BearerIdentity");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 15);
-            return .{ .eps_bearer_identity = _val };
+            return .{ .eps_bearer_identity = try b.decodeConstrainedInt(0, 15) };
         },
         1 => {
             b.setPath("DRB_ToAddMod_CnAssociation.sdap-Config");
-            var _val: root.SDAP_Config = undefined;
-            _val = try internal.decode_SDAP_Config(b);
+            const _val = try internal.decode_SDAP_Config(b);
             const _ptr = try b.create(root.SDAP_Config);
             _ptr.* = _val;
             return .{ .sdap_config = _ptr };

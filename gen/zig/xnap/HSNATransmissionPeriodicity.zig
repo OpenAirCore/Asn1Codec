@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // HSNATransmissionPeriodicity is an ENUMERATED type
 pub const HSNATransmissionPeriodicity = enum(i64) {
@@ -44,22 +42,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HSNATransmissionPeriodicity
         const _raw = std.math.add(i64, 12, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 11);
-    return switch (_raw) {
-        0 => .ms0p5,
-        1 => .ms0p625,
-        2 => .ms1,
-        3 => .ms1p25,
-        4 => .ms2,
-        5 => .ms2p5,
-        6 => .ms5,
-        7 => .ms10,
-        8 => .ms20,
-        9 => .ms40,
-        10 => .ms80,
-        11 => .ms160,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 11));
 }
 
 pub fn validateImpl(v: *const HSNATransmissionPeriodicity) runtime.Error!void { _ = v; }

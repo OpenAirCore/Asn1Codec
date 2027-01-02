@@ -3,21 +3,19 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const DeltaFList_PUCCH_DeltaF_PUCCH_Format1 = enum(i64) { delta_f_2 = 0, delta_f0 = 1, delta_f2 = 2, };
-pub const DeltaFList_PUCCH_DeltaF_PUCCH_Format1b = enum(i64) { delta_f1 = 0, delta_f3 = 1, delta_f5 = 2, };
-pub const DeltaFList_PUCCH_DeltaF_PUCCH_Format2 = enum(i64) { delta_f_2 = 0, delta_f0 = 1, delta_f1 = 2, delta_f2 = 3, };
-pub const DeltaFList_PUCCH_DeltaF_PUCCH_Format2a = enum(i64) { delta_f_2 = 0, delta_f0 = 1, delta_f2 = 2, };
-pub const DeltaFList_PUCCH_DeltaF_PUCCH_Format2b = enum(i64) { delta_f_2 = 0, delta_f0 = 1, delta_f2 = 2, };
 
 // DeltaFList_PUCCH is a SEQUENCE type
 pub const DeltaFList_PUCCH = struct {
-    delta_f_pucch_format1: DeltaFList_PUCCH_DeltaF_PUCCH_Format1 = @as(DeltaFList_PUCCH_DeltaF_PUCCH_Format1, .delta_f_2),
-    delta_f_pucch_format1b: DeltaFList_PUCCH_DeltaF_PUCCH_Format1b = @as(DeltaFList_PUCCH_DeltaF_PUCCH_Format1b, .delta_f1),
-    delta_f_pucch_format2: DeltaFList_PUCCH_DeltaF_PUCCH_Format2 = @as(DeltaFList_PUCCH_DeltaF_PUCCH_Format2, .delta_f_2),
-    delta_f_pucch_format2a: DeltaFList_PUCCH_DeltaF_PUCCH_Format2a = @as(DeltaFList_PUCCH_DeltaF_PUCCH_Format2a, .delta_f_2),
-    delta_f_pucch_format2b: DeltaFList_PUCCH_DeltaF_PUCCH_Format2b = @as(DeltaFList_PUCCH_DeltaF_PUCCH_Format2b, .delta_f_2),
+    pub const DeltaF_PUCCH_Format1Enum = enum(i64) { delta_f_2 = 0, delta_f0 = 1, delta_f2 = 2, };
+    pub const DeltaF_PUCCH_Format1bEnum = enum(i64) { delta_f1 = 0, delta_f3 = 1, delta_f5 = 2, };
+    pub const DeltaF_PUCCH_Format2Enum = enum(i64) { delta_f_2 = 0, delta_f0 = 1, delta_f1 = 2, delta_f2 = 3, };
+    pub const DeltaF_PUCCH_Format2aEnum = enum(i64) { delta_f_2 = 0, delta_f0 = 1, delta_f2 = 2, };
+    pub const DeltaF_PUCCH_Format2bEnum = enum(i64) { delta_f_2 = 0, delta_f0 = 1, delta_f2 = 2, };
+    delta_f_pucch_format1: DeltaFList_PUCCH.DeltaF_PUCCH_Format1Enum = .delta_f_2,
+    delta_f_pucch_format1b: DeltaFList_PUCCH.DeltaF_PUCCH_Format1bEnum = .delta_f1,
+    delta_f_pucch_format2: DeltaFList_PUCCH.DeltaF_PUCCH_Format2Enum = .delta_f_2,
+    delta_f_pucch_format2a: DeltaFList_PUCCH.DeltaF_PUCCH_Format2aEnum = .delta_f_2,
+    delta_f_pucch_format2b: DeltaFList_PUCCH.DeltaF_PUCCH_Format2bEnum = .delta_f_2,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +42,18 @@ pub const DeltaFList_PUCCH = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -93,5 +99,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DeltaFList_PUCCH {
 
 pub fn validateImpl(v: *const DeltaFList_PUCCH) runtime.Error!void {
     _ = v;
-    return;
 }

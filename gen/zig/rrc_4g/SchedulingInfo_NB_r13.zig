@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SchedulingInfo_NB_r13_Si_Periodicity_r13 = enum(i64) { rf64 = 0, rf128 = 1, rf256 = 2, rf512 = 3, rf1024 = 4, rf2048 = 5, rf4096 = 6, spare = 7, };
-pub const SchedulingInfo_NB_r13_Si_RepetitionPattern_r13 = enum(i64) { every2nd_rf = 0, every4th_rf = 1, every8th_rf = 2, every16th_rf = 3, };
-pub const SchedulingInfo_NB_r13_Si_TB_r13 = enum(i64) { b56 = 0, b120 = 1, b208 = 2, b256 = 3, b328 = 4, b440 = 5, b552 = 6, b680 = 7, };
-
 // SchedulingInfo_NB_r13 is a SEQUENCE type
 pub const SchedulingInfo_NB_r13 = struct {
-    si_periodicity_r13: SchedulingInfo_NB_r13_Si_Periodicity_r13 = @as(SchedulingInfo_NB_r13_Si_Periodicity_r13, .rf64),
-    si_repetition_pattern_r13: SchedulingInfo_NB_r13_Si_RepetitionPattern_r13 = @as(SchedulingInfo_NB_r13_Si_RepetitionPattern_r13, .every2nd_rf),
+    pub const Si_Periodicity_r13Enum = enum(i64) { rf64 = 0, rf128 = 1, rf256 = 2, rf512 = 3, rf1024 = 4, rf2048 = 5, rf4096 = 6, spare = 7, };
+    pub const Si_RepetitionPattern_r13Enum = enum(i64) { every2nd_rf = 0, every4th_rf = 1, every8th_rf = 2, every16th_rf = 3, };
+    pub const Si_TB_r13Enum = enum(i64) { b56 = 0, b120 = 1, b208 = 2, b256 = 3, b328 = 4, b440 = 5, b552 = 6, b680 = 7, };
+    si_periodicity_r13: SchedulingInfo_NB_r13.Si_Periodicity_r13Enum = .rf64,
+    si_repetition_pattern_r13: SchedulingInfo_NB_r13.Si_RepetitionPattern_r13Enum = .every2nd_rf,
     sib_mapping_info_r13: root.SIB_MappingInfo_NB_r13 = &.{},
-    si_tb_r13: SchedulingInfo_NB_r13_Si_TB_r13 = @as(SchedulingInfo_NB_r13_Si_TB_r13, .b56),
+    si_tb_r13: SchedulingInfo_NB_r13.Si_TB_r13Enum = .b56,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +40,18 @@ pub const SchedulingInfo_NB_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -84,5 +91,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SchedulingInfo_NB_r13 {
 
 pub fn validateImpl(v: *const SchedulingInfo_NB_r13) runtime.Error!void {
     _ = v;
-    return;
 }

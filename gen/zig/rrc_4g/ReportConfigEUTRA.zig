@@ -5,30 +5,29 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ReportConfigEUTRA_TriggerQuantity = enum(i64) { rsrp = 0, rsrq = 1, };
-pub const ReportConfigEUTRA_ReportQuantity = enum(i64) { same_as_trigger_quantity = 0, both = 1, };
-pub const ReportConfigEUTRA_ReportAmount = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, infinity = 7, };
-pub const ReportConfigEUTRA_Si_RequestForHO_r9 = enum(i64) { setup = 0, };
-pub const ReportConfigEUTRA_Ue_RxTxTimeDiffPeriodical_r9 = enum(i64) { setup = 0, };
-pub const ReportConfigEUTRA_IncludeLocationInfo_r10 = enum(i64) { true = 0, };
-pub const ReportConfigEUTRA_ReportAddNeighMeas_r10 = enum(i64) { setup = 0, };
-pub const ReportConfigEUTRA_IncludeMultiBandInfo_r13 = enum(i64) { true = 0, };
-pub const ReportConfigEUTRA_Purpose_v1430 = enum(i64) { report_location = 0, sidelink = 1, spare2 = 2, spare1 = 3, };
-pub const ReportConfigEUTRA_Purpose_r15 = enum(i64) { sensing = 0, };
-pub const ReportConfigEUTRA_CoarseLocationReq_r17 = enum(i64) { true = 0, };
-
 // ReportConfigEUTRA is a SEQUENCE type
 pub const ReportConfigEUTRA = struct {
+    pub const TriggerQuantityEnum = enum(i64) { rsrp = 0, rsrq = 1, };
+    pub const ReportQuantityEnum = enum(i64) { same_as_trigger_quantity = 0, both = 1, };
+    pub const ReportAmountEnum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, infinity = 7, };
+    pub const Si_RequestForHO_r9Enum = enum(i64) { setup = 0, };
+    pub const Ue_RxTxTimeDiffPeriodical_r9Enum = enum(i64) { setup = 0, };
+    pub const IncludeLocationInfo_r10Enum = enum(i64) { true = 0, };
+    pub const ReportAddNeighMeas_r10Enum = enum(i64) { setup = 0, };
+    pub const IncludeMultiBandInfo_r13Enum = enum(i64) { true = 0, };
+    pub const Purpose_v1430Enum = enum(i64) { report_location = 0, sidelink = 1, spare2 = 2, spare1 = 3, };
+    pub const Purpose_r15Enum = enum(i64) { sensing = 0, };
+    pub const CoarseLocationReq_r17Enum = enum(i64) { true = 0, };
     trigger_type: root.ReportConfigEUTRA_TriggerType = .{ .none = {} },
-    trigger_quantity: ReportConfigEUTRA_TriggerQuantity = @as(ReportConfigEUTRA_TriggerQuantity, .rsrp),
-    report_quantity: ReportConfigEUTRA_ReportQuantity = @as(ReportConfigEUTRA_ReportQuantity, .same_as_trigger_quantity),
+    trigger_quantity: ReportConfigEUTRA.TriggerQuantityEnum = .rsrp,
+    report_quantity: ReportConfigEUTRA.ReportQuantityEnum = .same_as_trigger_quantity,
     max_report_cells: i64 = 0,
     report_interval: root.ReportInterval = @as(root.ReportInterval, .ms120),
-    report_amount: ReportConfigEUTRA_ReportAmount = @as(ReportConfigEUTRA_ReportAmount, .r1),
-    si_request_for_ho_r9: ?ReportConfigEUTRA_Si_RequestForHO_r9 = null,
-    ue_rx_tx_time_diff_periodical_r9: ?ReportConfigEUTRA_Ue_RxTxTimeDiffPeriodical_r9 = null,
-    include_location_info_r10: ?ReportConfigEUTRA_IncludeLocationInfo_r10 = null,
-    report_add_neigh_meas_r10: ?ReportConfigEUTRA_ReportAddNeighMeas_r10 = null,
+    report_amount: ReportConfigEUTRA.ReportAmountEnum = .r1,
+    si_request_for_ho_r9: ?ReportConfigEUTRA.Si_RequestForHO_r9Enum = null,
+    ue_rx_tx_time_diff_periodical_r9: ?ReportConfigEUTRA.Ue_RxTxTimeDiffPeriodical_r9Enum = null,
+    include_location_info_r10: ?ReportConfigEUTRA.IncludeLocationInfo_r10Enum = null,
+    report_add_neigh_meas_r10: ?ReportConfigEUTRA.ReportAddNeighMeas_r10Enum = null,
     alternative_time_to_trigger_r12: ?root.ReportConfigEUTRA_AlternativeTimeToTrigger_r12 = null,
     use_t312_r12: ?bool = null,
     use_ps_cell_r12: ?bool = null,
@@ -41,20 +40,20 @@ pub const ReportConfigEUTRA = struct {
     rs_sinr_config_r13: ?root.ReportConfigEUTRA_Rs_sinr_Config_r13 = null,
     use_allowed_cell_list_r13: ?bool = null,
     meas_rssi_report_config_r13: ?root.MeasRSSI_ReportConfig_r13 = null,
-    include_multi_band_info_r13: ?ReportConfigEUTRA_IncludeMultiBandInfo_r13 = null,
+    include_multi_band_info_r13: ?ReportConfigEUTRA.IncludeMultiBandInfo_r13Enum = null,
     ul_delay_config_r13: ?root.UL_DelayConfig_r13 = null,
     ue_rx_tx_time_diff_periodical_tdd_r13: ?bool = null,
-    purpose_v1430: ?ReportConfigEUTRA_Purpose_v1430 = null,
+    purpose_v1430: ?ReportConfigEUTRA.Purpose_v1430Enum = null,
     max_report_rs_index_r15: ?i64 = null,
     include_bt_meas_r15: ?root.BT_NameListConfig_r15 = null,
     include_wlan_meas_r15: ?root.WLAN_NameListConfig_r15 = null,
-    purpose_r15: ?ReportConfigEUTRA_Purpose_r15 = null,
+    purpose_r15: ?ReportConfigEUTRA.Purpose_r15Enum = null,
     number_of_triggering_cells_r15: ?i64 = null,
     a4_a5_report_on_leave_r15: ?bool = null,
     cond_reconfiguration_trigger_eutra_r16: ?root.CondReconfigurationTriggerEUTRA_r16 = null,
     ul_delay_value_config_r16: ?root.UL_DelayValueConfig_r16 = null,
     include_uncom_bar_pre_meas_r17: ?bool = null,
-    coarse_location_req_r17: ?ReportConfigEUTRA_CoarseLocationReq_r17 = null,
+    coarse_location_req_r17: ?ReportConfigEUTRA.CoarseLocationReq_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -84,10 +83,18 @@ pub const ReportConfigEUTRA = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -136,7 +143,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
     const _enum_int_600: i64 = @intFromEnum(v.report_quantity);
     try b.encodeEnumerated(_enum_int_600, 2);
     b.setPath("ReportConfigEUTRA.maxReportCells");
-    try b.encodeConstrainedInt(@as(i64, v.max_report_cells), 1, root.maxCellReport);
+    try b.encodeConstrainedInt(v.max_report_cells, 1, root.maxCellReport);
     b.setPath("ReportConfigEUTRA.reportInterval");
     try internal.encode_ReportInterval(b, &v.report_interval);
     b.setPath("ReportConfigEUTRA.reportAmount");
@@ -146,7 +153,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
         var ext_count: usize = 10;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -154,8 +163,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -169,7 +176,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.si_request_for_ho_r9 != null) {
                 group_payload_0.setPath("ReportConfigEUTRA.si-RequestForHO-r9");
                 if (v.si_request_for_ho_r9) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_602: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_602, 1);
                 }
@@ -177,7 +183,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.ue_rx_tx_time_diff_periodical_r9 != null) {
                 group_payload_0.setPath("ReportConfigEUTRA.ue-RxTxTimeDiffPeriodical-r9");
                 if (v.ue_rx_tx_time_diff_periodical_r9) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_603: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_603, 1);
                 }
@@ -200,7 +205,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.include_location_info_r10 != null) {
                 group_payload_1.setPath("ReportConfigEUTRA.includeLocationInfo-r10");
                 if (v.include_location_info_r10) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_604: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_604, 1);
                 }
@@ -208,7 +212,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.report_add_neigh_meas_r10 != null) {
                 group_payload_1.setPath("ReportConfigEUTRA.reportAddNeighMeas-r10");
                 if (v.report_add_neigh_meas_r10) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_605: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_605, 1);
                 }
@@ -237,56 +240,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.alternative_time_to_trigger_r12 != null) {
                 group_payload_2.setPath("ReportConfigEUTRA.alternativeTimeToTrigger-r12");
                 if (v.alternative_time_to_trigger_r12) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ReportConfigEUTRA_AlternativeTimeToTrigger_r12(group_payload_2, &val.*);
                 }
             }
             if (v.use_t312_r12 != null) {
                 group_payload_2.setPath("ReportConfigEUTRA.useT312-r12");
                 if (v.use_t312_r12) |*val| {
-                    runtime.ignore(val);
                     try group_payload_2.encodeBoolean(val.*);
                 }
             }
             if (v.use_ps_cell_r12 != null) {
                 group_payload_2.setPath("ReportConfigEUTRA.usePSCell-r12");
                 if (v.use_ps_cell_r12) |*val| {
-                    runtime.ignore(val);
                     try group_payload_2.encodeBoolean(val.*);
                 }
             }
             if (v.an_threshold1_v1250 != null) {
                 group_payload_2.setPath("ReportConfigEUTRA.aN-Threshold1-v1250");
                 if (v.an_threshold1_v1250) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RSRQ_RangeConfig_r12(group_payload_2, &val.*);
                 }
             }
             if (v.a5_threshold2_v1250 != null) {
                 group_payload_2.setPath("ReportConfigEUTRA.a5-Threshold2-v1250");
                 if (v.a5_threshold2_v1250) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RSRQ_RangeConfig_r12(group_payload_2, &val.*);
                 }
             }
             if (v.report_strongest_csi_r_ss_r12 != null) {
                 group_payload_2.setPath("ReportConfigEUTRA.reportStrongestCSI-RSs-r12");
                 if (v.report_strongest_csi_r_ss_r12) |*val| {
-                    runtime.ignore(val);
                     try group_payload_2.encodeBoolean(val.*);
                 }
             }
             if (v.report_crs_meas_r12 != null) {
                 group_payload_2.setPath("ReportConfigEUTRA.reportCRS-Meas-r12");
                 if (v.report_crs_meas_r12) |*val| {
-                    runtime.ignore(val);
                     try group_payload_2.encodeBoolean(val.*);
                 }
             }
             if (v.trigger_quantity_csi_rs_r12 != null) {
                 group_payload_2.setPath("ReportConfigEUTRA.triggerQuantityCSI-RS-r12");
                 if (v.trigger_quantity_csi_rs_r12) |*val| {
-                    runtime.ignore(val);
                     try group_payload_2.encodeBoolean(val.*);
                 }
             }
@@ -312,35 +307,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.report_sstd_meas_r13 != null) {
                 group_payload_3.setPath("ReportConfigEUTRA.reportSSTD-Meas-r13");
                 if (v.report_sstd_meas_r13) |*val| {
-                    runtime.ignore(val);
                     try group_payload_3.encodeBoolean(val.*);
                 }
             }
             if (v.rs_sinr_config_r13 != null) {
                 group_payload_3.setPath("ReportConfigEUTRA.rs-sinr-Config-r13");
                 if (v.rs_sinr_config_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ReportConfigEUTRA_Rs_sinr_Config_r13(group_payload_3, &val.*);
                 }
             }
             if (v.use_allowed_cell_list_r13 != null) {
                 group_payload_3.setPath("ReportConfigEUTRA.useAllowedCellList-r13");
                 if (v.use_allowed_cell_list_r13) |*val| {
-                    runtime.ignore(val);
                     try group_payload_3.encodeBoolean(val.*);
                 }
             }
             if (v.meas_rssi_report_config_r13 != null) {
                 group_payload_3.setPath("ReportConfigEUTRA.measRSSI-ReportConfig-r13");
                 if (v.meas_rssi_report_config_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_MeasRSSI_ReportConfig_r13(group_payload_3, &val.*);
                 }
             }
             if (v.include_multi_band_info_r13 != null) {
                 group_payload_3.setPath("ReportConfigEUTRA.includeMultiBandInfo-r13");
                 if (v.include_multi_band_info_r13) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_606: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_606, 1);
                 }
@@ -348,7 +338,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.ul_delay_config_r13 != null) {
                 group_payload_3.setPath("ReportConfigEUTRA.ul-DelayConfig-r13");
                 if (v.ul_delay_config_r13) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_UL_DelayConfig_r13(group_payload_3, &val.*);
                 }
             }
@@ -369,7 +358,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.ue_rx_tx_time_diff_periodical_tdd_r13 != null) {
                 group_payload_4.setPath("ReportConfigEUTRA.ue-RxTxTimeDiffPeriodicalTDD-r13");
                 if (v.ue_rx_tx_time_diff_periodical_tdd_r13) |*val| {
-                    runtime.ignore(val);
                     try group_payload_4.encodeBoolean(val.*);
                 }
             }
@@ -390,7 +378,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.purpose_v1430 != null) {
                 group_payload_5.setPath("ReportConfigEUTRA.purpose-v1430");
                 if (v.purpose_v1430) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_607: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_607, 4);
                 }
@@ -412,8 +399,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.max_report_rs_index_r15 != null) {
                 group_payload_6.setPath("ReportConfigEUTRA.maxReportRS-Index-r15");
                 if (v.max_report_rs_index_r15) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_6.encodeConstrainedInt(@as(i64, val.*), 0, 32);
+                    try group_payload_6.encodeConstrainedInt(val.*, 0, 32);
                 }
             }
             const _group_bytes = group_payload_6.bytes();
@@ -437,21 +423,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.include_bt_meas_r15 != null) {
                 group_payload_7.setPath("ReportConfigEUTRA.includeBT-Meas-r15");
                 if (v.include_bt_meas_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BT_NameListConfig_r15(group_payload_7, &val.*);
                 }
             }
             if (v.include_wlan_meas_r15 != null) {
                 group_payload_7.setPath("ReportConfigEUTRA.includeWLAN-Meas-r15");
                 if (v.include_wlan_meas_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_WLAN_NameListConfig_r15(group_payload_7, &val.*);
                 }
             }
             if (v.purpose_r15 != null) {
                 group_payload_7.setPath("ReportConfigEUTRA.purpose-r15");
                 if (v.purpose_r15) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_608: i64 = @intFromEnum(val.*);
                     try group_payload_7.encodeEnumerated(_enum_int_608, 1);
                 }
@@ -459,14 +442,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.number_of_triggering_cells_r15 != null) {
                 group_payload_7.setPath("ReportConfigEUTRA.numberOfTriggeringCells-r15");
                 if (v.number_of_triggering_cells_r15) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_7.encodeConstrainedInt(@as(i64, val.*), 2, root.maxCellReport);
+                    try group_payload_7.encodeConstrainedInt(val.*, 2, root.maxCellReport);
                 }
             }
             if (v.a4_a5_report_on_leave_r15 != null) {
                 group_payload_7.setPath("ReportConfigEUTRA.a4-a5-ReportOnLeave-r15");
                 if (v.a4_a5_report_on_leave_r15) |*val| {
-                    runtime.ignore(val);
                     try group_payload_7.encodeBoolean(val.*);
                 }
             }
@@ -488,14 +469,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.cond_reconfiguration_trigger_eutra_r16 != null) {
                 group_payload_8.setPath("ReportConfigEUTRA.condReconfigurationTriggerEUTRA-r16");
                 if (v.cond_reconfiguration_trigger_eutra_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_CondReconfigurationTriggerEUTRA_r16(group_payload_8, &val.*);
                 }
             }
             if (v.ul_delay_value_config_r16 != null) {
                 group_payload_8.setPath("ReportConfigEUTRA.ul-DelayValueConfig-r16");
                 if (v.ul_delay_value_config_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_UL_DelayValueConfig_r16(group_payload_8, &val.*);
                 }
             }
@@ -517,14 +496,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA) runtime.Erro
             if (v.include_uncom_bar_pre_meas_r17 != null) {
                 group_payload_9.setPath("ReportConfigEUTRA.includeUncomBarPreMeas-r17");
                 if (v.include_uncom_bar_pre_meas_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_9.encodeBoolean(val.*);
                 }
             }
             if (v.coarse_location_req_r17 != null) {
                 group_payload_9.setPath("ReportConfigEUTRA.coarseLocationReq-r17");
                 if (v.coarse_location_req_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_609: i64 = @intFromEnum(val.*);
                     try group_payload_9.encodeEnumerated(_enum_int_609, 1);
                 }
@@ -605,7 +582,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -858,5 +835,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA {
 
 pub fn validateImpl(v: *const ReportConfigEUTRA) runtime.Error!void {
     _ = v;
-    return;
 }

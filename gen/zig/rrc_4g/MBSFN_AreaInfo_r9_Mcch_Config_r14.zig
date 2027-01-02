@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MBSFN_AreaInfo_r9_Mcch_Config_r14_Mcch_RepetitionPeriod_v1430 = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf8 = 3, rf16 = 4, };
-pub const MBSFN_AreaInfo_r9_Mcch_Config_r14_Mcch_ModificationPeriod_v1430 = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf8 = 3, rf16 = 4, rf32 = 5, rf64 = 6, rf128 = 7, rf256 = 8, spare7 = 9, };
 
 // MBSFN_AreaInfo_r9_Mcch_Config_r14 is a SEQUENCE type
 pub const MBSFN_AreaInfo_r9_Mcch_Config_r14 = struct {
-    mcch_repetition_period_v1430: ?MBSFN_AreaInfo_r9_Mcch_Config_r14_Mcch_RepetitionPeriod_v1430 = null,
-    mcch_modification_period_v1430: ?MBSFN_AreaInfo_r9_Mcch_Config_r14_Mcch_ModificationPeriod_v1430 = null,
+    pub const Mcch_RepetitionPeriod_v1430Enum = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf8 = 3, rf16 = 4, };
+    pub const Mcch_ModificationPeriod_v1430Enum = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf8 = 3, rf16 = 4, rf32 = 5, rf64 = 6, rf128 = 7, rf256 = 8, spare7 = 9, };
+    mcch_repetition_period_v1430: ?MBSFN_AreaInfo_r9_Mcch_Config_r14.Mcch_RepetitionPeriod_v1430Enum = null,
+    mcch_modification_period_v1430: ?MBSFN_AreaInfo_r9_Mcch_Config_r14.Mcch_ModificationPeriod_v1430Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const MBSFN_AreaInfo_r9_Mcch_Config_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSFN_AreaInfo_r9_Mcch_Config_r
     if (v.mcch_repetition_period_v1430 != null) {
         b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r14.mcch-RepetitionPeriod-v1430");
         if (v.mcch_repetition_period_v1430) |*val| {
-            runtime.ignore(val);
             const _enum_int_1932: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1932, 5);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSFN_AreaInfo_r9_Mcch_Config_r
     if (v.mcch_modification_period_v1430 != null) {
         b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r14.mcch-ModificationPeriod-v1430");
         if (v.mcch_modification_period_v1430) |*val| {
-            runtime.ignore(val);
             const _enum_int_1933: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1933, 10);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFN_AreaInfo_r9_Mcch_Conf
 
 pub fn validateImpl(v: *const MBSFN_AreaInfo_r9_Mcch_Config_r14) runtime.Error!void {
     _ = v;
-    return;
 }

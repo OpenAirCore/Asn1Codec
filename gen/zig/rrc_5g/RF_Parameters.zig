@@ -5,18 +5,17 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RF_Parameters_Srs_SwitchingTimeRequested = enum(i64) { true = 0, };
-pub const RF_Parameters_ExtendedBand_n77_r16 = enum(i64) { supported = 0, };
-pub const RF_Parameters_SidelinkRequested_r17 = enum(i64) { true = 0, };
-pub const RF_Parameters_ExtendedBand_n77_2_r17 = enum(i64) { supported = 0, };
-
 // RF_Parameters is a SEQUENCE type
 pub const RF_Parameters = struct {
+    pub const Srs_SwitchingTimeRequestedEnum = enum(i64) { true = 0, };
+    pub const ExtendedBand_n77_r16Enum = enum(i64) { supported = 0, };
+    pub const SidelinkRequested_r17Enum = enum(i64) { true = 0, };
+    pub const ExtendedBand_n77_2_r17Enum = enum(i64) { supported = 0, };
     supported_band_list_nr: []root.BandNR = &.{},
     supported_band_combination_list: ?root.BandCombinationList = null,
     applied_freq_band_list_filter: ?root.FreqBandList = null,
     supported_band_combination_list_v1540: ?root.BandCombinationList_v1540 = null,
-    srs_switching_time_requested: ?RF_Parameters_Srs_SwitchingTimeRequested = null,
+    srs_switching_time_requested: ?RF_Parameters.Srs_SwitchingTimeRequestedEnum = null,
     supported_band_combination_list_v1550: ?root.BandCombinationList_v1550 = null,
     supported_band_combination_list_v1560: ?root.BandCombinationList_v1560 = null,
     supported_band_combination_list_v1610: ?root.BandCombinationList_v1610 = null,
@@ -29,7 +28,7 @@ pub const RF_Parameters = struct {
     supported_band_combination_list_uplink_tx_switch_v1640: ?root.BandCombinationList_UplinkTxSwitch_v1640 = null,
     supported_band_combination_list_v1650: ?root.BandCombinationList_v1650 = null,
     supported_band_combination_list_uplink_tx_switch_v1650: ?root.BandCombinationList_UplinkTxSwitch_v1650 = null,
-    extended_band_n77_r16: ?RF_Parameters_ExtendedBand_n77_r16 = null,
+    extended_band_n77_r16: ?RF_Parameters.ExtendedBand_n77_r16Enum = null,
     supported_band_combination_list_uplink_tx_switch_v1670: ?root.BandCombinationList_UplinkTxSwitch_v1670 = null,
     supported_band_combination_list_v1680: ?root.BandCombinationList_v1680 = null,
     supported_band_combination_list_v1690: ?root.BandCombinationList_v1690 = null,
@@ -39,8 +38,8 @@ pub const RF_Parameters = struct {
     supported_band_combination_list_sl_relay_discovery_r17: ?[]u8 = null,
     supported_band_combination_list_sl_non_relay_discovery_r17: ?[]u8 = null,
     supported_band_combination_list_sidelink_eutra_nr_v1710: ?root.BandCombinationListSidelinkEUTRA_NR_v1710 = null,
-    sidelink_requested_r17: ?RF_Parameters_SidelinkRequested_r17 = null,
-    extended_band_n77_2_r17: ?RF_Parameters_ExtendedBand_n77_2_r17 = null,
+    sidelink_requested_r17: ?RF_Parameters.SidelinkRequested_r17Enum = null,
+    extended_band_n77_2_r17: ?RF_Parameters.ExtendedBand_n77_2_r17Enum = null,
     supported_band_combination_list_v1720: ?root.BandCombinationList_v1720 = null,
     supported_band_combination_list_uplink_tx_switch_v1720: ?root.BandCombinationList_UplinkTxSwitch_v1720 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -72,10 +71,18 @@ pub const RF_Parameters = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -120,14 +127,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
     if (v.supported_band_combination_list != null) {
         b.setPath("RF_Parameters.supportedBandCombinationList");
         if (v.supported_band_combination_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_BandCombinationList(b, &val.*);
         }
     }
     if (v.applied_freq_band_list_filter != null) {
         b.setPath("RF_Parameters.appliedFreqBandListFilter");
         if (v.applied_freq_band_list_filter) |*val| {
-            runtime.ignore(val);
             try internal.encode_FreqBandList(b, &val.*);
         }
     }
@@ -135,7 +140,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
         var ext_count: usize = 13;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -143,8 +150,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -158,14 +163,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.supported_band_combination_list_v1540 != null) {
                 group_payload_0.setPath("RF_Parameters.supportedBandCombinationList-v1540");
                 if (v.supported_band_combination_list_v1540) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_v1540(group_payload_0, &val.*);
                 }
             }
             if (v.srs_switching_time_requested != null) {
                 group_payload_0.setPath("RF_Parameters.srs-SwitchingTimeRequested");
                 if (v.srs_switching_time_requested) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1485: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1485, 1);
                 }
@@ -187,7 +190,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.supported_band_combination_list_v1550 != null) {
                 group_payload_1.setPath("RF_Parameters.supportedBandCombinationList-v1550");
                 if (v.supported_band_combination_list_v1550) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_v1550(group_payload_1, &val.*);
                 }
             }
@@ -208,7 +210,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.supported_band_combination_list_v1560 != null) {
                 group_payload_2.setPath("RF_Parameters.supportedBandCombinationList-v1560");
                 if (v.supported_band_combination_list_v1560) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_v1560(group_payload_2, &val.*);
                 }
             }
@@ -231,21 +232,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.supported_band_combination_list_v1610 != null) {
                 group_payload_3.setPath("RF_Parameters.supportedBandCombinationList-v1610");
                 if (v.supported_band_combination_list_v1610) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_v1610(group_payload_3, &val.*);
                 }
             }
             if (v.supported_band_combination_list_sidelink_eutra_nr_r16 != null) {
                 group_payload_3.setPath("RF_Parameters.supportedBandCombinationListSidelinkEUTRA-NR-r16");
                 if (v.supported_band_combination_list_sidelink_eutra_nr_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationListSidelinkEUTRA_NR_r16(group_payload_3, &val.*);
                 }
             }
             if (v.supported_band_combination_list_uplink_tx_switch_r16 != null) {
                 group_payload_3.setPath("RF_Parameters.supportedBandCombinationList-UplinkTxSwitch-r16");
                 if (v.supported_band_combination_list_uplink_tx_switch_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_UplinkTxSwitch_r16(group_payload_3, &val.*);
                 }
             }
@@ -268,21 +266,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.supported_band_combination_list_v1630 != null) {
                 group_payload_4.setPath("RF_Parameters.supportedBandCombinationList-v1630");
                 if (v.supported_band_combination_list_v1630) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_v1630(group_payload_4, &val.*);
                 }
             }
             if (v.supported_band_combination_list_sidelink_eutra_nr_v1630 != null) {
                 group_payload_4.setPath("RF_Parameters.supportedBandCombinationListSidelinkEUTRA-NR-v1630");
                 if (v.supported_band_combination_list_sidelink_eutra_nr_v1630) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationListSidelinkEUTRA_NR_v1630(group_payload_4, &val.*);
                 }
             }
             if (v.supported_band_combination_list_uplink_tx_switch_v1630 != null) {
                 group_payload_4.setPath("RF_Parameters.supportedBandCombinationList-UplinkTxSwitch-v1630");
                 if (v.supported_band_combination_list_uplink_tx_switch_v1630) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_UplinkTxSwitch_v1630(group_payload_4, &val.*);
                 }
             }
@@ -304,14 +299,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.supported_band_combination_list_v1640 != null) {
                 group_payload_5.setPath("RF_Parameters.supportedBandCombinationList-v1640");
                 if (v.supported_band_combination_list_v1640) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_v1640(group_payload_5, &val.*);
                 }
             }
             if (v.supported_band_combination_list_uplink_tx_switch_v1640 != null) {
                 group_payload_5.setPath("RF_Parameters.supportedBandCombinationList-UplinkTxSwitch-v1640");
                 if (v.supported_band_combination_list_uplink_tx_switch_v1640) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_UplinkTxSwitch_v1640(group_payload_5, &val.*);
                 }
             }
@@ -333,14 +326,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.supported_band_combination_list_v1650 != null) {
                 group_payload_6.setPath("RF_Parameters.supportedBandCombinationList-v1650");
                 if (v.supported_band_combination_list_v1650) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_v1650(group_payload_6, &val.*);
                 }
             }
             if (v.supported_band_combination_list_uplink_tx_switch_v1650 != null) {
                 group_payload_6.setPath("RF_Parameters.supportedBandCombinationList-UplinkTxSwitch-v1650");
                 if (v.supported_band_combination_list_uplink_tx_switch_v1650) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_UplinkTxSwitch_v1650(group_payload_6, &val.*);
                 }
             }
@@ -361,7 +352,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.extended_band_n77_r16 != null) {
                 group_payload_7.setPath("RF_Parameters.extendedBand-n77-r16");
                 if (v.extended_band_n77_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1486: i64 = @intFromEnum(val.*);
                     try group_payload_7.encodeEnumerated(_enum_int_1486, 1);
                 }
@@ -383,7 +373,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.supported_band_combination_list_uplink_tx_switch_v1670 != null) {
                 group_payload_8.setPath("RF_Parameters.supportedBandCombinationList-UplinkTxSwitch-v1670");
                 if (v.supported_band_combination_list_uplink_tx_switch_v1670) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_UplinkTxSwitch_v1670(group_payload_8, &val.*);
                 }
             }
@@ -404,7 +393,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.supported_band_combination_list_v1680 != null) {
                 group_payload_9.setPath("RF_Parameters.supportedBandCombinationList-v1680");
                 if (v.supported_band_combination_list_v1680) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_v1680(group_payload_9, &val.*);
                 }
             }
@@ -426,14 +414,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.supported_band_combination_list_v1690 != null) {
                 group_payload_10.setPath("RF_Parameters.supportedBandCombinationList-v1690");
                 if (v.supported_band_combination_list_v1690) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_v1690(group_payload_10, &val.*);
                 }
             }
             if (v.supported_band_combination_list_uplink_tx_switch_v1690 != null) {
                 group_payload_10.setPath("RF_Parameters.supportedBandCombinationList-UplinkTxSwitch-v1690");
                 if (v.supported_band_combination_list_uplink_tx_switch_v1690) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_UplinkTxSwitch_v1690(group_payload_10, &val.*);
                 }
             }
@@ -460,42 +446,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.supported_band_combination_list_v1700 != null) {
                 group_payload_11.setPath("RF_Parameters.supportedBandCombinationList-v1700");
                 if (v.supported_band_combination_list_v1700) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_v1700(group_payload_11, &val.*);
                 }
             }
             if (v.supported_band_combination_list_uplink_tx_switch_v1700 != null) {
                 group_payload_11.setPath("RF_Parameters.supportedBandCombinationList-UplinkTxSwitch-v1700");
                 if (v.supported_band_combination_list_uplink_tx_switch_v1700) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_UplinkTxSwitch_v1700(group_payload_11, &val.*);
                 }
             }
             if (v.supported_band_combination_list_sl_relay_discovery_r17 != null) {
                 group_payload_11.setPath("RF_Parameters.supportedBandCombinationListSL-RelayDiscovery-r17");
                 if (v.supported_band_combination_list_sl_relay_discovery_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_11.encodeOctetString(val.*, 0, -1);
                 }
             }
             if (v.supported_band_combination_list_sl_non_relay_discovery_r17 != null) {
                 group_payload_11.setPath("RF_Parameters.supportedBandCombinationListSL-NonRelayDiscovery-r17");
                 if (v.supported_band_combination_list_sl_non_relay_discovery_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_11.encodeOctetString(val.*, 0, -1);
                 }
             }
             if (v.supported_band_combination_list_sidelink_eutra_nr_v1710 != null) {
                 group_payload_11.setPath("RF_Parameters.supportedBandCombinationListSidelinkEUTRA-NR-v1710");
                 if (v.supported_band_combination_list_sidelink_eutra_nr_v1710) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationListSidelinkEUTRA_NR_v1710(group_payload_11, &val.*);
                 }
             }
             if (v.sidelink_requested_r17 != null) {
                 group_payload_11.setPath("RF_Parameters.sidelinkRequested-r17");
                 if (v.sidelink_requested_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1487: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1487, 1);
                 }
@@ -503,7 +483,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.extended_band_n77_2_r17 != null) {
                 group_payload_11.setPath("RF_Parameters.extendedBand-n77-2-r17");
                 if (v.extended_band_n77_2_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1488: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1488, 1);
                 }
@@ -526,14 +505,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters) runtime.Error!vo
             if (v.supported_band_combination_list_v1720 != null) {
                 group_payload_12.setPath("RF_Parameters.supportedBandCombinationList-v1720");
                 if (v.supported_band_combination_list_v1720) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_v1720(group_payload_12, &val.*);
                 }
             }
             if (v.supported_band_combination_list_uplink_tx_switch_v1720 != null) {
                 group_payload_12.setPath("RF_Parameters.supportedBandCombinationList-UplinkTxSwitch-v1720");
                 if (v.supported_band_combination_list_uplink_tx_switch_v1720) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationList_UplinkTxSwitch_v1720(group_payload_12, &val.*);
                 }
             }
@@ -615,7 +592,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RF_Parameters {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -860,5 +837,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RF_Parameters {
 
 pub fn validateImpl(v: *const RF_Parameters) runtime.Error!void {
     _ = v;
-    return;
 }

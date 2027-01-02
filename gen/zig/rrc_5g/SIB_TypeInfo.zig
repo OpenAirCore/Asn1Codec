@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SIB_TypeInfo_Type = enum(i64) { sib_type2 = 0, sib_type3 = 1, sib_type4 = 2, sib_type5 = 3, sib_type6 = 4, sib_type7 = 5, sib_type8 = 6, sib_type9 = 7, sib_type10_v1610 = 8, sib_type11_v1610 = 9, sib_type12_v1610 = 10, sib_type13_v1610 = 11, sib_type14_v1610 = 12, spare3 = 13, spare2 = 14, spare1 = 15, _, };
-pub const SIB_TypeInfo_AreaScope = enum(i64) { true = 0, };
 
 // SIB_TypeInfo is a SEQUENCE type
 pub const SIB_TypeInfo = struct {
-    type: SIB_TypeInfo_Type = @as(SIB_TypeInfo_Type, .sib_type2),
+    pub const TypeEnum = enum(i64) { sib_type2 = 0, sib_type3 = 1, sib_type4 = 2, sib_type5 = 3, sib_type6 = 4, sib_type7 = 5, sib_type8 = 6, sib_type9 = 7, sib_type10_v1610 = 8, sib_type11_v1610 = 9, sib_type12_v1610 = 10, sib_type13_v1610 = 11, sib_type14_v1610 = 12, spare3 = 13, spare2 = 14, spare1 = 15, _, };
+    pub const AreaScopeEnum = enum(i64) { true = 0, };
+    type: SIB_TypeInfo.TypeEnum = .sib_type2,
     value_tag: ?i64 = null,
-    area_scope: ?SIB_TypeInfo_AreaScope = null,
+    area_scope: ?SIB_TypeInfo.AreaScopeEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +37,18 @@ pub const SIB_TypeInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,14 +70,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB_TypeInfo) runtime.Error!voi
     if (v.value_tag != null) {
         b.setPath("SIB_TypeInfo.valueTag");
         if (v.value_tag) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 31);
+            try b.encodeConstrainedInt(val.*, 0, 31);
         }
     }
     if (v.area_scope != null) {
         b.setPath("SIB_TypeInfo.areaScope");
         if (v.area_scope) |*val| {
-            runtime.ignore(val);
             const _enum_int_660: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_660, 1);
         }
@@ -112,5 +116,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB_TypeInfo {
 
 pub fn validateImpl(v: *const SIB_TypeInfo) runtime.Error!void {
     _ = v;
-    return;
 }

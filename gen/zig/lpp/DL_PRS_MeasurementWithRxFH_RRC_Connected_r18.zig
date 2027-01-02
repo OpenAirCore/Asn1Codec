@@ -5,22 +5,21 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_MaximumPRS_BandwidthAcrossAllHopsFR1_r18 = enum(i64) { mhz40 = 0, mhz50 = 1, mhz80 = 2, mhz100 = 3, };
-pub const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_MaximumPRS_BandwidthAcrossAllHopsFR2_r18 = enum(i64) { mhz100 = 0, mhz200 = 1, mhz400 = 2, };
-pub const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_MaximumFH_Hops_r18 = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n5 = 3, n6 = 4, };
-pub const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_Rf_RxRetuneTimeFR1_r18 = enum(i64) { n70 = 0, n140 = 1, n210 = 2, };
-pub const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_Rf_RxRetuneTimeFR2_r18 = enum(i64) { n35 = 0, n70 = 1, n140 = 2, };
-pub const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_NumOfOverlappingPRB_r18 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, };
-
 // DL_PRS_MeasurementWithRxFH_RRC_Connected_r18 is a SEQUENCE type
 pub const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18 = struct {
-    maximum_prs_bandwidth_across_all_hops_fr1_r18: ?DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_MaximumPRS_BandwidthAcrossAllHopsFR1_r18 = null,
-    maximum_prs_bandwidth_across_all_hops_fr2_r18: ?DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_MaximumPRS_BandwidthAcrossAllHopsFR2_r18 = null,
-    maximum_fh_hops_r18: ?DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_MaximumFH_Hops_r18 = null,
+    pub const MaximumPRS_BandwidthAcrossAllHopsFR1_r18Enum = enum(i64) { mhz40 = 0, mhz50 = 1, mhz80 = 2, mhz100 = 3, };
+    pub const MaximumPRS_BandwidthAcrossAllHopsFR2_r18Enum = enum(i64) { mhz100 = 0, mhz200 = 1, mhz400 = 2, };
+    pub const MaximumFH_Hops_r18Enum = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n5 = 3, n6 = 4, };
+    pub const Rf_RxRetuneTimeFR1_r18Enum = enum(i64) { n70 = 0, n140 = 1, n210 = 2, };
+    pub const Rf_RxRetuneTimeFR2_r18Enum = enum(i64) { n35 = 0, n70 = 1, n140 = 2, };
+    pub const NumOfOverlappingPRB_r18Enum = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, };
+    maximum_prs_bandwidth_across_all_hops_fr1_r18: ?DL_PRS_MeasurementWithRxFH_RRC_Connected_r18.MaximumPRS_BandwidthAcrossAllHopsFR1_r18Enum = null,
+    maximum_prs_bandwidth_across_all_hops_fr2_r18: ?DL_PRS_MeasurementWithRxFH_RRC_Connected_r18.MaximumPRS_BandwidthAcrossAllHopsFR2_r18Enum = null,
+    maximum_fh_hops_r18: ?DL_PRS_MeasurementWithRxFH_RRC_Connected_r18.MaximumFH_Hops_r18Enum = null,
     processing_duration_r18: ?root.DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18 = null,
-    rf_rx_retune_time_fr1_r18: ?DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_Rf_RxRetuneTimeFR1_r18 = null,
-    rf_rx_retune_time_fr2_r18: ?DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_Rf_RxRetuneTimeFR2_r18 = null,
-    num_of_overlapping_prb_r18: ?DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_NumOfOverlappingPRB_r18 = null,
+    rf_rx_retune_time_fr1_r18: ?DL_PRS_MeasurementWithRxFH_RRC_Connected_r18.Rf_RxRetuneTimeFR1_r18Enum = null,
+    rf_rx_retune_time_fr2_r18: ?DL_PRS_MeasurementWithRxFH_RRC_Connected_r18.Rf_RxRetuneTimeFR2_r18Enum = null,
+    num_of_overlapping_prb_r18: ?DL_PRS_MeasurementWithRxFH_RRC_Connected_r18.NumOfOverlappingPRB_r18Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -50,10 +49,18 @@ pub const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -73,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRS_MeasurementWithRxFH_RRC_
     if (v.maximum_prs_bandwidth_across_all_hops_fr1_r18 != null) {
         b.setPath("DL_PRS_MeasurementWithRxFH_RRC_Connected_r18.maximumPRS-BandwidthAcrossAllHopsFR1-r18");
         if (v.maximum_prs_bandwidth_across_all_hops_fr1_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_128: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_128, 4);
         }
@@ -81,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRS_MeasurementWithRxFH_RRC_
     if (v.maximum_prs_bandwidth_across_all_hops_fr2_r18 != null) {
         b.setPath("DL_PRS_MeasurementWithRxFH_RRC_Connected_r18.maximumPRS-BandwidthAcrossAllHopsFR2-r18");
         if (v.maximum_prs_bandwidth_across_all_hops_fr2_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_129: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_129, 3);
         }
@@ -89,7 +94,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRS_MeasurementWithRxFH_RRC_
     if (v.maximum_fh_hops_r18 != null) {
         b.setPath("DL_PRS_MeasurementWithRxFH_RRC_Connected_r18.maximumFH-Hops-r18");
         if (v.maximum_fh_hops_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_130: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_130, 5);
         }
@@ -97,14 +101,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRS_MeasurementWithRxFH_RRC_
     if (v.processing_duration_r18 != null) {
         b.setPath("DL_PRS_MeasurementWithRxFH_RRC_Connected_r18.processingDuration-r18");
         if (v.processing_duration_r18) |*val| {
-            runtime.ignore(val);
             try internal.encode_DL_PRS_MeasurementWithRxFH_RRC_Connected_r18_ProcessingDuration_r18(b, &val.*);
         }
     }
     if (v.rf_rx_retune_time_fr1_r18 != null) {
         b.setPath("DL_PRS_MeasurementWithRxFH_RRC_Connected_r18.rf-RxRetuneTimeFR1-r18");
         if (v.rf_rx_retune_time_fr1_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_131: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_131, 3);
         }
@@ -112,7 +114,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRS_MeasurementWithRxFH_RRC_
     if (v.rf_rx_retune_time_fr2_r18 != null) {
         b.setPath("DL_PRS_MeasurementWithRxFH_RRC_Connected_r18.rf-RxRetuneTimeFR2-r18");
         if (v.rf_rx_retune_time_fr2_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_132: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_132, 3);
         }
@@ -120,7 +121,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRS_MeasurementWithRxFH_RRC_
     if (v.num_of_overlapping_prb_r18 != null) {
         b.setPath("DL_PRS_MeasurementWithRxFH_RRC_Connected_r18.numOfOverlappingPRB-r18");
         if (v.num_of_overlapping_prb_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_133: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_133, 4);
         }
@@ -133,12 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRS_MeasurementWithRxFH_RRC_
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -216,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_PRS_MeasurementWithRxFH_
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -226,7 +221,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_PRS_MeasurementWithRxFH_
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -238,5 +232,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_PRS_MeasurementWithRxFH_
 
 pub fn validateImpl(v: *const DL_PRS_MeasurementWithRxFH_RRC_Connected_r18) runtime.Error!void {
     _ = v;
-    return;
 }

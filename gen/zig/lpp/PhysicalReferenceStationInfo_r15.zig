@@ -41,10 +41,18 @@ pub const PhysicalReferenceStationInfo_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,15 +66,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalReferenceStationInfo_r1
     b.setPath("PhysicalReferenceStationInfo_r15.physicalReferenceStationID-r15");
     try internal.encode_GNSS_ReferenceStationID_r15(b, &v.physical_reference_station_id_r15);
     b.setPath("PhysicalReferenceStationInfo_r15.physical-ARP-ECEF-X-r15");
-    try b.encodeConstrainedInt(@as(i64, v.physical_arp_ecef_x_r15), -137438953472, 137438953471);
+    try b.encodeConstrainedInt(v.physical_arp_ecef_x_r15, -137438953472, 137438953471);
     b.setPath("PhysicalReferenceStationInfo_r15.physical-ARP-ECEF-Y-r15");
-    try b.encodeConstrainedInt(@as(i64, v.physical_arp_ecef_y_r15), -137438953472, 137438953471);
+    try b.encodeConstrainedInt(v.physical_arp_ecef_y_r15, -137438953472, 137438953471);
     b.setPath("PhysicalReferenceStationInfo_r15.physical-ARP-ECEF-Z-r15");
-    try b.encodeConstrainedInt(@as(i64, v.physical_arp_ecef_z_r15), -137438953472, 137438953471);
+    try b.encodeConstrainedInt(v.physical_arp_ecef_z_r15, -137438953472, 137438953471);
     if (v.physical_arp_unc_r15 != null) {
         b.setPath("PhysicalReferenceStationInfo_r15.physical-ARP-unc-r15");
         if (v.physical_arp_unc_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_AntennaReferencePointUnc_r15(b, &val.*);
         }
     }
@@ -78,12 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalReferenceStationInfo_r1
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -127,7 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalReferenceStationInf
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -137,7 +139,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalReferenceStationInf
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -149,5 +150,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalReferenceStationInf
 
 pub fn validateImpl(v: *const PhysicalReferenceStationInfo_r15) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16 is a CHOICE type
 pub const PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16 = union(enum) {
@@ -36,39 +35,37 @@ pub const PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16VariantIndex(v: *const PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .khz15 => 0,
-        .khz3dot75 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16) runtime.Error!void {
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .khz15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16.khz15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 18);
+            try b.encodeConstrainedInt(payload, 0, 18);
             return;
         },
         .khz3dot75 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16.khz3dot75");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 47);
+            try b.encodeConstrainedInt(payload, 0, 47);
             return;
         },
     }
@@ -82,15 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_Config_NB_r16_Pur_Physi
     switch (idx) {
         0 => {
             b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16.khz15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 18);
-            return .{ .khz15 = _val };
+            return .{ .khz15 = try b.decodeConstrainedInt(0, 18) };
         },
         1 => {
             b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16.khz3dot75");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 47);
-            return .{ .khz3dot75 = _val };
+            return .{ .khz3dot75 = try b.decodeConstrainedInt(0, 47) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

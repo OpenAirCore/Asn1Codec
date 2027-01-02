@@ -37,10 +37,18 @@ pub const MulticastGroupPagingIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const MulticastGroupPagingIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastGroupPagingIEs) runtime.Error!void {
     b.setPath("MulticastGroupPagingIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastGroupPagingIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UEIdentity_List_For_Paging_List(child, payload);
+            try internal.encode_UEIdentity_List_For_Paging_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastGroupPagingIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MC_PagingCell_list(child, payload);
+            try internal.encode_MC_PagingCell_list(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastGroupPagingIEs) runtim
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_IndicationMCInactiveReception(child, payload);
+            try internal.encode_IndicationMCInactiveReception(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastGroupPagingIEs {
     var v: MulticastGroupPagingIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_MBS_Session_ID => {
             b.setPath("MulticastGroupPagingIEs.value.MBS_Session_ID");
@@ -111,10 +119,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastGroupPagingIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MBS_Session_ID = undefined;
-            val_tmp = try internal.decode_MBS_Session_ID(child);
             const ptr = try b.create(root.MBS_Session_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBS_Session_ID(child);
             v.value = .{ .mbs_session_id = ptr };
         },
         root.ProtocolIEID_id_UEIdentity_List_For_Paging_List => {
@@ -123,11 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastGroupPagingIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEIdentity_List_For_Paging_List = undefined;
-            val_tmp = try internal.decode_UEIdentity_List_For_Paging_List(child);
-            const ptr = try b.create(root.UEIdentity_List_For_Paging_List);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_identity_list_for_paging_list = ptr };
+            v.value = .{ .ue_identity_list_for_paging_list = try internal.decode_UEIdentity_List_For_Paging_List(child) };
         },
         root.ProtocolIEID_id_MC_PagingCell_List => {
             b.setPath("MulticastGroupPagingIEs.value.MC_PagingCell_list");
@@ -135,11 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastGroupPagingIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MC_PagingCell_list = undefined;
-            val_tmp = try internal.decode_MC_PagingCell_list(child);
-            const ptr = try b.create(root.MC_PagingCell_list);
-            ptr.* = val_tmp;
-            v.value = .{ .mc_paging_cell_list = ptr };
+            v.value = .{ .mc_paging_cell_list = try internal.decode_MC_PagingCell_list(child) };
         },
         root.ProtocolIEID_id_IndicationMCInactiveReception => {
             b.setPath("MulticastGroupPagingIEs.value.IndicationMCInactiveReception");
@@ -147,11 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastGroupPagingIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.IndicationMCInactiveReception = undefined;
-            val_tmp = try internal.decode_IndicationMCInactiveReception(child);
-            const ptr = try b.create(root.IndicationMCInactiveReception);
-            ptr.* = val_tmp;
-            v.value = .{ .indication_mc_inactive_reception = ptr };
+            v.value = .{ .indication_mc_inactive_reception = try internal.decode_IndicationMCInactiveReception(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -175,7 +169,7 @@ pub fn validateImpl(v: *const MulticastGroupPagingIEs) runtime.Error!void {
         root.ProtocolIEID_id_UEIdentity_List_For_Paging_List => {
             switch (v.value) {
                 .ue_identity_list_for_paging_list => |payload| {
-                    internal.validate_UEIdentity_List_For_Paging_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_UEIdentity_List_For_Paging_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -185,7 +179,7 @@ pub fn validateImpl(v: *const MulticastGroupPagingIEs) runtime.Error!void {
         root.ProtocolIEID_id_MC_PagingCell_List => {
             switch (v.value) {
                 .mc_paging_cell_list => |payload| {
-                    internal.validate_MC_PagingCell_list(payload) catch return error.ConstraintViolation;
+                    internal.validate_MC_PagingCell_list(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -195,7 +189,7 @@ pub fn validateImpl(v: *const MulticastGroupPagingIEs) runtime.Error!void {
         root.ProtocolIEID_id_IndicationMCInactiveReception => {
             switch (v.value) {
                 .indication_mc_inactive_reception => |payload| {
-                    internal.validate_IndicationMCInactiveReception(payload) catch return error.ConstraintViolation;
+                    internal.validate_IndicationMCInactiveReception(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

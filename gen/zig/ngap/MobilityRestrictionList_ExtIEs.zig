@@ -37,10 +37,18 @@ pub const MobilityRestrictionList_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const MobilityRestrictionList_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityRestrictionList_ExtIEs) runtime.Error!void {
     b.setPath("MobilityRestrictionList_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityRestrictionList_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PLMNIdentity(child, payload);
+            try internal.encode_PLMNIdentity(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityRestrictionList_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CNTypeRestrictionsForServing(child, payload);
+            try internal.encode_CNTypeRestrictionsForServing(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityRestrictionList_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CNTypeRestrictionsForEquivalent(child, payload);
+            try internal.encode_CNTypeRestrictionsForEquivalent(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityRestrictionList_Ext
     var v: MobilityRestrictionList_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_LastEUTRAN_PLMNIdentity => {
             b.setPath("MobilityRestrictionList_ExtIEs.extension.PLMNIdentity");
@@ -111,11 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityRestrictionList_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PLMNIdentity = undefined;
-            val_tmp = try internal.decode_PLMNIdentity(child);
-            const ptr = try b.create(root.PLMNIdentity);
-            ptr.* = val_tmp;
-            v.extension = .{ .plmn_identity = ptr };
+            v.extension = .{ .plmn_identity = try internal.decode_PLMNIdentity(child) };
         },
         root.ProtocolIEID_id_CNTypeRestrictionsForServing => {
             b.setPath("MobilityRestrictionList_ExtIEs.extension.CNTypeRestrictionsForServing");
@@ -123,11 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityRestrictionList_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CNTypeRestrictionsForServing = undefined;
-            val_tmp = try internal.decode_CNTypeRestrictionsForServing(child);
-            const ptr = try b.create(root.CNTypeRestrictionsForServing);
-            ptr.* = val_tmp;
-            v.extension = .{ .cn_type_restrictions_for_serving = ptr };
+            v.extension = .{ .cn_type_restrictions_for_serving = try internal.decode_CNTypeRestrictionsForServing(child) };
         },
         root.ProtocolIEID_id_CNTypeRestrictionsForEquivalent => {
             b.setPath("MobilityRestrictionList_ExtIEs.extension.CNTypeRestrictionsForEquivalent");
@@ -135,11 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityRestrictionList_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CNTypeRestrictionsForEquivalent = undefined;
-            val_tmp = try internal.decode_CNTypeRestrictionsForEquivalent(child);
-            const ptr = try b.create(root.CNTypeRestrictionsForEquivalent);
-            ptr.* = val_tmp;
-            v.extension = .{ .cn_type_restrictions_for_equivalent = ptr };
+            v.extension = .{ .cn_type_restrictions_for_equivalent = try internal.decode_CNTypeRestrictionsForEquivalent(child) };
         },
         root.ProtocolIEID_id_NPN_MobilityInformation => {
             b.setPath("MobilityRestrictionList_ExtIEs.extension.NPN_MobilityInformation");
@@ -147,10 +143,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityRestrictionList_Ext
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NPN_MobilityInformation = undefined;
-            val_tmp = try internal.decode_NPN_MobilityInformation(child);
             const ptr = try b.create(root.NPN_MobilityInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NPN_MobilityInformation(child);
             v.extension = .{ .npn_mobility_information = ptr };
         },
         else => {
@@ -165,7 +159,7 @@ pub fn validateImpl(v: *const MobilityRestrictionList_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_LastEUTRAN_PLMNIdentity => {
             switch (v.extension) {
                 .plmn_identity => |payload| {
-                    internal.validate_PLMNIdentity(payload) catch return error.ConstraintViolation;
+                    internal.validate_PLMNIdentity(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -175,7 +169,7 @@ pub fn validateImpl(v: *const MobilityRestrictionList_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_CNTypeRestrictionsForServing => {
             switch (v.extension) {
                 .cn_type_restrictions_for_serving => |payload| {
-                    internal.validate_CNTypeRestrictionsForServing(payload) catch return error.ConstraintViolation;
+                    internal.validate_CNTypeRestrictionsForServing(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -185,7 +179,7 @@ pub fn validateImpl(v: *const MobilityRestrictionList_ExtIEs) runtime.Error!void
         root.ProtocolIEID_id_CNTypeRestrictionsForEquivalent => {
             switch (v.extension) {
                 .cn_type_restrictions_for_equivalent => |payload| {
-                    internal.validate_CNTypeRestrictionsForEquivalent(payload) catch return error.ConstraintViolation;
+                    internal.validate_CNTypeRestrictionsForEquivalent(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

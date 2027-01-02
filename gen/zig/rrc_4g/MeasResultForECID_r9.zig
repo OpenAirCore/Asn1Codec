@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MeasResultForECID_r9 is a SEQUENCE type
 pub const MeasResultForECID_r9 = struct {
@@ -35,10 +34,18 @@ pub const MeasResultForECID_r9 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,7 +54,7 @@ pub const MeasResultForECID_r9 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultForECID_r9) runtime.Error!void {
     b.setPath("MeasResultForECID_r9");
     b.setPath("MeasResultForECID_r9.ue-RxTxTimeDiffResult-r9");
-    try b.encodeConstrainedInt(@as(i64, v.ue_rx_tx_time_diff_result_r9), 0, 4095);
+    try b.encodeConstrainedInt(v.ue_rx_tx_time_diff_result_r9, 0, 4095);
     b.setPath("MeasResultForECID_r9.currentSFN-r9");
     try b.encodeBitString((v.current_sfn_r9).data, 10, 10, 10);
 }
@@ -67,5 +74,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultForECID_r9 {
 
 pub fn validateImpl(v: *const MeasResultForECID_r9) runtime.Error!void {
     _ = v;
-    return;
 }

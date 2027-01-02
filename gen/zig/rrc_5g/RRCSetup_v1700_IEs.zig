@@ -37,10 +37,18 @@ pub const RRCSetup_v1700_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCSetup_v1700_IEs) runtime.Err
     if (v.sl_config_dedicated_nr_r17 != null) {
         b.setPath("RRCSetup_v1700_IEs.sl-ConfigDedicatedNR-r17");
         if (v.sl_config_dedicated_nr_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_ConfigDedicatedNR_r16(b, &val.*);
         }
     }
     if (v.sl_l2_remote_ue_config_r17 != null) {
         b.setPath("RRCSetup_v1700_IEs.sl-L2RemoteUE-Config-r17");
         if (v.sl_l2_remote_ue_config_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_L2RemoteUE_Config_r17(b, &val.*);
         }
     }
@@ -105,5 +111,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCSetup_v1700_IEs {
 
 pub fn validateImpl(v: *const RRCSetup_v1700_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -2,6 +2,7 @@ package ziggen
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/OpenAirCore/Asn1Codec/ast"
 	"github.com/OpenAirCore/Asn1Codec/generator/semantic"
@@ -47,7 +48,7 @@ func (z *zigGen) choiceBranchFor(zi zigFieldInfo) choiceBranch {
 		b.storage = "void"
 		b.isVoid = true
 	case ast.KindRef:
-		if semantic.BuiltinGoType(zi.f.Type.Name) != "" {
+		if semantic.BuiltinGoType(zi.f.Type.Name) != "" || z.refUsesValueStorage(zi.f.Type.Name) {
 			b.storage = zi.baseType
 			b.baseType = zi.baseType
 		} else {
@@ -73,7 +74,6 @@ func (z *zigGen) choiceBranchFor(zi zigFieldInfo) choiceBranch {
 
 func (z *zigGen) emitZigChoice(b *zbuf, a *ast.Assignment, tname string) {
 	infos := z.buildFieldInfos(a.Name, a.Type)
-	z.emitInlineEnumDecls(b, a.Name)
 	rootCount := len(a.Type.Fields)
 	if a.Type.Extensible && a.Type.RootFieldCount > 0 && a.Type.RootFieldCount <= len(a.Type.Fields) {
 		rootCount = a.Type.RootFieldCount
@@ -89,6 +89,7 @@ func (z *zigGen) emitZigChoice(b *zbuf, a *ast.Assignment, tname string) {
 		b.add("")
 	}
 	b.add("pub const %s = union(enum) {", tname)
+	z.emitInlineEnumDecls(b, a.Name, "    ")
 	b.add("    none: void,")
 	for i, zi := range infos {
 		cb := z.choiceBranchFor(zi)
@@ -100,18 +101,6 @@ func (z *zigGen) emitZigChoice(b *zbuf, a *ast.Assignment, tname string) {
 	b.add("")
 	z.emitTypeMethodsUnion(b, tname)
 	b.add("};")
-	b.add("")
-	b.add("fn %sVariantIndex(v: *const %s) ?usize {", tname, tname)
-	b.add("    return switch (v.*) {")
-	b.add("        .none => null,")
-	for i, zi := range infos {
-		b.add("        .%s => %d,", z.choiceVariantName(zi, i), i)
-	}
-	if a.Type.Extensible {
-		b.add("        .unknown_extension => null,")
-	}
-	b.add("    };")
-	b.add("}")
 	b.add("")
 	z.emitChoiceEncode(b, a, tname, infos, rootInfos, extInfos, rootCount)
 	b.add("")
@@ -177,10 +166,8 @@ func (z *zigGen) emitChoiceEncode(b *zbuf, a *ast.Assignment, tname string, info
 		} else {
 			b.add("        .%s => {", variant)
 		}
+		before := len(b.lines)
 		in2 := "            "
-		if !cb.isVoid {
-			b.add("%sruntime.ignore(payload);", in2)
-		}
 		if a.Type.Extensible {
 			b.add("%stry b.encodeBoolean(false);", in2)
 		}
@@ -205,6 +192,9 @@ func (z *zigGen) emitChoiceEncode(b *zbuf, a *ast.Assignment, tname string, info
 		} else {
 			z.emitEncodeValueWithBuf(b, zi.f.Type, "payload", in2, a.Name, "", "b")
 		}
+		if !cb.isVoid && !strings.Contains(strings.Join(b.lines[before:], "\n"), "payload") {
+			b.add("%s_ = payload;", in2)
+		}
 		b.add("%sreturn;", in2)
 		b.add("        },")
 	}
@@ -216,10 +206,8 @@ func (z *zigGen) emitChoiceEncode(b *zbuf, a *ast.Assignment, tname string, info
 		} else {
 			b.add("        .%s => {", variant)
 		}
+		before := len(b.lines)
 		in2 := "            "
-		if !cb.isVoid {
-			b.add("%sruntime.ignore(payload);", in2)
-		}
 		b.add("%stry b.encodeBoolean(true);", in2)
 		b.add("%stry b.encodeNormallySmallLength(%d);", in2, j)
 		b.add("%sb.setPath(\"%s\");", in2, z.ctxPath(a.Name, zi.f.Name))
@@ -240,6 +228,9 @@ func (z *zigGen) emitChoiceEncode(b *zbuf, a *ast.Assignment, tname string, info
 			z.emitFieldValueEncode(b, a.Name, zi, "payload", in2, "child")
 		} else {
 			z.emitEncodeValueWithBuf(b, zi.f.Type, "payload", in2, a.Name, "", "child")
+		}
+		if !cb.isVoid && !strings.Contains(strings.Join(b.lines[before:], "\n"), "payload") {
+			b.add("%s_ = payload;", in2)
 		}
 		b.add("%stry b.encodeOctetString(child.bytes(), 0, -1);", in2)
 		b.add("%sreturn;", in2)
@@ -282,6 +273,23 @@ func (z *zigGen) emitChoiceDecode(b *zbuf, a *ast.Assignment, tname string, info
 		}
 		if cb.isPointer {
 			base := cb.baseType
+			if zi.inlineSynth != "" {
+				if expr, ok := z.decodeValueExpr(zi.f.Type, a.Name, zi.inlineSynth, decoderVar); ok {
+					b.add("%sconst _val = %s;", indent, expr)
+					b.add("%sconst _ptr = try %s.create(%s);", indent, decoderVar, base)
+					b.add("%s_ptr.* = _val;", indent)
+					b.add("%sreturn .{ .%s = _ptr };", indent, variant)
+					return
+				}
+			} else if t := zi.f.Type; t.Kind == ast.KindRef || t.Kind == ast.KindClassRef {
+				if expr, ok := z.decodeValueExpr(t, a.Name, "", decoderVar); ok {
+					b.add("%sconst _val = %s;", indent, expr)
+					b.add("%sconst _ptr = try %s.create(%s);", indent, decoderVar, base)
+					b.add("%s_ptr.* = _val;", indent)
+					b.add("%sreturn .{ .%s = _ptr };", indent, variant)
+					return
+				}
+			}
 			b.add("%svar _val: %s = undefined;", indent, base)
 			if zi.inlineSynth != "" {
 				b.add("%s_val = try internal.decode_%s(%s);", indent, zi.inlineSynth, decoderVar)
@@ -320,6 +328,12 @@ func (z *zigGen) emitChoiceDecode(b *zbuf, a *ast.Assignment, tname string, info
 			return
 		}
 		// Value storage.
+		if zi.tableIESet == "" && !zi.isSeqOf {
+			if expr, ok := z.decodeValueExpr(zi.f.Type, a.Name, "", decoderVar); ok {
+				b.add("%sreturn .{ .%s = %s };", indent, variant, expr)
+				return
+			}
+		}
 		b.add("%svar _val: %s = undefined;", indent, cb.storage)
 		z.emitFieldValueDecodeAssign(b, a.Name, zi, "_val", indent, decoderVar)
 		b.add("%sreturn .{ .%s = _val };", indent, variant)

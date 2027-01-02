@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const EPDCCH_SetConfig_r11_ResourceBlockAssignment_r11_NumberPRB_Pairs_r11 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, };
 
 // EPDCCH_SetConfig_r11_ResourceBlockAssignment_r11 is a SEQUENCE type
 pub const EPDCCH_SetConfig_r11_ResourceBlockAssignment_r11 = struct {
-    number_prb_pairs_r11: EPDCCH_SetConfig_r11_ResourceBlockAssignment_r11_NumberPRB_Pairs_r11 = @as(EPDCCH_SetConfig_r11_ResourceBlockAssignment_r11_NumberPRB_Pairs_r11, .n2),
+    pub const NumberPRB_Pairs_r11Enum = enum(i64) { n2 = 0, n4 = 1, n8 = 2, };
+    number_prb_pairs_r11: EPDCCH_SetConfig_r11_ResourceBlockAssignment_r11.NumberPRB_Pairs_r11Enum = .n2,
     resource_block_assignment_r11: runtime.BitString = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +35,18 @@ pub const EPDCCH_SetConfig_r11_ResourceBlockAssignment_r11 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,5 +76,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EPDCCH_SetConfig_r11_Resour
 
 pub fn validateImpl(v: *const EPDCCH_SetConfig_r11_ResourceBlockAssignment_r11) runtime.Error!void {
     _ = v;
-    return;
 }

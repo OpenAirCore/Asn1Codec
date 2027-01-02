@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SL_Parameters_v1540_Sl_64QAM_Rx_r15 = enum(i64) { supported = 0, };
-pub const SL_Parameters_v1540_Sl_RateMatchingTBSScaling_r15 = enum(i64) { supported = 0, };
-pub const SL_Parameters_v1540_Sl_LowT2min_r15 = enum(i64) { supported = 0, };
-pub const SL_Parameters_v1540_V2x_SensingReportingMode3_r15 = enum(i64) { supported = 0, };
 
 // SL_Parameters_v1540 is a SEQUENCE type
 pub const SL_Parameters_v1540 = struct {
-    sl_64_qam_rx_r15: ?SL_Parameters_v1540_Sl_64QAM_Rx_r15 = null,
-    sl_rate_matching_tbs_scaling_r15: ?SL_Parameters_v1540_Sl_RateMatchingTBSScaling_r15 = null,
-    sl_low_t2min_r15: ?SL_Parameters_v1540_Sl_LowT2min_r15 = null,
-    v2x_sensing_reporting_mode3_r15: ?SL_Parameters_v1540_V2x_SensingReportingMode3_r15 = null,
+    pub const Sl_64QAM_Rx_r15Enum = enum(i64) { supported = 0, };
+    pub const Sl_RateMatchingTBSScaling_r15Enum = enum(i64) { supported = 0, };
+    pub const Sl_LowT2min_r15Enum = enum(i64) { supported = 0, };
+    pub const V2x_SensingReportingMode3_r15Enum = enum(i64) { supported = 0, };
+    sl_64_qam_rx_r15: ?SL_Parameters_v1540.Sl_64QAM_Rx_r15Enum = null,
+    sl_rate_matching_tbs_scaling_r15: ?SL_Parameters_v1540.Sl_RateMatchingTBSScaling_r15Enum = null,
+    sl_low_t2min_r15: ?SL_Parameters_v1540.Sl_LowT2min_r15Enum = null,
+    v2x_sensing_reporting_mode3_r15: ?SL_Parameters_v1540.V2x_SensingReportingMode3_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const SL_Parameters_v1540 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_v1540) runtime.Er
     if (v.sl_64_qam_rx_r15 != null) {
         b.setPath("SL_Parameters_v1540.sl-64QAM-Rx-r15");
         if (v.sl_64_qam_rx_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1213: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1213, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_v1540) runtime.Er
     if (v.sl_rate_matching_tbs_scaling_r15 != null) {
         b.setPath("SL_Parameters_v1540.sl-RateMatchingTBSScaling-r15");
         if (v.sl_rate_matching_tbs_scaling_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1214: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1214, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_v1540) runtime.Er
     if (v.sl_low_t2min_r15 != null) {
         b.setPath("SL_Parameters_v1540.sl-LowT2min-r15");
         if (v.sl_low_t2min_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1215: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1215, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_v1540) runtime.Er
     if (v.v2x_sensing_reporting_mode3_r15 != null) {
         b.setPath("SL_Parameters_v1540.v2x-SensingReportingMode3-r15");
         if (v.v2x_sensing_reporting_mode3_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1216: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1216, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_Parameters_v1540 {
 
 pub fn validateImpl(v: *const SL_Parameters_v1540) runtime.Error!void {
     _ = v;
-    return;
 }

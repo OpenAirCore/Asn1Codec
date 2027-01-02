@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BandCombinationParameters_v1250_Dc_Support_r12_Asynchronous_r12 = enum(i64) { supported = 0, };
-
 // BandCombinationParameters_v1250_Dc_Support_r12 is a SEQUENCE type
 pub const BandCombinationParameters_v1250_Dc_Support_r12 = struct {
-    asynchronous_r12: ?BandCombinationParameters_v1250_Dc_Support_r12_Asynchronous_r12 = null,
+    pub const Asynchronous_r12Enum = enum(i64) { supported = 0, };
+    asynchronous_r12: ?BandCombinationParameters_v1250_Dc_Support_r12.Asynchronous_r12Enum = null,
     supported_cell_grouping_r12: ?root.BandCombinationParameters_v1250_Dc_Support_r12_SupportedCellGrouping_r12 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +36,18 @@ pub const BandCombinationParameters_v1250_Dc_Support_r12 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombinationParameters_v1250
     if (v.asynchronous_r12 != null) {
         b.setPath("BandCombinationParameters_v1250_Dc_Support_r12.asynchronous-r12");
         if (v.asynchronous_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_1904: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1904, 1);
         }
@@ -61,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombinationParameters_v1250
     if (v.supported_cell_grouping_r12 != null) {
         b.setPath("BandCombinationParameters_v1250_Dc_Support_r12.supportedCellGrouping-r12");
         if (v.supported_cell_grouping_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_BandCombinationParameters_v1250_Dc_Support_r12_SupportedCellGrouping_r12(b, &val.*);
         }
     }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombinationParameters_v
 
 pub fn validateImpl(v: *const BandCombinationParameters_v1250_Dc_Support_r12) runtime.Error!void {
     _ = v;
-    return;
 }

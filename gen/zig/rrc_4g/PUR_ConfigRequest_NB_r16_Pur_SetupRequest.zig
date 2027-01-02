@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PUR_ConfigRequest_NB_r16_Pur_SetupRequest_RequestedNumOccasions_r16 = enum(i64) { one = 0, infinite = 1, };
-pub const PUR_ConfigRequest_NB_r16_Pur_SetupRequest_RequestedTBS_r16 = enum(i64) { b328 = 0, b376 = 1, b424 = 2, b472 = 3, b504 = 4, b552 = 5, b584 = 6, b616 = 7, b680 = 8, b744 = 9, b776 = 10, b808 = 11, b872 = 12, b904 = 13, b936 = 14, b968 = 15, b1000 = 16, b1032 = 17, b1096 = 18, b1128 = 19, b1192 = 20, b1224 = 21, b1256 = 22, b1352 = 23, b1384 = 24, b1544 = 25, b1608 = 26, b1736 = 27, b1800 = 28, b2024 = 29, b2280 = 30, b2536 = 31, };
-pub const PUR_ConfigRequest_NB_r16_Pur_SetupRequest_Rrc_ACK_r16 = enum(i64) { true = 0, };
-
 // PUR_ConfigRequest_NB_r16_Pur_SetupRequest is a SEQUENCE type
 pub const PUR_ConfigRequest_NB_r16_Pur_SetupRequest = struct {
-    requested_num_occasions_r16: PUR_ConfigRequest_NB_r16_Pur_SetupRequest_RequestedNumOccasions_r16 = @as(PUR_ConfigRequest_NB_r16_Pur_SetupRequest_RequestedNumOccasions_r16, .one),
+    pub const RequestedNumOccasions_r16Enum = enum(i64) { one = 0, infinite = 1, };
+    pub const RequestedTBS_r16Enum = enum(i64) { b328 = 0, b376 = 1, b424 = 2, b472 = 3, b504 = 4, b552 = 5, b584 = 6, b616 = 7, b680 = 8, b744 = 9, b776 = 10, b808 = 11, b872 = 12, b904 = 13, b936 = 14, b968 = 15, b1000 = 16, b1032 = 17, b1096 = 18, b1128 = 19, b1192 = 20, b1224 = 21, b1256 = 22, b1352 = 23, b1384 = 24, b1544 = 25, b1608 = 26, b1736 = 27, b1800 = 28, b2024 = 29, b2280 = 30, b2536 = 31, };
+    pub const Rrc_ACK_r16Enum = enum(i64) { true = 0, };
+    requested_num_occasions_r16: PUR_ConfigRequest_NB_r16_Pur_SetupRequest.RequestedNumOccasions_r16Enum = .one,
     requested_periodicity_and_offset_r16: root.PUR_PeriodicityAndOffset_NB_r16 = .{ .none = {} },
-    requested_tbs_r16: PUR_ConfigRequest_NB_r16_Pur_SetupRequest_RequestedTBS_r16 = @as(PUR_ConfigRequest_NB_r16_Pur_SetupRequest_RequestedTBS_r16, .b328),
-    rrc_ack_r16: ?PUR_ConfigRequest_NB_r16_Pur_SetupRequest_Rrc_ACK_r16 = null,
+    requested_tbs_r16: PUR_ConfigRequest_NB_r16_Pur_SetupRequest.RequestedTBS_r16Enum = .b328,
+    rrc_ack_r16: ?PUR_ConfigRequest_NB_r16_Pur_SetupRequest.Rrc_ACK_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +40,18 @@ pub const PUR_ConfigRequest_NB_r16_Pur_SetupRequest = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_ConfigRequest_NB_r16_Pur_Se
     if (v.rrc_ack_r16 != null) {
         b.setPath("PUR_ConfigRequest_NB_r16_Pur_SetupRequest.rrc-ACK-r16");
         if (v.rrc_ack_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1952: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1952, 1);
         }
@@ -95,5 +101,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_ConfigRequest_NB_r16_Pu
 
 pub fn validateImpl(v: *const PUR_ConfigRequest_NB_r16_Pur_SetupRequest) runtime.Error!void {
     _ = v;
-    return;
 }

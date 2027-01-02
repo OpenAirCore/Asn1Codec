@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const EllipsoidArc_LatitudeSign = enum(i64) { north = 0, south = 1, };
 
 // EllipsoidArc is a SEQUENCE type
 pub const EllipsoidArc = struct {
-    latitude_sign: EllipsoidArc_LatitudeSign = @as(EllipsoidArc_LatitudeSign, .north),
+    pub const LatitudeSignEnum = enum(i64) { north = 0, south = 1, };
+    latitude_sign: EllipsoidArc.LatitudeSignEnum = .north,
     degrees_latitude: i64 = 0,
     degrees_longitude: i64 = 0,
     inner_radius: i64 = 0,
@@ -43,10 +41,18 @@ pub const EllipsoidArc = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,19 +64,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EllipsoidArc) runtime.Error!voi
     const _enum_int_8: i64 = @intFromEnum(v.latitude_sign);
     try b.encodeEnumerated(_enum_int_8, 2);
     b.setPath("EllipsoidArc.degreesLatitude");
-    try b.encodeConstrainedInt(@as(i64, v.degrees_latitude), 0, 8388607);
+    try b.encodeConstrainedInt(v.degrees_latitude, 0, 8388607);
     b.setPath("EllipsoidArc.degreesLongitude");
-    try b.encodeConstrainedInt(@as(i64, v.degrees_longitude), -8388608, 8388607);
+    try b.encodeConstrainedInt(v.degrees_longitude, -8388608, 8388607);
     b.setPath("EllipsoidArc.innerRadius");
-    try b.encodeConstrainedInt(@as(i64, v.inner_radius), 0, 65535);
+    try b.encodeConstrainedInt(v.inner_radius, 0, 65535);
     b.setPath("EllipsoidArc.uncertaintyRadius");
-    try b.encodeConstrainedInt(@as(i64, v.uncertainty_radius), 0, 127);
+    try b.encodeConstrainedInt(v.uncertainty_radius, 0, 127);
     b.setPath("EllipsoidArc.offsetAngle");
-    try b.encodeConstrainedInt(@as(i64, v.offset_angle), 0, 179);
+    try b.encodeConstrainedInt(v.offset_angle, 0, 179);
     b.setPath("EllipsoidArc.includedAngle");
-    try b.encodeConstrainedInt(@as(i64, v.included_angle), 0, 179);
+    try b.encodeConstrainedInt(v.included_angle, 0, 179);
     b.setPath("EllipsoidArc.confidence");
-    try b.encodeConstrainedInt(@as(i64, v.confidence), 0, 100);
+    try b.encodeConstrainedInt(v.confidence, 0, 100);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EllipsoidArc {
@@ -100,5 +106,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EllipsoidArc {
 
 pub fn validateImpl(v: *const EllipsoidArc) runtime.Error!void {
     _ = v;
-    return;
 }

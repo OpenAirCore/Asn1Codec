@@ -36,36 +36,34 @@ pub const CodebookConfig_CodebookType_Type2_SubType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CodebookConfig_CodebookType_Type2_SubTypeVariantIndex(v: *const CodebookConfig_CodebookType_Type2_SubType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .type_ii => 0,
-        .type_ii_port_selection => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookConfig_CodebookType_Type2_SubType) runtime.Error!void {
     b.setPath("CodebookConfig_CodebookType_Type2_SubType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .type_ii => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType.typeII");
             try internal.encode_CodebookConfig_CodebookType_Type2_SubType_TypeII(b, payload);
             return;
         },
         .type_ii_port_selection => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("CodebookConfig_CodebookType_Type2_SubType.typeII-PortSelection");
             try internal.encode_CodebookConfig_CodebookType_Type2_SubType_TypeII_PortSelection(b, payload);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookConfig_CodebookType
     switch (idx) {
         0 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType.typeII");
-            var _val: root.CodebookConfig_CodebookType_Type2_SubType_TypeII = undefined;
-            _val = try internal.decode_CodebookConfig_CodebookType_Type2_SubType_TypeII(b);
+            const _val = try internal.decode_CodebookConfig_CodebookType_Type2_SubType_TypeII(b);
             const _ptr = try b.create(root.CodebookConfig_CodebookType_Type2_SubType_TypeII);
             _ptr.* = _val;
             return .{ .type_ii = _ptr };
         },
         1 => {
             b.setPath("CodebookConfig_CodebookType_Type2_SubType.typeII-PortSelection");
-            var _val: root.CodebookConfig_CodebookType_Type2_SubType_TypeII_PortSelection = undefined;
-            _val = try internal.decode_CodebookConfig_CodebookType_Type2_SubType_TypeII_PortSelection(b);
+            const _val = try internal.decode_CodebookConfig_CodebookType_Type2_SubType_TypeII_PortSelection(b);
             const _ptr = try b.create(root.CodebookConfig_CodebookType_Type2_SubType_TypeII_PortSelection);
             _ptr.* = _val;
             return .{ .type_ii_port_selection = _ptr };

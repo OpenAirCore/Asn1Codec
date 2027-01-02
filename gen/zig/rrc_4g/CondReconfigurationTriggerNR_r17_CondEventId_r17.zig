@@ -41,22 +41,22 @@ pub const CondReconfigurationTriggerNR_r17_CondEventId_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CondReconfigurationTriggerNR_r17_CondEventId_r17VariantIndex(v: *const CondReconfigurationTriggerNR_r17_CondEventId_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cond_event_b1_nr_r17 => 0,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigurationTriggerNR_r17_CondEventId_r17) runtime.Error!void {
     b.setPath("CondReconfigurationTriggerNR_r17_CondEventId_r17");
@@ -69,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigurationTriggerNR_r1
             return;
         },
         .cond_event_b1_nr_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 1);
             b.setPath("CondReconfigurationTriggerNR_r17_CondEventId_r17.condEventB1-NR-r17");
@@ -93,8 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondReconfigurationTriggerN
     switch (idx) {
         0 => {
             b.setPath("CondReconfigurationTriggerNR_r17_CondEventId_r17.condEventB1-NR-r17");
-            var _val: root.CondReconfigurationTriggerNR_r17_CondEventId_r17_CondEventB1_NR_r17 = undefined;
-            _val = try internal.decode_CondReconfigurationTriggerNR_r17_CondEventId_r17_CondEventB1_NR_r17(b);
+            const _val = try internal.decode_CondReconfigurationTriggerNR_r17_CondEventId_r17_CondEventB1_NR_r17(b);
             const _ptr = try b.create(root.CondReconfigurationTriggerNR_r17_CondEventId_r17_CondEventB1_NR_r17);
             _ptr.* = _val;
             return .{ .cond_event_b1_nr_r17 = _ptr };

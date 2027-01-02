@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_NumRepetitions_SC_MCCH_r14 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, r512 = 9, r1024 = 10, r2048 = 11, };
-pub const NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_StartSF_SC_MCCH_r14 = enum(i64) { v1dot5 = 0, v2 = 1, v4 = 2, v8 = 3, v16 = 4, v32 = 5, v48 = 6, v64 = 7, };
-pub const NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_Offset_SC_MCCH_r14 = enum(i64) { zero = 0, one_eighth = 1, one_quarter = 2, three_eighth = 3, one_half = 4, five_eighth = 5, three_quarter = 6, seven_eighth = 7, };
 
 // NPDCCH_SC_MCCH_Config_NB_r14 is a SEQUENCE type
 pub const NPDCCH_SC_MCCH_Config_NB_r14 = struct {
-    npdcch_num_repetitions_sc_mcch_r14: NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_NumRepetitions_SC_MCCH_r14 = @as(NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_NumRepetitions_SC_MCCH_r14, .r1),
-    npdcch_start_sf_sc_mcch_r14: NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_StartSF_SC_MCCH_r14 = @as(NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_StartSF_SC_MCCH_r14, .v1dot5),
-    npdcch_offset_sc_mcch_r14: NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_Offset_SC_MCCH_r14 = @as(NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_Offset_SC_MCCH_r14, .zero),
+    pub const Npdcch_NumRepetitions_SC_MCCH_r14Enum = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, r512 = 9, r1024 = 10, r2048 = 11, };
+    pub const Npdcch_StartSF_SC_MCCH_r14Enum = enum(i64) { v1dot5 = 0, v2 = 1, v4 = 2, v8 = 3, v16 = 4, v32 = 5, v48 = 6, v64 = 7, };
+    pub const Npdcch_Offset_SC_MCCH_r14Enum = enum(i64) { zero = 0, one_eighth = 1, one_quarter = 2, three_eighth = 3, one_half = 4, five_eighth = 5, three_quarter = 6, seven_eighth = 7, };
+    npdcch_num_repetitions_sc_mcch_r14: NPDCCH_SC_MCCH_Config_NB_r14.Npdcch_NumRepetitions_SC_MCCH_r14Enum = .r1,
+    npdcch_start_sf_sc_mcch_r14: NPDCCH_SC_MCCH_Config_NB_r14.Npdcch_StartSF_SC_MCCH_r14Enum = .v1dot5,
+    npdcch_offset_sc_mcch_r14: NPDCCH_SC_MCCH_Config_NB_r14.Npdcch_Offset_SC_MCCH_r14Enum = .zero,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const NPDCCH_SC_MCCH_Config_NB_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -79,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPDCCH_SC_MCCH_Config_NB_r1
 
 pub fn validateImpl(v: *const NPDCCH_SC_MCCH_Config_NB_r14) runtime.Error!void {
     _ = v;
-    return;
 }

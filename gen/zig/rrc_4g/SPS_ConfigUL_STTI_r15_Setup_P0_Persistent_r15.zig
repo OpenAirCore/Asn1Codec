@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15 is a SEQUENCE type
 pub const SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15 = struct {
@@ -35,10 +34,18 @@ pub const SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,9 +54,9 @@ pub const SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15) runtime.Error!void {
     b.setPath("SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15");
     b.setPath("SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15.p0-NominalSPUSCH-Persistent-r15");
-    try b.encodeConstrainedInt(@as(i64, v.p0_nominal_spusch_persistent_r15), -126, 24);
+    try b.encodeConstrainedInt(v.p0_nominal_spusch_persistent_r15, -126, 24);
     b.setPath("SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15.p0-UE-SPUSCH-Persistent-r15");
-    try b.encodeConstrainedInt(@as(i64, v.p0_ue_spusch_persistent_r15), -8, 7);
+    try b.encodeConstrainedInt(v.p0_ue_spusch_persistent_r15, -8, 7);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15 {
@@ -67,5 +74,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigUL_STTI_r15_Setup
 
 pub fn validateImpl(v: *const SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15) runtime.Error!void {
     _ = v;
-    return;
 }

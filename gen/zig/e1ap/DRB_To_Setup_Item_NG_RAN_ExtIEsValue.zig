@@ -10,10 +10,10 @@ pub const DRB_To_Setup_Item_NG_RAN_ExtIEsValue = union(enum) {
     none: void,
     qo_s_flow_level_qo_s_parameters: *root.QoSFlowLevelQoSParameters,
     daps_request_info: *root.DAPSRequestInfo,
-    ignore_mapping_rule_indication: *root.IgnoreMappingRuleIndication,
-    qo_s_flows_drb_remapping: *root.QoS_Flows_DRB_Remapping,
-    sd_tindicator_setup: *root.SDTindicatorSetup,
-    special_triggering_purpose: *root.SpecialTriggeringPurpose,
+    ignore_mapping_rule_indication: root.IgnoreMappingRuleIndication,
+    qo_s_flows_drb_remapping: root.QoS_Flows_DRB_Remapping,
+    sd_tindicator_setup: root.SDTindicatorSetup,
+    special_triggering_purpose: root.SpecialTriggeringPurpose,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +40,18 @@ pub const DRB_To_Setup_Item_NG_RAN_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,16 +78,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_To_Setup_Item_NG_RAN_ExtIEs
             try internal.encode_DAPSRequestInfo(b, payload);
         },
         .ignore_mapping_rule_indication => |payload| {
-            try internal.encode_IgnoreMappingRuleIndication(b, payload);
+            try internal.encode_IgnoreMappingRuleIndication(b, &payload);
         },
         .qo_s_flows_drb_remapping => |payload| {
-            try internal.encode_QoS_Flows_DRB_Remapping(b, payload);
+            try internal.encode_QoS_Flows_DRB_Remapping(b, &payload);
         },
         .sd_tindicator_setup => |payload| {
-            try internal.encode_SDTindicatorSetup(b, payload);
+            try internal.encode_SDTindicatorSetup(b, &payload);
         },
         .special_triggering_purpose => |payload| {
-            try internal.encode_SpecialTriggeringPurpose(b, payload);
+            try internal.encode_SpecialTriggeringPurpose(b, &payload);
         },
     }
 }
@@ -91,52 +99,26 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Setup_Item_NG_RAN_Ex
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QoSFlowLevelQoSParameters = undefined;
-            val_tmp = try internal.decode_QoSFlowLevelQoSParameters(b);
             const ptr = try b.create(root.QoSFlowLevelQoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_QoSFlowLevelQoSParameters(b);
             return .{ .qo_s_flow_level_qo_s_parameters = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DAPSRequestInfo = undefined;
-            val_tmp = try internal.decode_DAPSRequestInfo(b);
             const ptr = try b.create(root.DAPSRequestInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DAPSRequestInfo(b);
             return .{ .daps_request_info = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IgnoreMappingRuleIndication = undefined;
-            val_tmp = try internal.decode_IgnoreMappingRuleIndication(b);
-            const ptr = try b.create(root.IgnoreMappingRuleIndication);
-            ptr.* = val_tmp;
-            return .{ .ignore_mapping_rule_indication = ptr };
+            return .{ .ignore_mapping_rule_indication = try internal.decode_IgnoreMappingRuleIndication(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.QoS_Flows_DRB_Remapping = undefined;
-            val_tmp = try internal.decode_QoS_Flows_DRB_Remapping(b);
-            const ptr = try b.create(root.QoS_Flows_DRB_Remapping);
-            ptr.* = val_tmp;
-            return .{ .qo_s_flows_drb_remapping = ptr };
+            return .{ .qo_s_flows_drb_remapping = try internal.decode_QoS_Flows_DRB_Remapping(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SDTindicatorSetup = undefined;
-            val_tmp = try internal.decode_SDTindicatorSetup(b);
-            const ptr = try b.create(root.SDTindicatorSetup);
-            ptr.* = val_tmp;
-            return .{ .sd_tindicator_setup = ptr };
+            return .{ .sd_tindicator_setup = try internal.decode_SDTindicatorSetup(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SpecialTriggeringPurpose = undefined;
-            val_tmp = try internal.decode_SpecialTriggeringPurpose(b);
-            const ptr = try b.create(root.SpecialTriggeringPurpose);
-            ptr.* = val_tmp;
-            return .{ .special_triggering_purpose = ptr };
+            return .{ .special_triggering_purpose = try internal.decode_SpecialTriggeringPurpose(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

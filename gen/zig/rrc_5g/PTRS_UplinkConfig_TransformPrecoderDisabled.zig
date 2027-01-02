@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const PTRS_UplinkConfig_TransformPrecoderDisabled_MaxNrofPorts = enum(i64) { n1 = 0, n2 = 1, };
-pub const PTRS_UplinkConfig_TransformPrecoderDisabled_ResourceElementOffset = enum(i64) { offset01 = 0, offset10 = 1, offset11 = 2, };
-pub const PTRS_UplinkConfig_TransformPrecoderDisabled_Ptrs_Power = enum(i64) { p00 = 0, p01 = 1, p10 = 2, p11 = 3, };
 
 // PTRS_UplinkConfig_TransformPrecoderDisabled is a SEQUENCE type
 pub const PTRS_UplinkConfig_TransformPrecoderDisabled = struct {
+    pub const MaxNrofPortsEnum = enum(i64) { n1 = 0, n2 = 1, };
+    pub const ResourceElementOffsetEnum = enum(i64) { offset01 = 0, offset10 = 1, offset11 = 2, };
+    pub const Ptrs_PowerEnum = enum(i64) { p00 = 0, p01 = 1, p10 = 2, p11 = 3, };
     frequency_density: ?[]i64 = null,
     time_density: ?[]i64 = null,
-    max_nrof_ports: PTRS_UplinkConfig_TransformPrecoderDisabled_MaxNrofPorts = @as(PTRS_UplinkConfig_TransformPrecoderDisabled_MaxNrofPorts, .n1),
-    resource_element_offset: ?PTRS_UplinkConfig_TransformPrecoderDisabled_ResourceElementOffset = null,
-    ptrs_power: PTRS_UplinkConfig_TransformPrecoderDisabled_Ptrs_Power = @as(PTRS_UplinkConfig_TransformPrecoderDisabled_Ptrs_Power, .p00),
+    max_nrof_ports: PTRS_UplinkConfig_TransformPrecoderDisabled.MaxNrofPortsEnum = .n1,
+    resource_element_offset: ?PTRS_UplinkConfig_TransformPrecoderDisabled.ResourceElementOffsetEnum = null,
+    ptrs_power: PTRS_UplinkConfig_TransformPrecoderDisabled.Ptrs_PowerEnum = .p00,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const PTRS_UplinkConfig_TransformPrecoderDisabled = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,10 +65,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PTRS_UplinkConfig_TransformPrec
     if (v.frequency_density != null) {
         b.setPath("PTRS_UplinkConfig_TransformPrecoderDisabled.frequencyDensity");
         if (v.frequency_density) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 2, 2, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 1, 276);
+                    try enc.encodeConstrainedInt(item_val.*, 1, 276);
                 }
             }.item);
         }
@@ -70,10 +75,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PTRS_UplinkConfig_TransformPrec
     if (v.time_density != null) {
         b.setPath("PTRS_UplinkConfig_TransformPrecoderDisabled.timeDensity");
         if (v.time_density) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 3, 3, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 29);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 29);
                 }
             }.item);
         }
@@ -84,7 +88,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PTRS_UplinkConfig_TransformPrec
     if (v.resource_element_offset != null) {
         b.setPath("PTRS_UplinkConfig_TransformPrecoderDisabled.resourceElementOffset");
         if (v.resource_element_offset) |*val| {
-            runtime.ignore(val);
             const _enum_int_2013: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2013, 3);
         }
@@ -104,9 +107,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PTRS_UplinkConfig_Transform
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PTRS_UplinkConfig_TransformPrecoderDisabled.frequencyDensity");
-        v.frequency_density =  try runtime.decodeList(b, i64, 2, 2, false, struct {
+        v.frequency_density = try runtime.decodeList(b, i64, 2, 2, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(1, 276);
+                return dec.decodeConstrainedInt(1, 276);
             }
         }.item);
     } else {
@@ -114,9 +117,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PTRS_UplinkConfig_Transform
     }
     if (_p_1) {
         b.setPath("PTRS_UplinkConfig_TransformPrecoderDisabled.timeDensity");
-        v.time_density =  try runtime.decodeList(b, i64, 3, 3, false, struct {
+        v.time_density = try runtime.decodeList(b, i64, 3, 3, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 29);
+                return dec.decodeConstrainedInt(0, 29);
             }
         }.item);
     } else {
@@ -138,5 +141,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PTRS_UplinkConfig_Transform
 
 pub fn validateImpl(v: *const PTRS_UplinkConfig_TransformPrecoderDisabled) runtime.Error!void {
     _ = v;
-    return;
 }

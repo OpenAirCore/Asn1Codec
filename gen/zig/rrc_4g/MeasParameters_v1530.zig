@@ -3,23 +3,21 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MeasParameters_v1530_Qoe_MeasReport_r15 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1530_Qoe_MTSI_MeasReport_r15 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1530_Ca_IdleModeMeasurements_r15 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1530_Ca_IdleModeValidityArea_r15 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1530_HeightMeas_r15 = enum(i64) { supported = 0, };
-pub const MeasParameters_v1530_MultipleCellsMeasExtension_r15 = enum(i64) { supported = 0, };
 
 // MeasParameters_v1530 is a SEQUENCE type
 pub const MeasParameters_v1530 = struct {
-    qoe_meas_report_r15: ?MeasParameters_v1530_Qoe_MeasReport_r15 = null,
-    qoe_mtsi_meas_report_r15: ?MeasParameters_v1530_Qoe_MTSI_MeasReport_r15 = null,
-    ca_idle_mode_measurements_r15: ?MeasParameters_v1530_Ca_IdleModeMeasurements_r15 = null,
-    ca_idle_mode_validity_area_r15: ?MeasParameters_v1530_Ca_IdleModeValidityArea_r15 = null,
-    height_meas_r15: ?MeasParameters_v1530_HeightMeas_r15 = null,
-    multiple_cells_meas_extension_r15: ?MeasParameters_v1530_MultipleCellsMeasExtension_r15 = null,
+    pub const Qoe_MeasReport_r15Enum = enum(i64) { supported = 0, };
+    pub const Qoe_MTSI_MeasReport_r15Enum = enum(i64) { supported = 0, };
+    pub const Ca_IdleModeMeasurements_r15Enum = enum(i64) { supported = 0, };
+    pub const Ca_IdleModeValidityArea_r15Enum = enum(i64) { supported = 0, };
+    pub const HeightMeas_r15Enum = enum(i64) { supported = 0, };
+    pub const MultipleCellsMeasExtension_r15Enum = enum(i64) { supported = 0, };
+    qoe_meas_report_r15: ?MeasParameters_v1530.Qoe_MeasReport_r15Enum = null,
+    qoe_mtsi_meas_report_r15: ?MeasParameters_v1530.Qoe_MTSI_MeasReport_r15Enum = null,
+    ca_idle_mode_measurements_r15: ?MeasParameters_v1530.Ca_IdleModeMeasurements_r15Enum = null,
+    ca_idle_mode_validity_area_r15: ?MeasParameters_v1530.Ca_IdleModeValidityArea_r15Enum = null,
+    height_meas_r15: ?MeasParameters_v1530.HeightMeas_r15Enum = null,
+    multiple_cells_meas_extension_r15: ?MeasParameters_v1530.MultipleCellsMeasExtension_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -46,10 +44,18 @@ pub const MeasParameters_v1530 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1530) runtime.E
     if (v.qoe_meas_report_r15 != null) {
         b.setPath("MeasParameters_v1530.qoe-MeasReport-r15");
         if (v.qoe_meas_report_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_939: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_939, 1);
         }
@@ -74,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1530) runtime.E
     if (v.qoe_mtsi_meas_report_r15 != null) {
         b.setPath("MeasParameters_v1530.qoe-MTSI-MeasReport-r15");
         if (v.qoe_mtsi_meas_report_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_940: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_940, 1);
         }
@@ -82,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1530) runtime.E
     if (v.ca_idle_mode_measurements_r15 != null) {
         b.setPath("MeasParameters_v1530.ca-IdleModeMeasurements-r15");
         if (v.ca_idle_mode_measurements_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_941: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_941, 1);
         }
@@ -90,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1530) runtime.E
     if (v.ca_idle_mode_validity_area_r15 != null) {
         b.setPath("MeasParameters_v1530.ca-IdleModeValidityArea-r15");
         if (v.ca_idle_mode_validity_area_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_942: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_942, 1);
         }
@@ -98,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1530) runtime.E
     if (v.height_meas_r15 != null) {
         b.setPath("MeasParameters_v1530.heightMeas-r15");
         if (v.height_meas_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_943: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_943, 1);
         }
@@ -106,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1530) runtime.E
     if (v.multiple_cells_meas_extension_r15 != null) {
         b.setPath("MeasParameters_v1530.multipleCellsMeasExtension-r15");
         if (v.multiple_cells_meas_extension_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_944: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_944, 1);
         }
@@ -166,5 +166,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasParameters_v1530 {
 
 pub fn validateImpl(v: *const MeasParameters_v1530) runtime.Error!void {
     _ = v;
-    return;
 }

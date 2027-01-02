@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CSG_ProximityIndicationParameters_r9_IntraFreqProximityIndication_r9 = enum(i64) { supported = 0, };
-pub const CSG_ProximityIndicationParameters_r9_InterFreqProximityIndication_r9 = enum(i64) { supported = 0, };
-pub const CSG_ProximityIndicationParameters_r9_Utran_ProximityIndication_r9 = enum(i64) { supported = 0, };
 
 // CSG_ProximityIndicationParameters_r9 is a SEQUENCE type
 pub const CSG_ProximityIndicationParameters_r9 = struct {
-    intra_freq_proximity_indication_r9: ?CSG_ProximityIndicationParameters_r9_IntraFreqProximityIndication_r9 = null,
-    inter_freq_proximity_indication_r9: ?CSG_ProximityIndicationParameters_r9_InterFreqProximityIndication_r9 = null,
-    utran_proximity_indication_r9: ?CSG_ProximityIndicationParameters_r9_Utran_ProximityIndication_r9 = null,
+    pub const IntraFreqProximityIndication_r9Enum = enum(i64) { supported = 0, };
+    pub const InterFreqProximityIndication_r9Enum = enum(i64) { supported = 0, };
+    pub const Utran_ProximityIndication_r9Enum = enum(i64) { supported = 0, };
+    intra_freq_proximity_indication_r9: ?CSG_ProximityIndicationParameters_r9.IntraFreqProximityIndication_r9Enum = null,
+    inter_freq_proximity_indication_r9: ?CSG_ProximityIndicationParameters_r9.InterFreqProximityIndication_r9Enum = null,
+    utran_proximity_indication_r9: ?CSG_ProximityIndicationParameters_r9.Utran_ProximityIndication_r9Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const CSG_ProximityIndicationParameters_r9 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSG_ProximityIndicationParamete
     if (v.intra_freq_proximity_indication_r9 != null) {
         b.setPath("CSG_ProximityIndicationParameters_r9.intraFreqProximityIndication-r9");
         if (v.intra_freq_proximity_indication_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_1031: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1031, 1);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSG_ProximityIndicationParamete
     if (v.inter_freq_proximity_indication_r9 != null) {
         b.setPath("CSG_ProximityIndicationParameters_r9.interFreqProximityIndication-r9");
         if (v.inter_freq_proximity_indication_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_1032: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1032, 1);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSG_ProximityIndicationParamete
     if (v.utran_proximity_indication_r9 != null) {
         b.setPath("CSG_ProximityIndicationParameters_r9.utran-ProximityIndication-r9");
         if (v.utran_proximity_indication_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_1033: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1033, 1);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSG_ProximityIndicationPara
 
 pub fn validateImpl(v: *const CSG_ProximityIndicationParameters_r9) runtime.Error!void {
     _ = v;
-    return;
 }

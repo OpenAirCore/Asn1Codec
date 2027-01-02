@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // M6report_Interval is an ENUMERATED type
 pub const M6report_Interval = enum(i64) {
@@ -46,23 +44,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!M6report_Interval {
         const _raw = std.math.add(i64, 13, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 12);
-    return switch (_raw) {
-        0 => .ms120,
-        1 => .ms240,
-        2 => .ms640,
-        3 => .ms1024,
-        4 => .ms2048,
-        5 => .ms5120,
-        6 => .ms10240,
-        7 => .ms20480,
-        8 => .ms40960,
-        9 => .min1,
-        10 => .min6,
-        11 => .min12,
-        12 => .min30,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 12));
 }
 
 pub fn validateImpl(v: *const M6report_Interval) runtime.Error!void { _ = v; }

@@ -37,10 +37,18 @@ pub const XnUAddressInfoperPDUSession_Item_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const XnUAddressInfoperPDUSession_Item_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressInfoperPDUSession_Item_ExtIEs) runtime.Error!void {
     b.setPath("XnUAddressInfoperPDUSession_Item_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressInfoperPDUSession_Ite
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SecondarydataForwardingInfoFromTarget_List(child, payload);
+            try internal.encode_SecondarydataForwardingInfoFromTarget_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressInfoperPDUSession_Ite
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DRB_List(child, payload);
+            try internal.encode_DRB_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -94,7 +102,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressInfoperPDUSession
     var v: XnUAddressInfoperPDUSession_Item_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_SecondarydataForwardingInfoFromTarget_List => {
             b.setPath("XnUAddressInfoperPDUSession_Item_ExtIEs.extension.SecondarydataForwardingInfoFromTarget_List");
@@ -102,11 +110,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressInfoperPDUSession
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SecondarydataForwardingInfoFromTarget_List = undefined;
-            val_tmp = try internal.decode_SecondarydataForwardingInfoFromTarget_List(child);
-            const ptr = try b.create(root.SecondarydataForwardingInfoFromTarget_List);
-            ptr.* = val_tmp;
-            v.extension = .{ .secondarydata_forwarding_info_from_target_list = ptr };
+            v.extension = .{ .secondarydata_forwarding_info_from_target_list = try internal.decode_SecondarydataForwardingInfoFromTarget_List(child) };
         },
         root.ProtocolIEID_id_DRB_IDs_takenintouse => {
             b.setPath("XnUAddressInfoperPDUSession_Item_ExtIEs.extension.DRB_List");
@@ -114,11 +118,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressInfoperPDUSession
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DRB_List = undefined;
-            val_tmp = try internal.decode_DRB_List(child);
-            const ptr = try b.create(root.DRB_List);
-            ptr.* = val_tmp;
-            v.extension = .{ .drb_list = ptr };
+            v.extension = .{ .drb_list = try internal.decode_DRB_List(child) };
         },
         root.ProtocolIEID_id_dataForwardingInfoFromTargetE_UTRANnode => {
             b.setPath("XnUAddressInfoperPDUSession_Item_ExtIEs.extension.DataForwardingInfoFromTargetE_UTRANnode");
@@ -126,10 +126,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressInfoperPDUSession
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DataForwardingInfoFromTargetE_UTRANnode = undefined;
-            val_tmp = try internal.decode_DataForwardingInfoFromTargetE_UTRANnode(child);
             const ptr = try b.create(root.DataForwardingInfoFromTargetE_UTRANnode);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DataForwardingInfoFromTargetE_UTRANnode(child);
             v.extension = .{ .data_forwarding_info_from_target_e_utra_nnode = ptr };
         },
         else => {
@@ -144,7 +142,7 @@ pub fn validateImpl(v: *const XnUAddressInfoperPDUSession_Item_ExtIEs) runtime.E
         root.ProtocolIEID_id_SecondarydataForwardingInfoFromTarget_List => {
             switch (v.extension) {
                 .secondarydata_forwarding_info_from_target_list => |payload| {
-                    internal.validate_SecondarydataForwardingInfoFromTarget_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_SecondarydataForwardingInfoFromTarget_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -154,7 +152,7 @@ pub fn validateImpl(v: *const XnUAddressInfoperPDUSession_Item_ExtIEs) runtime.E
         root.ProtocolIEID_id_DRB_IDs_takenintouse => {
             switch (v.extension) {
                 .drb_list => |payload| {
-                    internal.validate_DRB_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_DRB_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

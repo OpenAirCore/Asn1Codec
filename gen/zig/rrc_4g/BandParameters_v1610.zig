@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BandParameters_v1610_AddSRS_FrequencyHopping_r16 = enum(i64) { supported = 0, };
-
 // BandParameters_v1610 is a SEQUENCE type
 pub const BandParameters_v1610 = struct {
+    pub const AddSRS_FrequencyHopping_r16Enum = enum(i64) { supported = 0, };
     intra_freq_daps_r16: ?root.BandParameters_v1610_IntraFreqDAPS_r16 = null,
-    add_srs_frequency_hopping_r16: ?BandParameters_v1610_AddSRS_FrequencyHopping_r16 = null,
+    add_srs_frequency_hopping_r16: ?BandParameters_v1610.AddSRS_FrequencyHopping_r16Enum = null,
     add_srs_antenna_switching_r16: ?root.BandParameters_v1610_AddSRS_AntennaSwitching_r16 = null,
     srs_capability_per_band_pair_list_v1610: ?[]root.SRS_CapabilityPerBandPair_v1610 = null,
 
@@ -39,10 +38,18 @@ pub const BandParameters_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,14 +64,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1610) runtime.E
     if (v.intra_freq_daps_r16 != null) {
         b.setPath("BandParameters_v1610.intraFreqDAPS-r16");
         if (v.intra_freq_daps_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_BandParameters_v1610_IntraFreqDAPS_r16(b, &val.*);
         }
     }
     if (v.add_srs_frequency_hopping_r16 != null) {
         b.setPath("BandParameters_v1610.addSRS-FrequencyHopping-r16");
         if (v.add_srs_frequency_hopping_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_891: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_891, 1);
         }
@@ -72,14 +77,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1610) runtime.E
     if (v.add_srs_antenna_switching_r16 != null) {
         b.setPath("BandParameters_v1610.addSRS-AntennaSwitching-r16");
         if (v.add_srs_antenna_switching_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_BandParameters_v1610_AddSRS_AntennaSwitching_r16(b, &val.*);
         }
     }
     if (v.srs_capability_per_band_pair_list_v1610 != null) {
         b.setPath("BandParameters_v1610.srs-CapabilityPerBandPairList-v1610");
         if (v.srs_capability_per_band_pair_list_v1610) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SRS_CapabilityPerBandPair_v1610, val.*, 1, 64, false, internal.encode_SRS_CapabilityPerBandPair_v1610);
         }
     }
@@ -124,5 +127,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParameters_v1610 {
 
 pub fn validateImpl(v: *const BandParameters_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

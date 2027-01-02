@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const LAA_Parameters_v1530_Aul_r15 = enum(i64) { supported = 0, };
-pub const LAA_Parameters_v1530_Laa_PUSCH_Mode1_r15 = enum(i64) { supported = 0, };
-pub const LAA_Parameters_v1530_Laa_PUSCH_Mode2_r15 = enum(i64) { supported = 0, };
-pub const LAA_Parameters_v1530_Laa_PUSCH_Mode3_r15 = enum(i64) { supported = 0, };
 
 // LAA_Parameters_v1530 is a SEQUENCE type
 pub const LAA_Parameters_v1530 = struct {
-    aul_r15: ?LAA_Parameters_v1530_Aul_r15 = null,
-    laa_pusch_mode1_r15: ?LAA_Parameters_v1530_Laa_PUSCH_Mode1_r15 = null,
-    laa_pusch_mode2_r15: ?LAA_Parameters_v1530_Laa_PUSCH_Mode2_r15 = null,
-    laa_pusch_mode3_r15: ?LAA_Parameters_v1530_Laa_PUSCH_Mode3_r15 = null,
+    pub const Aul_r15Enum = enum(i64) { supported = 0, };
+    pub const Laa_PUSCH_Mode1_r15Enum = enum(i64) { supported = 0, };
+    pub const Laa_PUSCH_Mode2_r15Enum = enum(i64) { supported = 0, };
+    pub const Laa_PUSCH_Mode3_r15Enum = enum(i64) { supported = 0, };
+    aul_r15: ?LAA_Parameters_v1530.Aul_r15Enum = null,
+    laa_pusch_mode1_r15: ?LAA_Parameters_v1530.Laa_PUSCH_Mode1_r15Enum = null,
+    laa_pusch_mode2_r15: ?LAA_Parameters_v1530.Laa_PUSCH_Mode2_r15Enum = null,
+    laa_pusch_mode3_r15: ?LAA_Parameters_v1530.Laa_PUSCH_Mode3_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const LAA_Parameters_v1530 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_v1530) runtime.E
     if (v.aul_r15 != null) {
         b.setPath("LAA_Parameters_v1530.aul-r15");
         if (v.aul_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1175: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1175, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_v1530) runtime.E
     if (v.laa_pusch_mode1_r15 != null) {
         b.setPath("LAA_Parameters_v1530.laa-PUSCH-Mode1-r15");
         if (v.laa_pusch_mode1_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1176: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1176, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_v1530) runtime.E
     if (v.laa_pusch_mode2_r15 != null) {
         b.setPath("LAA_Parameters_v1530.laa-PUSCH-Mode2-r15");
         if (v.laa_pusch_mode2_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1177: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1177, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_v1530) runtime.E
     if (v.laa_pusch_mode3_r15 != null) {
         b.setPath("LAA_Parameters_v1530.laa-PUSCH-Mode3-r15");
         if (v.laa_pusch_mode3_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1178: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1178, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LAA_Parameters_v1530 {
 
 pub fn validateImpl(v: *const LAA_Parameters_v1530) runtime.Error!void {
     _ = v;
-    return;
 }

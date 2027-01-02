@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19_TimeInterleavingKhz15_r19 = enum(i64) { supported = 0, };
-pub const MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19_TimeInterleavingKhz7dot5_r19 = enum(i64) { supported = 0, };
-pub const MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19_TimeInterleavingKhz2dot5_r19 = enum(i64) { supported = 0, };
-pub const MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19_TimeInterleavingKhz1dot25_r19 = enum(i64) { supported = 0, };
 
 // MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19 is a SEQUENCE type
 pub const MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19 = struct {
-    time_interleaving_khz15_r19: ?MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19_TimeInterleavingKhz15_r19 = null,
-    time_interleaving_khz7dot5_r19: ?MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19_TimeInterleavingKhz7dot5_r19 = null,
-    time_interleaving_khz2dot5_r19: ?MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19_TimeInterleavingKhz2dot5_r19 = null,
-    time_interleaving_khz1dot25_r19: ?MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19_TimeInterleavingKhz1dot25_r19 = null,
+    pub const TimeInterleavingKhz15_r19Enum = enum(i64) { supported = 0, };
+    pub const TimeInterleavingKhz7dot5_r19Enum = enum(i64) { supported = 0, };
+    pub const TimeInterleavingKhz2dot5_r19Enum = enum(i64) { supported = 0, };
+    pub const TimeInterleavingKhz1dot25_r19Enum = enum(i64) { supported = 0, };
+    time_interleaving_khz15_r19: ?MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19.TimeInterleavingKhz15_r19Enum = null,
+    time_interleaving_khz7dot5_r19: ?MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19.TimeInterleavingKhz7dot5_r19Enum = null,
+    time_interleaving_khz2dot5_r19: ?MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19.TimeInterleavingKhz2dot5_r19Enum = null,
+    time_interleaving_khz1dot25_r19: ?MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19.TimeInterleavingKhz1dot25_r19Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_SupportedBandInfo_v1900_Ti
     if (v.time_interleaving_khz15_r19 != null) {
         b.setPath("MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19.timeInterleavingKhz15-r19");
         if (v.time_interleaving_khz15_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_1917: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1917, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_SupportedBandInfo_v1900_Ti
     if (v.time_interleaving_khz7dot5_r19 != null) {
         b.setPath("MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19.timeInterleavingKhz7dot5-r19");
         if (v.time_interleaving_khz7dot5_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_1918: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1918, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_SupportedBandInfo_v1900_Ti
     if (v.time_interleaving_khz2dot5_r19 != null) {
         b.setPath("MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19.timeInterleavingKhz2dot5-r19");
         if (v.time_interleaving_khz2dot5_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_1919: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1919, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_SupportedBandInfo_v1900_Ti
     if (v.time_interleaving_khz1dot25_r19 != null) {
         b.setPath("MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19.timeInterleavingKhz1dot25-r19");
         if (v.time_interleaving_khz1dot25_r19) |*val| {
-            runtime.ignore(val);
             const _enum_int_1920: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1920, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_SupportedBandInfo_v190
 
 pub fn validateImpl(v: *const MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19) runtime.Error!void {
     _ = v;
-    return;
 }

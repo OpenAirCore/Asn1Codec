@@ -36,10 +36,18 @@ pub const SL_DiscConfig_r12_DiscTxInterFreqInfo_r13_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,21 +61,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscConfig_r12_DiscTxInterFr
     if (v.disc_tx_carrier_freq_r13 != null) {
         b.setPath("SL_DiscConfig_r12_DiscTxInterFreqInfo_r13_Setup.discTxCarrierFreq-r13");
         if (v.disc_tx_carrier_freq_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_ARFCN_ValueEUTRA_r9(b, &val.*);
         }
     }
     if (v.disc_tx_ref_carrier_dedicated_r13 != null) {
         b.setPath("SL_DiscConfig_r12_DiscTxInterFreqInfo_r13_Setup.discTxRefCarrierDedicated-r13");
         if (v.disc_tx_ref_carrier_dedicated_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_DiscTxRefCarrierDedicated_r13(b, &val.*);
         }
     }
     if (v.disc_tx_info_inter_freq_list_add_r13 != null) {
         b.setPath("SL_DiscConfig_r12_DiscTxInterFreqInfo_r13_Setup.discTxInfoInterFreqListAdd-r13");
         if (v.disc_tx_info_inter_freq_list_add_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_DiscTxInfoInterFreqListAdd_r13(b, &val.*);
         }
     }
@@ -105,5 +110,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DiscConfig_r12_DiscTxInt
 
 pub fn validateImpl(v: *const SL_DiscConfig_r12_DiscTxInterFreqInfo_r13_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

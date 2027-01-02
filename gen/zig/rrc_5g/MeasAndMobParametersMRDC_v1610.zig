@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MeasAndMobParametersMRDC_v1610_InterNR_MeasEUTRA_IAB_r16 = enum(i64) { supported = 0, };
-
 // MeasAndMobParametersMRDC_v1610 is a SEQUENCE type
 pub const MeasAndMobParametersMRDC_v1610 = struct {
+    pub const InterNR_MeasEUTRA_IAB_r16Enum = enum(i64) { supported = 0, };
     meas_and_mob_parameters_mrdc_common_v1610: ?root.MeasAndMobParametersMRDC_Common_v1610 = null,
-    inter_nr_meas_eutra_iab_r16: ?MeasAndMobParametersMRDC_v1610_InterNR_MeasEUTRA_IAB_r16 = null,
+    inter_nr_meas_eutra_iab_r16: ?MeasAndMobParametersMRDC_v1610.InterNR_MeasEUTRA_IAB_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const MeasAndMobParametersMRDC_v1610 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,14 +60,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersMRDC_v1610)
     if (v.meas_and_mob_parameters_mrdc_common_v1610 != null) {
         b.setPath("MeasAndMobParametersMRDC_v1610.measAndMobParametersMRDC-Common-v1610");
         if (v.meas_and_mob_parameters_mrdc_common_v1610) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasAndMobParametersMRDC_Common_v1610(b, &val.*);
         }
     }
     if (v.inter_nr_meas_eutra_iab_r16 != null) {
         b.setPath("MeasAndMobParametersMRDC_v1610.interNR-MeasEUTRA-IAB-r16");
         if (v.inter_nr_meas_eutra_iab_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1124: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1124, 1);
         }
@@ -92,5 +97,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersMRDC_v1
 
 pub fn validateImpl(v: *const MeasAndMobParametersMRDC_v1610) runtime.Error!void {
     _ = v;
-    return;
 }

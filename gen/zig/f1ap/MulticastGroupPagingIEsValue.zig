@@ -9,9 +9,9 @@ const internal = @import("_internal.zig");
 pub const MulticastGroupPagingIEsValue = union(enum) {
     none: void,
     mbs_session_id: *root.MBS_Session_ID,
-    ue_identity_list_for_paging_list: *root.UEIdentity_List_For_Paging_List,
-    mc_paging_cell_list: *root.MC_PagingCell_list,
-    indication_mc_inactive_reception: *root.IndicationMCInactiveReception,
+    ue_identity_list_for_paging_list: root.UEIdentity_List_For_Paging_List,
+    mc_paging_cell_list: root.MC_PagingCell_list,
+    indication_mc_inactive_reception: root.IndicationMCInactiveReception,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +38,18 @@ pub const MulticastGroupPagingIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,13 +71,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastGroupPagingIEsValue) r
             try internal.encode_MBS_Session_ID(b, payload);
         },
         .ue_identity_list_for_paging_list => |payload| {
-            try internal.encode_UEIdentity_List_For_Paging_List(b, payload);
+            try internal.encode_UEIdentity_List_For_Paging_List(b, &payload);
         },
         .mc_paging_cell_list => |payload| {
-            try internal.encode_MC_PagingCell_list(b, payload);
+            try internal.encode_MC_PagingCell_list(b, &payload);
         },
         .indication_mc_inactive_reception => |payload| {
-            try internal.encode_IndicationMCInactiveReception(b, payload);
+            try internal.encode_IndicationMCInactiveReception(b, &payload);
         },
     }
 }
@@ -81,36 +89,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastGroupPagingIEsValu
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_Session_ID = undefined;
-            val_tmp = try internal.decode_MBS_Session_ID(b);
             const ptr = try b.create(root.MBS_Session_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBS_Session_ID(b);
             return .{ .mbs_session_id = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEIdentity_List_For_Paging_List = undefined;
-            val_tmp = try internal.decode_UEIdentity_List_For_Paging_List(b);
-            const ptr = try b.create(root.UEIdentity_List_For_Paging_List);
-            ptr.* = val_tmp;
-            return .{ .ue_identity_list_for_paging_list = ptr };
+            return .{ .ue_identity_list_for_paging_list = try internal.decode_UEIdentity_List_For_Paging_List(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MC_PagingCell_list = undefined;
-            val_tmp = try internal.decode_MC_PagingCell_list(b);
-            const ptr = try b.create(root.MC_PagingCell_list);
-            ptr.* = val_tmp;
-            return .{ .mc_paging_cell_list = ptr };
+            return .{ .mc_paging_cell_list = try internal.decode_MC_PagingCell_list(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IndicationMCInactiveReception = undefined;
-            val_tmp = try internal.decode_IndicationMCInactiveReception(b);
-            const ptr = try b.create(root.IndicationMCInactiveReception);
-            ptr.* = val_tmp;
-            return .{ .indication_mc_inactive_reception = ptr };
+            return .{ .indication_mc_inactive_reception = try internal.decode_IndicationMCInactiveReception(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

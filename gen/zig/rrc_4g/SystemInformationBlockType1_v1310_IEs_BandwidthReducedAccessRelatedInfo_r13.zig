@@ -5,21 +5,20 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13_Si_WindowLength_BR_r13 = enum(i64) { ms20 = 0, ms40 = 1, ms60 = 2, ms80 = 3, ms120 = 4, ms160 = 5, ms200 = 6, spare = 7, };
-pub const SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13_Si_RepetitionPattern_r13 = enum(i64) { every_rf = 0, every2nd_rf = 1, every4th_rf = 2, every8th_rf = 3, };
-pub const SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13_Si_HoppingConfigCommon_r13 = enum(i64) { on = 0, off = 1, };
-pub const SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13_Si_ValidityTime_r13 = enum(i64) { true = 0, };
-
 // SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13 is a SEQUENCE type
 pub const SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13 = struct {
-    si_window_length_br_r13: SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13_Si_WindowLength_BR_r13 = @as(SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13_Si_WindowLength_BR_r13, .ms20),
-    si_repetition_pattern_r13: SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13_Si_RepetitionPattern_r13 = @as(SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13_Si_RepetitionPattern_r13, .every_rf),
+    pub const Si_WindowLength_BR_r13Enum = enum(i64) { ms20 = 0, ms40 = 1, ms60 = 2, ms80 = 3, ms120 = 4, ms160 = 5, ms200 = 6, spare = 7, };
+    pub const Si_RepetitionPattern_r13Enum = enum(i64) { every_rf = 0, every2nd_rf = 1, every4th_rf = 2, every8th_rf = 3, };
+    pub const Si_HoppingConfigCommon_r13Enum = enum(i64) { on = 0, off = 1, };
+    pub const Si_ValidityTime_r13Enum = enum(i64) { true = 0, };
+    si_window_length_br_r13: SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13.Si_WindowLength_BR_r13Enum = .ms20,
+    si_repetition_pattern_r13: SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13.Si_RepetitionPattern_r13Enum = .every_rf,
     scheduling_info_list_br_r13: ?root.SchedulingInfoList_BR_r13 = null,
     fdd_downlink_or_tdd_subframe_bitmap_br_r13: ?root.SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13_Fdd_DownlinkOrTddSubframeBitmapBR_r13 = null,
     fdd_uplink_subframe_bitmap_br_r13: ?runtime.BitString = null,
     start_symbol_br_r13: i64 = 0,
-    si_hopping_config_common_r13: SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13_Si_HoppingConfigCommon_r13 = @as(SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13_Si_HoppingConfigCommon_r13, .on),
-    si_validity_time_r13: ?SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13_Si_ValidityTime_r13 = null,
+    si_hopping_config_common_r13: SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13.Si_HoppingConfigCommon_r13Enum = .on,
+    si_validity_time_r13: ?SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13.Si_ValidityTime_r13Enum = null,
     system_info_value_tag_list_r13: ?root.SystemInfoValueTagList_r13 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -47,10 +46,18 @@ pub const SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInf
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,33 +79,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_v13
     if (v.scheduling_info_list_br_r13 != null) {
         b.setPath("SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13.schedulingInfoList-BR-r13");
         if (v.scheduling_info_list_br_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SchedulingInfoList_BR_r13(b, &val.*);
         }
     }
     if (v.fdd_downlink_or_tdd_subframe_bitmap_br_r13 != null) {
         b.setPath("SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13.fdd-DownlinkOrTddSubframeBitmapBR-r13");
         if (v.fdd_downlink_or_tdd_subframe_bitmap_br_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13_Fdd_DownlinkOrTddSubframeBitmapBR_r13(b, &val.*);
         }
     }
     if (v.fdd_uplink_subframe_bitmap_br_r13 != null) {
         b.setPath("SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13.fdd-UplinkSubframeBitmapBR-r13");
         if (v.fdd_uplink_subframe_bitmap_br_r13) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 10, 10, 10);
         }
     }
     b.setPath("SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13.startSymbolBR-r13");
-    try b.encodeConstrainedInt(@as(i64, v.start_symbol_br_r13), 1, 4);
+    try b.encodeConstrainedInt(v.start_symbol_br_r13, 1, 4);
     b.setPath("SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13.si-HoppingConfigCommon-r13");
     const _enum_int_1651: i64 = @intFromEnum(v.si_hopping_config_common_r13);
     try b.encodeEnumerated(_enum_int_1651, 2);
     if (v.si_validity_time_r13 != null) {
         b.setPath("SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13.si-ValidityTime-r13");
         if (v.si_validity_time_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_1652: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1652, 1);
         }
@@ -106,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_v13
     if (v.system_info_value_tag_list_r13 != null) {
         b.setPath("SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13.systemInfoValueTagList-r13");
         if (v.system_info_value_tag_list_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SystemInfoValueTagList_r13(b, &val.*);
         }
     }
@@ -166,5 +168,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13) runtime.Error!void {
     _ = v;
-    return;
 }

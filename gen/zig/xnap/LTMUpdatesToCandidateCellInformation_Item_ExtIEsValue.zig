@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // LTMUpdatesToCandidateCellInformation_Item_ExtIEsValue is a CHOICE type for LTMUpdatesToCandidateCellInformation_Item_ExtIEs values
 pub const LTMUpdatesToCandidateCellInformation_Item_ExtIEsValue = union(enum) {
     none: void,
-    tci_states_configurations_list: *root.TCI_StatesConfigurationsList,
+    tci_states_configurations_list: root.TCI_StatesConfigurationsList,
     early_sync_information_request: *root.EarlySyncInformationRequest,
-    early_rach_resourcesto_release_list: *root.EarlyRACHResourcestoReleaseList,
+    early_rach_resourcesto_release_list: root.EarlyRACHResourcestoReleaseList,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +37,18 @@ pub const LTMUpdatesToCandidateCellInformation_Item_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,13 +66,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMUpdatesToCandidateCellInform
     switch (v.*) {
         .none => {},
         .tci_states_configurations_list => |payload| {
-            try internal.encode_TCI_StatesConfigurationsList(b, payload);
+            try internal.encode_TCI_StatesConfigurationsList(b, &payload);
         },
         .early_sync_information_request => |payload| {
             try internal.encode_EarlySyncInformationRequest(b, payload);
         },
         .early_rach_resourcesto_release_list => |payload| {
-            try internal.encode_EarlyRACHResourcestoReleaseList(b, payload);
+            try internal.encode_EarlyRACHResourcestoReleaseList(b, &payload);
         },
     }
 }
@@ -76,28 +84,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMUpdatesToCandidateCellIn
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TCI_StatesConfigurationsList = undefined;
-            val_tmp = try internal.decode_TCI_StatesConfigurationsList(b);
-            const ptr = try b.create(root.TCI_StatesConfigurationsList);
-            ptr.* = val_tmp;
-            return .{ .tci_states_configurations_list = ptr };
+            return .{ .tci_states_configurations_list = try internal.decode_TCI_StatesConfigurationsList(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EarlySyncInformationRequest = undefined;
-            val_tmp = try internal.decode_EarlySyncInformationRequest(b);
             const ptr = try b.create(root.EarlySyncInformationRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EarlySyncInformationRequest(b);
             return .{ .early_sync_information_request = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EarlyRACHResourcestoReleaseList = undefined;
-            val_tmp = try internal.decode_EarlyRACHResourcestoReleaseList(b);
-            const ptr = try b.create(root.EarlyRACHResourcestoReleaseList);
-            ptr.* = val_tmp;
-            return .{ .early_rach_resourcesto_release_list = ptr };
+            return .{ .early_rach_resourcesto_release_list = try internal.decode_EarlyRACHResourcestoReleaseList(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

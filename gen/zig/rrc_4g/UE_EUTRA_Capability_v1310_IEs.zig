@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UE_EUTRA_Capability_v1310_IEs_Ue_CategoryDL_v1310 = enum(i64) { n17 = 0, m1 = 1, };
-pub const UE_EUTRA_Capability_v1310_IEs_Ue_CategoryUL_v1310 = enum(i64) { n14 = 0, m1 = 1, };
-
 // UE_EUTRA_Capability_v1310_IEs is a SEQUENCE type
 pub const UE_EUTRA_Capability_v1310_IEs = struct {
-    ue_category_dl_v1310: ?UE_EUTRA_Capability_v1310_IEs_Ue_CategoryDL_v1310 = null,
-    ue_category_ul_v1310: ?UE_EUTRA_Capability_v1310_IEs_Ue_CategoryUL_v1310 = null,
+    pub const Ue_CategoryDL_v1310Enum = enum(i64) { n17 = 0, m1 = 1, };
+    pub const Ue_CategoryUL_v1310Enum = enum(i64) { n14 = 0, m1 = 1, };
+    ue_category_dl_v1310: ?UE_EUTRA_Capability_v1310_IEs.Ue_CategoryDL_v1310Enum = null,
+    ue_category_ul_v1310: ?UE_EUTRA_Capability_v1310_IEs.Ue_CategoryUL_v1310Enum = null,
     pdcp_parameters_v1310: root.PDCP_Parameters_v1310 = .{},
     rlc_parameters_v1310: root.RLC_Parameters_v1310 = .{},
     mac_parameters_v1310: ?root.MAC_Parameters_v1310 = null,
@@ -56,10 +55,18 @@ pub const UE_EUTRA_Capability_v1310_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -85,7 +92,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1310_IEs) 
     if (v.ue_category_dl_v1310 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.ue-CategoryDL-v1310");
         if (v.ue_category_dl_v1310) |*val| {
-            runtime.ignore(val);
             const _enum_int_649: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_649, 2);
         }
@@ -93,7 +99,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1310_IEs) 
     if (v.ue_category_ul_v1310 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.ue-CategoryUL-v1310");
         if (v.ue_category_ul_v1310) |*val| {
-            runtime.ignore(val);
             const _enum_int_650: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_650, 2);
         }
@@ -105,56 +110,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1310_IEs) 
     if (v.mac_parameters_v1310 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.mac-Parameters-v1310");
         if (v.mac_parameters_v1310) |*val| {
-            runtime.ignore(val);
             try internal.encode_MAC_Parameters_v1310(b, &val.*);
         }
     }
     if (v.phy_layer_parameters_v1310 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.phyLayerParameters-v1310");
         if (v.phy_layer_parameters_v1310) |*val| {
-            runtime.ignore(val);
             try internal.encode_PhyLayerParameters_v1310(b, &val.*);
         }
     }
     if (v.rf_parameters_v1310 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.rf-Parameters-v1310");
         if (v.rf_parameters_v1310) |*val| {
-            runtime.ignore(val);
             try internal.encode_RF_Parameters_v1310(b, &val.*);
         }
     }
     if (v.meas_parameters_v1310 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.measParameters-v1310");
         if (v.meas_parameters_v1310) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasParameters_v1310(b, &val.*);
         }
     }
     if (v.dc_parameters_v1310 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.dc-Parameters-v1310");
         if (v.dc_parameters_v1310) |*val| {
-            runtime.ignore(val);
             try internal.encode_DC_Parameters_v1310(b, &val.*);
         }
     }
     if (v.sl_parameters_v1310 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.sl-Parameters-v1310");
         if (v.sl_parameters_v1310) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_Parameters_v1310(b, &val.*);
         }
     }
     if (v.scptm_parameters_r13 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.scptm-Parameters-r13");
         if (v.scptm_parameters_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCPTM_Parameters_r13(b, &val.*);
         }
     }
     if (v.ce_parameters_r13 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.ce-Parameters-r13");
         if (v.ce_parameters_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_CE_Parameters_r13(b, &val.*);
         }
     }
@@ -163,14 +160,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1310_IEs) 
     if (v.laa_parameters_r13 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.laa-Parameters-r13");
         if (v.laa_parameters_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_LAA_Parameters_r13(b, &val.*);
         }
     }
     if (v.lwa_parameters_r13 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.lwa-Parameters-r13");
         if (v.lwa_parameters_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_LWA_Parameters_r13(b, &val.*);
         }
     }
@@ -181,21 +176,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1310_IEs) 
     if (v.fdd_add_ue_eutra_capabilities_v1310 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.fdd-Add-UE-EUTRA-Capabilities-v1310");
         if (v.fdd_add_ue_eutra_capabilities_v1310) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_EUTRA_CapabilityAddXDD_Mode_v1310(b, &val.*);
         }
     }
     if (v.tdd_add_ue_eutra_capabilities_v1310 != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.tdd-Add-UE-EUTRA-Capabilities-v1310");
         if (v.tdd_add_ue_eutra_capabilities_v1310) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_EUTRA_CapabilityAddXDD_Mode_v1310(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("UE_EUTRA_Capability_v1310_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_UE_EUTRA_Capability_v1320_IEs(b, &val.*);
         }
     }
@@ -327,5 +319,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_Capability_v1310_I
 
 pub fn validateImpl(v: *const UE_EUTRA_Capability_v1310_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

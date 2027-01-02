@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CQI_ReportConfig_r10_Pmi_RI_Report_r9 = enum(i64) { setup = 0, };
-
 // CQI_ReportConfig_r10 is a SEQUENCE type
 pub const CQI_ReportConfig_r10 = struct {
+    pub const Pmi_RI_Report_r9Enum = enum(i64) { setup = 0, };
     cqi_report_aperiodic_r10: ?root.CQI_ReportAperiodic_r10 = null,
     nom_pdsch_rs_epre_offset: i64 = 0,
     cqi_report_periodic_r10: ?root.CQI_ReportPeriodic_r10 = null,
-    pmi_ri_report_r9: ?CQI_ReportConfig_r10_Pmi_RI_Report_r9 = null,
+    pmi_ri_report_r9: ?CQI_ReportConfig_r10.Pmi_RI_Report_r9Enum = null,
     csi_subframe_pattern_config_r10: ?root.CQI_ReportConfig_r10_Csi_SubframePatternConfig_r10 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,10 +39,18 @@ pub const CQI_ReportConfig_r10 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,23 +65,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportConfig_r10) runtime.E
     if (v.cqi_report_aperiodic_r10 != null) {
         b.setPath("CQI_ReportConfig_r10.cqi-ReportAperiodic-r10");
         if (v.cqi_report_aperiodic_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportAperiodic_r10(b, &val.*);
         }
     }
     b.setPath("CQI_ReportConfig_r10.nomPDSCH-RS-EPRE-Offset");
-    try b.encodeConstrainedInt(@as(i64, v.nom_pdsch_rs_epre_offset), -1, 6);
+    try b.encodeConstrainedInt(v.nom_pdsch_rs_epre_offset, -1, 6);
     if (v.cqi_report_periodic_r10 != null) {
         b.setPath("CQI_ReportConfig_r10.cqi-ReportPeriodic-r10");
         if (v.cqi_report_periodic_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportPeriodic_r10(b, &val.*);
         }
     }
     if (v.pmi_ri_report_r9 != null) {
         b.setPath("CQI_ReportConfig_r10.pmi-RI-Report-r9");
         if (v.pmi_ri_report_r9) |*val| {
-            runtime.ignore(val);
             const _enum_int_306: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_306, 1);
         }
@@ -82,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportConfig_r10) runtime.E
     if (v.csi_subframe_pattern_config_r10 != null) {
         b.setPath("CQI_ReportConfig_r10.csi-SubframePatternConfig-r10");
         if (v.csi_subframe_pattern_config_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportConfig_r10_Csi_SubframePatternConfig_r10(b, &val.*);
         }
     }
@@ -129,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportConfig_r10 {
 
 pub fn validateImpl(v: *const CQI_ReportConfig_r10) runtime.Error!void {
     _ = v;
-    return;
 }

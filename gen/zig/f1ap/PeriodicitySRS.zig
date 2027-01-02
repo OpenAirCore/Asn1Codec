@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PeriodicitySRS is an ENUMERATED type
 pub const PeriodicitySRS = enum(i64) {
@@ -57,35 +55,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PeriodicitySRS {
         const _raw = std.math.add(i64, 25, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 24);
-    return switch (_raw) {
-        0 => .ms0p125,
-        1 => .ms0p25,
-        2 => .ms0p5,
-        3 => .ms0p625,
-        4 => .ms1,
-        5 => .ms1p25,
-        6 => .ms2,
-        7 => .ms2p5,
-        8 => .ms4,
-        9 => .ms5,
-        10 => .ms8,
-        11 => .ms10,
-        12 => .ms16,
-        13 => .ms20,
-        14 => .ms32,
-        15 => .ms40,
-        16 => .ms64,
-        17 => .ms80,
-        18 => .ms160,
-        19 => .ms320,
-        20 => .ms640,
-        21 => .ms1280,
-        22 => .ms2560,
-        23 => .ms5120,
-        24 => .ms10240,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 24));
 }
 
 pub fn validateImpl(v: *const PeriodicitySRS) runtime.Error!void { _ = v; }

@@ -37,10 +37,18 @@ pub const RequestedSRSTransmissionCharacteristics_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const RequestedSRSTransmissionCharacteristics_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedSRSTransmissionCharacteristics_ExtIEs) runtime.Error!void {
     b.setPath("RequestedSRSTransmissionCharacteristics_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedSRSTransmissionCharact
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SrsFrequency(child, payload);
+            try internal.encode_SrsFrequency(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedSRSTransmissionCharact
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Bandwidth_Aggregation_Request_Indication(child, payload);
+            try internal.encode_Bandwidth_Aggregation_Request_Indication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedSRSTransmissionCharact
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PosValidityAreaCellList(child, payload);
+            try internal.encode_PosValidityAreaCellList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -112,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
     var v: RequestedSRSTransmissionCharacteristics_ExtIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_SrsFrequency => {
             b.setPath("RequestedSRSTransmissionCharacteristics_ExtIEs.extension.SrsFrequency");
@@ -120,11 +128,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SrsFrequency = undefined;
-            val_tmp = try internal.decode_SrsFrequency(child);
-            const ptr = try b.create(root.SrsFrequency);
-            ptr.* = val_tmp;
-            v.extension = .{ .srs_frequency = ptr };
+            v.extension = .{ .srs_frequency = try internal.decode_SrsFrequency(child) };
         },
         root.ProtocolIEID_id_Bandwidth_Aggregation_Request_Indication => {
             b.setPath("RequestedSRSTransmissionCharacteristics_ExtIEs.extension.Bandwidth_Aggregation_Request_Indication");
@@ -132,11 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Bandwidth_Aggregation_Request_Indication = undefined;
-            val_tmp = try internal.decode_Bandwidth_Aggregation_Request_Indication(child);
-            const ptr = try b.create(root.Bandwidth_Aggregation_Request_Indication);
-            ptr.* = val_tmp;
-            v.extension = .{ .bandwidth_aggregation_request_indication = ptr };
+            v.extension = .{ .bandwidth_aggregation_request_indication = try internal.decode_Bandwidth_Aggregation_Request_Indication(child) };
         },
         root.ProtocolIEID_id_PosValidityAreaCellList => {
             b.setPath("RequestedSRSTransmissionCharacteristics_ExtIEs.extension.PosValidityAreaCellList");
@@ -144,11 +144,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PosValidityAreaCellList = undefined;
-            val_tmp = try internal.decode_PosValidityAreaCellList(child);
-            const ptr = try b.create(root.PosValidityAreaCellList);
-            ptr.* = val_tmp;
-            v.extension = .{ .pos_validity_area_cell_list = ptr };
+            v.extension = .{ .pos_validity_area_cell_list = try internal.decode_PosValidityAreaCellList(child) };
         },
         root.ProtocolIEID_id_ValidityAreaSpecificSRSInformation => {
             b.setPath("RequestedSRSTransmissionCharacteristics_ExtIEs.extension.ValidityAreaSpecificSRSInformation");
@@ -156,10 +152,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ValidityAreaSpecificSRSInformation = undefined;
-            val_tmp = try internal.decode_ValidityAreaSpecificSRSInformation(child);
             const ptr = try b.create(root.ValidityAreaSpecificSRSInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ValidityAreaSpecificSRSInformation(child);
             v.extension = .{ .validity_area_specific_srs_information = ptr };
         },
         root.ProtocolIEID_id_ValidityAreaSpecificSRSInformationExtended => {
@@ -168,10 +162,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ValidityAreaSpecificSRSInformationExtended = undefined;
-            val_tmp = try internal.decode_ValidityAreaSpecificSRSInformationExtended(child);
             const ptr = try b.create(root.ValidityAreaSpecificSRSInformationExtended);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ValidityAreaSpecificSRSInformationExtended(child);
             v.extension = .{ .validity_area_specific_srs_information_extended = ptr };
         },
         else => {
@@ -186,7 +178,7 @@ pub fn validateImpl(v: *const RequestedSRSTransmissionCharacteristics_ExtIEs) ru
         root.ProtocolIEID_id_SrsFrequency => {
             switch (v.extension) {
                 .srs_frequency => |payload| {
-                    internal.validate_SrsFrequency(payload) catch return error.ConstraintViolation;
+                    internal.validate_SrsFrequency(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -196,7 +188,7 @@ pub fn validateImpl(v: *const RequestedSRSTransmissionCharacteristics_ExtIEs) ru
         root.ProtocolIEID_id_Bandwidth_Aggregation_Request_Indication => {
             switch (v.extension) {
                 .bandwidth_aggregation_request_indication => |payload| {
-                    internal.validate_Bandwidth_Aggregation_Request_Indication(payload) catch return error.ConstraintViolation;
+                    internal.validate_Bandwidth_Aggregation_Request_Indication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -206,7 +198,7 @@ pub fn validateImpl(v: *const RequestedSRSTransmissionCharacteristics_ExtIEs) ru
         root.ProtocolIEID_id_PosValidityAreaCellList => {
             switch (v.extension) {
                 .pos_validity_area_cell_list => |payload| {
-                    internal.validate_PosValidityAreaCellList(payload) catch return error.ConstraintViolation;
+                    internal.validate_PosValidityAreaCellList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

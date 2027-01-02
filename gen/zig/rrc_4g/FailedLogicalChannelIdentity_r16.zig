@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const FailedLogicalChannelIdentity_r16_CellGroupIndication_r16 = enum(i64) { mn = 0, sn = 1, };
 
 // FailedLogicalChannelIdentity_r16 is a SEQUENCE type
 pub const FailedLogicalChannelIdentity_r16 = struct {
-    cell_group_indication_r16: FailedLogicalChannelIdentity_r16_CellGroupIndication_r16 = @as(FailedLogicalChannelIdentity_r16_CellGroupIndication_r16, .mn),
+    pub const CellGroupIndication_r16Enum = enum(i64) { mn = 0, sn = 1, };
+    cell_group_indication_r16: FailedLogicalChannelIdentity_r16.CellGroupIndication_r16Enum = .mn,
     logical_channel_identity_r16: ?i64 = null,
     logical_channel_identity_ext_r16: ?i64 = null,
 
@@ -38,10 +36,18 @@ pub const FailedLogicalChannelIdentity_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,15 +63,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailedLogicalChannelIdentity_r1
     if (v.logical_channel_identity_r16 != null) {
         b.setPath("FailedLogicalChannelIdentity_r16.logicalChannelIdentity-r16");
         if (v.logical_channel_identity_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 10);
+            try b.encodeConstrainedInt(val.*, 1, 10);
         }
     }
     if (v.logical_channel_identity_ext_r16 != null) {
         b.setPath("FailedLogicalChannelIdentity_r16.logicalChannelIdentityExt-r16");
         if (v.logical_channel_identity_ext_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 32, 38);
+            try b.encodeConstrainedInt(val.*, 32, 38);
         }
     }
 }
@@ -97,5 +101,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailedLogicalChannelIdentit
 
 pub fn validateImpl(v: *const FailedLogicalChannelIdentity_r16) runtime.Error!void {
     _ = v;
-    return;
 }

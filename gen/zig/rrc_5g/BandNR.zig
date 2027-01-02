@@ -5,248 +5,247 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const BandNR_ExtendedCP = enum(i64) { supported = 0, };
-pub const BandNR_MultipleTCI = enum(i64) { supported = 0, };
-pub const BandNR_Bwp_WithoutRestriction = enum(i64) { supported = 0, };
-pub const BandNR_Bwp_SameNumerology = enum(i64) { upto2 = 0, upto4 = 1, };
-pub const BandNR_Bwp_DiffNumerology = enum(i64) { upto4 = 0, };
-pub const BandNR_CrossCarrierScheduling_SameSCS = enum(i64) { supported = 0, };
-pub const BandNR_Pdsch_256QAM_FR2 = enum(i64) { supported = 0, };
-pub const BandNR_Pusch_256QAM = enum(i64) { supported = 0, };
-pub const BandNR_Ue_PowerClass = enum(i64) { pc1 = 0, pc2 = 1, pc3 = 2, pc4 = 3, };
-pub const BandNR_RateMatchingLTE_CRS = enum(i64) { supported = 0, };
-pub const BandNR_MaxUplinkDutyCycle_PC2_FR1 = enum(i64) { n60 = 0, n70 = 1, n80 = 2, n90 = 3, n100 = 4, };
-pub const BandNR_Pucch_SpatialRelInfoMAC_CE = enum(i64) { supported = 0, };
-pub const BandNR_PowerBoosting_pi2BPSK = enum(i64) { supported = 0, };
-pub const BandNR_MaxUplinkDutyCycle_FR2 = enum(i64) { n15 = 0, n20 = 1, n25 = 2, n30 = 3, n40 = 4, n50 = 5, n60 = 6, n70 = 7, n80 = 8, n90 = 9, n100 = 10, };
-pub const BandNR_CancelOverlappingPUSCH_r16 = enum(i64) { supported = 0, };
-pub const BandNR_OverlapRateMatchingEUTRA_CRS_r16 = enum(i64) { supported = 0, };
-pub const BandNR_Pdsch_MappingTypeB_Alt_r16 = enum(i64) { supported = 0, };
-pub const BandNR_OneSlotPeriodicTRS_r16 = enum(i64) { supported = 0, };
-pub const BandNR_SimulSRS_MIMO_TransWithinBand_r16 = enum(i64) { n2 = 0, };
-pub const BandNR_RasterShift7dot5_IAB_r16 = enum(i64) { supported = 0, };
-pub const BandNR_Ue_PowerClass_v1610 = enum(i64) { pc1dot5 = 0, };
-pub const BandNR_CondHandover_r16 = enum(i64) { supported = 0, };
-pub const BandNR_CondHandoverFailure_r16 = enum(i64) { supported = 0, };
-pub const BandNR_CondHandoverTwoTriggerEvents_r16 = enum(i64) { supported = 0, };
-pub const BandNR_CondPSCellChange_r16 = enum(i64) { supported = 0, };
-pub const BandNR_CondPSCellChangeTwoTriggerEvents_r16 = enum(i64) { supported = 0, };
-pub const BandNR_Mpr_PowerBoost_FR2_r16 = enum(i64) { supported = 0, };
-pub const BandNR_JointReleaseConfiguredGrantType2_r16 = enum(i64) { supported = 0, };
-pub const BandNR_JointReleaseSPS_r16 = enum(i64) { supported = 0, };
-pub const BandNR_SimulSRS_TransWithinBand_r16 = enum(i64) { n2 = 0, };
-pub const BandNR_Trs_AdditionalBandwidth_r16 = enum(i64) { trs_add_bw_set1 = 0, trs_add_bw_set2 = 1, };
-pub const BandNR_HandoverIntraF_IAB_r16 = enum(i64) { supported = 0, };
-pub const BandNR_HandoverUTRA_FDD_r16 = enum(i64) { supported = 0, };
-pub const BandNR_EnhancedUL_TransientPeriod_r16 = enum(i64) { us2 = 0, us4 = 1, us7 = 2, };
-pub const BandNR_Type1_PUSCH_RepetitionMultiSlots_v1650 = enum(i64) { supported = 0, };
-pub const BandNR_Type2_PUSCH_RepetitionMultiSlots_v1650 = enum(i64) { supported = 0, };
-pub const BandNR_Pusch_RepetitionMultiSlots_v1650 = enum(i64) { supported = 0, };
-pub const BandNR_ConfiguredUL_GrantType1_v1650 = enum(i64) { supported = 0, };
-pub const BandNR_ConfiguredUL_GrantType2_v1650 = enum(i64) { supported = 0, };
-pub const BandNR_EnhancedSkipUplinkTxConfigured_v1660 = enum(i64) { supported = 0, };
-pub const BandNR_EnhancedSkipUplinkTxDynamic_v1660 = enum(i64) { supported = 0, };
-pub const BandNR_MaxUplinkDutyCycle_PC1dot5_MPE_FR1_r16 = enum(i64) { n10 = 0, n15 = 1, n20 = 2, n25 = 3, n30 = 4, n40 = 5, n50 = 6, n60 = 7, n70 = 8, n80 = 9, n90 = 10, n100 = 11, };
-pub const BandNR_TxDiversity_r16 = enum(i64) { supported = 0, };
-pub const BandNR_Pdsch_1024QAM_FR1_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Ue_PowerClass_v1700 = enum(i64) { pc5 = 0, pc6 = 1, pc7 = 2, };
-pub const BandNR_Rlm_Relaxation_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Bfd_Relaxation_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Cg_SDT_r17 = enum(i64) { supported = 0, };
-pub const BandNR_LocationBasedCondHandover_r17 = enum(i64) { supported = 0, };
-pub const BandNR_TimeBasedCondHandover_r17 = enum(i64) { supported = 0, };
-pub const BandNR_EventA4BasedCondHandover_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Mn_InitiatedCondPSCellChangeNRDC_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Sn_InitiatedCondPSCellChangeNRDC_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Pdcch_SkippingWithoutSSSG_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Sssg_Switching_1BitInd_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Sssg_Switching_2BitInd_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Pdcch_SkippingWithSSSG_r17 = enum(i64) { supported = 0, };
-pub const BandNR_SearchSpaceSetGrp_switchCap2_r17 = enum(i64) { supported = 0, };
-pub const BandNR_UplinkPreCompensation_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Uplink_TA_Reporting_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Max_HARQ_ProcessNumber_r17 = enum(i64) { u16d32 = 0, u32d16 = 1, u32d32 = 2, };
-pub const BandNR_Type2_HARQ_Codebook_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Type1_HARQ_Codebook_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Type3_HARQ_Codebook_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Ue_specific_K_Offset_r17 = enum(i64) { supported = 0, };
-pub const BandNR_MultiPDSCH_SingleDCI_FR2_1_SCS_120kHz_r17 = enum(i64) { supported = 0, };
-pub const BandNR_MultiPUSCH_SingleDCI_FR2_1_SCS_120kHz_r17 = enum(i64) { supported = 0, };
-pub const BandNR_ParallelPRS_MeasRRC_Inactive_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Nr_UE_TxTEG_ID_MaxSupport_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, };
-pub const BandNR_Prs_ProcessingRRC_Inactive_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Prs_ProcessingWindowType1A_r17 = enum(i64) { option1 = 0, option2 = 1, option3 = 2, };
-pub const BandNR_Prs_ProcessingWindowType1B_r17 = enum(i64) { option1 = 0, option2 = 1, option3 = 2, };
-pub const BandNR_Prs_ProcessingWindowType2_r17 = enum(i64) { option1 = 0, option2 = 1, option3 = 2, };
-pub const BandNR_MaxNumberPUSCH_TypeA_Repetition_r17 = enum(i64) { supported = 0, };
-pub const BandNR_PuschTypeA_RepetitionsAvailSlot_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Tb_ProcessingMultiSlotPUSCH_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Tb_ProcessingRepMultiSlotPUSCH_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Pusch_RepetitionCRC_r17 = enum(i64) { supported = 0, };
-pub const BandNR_ParallelMeasurementWithoutRestriction_r17 = enum(i64) { supported = 0, };
-pub const BandNR_MaxNumber_NGSO_SatellitesWithinOneSMTC_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
-pub const BandNR_K1_RangeExtension_r17 = enum(i64) { supported = 0, };
-pub const BandNR_AperiodicCSI_RS_AdditionalBandwidth_r17 = enum(i64) { add_bw_set1 = 0, add_bw_set2 = 1, };
-pub const BandNR_Bwp_WithoutCD_SSB_OrNCD_SSB_RedCap_r17 = enum(i64) { supported = 0, };
-pub const BandNR_HalfDuplexFDD_TypeA_RedCap_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Ul_GapFR2_r17 = enum(i64) { supported = 0, };
-pub const BandNR_OneShotHARQ_feedbackTriggeredByDCI_1_2_r17 = enum(i64) { supported = 0, };
-pub const BandNR_OneShotHARQ_feedbackPhy_Priority_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Ue_OneShotUL_TimingAdj_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Pucch_Repetition_F0_2_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Cqi_4_BitsSubbandNTN_SharedSpectrumChAccess_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Mux_HARQ_ACK_DiffPriorities_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Ta_BasedPDC_NTN_SharedSpectrumChAccess_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Ack_NACK_FeedbackForMulticastWithDCI_Enabler_r17 = enum(i64) { supported = 0, };
-pub const BandNR_DynamicMulticastDCI_Format4_2_r17 = enum(i64) { supported = 0, };
-pub const BandNR_DynamicSlotRepetitionMulticastTN_NonSharedSpectrumChAccess_r17 = enum(i64) { n8 = 0, n16 = 1, };
-pub const BandNR_DynamicSlotRepetitionMulticastNTN_SharedSpectrumChAccess_r17 = enum(i64) { n8 = 0, n16 = 1, };
-pub const BandNR_Nack_OnlyFeedbackForMulticastWithDCI_Enabler_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Ack_NACK_FeedbackForSPS_MulticastWithDCI_Enabler_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Re_LevelRateMatchingForMulticast_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Pdsch_1024QAM_2MIMO_FR1_r17 = enum(i64) { supported = 0, };
-pub const BandNR_Prs_MeasurementWithoutMG_r17 = enum(i64) { cp_length = 0, quarter_symbol = 1, half_symbol = 2, half_slot = 3, };
-
 // BandNR is a SEQUENCE type
 pub const BandNR = struct {
+    pub const ExtendedCPEnum = enum(i64) { supported = 0, };
+    pub const MultipleTCIEnum = enum(i64) { supported = 0, };
+    pub const Bwp_WithoutRestrictionEnum = enum(i64) { supported = 0, };
+    pub const Bwp_SameNumerologyEnum = enum(i64) { upto2 = 0, upto4 = 1, };
+    pub const Bwp_DiffNumerologyEnum = enum(i64) { upto4 = 0, };
+    pub const CrossCarrierScheduling_SameSCSEnum = enum(i64) { supported = 0, };
+    pub const Pdsch_256QAM_FR2Enum = enum(i64) { supported = 0, };
+    pub const Pusch_256QAMEnum = enum(i64) { supported = 0, };
+    pub const Ue_PowerClassEnum = enum(i64) { pc1 = 0, pc2 = 1, pc3 = 2, pc4 = 3, };
+    pub const RateMatchingLTE_CRSEnum = enum(i64) { supported = 0, };
+    pub const MaxUplinkDutyCycle_PC2_FR1Enum = enum(i64) { n60 = 0, n70 = 1, n80 = 2, n90 = 3, n100 = 4, };
+    pub const Pucch_SpatialRelInfoMAC_CEEnum = enum(i64) { supported = 0, };
+    pub const PowerBoosting_pi2BPSKEnum = enum(i64) { supported = 0, };
+    pub const MaxUplinkDutyCycle_FR2Enum = enum(i64) { n15 = 0, n20 = 1, n25 = 2, n30 = 3, n40 = 4, n50 = 5, n60 = 6, n70 = 7, n80 = 8, n90 = 9, n100 = 10, };
+    pub const CancelOverlappingPUSCH_r16Enum = enum(i64) { supported = 0, };
+    pub const OverlapRateMatchingEUTRA_CRS_r16Enum = enum(i64) { supported = 0, };
+    pub const Pdsch_MappingTypeB_Alt_r16Enum = enum(i64) { supported = 0, };
+    pub const OneSlotPeriodicTRS_r16Enum = enum(i64) { supported = 0, };
+    pub const SimulSRS_MIMO_TransWithinBand_r16Enum = enum(i64) { n2 = 0, };
+    pub const RasterShift7dot5_IAB_r16Enum = enum(i64) { supported = 0, };
+    pub const Ue_PowerClass_v1610Enum = enum(i64) { pc1dot5 = 0, };
+    pub const CondHandover_r16Enum = enum(i64) { supported = 0, };
+    pub const CondHandoverFailure_r16Enum = enum(i64) { supported = 0, };
+    pub const CondHandoverTwoTriggerEvents_r16Enum = enum(i64) { supported = 0, };
+    pub const CondPSCellChange_r16Enum = enum(i64) { supported = 0, };
+    pub const CondPSCellChangeTwoTriggerEvents_r16Enum = enum(i64) { supported = 0, };
+    pub const Mpr_PowerBoost_FR2_r16Enum = enum(i64) { supported = 0, };
+    pub const JointReleaseConfiguredGrantType2_r16Enum = enum(i64) { supported = 0, };
+    pub const JointReleaseSPS_r16Enum = enum(i64) { supported = 0, };
+    pub const SimulSRS_TransWithinBand_r16Enum = enum(i64) { n2 = 0, };
+    pub const Trs_AdditionalBandwidth_r16Enum = enum(i64) { trs_add_bw_set1 = 0, trs_add_bw_set2 = 1, };
+    pub const HandoverIntraF_IAB_r16Enum = enum(i64) { supported = 0, };
+    pub const HandoverUTRA_FDD_r16Enum = enum(i64) { supported = 0, };
+    pub const EnhancedUL_TransientPeriod_r16Enum = enum(i64) { us2 = 0, us4 = 1, us7 = 2, };
+    pub const Type1_PUSCH_RepetitionMultiSlots_v1650Enum = enum(i64) { supported = 0, };
+    pub const Type2_PUSCH_RepetitionMultiSlots_v1650Enum = enum(i64) { supported = 0, };
+    pub const Pusch_RepetitionMultiSlots_v1650Enum = enum(i64) { supported = 0, };
+    pub const ConfiguredUL_GrantType1_v1650Enum = enum(i64) { supported = 0, };
+    pub const ConfiguredUL_GrantType2_v1650Enum = enum(i64) { supported = 0, };
+    pub const EnhancedSkipUplinkTxConfigured_v1660Enum = enum(i64) { supported = 0, };
+    pub const EnhancedSkipUplinkTxDynamic_v1660Enum = enum(i64) { supported = 0, };
+    pub const MaxUplinkDutyCycle_PC1dot5_MPE_FR1_r16Enum = enum(i64) { n10 = 0, n15 = 1, n20 = 2, n25 = 3, n30 = 4, n40 = 5, n50 = 6, n60 = 7, n70 = 8, n80 = 9, n90 = 10, n100 = 11, };
+    pub const TxDiversity_r16Enum = enum(i64) { supported = 0, };
+    pub const Pdsch_1024QAM_FR1_r17Enum = enum(i64) { supported = 0, };
+    pub const Ue_PowerClass_v1700Enum = enum(i64) { pc5 = 0, pc6 = 1, pc7 = 2, };
+    pub const Rlm_Relaxation_r17Enum = enum(i64) { supported = 0, };
+    pub const Bfd_Relaxation_r17Enum = enum(i64) { supported = 0, };
+    pub const Cg_SDT_r17Enum = enum(i64) { supported = 0, };
+    pub const LocationBasedCondHandover_r17Enum = enum(i64) { supported = 0, };
+    pub const TimeBasedCondHandover_r17Enum = enum(i64) { supported = 0, };
+    pub const EventA4BasedCondHandover_r17Enum = enum(i64) { supported = 0, };
+    pub const Mn_InitiatedCondPSCellChangeNRDC_r17Enum = enum(i64) { supported = 0, };
+    pub const Sn_InitiatedCondPSCellChangeNRDC_r17Enum = enum(i64) { supported = 0, };
+    pub const Pdcch_SkippingWithoutSSSG_r17Enum = enum(i64) { supported = 0, };
+    pub const Sssg_Switching_1BitInd_r17Enum = enum(i64) { supported = 0, };
+    pub const Sssg_Switching_2BitInd_r17Enum = enum(i64) { supported = 0, };
+    pub const Pdcch_SkippingWithSSSG_r17Enum = enum(i64) { supported = 0, };
+    pub const SearchSpaceSetGrp_switchCap2_r17Enum = enum(i64) { supported = 0, };
+    pub const UplinkPreCompensation_r17Enum = enum(i64) { supported = 0, };
+    pub const Uplink_TA_Reporting_r17Enum = enum(i64) { supported = 0, };
+    pub const Max_HARQ_ProcessNumber_r17Enum = enum(i64) { u16d32 = 0, u32d16 = 1, u32d32 = 2, };
+    pub const Type2_HARQ_Codebook_r17Enum = enum(i64) { supported = 0, };
+    pub const Type1_HARQ_Codebook_r17Enum = enum(i64) { supported = 0, };
+    pub const Type3_HARQ_Codebook_r17Enum = enum(i64) { supported = 0, };
+    pub const Ue_specific_K_Offset_r17Enum = enum(i64) { supported = 0, };
+    pub const MultiPDSCH_SingleDCI_FR2_1_SCS_120kHz_r17Enum = enum(i64) { supported = 0, };
+    pub const MultiPUSCH_SingleDCI_FR2_1_SCS_120kHz_r17Enum = enum(i64) { supported = 0, };
+    pub const ParallelPRS_MeasRRC_Inactive_r17Enum = enum(i64) { supported = 0, };
+    pub const Nr_UE_TxTEG_ID_MaxSupport_r17Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, };
+    pub const Prs_ProcessingRRC_Inactive_r17Enum = enum(i64) { supported = 0, };
+    pub const Prs_ProcessingWindowType1A_r17Enum = enum(i64) { option1 = 0, option2 = 1, option3 = 2, };
+    pub const Prs_ProcessingWindowType1B_r17Enum = enum(i64) { option1 = 0, option2 = 1, option3 = 2, };
+    pub const Prs_ProcessingWindowType2_r17Enum = enum(i64) { option1 = 0, option2 = 1, option3 = 2, };
+    pub const MaxNumberPUSCH_TypeA_Repetition_r17Enum = enum(i64) { supported = 0, };
+    pub const PuschTypeA_RepetitionsAvailSlot_r17Enum = enum(i64) { supported = 0, };
+    pub const Tb_ProcessingMultiSlotPUSCH_r17Enum = enum(i64) { supported = 0, };
+    pub const Tb_ProcessingRepMultiSlotPUSCH_r17Enum = enum(i64) { supported = 0, };
+    pub const Pusch_RepetitionCRC_r17Enum = enum(i64) { supported = 0, };
+    pub const ParallelMeasurementWithoutRestriction_r17Enum = enum(i64) { supported = 0, };
+    pub const MaxNumber_NGSO_SatellitesWithinOneSMTC_r17Enum = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
+    pub const K1_RangeExtension_r17Enum = enum(i64) { supported = 0, };
+    pub const AperiodicCSI_RS_AdditionalBandwidth_r17Enum = enum(i64) { add_bw_set1 = 0, add_bw_set2 = 1, };
+    pub const Bwp_WithoutCD_SSB_OrNCD_SSB_RedCap_r17Enum = enum(i64) { supported = 0, };
+    pub const HalfDuplexFDD_TypeA_RedCap_r17Enum = enum(i64) { supported = 0, };
+    pub const Ul_GapFR2_r17Enum = enum(i64) { supported = 0, };
+    pub const OneShotHARQ_feedbackTriggeredByDCI_1_2_r17Enum = enum(i64) { supported = 0, };
+    pub const OneShotHARQ_feedbackPhy_Priority_r17Enum = enum(i64) { supported = 0, };
+    pub const Ue_OneShotUL_TimingAdj_r17Enum = enum(i64) { supported = 0, };
+    pub const Pucch_Repetition_F0_2_r17Enum = enum(i64) { supported = 0, };
+    pub const Cqi_4_BitsSubbandNTN_SharedSpectrumChAccess_r17Enum = enum(i64) { supported = 0, };
+    pub const Mux_HARQ_ACK_DiffPriorities_r17Enum = enum(i64) { supported = 0, };
+    pub const Ta_BasedPDC_NTN_SharedSpectrumChAccess_r17Enum = enum(i64) { supported = 0, };
+    pub const Ack_NACK_FeedbackForMulticastWithDCI_Enabler_r17Enum = enum(i64) { supported = 0, };
+    pub const DynamicMulticastDCI_Format4_2_r17Enum = enum(i64) { supported = 0, };
+    pub const DynamicSlotRepetitionMulticastTN_NonSharedSpectrumChAccess_r17Enum = enum(i64) { n8 = 0, n16 = 1, };
+    pub const DynamicSlotRepetitionMulticastNTN_SharedSpectrumChAccess_r17Enum = enum(i64) { n8 = 0, n16 = 1, };
+    pub const Nack_OnlyFeedbackForMulticastWithDCI_Enabler_r17Enum = enum(i64) { supported = 0, };
+    pub const Ack_NACK_FeedbackForSPS_MulticastWithDCI_Enabler_r17Enum = enum(i64) { supported = 0, };
+    pub const Re_LevelRateMatchingForMulticast_r17Enum = enum(i64) { supported = 0, };
+    pub const Pdsch_1024QAM_2MIMO_FR1_r17Enum = enum(i64) { supported = 0, };
+    pub const Prs_MeasurementWithoutMG_r17Enum = enum(i64) { cp_length = 0, quarter_symbol = 1, half_symbol = 2, half_slot = 3, };
     band_nr: root.FreqBandIndicatorNR = 0,
     modified_mpr_behaviour: ?runtime.BitString = null,
     mimo_parameters_per_band: ?root.MIMO_ParametersPerBand = null,
-    extended_cp: ?BandNR_ExtendedCP = null,
-    multiple_tci: ?BandNR_MultipleTCI = null,
-    bwp_without_restriction: ?BandNR_Bwp_WithoutRestriction = null,
-    bwp_same_numerology: ?BandNR_Bwp_SameNumerology = null,
-    bwp_diff_numerology: ?BandNR_Bwp_DiffNumerology = null,
-    cross_carrier_scheduling_same_scs: ?BandNR_CrossCarrierScheduling_SameSCS = null,
-    pdsch_256_qam_fr2: ?BandNR_Pdsch_256QAM_FR2 = null,
-    pusch_256_qam: ?BandNR_Pusch_256QAM = null,
-    ue_power_class: ?BandNR_Ue_PowerClass = null,
-    rate_matching_lte_crs: ?BandNR_RateMatchingLTE_CRS = null,
+    extended_cp: ?BandNR.ExtendedCPEnum = null,
+    multiple_tci: ?BandNR.MultipleTCIEnum = null,
+    bwp_without_restriction: ?BandNR.Bwp_WithoutRestrictionEnum = null,
+    bwp_same_numerology: ?BandNR.Bwp_SameNumerologyEnum = null,
+    bwp_diff_numerology: ?BandNR.Bwp_DiffNumerologyEnum = null,
+    cross_carrier_scheduling_same_scs: ?BandNR.CrossCarrierScheduling_SameSCSEnum = null,
+    pdsch_256_qam_fr2: ?BandNR.Pdsch_256QAM_FR2Enum = null,
+    pusch_256_qam: ?BandNR.Pusch_256QAMEnum = null,
+    ue_power_class: ?BandNR.Ue_PowerClassEnum = null,
+    rate_matching_lte_crs: ?BandNR.RateMatchingLTE_CRSEnum = null,
     channel_b_ws_dl: ?root.BandNR_ChannelBWs_DL = null,
     channel_b_ws_ul: ?root.BandNR_ChannelBWs_UL = null,
-    max_uplink_duty_cycle_pc2_fr1: ?BandNR_MaxUplinkDutyCycle_PC2_FR1 = null,
-    pucch_spatial_rel_info_mac_ce: ?BandNR_Pucch_SpatialRelInfoMAC_CE = null,
-    power_boosting_pi2_bpsk: ?BandNR_PowerBoosting_pi2BPSK = null,
-    max_uplink_duty_cycle_fr2: ?BandNR_MaxUplinkDutyCycle_FR2 = null,
+    max_uplink_duty_cycle_pc2_fr1: ?BandNR.MaxUplinkDutyCycle_PC2_FR1Enum = null,
+    pucch_spatial_rel_info_mac_ce: ?BandNR.Pucch_SpatialRelInfoMAC_CEEnum = null,
+    power_boosting_pi2_bpsk: ?BandNR.PowerBoosting_pi2BPSKEnum = null,
+    max_uplink_duty_cycle_fr2: ?BandNR.MaxUplinkDutyCycle_FR2Enum = null,
     channel_b_ws_dl_v1590: ?root.BandNR_ChannelBWs_DL_v1590 = null,
     channel_b_ws_ul_v1590: ?root.BandNR_ChannelBWs_UL_v1590 = null,
     asymmetric_bandwidth_combination_set: ?runtime.BitString = null,
     shared_spectrum_ch_access_params_per_band_r16: ?root.SharedSpectrumChAccessParamsPerBand_r16 = null,
-    cancel_overlapping_pusch_r16: ?BandNR_CancelOverlappingPUSCH_r16 = null,
+    cancel_overlapping_pusch_r16: ?BandNR.CancelOverlappingPUSCH_r16Enum = null,
     multiple_rate_matching_eutra_crs_r16: ?root.BandNR_MultipleRateMatchingEUTRA_CRS_r16 = null,
-    overlap_rate_matching_eutra_crs_r16: ?BandNR_OverlapRateMatchingEUTRA_CRS_r16 = null,
-    pdsch_mapping_type_b_alt_r16: ?BandNR_Pdsch_MappingTypeB_Alt_r16 = null,
-    one_slot_periodic_trs_r16: ?BandNR_OneSlotPeriodicTRS_r16 = null,
+    overlap_rate_matching_eutra_crs_r16: ?BandNR.OverlapRateMatchingEUTRA_CRS_r16Enum = null,
+    pdsch_mapping_type_b_alt_r16: ?BandNR.Pdsch_MappingTypeB_Alt_r16Enum = null,
+    one_slot_periodic_trs_r16: ?BandNR.OneSlotPeriodicTRS_r16Enum = null,
     olpc_srs_pos_r16: ?root.OLPC_SRS_Pos_r16 = null,
     spatial_relations_srs_pos_r16: ?root.SpatialRelationsSRS_Pos_r16 = null,
-    simul_srs_mimo_trans_within_band_r16: ?BandNR_SimulSRS_MIMO_TransWithinBand_r16 = null,
+    simul_srs_mimo_trans_within_band_r16: ?BandNR.SimulSRS_MIMO_TransWithinBand_r16Enum = null,
     channel_bw_dl_iab_r16: ?root.BandNR_ChannelBW_DL_IAB_r16 = null,
     channel_bw_ul_iab_r16: ?root.BandNR_ChannelBW_UL_IAB_r16 = null,
-    raster_shift7dot5_iab_r16: ?BandNR_RasterShift7dot5_IAB_r16 = null,
-    ue_power_class_v1610: ?BandNR_Ue_PowerClass_v1610 = null,
-    cond_handover_r16: ?BandNR_CondHandover_r16 = null,
-    cond_handover_failure_r16: ?BandNR_CondHandoverFailure_r16 = null,
-    cond_handover_two_trigger_events_r16: ?BandNR_CondHandoverTwoTriggerEvents_r16 = null,
-    cond_ps_cell_change_r16: ?BandNR_CondPSCellChange_r16 = null,
-    cond_ps_cell_change_two_trigger_events_r16: ?BandNR_CondPSCellChangeTwoTriggerEvents_r16 = null,
-    mpr_power_boost_fr2_r16: ?BandNR_Mpr_PowerBoost_FR2_r16 = null,
+    raster_shift7dot5_iab_r16: ?BandNR.RasterShift7dot5_IAB_r16Enum = null,
+    ue_power_class_v1610: ?BandNR.Ue_PowerClass_v1610Enum = null,
+    cond_handover_r16: ?BandNR.CondHandover_r16Enum = null,
+    cond_handover_failure_r16: ?BandNR.CondHandoverFailure_r16Enum = null,
+    cond_handover_two_trigger_events_r16: ?BandNR.CondHandoverTwoTriggerEvents_r16Enum = null,
+    cond_ps_cell_change_r16: ?BandNR.CondPSCellChange_r16Enum = null,
+    cond_ps_cell_change_two_trigger_events_r16: ?BandNR.CondPSCellChangeTwoTriggerEvents_r16Enum = null,
+    mpr_power_boost_fr2_r16: ?BandNR.Mpr_PowerBoost_FR2_r16Enum = null,
     active_configured_grant_r16: ?root.BandNR_ActiveConfiguredGrant_r16 = null,
-    joint_release_configured_grant_type2_r16: ?BandNR_JointReleaseConfiguredGrantType2_r16 = null,
+    joint_release_configured_grant_type2_r16: ?BandNR.JointReleaseConfiguredGrantType2_r16Enum = null,
     sps_r16: ?root.BandNR_Sps_r16 = null,
-    joint_release_sps_r16: ?BandNR_JointReleaseSPS_r16 = null,
-    simul_srs_trans_within_band_r16: ?BandNR_SimulSRS_TransWithinBand_r16 = null,
-    trs_additional_bandwidth_r16: ?BandNR_Trs_AdditionalBandwidth_r16 = null,
-    handover_intra_f_iab_r16: ?BandNR_HandoverIntraF_IAB_r16 = null,
+    joint_release_sps_r16: ?BandNR.JointReleaseSPS_r16Enum = null,
+    simul_srs_trans_within_band_r16: ?BandNR.SimulSRS_TransWithinBand_r16Enum = null,
+    trs_additional_bandwidth_r16: ?BandNR.Trs_AdditionalBandwidth_r16Enum = null,
+    handover_intra_f_iab_r16: ?BandNR.HandoverIntraF_IAB_r16Enum = null,
     simul_tx_srs_ant_switching_intra_band_ul_ca_r16: ?root.SimulSRS_ForAntennaSwitching_r16 = null,
     shared_spectrum_ch_access_params_per_band_v1630: ?root.SharedSpectrumChAccessParamsPerBand_v1630 = null,
-    handover_utra_fdd_r16: ?BandNR_HandoverUTRA_FDD_r16 = null,
-    enhanced_ul_transient_period_r16: ?BandNR_EnhancedUL_TransientPeriod_r16 = null,
+    handover_utra_fdd_r16: ?BandNR.HandoverUTRA_FDD_r16Enum = null,
+    enhanced_ul_transient_period_r16: ?BandNR.EnhancedUL_TransientPeriod_r16Enum = null,
     shared_spectrum_ch_access_params_per_band_v1640: ?root.SharedSpectrumChAccessParamsPerBand_v1640 = null,
-    type1_pusch_repetition_multi_slots_v1650: ?BandNR_Type1_PUSCH_RepetitionMultiSlots_v1650 = null,
-    type2_pusch_repetition_multi_slots_v1650: ?BandNR_Type2_PUSCH_RepetitionMultiSlots_v1650 = null,
-    pusch_repetition_multi_slots_v1650: ?BandNR_Pusch_RepetitionMultiSlots_v1650 = null,
-    configured_ul_grant_type1_v1650: ?BandNR_ConfiguredUL_GrantType1_v1650 = null,
-    configured_ul_grant_type2_v1650: ?BandNR_ConfiguredUL_GrantType2_v1650 = null,
+    type1_pusch_repetition_multi_slots_v1650: ?BandNR.Type1_PUSCH_RepetitionMultiSlots_v1650Enum = null,
+    type2_pusch_repetition_multi_slots_v1650: ?BandNR.Type2_PUSCH_RepetitionMultiSlots_v1650Enum = null,
+    pusch_repetition_multi_slots_v1650: ?BandNR.Pusch_RepetitionMultiSlots_v1650Enum = null,
+    configured_ul_grant_type1_v1650: ?BandNR.ConfiguredUL_GrantType1_v1650Enum = null,
+    configured_ul_grant_type2_v1650: ?BandNR.ConfiguredUL_GrantType2_v1650Enum = null,
     shared_spectrum_ch_access_params_per_band_v1650: ?root.SharedSpectrumChAccessParamsPerBand_v1650 = null,
-    enhanced_skip_uplink_tx_configured_v1660: ?BandNR_EnhancedSkipUplinkTxConfigured_v1660 = null,
-    enhanced_skip_uplink_tx_dynamic_v1660: ?BandNR_EnhancedSkipUplinkTxDynamic_v1660 = null,
-    max_uplink_duty_cycle_pc1dot5_mpe_fr1_r16: ?BandNR_MaxUplinkDutyCycle_PC1dot5_MPE_FR1_r16 = null,
-    tx_diversity_r16: ?BandNR_TxDiversity_r16 = null,
-    pdsch_1024_qam_fr1_r17: ?BandNR_Pdsch_1024QAM_FR1_r17 = null,
-    ue_power_class_v1700: ?BandNR_Ue_PowerClass_v1700 = null,
+    enhanced_skip_uplink_tx_configured_v1660: ?BandNR.EnhancedSkipUplinkTxConfigured_v1660Enum = null,
+    enhanced_skip_uplink_tx_dynamic_v1660: ?BandNR.EnhancedSkipUplinkTxDynamic_v1660Enum = null,
+    max_uplink_duty_cycle_pc1dot5_mpe_fr1_r16: ?BandNR.MaxUplinkDutyCycle_PC1dot5_MPE_FR1_r16Enum = null,
+    tx_diversity_r16: ?BandNR.TxDiversity_r16Enum = null,
+    pdsch_1024_qam_fr1_r17: ?BandNR.Pdsch_1024QAM_FR1_r17Enum = null,
+    ue_power_class_v1700: ?BandNR.Ue_PowerClass_v1700Enum = null,
     fr2_2_access_params_per_band_r17: ?root.FR2_2_AccessParamsPerBand_r17 = null,
-    rlm_relaxation_r17: ?BandNR_Rlm_Relaxation_r17 = null,
-    bfd_relaxation_r17: ?BandNR_Bfd_Relaxation_r17 = null,
-    cg_sdt_r17: ?BandNR_Cg_SDT_r17 = null,
-    location_based_cond_handover_r17: ?BandNR_LocationBasedCondHandover_r17 = null,
-    time_based_cond_handover_r17: ?BandNR_TimeBasedCondHandover_r17 = null,
-    event_a4_based_cond_handover_r17: ?BandNR_EventA4BasedCondHandover_r17 = null,
-    mn_initiated_cond_ps_cell_change_nrdc_r17: ?BandNR_Mn_InitiatedCondPSCellChangeNRDC_r17 = null,
-    sn_initiated_cond_ps_cell_change_nrdc_r17: ?BandNR_Sn_InitiatedCondPSCellChangeNRDC_r17 = null,
-    pdcch_skipping_without_sssg_r17: ?BandNR_Pdcch_SkippingWithoutSSSG_r17 = null,
-    sssg_switching_1_bit_ind_r17: ?BandNR_Sssg_Switching_1BitInd_r17 = null,
-    sssg_switching_2_bit_ind_r17: ?BandNR_Sssg_Switching_2BitInd_r17 = null,
-    pdcch_skipping_with_sssg_r17: ?BandNR_Pdcch_SkippingWithSSSG_r17 = null,
-    search_space_set_grp_switch_cap2_r17: ?BandNR_SearchSpaceSetGrp_switchCap2_r17 = null,
-    uplink_pre_compensation_r17: ?BandNR_UplinkPreCompensation_r17 = null,
-    uplink_ta_reporting_r17: ?BandNR_Uplink_TA_Reporting_r17 = null,
-    max_harq_process_number_r17: ?BandNR_Max_HARQ_ProcessNumber_r17 = null,
-    type2_harq_codebook_r17: ?BandNR_Type2_HARQ_Codebook_r17 = null,
-    type1_harq_codebook_r17: ?BandNR_Type1_HARQ_Codebook_r17 = null,
-    type3_harq_codebook_r17: ?BandNR_Type3_HARQ_Codebook_r17 = null,
-    ue_specific_k_offset_r17: ?BandNR_Ue_specific_K_Offset_r17 = null,
-    multi_pdsch_single_dci_fr2_1_scs_120k_hz_r17: ?BandNR_MultiPDSCH_SingleDCI_FR2_1_SCS_120kHz_r17 = null,
-    multi_pusch_single_dci_fr2_1_scs_120k_hz_r17: ?BandNR_MultiPUSCH_SingleDCI_FR2_1_SCS_120kHz_r17 = null,
-    parallel_prs_meas_rrc_inactive_r17: ?BandNR_ParallelPRS_MeasRRC_Inactive_r17 = null,
-    nr_ue_tx_teg_id_max_support_r17: ?BandNR_Nr_UE_TxTEG_ID_MaxSupport_r17 = null,
-    prs_processing_rrc_inactive_r17: ?BandNR_Prs_ProcessingRRC_Inactive_r17 = null,
-    prs_processing_window_type1_a_r17: ?BandNR_Prs_ProcessingWindowType1A_r17 = null,
-    prs_processing_window_type1_b_r17: ?BandNR_Prs_ProcessingWindowType1B_r17 = null,
-    prs_processing_window_type2_r17: ?BandNR_Prs_ProcessingWindowType2_r17 = null,
+    rlm_relaxation_r17: ?BandNR.Rlm_Relaxation_r17Enum = null,
+    bfd_relaxation_r17: ?BandNR.Bfd_Relaxation_r17Enum = null,
+    cg_sdt_r17: ?BandNR.Cg_SDT_r17Enum = null,
+    location_based_cond_handover_r17: ?BandNR.LocationBasedCondHandover_r17Enum = null,
+    time_based_cond_handover_r17: ?BandNR.TimeBasedCondHandover_r17Enum = null,
+    event_a4_based_cond_handover_r17: ?BandNR.EventA4BasedCondHandover_r17Enum = null,
+    mn_initiated_cond_ps_cell_change_nrdc_r17: ?BandNR.Mn_InitiatedCondPSCellChangeNRDC_r17Enum = null,
+    sn_initiated_cond_ps_cell_change_nrdc_r17: ?BandNR.Sn_InitiatedCondPSCellChangeNRDC_r17Enum = null,
+    pdcch_skipping_without_sssg_r17: ?BandNR.Pdcch_SkippingWithoutSSSG_r17Enum = null,
+    sssg_switching_1_bit_ind_r17: ?BandNR.Sssg_Switching_1BitInd_r17Enum = null,
+    sssg_switching_2_bit_ind_r17: ?BandNR.Sssg_Switching_2BitInd_r17Enum = null,
+    pdcch_skipping_with_sssg_r17: ?BandNR.Pdcch_SkippingWithSSSG_r17Enum = null,
+    search_space_set_grp_switch_cap2_r17: ?BandNR.SearchSpaceSetGrp_switchCap2_r17Enum = null,
+    uplink_pre_compensation_r17: ?BandNR.UplinkPreCompensation_r17Enum = null,
+    uplink_ta_reporting_r17: ?BandNR.Uplink_TA_Reporting_r17Enum = null,
+    max_harq_process_number_r17: ?BandNR.Max_HARQ_ProcessNumber_r17Enum = null,
+    type2_harq_codebook_r17: ?BandNR.Type2_HARQ_Codebook_r17Enum = null,
+    type1_harq_codebook_r17: ?BandNR.Type1_HARQ_Codebook_r17Enum = null,
+    type3_harq_codebook_r17: ?BandNR.Type3_HARQ_Codebook_r17Enum = null,
+    ue_specific_k_offset_r17: ?BandNR.Ue_specific_K_Offset_r17Enum = null,
+    multi_pdsch_single_dci_fr2_1_scs_120k_hz_r17: ?BandNR.MultiPDSCH_SingleDCI_FR2_1_SCS_120kHz_r17Enum = null,
+    multi_pusch_single_dci_fr2_1_scs_120k_hz_r17: ?BandNR.MultiPUSCH_SingleDCI_FR2_1_SCS_120kHz_r17Enum = null,
+    parallel_prs_meas_rrc_inactive_r17: ?BandNR.ParallelPRS_MeasRRC_Inactive_r17Enum = null,
+    nr_ue_tx_teg_id_max_support_r17: ?BandNR.Nr_UE_TxTEG_ID_MaxSupport_r17Enum = null,
+    prs_processing_rrc_inactive_r17: ?BandNR.Prs_ProcessingRRC_Inactive_r17Enum = null,
+    prs_processing_window_type1_a_r17: ?BandNR.Prs_ProcessingWindowType1A_r17Enum = null,
+    prs_processing_window_type1_b_r17: ?BandNR.Prs_ProcessingWindowType1B_r17Enum = null,
+    prs_processing_window_type2_r17: ?BandNR.Prs_ProcessingWindowType2_r17Enum = null,
     srs_all_pos_resources_rrc_inactive_r17: ?root.SRS_AllPosResourcesRRC_Inactive_r17 = null,
     olpc_srs_pos_rrc_inactive_r17: ?root.OLPC_SRS_Pos_r16 = null,
     spatial_relations_srs_pos_rrc_inactive_r17: ?root.SpatialRelationsSRS_Pos_r16 = null,
-    max_number_pusch_type_a_repetition_r17: ?BandNR_MaxNumberPUSCH_TypeA_Repetition_r17 = null,
-    pusch_type_a_repetitions_avail_slot_r17: ?BandNR_PuschTypeA_RepetitionsAvailSlot_r17 = null,
-    tb_processing_multi_slot_pusch_r17: ?BandNR_Tb_ProcessingMultiSlotPUSCH_r17 = null,
-    tb_processing_rep_multi_slot_pusch_r17: ?BandNR_Tb_ProcessingRepMultiSlotPUSCH_r17 = null,
+    max_number_pusch_type_a_repetition_r17: ?BandNR.MaxNumberPUSCH_TypeA_Repetition_r17Enum = null,
+    pusch_type_a_repetitions_avail_slot_r17: ?BandNR.PuschTypeA_RepetitionsAvailSlot_r17Enum = null,
+    tb_processing_multi_slot_pusch_r17: ?BandNR.Tb_ProcessingMultiSlotPUSCH_r17Enum = null,
+    tb_processing_rep_multi_slot_pusch_r17: ?BandNR.Tb_ProcessingRepMultiSlotPUSCH_r17Enum = null,
     max_duration_dmrs_bundling_r17: ?root.BandNR_MaxDurationDMRS_Bundling_r17 = null,
-    pusch_repetition_crc_r17: ?BandNR_Pusch_RepetitionCRC_r17 = null,
+    pusch_repetition_crc_r17: ?BandNR.Pusch_RepetitionCRC_r17Enum = null,
     shared_spectrum_ch_access_params_per_band_v1710: ?root.SharedSpectrumChAccessParamsPerBand_v1710 = null,
-    parallel_measurement_without_restriction_r17: ?BandNR_ParallelMeasurementWithoutRestriction_r17 = null,
-    max_number_ngso_satellites_within_one_smtc_r17: ?BandNR_MaxNumber_NGSO_SatellitesWithinOneSMTC_r17 = null,
-    k1_range_extension_r17: ?BandNR_K1_RangeExtension_r17 = null,
+    parallel_measurement_without_restriction_r17: ?BandNR.ParallelMeasurementWithoutRestriction_r17Enum = null,
+    max_number_ngso_satellites_within_one_smtc_r17: ?BandNR.MaxNumber_NGSO_SatellitesWithinOneSMTC_r17Enum = null,
+    k1_range_extension_r17: ?BandNR.K1_RangeExtension_r17Enum = null,
     aperiodic_csi_rs_fast_scell_activation_r17: ?root.BandNR_AperiodicCSI_RS_FastScellActivation_r17 = null,
-    aperiodic_csi_rs_additional_bandwidth_r17: ?BandNR_AperiodicCSI_RS_AdditionalBandwidth_r17 = null,
-    bwp_without_cd_ssb_or_ncd_ssb_red_cap_r17: ?BandNR_Bwp_WithoutCD_SSB_OrNCD_SSB_RedCap_r17 = null,
-    half_duplex_fdd_type_a_red_cap_r17: ?BandNR_HalfDuplexFDD_TypeA_RedCap_r17 = null,
+    aperiodic_csi_rs_additional_bandwidth_r17: ?BandNR.AperiodicCSI_RS_AdditionalBandwidth_r17Enum = null,
+    bwp_without_cd_ssb_or_ncd_ssb_red_cap_r17: ?BandNR.Bwp_WithoutCD_SSB_OrNCD_SSB_RedCap_r17Enum = null,
+    half_duplex_fdd_type_a_red_cap_r17: ?BandNR.HalfDuplexFDD_TypeA_RedCap_r17Enum = null,
     pos_srs_rrc_inactive_outside_initial_ul_bwp_r17: ?root.PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17 = null,
     channel_b_ws_dl_scs_480k_hz_fr2_2_r17: ?runtime.BitString = null,
     channel_b_ws_ul_scs_480k_hz_fr2_2_r17: ?runtime.BitString = null,
     channel_b_ws_dl_scs_960k_hz_fr2_2_r17: ?runtime.BitString = null,
     channel_b_ws_ul_scs_960k_hz_fr2_2_r17: ?runtime.BitString = null,
-    ul_gap_fr2_r17: ?BandNR_Ul_GapFR2_r17 = null,
-    one_shot_harq_feedback_triggered_by_dci_1_2_r17: ?BandNR_OneShotHARQ_feedbackTriggeredByDCI_1_2_r17 = null,
-    one_shot_harq_feedback_phy_priority_r17: ?BandNR_OneShotHARQ_feedbackPhy_Priority_r17 = null,
+    ul_gap_fr2_r17: ?BandNR.Ul_GapFR2_r17Enum = null,
+    one_shot_harq_feedback_triggered_by_dci_1_2_r17: ?BandNR.OneShotHARQ_feedbackTriggeredByDCI_1_2_r17Enum = null,
+    one_shot_harq_feedback_phy_priority_r17: ?BandNR.OneShotHARQ_feedbackPhy_Priority_r17Enum = null,
     enhanced_type3_harq_codebook_feedback_r17: ?root.BandNR_EnhancedType3_HARQ_CodebookFeedback_r17 = null,
     triggered_harq_codebook_retx_r17: ?root.BandNR_TriggeredHARQ_CodebookRetx_r17 = null,
-    ue_one_shot_ul_timing_adj_r17: ?BandNR_Ue_OneShotUL_TimingAdj_r17 = null,
-    pucch_repetition_f0_2_r17: ?BandNR_Pucch_Repetition_F0_2_r17 = null,
-    cqi_4_bits_subband_ntn_shared_spectrum_ch_access_r17: ?BandNR_Cqi_4_BitsSubbandNTN_SharedSpectrumChAccess_r17 = null,
-    mux_harq_ack_diff_priorities_r17: ?BandNR_Mux_HARQ_ACK_DiffPriorities_r17 = null,
-    ta_based_pdc_ntn_shared_spectrum_ch_access_r17: ?BandNR_Ta_BasedPDC_NTN_SharedSpectrumChAccess_r17 = null,
-    ack_nack_feedback_for_multicast_with_dci_enabler_r17: ?BandNR_Ack_NACK_FeedbackForMulticastWithDCI_Enabler_r17 = null,
+    ue_one_shot_ul_timing_adj_r17: ?BandNR.Ue_OneShotUL_TimingAdj_r17Enum = null,
+    pucch_repetition_f0_2_r17: ?BandNR.Pucch_Repetition_F0_2_r17Enum = null,
+    cqi_4_bits_subband_ntn_shared_spectrum_ch_access_r17: ?BandNR.Cqi_4_BitsSubbandNTN_SharedSpectrumChAccess_r17Enum = null,
+    mux_harq_ack_diff_priorities_r17: ?BandNR.Mux_HARQ_ACK_DiffPriorities_r17Enum = null,
+    ta_based_pdc_ntn_shared_spectrum_ch_access_r17: ?BandNR.Ta_BasedPDC_NTN_SharedSpectrumChAccess_r17Enum = null,
+    ack_nack_feedback_for_multicast_with_dci_enabler_r17: ?BandNR.Ack_NACK_FeedbackForMulticastWithDCI_Enabler_r17Enum = null,
     max_number_g_rnti_r17: ?i64 = null,
-    dynamic_multicast_dci_format4_2_r17: ?BandNR_DynamicMulticastDCI_Format4_2_r17 = null,
+    dynamic_multicast_dci_format4_2_r17: ?BandNR.DynamicMulticastDCI_Format4_2_r17Enum = null,
     max_modulation_order_for_multicast_r17: ?root.BandNR_MaxModulationOrderForMulticast_r17 = null,
-    dynamic_slot_repetition_multicast_tn_non_shared_spectrum_ch_access_r17: ?BandNR_DynamicSlotRepetitionMulticastTN_NonSharedSpectrumChAccess_r17 = null,
-    dynamic_slot_repetition_multicast_ntn_shared_spectrum_ch_access_r17: ?BandNR_DynamicSlotRepetitionMulticastNTN_SharedSpectrumChAccess_r17 = null,
-    nack_only_feedback_for_multicast_with_dci_enabler_r17: ?BandNR_Nack_OnlyFeedbackForMulticastWithDCI_Enabler_r17 = null,
-    ack_nack_feedback_for_sps_multicast_with_dci_enabler_r17: ?BandNR_Ack_NACK_FeedbackForSPS_MulticastWithDCI_Enabler_r17 = null,
+    dynamic_slot_repetition_multicast_tn_non_shared_spectrum_ch_access_r17: ?BandNR.DynamicSlotRepetitionMulticastTN_NonSharedSpectrumChAccess_r17Enum = null,
+    dynamic_slot_repetition_multicast_ntn_shared_spectrum_ch_access_r17: ?BandNR.DynamicSlotRepetitionMulticastNTN_SharedSpectrumChAccess_r17Enum = null,
+    nack_only_feedback_for_multicast_with_dci_enabler_r17: ?BandNR.Nack_OnlyFeedbackForMulticastWithDCI_Enabler_r17Enum = null,
+    ack_nack_feedback_for_sps_multicast_with_dci_enabler_r17: ?BandNR.Ack_NACK_FeedbackForSPS_MulticastWithDCI_Enabler_r17Enum = null,
     max_number_g_cs_rnti_r17: ?i64 = null,
-    re_level_rate_matching_for_multicast_r17: ?BandNR_Re_LevelRateMatchingForMulticast_r17 = null,
-    pdsch_1024_qam_2_mimo_fr1_r17: ?BandNR_Pdsch_1024QAM_2MIMO_FR1_r17 = null,
-    prs_measurement_without_mg_r17: ?BandNR_Prs_MeasurementWithoutMG_r17 = null,
+    re_level_rate_matching_for_multicast_r17: ?BandNR.Re_LevelRateMatchingForMulticast_r17Enum = null,
+    pdsch_1024_qam_2_mimo_fr1_r17: ?BandNR.Pdsch_1024QAM_2MIMO_FR1_r17Enum = null,
+    prs_measurement_without_mg_r17: ?BandNR.Prs_MeasurementWithoutMG_r17Enum = null,
     max_number_leo_satellites_per_carrier_r17: ?i64 = null,
     prs_processing_capability_outside_m_gin_ppw_r17: ?[]root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r17 = null,
     srs_semi_persistent_pos_resources_rrc_inactive_r17: ?root.BandNR_Srs_SemiPersistent_PosResourcesRRC_Inactive_r17 = null,
@@ -281,10 +280,18 @@ pub const BandNR = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -441,21 +448,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
     if (v.modified_mpr_behaviour != null) {
         b.setPath("BandNR.modifiedMPR-Behaviour");
         if (v.modified_mpr_behaviour) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 8, 8, 8);
         }
     }
     if (v.mimo_parameters_per_band != null) {
         b.setPath("BandNR.mimo-ParametersPerBand");
         if (v.mimo_parameters_per_band) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_ParametersPerBand(b, &val.*);
         }
     }
     if (v.extended_cp != null) {
         b.setPath("BandNR.extendedCP");
         if (v.extended_cp) |*val| {
-            runtime.ignore(val);
             const _enum_int_1489: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1489, 1);
         }
@@ -463,7 +467,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
     if (v.multiple_tci != null) {
         b.setPath("BandNR.multipleTCI");
         if (v.multiple_tci) |*val| {
-            runtime.ignore(val);
             const _enum_int_1490: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1490, 1);
         }
@@ -471,7 +474,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
     if (v.bwp_without_restriction != null) {
         b.setPath("BandNR.bwp-WithoutRestriction");
         if (v.bwp_without_restriction) |*val| {
-            runtime.ignore(val);
             const _enum_int_1491: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1491, 1);
         }
@@ -479,7 +481,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
     if (v.bwp_same_numerology != null) {
         b.setPath("BandNR.bwp-SameNumerology");
         if (v.bwp_same_numerology) |*val| {
-            runtime.ignore(val);
             const _enum_int_1492: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1492, 2);
         }
@@ -487,7 +488,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
     if (v.bwp_diff_numerology != null) {
         b.setPath("BandNR.bwp-DiffNumerology");
         if (v.bwp_diff_numerology) |*val| {
-            runtime.ignore(val);
             const _enum_int_1493: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1493, 1);
         }
@@ -495,7 +495,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
     if (v.cross_carrier_scheduling_same_scs != null) {
         b.setPath("BandNR.crossCarrierScheduling-SameSCS");
         if (v.cross_carrier_scheduling_same_scs) |*val| {
-            runtime.ignore(val);
             const _enum_int_1494: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1494, 1);
         }
@@ -503,7 +502,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
     if (v.pdsch_256_qam_fr2 != null) {
         b.setPath("BandNR.pdsch-256QAM-FR2");
         if (v.pdsch_256_qam_fr2) |*val| {
-            runtime.ignore(val);
             const _enum_int_1495: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1495, 1);
         }
@@ -511,7 +509,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
     if (v.pusch_256_qam != null) {
         b.setPath("BandNR.pusch-256QAM");
         if (v.pusch_256_qam) |*val| {
-            runtime.ignore(val);
             const _enum_int_1496: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1496, 1);
         }
@@ -519,7 +516,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
     if (v.ue_power_class != null) {
         b.setPath("BandNR.ue-PowerClass");
         if (v.ue_power_class) |*val| {
-            runtime.ignore(val);
             const _enum_int_1497: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1497, 4);
         }
@@ -527,7 +523,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
     if (v.rate_matching_lte_crs != null) {
         b.setPath("BandNR.rateMatchingLTE-CRS");
         if (v.rate_matching_lte_crs) |*val| {
-            runtime.ignore(val);
             const _enum_int_1498: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1498, 1);
         }
@@ -535,14 +530,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
     if (v.channel_b_ws_dl != null) {
         b.setPath("BandNR.channelBWs-DL");
         if (v.channel_b_ws_dl) |*val| {
-            runtime.ignore(val);
             try internal.encode_BandNR_ChannelBWs_DL(b, &val.*);
         }
     }
     if (v.channel_b_ws_ul != null) {
         b.setPath("BandNR.channelBWs-UL");
         if (v.channel_b_ws_ul) |*val| {
-            runtime.ignore(val);
             try internal.encode_BandNR_ChannelBWs_UL(b, &val.*);
         }
     }
@@ -550,7 +543,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
         var ext_count: usize = 13;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -558,8 +553,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -572,7 +565,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.max_uplink_duty_cycle_pc2_fr1 != null) {
                 group_payload_0.setPath("BandNR.maxUplinkDutyCycle-PC2-FR1");
                 if (v.max_uplink_duty_cycle_pc2_fr1) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1499: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_1499, 5);
                 }
@@ -595,7 +587,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.pucch_spatial_rel_info_mac_ce != null) {
                 group_payload_1.setPath("BandNR.pucch-SpatialRelInfoMAC-CE");
                 if (v.pucch_spatial_rel_info_mac_ce) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1500: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1500, 1);
                 }
@@ -603,7 +594,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.power_boosting_pi2_bpsk != null) {
                 group_payload_1.setPath("BandNR.powerBoosting-pi2BPSK");
                 if (v.power_boosting_pi2_bpsk) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1501: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1501, 1);
                 }
@@ -625,7 +615,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.max_uplink_duty_cycle_fr2 != null) {
                 group_payload_2.setPath("BandNR.maxUplinkDutyCycle-FR2");
                 if (v.max_uplink_duty_cycle_fr2) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1502: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1502, 11);
                 }
@@ -648,14 +637,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.channel_b_ws_dl_v1590 != null) {
                 group_payload_3.setPath("BandNR.channelBWs-DL-v1590");
                 if (v.channel_b_ws_dl_v1590) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandNR_ChannelBWs_DL_v1590(group_payload_3, &val.*);
                 }
             }
             if (v.channel_b_ws_ul_v1590 != null) {
                 group_payload_3.setPath("BandNR.channelBWs-UL-v1590");
                 if (v.channel_b_ws_ul_v1590) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandNR_ChannelBWs_UL_v1590(group_payload_3, &val.*);
                 }
             }
@@ -676,7 +663,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.asymmetric_bandwidth_combination_set != null) {
                 group_payload_4.setPath("BandNR.asymmetricBandwidthCombinationSet");
                 if (v.asymmetric_bandwidth_combination_set) |*val| {
-                    runtime.ignore(val);
                     try group_payload_4.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 32);
                 }
             }
@@ -722,14 +708,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.shared_spectrum_ch_access_params_per_band_r16 != null) {
                 group_payload_5.setPath("BandNR.sharedSpectrumChAccessParamsPerBand-r16");
                 if (v.shared_spectrum_ch_access_params_per_band_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SharedSpectrumChAccessParamsPerBand_r16(group_payload_5, &val.*);
                 }
             }
             if (v.cancel_overlapping_pusch_r16 != null) {
                 group_payload_5.setPath("BandNR.cancelOverlappingPUSCH-r16");
                 if (v.cancel_overlapping_pusch_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1503: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1503, 1);
                 }
@@ -737,14 +721,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.multiple_rate_matching_eutra_crs_r16 != null) {
                 group_payload_5.setPath("BandNR.multipleRateMatchingEUTRA-CRS-r16");
                 if (v.multiple_rate_matching_eutra_crs_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandNR_MultipleRateMatchingEUTRA_CRS_r16(group_payload_5, &val.*);
                 }
             }
             if (v.overlap_rate_matching_eutra_crs_r16 != null) {
                 group_payload_5.setPath("BandNR.overlapRateMatchingEUTRA-CRS-r16");
                 if (v.overlap_rate_matching_eutra_crs_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1504: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1504, 1);
                 }
@@ -752,7 +734,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.pdsch_mapping_type_b_alt_r16 != null) {
                 group_payload_5.setPath("BandNR.pdsch-MappingTypeB-Alt-r16");
                 if (v.pdsch_mapping_type_b_alt_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1505: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1505, 1);
                 }
@@ -760,7 +741,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.one_slot_periodic_trs_r16 != null) {
                 group_payload_5.setPath("BandNR.oneSlotPeriodicTRS-r16");
                 if (v.one_slot_periodic_trs_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1506: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1506, 1);
                 }
@@ -768,21 +748,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.olpc_srs_pos_r16 != null) {
                 group_payload_5.setPath("BandNR.olpc-SRS-Pos-r16");
                 if (v.olpc_srs_pos_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_OLPC_SRS_Pos_r16(group_payload_5, &val.*);
                 }
             }
             if (v.spatial_relations_srs_pos_r16 != null) {
                 group_payload_5.setPath("BandNR.spatialRelationsSRS-Pos-r16");
                 if (v.spatial_relations_srs_pos_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SpatialRelationsSRS_Pos_r16(group_payload_5, &val.*);
                 }
             }
             if (v.simul_srs_mimo_trans_within_band_r16 != null) {
                 group_payload_5.setPath("BandNR.simulSRS-MIMO-TransWithinBand-r16");
                 if (v.simul_srs_mimo_trans_within_band_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1507: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1507, 1);
                 }
@@ -790,21 +767,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.channel_bw_dl_iab_r16 != null) {
                 group_payload_5.setPath("BandNR.channelBW-DL-IAB-r16");
                 if (v.channel_bw_dl_iab_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandNR_ChannelBW_DL_IAB_r16(group_payload_5, &val.*);
                 }
             }
             if (v.channel_bw_ul_iab_r16 != null) {
                 group_payload_5.setPath("BandNR.channelBW-UL-IAB-r16");
                 if (v.channel_bw_ul_iab_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandNR_ChannelBW_UL_IAB_r16(group_payload_5, &val.*);
                 }
             }
             if (v.raster_shift7dot5_iab_r16 != null) {
                 group_payload_5.setPath("BandNR.rasterShift7dot5-IAB-r16");
                 if (v.raster_shift7dot5_iab_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1508: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1508, 1);
                 }
@@ -812,7 +786,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.ue_power_class_v1610 != null) {
                 group_payload_5.setPath("BandNR.ue-PowerClass-v1610");
                 if (v.ue_power_class_v1610) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1509: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1509, 1);
                 }
@@ -820,7 +793,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.cond_handover_r16 != null) {
                 group_payload_5.setPath("BandNR.condHandover-r16");
                 if (v.cond_handover_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1510: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1510, 1);
                 }
@@ -828,7 +800,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.cond_handover_failure_r16 != null) {
                 group_payload_5.setPath("BandNR.condHandoverFailure-r16");
                 if (v.cond_handover_failure_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1511: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1511, 1);
                 }
@@ -836,7 +807,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.cond_handover_two_trigger_events_r16 != null) {
                 group_payload_5.setPath("BandNR.condHandoverTwoTriggerEvents-r16");
                 if (v.cond_handover_two_trigger_events_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1512: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1512, 1);
                 }
@@ -844,7 +814,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.cond_ps_cell_change_r16 != null) {
                 group_payload_5.setPath("BandNR.condPSCellChange-r16");
                 if (v.cond_ps_cell_change_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1513: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1513, 1);
                 }
@@ -852,7 +821,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.cond_ps_cell_change_two_trigger_events_r16 != null) {
                 group_payload_5.setPath("BandNR.condPSCellChangeTwoTriggerEvents-r16");
                 if (v.cond_ps_cell_change_two_trigger_events_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1514: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1514, 1);
                 }
@@ -860,7 +828,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.mpr_power_boost_fr2_r16 != null) {
                 group_payload_5.setPath("BandNR.mpr-PowerBoost-FR2-r16");
                 if (v.mpr_power_boost_fr2_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1515: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1515, 1);
                 }
@@ -868,14 +835,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.active_configured_grant_r16 != null) {
                 group_payload_5.setPath("BandNR.activeConfiguredGrant-r16");
                 if (v.active_configured_grant_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandNR_ActiveConfiguredGrant_r16(group_payload_5, &val.*);
                 }
             }
             if (v.joint_release_configured_grant_type2_r16 != null) {
                 group_payload_5.setPath("BandNR.jointReleaseConfiguredGrantType2-r16");
                 if (v.joint_release_configured_grant_type2_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1516: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1516, 1);
                 }
@@ -883,14 +848,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.sps_r16 != null) {
                 group_payload_5.setPath("BandNR.sps-r16");
                 if (v.sps_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandNR_Sps_r16(group_payload_5, &val.*);
                 }
             }
             if (v.joint_release_sps_r16 != null) {
                 group_payload_5.setPath("BandNR.jointReleaseSPS-r16");
                 if (v.joint_release_sps_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1517: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1517, 1);
                 }
@@ -898,7 +861,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.simul_srs_trans_within_band_r16 != null) {
                 group_payload_5.setPath("BandNR.simulSRS-TransWithinBand-r16");
                 if (v.simul_srs_trans_within_band_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1518: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1518, 1);
                 }
@@ -906,7 +868,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.trs_additional_bandwidth_r16 != null) {
                 group_payload_5.setPath("BandNR.trs-AdditionalBandwidth-r16");
                 if (v.trs_additional_bandwidth_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1519: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1519, 2);
                 }
@@ -914,7 +875,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.handover_intra_f_iab_r16 != null) {
                 group_payload_5.setPath("BandNR.handoverIntraF-IAB-r16");
                 if (v.handover_intra_f_iab_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1520: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_1520, 1);
                 }
@@ -937,14 +897,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.simul_tx_srs_ant_switching_intra_band_ul_ca_r16 != null) {
                 group_payload_6.setPath("BandNR.simulTX-SRS-AntSwitchingIntraBandUL-CA-r16");
                 if (v.simul_tx_srs_ant_switching_intra_band_ul_ca_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SimulSRS_ForAntennaSwitching_r16(group_payload_6, &val.*);
                 }
             }
             if (v.shared_spectrum_ch_access_params_per_band_v1630 != null) {
                 group_payload_6.setPath("BandNR.sharedSpectrumChAccessParamsPerBand-v1630");
                 if (v.shared_spectrum_ch_access_params_per_band_v1630) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SharedSpectrumChAccessParamsPerBand_v1630(group_payload_6, &val.*);
                 }
             }
@@ -967,7 +925,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.handover_utra_fdd_r16 != null) {
                 group_payload_7.setPath("BandNR.handoverUTRA-FDD-r16");
                 if (v.handover_utra_fdd_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1521: i64 = @intFromEnum(val.*);
                     try group_payload_7.encodeEnumerated(_enum_int_1521, 1);
                 }
@@ -975,7 +932,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.enhanced_ul_transient_period_r16 != null) {
                 group_payload_7.setPath("BandNR.enhancedUL-TransientPeriod-r16");
                 if (v.enhanced_ul_transient_period_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1522: i64 = @intFromEnum(val.*);
                     try group_payload_7.encodeEnumerated(_enum_int_1522, 3);
                 }
@@ -983,7 +939,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.shared_spectrum_ch_access_params_per_band_v1640 != null) {
                 group_payload_7.setPath("BandNR.sharedSpectrumChAccessParamsPerBand-v1640");
                 if (v.shared_spectrum_ch_access_params_per_band_v1640) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SharedSpectrumChAccessParamsPerBand_v1640(group_payload_7, &val.*);
                 }
             }
@@ -1009,7 +964,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.type1_pusch_repetition_multi_slots_v1650 != null) {
                 group_payload_8.setPath("BandNR.type1-PUSCH-RepetitionMultiSlots-v1650");
                 if (v.type1_pusch_repetition_multi_slots_v1650) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1523: i64 = @intFromEnum(val.*);
                     try group_payload_8.encodeEnumerated(_enum_int_1523, 1);
                 }
@@ -1017,7 +971,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.type2_pusch_repetition_multi_slots_v1650 != null) {
                 group_payload_8.setPath("BandNR.type2-PUSCH-RepetitionMultiSlots-v1650");
                 if (v.type2_pusch_repetition_multi_slots_v1650) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1524: i64 = @intFromEnum(val.*);
                     try group_payload_8.encodeEnumerated(_enum_int_1524, 1);
                 }
@@ -1025,7 +978,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.pusch_repetition_multi_slots_v1650 != null) {
                 group_payload_8.setPath("BandNR.pusch-RepetitionMultiSlots-v1650");
                 if (v.pusch_repetition_multi_slots_v1650) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1525: i64 = @intFromEnum(val.*);
                     try group_payload_8.encodeEnumerated(_enum_int_1525, 1);
                 }
@@ -1033,7 +985,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.configured_ul_grant_type1_v1650 != null) {
                 group_payload_8.setPath("BandNR.configuredUL-GrantType1-v1650");
                 if (v.configured_ul_grant_type1_v1650) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1526: i64 = @intFromEnum(val.*);
                     try group_payload_8.encodeEnumerated(_enum_int_1526, 1);
                 }
@@ -1041,7 +992,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.configured_ul_grant_type2_v1650 != null) {
                 group_payload_8.setPath("BandNR.configuredUL-GrantType2-v1650");
                 if (v.configured_ul_grant_type2_v1650) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1527: i64 = @intFromEnum(val.*);
                     try group_payload_8.encodeEnumerated(_enum_int_1527, 1);
                 }
@@ -1049,7 +999,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.shared_spectrum_ch_access_params_per_band_v1650 != null) {
                 group_payload_8.setPath("BandNR.sharedSpectrumChAccessParamsPerBand-v1650");
                 if (v.shared_spectrum_ch_access_params_per_band_v1650) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SharedSpectrumChAccessParamsPerBand_v1650(group_payload_8, &val.*);
                 }
             }
@@ -1071,7 +1020,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.enhanced_skip_uplink_tx_configured_v1660 != null) {
                 group_payload_9.setPath("BandNR.enhancedSkipUplinkTxConfigured-v1660");
                 if (v.enhanced_skip_uplink_tx_configured_v1660) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1528: i64 = @intFromEnum(val.*);
                     try group_payload_9.encodeEnumerated(_enum_int_1528, 1);
                 }
@@ -1079,7 +1027,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.enhanced_skip_uplink_tx_dynamic_v1660 != null) {
                 group_payload_9.setPath("BandNR.enhancedSkipUplinkTxDynamic-v1660");
                 if (v.enhanced_skip_uplink_tx_dynamic_v1660) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1529: i64 = @intFromEnum(val.*);
                     try group_payload_9.encodeEnumerated(_enum_int_1529, 1);
                 }
@@ -1102,7 +1049,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.max_uplink_duty_cycle_pc1dot5_mpe_fr1_r16 != null) {
                 group_payload_10.setPath("BandNR.maxUplinkDutyCycle-PC1dot5-MPE-FR1-r16");
                 if (v.max_uplink_duty_cycle_pc1dot5_mpe_fr1_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1530: i64 = @intFromEnum(val.*);
                     try group_payload_10.encodeEnumerated(_enum_int_1530, 12);
                 }
@@ -1110,7 +1056,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.tx_diversity_r16 != null) {
                 group_payload_10.setPath("BandNR.txDiversity-r16");
                 if (v.tx_diversity_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1531: i64 = @intFromEnum(val.*);
                     try group_payload_10.encodeEnumerated(_enum_int_1531, 1);
                 }
@@ -1189,7 +1134,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.pdsch_1024_qam_fr1_r17 != null) {
                 group_payload_11.setPath("BandNR.pdsch-1024QAM-FR1-r17");
                 if (v.pdsch_1024_qam_fr1_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1532: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1532, 1);
                 }
@@ -1197,7 +1141,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.ue_power_class_v1700 != null) {
                 group_payload_11.setPath("BandNR.ue-PowerClass-v1700");
                 if (v.ue_power_class_v1700) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1533: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1533, 3);
                 }
@@ -1205,14 +1148,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.fr2_2_access_params_per_band_r17 != null) {
                 group_payload_11.setPath("BandNR.fr2-2-AccessParamsPerBand-r17");
                 if (v.fr2_2_access_params_per_band_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_FR2_2_AccessParamsPerBand_r17(group_payload_11, &val.*);
                 }
             }
             if (v.rlm_relaxation_r17 != null) {
                 group_payload_11.setPath("BandNR.rlm-Relaxation-r17");
                 if (v.rlm_relaxation_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1534: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1534, 1);
                 }
@@ -1220,7 +1161,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.bfd_relaxation_r17 != null) {
                 group_payload_11.setPath("BandNR.bfd-Relaxation-r17");
                 if (v.bfd_relaxation_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1535: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1535, 1);
                 }
@@ -1228,7 +1168,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.cg_sdt_r17 != null) {
                 group_payload_11.setPath("BandNR.cg-SDT-r17");
                 if (v.cg_sdt_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1536: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1536, 1);
                 }
@@ -1236,7 +1175,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.location_based_cond_handover_r17 != null) {
                 group_payload_11.setPath("BandNR.locationBasedCondHandover-r17");
                 if (v.location_based_cond_handover_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1537: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1537, 1);
                 }
@@ -1244,7 +1182,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.time_based_cond_handover_r17 != null) {
                 group_payload_11.setPath("BandNR.timeBasedCondHandover-r17");
                 if (v.time_based_cond_handover_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1538: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1538, 1);
                 }
@@ -1252,7 +1189,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.event_a4_based_cond_handover_r17 != null) {
                 group_payload_11.setPath("BandNR.eventA4BasedCondHandover-r17");
                 if (v.event_a4_based_cond_handover_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1539: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1539, 1);
                 }
@@ -1260,7 +1196,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.mn_initiated_cond_ps_cell_change_nrdc_r17 != null) {
                 group_payload_11.setPath("BandNR.mn-InitiatedCondPSCellChangeNRDC-r17");
                 if (v.mn_initiated_cond_ps_cell_change_nrdc_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1540: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1540, 1);
                 }
@@ -1268,7 +1203,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.sn_initiated_cond_ps_cell_change_nrdc_r17 != null) {
                 group_payload_11.setPath("BandNR.sn-InitiatedCondPSCellChangeNRDC-r17");
                 if (v.sn_initiated_cond_ps_cell_change_nrdc_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1541: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1541, 1);
                 }
@@ -1276,7 +1210,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.pdcch_skipping_without_sssg_r17 != null) {
                 group_payload_11.setPath("BandNR.pdcch-SkippingWithoutSSSG-r17");
                 if (v.pdcch_skipping_without_sssg_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1542: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1542, 1);
                 }
@@ -1284,7 +1217,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.sssg_switching_1_bit_ind_r17 != null) {
                 group_payload_11.setPath("BandNR.sssg-Switching-1BitInd-r17");
                 if (v.sssg_switching_1_bit_ind_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1543: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1543, 1);
                 }
@@ -1292,7 +1224,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.sssg_switching_2_bit_ind_r17 != null) {
                 group_payload_11.setPath("BandNR.sssg-Switching-2BitInd-r17");
                 if (v.sssg_switching_2_bit_ind_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1544: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1544, 1);
                 }
@@ -1300,7 +1231,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.pdcch_skipping_with_sssg_r17 != null) {
                 group_payload_11.setPath("BandNR.pdcch-SkippingWithSSSG-r17");
                 if (v.pdcch_skipping_with_sssg_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1545: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1545, 1);
                 }
@@ -1308,7 +1238,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.search_space_set_grp_switch_cap2_r17 != null) {
                 group_payload_11.setPath("BandNR.searchSpaceSetGrp-switchCap2-r17");
                 if (v.search_space_set_grp_switch_cap2_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1546: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1546, 1);
                 }
@@ -1316,7 +1245,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.uplink_pre_compensation_r17 != null) {
                 group_payload_11.setPath("BandNR.uplinkPreCompensation-r17");
                 if (v.uplink_pre_compensation_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1547: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1547, 1);
                 }
@@ -1324,7 +1252,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.uplink_ta_reporting_r17 != null) {
                 group_payload_11.setPath("BandNR.uplink-TA-Reporting-r17");
                 if (v.uplink_ta_reporting_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1548: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1548, 1);
                 }
@@ -1332,7 +1259,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.max_harq_process_number_r17 != null) {
                 group_payload_11.setPath("BandNR.max-HARQ-ProcessNumber-r17");
                 if (v.max_harq_process_number_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1549: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1549, 3);
                 }
@@ -1340,7 +1266,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.type2_harq_codebook_r17 != null) {
                 group_payload_11.setPath("BandNR.type2-HARQ-Codebook-r17");
                 if (v.type2_harq_codebook_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1550: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1550, 1);
                 }
@@ -1348,7 +1273,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.type1_harq_codebook_r17 != null) {
                 group_payload_11.setPath("BandNR.type1-HARQ-Codebook-r17");
                 if (v.type1_harq_codebook_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1551: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1551, 1);
                 }
@@ -1356,7 +1280,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.type3_harq_codebook_r17 != null) {
                 group_payload_11.setPath("BandNR.type3-HARQ-Codebook-r17");
                 if (v.type3_harq_codebook_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1552: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1552, 1);
                 }
@@ -1364,7 +1287,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.ue_specific_k_offset_r17 != null) {
                 group_payload_11.setPath("BandNR.ue-specific-K-Offset-r17");
                 if (v.ue_specific_k_offset_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1553: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1553, 1);
                 }
@@ -1372,7 +1294,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.multi_pdsch_single_dci_fr2_1_scs_120k_hz_r17 != null) {
                 group_payload_11.setPath("BandNR.multiPDSCH-SingleDCI-FR2-1-SCS-120kHz-r17");
                 if (v.multi_pdsch_single_dci_fr2_1_scs_120k_hz_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1554: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1554, 1);
                 }
@@ -1380,7 +1301,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.multi_pusch_single_dci_fr2_1_scs_120k_hz_r17 != null) {
                 group_payload_11.setPath("BandNR.multiPUSCH-SingleDCI-FR2-1-SCS-120kHz-r17");
                 if (v.multi_pusch_single_dci_fr2_1_scs_120k_hz_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1555: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1555, 1);
                 }
@@ -1388,7 +1308,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.parallel_prs_meas_rrc_inactive_r17 != null) {
                 group_payload_11.setPath("BandNR.parallelPRS-MeasRRC-Inactive-r17");
                 if (v.parallel_prs_meas_rrc_inactive_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1556: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1556, 1);
                 }
@@ -1396,7 +1315,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.nr_ue_tx_teg_id_max_support_r17 != null) {
                 group_payload_11.setPath("BandNR.nr-UE-TxTEG-ID-MaxSupport-r17");
                 if (v.nr_ue_tx_teg_id_max_support_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1557: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1557, 6);
                 }
@@ -1404,7 +1322,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.prs_processing_rrc_inactive_r17 != null) {
                 group_payload_11.setPath("BandNR.prs-ProcessingRRC-Inactive-r17");
                 if (v.prs_processing_rrc_inactive_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1558: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1558, 1);
                 }
@@ -1412,7 +1329,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.prs_processing_window_type1_a_r17 != null) {
                 group_payload_11.setPath("BandNR.prs-ProcessingWindowType1A-r17");
                 if (v.prs_processing_window_type1_a_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1559: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1559, 3);
                 }
@@ -1420,7 +1336,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.prs_processing_window_type1_b_r17 != null) {
                 group_payload_11.setPath("BandNR.prs-ProcessingWindowType1B-r17");
                 if (v.prs_processing_window_type1_b_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1560: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1560, 3);
                 }
@@ -1428,7 +1343,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.prs_processing_window_type2_r17 != null) {
                 group_payload_11.setPath("BandNR.prs-ProcessingWindowType2-r17");
                 if (v.prs_processing_window_type2_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1561: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1561, 3);
                 }
@@ -1436,28 +1350,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.srs_all_pos_resources_rrc_inactive_r17 != null) {
                 group_payload_11.setPath("BandNR.srs-AllPosResourcesRRC-Inactive-r17");
                 if (v.srs_all_pos_resources_rrc_inactive_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SRS_AllPosResourcesRRC_Inactive_r17(group_payload_11, &val.*);
                 }
             }
             if (v.olpc_srs_pos_rrc_inactive_r17 != null) {
                 group_payload_11.setPath("BandNR.olpc-SRS-PosRRC-Inactive-r17");
                 if (v.olpc_srs_pos_rrc_inactive_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_OLPC_SRS_Pos_r16(group_payload_11, &val.*);
                 }
             }
             if (v.spatial_relations_srs_pos_rrc_inactive_r17 != null) {
                 group_payload_11.setPath("BandNR.spatialRelationsSRS-PosRRC-Inactive-r17");
                 if (v.spatial_relations_srs_pos_rrc_inactive_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SpatialRelationsSRS_Pos_r16(group_payload_11, &val.*);
                 }
             }
             if (v.max_number_pusch_type_a_repetition_r17 != null) {
                 group_payload_11.setPath("BandNR.maxNumberPUSCH-TypeA-Repetition-r17");
                 if (v.max_number_pusch_type_a_repetition_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1562: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1562, 1);
                 }
@@ -1465,7 +1375,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.pusch_type_a_repetitions_avail_slot_r17 != null) {
                 group_payload_11.setPath("BandNR.puschTypeA-RepetitionsAvailSlot-r17");
                 if (v.pusch_type_a_repetitions_avail_slot_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1563: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1563, 1);
                 }
@@ -1473,7 +1382,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.tb_processing_multi_slot_pusch_r17 != null) {
                 group_payload_11.setPath("BandNR.tb-ProcessingMultiSlotPUSCH-r17");
                 if (v.tb_processing_multi_slot_pusch_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1564: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1564, 1);
                 }
@@ -1481,7 +1389,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.tb_processing_rep_multi_slot_pusch_r17 != null) {
                 group_payload_11.setPath("BandNR.tb-ProcessingRepMultiSlotPUSCH-r17");
                 if (v.tb_processing_rep_multi_slot_pusch_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1565: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1565, 1);
                 }
@@ -1489,14 +1396,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.max_duration_dmrs_bundling_r17 != null) {
                 group_payload_11.setPath("BandNR.maxDurationDMRS-Bundling-r17");
                 if (v.max_duration_dmrs_bundling_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandNR_MaxDurationDMRS_Bundling_r17(group_payload_11, &val.*);
                 }
             }
             if (v.pusch_repetition_crc_r17 != null) {
                 group_payload_11.setPath("BandNR.pusch-RepetitionCRC-r17");
                 if (v.pusch_repetition_crc_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1566: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1566, 1);
                 }
@@ -1504,14 +1409,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.shared_spectrum_ch_access_params_per_band_v1710 != null) {
                 group_payload_11.setPath("BandNR.sharedSpectrumChAccessParamsPerBand-v1710");
                 if (v.shared_spectrum_ch_access_params_per_band_v1710) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SharedSpectrumChAccessParamsPerBand_v1710(group_payload_11, &val.*);
                 }
             }
             if (v.parallel_measurement_without_restriction_r17 != null) {
                 group_payload_11.setPath("BandNR.parallelMeasurementWithoutRestriction-r17");
                 if (v.parallel_measurement_without_restriction_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1567: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1567, 1);
                 }
@@ -1519,7 +1422,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.max_number_ngso_satellites_within_one_smtc_r17 != null) {
                 group_payload_11.setPath("BandNR.maxNumber-NGSO-SatellitesWithinOneSMTC-r17");
                 if (v.max_number_ngso_satellites_within_one_smtc_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1568: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1568, 4);
                 }
@@ -1527,7 +1429,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.k1_range_extension_r17 != null) {
                 group_payload_11.setPath("BandNR.k1-RangeExtension-r17");
                 if (v.k1_range_extension_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1569: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1569, 1);
                 }
@@ -1535,14 +1436,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.aperiodic_csi_rs_fast_scell_activation_r17 != null) {
                 group_payload_11.setPath("BandNR.aperiodicCSI-RS-FastScellActivation-r17");
                 if (v.aperiodic_csi_rs_fast_scell_activation_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandNR_AperiodicCSI_RS_FastScellActivation_r17(group_payload_11, &val.*);
                 }
             }
             if (v.aperiodic_csi_rs_additional_bandwidth_r17 != null) {
                 group_payload_11.setPath("BandNR.aperiodicCSI-RS-AdditionalBandwidth-r17");
                 if (v.aperiodic_csi_rs_additional_bandwidth_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1570: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1570, 2);
                 }
@@ -1550,7 +1449,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.bwp_without_cd_ssb_or_ncd_ssb_red_cap_r17 != null) {
                 group_payload_11.setPath("BandNR.bwp-WithoutCD-SSB-OrNCD-SSB-RedCap-r17");
                 if (v.bwp_without_cd_ssb_or_ncd_ssb_red_cap_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1571: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1571, 1);
                 }
@@ -1558,7 +1456,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.half_duplex_fdd_type_a_red_cap_r17 != null) {
                 group_payload_11.setPath("BandNR.halfDuplexFDD-TypeA-RedCap-r17");
                 if (v.half_duplex_fdd_type_a_red_cap_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1572: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1572, 1);
                 }
@@ -1566,42 +1463,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.pos_srs_rrc_inactive_outside_initial_ul_bwp_r17 != null) {
                 group_payload_11.setPath("BandNR.posSRS-RRC-Inactive-OutsideInitialUL-BWP-r17");
                 if (v.pos_srs_rrc_inactive_outside_initial_ul_bwp_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17(group_payload_11, &val.*);
                 }
             }
             if (v.channel_b_ws_dl_scs_480k_hz_fr2_2_r17 != null) {
                 group_payload_11.setPath("BandNR.channelBWs-DL-SCS-480kHz-FR2-2-r17");
                 if (v.channel_b_ws_dl_scs_480k_hz_fr2_2_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_11.encodeBitString((val.*).data, 8, 8, 8);
                 }
             }
             if (v.channel_b_ws_ul_scs_480k_hz_fr2_2_r17 != null) {
                 group_payload_11.setPath("BandNR.channelBWs-UL-SCS-480kHz-FR2-2-r17");
                 if (v.channel_b_ws_ul_scs_480k_hz_fr2_2_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_11.encodeBitString((val.*).data, 8, 8, 8);
                 }
             }
             if (v.channel_b_ws_dl_scs_960k_hz_fr2_2_r17 != null) {
                 group_payload_11.setPath("BandNR.channelBWs-DL-SCS-960kHz-FR2-2-r17");
                 if (v.channel_b_ws_dl_scs_960k_hz_fr2_2_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_11.encodeBitString((val.*).data, 8, 8, 8);
                 }
             }
             if (v.channel_b_ws_ul_scs_960k_hz_fr2_2_r17 != null) {
                 group_payload_11.setPath("BandNR.channelBWs-UL-SCS-960kHz-FR2-2-r17");
                 if (v.channel_b_ws_ul_scs_960k_hz_fr2_2_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_11.encodeBitString((val.*).data, 8, 8, 8);
                 }
             }
             if (v.ul_gap_fr2_r17 != null) {
                 group_payload_11.setPath("BandNR.ul-GapFR2-r17");
                 if (v.ul_gap_fr2_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1573: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1573, 1);
                 }
@@ -1609,7 +1500,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.one_shot_harq_feedback_triggered_by_dci_1_2_r17 != null) {
                 group_payload_11.setPath("BandNR.oneShotHARQ-feedbackTriggeredByDCI-1-2-r17");
                 if (v.one_shot_harq_feedback_triggered_by_dci_1_2_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1574: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1574, 1);
                 }
@@ -1617,7 +1507,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.one_shot_harq_feedback_phy_priority_r17 != null) {
                 group_payload_11.setPath("BandNR.oneShotHARQ-feedbackPhy-Priority-r17");
                 if (v.one_shot_harq_feedback_phy_priority_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1575: i64 = @intFromEnum(val.*);
                     try group_payload_11.encodeEnumerated(_enum_int_1575, 1);
                 }
@@ -1625,14 +1514,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.enhanced_type3_harq_codebook_feedback_r17 != null) {
                 group_payload_11.setPath("BandNR.enhancedType3-HARQ-CodebookFeedback-r17");
                 if (v.enhanced_type3_harq_codebook_feedback_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandNR_EnhancedType3_HARQ_CodebookFeedback_r17(group_payload_11, &val.*);
                 }
             }
             if (v.triggered_harq_codebook_retx_r17 != null) {
                 group_payload_11.setPath("BandNR.triggeredHARQ-CodebookRetx-r17");
                 if (v.triggered_harq_codebook_retx_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandNR_TriggeredHARQ_CodebookRetx_r17(group_payload_11, &val.*);
                 }
             }
@@ -1674,7 +1561,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.ue_one_shot_ul_timing_adj_r17 != null) {
                 group_payload_12.setPath("BandNR.ue-OneShotUL-TimingAdj-r17");
                 if (v.ue_one_shot_ul_timing_adj_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1576: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1576, 1);
                 }
@@ -1682,7 +1568,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.pucch_repetition_f0_2_r17 != null) {
                 group_payload_12.setPath("BandNR.pucch-Repetition-F0-2-r17");
                 if (v.pucch_repetition_f0_2_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1577: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1577, 1);
                 }
@@ -1690,7 +1575,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.cqi_4_bits_subband_ntn_shared_spectrum_ch_access_r17 != null) {
                 group_payload_12.setPath("BandNR.cqi-4-BitsSubbandNTN-SharedSpectrumChAccess-r17");
                 if (v.cqi_4_bits_subband_ntn_shared_spectrum_ch_access_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1578: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1578, 1);
                 }
@@ -1698,7 +1582,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.mux_harq_ack_diff_priorities_r17 != null) {
                 group_payload_12.setPath("BandNR.mux-HARQ-ACK-DiffPriorities-r17");
                 if (v.mux_harq_ack_diff_priorities_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1579: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1579, 1);
                 }
@@ -1706,7 +1589,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.ta_based_pdc_ntn_shared_spectrum_ch_access_r17 != null) {
                 group_payload_12.setPath("BandNR.ta-BasedPDC-NTN-SharedSpectrumChAccess-r17");
                 if (v.ta_based_pdc_ntn_shared_spectrum_ch_access_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1580: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1580, 1);
                 }
@@ -1714,7 +1596,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.ack_nack_feedback_for_multicast_with_dci_enabler_r17 != null) {
                 group_payload_12.setPath("BandNR.ack-NACK-FeedbackForMulticastWithDCI-Enabler-r17");
                 if (v.ack_nack_feedback_for_multicast_with_dci_enabler_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1581: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1581, 1);
                 }
@@ -1722,14 +1603,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.max_number_g_rnti_r17 != null) {
                 group_payload_12.setPath("BandNR.maxNumberG-RNTI-r17");
                 if (v.max_number_g_rnti_r17) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_12.encodeConstrainedInt(@as(i64, val.*), 2, 8);
+                    try group_payload_12.encodeConstrainedInt(val.*, 2, 8);
                 }
             }
             if (v.dynamic_multicast_dci_format4_2_r17 != null) {
                 group_payload_12.setPath("BandNR.dynamicMulticastDCI-Format4-2-r17");
                 if (v.dynamic_multicast_dci_format4_2_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1582: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1582, 1);
                 }
@@ -1737,14 +1616,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.max_modulation_order_for_multicast_r17 != null) {
                 group_payload_12.setPath("BandNR.maxModulationOrderForMulticast-r17");
                 if (v.max_modulation_order_for_multicast_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandNR_MaxModulationOrderForMulticast_r17(group_payload_12, &val.*);
                 }
             }
             if (v.dynamic_slot_repetition_multicast_tn_non_shared_spectrum_ch_access_r17 != null) {
                 group_payload_12.setPath("BandNR.dynamicSlotRepetitionMulticastTN-NonSharedSpectrumChAccess-r17");
                 if (v.dynamic_slot_repetition_multicast_tn_non_shared_spectrum_ch_access_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1583: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1583, 2);
                 }
@@ -1752,7 +1629,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.dynamic_slot_repetition_multicast_ntn_shared_spectrum_ch_access_r17 != null) {
                 group_payload_12.setPath("BandNR.dynamicSlotRepetitionMulticastNTN-SharedSpectrumChAccess-r17");
                 if (v.dynamic_slot_repetition_multicast_ntn_shared_spectrum_ch_access_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1584: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1584, 2);
                 }
@@ -1760,7 +1636,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.nack_only_feedback_for_multicast_with_dci_enabler_r17 != null) {
                 group_payload_12.setPath("BandNR.nack-OnlyFeedbackForMulticastWithDCI-Enabler-r17");
                 if (v.nack_only_feedback_for_multicast_with_dci_enabler_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1585: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1585, 1);
                 }
@@ -1768,7 +1643,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.ack_nack_feedback_for_sps_multicast_with_dci_enabler_r17 != null) {
                 group_payload_12.setPath("BandNR.ack-NACK-FeedbackForSPS-MulticastWithDCI-Enabler-r17");
                 if (v.ack_nack_feedback_for_sps_multicast_with_dci_enabler_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1586: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1586, 1);
                 }
@@ -1776,14 +1650,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.max_number_g_cs_rnti_r17 != null) {
                 group_payload_12.setPath("BandNR.maxNumberG-CS-RNTI-r17");
                 if (v.max_number_g_cs_rnti_r17) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_12.encodeConstrainedInt(@as(i64, val.*), 2, 8);
+                    try group_payload_12.encodeConstrainedInt(val.*, 2, 8);
                 }
             }
             if (v.re_level_rate_matching_for_multicast_r17 != null) {
                 group_payload_12.setPath("BandNR.re-LevelRateMatchingForMulticast-r17");
                 if (v.re_level_rate_matching_for_multicast_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1587: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1587, 1);
                 }
@@ -1791,7 +1663,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.pdsch_1024_qam_2_mimo_fr1_r17 != null) {
                 group_payload_12.setPath("BandNR.pdsch-1024QAM-2MIMO-FR1-r17");
                 if (v.pdsch_1024_qam_2_mimo_fr1_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1588: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1588, 1);
                 }
@@ -1799,7 +1670,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.prs_measurement_without_mg_r17 != null) {
                 group_payload_12.setPath("BandNR.prs-MeasurementWithoutMG-r17");
                 if (v.prs_measurement_without_mg_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1589: i64 = @intFromEnum(val.*);
                     try group_payload_12.encodeEnumerated(_enum_int_1589, 4);
                 }
@@ -1807,35 +1677,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandNR) runtime.Error!void {
             if (v.max_number_leo_satellites_per_carrier_r17 != null) {
                 group_payload_12.setPath("BandNR.maxNumber-LEO-SatellitesPerCarrier-r17");
                 if (v.max_number_leo_satellites_per_carrier_r17) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_12.encodeConstrainedInt(@as(i64, val.*), 3, 4);
+                    try group_payload_12.encodeConstrainedInt(val.*, 3, 4);
                 }
             }
             if (v.prs_processing_capability_outside_m_gin_ppw_r17 != null) {
                 group_payload_12.setPath("BandNR.prs-ProcessingCapabilityOutsideMGinPPW-r17");
                 if (v.prs_processing_capability_outside_m_gin_ppw_r17) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_12, root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r17, val.*, 1, 3, false, internal.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17);
                 }
             }
             if (v.srs_semi_persistent_pos_resources_rrc_inactive_r17 != null) {
                 group_payload_12.setPath("BandNR.srs-SemiPersistent-PosResourcesRRC-Inactive-r17");
                 if (v.srs_semi_persistent_pos_resources_rrc_inactive_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandNR_Srs_SemiPersistent_PosResourcesRRC_Inactive_r17(group_payload_12, &val.*);
                 }
             }
             if (v.channel_b_ws_dl_scs_120k_hz_fr2_2_r17 != null) {
                 group_payload_12.setPath("BandNR.channelBWs-DL-SCS-120kHz-FR2-2-r17");
                 if (v.channel_b_ws_dl_scs_120k_hz_fr2_2_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_12.encodeBitString((val.*).data, 8, 8, 8);
                 }
             }
             if (v.channel_b_ws_ul_scs_120k_hz_fr2_2_r17 != null) {
                 group_payload_12.setPath("BandNR.channelBWs-UL-SCS-120kHz-FR2-2-r17");
                 if (v.channel_b_ws_ul_scs_120k_hz_fr2_2_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_12.encodeBitString((val.*).data, 8, 8, 8);
                 }
             }
@@ -2101,7 +1966,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandNR {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -3046,5 +2911,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandNR {
 
 pub fn validateImpl(v: *const BandNR) runtime.Error!void {
     _ = v;
-    return;
 }

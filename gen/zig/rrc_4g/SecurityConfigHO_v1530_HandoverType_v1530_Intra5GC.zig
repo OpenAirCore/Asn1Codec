@@ -37,10 +37,18 @@ pub const SecurityConfigHO_v1530_HandoverType_v1530_Intra5GC = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,7 +61,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SecurityConfigHO_v1530_Handover
     if (v.security_algorithm_config_r15 != null) {
         b.setPath("SecurityConfigHO_v1530_HandoverType_v1530_Intra5GC.securityAlgorithmConfig-r15");
         if (v.security_algorithm_config_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SecurityAlgorithmConfig(b, &val.*);
         }
     }
@@ -64,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SecurityConfigHO_v1530_Handover
     if (v.nas_container_r15 != null) {
         b.setPath("SecurityConfigHO_v1530_HandoverType_v1530_Intra5GC.nas-Container-r15");
         if (v.nas_container_r15) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -99,5 +105,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SecurityConfigHO_v1530_Hand
 
 pub fn validateImpl(v: *const SecurityConfigHO_v1530_HandoverType_v1530_Intra5GC) runtime.Error!void {
     _ = v;
-    return;
 }

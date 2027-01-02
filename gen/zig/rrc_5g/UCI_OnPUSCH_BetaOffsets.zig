@@ -36,36 +36,34 @@ pub const UCI_OnPUSCH_BetaOffsets = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UCI_OnPUSCH_BetaOffsetsVariantIndex(v: *const UCI_OnPUSCH_BetaOffsets) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .dynamic => 0,
-        .semi_static => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UCI_OnPUSCH_BetaOffsets) runtime.Error!void {
     b.setPath("UCI_OnPUSCH_BetaOffsets");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .dynamic => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("UCI_OnPUSCH_BetaOffsets.dynamic");
             try runtime.encodeList(b, root.BetaOffsets, payload, 4, 4, false, internal.encode_BetaOffsets);
             return;
         },
         .semi_static => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("UCI_OnPUSCH_BetaOffsets.semiStatic");
             try internal.encode_BetaOffsets(b, &payload.*);
@@ -88,8 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UCI_OnPUSCH_BetaOffsets {
         },
         1 => {
             b.setPath("UCI_OnPUSCH_BetaOffsets.semiStatic");
-            var _val: root.BetaOffsets = undefined;
-            _val = try internal.decode_BetaOffsets(b);
+            const _val = try internal.decode_BetaOffsets(b);
             const _ptr = try b.create(root.BetaOffsets);
             _ptr.* = _val;
             return .{ .semi_static = _ptr };

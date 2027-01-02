@@ -38,52 +38,46 @@ pub const SlotOffsetRemainingHops = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SlotOffsetRemainingHopsVariantIndex(v: *const SlotOffsetRemainingHops) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .aperiodic => 0,
-        .semi_persistent => 1,
-        .periodic => 2,
-        .choice_extension => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SlotOffsetRemainingHops) runtime.Error!void {
     b.setPath("SlotOffsetRemainingHops");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .aperiodic => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("SlotOffsetRemainingHops.aperiodic");
             try internal.encode_SlotOffsetRemainingHopsAperiodic(b, &payload.*);
             return;
         },
         .semi_persistent => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("SlotOffsetRemainingHops.semi-persistent");
             try internal.encode_SlotOffsetRemainingHopsSemiPersistent(b, &payload.*);
             return;
         },
         .periodic => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("SlotOffsetRemainingHops.periodic");
             try internal.encode_SlotOffsetRemainingHopsPeriodic(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("SlotOffsetRemainingHops.choice-extension");
             try runtime.encodeList(b, root.SlotOffsetRemainingHops_ExtIEs, payload, 0, -1, false, internal.encode_SlotOffsetRemainingHops_ExtIEs);
@@ -100,24 +94,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotOffsetRemainingHops {
     switch (idx) {
         0 => {
             b.setPath("SlotOffsetRemainingHops.aperiodic");
-            var _val: root.SlotOffsetRemainingHopsAperiodic = undefined;
-            _val = try internal.decode_SlotOffsetRemainingHopsAperiodic(b);
+            const _val = try internal.decode_SlotOffsetRemainingHopsAperiodic(b);
             const _ptr = try b.create(root.SlotOffsetRemainingHopsAperiodic);
             _ptr.* = _val;
             return .{ .aperiodic = _ptr };
         },
         1 => {
             b.setPath("SlotOffsetRemainingHops.semi-persistent");
-            var _val: root.SlotOffsetRemainingHopsSemiPersistent = undefined;
-            _val = try internal.decode_SlotOffsetRemainingHopsSemiPersistent(b);
+            const _val = try internal.decode_SlotOffsetRemainingHopsSemiPersistent(b);
             const _ptr = try b.create(root.SlotOffsetRemainingHopsSemiPersistent);
             _ptr.* = _val;
             return .{ .semi_persistent = _ptr };
         },
         2 => {
             b.setPath("SlotOffsetRemainingHops.periodic");
-            var _val: root.SlotOffsetRemainingHopsPeriodic = undefined;
-            _val = try internal.decode_SlotOffsetRemainingHopsPeriodic(b);
+            const _val = try internal.decode_SlotOffsetRemainingHopsPeriodic(b);
             const _ptr = try b.create(root.SlotOffsetRemainingHopsPeriodic);
             _ptr.* = _val;
             return .{ .periodic = _ptr };

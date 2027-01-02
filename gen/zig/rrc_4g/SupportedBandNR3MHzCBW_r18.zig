@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SupportedBandNR3MHzCBW_r18_Support3MHz_ChannelBW_Symmetric_r18 = enum(i64) { supported = 0, };
-pub const SupportedBandNR3MHzCBW_r18_Support3MHz_ChannelBW_Asymmetric_r18 = enum(i64) { supported = 0, };
-pub const SupportedBandNR3MHzCBW_r18_Support12PRB_CORESET0_r18 = enum(i64) { supported = 0, };
-pub const SupportedBandNR3MHzCBW_r18_Support12PRB_CORESET0_GSCN_41637_r18 = enum(i64) { supported = 0, };
 
 // SupportedBandNR3MHzCBW_r18 is a SEQUENCE type
 pub const SupportedBandNR3MHzCBW_r18 = struct {
-    support3_m_hz_channel_bw_symmetric_r18: ?SupportedBandNR3MHzCBW_r18_Support3MHz_ChannelBW_Symmetric_r18 = null,
-    support3_m_hz_channel_bw_asymmetric_r18: ?SupportedBandNR3MHzCBW_r18_Support3MHz_ChannelBW_Asymmetric_r18 = null,
-    support12_prb_coreset0_r18: ?SupportedBandNR3MHzCBW_r18_Support12PRB_CORESET0_r18 = null,
-    support12_prb_coreset0_gscn_41637_r18: ?SupportedBandNR3MHzCBW_r18_Support12PRB_CORESET0_GSCN_41637_r18 = null,
+    pub const Support3MHz_ChannelBW_Symmetric_r18Enum = enum(i64) { supported = 0, };
+    pub const Support3MHz_ChannelBW_Asymmetric_r18Enum = enum(i64) { supported = 0, };
+    pub const Support12PRB_CORESET0_r18Enum = enum(i64) { supported = 0, };
+    pub const Support12PRB_CORESET0_GSCN_41637_r18Enum = enum(i64) { supported = 0, };
+    support3_m_hz_channel_bw_symmetric_r18: ?SupportedBandNR3MHzCBW_r18.Support3MHz_ChannelBW_Symmetric_r18Enum = null,
+    support3_m_hz_channel_bw_asymmetric_r18: ?SupportedBandNR3MHzCBW_r18.Support3MHz_ChannelBW_Asymmetric_r18Enum = null,
+    support12_prb_coreset0_r18: ?SupportedBandNR3MHzCBW_r18.Support12PRB_CORESET0_r18Enum = null,
+    support12_prb_coreset0_gscn_41637_r18: ?SupportedBandNR3MHzCBW_r18.Support12PRB_CORESET0_GSCN_41637_r18Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const SupportedBandNR3MHzCBW_r18 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedBandNR3MHzCBW_r18) run
     if (v.support3_m_hz_channel_bw_symmetric_r18 != null) {
         b.setPath("SupportedBandNR3MHzCBW_r18.support3MHz-ChannelBW-Symmetric-r18");
         if (v.support3_m_hz_channel_bw_symmetric_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_988: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_988, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedBandNR3MHzCBW_r18) run
     if (v.support3_m_hz_channel_bw_asymmetric_r18 != null) {
         b.setPath("SupportedBandNR3MHzCBW_r18.support3MHz-ChannelBW-Asymmetric-r18");
         if (v.support3_m_hz_channel_bw_asymmetric_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_989: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_989, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedBandNR3MHzCBW_r18) run
     if (v.support12_prb_coreset0_r18 != null) {
         b.setPath("SupportedBandNR3MHzCBW_r18.support12PRB-CORESET0-r18");
         if (v.support12_prb_coreset0_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_990: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_990, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedBandNR3MHzCBW_r18) run
     if (v.support12_prb_coreset0_gscn_41637_r18 != null) {
         b.setPath("SupportedBandNR3MHzCBW_r18.support12PRB-CORESET0-GSCN-41637-r18");
         if (v.support12_prb_coreset0_gscn_41637_r18) |*val| {
-            runtime.ignore(val);
             const _enum_int_991: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_991, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedBandNR3MHzCBW_r18 
 
 pub fn validateImpl(v: *const SupportedBandNR3MHzCBW_r18) runtime.Error!void {
     _ = v;
-    return;
 }

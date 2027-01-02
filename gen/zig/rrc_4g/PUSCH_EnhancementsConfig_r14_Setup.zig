@@ -35,10 +35,18 @@ pub const PUSCH_EnhancementsConfig_r14_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_EnhancementsConfig_r14_Se
     if (v.pusch_hopping_offset_pusch_enh_r14 != null) {
         b.setPath("PUSCH_EnhancementsConfig_r14_Setup.pusch-HoppingOffsetPUSCH-Enh-r14");
         if (v.pusch_hopping_offset_pusch_enh_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 100);
+            try b.encodeConstrainedInt(val.*, 1, 100);
         }
     }
     if (v.interval_ul_hopping_pusch_enh_r14 != null) {
         b.setPath("PUSCH_EnhancementsConfig_r14_Setup.interval-ULHoppingPUSCH-Enh-r14");
         if (v.interval_ul_hopping_pusch_enh_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_PUSCH_EnhancementsConfig_r14_Setup_Interval_ULHoppingPUSCH_Enh_r14(b, &val.*);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_EnhancementsConfig_r1
 
 pub fn validateImpl(v: *const PUSCH_EnhancementsConfig_r14_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

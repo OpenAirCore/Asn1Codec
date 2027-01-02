@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const UL_DelayConfig_r13_Setup_DelayThreshold_r13 = enum(i64) { ms30 = 0, ms40 = 1, ms50 = 2, ms60 = 3, ms70 = 4, ms80 = 5, ms90 = 6, ms100 = 7, ms150 = 8, ms300 = 9, ms500 = 10, ms750 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
 
 // UL_DelayConfig_r13_Setup is a SEQUENCE type
 pub const UL_DelayConfig_r13_Setup = struct {
-    delay_threshold_r13: UL_DelayConfig_r13_Setup_DelayThreshold_r13 = @as(UL_DelayConfig_r13_Setup_DelayThreshold_r13, .ms30),
+    pub const DelayThreshold_r13Enum = enum(i64) { ms30 = 0, ms40 = 1, ms50 = 2, ms60 = 3, ms70 = 4, ms80 = 5, ms90 = 6, ms100 = 7, ms150 = 8, ms300 = 9, ms500 = 10, ms750 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+    delay_threshold_r13: UL_DelayConfig_r13_Setup.DelayThreshold_r13Enum = .ms30,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const UL_DelayConfig_r13_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -65,5 +71,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_DelayConfig_r13_Setup {
 
 pub fn validateImpl(v: *const UL_DelayConfig_r13_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

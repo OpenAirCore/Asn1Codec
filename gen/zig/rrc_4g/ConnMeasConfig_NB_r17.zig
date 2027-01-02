@@ -36,10 +36,18 @@ pub const ConnMeasConfig_NB_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,14 +62,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnMeasConfig_NB_r17) runtime.
     if (v.s_measure_inter_r17 != null) {
         b.setPath("ConnMeasConfig_NB_r17.s-MeasureInter-r17");
         if (v.s_measure_inter_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_NRSRP_Range_NB_r14(b, &val.*);
         }
     }
     if (v.neigh_cell_meas_criteria_r17 != null) {
         b.setPath("ConnMeasConfig_NB_r17.neighCellMeasCriteria-r17");
         if (v.neigh_cell_meas_criteria_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17(b, &val.*);
         }
     }
@@ -94,5 +100,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnMeasConfig_NB_r17 {
 
 pub fn validateImpl(v: *const ConnMeasConfig_NB_r17) runtime.Error!void {
     _ = v;
-    return;
 }

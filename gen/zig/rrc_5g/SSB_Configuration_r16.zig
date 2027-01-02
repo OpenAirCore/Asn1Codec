@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SSB_Configuration_r16_HalfFrameIndex_r16 = enum(i64) { zero = 0, one = 1, };
-pub const SSB_Configuration_r16_Ssb_Periodicity_r16 = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, spare2 = 6, spare1 = 7, };
-
 // SSB_Configuration_r16 is a SEQUENCE type
 pub const SSB_Configuration_r16 = struct {
+    pub const HalfFrameIndex_r16Enum = enum(i64) { zero = 0, one = 1, };
+    pub const Ssb_Periodicity_r16Enum = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, spare2 = 6, spare1 = 7, };
     ssb_freq_r16: root.ARFCN_ValueNR = 0,
-    half_frame_index_r16: SSB_Configuration_r16_HalfFrameIndex_r16 = @as(SSB_Configuration_r16_HalfFrameIndex_r16, .zero),
+    half_frame_index_r16: SSB_Configuration_r16.HalfFrameIndex_r16Enum = .zero,
     ssb_subcarrier_spacing_r16: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
-    ssb_periodicity_r16: ?SSB_Configuration_r16_Ssb_Periodicity_r16 = null,
+    ssb_periodicity_r16: ?SSB_Configuration_r16.Ssb_Periodicity_r16Enum = null,
     sfn0_offset_r16: ?root.SSB_Configuration_r16_Sfn0_Offset_r16 = null,
     sfn_ssb_offset_r16: i64 = 0,
     ss_pbch_block_power_r16: ?i64 = null,
@@ -43,10 +42,18 @@ pub const SSB_Configuration_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -67,7 +74,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_Configuration_r16) runtime.
     if (v.ssb_periodicity_r16 != null) {
         b.setPath("SSB_Configuration_r16.ssb-Periodicity-r16");
         if (v.ssb_periodicity_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_682: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_682, 8);
         }
@@ -75,17 +81,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_Configuration_r16) runtime.
     if (v.sfn0_offset_r16 != null) {
         b.setPath("SSB_Configuration_r16.sfn0-Offset-r16");
         if (v.sfn0_offset_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SSB_Configuration_r16_Sfn0_Offset_r16(b, &val.*);
         }
     }
     b.setPath("SSB_Configuration_r16.sfn-SSB-Offset-r16");
-    try b.encodeConstrainedInt(@as(i64, v.sfn_ssb_offset_r16), 0, 15);
+    try b.encodeConstrainedInt(v.sfn_ssb_offset_r16, 0, 15);
     if (v.ss_pbch_block_power_r16 != null) {
         b.setPath("SSB_Configuration_r16.ss-PBCH-BlockPower-r16");
         if (v.ss_pbch_block_power_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), -60, 50);
+            try b.encodeConstrainedInt(val.*, -60, 50);
         }
     }
 }
@@ -130,5 +134,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSB_Configuration_r16 {
 
 pub fn validateImpl(v: *const SSB_Configuration_r16) runtime.Error!void {
     _ = v;
-    return;
 }

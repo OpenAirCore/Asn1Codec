@@ -3,18 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CSI_ReportFramework_MaxNumberAperiodicCSI_triggeringStatePerCC = enum(i64) { n3 = 0, n7 = 1, n15 = 2, n31 = 3, n63 = 4, n128 = 5, };
 
 // CSI_ReportFramework is a SEQUENCE type
 pub const CSI_ReportFramework = struct {
+    pub const MaxNumberAperiodicCSI_triggeringStatePerCCEnum = enum(i64) { n3 = 0, n7 = 1, n15 = 2, n31 = 3, n63 = 4, n128 = 5, };
     max_number_periodic_csi_per_bwp_for_csi_report: i64 = 0,
     max_number_aperiodic_csi_per_bwp_for_csi_report: i64 = 0,
     max_number_semi_persistent_csi_per_bwp_for_csi_report: i64 = 0,
     max_number_periodic_csi_per_bwp_for_beam_report: i64 = 0,
     max_number_aperiodic_csi_per_bwp_for_beam_report: i64 = 0,
-    max_number_aperiodic_csi_triggering_state_per_cc: CSI_ReportFramework_MaxNumberAperiodicCSI_triggeringStatePerCC = @as(CSI_ReportFramework_MaxNumberAperiodicCSI_triggeringStatePerCC, .n3),
+    max_number_aperiodic_csi_triggering_state_per_cc: CSI_ReportFramework.MaxNumberAperiodicCSI_triggeringStatePerCCEnum = .n3,
     max_number_semi_persistent_csi_per_bwp_for_beam_report: i64 = 0,
     simultaneous_csi_reports_per_cc: i64 = 0,
 
@@ -43,10 +41,18 @@ pub const CSI_ReportFramework = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,22 +61,22 @@ pub const CSI_ReportFramework = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportFramework) runtime.Error!void {
     b.setPath("CSI_ReportFramework");
     b.setPath("CSI_ReportFramework.maxNumberPeriodicCSI-PerBWP-ForCSI-Report");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_periodic_csi_per_bwp_for_csi_report), 1, 4);
+    try b.encodeConstrainedInt(v.max_number_periodic_csi_per_bwp_for_csi_report, 1, 4);
     b.setPath("CSI_ReportFramework.maxNumberAperiodicCSI-PerBWP-ForCSI-Report");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_aperiodic_csi_per_bwp_for_csi_report), 1, 4);
+    try b.encodeConstrainedInt(v.max_number_aperiodic_csi_per_bwp_for_csi_report, 1, 4);
     b.setPath("CSI_ReportFramework.maxNumberSemiPersistentCSI-PerBWP-ForCSI-Report");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_semi_persistent_csi_per_bwp_for_csi_report), 0, 4);
+    try b.encodeConstrainedInt(v.max_number_semi_persistent_csi_per_bwp_for_csi_report, 0, 4);
     b.setPath("CSI_ReportFramework.maxNumberPeriodicCSI-PerBWP-ForBeamReport");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_periodic_csi_per_bwp_for_beam_report), 1, 4);
+    try b.encodeConstrainedInt(v.max_number_periodic_csi_per_bwp_for_beam_report, 1, 4);
     b.setPath("CSI_ReportFramework.maxNumberAperiodicCSI-PerBWP-ForBeamReport");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_aperiodic_csi_per_bwp_for_beam_report), 1, 4);
+    try b.encodeConstrainedInt(v.max_number_aperiodic_csi_per_bwp_for_beam_report, 1, 4);
     b.setPath("CSI_ReportFramework.maxNumberAperiodicCSI-triggeringStatePerCC");
     const _enum_int_1218: i64 = @intFromEnum(v.max_number_aperiodic_csi_triggering_state_per_cc);
     try b.encodeEnumerated(_enum_int_1218, 6);
     b.setPath("CSI_ReportFramework.maxNumberSemiPersistentCSI-PerBWP-ForBeamReport");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_semi_persistent_csi_per_bwp_for_beam_report), 0, 4);
+    try b.encodeConstrainedInt(v.max_number_semi_persistent_csi_per_bwp_for_beam_report, 0, 4);
     b.setPath("CSI_ReportFramework.simultaneousCSI-ReportsPerCC");
-    try b.encodeConstrainedInt(@as(i64, v.simultaneous_csi_reports_per_cc), 1, 8);
+    try b.encodeConstrainedInt(v.simultaneous_csi_reports_per_cc, 1, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportFramework {
@@ -100,5 +106,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportFramework {
 
 pub fn validateImpl(v: *const CSI_ReportFramework) runtime.Error!void {
     _ = v;
-    return;
 }

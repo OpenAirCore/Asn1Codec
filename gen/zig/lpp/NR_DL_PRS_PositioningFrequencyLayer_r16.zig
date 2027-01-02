@@ -5,18 +5,17 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NR_DL_PRS_PositioningFrequencyLayer_r16_Dl_PRS_SubcarrierSpacing_r16 = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, _, };
-pub const NR_DL_PRS_PositioningFrequencyLayer_r16_Dl_PRS_CombSizeN_r16 = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, _, };
-pub const NR_DL_PRS_PositioningFrequencyLayer_r16_Dl_PRS_CyclicPrefix_r16 = enum(i64) { normal = 0, extended = 1, _, };
-
 // NR_DL_PRS_PositioningFrequencyLayer_r16 is a SEQUENCE type
 pub const NR_DL_PRS_PositioningFrequencyLayer_r16 = struct {
-    dl_prs_subcarrier_spacing_r16: NR_DL_PRS_PositioningFrequencyLayer_r16_Dl_PRS_SubcarrierSpacing_r16 = @as(NR_DL_PRS_PositioningFrequencyLayer_r16_Dl_PRS_SubcarrierSpacing_r16, .k_hz15),
+    pub const Dl_PRS_SubcarrierSpacing_r16Enum = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, _, };
+    pub const Dl_PRS_CombSizeN_r16Enum = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, _, };
+    pub const Dl_PRS_CyclicPrefix_r16Enum = enum(i64) { normal = 0, extended = 1, _, };
+    dl_prs_subcarrier_spacing_r16: NR_DL_PRS_PositioningFrequencyLayer_r16.Dl_PRS_SubcarrierSpacing_r16Enum = .k_hz15,
     dl_prs_resource_bandwidth_r16: i64 = 0,
     dl_prs_start_prb_r16: i64 = 0,
     dl_prs_point_a_r16: root.ARFCN_ValueNR_r15 = 0,
-    dl_prs_comb_size_n_r16: NR_DL_PRS_PositioningFrequencyLayer_r16_Dl_PRS_CombSizeN_r16 = @as(NR_DL_PRS_PositioningFrequencyLayer_r16_Dl_PRS_CombSizeN_r16, .n2),
-    dl_prs_cyclic_prefix_r16: NR_DL_PRS_PositioningFrequencyLayer_r16_Dl_PRS_CyclicPrefix_r16 = @as(NR_DL_PRS_PositioningFrequencyLayer_r16_Dl_PRS_CyclicPrefix_r16, .normal),
+    dl_prs_comb_size_n_r16: NR_DL_PRS_PositioningFrequencyLayer_r16.Dl_PRS_CombSizeN_r16Enum = .n2,
+    dl_prs_cyclic_prefix_r16: NR_DL_PRS_PositioningFrequencyLayer_r16.Dl_PRS_CyclicPrefix_r16Enum = .normal,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -46,10 +45,18 @@ pub const NR_DL_PRS_PositioningFrequencyLayer_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,9 +76,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_PositioningFrequencyL
         try b.encodeNormallySmallLength(_enum_int_54 - 4);
     }
     b.setPath("NR_DL_PRS_PositioningFrequencyLayer_r16.dl-PRS-ResourceBandwidth-r16");
-    try b.encodeConstrainedInt(@as(i64, v.dl_prs_resource_bandwidth_r16), 1, 63);
+    try b.encodeConstrainedInt(v.dl_prs_resource_bandwidth_r16, 1, 63);
     b.setPath("NR_DL_PRS_PositioningFrequencyLayer_r16.dl-PRS-StartPRB-r16");
-    try b.encodeConstrainedInt(@as(i64, v.dl_prs_start_prb_r16), 0, 2176);
+    try b.encodeConstrainedInt(v.dl_prs_start_prb_r16, 0, 2176);
     b.setPath("NR_DL_PRS_PositioningFrequencyLayer_r16.dl-PRS-PointA-r16");
     try internal.encode_ARFCN_ValueNR_r15(b, &v.dl_prs_point_a_r16);
     b.setPath("NR_DL_PRS_PositioningFrequencyLayer_r16.dl-PRS-CombSizeN-r16");
@@ -100,12 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_PositioningFrequencyL
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -167,7 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_PositioningFreque
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -177,7 +179,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_PositioningFreque
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -189,5 +190,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_PositioningFreque
 
 pub fn validateImpl(v: *const NR_DL_PRS_PositioningFrequencyLayer_r16) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,22 +5,21 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NTN_Config_r17_Ntn_UlSyncValidityDuration_r17 = enum(i64) { s5 = 0, s10 = 1, s15 = 2, s20 = 3, s25 = 4, s30 = 5, s35 = 6, s40 = 7, s45 = 8, s50 = 9, s55 = 10, s60 = 11, s120 = 12, s180 = 13, s240 = 14, s900 = 15, };
-pub const NTN_Config_r17_Ntn_PolarizationDL_r17 = enum(i64) { rhcp = 0, lhcp = 1, linear = 2, };
-pub const NTN_Config_r17_Ntn_PolarizationUL_r17 = enum(i64) { rhcp = 0, lhcp = 1, linear = 2, };
-pub const NTN_Config_r17_Ta_Report_r17 = enum(i64) { enabled = 0, };
-
 // NTN_Config_r17 is a SEQUENCE type
 pub const NTN_Config_r17 = struct {
+    pub const Ntn_UlSyncValidityDuration_r17Enum = enum(i64) { s5 = 0, s10 = 1, s15 = 2, s20 = 3, s25 = 4, s30 = 5, s35 = 6, s40 = 7, s45 = 8, s50 = 9, s55 = 10, s60 = 11, s120 = 12, s180 = 13, s240 = 14, s900 = 15, };
+    pub const Ntn_PolarizationDL_r17Enum = enum(i64) { rhcp = 0, lhcp = 1, linear = 2, };
+    pub const Ntn_PolarizationUL_r17Enum = enum(i64) { rhcp = 0, lhcp = 1, linear = 2, };
+    pub const Ta_Report_r17Enum = enum(i64) { enabled = 0, };
     epoch_time_r17: ?root.EpochTime_r17 = null,
-    ntn_ul_sync_validity_duration_r17: ?NTN_Config_r17_Ntn_UlSyncValidityDuration_r17 = null,
+    ntn_ul_sync_validity_duration_r17: ?NTN_Config_r17.Ntn_UlSyncValidityDuration_r17Enum = null,
     cell_specific_koffset_r17: ?i64 = null,
     kmac_r17: ?i64 = null,
     ta_info_r17: ?root.TA_Info_r17 = null,
-    ntn_polarization_dl_r17: ?NTN_Config_r17_Ntn_PolarizationDL_r17 = null,
-    ntn_polarization_ul_r17: ?NTN_Config_r17_Ntn_PolarizationUL_r17 = null,
+    ntn_polarization_dl_r17: ?NTN_Config_r17.Ntn_PolarizationDL_r17Enum = null,
+    ntn_polarization_ul_r17: ?NTN_Config_r17.Ntn_PolarizationUL_r17Enum = null,
     ephemeris_info_r17: ?root.EphemerisInfo_r17 = null,
-    ta_report_r17: ?NTN_Config_r17_Ta_Report_r17 = null,
+    ta_report_r17: ?NTN_Config_r17.Ta_Report_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -50,10 +49,18 @@ pub const NTN_Config_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -75,14 +82,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Config_r17) runtime.Error!v
     if (v.epoch_time_r17 != null) {
         b.setPath("NTN_Config_r17.epochTime-r17");
         if (v.epoch_time_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_EpochTime_r17(b, &val.*);
         }
     }
     if (v.ntn_ul_sync_validity_duration_r17 != null) {
         b.setPath("NTN_Config_r17.ntn-UlSyncValidityDuration-r17");
         if (v.ntn_ul_sync_validity_duration_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_364: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_364, 16);
         }
@@ -90,28 +95,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Config_r17) runtime.Error!v
     if (v.cell_specific_koffset_r17 != null) {
         b.setPath("NTN_Config_r17.cellSpecificKoffset-r17");
         if (v.cell_specific_koffset_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 1023);
+            try b.encodeConstrainedInt(val.*, 1, 1023);
         }
     }
     if (v.kmac_r17 != null) {
         b.setPath("NTN_Config_r17.kmac-r17");
         if (v.kmac_r17) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 512);
+            try b.encodeConstrainedInt(val.*, 1, 512);
         }
     }
     if (v.ta_info_r17 != null) {
         b.setPath("NTN_Config_r17.ta-Info-r17");
         if (v.ta_info_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_TA_Info_r17(b, &val.*);
         }
     }
     if (v.ntn_polarization_dl_r17 != null) {
         b.setPath("NTN_Config_r17.ntn-PolarizationDL-r17");
         if (v.ntn_polarization_dl_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_365: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_365, 3);
         }
@@ -119,7 +120,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Config_r17) runtime.Error!v
     if (v.ntn_polarization_ul_r17 != null) {
         b.setPath("NTN_Config_r17.ntn-PolarizationUL-r17");
         if (v.ntn_polarization_ul_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_366: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_366, 3);
         }
@@ -127,14 +127,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Config_r17) runtime.Error!v
     if (v.ephemeris_info_r17 != null) {
         b.setPath("NTN_Config_r17.ephemerisInfo-r17");
         if (v.ephemeris_info_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_EphemerisInfo_r17(b, &val.*);
         }
     }
     if (v.ta_report_r17 != null) {
         b.setPath("NTN_Config_r17.ta-Report-r17");
         if (v.ta_report_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_367: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_367, 1);
         }
@@ -147,12 +145,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Config_r17) runtime.Error!v
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -244,7 +237,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NTN_Config_r17 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -254,7 +247,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NTN_Config_r17 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -266,5 +258,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NTN_Config_r17 {
 
 pub fn validateImpl(v: *const NTN_Config_r17) runtime.Error!void {
     _ = v;
-    return;
 }

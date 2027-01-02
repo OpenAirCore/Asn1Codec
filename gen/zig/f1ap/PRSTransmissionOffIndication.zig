@@ -9,8 +9,8 @@ const internal = @import("_internal.zig");
 pub const PRSTransmissionOffIndication = union(enum) {
     none: void,
     prs_transmission_off_per_trp: void,
-    prs_transmission_off_per_resource_set: *root.PRSTransmissionOffPerResourceSet,
-    prs_transmission_off_per_resource: *root.PRSTransmissionOffPerResource,
+    prs_transmission_off_per_resource_set: root.PRSTransmissionOffPerResourceSet,
+    prs_transmission_off_per_resource: root.PRSTransmissionOffPerResource,
     choice_extension: []root.PRSTransmissionOffIndication_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,24 +38,22 @@ pub const PRSTransmissionOffIndication = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn PRSTransmissionOffIndicationVariantIndex(v: *const PRSTransmissionOffIndication) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .prs_transmission_off_per_trp => 0,
-        .prs_transmission_off_per_resource_set => 1,
-        .prs_transmission_off_per_resource => 2,
-        .choice_extension => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSTransmissionOffIndication) runtime.Error!void {
     b.setPath("PRSTransmissionOffIndication");
@@ -68,21 +66,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSTransmissionOffIndication) r
             return;
         },
         .prs_transmission_off_per_resource_set => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("PRSTransmissionOffIndication.pRSTransmissionOffPerResourceSet");
-            try internal.encode_PRSTransmissionOffPerResourceSet(b, &payload.*);
+            try internal.encode_PRSTransmissionOffPerResourceSet(b, &payload);
             return;
         },
         .prs_transmission_off_per_resource => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("PRSTransmissionOffIndication.pRSTransmissionOffPerResource");
-            try internal.encode_PRSTransmissionOffPerResource(b, &payload.*);
+            try internal.encode_PRSTransmissionOffPerResource(b, &payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("PRSTransmissionOffIndication.choice-extension");
             try runtime.encodeList(b, root.PRSTransmissionOffIndication_ExtIEs, payload, 0, -1, false, internal.encode_PRSTransmissionOffIndication_ExtIEs);
@@ -104,19 +99,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSTransmissionOffIndicatio
         },
         1 => {
             b.setPath("PRSTransmissionOffIndication.pRSTransmissionOffPerResourceSet");
-            var _val: root.PRSTransmissionOffPerResourceSet = undefined;
-            _val = try internal.decode_PRSTransmissionOffPerResourceSet(b);
-            const _ptr = try b.create(root.PRSTransmissionOffPerResourceSet);
-            _ptr.* = _val;
-            return .{ .prs_transmission_off_per_resource_set = _ptr };
+            return .{ .prs_transmission_off_per_resource_set = try internal.decode_PRSTransmissionOffPerResourceSet(b) };
         },
         2 => {
             b.setPath("PRSTransmissionOffIndication.pRSTransmissionOffPerResource");
-            var _val: root.PRSTransmissionOffPerResource = undefined;
-            _val = try internal.decode_PRSTransmissionOffPerResource(b);
-            const _ptr = try b.create(root.PRSTransmissionOffPerResource);
-            _ptr.* = _val;
-            return .{ .prs_transmission_off_per_resource = _ptr };
+            return .{ .prs_transmission_off_per_resource = try internal.decode_PRSTransmissionOffPerResource(b) };
         },
         3 => {
             b.setPath("PRSTransmissionOffIndication.choice-extension");

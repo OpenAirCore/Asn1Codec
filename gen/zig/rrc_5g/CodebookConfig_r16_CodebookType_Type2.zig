@@ -36,10 +36,18 @@ pub const CodebookConfig_r16_CodebookType_Type2 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,9 +58,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookConfig_r16_CodebookType
     b.setPath("CodebookConfig_r16_CodebookType_Type2.subType");
     try internal.encode_CodebookConfig_r16_CodebookType_Type2_SubType(b, &v.sub_type);
     b.setPath("CodebookConfig_r16_CodebookType_Type2.numberOfPMI-SubbandsPerCQI-Subband-r16");
-    try b.encodeConstrainedInt(@as(i64, v.number_of_pmi_subbands_per_cqi_subband_r16), 1, 2);
+    try b.encodeConstrainedInt(v.number_of_pmi_subbands_per_cqi_subband_r16, 1, 2);
     b.setPath("CodebookConfig_r16_CodebookType_Type2.paramCombination-r16");
-    try b.encodeConstrainedInt(@as(i64, v.param_combination_r16), 1, 8);
+    try b.encodeConstrainedInt(v.param_combination_r16, 1, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookConfig_r16_CodebookType_Type2 {
@@ -72,5 +80,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookConfig_r16_Codebook
 
 pub fn validateImpl(v: *const CodebookConfig_r16_CodebookType_Type2) runtime.Error!void {
     _ = v;
-    return;
 }

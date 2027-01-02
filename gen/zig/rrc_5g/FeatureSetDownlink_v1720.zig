@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const FeatureSetDownlink_v1720_Rtt_BasedPDC_CSI_RS_ForTracking_r17 = enum(i64) { supported = 0, };
-pub const FeatureSetDownlink_v1720_Sps_Multicast_r17 = enum(i64) { supported = 0, };
-
 // FeatureSetDownlink_v1720 is a SEQUENCE type
 pub const FeatureSetDownlink_v1720 = struct {
-    rtt_based_pdc_csi_rs_for_tracking_r17: ?FeatureSetDownlink_v1720_Rtt_BasedPDC_CSI_RS_ForTracking_r17 = null,
+    pub const Rtt_BasedPDC_CSI_RS_ForTracking_r17Enum = enum(i64) { supported = 0, };
+    pub const Sps_Multicast_r17Enum = enum(i64) { supported = 0, };
+    rtt_based_pdc_csi_rs_for_tracking_r17: ?FeatureSetDownlink_v1720.Rtt_BasedPDC_CSI_RS_ForTracking_r17Enum = null,
     rtt_based_pdc_prs_r17: ?root.FeatureSetDownlink_v1720_Rtt_BasedPDC_PRS_r17 = null,
-    sps_multicast_r17: ?FeatureSetDownlink_v1720_Sps_Multicast_r17 = null,
+    sps_multicast_r17: ?FeatureSetDownlink_v1720.Sps_Multicast_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +38,18 @@ pub const FeatureSetDownlink_v1720 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1720) runti
     if (v.rtt_based_pdc_csi_rs_for_tracking_r17 != null) {
         b.setPath("FeatureSetDownlink_v1720.rtt-BasedPDC-CSI-RS-ForTracking-r17");
         if (v.rtt_based_pdc_csi_rs_for_tracking_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_845: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_845, 1);
         }
@@ -64,14 +70,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1720) runti
     if (v.rtt_based_pdc_prs_r17 != null) {
         b.setPath("FeatureSetDownlink_v1720.rtt-BasedPDC-PRS-r17");
         if (v.rtt_based_pdc_prs_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_FeatureSetDownlink_v1720_Rtt_BasedPDC_PRS_r17(b, &val.*);
         }
     }
     if (v.sps_multicast_r17 != null) {
         b.setPath("FeatureSetDownlink_v1720.sps-Multicast-r17");
         if (v.sps_multicast_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_846: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_846, 1);
         }
@@ -110,5 +114,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDownlink_v1720 {
 
 pub fn validateImpl(v: *const FeatureSetDownlink_v1720) runtime.Error!void {
     _ = v;
-    return;
 }

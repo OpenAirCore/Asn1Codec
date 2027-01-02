@@ -5,15 +5,14 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MAC_CellGroupConfig_UsePreBSR_r16 = enum(i64) { true = 0, };
-pub const MAC_CellGroupConfig_Lch_BasedPrioritization_r16 = enum(i64) { enabled = 0, };
-pub const MAC_CellGroupConfig_EnhancedSkipUplinkTxDynamic_r16 = enum(i64) { true = 0, };
-pub const MAC_CellGroupConfig_EnhancedSkipUplinkTxConfigured_r16 = enum(i64) { true = 0, };
-pub const MAC_CellGroupConfig_IntraCG_Prioritization_r17 = enum(i64) { enabled = 0, };
-pub const MAC_CellGroupConfig_Drx_LastTransmissionUL_r17 = enum(i64) { enabled = 0, };
-
 // MAC_CellGroupConfig is a SEQUENCE type
 pub const MAC_CellGroupConfig = struct {
+    pub const UsePreBSR_r16Enum = enum(i64) { true = 0, };
+    pub const Lch_BasedPrioritization_r16Enum = enum(i64) { enabled = 0, };
+    pub const EnhancedSkipUplinkTxDynamic_r16Enum = enum(i64) { true = 0, };
+    pub const EnhancedSkipUplinkTxConfigured_r16Enum = enum(i64) { true = 0, };
+    pub const IntraCG_Prioritization_r17Enum = enum(i64) { enabled = 0, };
+    pub const Drx_LastTransmissionUL_r17Enum = enum(i64) { enabled = 0, };
     drx_config: ?root.SetupRelease = null,
     scheduling_request_config: ?root.SchedulingRequestConfig = null,
     bsr_config: ?root.BSR_Config = null,
@@ -22,14 +21,14 @@ pub const MAC_CellGroupConfig = struct {
     skip_uplink_tx_dynamic: bool = false,
     csi_mask: ?bool = null,
     data_inactivity_timer: ?root.SetupRelease = null,
-    use_pre_bsr_r16: ?MAC_CellGroupConfig_UsePreBSR_r16 = null,
+    use_pre_bsr_r16: ?MAC_CellGroupConfig.UsePreBSR_r16Enum = null,
     scheduling_request_id_lbt_s_cell_r16: ?root.SchedulingRequestId = null,
-    lch_based_prioritization_r16: ?MAC_CellGroupConfig_Lch_BasedPrioritization_r16 = null,
+    lch_based_prioritization_r16: ?MAC_CellGroupConfig.Lch_BasedPrioritization_r16Enum = null,
     scheduling_request_id_bfr_s_cell_r16: ?root.SchedulingRequestId = null,
     drx_config_secondary_group_r16: ?root.SetupRelease = null,
-    enhanced_skip_uplink_tx_dynamic_r16: ?MAC_CellGroupConfig_EnhancedSkipUplinkTxDynamic_r16 = null,
-    enhanced_skip_uplink_tx_configured_r16: ?MAC_CellGroupConfig_EnhancedSkipUplinkTxConfigured_r16 = null,
-    intra_cg_prioritization_r17: ?MAC_CellGroupConfig_IntraCG_Prioritization_r17 = null,
+    enhanced_skip_uplink_tx_dynamic_r16: ?MAC_CellGroupConfig.EnhancedSkipUplinkTxDynamic_r16Enum = null,
+    enhanced_skip_uplink_tx_configured_r16: ?MAC_CellGroupConfig.EnhancedSkipUplinkTxConfigured_r16Enum = null,
+    intra_cg_prioritization_r17: ?MAC_CellGroupConfig.IntraCG_Prioritization_r17Enum = null,
     drx_config_sl_r17: ?root.SetupRelease = null,
     drx_config_ext_v1700: ?root.SetupRelease = null,
     scheduling_request_id_bfr_r17: ?root.SchedulingRequestId = null,
@@ -42,7 +41,7 @@ pub const MAC_CellGroupConfig = struct {
     g_cs_rnti_config_to_release_list_r17: ?[]root.MBS_RNTI_SpecificConfigId_r17 = null,
     allow_csi_srs_tx_multicast_drx_active_r17: ?bool = null,
     scheduling_request_id_pos_mg_request_r17: ?root.SchedulingRequestId = null,
-    drx_last_transmission_ul_r17: ?MAC_CellGroupConfig_Drx_LastTransmissionUL_r17 = null,
+    drx_last_transmission_ul_r17: ?MAC_CellGroupConfig.Drx_LastTransmissionUL_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -72,10 +71,18 @@ pub const MAC_CellGroupConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -116,35 +123,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_CellGroupConfig) runtime.Er
     if (v.drx_config != null) {
         b.setPath("MAC_CellGroupConfig.drx-Config");
         if (v.drx_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.scheduling_request_config != null) {
         b.setPath("MAC_CellGroupConfig.schedulingRequestConfig");
         if (v.scheduling_request_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_SchedulingRequestConfig(b, &val.*);
         }
     }
     if (v.bsr_config != null) {
         b.setPath("MAC_CellGroupConfig.bsr-Config");
         if (v.bsr_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_BSR_Config(b, &val.*);
         }
     }
     if (v.tag_config != null) {
         b.setPath("MAC_CellGroupConfig.tag-Config");
         if (v.tag_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_TAG_Config(b, &val.*);
         }
     }
     if (v.phr_config != null) {
         b.setPath("MAC_CellGroupConfig.phr-Config");
         if (v.phr_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
@@ -154,7 +156,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_CellGroupConfig) runtime.Er
         var ext_count: usize = 5;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -162,8 +166,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_CellGroupConfig) runtime.Er
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -177,14 +179,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_CellGroupConfig) runtime.Er
             if (v.csi_mask != null) {
                 group_payload_0.setPath("MAC_CellGroupConfig.csi-Mask");
                 if (v.csi_mask) |*val| {
-                    runtime.ignore(val);
                     try group_payload_0.encodeBoolean(val.*);
                 }
             }
             if (v.data_inactivity_timer != null) {
                 group_payload_0.setPath("MAC_CellGroupConfig.dataInactivityTimer");
                 if (v.data_inactivity_timer) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
@@ -209,7 +209,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_CellGroupConfig) runtime.Er
             if (v.use_pre_bsr_r16 != null) {
                 group_payload_1.setPath("MAC_CellGroupConfig.usePreBSR-r16");
                 if (v.use_pre_bsr_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_298: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_298, 1);
                 }
@@ -217,14 +216,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_CellGroupConfig) runtime.Er
             if (v.scheduling_request_id_lbt_s_cell_r16 != null) {
                 group_payload_1.setPath("MAC_CellGroupConfig.schedulingRequestID-LBT-SCell-r16");
                 if (v.scheduling_request_id_lbt_s_cell_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SchedulingRequestId(group_payload_1, &val.*);
                 }
             }
             if (v.lch_based_prioritization_r16 != null) {
                 group_payload_1.setPath("MAC_CellGroupConfig.lch-BasedPrioritization-r16");
                 if (v.lch_based_prioritization_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_299: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_299, 1);
                 }
@@ -232,14 +229,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_CellGroupConfig) runtime.Er
             if (v.scheduling_request_id_bfr_s_cell_r16 != null) {
                 group_payload_1.setPath("MAC_CellGroupConfig.schedulingRequestID-BFR-SCell-r16");
                 if (v.scheduling_request_id_bfr_s_cell_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SchedulingRequestId(group_payload_1, &val.*);
                 }
             }
             if (v.drx_config_secondary_group_r16 != null) {
                 group_payload_1.setPath("MAC_CellGroupConfig.drx-ConfigSecondaryGroup-r16");
                 if (v.drx_config_secondary_group_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
@@ -261,7 +256,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_CellGroupConfig) runtime.Er
             if (v.enhanced_skip_uplink_tx_dynamic_r16 != null) {
                 group_payload_2.setPath("MAC_CellGroupConfig.enhancedSkipUplinkTxDynamic-r16");
                 if (v.enhanced_skip_uplink_tx_dynamic_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_300: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_300, 1);
                 }
@@ -269,7 +263,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_CellGroupConfig) runtime.Er
             if (v.enhanced_skip_uplink_tx_configured_r16 != null) {
                 group_payload_2.setPath("MAC_CellGroupConfig.enhancedSkipUplinkTxConfigured-r16");
                 if (v.enhanced_skip_uplink_tx_configured_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_301: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_301, 1);
                 }
@@ -302,7 +295,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_CellGroupConfig) runtime.Er
             if (v.intra_cg_prioritization_r17 != null) {
                 group_payload_3.setPath("MAC_CellGroupConfig.intraCG-Prioritization-r17");
                 if (v.intra_cg_prioritization_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_302: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_302, 1);
                 }
@@ -310,77 +302,66 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_CellGroupConfig) runtime.Er
             if (v.drx_config_sl_r17 != null) {
                 group_payload_3.setPath("MAC_CellGroupConfig.drx-ConfigSL-r17");
                 if (v.drx_config_sl_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_3, &val.*);
                 }
             }
             if (v.drx_config_ext_v1700 != null) {
                 group_payload_3.setPath("MAC_CellGroupConfig.drx-ConfigExt-v1700");
                 if (v.drx_config_ext_v1700) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_3, &val.*);
                 }
             }
             if (v.scheduling_request_id_bfr_r17 != null) {
                 group_payload_3.setPath("MAC_CellGroupConfig.schedulingRequestID-BFR-r17");
                 if (v.scheduling_request_id_bfr_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SchedulingRequestId(group_payload_3, &val.*);
                 }
             }
             if (v.scheduling_request_id_bfr2_r17 != null) {
                 group_payload_3.setPath("MAC_CellGroupConfig.schedulingRequestID-BFR2-r17");
                 if (v.scheduling_request_id_bfr2_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SchedulingRequestId(group_payload_3, &val.*);
                 }
             }
             if (v.scheduling_request_config_v1700 != null) {
                 group_payload_3.setPath("MAC_CellGroupConfig.schedulingRequestConfig-v1700");
                 if (v.scheduling_request_config_v1700) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SchedulingRequestConfig_v1700(group_payload_3, &val.*);
                 }
             }
             if (v.tar_config_r17 != null) {
                 group_payload_3.setPath("MAC_CellGroupConfig.tar-Config-r17");
                 if (v.tar_config_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_3, &val.*);
                 }
             }
             if (v.g_rnti_config_to_add_mod_list_r17 != null) {
                 group_payload_3.setPath("MAC_CellGroupConfig.g-RNTI-ConfigToAddModList-r17");
                 if (v.g_rnti_config_to_add_mod_list_r17) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_3, root.MBS_RNTI_SpecificConfig_r17, val.*, 1, 16, false, internal.encode_MBS_RNTI_SpecificConfig_r17);
                 }
             }
             if (v.g_rnti_config_to_release_list_r17 != null) {
                 group_payload_3.setPath("MAC_CellGroupConfig.g-RNTI-ConfigToReleaseList-r17");
                 if (v.g_rnti_config_to_release_list_r17) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_3, root.MBS_RNTI_SpecificConfigId_r17, val.*, 1, 16, false, internal.encode_MBS_RNTI_SpecificConfigId_r17);
                 }
             }
             if (v.g_cs_rnti_config_to_add_mod_list_r17 != null) {
                 group_payload_3.setPath("MAC_CellGroupConfig.g-CS-RNTI-ConfigToAddModList-r17");
                 if (v.g_cs_rnti_config_to_add_mod_list_r17) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_3, root.MBS_RNTI_SpecificConfig_r17, val.*, 1, 8, false, internal.encode_MBS_RNTI_SpecificConfig_r17);
                 }
             }
             if (v.g_cs_rnti_config_to_release_list_r17 != null) {
                 group_payload_3.setPath("MAC_CellGroupConfig.g-CS-RNTI-ConfigToReleaseList-r17");
                 if (v.g_cs_rnti_config_to_release_list_r17) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_3, root.MBS_RNTI_SpecificConfigId_r17, val.*, 1, 8, false, internal.encode_MBS_RNTI_SpecificConfigId_r17);
                 }
             }
             if (v.allow_csi_srs_tx_multicast_drx_active_r17 != null) {
                 group_payload_3.setPath("MAC_CellGroupConfig.allowCSI-SRS-Tx-MulticastDRX-Active-r17");
                 if (v.allow_csi_srs_tx_multicast_drx_active_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_3.encodeBoolean(val.*);
                 }
             }
@@ -402,14 +383,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_CellGroupConfig) runtime.Er
             if (v.scheduling_request_id_pos_mg_request_r17 != null) {
                 group_payload_4.setPath("MAC_CellGroupConfig.schedulingRequestID-PosMG-Request-r17");
                 if (v.scheduling_request_id_pos_mg_request_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SchedulingRequestId(group_payload_4, &val.*);
                 }
             }
             if (v.drx_last_transmission_ul_r17 != null) {
                 group_payload_4.setPath("MAC_CellGroupConfig.drx-LastTransmissionUL-r17");
                 if (v.drx_last_transmission_ul_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_303: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_303, 1);
                 }
@@ -508,7 +487,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_CellGroupConfig {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -702,5 +681,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_CellGroupConfig {
 
 pub fn validateImpl(v: *const MAC_CellGroupConfig) runtime.Error!void {
     _ = v;
-    return;
 }

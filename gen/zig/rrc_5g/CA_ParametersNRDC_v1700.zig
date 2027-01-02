@@ -3,21 +3,19 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CA_ParametersNRDC_v1700_SimultaneousRxTx_IAB_MultipleParents_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNRDC_v1700_CondPSCellAdditionNRDC_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNRDC_v1700_Scg_ActivationDeactivationNRDC_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNRDC_v1700_Scg_ActivationDeactivationResumeNRDC_r17 = enum(i64) { supported = 0, };
-pub const CA_ParametersNRDC_v1700_BeamManagementType_CBM_r17 = enum(i64) { supported = 0, };
 
 // CA_ParametersNRDC_v1700 is a SEQUENCE type
 pub const CA_ParametersNRDC_v1700 = struct {
-    simultaneous_rx_tx_iab_multiple_parents_r17: ?CA_ParametersNRDC_v1700_SimultaneousRxTx_IAB_MultipleParents_r17 = null,
-    cond_ps_cell_addition_nrdc_r17: ?CA_ParametersNRDC_v1700_CondPSCellAdditionNRDC_r17 = null,
-    scg_activation_deactivation_nrdc_r17: ?CA_ParametersNRDC_v1700_Scg_ActivationDeactivationNRDC_r17 = null,
-    scg_activation_deactivation_resume_nrdc_r17: ?CA_ParametersNRDC_v1700_Scg_ActivationDeactivationResumeNRDC_r17 = null,
-    beam_management_type_cbm_r17: ?CA_ParametersNRDC_v1700_BeamManagementType_CBM_r17 = null,
+    pub const SimultaneousRxTx_IAB_MultipleParents_r17Enum = enum(i64) { supported = 0, };
+    pub const CondPSCellAdditionNRDC_r17Enum = enum(i64) { supported = 0, };
+    pub const Scg_ActivationDeactivationNRDC_r17Enum = enum(i64) { supported = 0, };
+    pub const Scg_ActivationDeactivationResumeNRDC_r17Enum = enum(i64) { supported = 0, };
+    pub const BeamManagementType_CBM_r17Enum = enum(i64) { supported = 0, };
+    simultaneous_rx_tx_iab_multiple_parents_r17: ?CA_ParametersNRDC_v1700.SimultaneousRxTx_IAB_MultipleParents_r17Enum = null,
+    cond_ps_cell_addition_nrdc_r17: ?CA_ParametersNRDC_v1700.CondPSCellAdditionNRDC_r17Enum = null,
+    scg_activation_deactivation_nrdc_r17: ?CA_ParametersNRDC_v1700.Scg_ActivationDeactivationNRDC_r17Enum = null,
+    scg_activation_deactivation_resume_nrdc_r17: ?CA_ParametersNRDC_v1700.Scg_ActivationDeactivationResumeNRDC_r17Enum = null,
+    beam_management_type_cbm_r17: ?CA_ParametersNRDC_v1700.BeamManagementType_CBM_r17Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +42,18 @@ pub const CA_ParametersNRDC_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNRDC_v1700) runtim
     if (v.simultaneous_rx_tx_iab_multiple_parents_r17 != null) {
         b.setPath("CA_ParametersNRDC_v1700.simultaneousRxTx-IAB-MultipleParents-r17");
         if (v.simultaneous_rx_tx_iab_multiple_parents_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_801: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_801, 1);
         }
@@ -71,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNRDC_v1700) runtim
     if (v.cond_ps_cell_addition_nrdc_r17 != null) {
         b.setPath("CA_ParametersNRDC_v1700.condPSCellAdditionNRDC-r17");
         if (v.cond_ps_cell_addition_nrdc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_802: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_802, 1);
         }
@@ -79,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNRDC_v1700) runtim
     if (v.scg_activation_deactivation_nrdc_r17 != null) {
         b.setPath("CA_ParametersNRDC_v1700.scg-ActivationDeactivationNRDC-r17");
         if (v.scg_activation_deactivation_nrdc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_803: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_803, 1);
         }
@@ -87,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNRDC_v1700) runtim
     if (v.scg_activation_deactivation_resume_nrdc_r17 != null) {
         b.setPath("CA_ParametersNRDC_v1700.scg-ActivationDeactivationResumeNRDC-r17");
         if (v.scg_activation_deactivation_resume_nrdc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_804: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_804, 1);
         }
@@ -95,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNRDC_v1700) runtim
     if (v.beam_management_type_cbm_r17 != null) {
         b.setPath("CA_ParametersNRDC_v1700.beamManagementType-CBM-r17");
         if (v.beam_management_type_cbm_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_805: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_805, 1);
         }
@@ -148,5 +149,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNRDC_v1700 {
 
 pub fn validateImpl(v: *const CA_ParametersNRDC_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15_CellBarred_5GC_r15 = enum(i64) { barred = 0, not_barred = 1, };
-pub const SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15_CellBarred_5GC_CRS_r15 = enum(i64) { barred = 0, not_barred = 1, };
-
 // SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15 is a SEQUENCE type
 pub const SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15 = struct {
-    cell_barred_5_gc_r15: SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15_CellBarred_5GC_r15 = @as(SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15_CellBarred_5GC_r15, .barred),
-    cell_barred_5_gc_crs_r15: SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15_CellBarred_5GC_CRS_r15 = @as(SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15_CellBarred_5GC_CRS_r15, .barred),
+    pub const CellBarred_5GC_r15Enum = enum(i64) { barred = 0, not_barred = 1, };
+    pub const CellBarred_5GC_CRS_r15Enum = enum(i64) { barred = 0, not_barred = 1, };
+    cell_barred_5_gc_r15: SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15.CellBarred_5GC_r15Enum = .barred,
+    cell_barred_5_gc_crs_r15: SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15.CellBarred_5GC_CRS_r15Enum = .barred,
     cell_access_related_info_list_5_gc_r15: []root.CellAccessRelatedInfo_5GC_r15 = &.{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +38,18 @@ pub const SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15 = 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -77,5 +84,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15) runtime.Error!void {
     _ = v;
-    return;
 }

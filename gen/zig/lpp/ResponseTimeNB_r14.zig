@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const ResponseTimeNB_r14_UnitNB_r15 = enum(i64) { ten_seconds = 0, _, };
 
 // ResponseTimeNB_r14 is a SEQUENCE type
 pub const ResponseTimeNB_r14 = struct {
+    pub const UnitNB_r15Enum = enum(i64) { ten_seconds = 0, _, };
     time_nb_r14: i64 = 0,
     response_time_early_fix_nb_r14: ?i64 = null,
-    unit_nb_r15: ?ResponseTimeNB_r14_UnitNB_r15 = null,
+    unit_nb_r15: ?ResponseTimeNB_r14.UnitNB_r15Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -41,10 +39,18 @@ pub const ResponseTimeNB_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,19 +63,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResponseTimeNB_r14) runtime.Err
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.response_time_early_fix_nb_r14 != null);
     b.setPath("ResponseTimeNB_r14.timeNB-r14");
-    try b.encodeConstrainedInt(@as(i64, v.time_nb_r14), 1, 512);
+    try b.encodeConstrainedInt(v.time_nb_r14, 1, 512);
     if (v.response_time_early_fix_nb_r14 != null) {
         b.setPath("ResponseTimeNB_r14.responseTimeEarlyFixNB-r14");
         if (v.response_time_early_fix_nb_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 512);
+            try b.encodeConstrainedInt(val.*, 1, 512);
         }
     }
     if (has_extensions) {
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -77,8 +84,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResponseTimeNB_r14) runtime.Err
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -91,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResponseTimeNB_r14) runtime.Err
             if (v.unit_nb_r15 != null) {
                 group_payload_0.setPath("ResponseTimeNB_r14.unitNB-r15");
                 if (v.unit_nb_r15) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_41: i64 = @intFromEnum(val.*);
                     if (_enum_int_41 < 1) {
                         try group_payload_0.encodeBoolean(false);
@@ -146,7 +150,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResponseTimeNB_r14 {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -185,5 +189,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResponseTimeNB_r14 {
 
 pub fn validateImpl(v: *const ResponseTimeNB_r14) runtime.Error!void {
     _ = v;
-    return;
 }

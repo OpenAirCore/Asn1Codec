@@ -5,22 +5,21 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SystemInformationBlockType1_v1530_IEs_Hsdn_Cell_r15 = enum(i64) { true = 0, };
-pub const SystemInformationBlockType1_v1530_IEs_CellBarred_CRS_r15 = enum(i64) { barred = 0, not_barred = 1, };
-pub const SystemInformationBlockType1_v1530_IEs_Ims_EmergencySupport5GC_r15 = enum(i64) { true = 0, };
-pub const SystemInformationBlockType1_v1530_IEs_ECallOverIMS_Support5GC_r15 = enum(i64) { true = 0, };
-
 // SystemInformationBlockType1_v1530_IEs is a SEQUENCE type
 pub const SystemInformationBlockType1_v1530_IEs = struct {
-    hsdn_cell_r15: ?SystemInformationBlockType1_v1530_IEs_Hsdn_Cell_r15 = null,
+    pub const Hsdn_Cell_r15Enum = enum(i64) { true = 0, };
+    pub const CellBarred_CRS_r15Enum = enum(i64) { barred = 0, not_barred = 1, };
+    pub const Ims_EmergencySupport5GC_r15Enum = enum(i64) { true = 0, };
+    pub const ECallOverIMS_Support5GC_r15Enum = enum(i64) { true = 0, };
+    hsdn_cell_r15: ?SystemInformationBlockType1_v1530_IEs.Hsdn_Cell_r15Enum = null,
     cell_selection_info_ce_v1530: ?root.CellSelectionInfoCE_v1530 = null,
     crs_intf_mitig_config_r15: ?root.SystemInformationBlockType1_v1530_IEs_Crs_IntfMitigConfig_r15 = null,
-    cell_barred_crs_r15: SystemInformationBlockType1_v1530_IEs_CellBarred_CRS_r15 = @as(SystemInformationBlockType1_v1530_IEs_CellBarred_CRS_r15, .barred),
+    cell_barred_crs_r15: SystemInformationBlockType1_v1530_IEs.CellBarred_CRS_r15Enum = .barred,
     plmn_identity_list_v1530: ?root.PLMN_IdentityList_v1530 = null,
     pos_scheduling_info_list_r15: ?root.PosSchedulingInfoList_r15 = null,
     cell_access_related_info_5_gc_r15: ?root.SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15 = null,
-    ims_emergency_support5_gc_r15: ?SystemInformationBlockType1_v1530_IEs_Ims_EmergencySupport5GC_r15 = null,
-    e_call_over_ims_support5_gc_r15: ?SystemInformationBlockType1_v1530_IEs_ECallOverIMS_Support5GC_r15 = null,
+    ims_emergency_support5_gc_r15: ?SystemInformationBlockType1_v1530_IEs.Ims_EmergencySupport5GC_r15Enum = null,
+    e_call_over_ims_support5_gc_r15: ?SystemInformationBlockType1_v1530_IEs.ECallOverIMS_Support5GC_r15Enum = null,
     non_critical_extension: ?root.SystemInformationBlockType1_v1540_IEs = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -48,10 +47,18 @@ pub const SystemInformationBlockType1_v1530_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -71,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_v15
     if (v.hsdn_cell_r15 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.hsdn-Cell-r15");
         if (v.hsdn_cell_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_145: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_145, 1);
         }
@@ -79,14 +85,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_v15
     if (v.cell_selection_info_ce_v1530 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.cellSelectionInfoCE-v1530");
         if (v.cell_selection_info_ce_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellSelectionInfoCE_v1530(b, &val.*);
         }
     }
     if (v.crs_intf_mitig_config_r15 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.crs-IntfMitigConfig-r15");
         if (v.crs_intf_mitig_config_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SystemInformationBlockType1_v1530_IEs_Crs_IntfMitigConfig_r15(b, &val.*);
         }
     }
@@ -96,28 +100,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_v15
     if (v.plmn_identity_list_v1530 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.plmn-IdentityList-v1530");
         if (v.plmn_identity_list_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_PLMN_IdentityList_v1530(b, &val.*);
         }
     }
     if (v.pos_scheduling_info_list_r15 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.posSchedulingInfoList-r15");
         if (v.pos_scheduling_info_list_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_PosSchedulingInfoList_r15(b, &val.*);
         }
     }
     if (v.cell_access_related_info_5_gc_r15 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.cellAccessRelatedInfo-5GC-r15");
         if (v.cell_access_related_info_5_gc_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15(b, &val.*);
         }
     }
     if (v.ims_emergency_support5_gc_r15 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.ims-EmergencySupport5GC-r15");
         if (v.ims_emergency_support5_gc_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_147: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_147, 1);
         }
@@ -125,7 +125,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_v15
     if (v.e_call_over_ims_support5_gc_r15 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.eCallOverIMS-Support5GC-r15");
         if (v.e_call_over_ims_support5_gc_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_148: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_148, 1);
         }
@@ -133,7 +132,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_v15
     if (v.non_critical_extension != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_SystemInformationBlockType1_v1540_IEs(b, &val.*);
         }
     }
@@ -215,5 +213,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
 
 pub fn validateImpl(v: *const SystemInformationBlockType1_v1530_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

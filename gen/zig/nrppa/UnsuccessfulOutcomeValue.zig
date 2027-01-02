@@ -42,10 +42,18 @@ pub const UnsuccessfulOutcomeValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -105,59 +113,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UnsuccessfulOutcomeValue {
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            var val_tmp: root.E_CIDMeasurementInitiationFailure = undefined;
-            val_tmp = try internal.decode_E_CIDMeasurementInitiationFailure(b);
             const ptr = try b.create(root.E_CIDMeasurementInitiationFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_E_CIDMeasurementInitiationFailure(b);
             return .{ .e_cid_measurement_initiation_failure = ptr };
         },
         1 => {
-            var val_tmp: root.OTDOAInformationFailure = undefined;
-            val_tmp = try internal.decode_OTDOAInformationFailure(b);
             const ptr = try b.create(root.OTDOAInformationFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_OTDOAInformationFailure(b);
             return .{ .otdoa_information_failure = ptr };
         },
         2 => {
-            var val_tmp: root.PositioningInformationFailure = undefined;
-            val_tmp = try internal.decode_PositioningInformationFailure(b);
             const ptr = try b.create(root.PositioningInformationFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PositioningInformationFailure(b);
             return .{ .positioning_information_failure = ptr };
         },
         3 => {
-            var val_tmp: root.MeasurementFailure = undefined;
-            val_tmp = try internal.decode_MeasurementFailure(b);
             const ptr = try b.create(root.MeasurementFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MeasurementFailure(b);
             return .{ .measurement_failure = ptr };
         },
         4 => {
-            var val_tmp: root.TRPInformationFailure = undefined;
-            val_tmp = try internal.decode_TRPInformationFailure(b);
             const ptr = try b.create(root.TRPInformationFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TRPInformationFailure(b);
             return .{ .trp_information_failure = ptr };
         },
         5 => {
-            var val_tmp: root.PositioningActivationFailure = undefined;
-            val_tmp = try internal.decode_PositioningActivationFailure(b);
             const ptr = try b.create(root.PositioningActivationFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PositioningActivationFailure(b);
             return .{ .positioning_activation_failure = ptr };
         },
         6 => {
-            var val_tmp: root.PRSConfigurationFailure = undefined;
-            val_tmp = try internal.decode_PRSConfigurationFailure(b);
             const ptr = try b.create(root.PRSConfigurationFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PRSConfigurationFailure(b);
             return .{ .prs_configuration_failure = ptr };
         },
         7 => {
-            var val_tmp: root.MeasurementPreconfigurationRefuse = undefined;
-            val_tmp = try internal.decode_MeasurementPreconfigurationRefuse(b);
             const ptr = try b.create(root.MeasurementPreconfigurationRefuse);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MeasurementPreconfigurationRefuse(b);
             return .{ .measurement_preconfiguration_refuse = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

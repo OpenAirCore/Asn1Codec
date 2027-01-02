@@ -36,36 +36,34 @@ pub const CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13 = union(enum) 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13VariantIndex(v: *const CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .own_r13 => 0,
-        .other_r13 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13) runtime.Error!void {
     b.setPath("CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .own_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13.own-r13");
             try internal.encode_CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13_Own_r13(b, payload);
             return;
         },
         .other_r13 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13.other-r13");
             try internal.encode_CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13_Other_r13(b, payload);
@@ -82,16 +80,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CrossCarrierSchedulingConfi
     switch (idx) {
         0 => {
             b.setPath("CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13.own-r13");
-            var _val: root.CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13_Own_r13 = undefined;
-            _val = try internal.decode_CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13_Own_r13(b);
+            const _val = try internal.decode_CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13_Own_r13(b);
             const _ptr = try b.create(root.CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13_Own_r13);
             _ptr.* = _val;
             return .{ .own_r13 = _ptr };
         },
         1 => {
             b.setPath("CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13.other-r13");
-            var _val: root.CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13_Other_r13 = undefined;
-            _val = try internal.decode_CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13_Other_r13(b);
+            const _val = try internal.decode_CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13_Other_r13(b);
             const _ptr = try b.create(root.CrossCarrierSchedulingConfig_r13_SchedulingCellInfo_r13_Other_r13);
             _ptr.* = _val;
             return .{ .other_r13 = _ptr };

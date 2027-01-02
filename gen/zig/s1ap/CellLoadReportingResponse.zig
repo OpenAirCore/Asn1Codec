@@ -44,25 +44,22 @@ pub const CellLoadReportingResponse = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CellLoadReportingResponseVariantIndex(v: *const CellLoadReportingResponse) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .eutran => 0,
-        .utran => 1,
-        .geran => 2,
-        .ehrpd => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellLoadReportingResponse) runtime.Error!void {
     b.setPath("CellLoadReportingResponse");
@@ -75,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellLoadReportingResponse) runt
             return;
         },
         .eutran => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("CellLoadReportingResponse.eUTRAN");
@@ -83,7 +79,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellLoadReportingResponse) runt
             return;
         },
         .utran => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("CellLoadReportingResponse.uTRAN");
@@ -91,7 +86,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellLoadReportingResponse) runt
             return;
         },
         .geran => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("CellLoadReportingResponse.gERAN");
@@ -99,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellLoadReportingResponse) runt
             return;
         },
         .ehrpd => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("CellLoadReportingResponse.eHRPD");
@@ -129,8 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellLoadReportingResponse {
         switch (ext_idx) {
             0 => {
                 b.setPath("CellLoadReportingResponse.eHRPD");
-                var _val: root.EHRPDSectorLoadReportingResponse = undefined;
-                _val = try internal.decode_EHRPDSectorLoadReportingResponse(payload);
+                const _val = try internal.decode_EHRPDSectorLoadReportingResponse(payload);
                 const _ptr = try payload.create(root.EHRPDSectorLoadReportingResponse);
                 _ptr.* = _val;
                 return .{ .ehrpd = _ptr };
@@ -142,23 +134,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellLoadReportingResponse {
     switch (idx) {
         0 => {
             b.setPath("CellLoadReportingResponse.eUTRAN");
-            var _val: root.EUTRANcellLoadReportingResponse = undefined;
-            _val = try internal.decode_EUTRANcellLoadReportingResponse(b);
+            const _val = try internal.decode_EUTRANcellLoadReportingResponse(b);
             const _ptr = try b.create(root.EUTRANcellLoadReportingResponse);
             _ptr.* = _val;
             return .{ .eutran = _ptr };
         },
         1 => {
             b.setPath("CellLoadReportingResponse.uTRAN");
-            var _val: []u8 = undefined;
-            _val = try b.decodeOctetString(0, -1);
-            return .{ .utran = _val };
+            return .{ .utran = try b.decodeOctetString(0, -1) };
         },
         2 => {
             b.setPath("CellLoadReportingResponse.gERAN");
-            var _val: []u8 = undefined;
-            _val = try b.decodeOctetString(0, -1);
-            return .{ .geran = _val };
+            return .{ .geran = try b.decodeOctetString(0, -1) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

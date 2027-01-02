@@ -11,8 +11,8 @@ pub const MeasuredResultsValue = union(enum) {
     value_angle_of_arrival_eutra: i64,
     value_timing_advance_type1_eutra: i64,
     value_timing_advance_type2_eutra: i64,
-    result_rsrp_eutra: *root.ResultRSRP_EUTRA,
-    result_rsrq_eutra: *root.ResultRSRQ_EUTRA,
+    result_rsrp_eutra: root.ResultRSRP_EUTRA,
+    result_rsrq_eutra: root.ResultRSRQ_EUTRA,
     choice_extension: []root.MeasuredResultsValue_ExtensionIE,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,68 +40,58 @@ pub const MeasuredResultsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MeasuredResultsValueVariantIndex(v: *const MeasuredResultsValue) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .value_angle_of_arrival_eutra => 0,
-        .value_timing_advance_type1_eutra => 1,
-        .value_timing_advance_type2_eutra => 2,
-        .result_rsrp_eutra => 3,
-        .result_rsrq_eutra => 4,
-        .choice_extension => 5,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsValue) runtime.Error!void {
     b.setPath("MeasuredResultsValue");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .value_angle_of_arrival_eutra => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 6);
             b.setPath("MeasuredResultsValue.valueAngleOfArrival-EUTRA");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 719);
+            try b.encodeConstrainedInt(payload, 0, 719);
             return;
         },
         .value_timing_advance_type1_eutra => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 6);
             b.setPath("MeasuredResultsValue.valueTimingAdvanceType1-EUTRA");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 7690);
+            try b.encodeConstrainedInt(payload, 0, 7690);
             return;
         },
         .value_timing_advance_type2_eutra => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 6);
             b.setPath("MeasuredResultsValue.valueTimingAdvanceType2-EUTRA");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 7690);
+            try b.encodeConstrainedInt(payload, 0, 7690);
             return;
         },
         .result_rsrp_eutra => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 6);
             b.setPath("MeasuredResultsValue.resultRSRP-EUTRA");
-            try internal.encode_ResultRSRP_EUTRA(b, &payload.*);
+            try internal.encode_ResultRSRP_EUTRA(b, &payload);
             return;
         },
         .result_rsrq_eutra => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 6);
             b.setPath("MeasuredResultsValue.resultRSRQ-EUTRA");
-            try internal.encode_ResultRSRQ_EUTRA(b, &payload.*);
+            try internal.encode_ResultRSRQ_EUTRA(b, &payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 6);
             b.setPath("MeasuredResultsValue.choice-Extension");
             try runtime.encodeList(b, root.MeasuredResultsValue_ExtensionIE, payload, 0, -1, false, internal.encode_MeasuredResultsValue_ExtensionIE);
@@ -118,37 +108,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue {
     switch (idx) {
         0 => {
             b.setPath("MeasuredResultsValue.valueAngleOfArrival-EUTRA");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 719);
-            return .{ .value_angle_of_arrival_eutra = _val };
+            return .{ .value_angle_of_arrival_eutra = try b.decodeConstrainedInt(0, 719) };
         },
         1 => {
             b.setPath("MeasuredResultsValue.valueTimingAdvanceType1-EUTRA");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 7690);
-            return .{ .value_timing_advance_type1_eutra = _val };
+            return .{ .value_timing_advance_type1_eutra = try b.decodeConstrainedInt(0, 7690) };
         },
         2 => {
             b.setPath("MeasuredResultsValue.valueTimingAdvanceType2-EUTRA");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 7690);
-            return .{ .value_timing_advance_type2_eutra = _val };
+            return .{ .value_timing_advance_type2_eutra = try b.decodeConstrainedInt(0, 7690) };
         },
         3 => {
             b.setPath("MeasuredResultsValue.resultRSRP-EUTRA");
-            var _val: root.ResultRSRP_EUTRA = undefined;
-            _val = try internal.decode_ResultRSRP_EUTRA(b);
-            const _ptr = try b.create(root.ResultRSRP_EUTRA);
-            _ptr.* = _val;
-            return .{ .result_rsrp_eutra = _ptr };
+            return .{ .result_rsrp_eutra = try internal.decode_ResultRSRP_EUTRA(b) };
         },
         4 => {
             b.setPath("MeasuredResultsValue.resultRSRQ-EUTRA");
-            var _val: root.ResultRSRQ_EUTRA = undefined;
-            _val = try internal.decode_ResultRSRQ_EUTRA(b);
-            const _ptr = try b.create(root.ResultRSRQ_EUTRA);
-            _ptr.* = _val;
-            return .{ .result_rsrq_eutra = _ptr };
+            return .{ .result_rsrq_eutra = try internal.decode_ResultRSRQ_EUTRA(b) };
         },
         5 => {
             b.setPath("MeasuredResultsValue.choice-Extension");

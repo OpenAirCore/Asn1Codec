@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // LTMHandoverInformationAcknowledge_ExtIEsValue is a CHOICE type for LTMHandoverInformationAcknowledge_ExtIEs values
 pub const LTMHandoverInformationAcknowledge_ExtIEsValue = union(enum) {
     none: void,
-    ue_based_ta_measurement_configuration: *root.UEBasedTAMeasurementConfiguration,
+    ue_based_ta_measurement_configuration: root.UEBasedTAMeasurementConfiguration,
     target_cgi: *root.Target_CGI,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,10 +36,18 @@ pub const LTMHandoverInformationAcknowledge_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +64,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMHandoverInformationAcknowled
     switch (v.*) {
         .none => {},
         .ue_based_ta_measurement_configuration => |payload| {
-            try internal.encode_UEBasedTAMeasurementConfiguration(b, payload);
+            try internal.encode_UEBasedTAMeasurementConfiguration(b, &payload);
         },
         .target_cgi => |payload| {
             try internal.encode_Target_CGI(b, payload);
@@ -71,19 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMHandoverInformationAckno
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UEBasedTAMeasurementConfiguration = undefined;
-            val_tmp = try internal.decode_UEBasedTAMeasurementConfiguration(b);
-            const ptr = try b.create(root.UEBasedTAMeasurementConfiguration);
-            ptr.* = val_tmp;
-            return .{ .ue_based_ta_measurement_configuration = ptr };
+            return .{ .ue_based_ta_measurement_configuration = try internal.decode_UEBasedTAMeasurementConfiguration(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Target_CGI = undefined;
-            val_tmp = try internal.decode_Target_CGI(b);
             const ptr = try b.create(root.Target_CGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Target_CGI(b);
             return .{ .target_cgi = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

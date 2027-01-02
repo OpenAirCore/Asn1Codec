@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CQI_ReportConfig_r15_Setup_AltCQI_Table_1024QAM_r15 = enum(i64) { all_subframes = 0, csi_subframe_set1 = 1, csi_subframe_set2 = 2, spare1 = 3, };
-
 // CQI_ReportConfig_r15_Setup is a SEQUENCE type
 pub const CQI_ReportConfig_r15_Setup = struct {
+    pub const AltCQI_Table_1024QAM_r15Enum = enum(i64) { all_subframes = 0, csi_subframe_set1 = 1, csi_subframe_set2 = 2, spare1 = 3, };
     cqi_report_config_r10: ?root.CQI_ReportConfig_r10 = null,
     cqi_report_config_v1130: ?root.CQI_ReportConfig_v1130 = null,
     cqi_report_config_p_cell_v1250: ?root.CQI_ReportConfig_v1250 = null,
     cqi_report_config_v1310: ?root.CQI_ReportConfig_v1310 = null,
     cqi_report_config_v1320: ?root.CQI_ReportConfig_v1320 = null,
     cqi_report_config_v1430: ?root.CQI_ReportConfig_v1430 = null,
-    alt_cqi_table_1024_qam_r15: ?CQI_ReportConfig_r15_Setup_AltCQI_Table_1024QAM_r15 = null,
+    alt_cqi_table_1024_qam_r15: ?CQI_ReportConfig_r15_Setup.AltCQI_Table_1024QAM_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +41,18 @@ pub const CQI_ReportConfig_r15_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,49 +70,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportConfig_r15_Setup) run
     if (v.cqi_report_config_r10 != null) {
         b.setPath("CQI_ReportConfig_r15_Setup.cqi-ReportConfig-r10");
         if (v.cqi_report_config_r10) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportConfig_r10(b, &val.*);
         }
     }
     if (v.cqi_report_config_v1130 != null) {
         b.setPath("CQI_ReportConfig_r15_Setup.cqi-ReportConfig-v1130");
         if (v.cqi_report_config_v1130) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportConfig_v1130(b, &val.*);
         }
     }
     if (v.cqi_report_config_p_cell_v1250 != null) {
         b.setPath("CQI_ReportConfig_r15_Setup.cqi-ReportConfigPCell-v1250");
         if (v.cqi_report_config_p_cell_v1250) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportConfig_v1250(b, &val.*);
         }
     }
     if (v.cqi_report_config_v1310 != null) {
         b.setPath("CQI_ReportConfig_r15_Setup.cqi-ReportConfig-v1310");
         if (v.cqi_report_config_v1310) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportConfig_v1310(b, &val.*);
         }
     }
     if (v.cqi_report_config_v1320 != null) {
         b.setPath("CQI_ReportConfig_r15_Setup.cqi-ReportConfig-v1320");
         if (v.cqi_report_config_v1320) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportConfig_v1320(b, &val.*);
         }
     }
     if (v.cqi_report_config_v1430 != null) {
         b.setPath("CQI_ReportConfig_r15_Setup.cqi-ReportConfig-v1430");
         if (v.cqi_report_config_v1430) |*val| {
-            runtime.ignore(val);
             try internal.encode_CQI_ReportConfig_v1430(b, &val.*);
         }
     }
     if (v.alt_cqi_table_1024_qam_r15 != null) {
         b.setPath("CQI_ReportConfig_r15_Setup.altCQI-Table-1024QAM-r15");
         if (v.alt_cqi_table_1024_qam_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1688: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1688, 4);
         }
@@ -172,5 +172,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportConfig_r15_Setup 
 
 pub fn validateImpl(v: *const CQI_ReportConfig_r15_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // Cause is a CHOICE type
 pub const Cause = union(enum) {
     none: void,
-    radio_network: *root.CauseRadioNetwork,
-    protocol: *root.CauseProtocol,
-    misc: *root.CauseMisc,
+    radio_network: root.CauseRadioNetwork,
+    protocol: root.CauseProtocol,
+    misc: root.CauseMisc,
     choice_extension: []root.Cause_ExtensionIE,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,52 +38,46 @@ pub const Cause = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CauseVariantIndex(v: *const Cause) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .radio_network => 0,
-        .protocol => 1,
-        .misc => 2,
-        .choice_extension => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Cause) runtime.Error!void {
     b.setPath("Cause");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .radio_network => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("Cause.radioNetwork");
-            try internal.encode_CauseRadioNetwork(b, &payload.*);
+            try internal.encode_CauseRadioNetwork(b, &payload);
             return;
         },
         .protocol => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("Cause.protocol");
-            try internal.encode_CauseProtocol(b, &payload.*);
+            try internal.encode_CauseProtocol(b, &payload);
             return;
         },
         .misc => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("Cause.misc");
-            try internal.encode_CauseMisc(b, &payload.*);
+            try internal.encode_CauseMisc(b, &payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("Cause.choice-Extension");
             try runtime.encodeList(b, root.Cause_ExtensionIE, payload, 0, -1, false, internal.encode_Cause_ExtensionIE);
@@ -100,27 +94,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cause {
     switch (idx) {
         0 => {
             b.setPath("Cause.radioNetwork");
-            var _val: root.CauseRadioNetwork = undefined;
-            _val = try internal.decode_CauseRadioNetwork(b);
-            const _ptr = try b.create(root.CauseRadioNetwork);
-            _ptr.* = _val;
-            return .{ .radio_network = _ptr };
+            return .{ .radio_network = try internal.decode_CauseRadioNetwork(b) };
         },
         1 => {
             b.setPath("Cause.protocol");
-            var _val: root.CauseProtocol = undefined;
-            _val = try internal.decode_CauseProtocol(b);
-            const _ptr = try b.create(root.CauseProtocol);
-            _ptr.* = _val;
-            return .{ .protocol = _ptr };
+            return .{ .protocol = try internal.decode_CauseProtocol(b) };
         },
         2 => {
             b.setPath("Cause.misc");
-            var _val: root.CauseMisc = undefined;
-            _val = try internal.decode_CauseMisc(b);
-            const _ptr = try b.create(root.CauseMisc);
-            _ptr.* = _val;
-            return .{ .misc = _ptr };
+            return .{ .misc = try internal.decode_CauseMisc(b) };
         },
         3 => {
             b.setPath("Cause.choice-Extension");

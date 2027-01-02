@@ -37,10 +37,18 @@ pub const PUR_Config_NB_r16_Pur_StartTimeParameters_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,9 +59,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_NB_r16_Pur_StartTime
     b.setPath("PUR_Config_NB_r16_Pur_StartTimeParameters_r16.periodicityAndOffset-r16");
     try internal.encode_PUR_PeriodicityAndOffset_NB_r16(b, &v.periodicity_and_offset_r16);
     b.setPath("PUR_Config_NB_r16_Pur_StartTimeParameters_r16.startSFN-r16");
-    try b.encodeConstrainedInt(@as(i64, v.start_sfn_r16), 0, 1023);
+    try b.encodeConstrainedInt(v.start_sfn_r16, 0, 1023);
     b.setPath("PUR_Config_NB_r16_Pur_StartTimeParameters_r16.startSubframe-r16");
-    try b.encodeConstrainedInt(@as(i64, v.start_subframe_r16), 0, 9);
+    try b.encodeConstrainedInt(v.start_subframe_r16, 0, 9);
     b.setPath("PUR_Config_NB_r16_Pur_StartTimeParameters_r16.hsfn-LSB-Info-r16");
     try b.encodeBitString((v.hsfn_lsb_info_r16).data, 1, 1, 1);
 }
@@ -77,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_Config_NB_r16_Pur_Start
 
 pub fn validateImpl(v: *const PUR_Config_NB_r16_Pur_StartTimeParameters_r16) runtime.Error!void {
     _ = v;
-    return;
 }

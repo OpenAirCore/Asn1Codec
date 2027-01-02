@@ -41,10 +41,18 @@ pub const SystemInformationBlockType3_IntraFreqCellReselectionInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,21 +69,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3_Int
     if (v.p_max != null) {
         b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.p-Max");
         if (v.p_max) |*val| {
-            runtime.ignore(val);
             try internal.encode_P_Max(b, &val.*);
         }
     }
     if (v.s_intra_search != null) {
         b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.s-IntraSearch");
         if (v.s_intra_search) |*val| {
-            runtime.ignore(val);
             try internal.encode_ReselectionThreshold(b, &val.*);
         }
     }
     if (v.allowed_meas_bandwidth != null) {
         b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.allowedMeasBandwidth");
         if (v.allowed_meas_bandwidth) |*val| {
-            runtime.ignore(val);
             try internal.encode_AllowedMeasBandwidth(b, &val.*);
         }
     }
@@ -88,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3_Int
     if (v.t_reselection_eutra_sf != null) {
         b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.t-ReselectionEUTRA-SF");
         if (v.t_reselection_eutra_sf) |*val| {
-            runtime.ignore(val);
             try internal.encode_SpeedStateScaleFactors(b, &val.*);
         }
     }
@@ -141,5 +145,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType3
 
 pub fn validateImpl(v: *const SystemInformationBlockType3_IntraFreqCellReselectionInfo) runtime.Error!void {
     _ = v;
-    return;
 }

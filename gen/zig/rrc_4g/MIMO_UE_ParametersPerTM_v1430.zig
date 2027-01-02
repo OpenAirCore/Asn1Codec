@@ -5,27 +5,26 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MIMO_UE_ParametersPerTM_v1430_Zp_CSI_RS_AperiodicInfo_r14 = enum(i64) { supported = 0, };
-pub const MIMO_UE_ParametersPerTM_v1430_Ul_dmrs_Enhancements_r14 = enum(i64) { supported = 0, };
-pub const MIMO_UE_ParametersPerTM_v1430_DensityReductionNP_r14 = enum(i64) { supported = 0, };
-pub const MIMO_UE_ParametersPerTM_v1430_DensityReductionBF_r14 = enum(i64) { supported = 0, };
-pub const MIMO_UE_ParametersPerTM_v1430_HybridCSI_r14 = enum(i64) { supported = 0, };
-pub const MIMO_UE_ParametersPerTM_v1430_SemiOL_r14 = enum(i64) { supported = 0, };
-pub const MIMO_UE_ParametersPerTM_v1430_Csi_ReportingNP_r14 = enum(i64) { supported = 0, };
-pub const MIMO_UE_ParametersPerTM_v1430_Csi_ReportingAdvanced_r14 = enum(i64) { supported = 0, };
-
 // MIMO_UE_ParametersPerTM_v1430 is a SEQUENCE type
 pub const MIMO_UE_ParametersPerTM_v1430 = struct {
+    pub const Zp_CSI_RS_AperiodicInfo_r14Enum = enum(i64) { supported = 0, };
+    pub const Ul_dmrs_Enhancements_r14Enum = enum(i64) { supported = 0, };
+    pub const DensityReductionNP_r14Enum = enum(i64) { supported = 0, };
+    pub const DensityReductionBF_r14Enum = enum(i64) { supported = 0, };
+    pub const HybridCSI_r14Enum = enum(i64) { supported = 0, };
+    pub const SemiOL_r14Enum = enum(i64) { supported = 0, };
+    pub const Csi_ReportingNP_r14Enum = enum(i64) { supported = 0, };
+    pub const Csi_ReportingAdvanced_r14Enum = enum(i64) { supported = 0, };
     nzp_csi_rs_aperiodic_info_r14: ?root.MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14 = null,
     nzp_csi_rs_periodic_info_r14: ?root.MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_PeriodicInfo_r14 = null,
-    zp_csi_rs_aperiodic_info_r14: ?MIMO_UE_ParametersPerTM_v1430_Zp_CSI_RS_AperiodicInfo_r14 = null,
-    ul_dmrs_enhancements_r14: ?MIMO_UE_ParametersPerTM_v1430_Ul_dmrs_Enhancements_r14 = null,
-    density_reduction_np_r14: ?MIMO_UE_ParametersPerTM_v1430_DensityReductionNP_r14 = null,
-    density_reduction_bf_r14: ?MIMO_UE_ParametersPerTM_v1430_DensityReductionBF_r14 = null,
-    hybrid_csi_r14: ?MIMO_UE_ParametersPerTM_v1430_HybridCSI_r14 = null,
-    semi_ol_r14: ?MIMO_UE_ParametersPerTM_v1430_SemiOL_r14 = null,
-    csi_reporting_np_r14: ?MIMO_UE_ParametersPerTM_v1430_Csi_ReportingNP_r14 = null,
-    csi_reporting_advanced_r14: ?MIMO_UE_ParametersPerTM_v1430_Csi_ReportingAdvanced_r14 = null,
+    zp_csi_rs_aperiodic_info_r14: ?MIMO_UE_ParametersPerTM_v1430.Zp_CSI_RS_AperiodicInfo_r14Enum = null,
+    ul_dmrs_enhancements_r14: ?MIMO_UE_ParametersPerTM_v1430.Ul_dmrs_Enhancements_r14Enum = null,
+    density_reduction_np_r14: ?MIMO_UE_ParametersPerTM_v1430.DensityReductionNP_r14Enum = null,
+    density_reduction_bf_r14: ?MIMO_UE_ParametersPerTM_v1430.DensityReductionBF_r14Enum = null,
+    hybrid_csi_r14: ?MIMO_UE_ParametersPerTM_v1430.HybridCSI_r14Enum = null,
+    semi_ol_r14: ?MIMO_UE_ParametersPerTM_v1430.SemiOL_r14Enum = null,
+    csi_reporting_np_r14: ?MIMO_UE_ParametersPerTM_v1430.Csi_ReportingNP_r14Enum = null,
+    csi_reporting_advanced_r14: ?MIMO_UE_ParametersPerTM_v1430.Csi_ReportingAdvanced_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -52,10 +51,18 @@ pub const MIMO_UE_ParametersPerTM_v1430 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -76,21 +83,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_ParametersPerTM_v1430) 
     if (v.nzp_csi_rs_aperiodic_info_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.nzp-CSI-RS-AperiodicInfo-r14");
         if (v.nzp_csi_rs_aperiodic_info_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14(b, &val.*);
         }
     }
     if (v.nzp_csi_rs_periodic_info_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.nzp-CSI-RS-PeriodicInfo-r14");
         if (v.nzp_csi_rs_periodic_info_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_PeriodicInfo_r14(b, &val.*);
         }
     }
     if (v.zp_csi_rs_aperiodic_info_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.zp-CSI-RS-AperiodicInfo-r14");
         if (v.zp_csi_rs_aperiodic_info_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_825: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_825, 1);
         }
@@ -98,7 +102,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_ParametersPerTM_v1430) 
     if (v.ul_dmrs_enhancements_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.ul-dmrs-Enhancements-r14");
         if (v.ul_dmrs_enhancements_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_826: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_826, 1);
         }
@@ -106,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_ParametersPerTM_v1430) 
     if (v.density_reduction_np_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.densityReductionNP-r14");
         if (v.density_reduction_np_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_827: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_827, 1);
         }
@@ -114,7 +116,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_ParametersPerTM_v1430) 
     if (v.density_reduction_bf_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.densityReductionBF-r14");
         if (v.density_reduction_bf_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_828: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_828, 1);
         }
@@ -122,7 +123,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_ParametersPerTM_v1430) 
     if (v.hybrid_csi_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.hybridCSI-r14");
         if (v.hybrid_csi_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_829: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_829, 1);
         }
@@ -130,7 +130,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_ParametersPerTM_v1430) 
     if (v.semi_ol_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.semiOL-r14");
         if (v.semi_ol_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_830: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_830, 1);
         }
@@ -138,7 +137,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_ParametersPerTM_v1430) 
     if (v.csi_reporting_np_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.csi-ReportingNP-r14");
         if (v.csi_reporting_np_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_831: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_831, 1);
         }
@@ -146,7 +144,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_ParametersPerTM_v1430) 
     if (v.csi_reporting_advanced_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.csi-ReportingAdvanced-r14");
         if (v.csi_reporting_advanced_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_832: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_832, 1);
         }
@@ -234,5 +231,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_UE_ParametersPerTM_v14
 
 pub fn validateImpl(v: *const MIMO_UE_ParametersPerTM_v1430) runtime.Error!void {
     _ = v;
-    return;
 }

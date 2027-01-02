@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15 is a CHOICE type
 pub const RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15 = union(enum) {
     none: void,
-    ng_5_g_s_tmsi_r15: *root.NG_5G_S_TMSI_r15,
+    ng_5_g_s_tmsi_r15: root.NG_5G_S_TMSI_r15,
     ng_5_g_s_tmsi_part2_r15: runtime.BitString,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,36 +36,34 @@ pub const RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15 = union(enu
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15VariantIndex(v: *const RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ng_5_g_s_tmsi_r15 => 0,
-        .ng_5_g_s_tmsi_part2_r15 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15) runtime.Error!void {
     b.setPath("RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ng_5_g_s_tmsi_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15.ng-5G-S-TMSI-r15");
-            try internal.encode_NG_5G_S_TMSI_r15(b, &payload.*);
+            try internal.encode_NG_5G_S_TMSI_r15(b, &payload);
             return;
         },
         .ng_5_g_s_tmsi_part2_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15.ng-5G-S-TMSI-Part2-r15");
             try b.encodeBitString((payload).data, 8, 8, 8);
@@ -82,17 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionSetupComplete_
     switch (idx) {
         0 => {
             b.setPath("RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15.ng-5G-S-TMSI-r15");
-            var _val: root.NG_5G_S_TMSI_r15 = undefined;
-            _val = try internal.decode_NG_5G_S_TMSI_r15(b);
-            const _ptr = try b.create(root.NG_5G_S_TMSI_r15);
-            _ptr.* = _val;
-            return .{ .ng_5_g_s_tmsi_r15 = _ptr };
+            return .{ .ng_5_g_s_tmsi_r15 = try internal.decode_NG_5G_S_TMSI_r15(b) };
         },
         1 => {
             b.setPath("RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15.ng-5G-S-TMSI-Part2-r15");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(8, 8);
-            return .{ .ng_5_g_s_tmsi_part2_r15 = _val };
+            return .{ .ng_5_g_s_tmsi_part2_r15 = try b.decodeBitString(8, 8) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

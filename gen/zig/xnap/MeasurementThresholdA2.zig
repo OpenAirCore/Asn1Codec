@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // MeasurementThresholdA2 is a CHOICE type
 pub const MeasurementThresholdA2 = union(enum) {
     none: void,
-    threshold_rsrp: *root.Threshold_RSRP,
-    threshold_rsrq: *root.Threshold_RSRQ,
-    threshold_sinr: *root.Threshold_SINR,
+    threshold_rsrp: root.Threshold_RSRP,
+    threshold_rsrq: root.Threshold_RSRQ,
+    threshold_sinr: root.Threshold_SINR,
     choice_extension: []root.MeasurementThresholdA2_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,52 +38,46 @@ pub const MeasurementThresholdA2 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MeasurementThresholdA2VariantIndex(v: *const MeasurementThresholdA2) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .threshold_rsrp => 0,
-        .threshold_rsrq => 1,
-        .threshold_sinr => 2,
-        .choice_extension => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementThresholdA2) runtime.Error!void {
     b.setPath("MeasurementThresholdA2");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .threshold_rsrp => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("MeasurementThresholdA2.threshold-RSRP");
-            try internal.encode_Threshold_RSRP(b, &payload.*);
+            try internal.encode_Threshold_RSRP(b, &payload);
             return;
         },
         .threshold_rsrq => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("MeasurementThresholdA2.threshold-RSRQ");
-            try internal.encode_Threshold_RSRQ(b, &payload.*);
+            try internal.encode_Threshold_RSRQ(b, &payload);
             return;
         },
         .threshold_sinr => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("MeasurementThresholdA2.threshold-SINR");
-            try internal.encode_Threshold_SINR(b, &payload.*);
+            try internal.encode_Threshold_SINR(b, &payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("MeasurementThresholdA2.choice-extension");
             try runtime.encodeList(b, root.MeasurementThresholdA2_ExtIEs, payload, 0, -1, false, internal.encode_MeasurementThresholdA2_ExtIEs);
@@ -100,27 +94,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementThresholdA2 {
     switch (idx) {
         0 => {
             b.setPath("MeasurementThresholdA2.threshold-RSRP");
-            var _val: root.Threshold_RSRP = undefined;
-            _val = try internal.decode_Threshold_RSRP(b);
-            const _ptr = try b.create(root.Threshold_RSRP);
-            _ptr.* = _val;
-            return .{ .threshold_rsrp = _ptr };
+            return .{ .threshold_rsrp = try internal.decode_Threshold_RSRP(b) };
         },
         1 => {
             b.setPath("MeasurementThresholdA2.threshold-RSRQ");
-            var _val: root.Threshold_RSRQ = undefined;
-            _val = try internal.decode_Threshold_RSRQ(b);
-            const _ptr = try b.create(root.Threshold_RSRQ);
-            _ptr.* = _val;
-            return .{ .threshold_rsrq = _ptr };
+            return .{ .threshold_rsrq = try internal.decode_Threshold_RSRQ(b) };
         },
         2 => {
             b.setPath("MeasurementThresholdA2.threshold-SINR");
-            var _val: root.Threshold_SINR = undefined;
-            _val = try internal.decode_Threshold_SINR(b);
-            const _ptr = try b.create(root.Threshold_SINR);
-            _ptr.* = _val;
-            return .{ .threshold_sinr = _ptr };
+            return .{ .threshold_sinr = try internal.decode_Threshold_SINR(b) };
         },
         3 => {
             b.setPath("MeasurementThresholdA2.choice-extension");

@@ -37,44 +37,40 @@ pub const UEContextID = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UEContextIDVariantIndex(v: *const UEContextID) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rrc_resume => 0,
-        .rrrc_reestablishment => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextID) runtime.Error!void {
     b.setPath("UEContextID");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rrc_resume => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("UEContextID.rRCResume");
             try internal.encode_UEContextIDforRRCResume(b, &payload.*);
             return;
         },
         .rrrc_reestablishment => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("UEContextID.rRRCReestablishment");
             try internal.encode_UEContextIDforRRCReestablishment(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("UEContextID.choice-extension");
             try runtime.encodeList(b, root.UEContextID_ExtIEs, payload, 0, -1, false, internal.encode_UEContextID_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextID {
     switch (idx) {
         0 => {
             b.setPath("UEContextID.rRCResume");
-            var _val: root.UEContextIDforRRCResume = undefined;
-            _val = try internal.decode_UEContextIDforRRCResume(b);
+            const _val = try internal.decode_UEContextIDforRRCResume(b);
             const _ptr = try b.create(root.UEContextIDforRRCResume);
             _ptr.* = _val;
             return .{ .rrc_resume = _ptr };
         },
         1 => {
             b.setPath("UEContextID.rRRCReestablishment");
-            var _val: root.UEContextIDforRRCReestablishment = undefined;
-            _val = try internal.decode_UEContextIDforRRCReestablishment(b);
+            const _val = try internal.decode_UEContextIDforRRCReestablishment(b);
             const _ptr = try b.create(root.UEContextIDforRRCReestablishment);
             _ptr.* = _val;
             return .{ .rrrc_reestablishment = _ptr };

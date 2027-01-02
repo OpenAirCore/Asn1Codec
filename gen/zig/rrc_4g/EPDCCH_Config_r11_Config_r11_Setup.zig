@@ -37,10 +37,18 @@ pub const EPDCCH_Config_r11_Config_r11_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,28 +63,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EPDCCH_Config_r11_Config_r11_Se
     if (v.subframe_pattern_config_r11 != null) {
         b.setPath("EPDCCH_Config_r11_Config_r11_Setup.subframePatternConfig-r11");
         if (v.subframe_pattern_config_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_EPDCCH_Config_r11_Config_r11_Setup_SubframePatternConfig_r11(b, &val.*);
         }
     }
     if (v.start_symbol_r11 != null) {
         b.setPath("EPDCCH_Config_r11_Config_r11_Setup.startSymbol-r11");
         if (v.start_symbol_r11) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 4);
+            try b.encodeConstrainedInt(val.*, 1, 4);
         }
     }
     if (v.set_config_to_release_list_r11 != null) {
         b.setPath("EPDCCH_Config_r11_Config_r11_Setup.setConfigToReleaseList-r11");
         if (v.set_config_to_release_list_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_EPDCCH_SetConfigToReleaseList_r11(b, &val.*);
         }
     }
     if (v.set_config_to_add_mod_list_r11 != null) {
         b.setPath("EPDCCH_Config_r11_Config_r11_Setup.setConfigToAddModList-r11");
         if (v.set_config_to_add_mod_list_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_EPDCCH_SetConfigToAddModList_r11(b, &val.*);
         }
     }
@@ -121,5 +125,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EPDCCH_Config_r11_Config_r1
 
 pub fn validateImpl(v: *const EPDCCH_Config_r11_Config_r11_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

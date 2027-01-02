@@ -37,44 +37,40 @@ pub const AMFPagingTarget = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn AMFPagingTargetVariantIndex(v: *const AMFPagingTarget) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .global_ran_node_id => 0,
-        .tai => 1,
-        .choice_extensions => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AMFPagingTarget) runtime.Error!void {
     b.setPath("AMFPagingTarget");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .global_ran_node_id => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("AMFPagingTarget.globalRANNodeID");
             try internal.encode_GlobalRANNodeID(b, &payload.*);
             return;
         },
         .tai => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("AMFPagingTarget.tAI");
             try internal.encode_TAI(b, &payload.*);
             return;
         },
         .choice_extensions => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("AMFPagingTarget.choice-Extensions");
             try runtime.encodeList(b, root.AMFPagingTarget_ExtIEs, payload, 0, -1, false, internal.encode_AMFPagingTarget_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AMFPagingTarget {
     switch (idx) {
         0 => {
             b.setPath("AMFPagingTarget.globalRANNodeID");
-            var _val: root.GlobalRANNodeID = undefined;
-            _val = try internal.decode_GlobalRANNodeID(b);
+            const _val = try internal.decode_GlobalRANNodeID(b);
             const _ptr = try b.create(root.GlobalRANNodeID);
             _ptr.* = _val;
             return .{ .global_ran_node_id = _ptr };
         },
         1 => {
             b.setPath("AMFPagingTarget.tAI");
-            var _val: root.TAI = undefined;
-            _val = try internal.decode_TAI(b);
+            const _val = try internal.decode_TAI(b);
             const _ptr = try b.create(root.TAI);
             _ptr.* = _val;
             return .{ .tai = _ptr };

@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // Cells_to_be_Barred_Item_ExtIEsValue is a CHOICE type for Cells_to_be_Barred_Item_ExtIEs values
 pub const Cells_to_be_Barred_Item_ExtIEsValue = union(enum) {
     none: void,
-    iab_barred: *root.IAB_Barred,
-    mobile_iab_barred: *root.MobileIAB_Barred,
+    iab_barred: root.IAB_Barred,
+    mobile_iab_barred: root.MobileIAB_Barred,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const Cells_to_be_Barred_Item_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,10 +64,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_to_be_Barred_Item_ExtIEsV
     switch (v.*) {
         .none => {},
         .iab_barred => |payload| {
-            try internal.encode_IAB_Barred(b, payload);
+            try internal.encode_IAB_Barred(b, &payload);
         },
         .mobile_iab_barred => |payload| {
-            try internal.encode_MobileIAB_Barred(b, payload);
+            try internal.encode_MobileIAB_Barred(b, &payload);
         },
     }
 }
@@ -71,20 +79,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_to_be_Barred_Item_Ext
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IAB_Barred = undefined;
-            val_tmp = try internal.decode_IAB_Barred(b);
-            const ptr = try b.create(root.IAB_Barred);
-            ptr.* = val_tmp;
-            return .{ .iab_barred = ptr };
+            return .{ .iab_barred = try internal.decode_IAB_Barred(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MobileIAB_Barred = undefined;
-            val_tmp = try internal.decode_MobileIAB_Barred(b);
-            const ptr = try b.create(root.MobileIAB_Barred);
-            ptr.* = val_tmp;
-            return .{ .mobile_iab_barred = ptr };
+            return .{ .mobile_iab_barred = try internal.decode_MobileIAB_Barred(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

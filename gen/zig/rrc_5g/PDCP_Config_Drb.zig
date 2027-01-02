@@ -5,22 +5,21 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PDCP_Config_Drb_DiscardTimer = enum(i64) { ms10 = 0, ms20 = 1, ms30 = 2, ms40 = 3, ms50 = 4, ms60 = 5, ms75 = 6, ms100 = 7, ms150 = 8, ms200 = 9, ms250 = 10, ms300 = 11, ms500 = 12, ms750 = 13, ms1500 = 14, infinity = 15, };
-pub const PDCP_Config_Drb_Pdcp_SN_SizeUL = enum(i64) { len12bits = 0, len18bits = 1, };
-pub const PDCP_Config_Drb_Pdcp_SN_SizeDL = enum(i64) { len12bits = 0, len18bits = 1, };
-pub const PDCP_Config_Drb_IntegrityProtection = enum(i64) { enabled = 0, };
-pub const PDCP_Config_Drb_StatusReportRequired = enum(i64) { true = 0, };
-pub const PDCP_Config_Drb_OutOfOrderDelivery = enum(i64) { true = 0, };
-
 // PDCP_Config_Drb is a SEQUENCE type
 pub const PDCP_Config_Drb = struct {
-    discard_timer: ?PDCP_Config_Drb_DiscardTimer = null,
-    pdcp_sn_size_ul: ?PDCP_Config_Drb_Pdcp_SN_SizeUL = null,
-    pdcp_sn_size_dl: ?PDCP_Config_Drb_Pdcp_SN_SizeDL = null,
+    pub const DiscardTimerEnum = enum(i64) { ms10 = 0, ms20 = 1, ms30 = 2, ms40 = 3, ms50 = 4, ms60 = 5, ms75 = 6, ms100 = 7, ms150 = 8, ms200 = 9, ms250 = 10, ms300 = 11, ms500 = 12, ms750 = 13, ms1500 = 14, infinity = 15, };
+    pub const Pdcp_SN_SizeULEnum = enum(i64) { len12bits = 0, len18bits = 1, };
+    pub const Pdcp_SN_SizeDLEnum = enum(i64) { len12bits = 0, len18bits = 1, };
+    pub const IntegrityProtectionEnum = enum(i64) { enabled = 0, };
+    pub const StatusReportRequiredEnum = enum(i64) { true = 0, };
+    pub const OutOfOrderDeliveryEnum = enum(i64) { true = 0, };
+    discard_timer: ?PDCP_Config_Drb.DiscardTimerEnum = null,
+    pdcp_sn_size_ul: ?PDCP_Config_Drb.Pdcp_SN_SizeULEnum = null,
+    pdcp_sn_size_dl: ?PDCP_Config_Drb.Pdcp_SN_SizeDLEnum = null,
     header_compression: root.PDCP_Config_Drb_HeaderCompression = .{ .none = {} },
-    integrity_protection: ?PDCP_Config_Drb_IntegrityProtection = null,
-    status_report_required: ?PDCP_Config_Drb_StatusReportRequired = null,
-    out_of_order_delivery: ?PDCP_Config_Drb_OutOfOrderDelivery = null,
+    integrity_protection: ?PDCP_Config_Drb.IntegrityProtectionEnum = null,
+    status_report_required: ?PDCP_Config_Drb.StatusReportRequiredEnum = null,
+    out_of_order_delivery: ?PDCP_Config_Drb.OutOfOrderDeliveryEnum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -47,10 +46,18 @@ pub const PDCP_Config_Drb = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -67,7 +74,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config_Drb) runtime.Error!
     if (v.discard_timer != null) {
         b.setPath("PDCP_Config_Drb.discardTimer");
         if (v.discard_timer) |*val| {
-            runtime.ignore(val);
             const _enum_int_2001: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2001, 16);
         }
@@ -75,7 +81,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config_Drb) runtime.Error!
     if (v.pdcp_sn_size_ul != null) {
         b.setPath("PDCP_Config_Drb.pdcp-SN-SizeUL");
         if (v.pdcp_sn_size_ul) |*val| {
-            runtime.ignore(val);
             const _enum_int_2002: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2002, 2);
         }
@@ -83,7 +88,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config_Drb) runtime.Error!
     if (v.pdcp_sn_size_dl != null) {
         b.setPath("PDCP_Config_Drb.pdcp-SN-SizeDL");
         if (v.pdcp_sn_size_dl) |*val| {
-            runtime.ignore(val);
             const _enum_int_2003: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2003, 2);
         }
@@ -93,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config_Drb) runtime.Error!
     if (v.integrity_protection != null) {
         b.setPath("PDCP_Config_Drb.integrityProtection");
         if (v.integrity_protection) |*val| {
-            runtime.ignore(val);
             const _enum_int_2004: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2004, 1);
         }
@@ -101,7 +104,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config_Drb) runtime.Error!
     if (v.status_report_required != null) {
         b.setPath("PDCP_Config_Drb.statusReportRequired");
         if (v.status_report_required) |*val| {
-            runtime.ignore(val);
             const _enum_int_2005: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2005, 1);
         }
@@ -109,7 +111,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config_Drb) runtime.Error!
     if (v.out_of_order_delivery != null) {
         b.setPath("PDCP_Config_Drb.outOfOrderDelivery");
         if (v.out_of_order_delivery) |*val| {
-            runtime.ignore(val);
             const _enum_int_2006: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_2006, 1);
         }
@@ -171,5 +172,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Config_Drb {
 
 pub fn validateImpl(v: *const PDCP_Config_Drb) runtime.Error!void {
     _ = v;
-    return;
 }

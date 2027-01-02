@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ConfigRestrictInfoSCG_Nrdc_PC_mode_FR1_r16 = enum(i64) { semi_static_mode1 = 0, semi_static_mode2 = 1, dynamic = 2, };
-pub const ConfigRestrictInfoSCG_Nrdc_PC_mode_FR2_r16 = enum(i64) { semi_static_mode1 = 0, semi_static_mode2 = 1, dynamic = 2, };
-
 // ConfigRestrictInfoSCG is a SEQUENCE type
 pub const ConfigRestrictInfoSCG = struct {
+    pub const Nrdc_PC_mode_FR1_r16Enum = enum(i64) { semi_static_mode1 = 0, semi_static_mode2 = 1, dynamic = 2, };
+    pub const Nrdc_PC_mode_FR2_r16Enum = enum(i64) { semi_static_mode1 = 0, semi_static_mode2 = 1, dynamic = 2, };
     allowed_bc_list_mrdc: ?root.BandCombinationInfoList = null,
     power_coordination_fr1: ?root.ConfigRestrictInfoSCG_PowerCoordination_FR1 = null,
     serv_cell_index_range_scg: ?root.ConfigRestrictInfoSCG_ServCellIndexRangeSCG = null,
@@ -22,8 +21,8 @@ pub const ConfigRestrictInfoSCG = struct {
     max_inter_freq_meas_identities_scg: ?i64 = null,
     p_max_nr_fr1_mcg_r16: ?root.P_Max = null,
     power_coordination_fr2_r16: ?root.ConfigRestrictInfoSCG_PowerCoordination_FR2_r16 = null,
-    nrdc_pc_mode_fr1_r16: ?ConfigRestrictInfoSCG_Nrdc_PC_mode_FR1_r16 = null,
-    nrdc_pc_mode_fr2_r16: ?ConfigRestrictInfoSCG_Nrdc_PC_mode_FR2_r16 = null,
+    nrdc_pc_mode_fr1_r16: ?ConfigRestrictInfoSCG.Nrdc_PC_mode_FR1_r16Enum = null,
+    nrdc_pc_mode_fr2_r16: ?ConfigRestrictInfoSCG.Nrdc_PC_mode_FR2_r16Enum = null,
     max_meas_srs_resource_scg_r16: ?i64 = null,
     max_meas_cli_resource_scg_r16: ?i64 = null,
     max_number_ehc_contexts_sn_r16: ?i64 = null,
@@ -61,10 +60,18 @@ pub const ConfigRestrictInfoSCG = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -99,43 +106,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictInfoSCG) runtime.
     if (v.allowed_bc_list_mrdc != null) {
         b.setPath("ConfigRestrictInfoSCG.allowedBC-ListMRDC");
         if (v.allowed_bc_list_mrdc) |*val| {
-            runtime.ignore(val);
             try internal.encode_BandCombinationInfoList(b, &val.*);
         }
     }
     if (v.power_coordination_fr1 != null) {
         b.setPath("ConfigRestrictInfoSCG.powerCoordination-FR1");
         if (v.power_coordination_fr1) |*val| {
-            runtime.ignore(val);
             try internal.encode_ConfigRestrictInfoSCG_PowerCoordination_FR1(b, &val.*);
         }
     }
     if (v.serv_cell_index_range_scg != null) {
         b.setPath("ConfigRestrictInfoSCG.servCellIndexRangeSCG");
         if (v.serv_cell_index_range_scg) |*val| {
-            runtime.ignore(val);
             try internal.encode_ConfigRestrictInfoSCG_ServCellIndexRangeSCG(b, &val.*);
         }
     }
     if (v.max_meas_freqs_scg != null) {
         b.setPath("ConfigRestrictInfoSCG.maxMeasFreqsSCG");
         if (v.max_meas_freqs_scg) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, root.maxMeasFreqsMN);
+            try b.encodeConstrainedInt(val.*, 1, root.maxMeasFreqsMN);
         }
     }
     if (v.dummy != null) {
         b.setPath("ConfigRestrictInfoSCG.dummy");
         if (v.dummy) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, root.maxMeasIdentitiesMN);
+            try b.encodeConstrainedInt(val.*, 1, root.maxMeasIdentitiesMN);
         }
     }
     if (has_extensions) {
         var ext_count: usize = 4;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -143,8 +147,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictInfoSCG) runtime.
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -159,22 +161,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictInfoSCG) runtime.
             if (v.selected_band_entries_mn_list != null) {
                 group_payload_0.setPath("ConfigRestrictInfoSCG.selectedBandEntriesMNList");
                 if (v.selected_band_entries_mn_list) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_0, root.SelectedBandEntriesMN, val.*, 1, root.maxBandComb, false, internal.encode_SelectedBandEntriesMN);
                 }
             }
             if (v.pdcch_blind_detection_scg != null) {
                 group_payload_0.setPath("ConfigRestrictInfoSCG.pdcch-BlindDetectionSCG");
                 if (v.pdcch_blind_detection_scg) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 1, 15);
+                    try group_payload_0.encodeConstrainedInt(val.*, 1, 15);
                 }
             }
             if (v.max_number_rohc_context_sessions_sn != null) {
                 group_payload_0.setPath("ConfigRestrictInfoSCG.maxNumberROHC-ContextSessionsSN");
                 if (v.max_number_rohc_context_sessions_sn) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 16384);
+                    try group_payload_0.encodeConstrainedInt(val.*, 0, 16384);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -195,15 +194,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictInfoSCG) runtime.
             if (v.max_intra_freq_meas_identities_scg != null) {
                 group_payload_1.setPath("ConfigRestrictInfoSCG.maxIntraFreqMeasIdentitiesSCG");
                 if (v.max_intra_freq_meas_identities_scg) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_1.encodeConstrainedInt(@as(i64, val.*), 1, root.maxMeasIdentitiesMN);
+                    try group_payload_1.encodeConstrainedInt(val.*, 1, root.maxMeasIdentitiesMN);
                 }
             }
             if (v.max_inter_freq_meas_identities_scg != null) {
                 group_payload_1.setPath("ConfigRestrictInfoSCG.maxInterFreqMeasIdentitiesSCG");
                 if (v.max_inter_freq_meas_identities_scg) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_1.encodeConstrainedInt(@as(i64, val.*), 1, root.maxMeasIdentitiesMN);
+                    try group_payload_1.encodeConstrainedInt(val.*, 1, root.maxMeasIdentitiesMN);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -231,21 +228,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictInfoSCG) runtime.
             if (v.p_max_nr_fr1_mcg_r16 != null) {
                 group_payload_2.setPath("ConfigRestrictInfoSCG.p-maxNR-FR1-MCG-r16");
                 if (v.p_max_nr_fr1_mcg_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_P_Max(group_payload_2, &val.*);
                 }
             }
             if (v.power_coordination_fr2_r16 != null) {
                 group_payload_2.setPath("ConfigRestrictInfoSCG.powerCoordination-FR2-r16");
                 if (v.power_coordination_fr2_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ConfigRestrictInfoSCG_PowerCoordination_FR2_r16(group_payload_2, &val.*);
                 }
             }
             if (v.nrdc_pc_mode_fr1_r16 != null) {
                 group_payload_2.setPath("ConfigRestrictInfoSCG.nrdc-PC-mode-FR1-r16");
                 if (v.nrdc_pc_mode_fr1_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1928: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1928, 3);
                 }
@@ -253,7 +247,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictInfoSCG) runtime.
             if (v.nrdc_pc_mode_fr2_r16 != null) {
                 group_payload_2.setPath("ConfigRestrictInfoSCG.nrdc-PC-mode-FR2-r16");
                 if (v.nrdc_pc_mode_fr2_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1929: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1929, 3);
                 }
@@ -261,35 +254,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictInfoSCG) runtime.
             if (v.max_meas_srs_resource_scg_r16 != null) {
                 group_payload_2.setPath("ConfigRestrictInfoSCG.maxMeasSRS-ResourceSCG-r16");
                 if (v.max_meas_srs_resource_scg_r16) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_2.encodeConstrainedInt(@as(i64, val.*), 0, 32);
+                    try group_payload_2.encodeConstrainedInt(val.*, 0, 32);
                 }
             }
             if (v.max_meas_cli_resource_scg_r16 != null) {
                 group_payload_2.setPath("ConfigRestrictInfoSCG.maxMeasCLI-ResourceSCG-r16");
                 if (v.max_meas_cli_resource_scg_r16) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_2.encodeConstrainedInt(@as(i64, val.*), 0, 64);
+                    try group_payload_2.encodeConstrainedInt(val.*, 0, 64);
                 }
             }
             if (v.max_number_ehc_contexts_sn_r16 != null) {
                 group_payload_2.setPath("ConfigRestrictInfoSCG.maxNumberEHC-ContextsSN-r16");
                 if (v.max_number_ehc_contexts_sn_r16) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_2.encodeConstrainedInt(@as(i64, val.*), 0, 65536);
+                    try group_payload_2.encodeConstrainedInt(val.*, 0, 65536);
                 }
             }
             if (v.allowed_reduced_config_for_overheating_r16 != null) {
                 group_payload_2.setPath("ConfigRestrictInfoSCG.allowedReducedConfigForOverheating-r16");
                 if (v.allowed_reduced_config_for_overheating_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_OverheatingAssistance(group_payload_2, &val.*);
                 }
             }
             if (v.max_toffset_r16 != null) {
                 group_payload_2.setPath("ConfigRestrictInfoSCG.maxToffset-r16");
                 if (v.max_toffset_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_T_Offset_r16(group_payload_2, &val.*);
                 }
             }
@@ -312,22 +300,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictInfoSCG) runtime.
             if (v.allowed_reduced_config_for_overheating_r17 != null) {
                 group_payload_3.setPath("ConfigRestrictInfoSCG.allowedReducedConfigForOverheating-r17");
                 if (v.allowed_reduced_config_for_overheating_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_OverheatingAssistance_r17(group_payload_3, &val.*);
                 }
             }
             if (v.max_number_udc_drb_r17 != null) {
                 group_payload_3.setPath("ConfigRestrictInfoSCG.maxNumberUDC-DRB-r17");
                 if (v.max_number_udc_drb_r17) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_3.encodeConstrainedInt(@as(i64, val.*), 0, 2);
+                    try group_payload_3.encodeConstrainedInt(val.*, 0, 2);
                 }
             }
             if (v.max_number_cpc_candidates_r17 != null) {
                 group_payload_3.setPath("ConfigRestrictInfoSCG.maxNumberCPCCandidates-r17");
                 if (v.max_number_cpc_candidates_r17) |*val| {
-                    runtime.ignore(val);
-                    try group_payload_3.encodeConstrainedInt(@as(i64, val.*), 0, 7);
+                    try group_payload_3.encodeConstrainedInt(val.*, 0, 7);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -416,7 +401,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfigRestrictInfoSCG {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -566,5 +551,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfigRestrictInfoSCG {
 
 pub fn validateImpl(v: *const ConfigRestrictInfoSCG) runtime.Error!void {
     _ = v;
-    return;
 }

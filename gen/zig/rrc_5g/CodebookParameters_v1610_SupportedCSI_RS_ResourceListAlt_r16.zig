@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16 is a SEQUENCE type
 pub const CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16 = struct {
@@ -37,10 +36,18 @@ pub const CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16 = struct 
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,10 +62,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookParameters_v1610_Suppor
     if (v.type1_single_panel_r16 != null) {
         b.setPath("CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16.type1-SinglePanel-r16");
         if (v.type1_single_panel_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 7, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -66,10 +72,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookParameters_v1610_Suppor
     if (v.type1_multi_panel_r16 != null) {
         b.setPath("CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16.type1-MultiPanel-r16");
         if (v.type1_multi_panel_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 7, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -77,10 +82,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookParameters_v1610_Suppor
     if (v.type2_r16 != null) {
         b.setPath("CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16.type2-r16");
         if (v.type2_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 7, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -88,10 +92,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookParameters_v1610_Suppor
     if (v.type2_port_selection_r16 != null) {
         b.setPath("CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16.type2-PortSelection-r16");
         if (v.type2_port_selection_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 7, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 511);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 511);
                 }
             }.item);
         }
@@ -109,9 +112,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookParameters_v1610_Su
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16.type1-SinglePanel-r16");
-        v.type1_single_panel_r16 =  try runtime.decodeList(b, i64, 1, 7, false, struct {
+        v.type1_single_panel_r16 = try runtime.decodeList(b, i64, 1, 7, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -119,9 +122,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookParameters_v1610_Su
     }
     if (_p_1) {
         b.setPath("CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16.type1-MultiPanel-r16");
-        v.type1_multi_panel_r16 =  try runtime.decodeList(b, i64, 1, 7, false, struct {
+        v.type1_multi_panel_r16 = try runtime.decodeList(b, i64, 1, 7, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -129,9 +132,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookParameters_v1610_Su
     }
     if (_p_2) {
         b.setPath("CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16.type2-r16");
-        v.type2_r16 =  try runtime.decodeList(b, i64, 1, 7, false, struct {
+        v.type2_r16 = try runtime.decodeList(b, i64, 1, 7, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -139,9 +142,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookParameters_v1610_Su
     }
     if (_p_3) {
         b.setPath("CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16.type2-PortSelection-r16");
-        v.type2_port_selection_r16 =  try runtime.decodeList(b, i64, 1, 7, false, struct {
+        v.type2_port_selection_r16 = try runtime.decodeList(b, i64, 1, 7, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 511);
+                return dec.decodeConstrainedInt(0, 511);
             }
         }.item);
     } else {
@@ -153,5 +156,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookParameters_v1610_Su
 
 pub fn validateImpl(v: *const CodebookParameters_v1610_SupportedCSI_RS_ResourceListAlt_r16) runtime.Error!void {
     _ = v;
-    return;
 }

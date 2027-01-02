@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SchedulingRequestConfig_v1530_Setup_Dssr_TransMax_r15 = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
-
 // SchedulingRequestConfig_v1530_Setup is a SEQUENCE type
 pub const SchedulingRequestConfig_v1530_Setup = struct {
+    pub const Dssr_TransMax_r15Enum = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
     sr_slot_spucch_index_fh_r15: ?i64 = null,
     sr_slot_spucch_index_no_fh_r15: ?i64 = null,
     sr_subslot_spucch_resource_list_r15: ?root.SR_SubslotSPUCCH_ResourceList_r15 = null,
     sr_config_index_slot_r15: ?i64 = null,
     sr_config_index_subslot_r15: ?i64 = null,
-    dssr_trans_max_r15: SchedulingRequestConfig_v1530_Setup_Dssr_TransMax_r15 = @as(SchedulingRequestConfig_v1530_Setup_Dssr_TransMax_r15, .n4),
+    dssr_trans_max_r15: SchedulingRequestConfig_v1530_Setup.Dssr_TransMax_r15Enum = .n4,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +40,18 @@ pub const SchedulingRequestConfig_v1530_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,36 +67,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SchedulingRequestConfig_v1530_S
     if (v.sr_slot_spucch_index_fh_r15 != null) {
         b.setPath("SchedulingRequestConfig_v1530_Setup.sr-SlotSPUCCH-IndexFH-r15");
         if (v.sr_slot_spucch_index_fh_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 1319);
+            try b.encodeConstrainedInt(val.*, 0, 1319);
         }
     }
     if (v.sr_slot_spucch_index_no_fh_r15 != null) {
         b.setPath("SchedulingRequestConfig_v1530_Setup.sr-SlotSPUCCH-IndexNoFH-r15");
         if (v.sr_slot_spucch_index_no_fh_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 3959);
+            try b.encodeConstrainedInt(val.*, 0, 3959);
         }
     }
     if (v.sr_subslot_spucch_resource_list_r15 != null) {
         b.setPath("SchedulingRequestConfig_v1530_Setup.sr-SubslotSPUCCH-ResourceList-r15");
         if (v.sr_subslot_spucch_resource_list_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_SR_SubslotSPUCCH_ResourceList_r15(b, &val.*);
         }
     }
     if (v.sr_config_index_slot_r15 != null) {
         b.setPath("SchedulingRequestConfig_v1530_Setup.sr-ConfigIndexSlot-r15");
         if (v.sr_config_index_slot_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 36);
+            try b.encodeConstrainedInt(val.*, 0, 36);
         }
     }
     if (v.sr_config_index_subslot_r15 != null) {
         b.setPath("SchedulingRequestConfig_v1530_Setup.sr-ConfigIndexSubslot-r15");
         if (v.sr_config_index_subslot_r15) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 122);
+            try b.encodeConstrainedInt(val.*, 0, 122);
         }
     }
     b.setPath("SchedulingRequestConfig_v1530_Setup.dssr-TransMax-r15");
@@ -145,5 +147,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SchedulingRequestConfig_v15
 
 pub fn validateImpl(v: *const SchedulingRequestConfig_v1530_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

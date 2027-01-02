@@ -8,11 +8,11 @@ const internal = @import("_internal.zig");
 // GNBDUResourceConfigurationIEsValue is a CHOICE type for GNBDUResourceConfigurationIEs values
 pub const GNBDUResourceConfigurationIEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
-    activated_cells_to_be_updated_list: *root.Activated_Cells_to_be_Updated_List,
-    child_nodes_list: *root.Child_Nodes_List,
-    neighbour_node_cells_list: *root.Neighbour_Node_Cells_List,
-    serving_cells_list: *root.Serving_Cells_List,
+    transaction_id: root.TransactionID,
+    activated_cells_to_be_updated_list: root.Activated_Cells_to_be_Updated_List,
+    child_nodes_list: root.Child_Nodes_List,
+    neighbour_node_cells_list: root.Neighbour_Node_Cells_List,
+    serving_cells_list: root.Serving_Cells_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,10 +39,18 @@ pub const GNBDUResourceConfigurationIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,19 +70,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUResourceConfigurationIEsVa
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .activated_cells_to_be_updated_list => |payload| {
-            try internal.encode_Activated_Cells_to_be_Updated_List(b, payload);
+            try internal.encode_Activated_Cells_to_be_Updated_List(b, &payload);
         },
         .child_nodes_list => |payload| {
-            try internal.encode_Child_Nodes_List(b, payload);
+            try internal.encode_Child_Nodes_List(b, &payload);
         },
         .neighbour_node_cells_list => |payload| {
-            try internal.encode_Neighbour_Node_Cells_List(b, payload);
+            try internal.encode_Neighbour_Node_Cells_List(b, &payload);
         },
         .serving_cells_list => |payload| {
-            try internal.encode_Serving_Cells_List(b, payload);
+            try internal.encode_Serving_Cells_List(b, &payload);
         },
     }
 }
@@ -86,44 +94,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUResourceConfigurationI
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Activated_Cells_to_be_Updated_List = undefined;
-            val_tmp = try internal.decode_Activated_Cells_to_be_Updated_List(b);
-            const ptr = try b.create(root.Activated_Cells_to_be_Updated_List);
-            ptr.* = val_tmp;
-            return .{ .activated_cells_to_be_updated_list = ptr };
+            return .{ .activated_cells_to_be_updated_list = try internal.decode_Activated_Cells_to_be_Updated_List(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Child_Nodes_List = undefined;
-            val_tmp = try internal.decode_Child_Nodes_List(b);
-            const ptr = try b.create(root.Child_Nodes_List);
-            ptr.* = val_tmp;
-            return .{ .child_nodes_list = ptr };
+            return .{ .child_nodes_list = try internal.decode_Child_Nodes_List(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Neighbour_Node_Cells_List = undefined;
-            val_tmp = try internal.decode_Neighbour_Node_Cells_List(b);
-            const ptr = try b.create(root.Neighbour_Node_Cells_List);
-            ptr.* = val_tmp;
-            return .{ .neighbour_node_cells_list = ptr };
+            return .{ .neighbour_node_cells_list = try internal.decode_Neighbour_Node_Cells_List(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Serving_Cells_List = undefined;
-            val_tmp = try internal.decode_Serving_Cells_List(b);
-            const ptr = try b.create(root.Serving_Cells_List);
-            ptr.* = val_tmp;
-            return .{ .serving_cells_list = ptr };
+            return .{ .serving_cells_list = try internal.decode_Serving_Cells_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

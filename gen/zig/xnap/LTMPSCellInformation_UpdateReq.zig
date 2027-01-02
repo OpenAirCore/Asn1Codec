@@ -44,10 +44,18 @@ pub const LTMPSCellInformation_UpdateReq = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,49 +77,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMPSCellInformation_UpdateReq)
     if (v.csi_resource_configuration != null) {
         b.setPath("LTMPSCellInformation_UpdateReq.cSI-ResourceConfiguration");
         if (v.csi_resource_configuration) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSIResourceConfiguration(b, &val.*);
         }
     }
     if (v.ltm_configuration_id_mapping_list != null) {
         b.setPath("LTMPSCellInformation_UpdateReq.lTM-ConfigurationIDMappingList");
         if (v.ltm_configuration_id_mapping_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_LTMConfigurationIDMappingList(b, &val.*);
         }
     }
     if (v.proposed_ltm_no_security_change_id_list != null) {
         b.setPath("LTMPSCellInformation_UpdateReq.proposedLTM-NoSecurityChangeID-List");
         if (v.proposed_ltm_no_security_change_id_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_LTM_NoSecurityChangeID_List(b, &val.*);
         }
     }
     if (v.ltm_scg_security_configuration != null) {
         b.setPath("LTMPSCellInformation_UpdateReq.lTM-SCG-SecurityConfiguration");
         if (v.ltm_scg_security_configuration) |*val| {
-            runtime.ignore(val);
             try internal.encode_LTM_SCG_SecurityConfiguration_List(b, &val.*);
         }
     }
     if (v.ltm_candidate_ps_cell_to_be_cancelled != null) {
         b.setPath("LTMPSCellInformation_UpdateReq.lTM-CandidatePSCellToBeCancelled");
         if (v.ltm_candidate_ps_cell_to_be_cancelled) |*val| {
-            runtime.ignore(val);
             try internal.encode_LTMCandidateCellsToBeCancelled_List(b, &val.*);
         }
     }
     if (v.proposed_ltml2_reset_config_list != null) {
         b.setPath("LTMPSCellInformation_UpdateReq.proposedLTML2ResetConfig-List");
         if (v.proposed_ltml2_reset_config_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_LTML2ResetConfig_List(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("LTMPSCellInformation_UpdateReq.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.LTMPSCellInformation_UpdateReq_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LTMPSCellInformation_UpdateReq_ExtIEs);
         }
     }
@@ -123,12 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMPSCellInformation_UpdateReq)
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -208,7 +204,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMPSCellInformation_Update
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -218,7 +214,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMPSCellInformation_Update
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -230,12 +225,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMPSCellInformation_Update
 
 pub fn validateImpl(v: *const LTMPSCellInformation_UpdateReq) runtime.Error!void {
     if (v.ie_extensions) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_LTMPSCellInformation_UpdateReq_ExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_LTMPSCellInformation_UpdateReq_ExtIEs);
     }
-    return;
 }

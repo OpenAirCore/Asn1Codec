@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // WriteReplaceWarningResponseIEsValue is a CHOICE type for WriteReplaceWarningResponseIEs values
 pub const WriteReplaceWarningResponseIEsValue = union(enum) {
     none: void,
-    message_identifier: *root.MessageIdentifier,
-    serial_number: *root.SerialNumber,
+    message_identifier: root.MessageIdentifier,
+    serial_number: root.SerialNumber,
     broadcast_completed_area_list: *root.BroadcastCompletedAreaList,
     criticality_diagnostics: *root.CriticalityDiagnostics,
 
@@ -38,10 +38,18 @@ pub const WriteReplaceWarningResponseIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,10 +68,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WriteReplaceWarningResponseIEsV
     switch (v.*) {
         .none => {},
         .message_identifier => |payload| {
-            try internal.encode_MessageIdentifier(b, payload);
+            try internal.encode_MessageIdentifier(b, &payload);
         },
         .serial_number => |payload| {
-            try internal.encode_SerialNumber(b, payload);
+            try internal.encode_SerialNumber(b, &payload);
         },
         .broadcast_completed_area_list => |payload| {
             try internal.encode_BroadcastCompletedAreaList(b, payload);
@@ -81,35 +89,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WriteReplaceWarningResponse
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MessageIdentifier = undefined;
-            val_tmp = try internal.decode_MessageIdentifier(b);
-            const ptr = try b.create(root.MessageIdentifier);
-            ptr.* = val_tmp;
-            return .{ .message_identifier = ptr };
+            return .{ .message_identifier = try internal.decode_MessageIdentifier(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SerialNumber = undefined;
-            val_tmp = try internal.decode_SerialNumber(b);
-            const ptr = try b.create(root.SerialNumber);
-            ptr.* = val_tmp;
-            return .{ .serial_number = ptr };
+            return .{ .serial_number = try internal.decode_SerialNumber(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BroadcastCompletedAreaList = undefined;
-            val_tmp = try internal.decode_BroadcastCompletedAreaList(b);
             const ptr = try b.create(root.BroadcastCompletedAreaList);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BroadcastCompletedAreaList(b);
             return .{ .broadcast_completed_area_list = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

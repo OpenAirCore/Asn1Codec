@@ -43,10 +43,18 @@ pub const SSBAreaRadioResourceStatusItem = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,37 +66,34 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSBAreaRadioResourceStatusItem)
     try b.encodeBoolean(v.u_lscheduling_pdcchcc_eusage != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("SSBAreaRadioResourceStatusItem.sSBIndex");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_index), 0, 63);
+    try b.encodeConstrainedInt(v.ssb_index, 0, 63);
     b.setPath("SSBAreaRadioResourceStatusItem.sSBAreaDLGBRPRBusage");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_area_dlgbrpr_busage), 0, 100);
+    try b.encodeConstrainedInt(v.ssb_area_dlgbrpr_busage, 0, 100);
     b.setPath("SSBAreaRadioResourceStatusItem.sSBAreaULGBRPRBusage");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_area_ulgbrpr_busage), 0, 100);
+    try b.encodeConstrainedInt(v.ssb_area_ulgbrpr_busage, 0, 100);
     b.setPath("SSBAreaRadioResourceStatusItem.sSBAreaDLnon-GBRPRBusage");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_area_d_lnon_gbrpr_busage), 0, 100);
+    try b.encodeConstrainedInt(v.ssb_area_d_lnon_gbrpr_busage, 0, 100);
     b.setPath("SSBAreaRadioResourceStatusItem.sSBAreaULnon-GBRPRBusage");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_area_u_lnon_gbrpr_busage), 0, 100);
+    try b.encodeConstrainedInt(v.ssb_area_u_lnon_gbrpr_busage, 0, 100);
     b.setPath("SSBAreaRadioResourceStatusItem.sSBAreaDLTotalPRBusage");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_area_dl_total_pr_busage), 0, 100);
+    try b.encodeConstrainedInt(v.ssb_area_dl_total_pr_busage, 0, 100);
     b.setPath("SSBAreaRadioResourceStatusItem.sSBAreaULTotalPRBusage");
-    try b.encodeConstrainedInt(@as(i64, v.ssb_area_ul_total_pr_busage), 0, 100);
+    try b.encodeConstrainedInt(v.ssb_area_ul_total_pr_busage, 0, 100);
     if (v.d_lscheduling_pdcchcc_eusage != null) {
         b.setPath("SSBAreaRadioResourceStatusItem.dLschedulingPDCCHCCEusage");
         if (v.d_lscheduling_pdcchcc_eusage) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 100);
+            try b.encodeConstrainedInt(val.*, 0, 100);
         }
     }
     if (v.u_lscheduling_pdcchcc_eusage != null) {
         b.setPath("SSBAreaRadioResourceStatusItem.uLschedulingPDCCHCCEusage");
         if (v.u_lscheduling_pdcchcc_eusage) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 100);
+            try b.encodeConstrainedInt(val.*, 0, 100);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("SSBAreaRadioResourceStatusItem.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SSBAreaRadioResourceStatusItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SSBAreaRadioResourceStatusItem_ExtIEs);
         }
     }
@@ -140,5 +145,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSBAreaRadioResourceStatusI
 
 pub fn validateImpl(v: *const SSBAreaRadioResourceStatusItem) runtime.Error!void {
     _ = v;
-    return;
 }

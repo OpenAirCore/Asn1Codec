@@ -37,44 +37,40 @@ pub const DLCountChoice = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn DLCountChoiceVariantIndex(v: *const DLCountChoice) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .count12bits => 0,
-        .count18bits => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DLCountChoice) runtime.Error!void {
     b.setPath("DLCountChoice");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .count12bits => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("DLCountChoice.count12bits");
             try internal.encode_COUNT_PDCP_SN12(b, &payload.*);
             return;
         },
         .count18bits => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("DLCountChoice.count18bits");
             try internal.encode_COUNT_PDCP_SN18(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("DLCountChoice.choice-extension");
             try runtime.encodeList(b, root.DLCountChoice_ExtIEs, payload, 0, -1, false, internal.encode_DLCountChoice_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLCountChoice {
     switch (idx) {
         0 => {
             b.setPath("DLCountChoice.count12bits");
-            var _val: root.COUNT_PDCP_SN12 = undefined;
-            _val = try internal.decode_COUNT_PDCP_SN12(b);
+            const _val = try internal.decode_COUNT_PDCP_SN12(b);
             const _ptr = try b.create(root.COUNT_PDCP_SN12);
             _ptr.* = _val;
             return .{ .count12bits = _ptr };
         },
         1 => {
             b.setPath("DLCountChoice.count18bits");
-            var _val: root.COUNT_PDCP_SN18 = undefined;
-            _val = try internal.decode_COUNT_PDCP_SN18(b);
+            const _val = try internal.decode_COUNT_PDCP_SN18(b);
             const _ptr = try b.create(root.COUNT_PDCP_SN18);
             _ptr.* = _val;
             return .{ .count18bits = _ptr };

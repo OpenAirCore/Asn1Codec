@@ -39,10 +39,18 @@ pub const SCG_ConfigInfo_v1310_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,42 +67,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigInfo_v1310_IEs) runti
     if (v.meas_result_sstd_r13 != null) {
         b.setPath("SCG_ConfigInfo_v1310_IEs.measResultSSTD-r13");
         if (v.meas_result_sstd_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasResultSSTD_r13(b, &val.*);
         }
     }
     if (v.s_cell_to_add_mod_list_mcg_ext_r13 != null) {
         b.setPath("SCG_ConfigInfo_v1310_IEs.sCellToAddModListMCG-Ext-r13");
         if (v.s_cell_to_add_mod_list_mcg_ext_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellToAddModListExt_r13(b, &val.*);
         }
     }
     if (v.meas_result_serv_cell_list_scg_ext_r13 != null) {
         b.setPath("SCG_ConfigInfo_v1310_IEs.measResultServCellListSCG-Ext-r13");
         if (v.meas_result_serv_cell_list_scg_ext_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasResultServCellListSCG_Ext_r13(b, &val.*);
         }
     }
     if (v.s_cell_to_add_mod_list_scg_ext_r13 != null) {
         b.setPath("SCG_ConfigInfo_v1310_IEs.sCellToAddModListSCG-Ext-r13");
         if (v.s_cell_to_add_mod_list_scg_ext_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellToAddModListSCG_Ext_r13(b, &val.*);
         }
     }
     if (v.s_cell_to_release_list_scg_ext_r13 != null) {
         b.setPath("SCG_ConfigInfo_v1310_IEs.sCellToReleaseListSCG-Ext-r13");
         if (v.s_cell_to_release_list_scg_ext_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellToReleaseListExt_r13(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("SCG_ConfigInfo_v1310_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCG_ConfigInfo_v1330_IEs(b, &val.*);
         }
     }
@@ -153,5 +155,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigInfo_v1310_IEs {
 
 pub fn validateImpl(v: *const SCG_ConfigInfo_v1310_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

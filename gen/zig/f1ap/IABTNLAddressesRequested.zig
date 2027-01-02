@@ -38,10 +38,18 @@ pub const IABTNLAddressesRequested = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,35 +65,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTNLAddressesRequested) runti
     if (v.tnl_addresses_or_prefixes_requested_all_traffic != null) {
         b.setPath("IABTNLAddressesRequested.tNLAddressesOrPrefixesRequestedAllTraffic");
         if (v.tnl_addresses_or_prefixes_requested_all_traffic) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 256);
+            try b.encodeConstrainedInt(val.*, 1, 256);
         }
     }
     if (v.tnl_addresses_or_prefixes_requested_f1_c != null) {
         b.setPath("IABTNLAddressesRequested.tNLAddressesOrPrefixesRequestedF1-C");
         if (v.tnl_addresses_or_prefixes_requested_f1_c) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 256);
+            try b.encodeConstrainedInt(val.*, 1, 256);
         }
     }
     if (v.tnl_addresses_or_prefixes_requested_f1_u != null) {
         b.setPath("IABTNLAddressesRequested.tNLAddressesOrPrefixesRequestedF1-U");
         if (v.tnl_addresses_or_prefixes_requested_f1_u) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 256);
+            try b.encodeConstrainedInt(val.*, 1, 256);
         }
     }
     if (v.tnl_addresses_or_prefixes_requested_no_nf1 != null) {
         b.setPath("IABTNLAddressesRequested.tNLAddressesOrPrefixesRequestedNoNF1");
         if (v.tnl_addresses_or_prefixes_requested_no_nf1) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 1, 256);
+            try b.encodeConstrainedInt(val.*, 1, 256);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("IABTNLAddressesRequested.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.IABTNLAddressesRequested_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_IABTNLAddressesRequested_ExtIEs);
         }
     }
@@ -137,5 +140,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTNLAddressesRequested {
 
 pub fn validateImpl(v: *const IABTNLAddressesRequested) runtime.Error!void {
     _ = v;
-    return;
 }

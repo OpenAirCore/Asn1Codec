@@ -36,10 +36,18 @@ pub const AvailabilityCombinationRB_Groups_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,17 +62,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AvailabilityCombinationRB_Group
     if (v.rb_set_groups_r17 != null) {
         b.setPath("AvailabilityCombinationRB_Groups_r17.rb-SetGroups-r17");
         if (v.rb_set_groups_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.RB_SetGroup_r17, val.*, 1, 8, false, internal.encode_RB_SetGroup_r17);
         }
     }
     if (v.resource_availability_r17 != null) {
         b.setPath("AvailabilityCombinationRB_Groups_r17.resourceAvailability-r17");
         if (v.resource_availability_r17) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 256, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 7);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 7);
                 }
             }.item);
         }
@@ -88,9 +94,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AvailabilityCombinationRB_G
     }
     if (_p_2) {
         b.setPath("AvailabilityCombinationRB_Groups_r17.resourceAvailability-r17");
-        v.resource_availability_r17 =  try runtime.decodeList(b, i64, 1, 256, false, struct {
+        v.resource_availability_r17 = try runtime.decodeList(b, i64, 1, 256, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 7);
+                return dec.decodeConstrainedInt(0, 7);
             }
         }.item);
     } else {
@@ -102,5 +108,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AvailabilityCombinationRB_G
 
 pub fn validateImpl(v: *const AvailabilityCombinationRB_Groups_r17) runtime.Error!void {
     _ = v;
-    return;
 }

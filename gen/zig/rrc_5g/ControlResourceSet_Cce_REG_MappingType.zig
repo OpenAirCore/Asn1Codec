@@ -36,29 +36,28 @@ pub const ControlResourceSet_Cce_REG_MappingType = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ControlResourceSet_Cce_REG_MappingTypeVariantIndex(v: *const ControlResourceSet_Cce_REG_MappingType) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .interleaved => 0,
-        .non_interleaved => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ControlResourceSet_Cce_REG_MappingType) runtime.Error!void {
     b.setPath("ControlResourceSet_Cce_REG_MappingType");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .interleaved => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("ControlResourceSet_Cce_REG_MappingType.interleaved");
             try internal.encode_ControlResourceSet_Cce_REG_MappingType_Interleaved(b, payload);
@@ -81,8 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ControlResourceSet_Cce_REG_
     switch (idx) {
         0 => {
             b.setPath("ControlResourceSet_Cce_REG_MappingType.interleaved");
-            var _val: root.ControlResourceSet_Cce_REG_MappingType_Interleaved = undefined;
-            _val = try internal.decode_ControlResourceSet_Cce_REG_MappingType_Interleaved(b);
+            const _val = try internal.decode_ControlResourceSet_Cce_REG_MappingType_Interleaved(b);
             const _ptr = try b.create(root.ControlResourceSet_Cce_REG_MappingType_Interleaved);
             _ptr.* = _val;
             return .{ .interleaved = _ptr };

@@ -5,18 +5,17 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PosSRSResource_Item_NrofSymbols = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n12 = 4, };
-pub const PosSRSResource_Item_GroupOrSequenceHopping = enum(i64) { neither = 0, group_hopping = 1, sequence_hopping = 2, };
-
 // PosSRSResource_Item is a SEQUENCE type
 pub const PosSRSResource_Item = struct {
+    pub const NrofSymbolsEnum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n12 = 4, };
+    pub const GroupOrSequenceHoppingEnum = enum(i64) { neither = 0, group_hopping = 1, sequence_hopping = 2, };
     srs_pos_resource_id: root.SRSPosResourceID = 0,
     transmission_comb_pos: root.TransmissionCombPos = .{ .none = {} },
     start_position: i64 = 0,
-    nrof_symbols: PosSRSResource_Item_NrofSymbols = @as(PosSRSResource_Item_NrofSymbols, .n1),
+    nrof_symbols: PosSRSResource_Item.NrofSymbolsEnum = .n1,
     freq_domain_shift: i64 = 0,
     c_srs: i64 = 0,
-    group_or_sequence_hopping: PosSRSResource_Item_GroupOrSequenceHopping = @as(PosSRSResource_Item_GroupOrSequenceHopping, .neither),
+    group_or_sequence_hopping: PosSRSResource_Item.GroupOrSequenceHoppingEnum = .neither,
     resource_type_pos: root.ResourceTypePos = .{ .none = {} },
     sequence_id: i64 = 0,
     spatial_relation_pos: ?root.SpatialRelationPos = null,
@@ -50,10 +49,18 @@ pub const PosSRSResource_Item = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,32 +77,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRSResource_Item) runtime.Er
     b.setPath("PosSRSResource_Item.transmissionCombPos");
     try internal.encode_TransmissionCombPos(b, &v.transmission_comb_pos);
     b.setPath("PosSRSResource_Item.startPosition");
-    try b.encodeConstrainedInt(@as(i64, v.start_position), 0, 13);
+    try b.encodeConstrainedInt(v.start_position, 0, 13);
     b.setPath("PosSRSResource_Item.nrofSymbols");
     const _enum_int_36: i64 = @intFromEnum(v.nrof_symbols);
     try b.encodeEnumerated(_enum_int_36, 5);
     b.setPath("PosSRSResource_Item.freqDomainShift");
-    try b.encodeConstrainedInt(@as(i64, v.freq_domain_shift), 0, 268);
+    try b.encodeConstrainedInt(v.freq_domain_shift, 0, 268);
     b.setPath("PosSRSResource_Item.c-SRS");
-    try b.encodeConstrainedInt(@as(i64, v.c_srs), 0, 63);
+    try b.encodeConstrainedInt(v.c_srs, 0, 63);
     b.setPath("PosSRSResource_Item.groupOrSequenceHopping");
     const _enum_int_37: i64 = @intFromEnum(v.group_or_sequence_hopping);
     try b.encodeEnumerated(_enum_int_37, 3);
     b.setPath("PosSRSResource_Item.resourceTypePos");
     try internal.encode_ResourceTypePos(b, &v.resource_type_pos);
     b.setPath("PosSRSResource_Item.sequenceId");
-    try b.encodeConstrainedInt(@as(i64, v.sequence_id), 0, 65535);
+    try b.encodeConstrainedInt(v.sequence_id, 0, 65535);
     if (v.spatial_relation_pos != null) {
         b.setPath("PosSRSResource_Item.spatialRelationPos");
         if (v.spatial_relation_pos) |*val| {
-            runtime.ignore(val);
             try internal.encode_SpatialRelationPos(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("PosSRSResource_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.PosSRSResource_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PosSRSResource_Item_ExtIEs);
         }
     }
@@ -107,12 +112,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRSResource_Item) runtime.Er
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -173,7 +173,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRSResource_Item {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -183,7 +183,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRSResource_Item {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -195,12 +194,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRSResource_Item {
 
 pub fn validateImpl(v: *const PosSRSResource_Item) runtime.Error!void {
     if (v.ie_extensions) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_PosSRSResource_Item_ExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_PosSRSResource_Item_ExtIEs);
     }
-    return;
 }

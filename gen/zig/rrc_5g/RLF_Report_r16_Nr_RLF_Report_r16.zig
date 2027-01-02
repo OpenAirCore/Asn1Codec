@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RLF_Report_r16_Nr_RLF_Report_r16_ConnectionFailureType_r16 = enum(i64) { rlf = 0, hof = 1, };
-pub const RLF_Report_r16_Nr_RLF_Report_r16_Rlf_Cause_r16 = enum(i64) { t310_expiry = 0, random_access_problem = 1, rlc_max_num_retx = 2, beam_failure_recovery_failure = 3, lbt_failure_r16 = 4, bh_rlf_recovery_failure = 5, t312_expiry_r17 = 6, spare1 = 7, };
-pub const RLF_Report_r16_Nr_RLF_Report_r16_NoSuitableCellFound_r16 = enum(i64) { true = 0, };
-pub const RLF_Report_r16_Nr_RLF_Report_r16_LastHO_Type_r17 = enum(i64) { cho = 0, daps = 1, spare2 = 2, spare1 = 3, };
-
 // RLF_Report_r16_Nr_RLF_Report_r16 is a SEQUENCE type
 pub const RLF_Report_r16_Nr_RLF_Report_r16 = struct {
+    pub const ConnectionFailureType_r16Enum = enum(i64) { rlf = 0, hof = 1, };
+    pub const Rlf_Cause_r16Enum = enum(i64) { t310_expiry = 0, random_access_problem = 1, rlc_max_num_retx = 2, beam_failure_recovery_failure = 3, lbt_failure_r16 = 4, bh_rlf_recovery_failure = 5, t312_expiry_r17 = 6, spare1 = 7, };
+    pub const NoSuitableCellFound_r16Enum = enum(i64) { true = 0, };
+    pub const LastHO_Type_r17Enum = enum(i64) { cho = 0, daps = 1, spare2 = 2, spare1 = 3, };
     meas_result_last_serv_cell_r16: root.MeasResultRLFNR_r16 = .{},
     meas_result_neigh_cells_r16: ?root.RLF_Report_r16_Nr_RLF_Report_r16_MeasResultNeighCells_r16 = null,
     c_rnti_r16: root.RNTI_Value = 0,
@@ -22,13 +21,13 @@ pub const RLF_Report_r16_Nr_RLF_Report_r16 = struct {
     reestablishment_cell_id_r16: ?root.CGI_Info_Logging_r16 = null,
     time_conn_failure_r16: ?i64 = null,
     time_since_failure_r16: root.TimeSinceFailure_r16 = 0,
-    connection_failure_type_r16: RLF_Report_r16_Nr_RLF_Report_r16_ConnectionFailureType_r16 = @as(RLF_Report_r16_Nr_RLF_Report_r16_ConnectionFailureType_r16, .rlf),
-    rlf_cause_r16: RLF_Report_r16_Nr_RLF_Report_r16_Rlf_Cause_r16 = @as(RLF_Report_r16_Nr_RLF_Report_r16_Rlf_Cause_r16, .t310_expiry),
+    connection_failure_type_r16: RLF_Report_r16_Nr_RLF_Report_r16.ConnectionFailureType_r16Enum = .rlf,
+    rlf_cause_r16: RLF_Report_r16_Nr_RLF_Report_r16.Rlf_Cause_r16Enum = .t310_expiry,
     location_info_r16: ?root.LocationInfo_r16 = null,
-    no_suitable_cell_found_r16: ?RLF_Report_r16_Nr_RLF_Report_r16_NoSuitableCellFound_r16 = null,
+    no_suitable_cell_found_r16: ?RLF_Report_r16_Nr_RLF_Report_r16.NoSuitableCellFound_r16Enum = null,
     ra_information_common_r16: ?root.RA_InformationCommon_r16 = null,
     csi_rs_rlm_config_bitmap_v1650: ?runtime.BitString = null,
-    last_ho_type_r17: ?RLF_Report_r16_Nr_RLF_Report_r16_LastHO_Type_r17 = null,
+    last_ho_type_r17: ?RLF_Report_r16_Nr_RLF_Report_r16.LastHO_Type_r17Enum = null,
     time_conn_source_daps_failure_r17: ?root.TimeConnSourceDAPS_Failure_r17 = null,
     time_since_cho_reconfig_r17: ?root.TimeSinceCHO_Reconfig_r17 = null,
     cho_cell_id_r17: ?root.RLF_Report_r16_Nr_RLF_Report_r16_ChoCellId_r17 = null,
@@ -62,10 +61,18 @@ pub const RLF_Report_r16_Nr_RLF_Report_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -95,7 +102,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r16_Nr_RLF_Report_r1
     if (v.meas_result_neigh_cells_r16 != null) {
         b.setPath("RLF_Report_r16_Nr_RLF_Report_r16.measResultNeighCells-r16");
         if (v.meas_result_neigh_cells_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RLF_Report_r16_Nr_RLF_Report_r16_MeasResultNeighCells_r16(b, &val.*);
         }
     }
@@ -104,7 +110,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r16_Nr_RLF_Report_r1
     if (v.previous_p_cell_id_r16 != null) {
         b.setPath("RLF_Report_r16_Nr_RLF_Report_r16.previousPCellId-r16");
         if (v.previous_p_cell_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RLF_Report_r16_Nr_RLF_Report_r16_PreviousPCellId_r16(b, &val.*);
         }
     }
@@ -113,29 +118,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r16_Nr_RLF_Report_r1
     if (v.reconnect_cell_id_r16 != null) {
         b.setPath("RLF_Report_r16_Nr_RLF_Report_r16.reconnectCellId-r16");
         if (v.reconnect_cell_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RLF_Report_r16_Nr_RLF_Report_r16_ReconnectCellId_r16(b, &val.*);
         }
     }
     if (v.time_until_reconnection_r16 != null) {
         b.setPath("RLF_Report_r16_Nr_RLF_Report_r16.timeUntilReconnection-r16");
         if (v.time_until_reconnection_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_TimeUntilReconnection_r16(b, &val.*);
         }
     }
     if (v.reestablishment_cell_id_r16 != null) {
         b.setPath("RLF_Report_r16_Nr_RLF_Report_r16.reestablishmentCellId-r16");
         if (v.reestablishment_cell_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_CGI_Info_Logging_r16(b, &val.*);
         }
     }
     if (v.time_conn_failure_r16 != null) {
         b.setPath("RLF_Report_r16_Nr_RLF_Report_r16.timeConnFailure-r16");
         if (v.time_conn_failure_r16) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 1023);
+            try b.encodeConstrainedInt(val.*, 0, 1023);
         }
     }
     b.setPath("RLF_Report_r16_Nr_RLF_Report_r16.timeSinceFailure-r16");
@@ -149,14 +150,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r16_Nr_RLF_Report_r1
     if (v.location_info_r16 != null) {
         b.setPath("RLF_Report_r16_Nr_RLF_Report_r16.locationInfo-r16");
         if (v.location_info_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_LocationInfo_r16(b, &val.*);
         }
     }
     if (v.no_suitable_cell_found_r16 != null) {
         b.setPath("RLF_Report_r16_Nr_RLF_Report_r16.noSuitableCellFound-r16");
         if (v.no_suitable_cell_found_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1966: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1966, 1);
         }
@@ -164,7 +163,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r16_Nr_RLF_Report_r1
     if (v.ra_information_common_r16 != null) {
         b.setPath("RLF_Report_r16_Nr_RLF_Report_r16.ra-InformationCommon-r16");
         if (v.ra_information_common_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_RA_InformationCommon_r16(b, &val.*);
         }
     }
@@ -172,7 +170,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r16_Nr_RLF_Report_r1
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -180,8 +180,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r16_Nr_RLF_Report_r1
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -194,7 +192,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r16_Nr_RLF_Report_r1
             if (v.csi_rs_rlm_config_bitmap_v1650 != null) {
                 group_payload_0.setPath("RLF_Report_r16_Nr_RLF_Report_r16.csi-rsRLMConfigBitmap-v1650");
                 if (v.csi_rs_rlm_config_bitmap_v1650) |*val| {
-                    runtime.ignore(val);
                     try group_payload_0.encodeBitString((val.*).data, 96, 96, 96);
                 }
             }
@@ -219,7 +216,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r16_Nr_RLF_Report_r1
             if (v.last_ho_type_r17 != null) {
                 group_payload_1.setPath("RLF_Report_r16_Nr_RLF_Report_r16.lastHO-Type-r17");
                 if (v.last_ho_type_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1967: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1967, 4);
                 }
@@ -227,28 +223,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r16_Nr_RLF_Report_r1
             if (v.time_conn_source_daps_failure_r17 != null) {
                 group_payload_1.setPath("RLF_Report_r16_Nr_RLF_Report_r16.timeConnSourceDAPS-Failure-r17");
                 if (v.time_conn_source_daps_failure_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_TimeConnSourceDAPS_Failure_r17(group_payload_1, &val.*);
                 }
             }
             if (v.time_since_cho_reconfig_r17 != null) {
                 group_payload_1.setPath("RLF_Report_r16_Nr_RLF_Report_r16.timeSinceCHO-Reconfig-r17");
                 if (v.time_since_cho_reconfig_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_TimeSinceCHO_Reconfig_r17(group_payload_1, &val.*);
                 }
             }
             if (v.cho_cell_id_r17 != null) {
                 group_payload_1.setPath("RLF_Report_r16_Nr_RLF_Report_r16.choCellId-r17");
                 if (v.cho_cell_id_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RLF_Report_r16_Nr_RLF_Report_r16_ChoCellId_r17(group_payload_1, &val.*);
                 }
             }
             if (v.cho_candidate_cell_list_r17 != null) {
                 group_payload_1.setPath("RLF_Report_r16_Nr_RLF_Report_r16.choCandidateCellList-r17");
                 if (v.cho_candidate_cell_list_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ChoCandidateCellList_r17(group_payload_1, &val.*);
                 }
             }
@@ -367,7 +359,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_Report_r16_Nr_RLF_Repor
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -436,5 +428,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_Report_r16_Nr_RLF_Repor
 
 pub fn validateImpl(v: *const RLF_Report_r16_Nr_RLF_Report_r16) runtime.Error!void {
     _ = v;
-    return;
 }

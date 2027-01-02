@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const VarLogMeasConfig_r16_IEs_EarlyMeasIndication_r17 = enum(i64) { true = 0, };
-
 // VarLogMeasConfig_r16_IEs is a SEQUENCE type
 pub const VarLogMeasConfig_r16_IEs = struct {
+    pub const EarlyMeasIndication_r17Enum = enum(i64) { true = 0, };
     area_configuration_r16: ?root.AreaConfiguration_r16 = null,
     bt_name_list_r16: ?root.BT_NameList_r16 = null,
     wlan_name_list_r16: ?root.WLAN_NameList_r16 = null,
     sensor_name_list_r16: ?root.Sensor_NameList_r16 = null,
     logging_duration_r16: root.LoggingDuration_r16 = @as(root.LoggingDuration_r16, .min10),
     report_type: root.VarLogMeasConfig_r16_IEs_ReportType = .{ .none = {} },
-    early_meas_indication_r17: ?VarLogMeasConfig_r16_IEs_EarlyMeasIndication_r17 = null,
+    early_meas_indication_r17: ?VarLogMeasConfig_r16_IEs.EarlyMeasIndication_r17Enum = null,
     area_configuration_v1700: ?root.AreaConfiguration_v1700 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -43,10 +42,18 @@ pub const VarLogMeasConfig_r16_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,28 +70,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarLogMeasConfig_r16_IEs) runti
     if (v.area_configuration_r16 != null) {
         b.setPath("VarLogMeasConfig_r16_IEs.areaConfiguration-r16");
         if (v.area_configuration_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_AreaConfiguration_r16(b, &val.*);
         }
     }
     if (v.bt_name_list_r16 != null) {
         b.setPath("VarLogMeasConfig_r16_IEs.bt-NameList-r16");
         if (v.bt_name_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_BT_NameList_r16(b, &val.*);
         }
     }
     if (v.wlan_name_list_r16 != null) {
         b.setPath("VarLogMeasConfig_r16_IEs.wlan-NameList-r16");
         if (v.wlan_name_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_WLAN_NameList_r16(b, &val.*);
         }
     }
     if (v.sensor_name_list_r16 != null) {
         b.setPath("VarLogMeasConfig_r16_IEs.sensor-NameList-r16");
         if (v.sensor_name_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_Sensor_NameList_r16(b, &val.*);
         }
     }
@@ -95,7 +98,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarLogMeasConfig_r16_IEs) runti
     if (v.early_meas_indication_r17 != null) {
         b.setPath("VarLogMeasConfig_r16_IEs.earlyMeasIndication-r17");
         if (v.early_meas_indication_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1912: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1912, 1);
         }
@@ -103,7 +105,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarLogMeasConfig_r16_IEs) runti
     if (v.area_configuration_v1700 != null) {
         b.setPath("VarLogMeasConfig_r16_IEs.areaConfiguration-v1700");
         if (v.area_configuration_v1700) |*val| {
-            runtime.ignore(val);
             try internal.encode_AreaConfiguration_v1700(b, &val.*);
         }
     }
@@ -166,5 +167,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarLogMeasConfig_r16_IEs {
 
 pub fn validateImpl(v: *const VarLogMeasConfig_r16_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

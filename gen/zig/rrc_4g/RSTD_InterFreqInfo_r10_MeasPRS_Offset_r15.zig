@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15 is a CHOICE type
 pub const RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15 = union(enum) {
@@ -55,191 +54,151 @@ pub const RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15VariantIndex(v: *const RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rstd0_r15 => 0,
-        .rstd1_r15 => 1,
-        .rstd2_r15 => 2,
-        .rstd3_r15 => 3,
-        .rstd4_r15 => 4,
-        .rstd5_r15 => 5,
-        .rstd6_r15 => 6,
-        .rstd7_r15 => 7,
-        .rstd8_r15 => 8,
-        .rstd9_r15 => 9,
-        .rstd10_r15 => 10,
-        .rstd11_r15 => 11,
-        .rstd12_r15 => 12,
-        .rstd13_r15 => 13,
-        .rstd14_r15 => 14,
-        .rstd15_r15 => 15,
-        .rstd16_r15 => 16,
-        .rstd17_r15 => 17,
-        .rstd18_r15 => 18,
-        .rstd19_r15 => 19,
-        .rstd20_r15 => 20,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15) runtime.Error!void {
     b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rstd0_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd0-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 79);
+            try b.encodeConstrainedInt(payload, 0, 79);
             return;
         },
         .rstd1_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd1-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try b.encodeConstrainedInt(payload, 0, 159);
             return;
         },
         .rstd2_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd2-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 319);
+            try b.encodeConstrainedInt(payload, 0, 319);
             return;
         },
         .rstd3_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd3-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
         .rstd4_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd4-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1279);
+            try b.encodeConstrainedInt(payload, 0, 1279);
             return;
         },
         .rstd5_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd5-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 159);
+            try b.encodeConstrainedInt(payload, 0, 159);
             return;
         },
         .rstd6_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd6-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 319);
+            try b.encodeConstrainedInt(payload, 0, 319);
             return;
         },
         .rstd7_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd7-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
         .rstd8_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd8-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1279);
+            try b.encodeConstrainedInt(payload, 0, 1279);
             return;
         },
         .rstd9_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(9, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd9-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 319);
+            try b.encodeConstrainedInt(payload, 0, 319);
             return;
         },
         .rstd10_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(10, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd10-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
         .rstd11_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(11, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd11-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1279);
+            try b.encodeConstrainedInt(payload, 0, 1279);
             return;
         },
         .rstd12_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(12, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd12-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 319);
+            try b.encodeConstrainedInt(payload, 0, 319);
             return;
         },
         .rstd13_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(13, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd13-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
         .rstd14_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(14, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd14-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1279);
+            try b.encodeConstrainedInt(payload, 0, 1279);
             return;
         },
         .rstd15_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(15, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd15-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
         .rstd16_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(16, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd16-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1279);
+            try b.encodeConstrainedInt(payload, 0, 1279);
             return;
         },
         .rstd17_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(17, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd17-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
         .rstd18_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(18, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd18-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1279);
+            try b.encodeConstrainedInt(payload, 0, 1279);
             return;
         },
         .rstd19_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(19, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd19-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 639);
+            try b.encodeConstrainedInt(payload, 0, 639);
             return;
         },
         .rstd20_r15 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(20, 21);
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd20-r15");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1279);
+            try b.encodeConstrainedInt(payload, 0, 1279);
             return;
         },
     }
@@ -253,129 +212,87 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RSTD_InterFreqInfo_r10_Meas
     switch (idx) {
         0 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd0-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 79);
-            return .{ .rstd0_r15 = _val };
+            return .{ .rstd0_r15 = try b.decodeConstrainedInt(0, 79) };
         },
         1 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd1-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 159);
-            return .{ .rstd1_r15 = _val };
+            return .{ .rstd1_r15 = try b.decodeConstrainedInt(0, 159) };
         },
         2 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd2-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 319);
-            return .{ .rstd2_r15 = _val };
+            return .{ .rstd2_r15 = try b.decodeConstrainedInt(0, 319) };
         },
         3 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd3-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .rstd3_r15 = _val };
+            return .{ .rstd3_r15 = try b.decodeConstrainedInt(0, 639) };
         },
         4 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd4-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1279);
-            return .{ .rstd4_r15 = _val };
+            return .{ .rstd4_r15 = try b.decodeConstrainedInt(0, 1279) };
         },
         5 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd5-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 159);
-            return .{ .rstd5_r15 = _val };
+            return .{ .rstd5_r15 = try b.decodeConstrainedInt(0, 159) };
         },
         6 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd6-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 319);
-            return .{ .rstd6_r15 = _val };
+            return .{ .rstd6_r15 = try b.decodeConstrainedInt(0, 319) };
         },
         7 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd7-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .rstd7_r15 = _val };
+            return .{ .rstd7_r15 = try b.decodeConstrainedInt(0, 639) };
         },
         8 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd8-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1279);
-            return .{ .rstd8_r15 = _val };
+            return .{ .rstd8_r15 = try b.decodeConstrainedInt(0, 1279) };
         },
         9 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd9-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 319);
-            return .{ .rstd9_r15 = _val };
+            return .{ .rstd9_r15 = try b.decodeConstrainedInt(0, 319) };
         },
         10 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd10-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .rstd10_r15 = _val };
+            return .{ .rstd10_r15 = try b.decodeConstrainedInt(0, 639) };
         },
         11 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd11-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1279);
-            return .{ .rstd11_r15 = _val };
+            return .{ .rstd11_r15 = try b.decodeConstrainedInt(0, 1279) };
         },
         12 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd12-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 319);
-            return .{ .rstd12_r15 = _val };
+            return .{ .rstd12_r15 = try b.decodeConstrainedInt(0, 319) };
         },
         13 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd13-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .rstd13_r15 = _val };
+            return .{ .rstd13_r15 = try b.decodeConstrainedInt(0, 639) };
         },
         14 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd14-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1279);
-            return .{ .rstd14_r15 = _val };
+            return .{ .rstd14_r15 = try b.decodeConstrainedInt(0, 1279) };
         },
         15 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd15-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .rstd15_r15 = _val };
+            return .{ .rstd15_r15 = try b.decodeConstrainedInt(0, 639) };
         },
         16 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd16-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1279);
-            return .{ .rstd16_r15 = _val };
+            return .{ .rstd16_r15 = try b.decodeConstrainedInt(0, 1279) };
         },
         17 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd17-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .rstd17_r15 = _val };
+            return .{ .rstd17_r15 = try b.decodeConstrainedInt(0, 639) };
         },
         18 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd18-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1279);
-            return .{ .rstd18_r15 = _val };
+            return .{ .rstd18_r15 = try b.decodeConstrainedInt(0, 1279) };
         },
         19 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd19-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 639);
-            return .{ .rstd19_r15 = _val };
+            return .{ .rstd19_r15 = try b.decodeConstrainedInt(0, 639) };
         },
         20 => {
             b.setPath("RSTD_InterFreqInfo_r10_MeasPRS_Offset_r15.rstd20-r15");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1279);
-            return .{ .rstd20_r15 = _val };
+            return .{ .rstd20_r15 = try b.decodeConstrainedInt(0, 1279) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

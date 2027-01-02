@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RRCResume_IEs_FullConfig = enum(i64) { true = 0, };
-
 // RRCResume_IEs is a SEQUENCE type
 pub const RRCResume_IEs = struct {
+    pub const FullConfigEnum = enum(i64) { true = 0, };
     radio_bearer_config: ?root.RadioBearerConfig = null,
     master_cell_group: ?*root.CellGroupConfig = null,
     master_cell_group_raw: ?[]const u8 = null,
     master_cell_group_raw_decode_error: ?runtime.Error = null,
     meas_config: ?root.MeasConfig = null,
-    full_config: ?RRCResume_IEs_FullConfig = null,
+    full_config: ?RRCResume_IEs.FullConfigEnum = null,
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?root.RRCResume_v1560_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
@@ -50,10 +49,18 @@ pub const RRCResume_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCResume_IEs) runtime.Error!vo
     if (v.radio_bearer_config != null) {
         b.setPath("RRCResume_IEs.radioBearerConfig");
         if (v.radio_bearer_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_RadioBearerConfig(b, &val.*);
         }
     }
@@ -90,14 +96,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCResume_IEs) runtime.Error!vo
     if (v.meas_config != null) {
         b.setPath("RRCResume_IEs.measConfig");
         if (v.meas_config) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasConfig(b, &val.*);
         }
     }
     if (v.full_config != null) {
         b.setPath("RRCResume_IEs.fullConfig");
         if (v.full_config) |*val| {
-            runtime.ignore(val);
             const _enum_int_46: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_46, 1);
         }
@@ -105,7 +109,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCResume_IEs) runtime.Error!vo
     if (v.late_non_critical_extension != null) {
         b.setPath("RRCResume_IEs.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -187,5 +190,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCResume_IEs {
 
 pub fn validateImpl(v: *const RRCResume_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

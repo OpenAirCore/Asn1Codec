@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_TxResourceReq_r16_Sl_CastType_r16 = enum(i64) { broadcast = 0, groupcast = 1, unicast = 2, spare1 = 3, };
-
 // SL_TxResourceReq_r16 is a SEQUENCE type
 pub const SL_TxResourceReq_r16 = struct {
+    pub const Sl_CastType_r16Enum = enum(i64) { broadcast = 0, groupcast = 1, unicast = 2, spare1 = 3, };
     sl_destination_identity_r16: root.SL_DestinationIdentity_r16 = .{},
-    sl_cast_type_r16: SL_TxResourceReq_r16_Sl_CastType_r16 = @as(SL_TxResourceReq_r16_Sl_CastType_r16, .broadcast),
+    sl_cast_type_r16: SL_TxResourceReq_r16.Sl_CastType_r16Enum = .broadcast,
     sl_rlc_mode_indication_list_r16: ?[]root.SL_RLC_ModeIndication_r16 = null,
     sl_qo_s_info_list_r16: ?[]root.SL_QoS_Info_r16 = null,
     sl_type_tx_sync_list_r16: ?[]root.SL_TypeTxSync_r16 = null,
@@ -42,10 +41,18 @@ pub const SL_TxResourceReq_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,35 +73,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_TxResourceReq_r16) runtime.E
     if (v.sl_rlc_mode_indication_list_r16 != null) {
         b.setPath("SL_TxResourceReq_r16.sl-RLC-ModeIndicationList-r16");
         if (v.sl_rlc_mode_indication_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_RLC_ModeIndication_r16, val.*, 1, 512, false, internal.encode_SL_RLC_ModeIndication_r16);
         }
     }
     if (v.sl_qo_s_info_list_r16 != null) {
         b.setPath("SL_TxResourceReq_r16.sl-QoS-InfoList-r16");
         if (v.sl_qo_s_info_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_QoS_Info_r16, val.*, 1, 64, false, internal.encode_SL_QoS_Info_r16);
         }
     }
     if (v.sl_type_tx_sync_list_r16 != null) {
         b.setPath("SL_TxResourceReq_r16.sl-TypeTxSyncList-r16");
         if (v.sl_type_tx_sync_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SL_TypeTxSync_r16, val.*, 1, 8, false, internal.encode_SL_TypeTxSync_r16);
         }
     }
     if (v.sl_tx_interested_freq_list_r16 != null) {
         b.setPath("SL_TxResourceReq_r16.sl-TxInterestedFreqList-r16");
         if (v.sl_tx_interested_freq_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_TxInterestedFreqList_r16(b, &val.*);
         }
     }
     if (v.sl_capability_information_sidelink_r16 != null) {
         b.setPath("SL_TxResourceReq_r16.sl-CapabilityInformationSidelink-r16");
         if (v.sl_capability_information_sidelink_r16) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -150,5 +152,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_TxResourceReq_r16 {
 
 pub fn validateImpl(v: *const SL_TxResourceReq_r16) runtime.Error!void {
     _ = v;
-    return;
 }

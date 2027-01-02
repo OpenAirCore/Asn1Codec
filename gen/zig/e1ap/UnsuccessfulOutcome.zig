@@ -36,10 +36,18 @@ pub const UnsuccessfulOutcome = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,13 +55,13 @@ pub const UnsuccessfulOutcome = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Error!void {
     b.setPath("UnsuccessfulOutcome");
-    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, @intFromEnum(v.criticality)));
+    b.setProcedureContext(v.procedure_code, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProcedureCode(b, &v.procedure_code);
     try internal.encode_Criticality(b, &v.criticality);
     if (b.encoding == .aper) b.alignToByte();
     var payload = b.newChild();
     defer payload.deinit();
-    switch (@as(i64, v.procedure_code)) {
+    switch (v.procedure_code) {
         root.ProcedureCode_id_BCBearerContextModification => {
             b.setPath("UnsuccessfulOutcome.Value.BCBearerContextModificationFailure");
             switch (v.value) {
@@ -183,126 +191,100 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UnsuccessfulOutcome {
     var v: UnsuccessfulOutcome = .{};
     v.procedure_code = try internal.decode_ProcedureCode(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, @intFromEnum(v.criticality)));
+    b.setProcedureContext(v.procedure_code, @as(i64, @intFromEnum(v.criticality)));
     if (b.encoding == .aper) b.alignToByte();
     const data = try b.decodeOctetString(0, -1);
     var payload = b.child(data);
-    switch (@as(i64, v.procedure_code)) {
+    switch (v.procedure_code) {
         root.ProcedureCode_id_BCBearerContextModification => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.BCBearerContextModificationFailure");
-            var val_tmp: root.BCBearerContextModificationFailure = undefined;
-            val_tmp = try internal.decode_BCBearerContextModificationFailure(&payload);
             const ptr = try b.create(root.BCBearerContextModificationFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BCBearerContextModificationFailure(&payload);
             v.value = .{ .bc_bearer_context_modification_failure = ptr };
         },
         root.ProcedureCode_id_BCBearerContextSetup => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.BCBearerContextSetupFailure");
-            var val_tmp: root.BCBearerContextSetupFailure = undefined;
-            val_tmp = try internal.decode_BCBearerContextSetupFailure(&payload);
             const ptr = try b.create(root.BCBearerContextSetupFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BCBearerContextSetupFailure(&payload);
             v.value = .{ .bc_bearer_context_setup_failure = ptr };
         },
         root.ProcedureCode_id_MCBearerContextModification => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.MCBearerContextModificationFailure");
-            var val_tmp: root.MCBearerContextModificationFailure = undefined;
-            val_tmp = try internal.decode_MCBearerContextModificationFailure(&payload);
             const ptr = try b.create(root.MCBearerContextModificationFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MCBearerContextModificationFailure(&payload);
             v.value = .{ .mc_bearer_context_modification_failure = ptr };
         },
         root.ProcedureCode_id_MCBearerContextSetup => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.MCBearerContextSetupFailure");
-            var val_tmp: root.MCBearerContextSetupFailure = undefined;
-            val_tmp = try internal.decode_MCBearerContextSetupFailure(&payload);
             const ptr = try b.create(root.MCBearerContextSetupFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MCBearerContextSetupFailure(&payload);
             v.value = .{ .mc_bearer_context_setup_failure = ptr };
         },
         root.ProcedureCode_id_bearerContextModification => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.BearerContextModificationFailure");
-            var val_tmp: root.BearerContextModificationFailure = undefined;
-            val_tmp = try internal.decode_BearerContextModificationFailure(&payload);
             const ptr = try b.create(root.BearerContextModificationFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BearerContextModificationFailure(&payload);
             v.value = .{ .bearer_context_modification_failure = ptr };
         },
         root.ProcedureCode_id_bearerContextSetup => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.BearerContextSetupFailure");
-            var val_tmp: root.BearerContextSetupFailure = undefined;
-            val_tmp = try internal.decode_BearerContextSetupFailure(&payload);
             const ptr = try b.create(root.BearerContextSetupFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BearerContextSetupFailure(&payload);
             v.value = .{ .bearer_context_setup_failure = ptr };
         },
         root.ProcedureCode_id_dataCollectionReportingInitiation => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.DataCollectionFailure");
-            var val_tmp: root.DataCollectionFailure = undefined;
-            val_tmp = try internal.decode_DataCollectionFailure(&payload);
             const ptr = try b.create(root.DataCollectionFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DataCollectionFailure(&payload);
             v.value = .{ .data_collection_failure = ptr };
         },
         root.ProcedureCode_id_gNB_CU_CP_ConfigurationUpdate => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.GNB_CU_CP_ConfigurationUpdateFailure");
-            var val_tmp: root.GNB_CU_CP_ConfigurationUpdateFailure = undefined;
-            val_tmp = try internal.decode_GNB_CU_CP_ConfigurationUpdateFailure(&payload);
             const ptr = try b.create(root.GNB_CU_CP_ConfigurationUpdateFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_CP_ConfigurationUpdateFailure(&payload);
             v.value = .{ .gnb_cu_cp_configuration_update_failure = ptr };
         },
         root.ProcedureCode_id_gNB_CU_CP_E1Setup => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.GNB_CU_CP_E1SetupFailure");
-            var val_tmp: root.GNB_CU_CP_E1SetupFailure = undefined;
-            val_tmp = try internal.decode_GNB_CU_CP_E1SetupFailure(&payload);
             const ptr = try b.create(root.GNB_CU_CP_E1SetupFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_CP_E1SetupFailure(&payload);
             v.value = .{ .gnb_cu_cp_e1_setup_failure = ptr };
         },
         root.ProcedureCode_id_gNB_CU_UP_ConfigurationUpdate => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.GNB_CU_UP_ConfigurationUpdateFailure");
-            var val_tmp: root.GNB_CU_UP_ConfigurationUpdateFailure = undefined;
-            val_tmp = try internal.decode_GNB_CU_UP_ConfigurationUpdateFailure(&payload);
             const ptr = try b.create(root.GNB_CU_UP_ConfigurationUpdateFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_UP_ConfigurationUpdateFailure(&payload);
             v.value = .{ .gnb_cu_up_configuration_update_failure = ptr };
         },
         root.ProcedureCode_id_gNB_CU_UP_E1Setup => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.GNB_CU_UP_E1SetupFailure");
-            var val_tmp: root.GNB_CU_UP_E1SetupFailure = undefined;
-            val_tmp = try internal.decode_GNB_CU_UP_E1SetupFailure(&payload);
             const ptr = try b.create(root.GNB_CU_UP_E1SetupFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_UP_E1SetupFailure(&payload);
             v.value = .{ .gnb_cu_up_e1_setup_failure = ptr };
         },
         root.ProcedureCode_id_iAB_UPTNLAddressUpdate => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.IAB_UPTNLAddressUpdateFailure");
-            var val_tmp: root.IAB_UPTNLAddressUpdateFailure = undefined;
-            val_tmp = try internal.decode_IAB_UPTNLAddressUpdateFailure(&payload);
             const ptr = try b.create(root.IAB_UPTNLAddressUpdateFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IAB_UPTNLAddressUpdateFailure(&payload);
             v.value = .{ .iab_uptnl_address_update_failure = ptr };
         },
         root.ProcedureCode_id_resourceStatusReportingInitiation => {
             if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.ResourceStatusFailure");
-            var val_tmp: root.ResourceStatusFailure = undefined;
-            val_tmp = try internal.decode_ResourceStatusFailure(&payload);
             const ptr = try b.create(root.ResourceStatusFailure);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ResourceStatusFailure(&payload);
             v.value = .{ .resource_status_failure = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

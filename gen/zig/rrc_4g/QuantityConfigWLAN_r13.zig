@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const QuantityConfigWLAN_r13_MeasQuantityWLAN_r13 = enum(i64) { rssi_wlan = 0, };
-
 // QuantityConfigWLAN_r13 is a SEQUENCE type
 pub const QuantityConfigWLAN_r13 = struct {
-    meas_quantity_wlan_r13: QuantityConfigWLAN_r13_MeasQuantityWLAN_r13 = @as(QuantityConfigWLAN_r13_MeasQuantityWLAN_r13, .rssi_wlan),
+    pub const MeasQuantityWLAN_r13Enum = enum(i64) { rssi_wlan = 0, };
+    meas_quantity_wlan_r13: QuantityConfigWLAN_r13.MeasQuantityWLAN_r13Enum = .rssi_wlan,
     filter_coefficient_r13: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +36,18 @@ pub const QuantityConfigWLAN_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -78,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfigWLAN_r13 {
 
 pub fn validateImpl(v: *const QuantityConfigWLAN_r13) runtime.Error!void {
     _ = v;
-    return;
 }

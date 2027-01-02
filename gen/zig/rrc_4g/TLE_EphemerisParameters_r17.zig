@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // TLE_EphemerisParameters_r17 is a SEQUENCE type
 pub const TLE_EphemerisParameters_r17 = struct {
@@ -42,10 +41,18 @@ pub const TLE_EphemerisParameters_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,23 +61,23 @@ pub const TLE_EphemerisParameters_r17 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TLE_EphemerisParameters_r17) runtime.Error!void {
     b.setPath("TLE_EphemerisParameters_r17");
     b.setPath("TLE_EphemerisParameters_r17.inclination-r17");
-    try b.encodeConstrainedInt(@as(i64, v.inclination_r17), 0, 2097151);
+    try b.encodeConstrainedInt(v.inclination_r17, 0, 2097151);
     b.setPath("TLE_EphemerisParameters_r17.argumentPerigee-r17");
-    try b.encodeConstrainedInt(@as(i64, v.argument_perigee_r17), 0, 4194303);
+    try b.encodeConstrainedInt(v.argument_perigee_r17, 0, 4194303);
     b.setPath("TLE_EphemerisParameters_r17.rightAscension-r17");
-    try b.encodeConstrainedInt(@as(i64, v.right_ascension_r17), 0, 4194303);
+    try b.encodeConstrainedInt(v.right_ascension_r17, 0, 4194303);
     b.setPath("TLE_EphemerisParameters_r17.meanAnomaly-r17");
-    try b.encodeConstrainedInt(@as(i64, v.mean_anomaly_r17), 0, 4194303);
+    try b.encodeConstrainedInt(v.mean_anomaly_r17, 0, 4194303);
     b.setPath("TLE_EphemerisParameters_r17.eccentricity-r17");
-    try b.encodeConstrainedInt(@as(i64, v.eccentricity_r17), 0, 16777215);
+    try b.encodeConstrainedInt(v.eccentricity_r17, 0, 16777215);
     b.setPath("TLE_EphemerisParameters_r17.meanMotion-r17");
-    try b.encodeConstrainedInt(@as(i64, v.mean_motion_r17), 0, 17179869183);
+    try b.encodeConstrainedInt(v.mean_motion_r17, 0, 17179869183);
     b.setPath("TLE_EphemerisParameters_r17.bStarDecimal-r17");
-    try b.encodeConstrainedInt(@as(i64, v.b_star_decimal_r17), -99999, 99999);
+    try b.encodeConstrainedInt(v.b_star_decimal_r17, -99999, 99999);
     b.setPath("TLE_EphemerisParameters_r17.bStarExponent-r17");
-    try b.encodeConstrainedInt(@as(i64, v.b_star_exponent_r17), -9, 9);
+    try b.encodeConstrainedInt(v.b_star_exponent_r17, -9, 9);
     b.setPath("TLE_EphemerisParameters_r17.epochStar-r17");
-    try b.encodeConstrainedInt(@as(i64, v.epoch_star_r17), -1048575, 1048575);
+    try b.encodeConstrainedInt(v.epoch_star_r17, -1048575, 1048575);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TLE_EphemerisParameters_r17 {
@@ -102,5 +109,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TLE_EphemerisParameters_r17
 
 pub fn validateImpl(v: *const TLE_EphemerisParameters_r17) runtime.Error!void {
     _ = v;
-    return;
 }

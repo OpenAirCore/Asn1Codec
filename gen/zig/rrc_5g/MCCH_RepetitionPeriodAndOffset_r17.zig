@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // MCCH_RepetitionPeriodAndOffset_r17 is a CHOICE type
 pub const MCCH_RepetitionPeriodAndOffset_r17 = union(enum) {
@@ -43,95 +42,79 @@ pub const MCCH_RepetitionPeriodAndOffset_r17 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MCCH_RepetitionPeriodAndOffset_r17VariantIndex(v: *const MCCH_RepetitionPeriodAndOffset_r17) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rf1_r17 => 0,
-        .rf2_r17 => 1,
-        .rf4_r17 => 2,
-        .rf8_r17 => 3,
-        .rf16_r17 => 4,
-        .rf32_r17 => 5,
-        .rf64_r17 => 6,
-        .rf128_r17 => 7,
-        .rf256_r17 => 8,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MCCH_RepetitionPeriodAndOffset_r17) runtime.Error!void {
     b.setPath("MCCH_RepetitionPeriodAndOffset_r17");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rf1_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 9);
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf1-r17");
-            try b.encodeSemiConstrainedInt(@as(i64, payload), 0);
+            try b.encodeSemiConstrainedInt(payload, 0);
             return;
         },
         .rf2_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 9);
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf2-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 1);
+            try b.encodeConstrainedInt(payload, 0, 1);
             return;
         },
         .rf4_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 9);
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf4-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 3);
+            try b.encodeConstrainedInt(payload, 0, 3);
             return;
         },
         .rf8_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 9);
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf8-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 7);
+            try b.encodeConstrainedInt(payload, 0, 7);
             return;
         },
         .rf16_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(4, 9);
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf16-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 15);
+            try b.encodeConstrainedInt(payload, 0, 15);
             return;
         },
         .rf32_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(5, 9);
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf32-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 31);
+            try b.encodeConstrainedInt(payload, 0, 31);
             return;
         },
         .rf64_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(6, 9);
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf64-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 63);
+            try b.encodeConstrainedInt(payload, 0, 63);
             return;
         },
         .rf128_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(7, 9);
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf128-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 127);
+            try b.encodeConstrainedInt(payload, 0, 127);
             return;
         },
         .rf256_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(8, 9);
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf256-r17");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 255);
+            try b.encodeConstrainedInt(payload, 0, 255);
             return;
         },
     }
@@ -145,57 +128,39 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCCH_RepetitionPeriodAndOff
     switch (idx) {
         0 => {
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf1-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeSemiConstrainedInt(0);
-            return .{ .rf1_r17 = _val };
+            return .{ .rf1_r17 = try b.decodeSemiConstrainedInt(0) };
         },
         1 => {
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf2-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 1);
-            return .{ .rf2_r17 = _val };
+            return .{ .rf2_r17 = try b.decodeConstrainedInt(0, 1) };
         },
         2 => {
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf4-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 3);
-            return .{ .rf4_r17 = _val };
+            return .{ .rf4_r17 = try b.decodeConstrainedInt(0, 3) };
         },
         3 => {
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf8-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 7);
-            return .{ .rf8_r17 = _val };
+            return .{ .rf8_r17 = try b.decodeConstrainedInt(0, 7) };
         },
         4 => {
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf16-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 15);
-            return .{ .rf16_r17 = _val };
+            return .{ .rf16_r17 = try b.decodeConstrainedInt(0, 15) };
         },
         5 => {
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf32-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 31);
-            return .{ .rf32_r17 = _val };
+            return .{ .rf32_r17 = try b.decodeConstrainedInt(0, 31) };
         },
         6 => {
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf64-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 63);
-            return .{ .rf64_r17 = _val };
+            return .{ .rf64_r17 = try b.decodeConstrainedInt(0, 63) };
         },
         7 => {
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf128-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 127);
-            return .{ .rf128_r17 = _val };
+            return .{ .rf128_r17 = try b.decodeConstrainedInt(0, 127) };
         },
         8 => {
             b.setPath("MCCH_RepetitionPeriodAndOffset_r17.rf256-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 255);
-            return .{ .rf256_r17 = _val };
+            return .{ .rf256_r17 = try b.decodeConstrainedInt(0, 255) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -37,10 +37,18 @@ pub const PDUSessionResourceModifyIndicationTransfer_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const PDUSessionResourceModifyIndicationTransfer_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModifyIndicationTransfer_ExtIEs) runtime.Error!void {
     b.setPath("PDUSessionResourceModifyIndicationTransfer_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModifyIndicat
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_QosFlowPerTNLInformationList(child, payload);
+            try internal.encode_QosFlowPerTNLInformationList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -112,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyInd
     var v: PDUSessionResourceModifyIndicationTransfer_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_SecondaryRATUsageInformation => {
             b.setPath("PDUSessionResourceModifyIndicationTransfer_ExtIEs.extension.SecondaryRATUsageInformation");
@@ -120,10 +128,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyInd
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SecondaryRATUsageInformation = undefined;
-            val_tmp = try internal.decode_SecondaryRATUsageInformation(child);
             const ptr = try b.create(root.SecondaryRATUsageInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecondaryRATUsageInformation(child);
             v.extension = .{ .secondary_rat_usage_information = ptr };
         },
         root.ProtocolIEID_id_SecurityResult => {
@@ -132,10 +138,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyInd
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SecurityResult = undefined;
-            val_tmp = try internal.decode_SecurityResult(child);
             const ptr = try b.create(root.SecurityResult);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecurityResult(child);
             v.extension = .{ .security_result = ptr };
         },
         root.ProtocolIEID_id_RedundantDLQosFlowPerTNLInformation => {
@@ -144,10 +148,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyInd
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.QosFlowPerTNLInformation = undefined;
-            val_tmp = try internal.decode_QosFlowPerTNLInformation(child);
             const ptr = try b.create(root.QosFlowPerTNLInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_QosFlowPerTNLInformation(child);
             v.extension = .{ .qos_flow_per_tnl_information = ptr };
         },
         root.ProtocolIEID_id_AdditionalRedundantDLQosFlowPerTNLInformation => {
@@ -156,11 +158,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyInd
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.QosFlowPerTNLInformationList = undefined;
-            val_tmp = try internal.decode_QosFlowPerTNLInformationList(child);
-            const ptr = try b.create(root.QosFlowPerTNLInformationList);
-            ptr.* = val_tmp;
-            v.extension = .{ .qos_flow_per_tnl_information_list = ptr };
+            v.extension = .{ .qos_flow_per_tnl_information_list = try internal.decode_QosFlowPerTNLInformationList(child) };
         },
         root.ProtocolIEID_id_GlobalRANNodeID => {
             b.setPath("PDUSessionResourceModifyIndicationTransfer_ExtIEs.extension.GlobalRANNodeID");
@@ -168,10 +166,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyInd
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.GlobalRANNodeID = undefined;
-            val_tmp = try internal.decode_GlobalRANNodeID(child);
             const ptr = try b.create(root.GlobalRANNodeID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GlobalRANNodeID(child);
             v.extension = .{ .global_ran_node_id = ptr };
         },
         else => {
@@ -216,7 +212,7 @@ pub fn validateImpl(v: *const PDUSessionResourceModifyIndicationTransfer_ExtIEs)
         root.ProtocolIEID_id_AdditionalRedundantDLQosFlowPerTNLInformation => {
             switch (v.extension) {
                 .qos_flow_per_tnl_information_list => |payload| {
-                    internal.validate_QosFlowPerTNLInformationList(payload) catch return error.ConstraintViolation;
+                    internal.validate_QosFlowPerTNLInformationList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

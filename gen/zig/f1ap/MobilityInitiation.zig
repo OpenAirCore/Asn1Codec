@@ -37,44 +37,40 @@ pub const MobilityInitiation = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MobilityInitiationVariantIndex(v: *const MobilityInitiation) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .mobility_trigger => 0,
-        .mobility_initiation_assistance_info => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityInitiation) runtime.Error!void {
     b.setPath("MobilityInitiation");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .mobility_trigger => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("MobilityInitiation.mobilityTrigger");
             try internal.encode_MobilityTrigger(b, &payload.*);
             return;
         },
         .mobility_initiation_assistance_info => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("MobilityInitiation.mobilityInitiation-AssistanceInfo");
             try internal.encode_MobilityInitiation_AssistanceInfo(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("MobilityInitiation.choice-extension");
             try runtime.encodeList(b, root.MobilityInitiation_ExtIEs, payload, 0, -1, false, internal.encode_MobilityInitiation_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityInitiation {
     switch (idx) {
         0 => {
             b.setPath("MobilityInitiation.mobilityTrigger");
-            var _val: root.MobilityTrigger = undefined;
-            _val = try internal.decode_MobilityTrigger(b);
+            const _val = try internal.decode_MobilityTrigger(b);
             const _ptr = try b.create(root.MobilityTrigger);
             _ptr.* = _val;
             return .{ .mobility_trigger = _ptr };
         },
         1 => {
             b.setPath("MobilityInitiation.mobilityInitiation-AssistanceInfo");
-            var _val: root.MobilityInitiation_AssistanceInfo = undefined;
-            _val = try internal.decode_MobilityInitiation_AssistanceInfo(b);
+            const _val = try internal.decode_MobilityInitiation_AssistanceInfo(b);
             const _ptr = try b.create(root.MobilityInitiation_AssistanceInfo);
             _ptr.* = _val;
             return .{ .mobility_initiation_assistance_info = _ptr };

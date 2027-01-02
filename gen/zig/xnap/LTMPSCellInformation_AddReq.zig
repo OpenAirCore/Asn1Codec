@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const LTMPSCellInformation_AddReq_LTM_RequestIndication = enum(i64) { request = 0, _, };
-pub const LTMPSCellInformation_AddReq_SCG_ReferenceConfigRequest = enum(i64) { request = 0, _, };
-
 // LTMPSCellInformation_AddReq is a SEQUENCE type
 pub const LTMPSCellInformation_AddReq = struct {
-    ltm_request_indication: LTMPSCellInformation_AddReq_LTM_RequestIndication = @as(LTMPSCellInformation_AddReq_LTM_RequestIndication, .request),
+    pub const LTM_RequestIndicationEnum = enum(i64) { request = 0, _, };
+    pub const SCG_ReferenceConfigRequestEnum = enum(i64) { request = 0, _, };
+    ltm_request_indication: LTMPSCellInformation_AddReq.LTM_RequestIndicationEnum = .request,
     max_nrof_ps_cells_to_prepare: root.MaxNrofPSCellsToPrepare = 0,
     suggested_ltm_candidate_ps_cell_list: root.LTM_PSCell_Request_List = &.{},
     proposed_ltm_no_security_change_id_list: root.LTM_NoSecurityChangeID_List = &.{},
     csi_resource_configuration: ?root.CSIResourceConfiguration = null,
-    scg_reference_config_request: ?LTMPSCellInformation_AddReq_SCG_ReferenceConfigRequest = null,
+    scg_reference_config_request: ?LTMPSCellInformation_AddReq.SCG_ReferenceConfigRequestEnum = null,
     ltm_configuration_id_mapping_list: ?root.LTMConfigurationIDMappingList = null,
     proposed_ltml2_reset_config_list: ?root.LTML2ResetConfig_List = null,
     ie_extensions: ?[]root.LTMPSCellInformation_AddReq_ExtIEs = null,
@@ -48,10 +47,18 @@ pub const LTMPSCellInformation_AddReq = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -84,14 +91,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMPSCellInformation_AddReq) ru
     if (v.csi_resource_configuration != null) {
         b.setPath("LTMPSCellInformation_AddReq.cSI-ResourceConfiguration");
         if (v.csi_resource_configuration) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSIResourceConfiguration(b, &val.*);
         }
     }
     if (v.scg_reference_config_request != null) {
         b.setPath("LTMPSCellInformation_AddReq.sCG-ReferenceConfigRequest");
         if (v.scg_reference_config_request) |*val| {
-            runtime.ignore(val);
             const _enum_int_104: i64 = @intFromEnum(val.*);
             if (_enum_int_104 < 1) {
                 try b.encodeBoolean(false);
@@ -105,21 +110,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMPSCellInformation_AddReq) ru
     if (v.ltm_configuration_id_mapping_list != null) {
         b.setPath("LTMPSCellInformation_AddReq.lTM-ConfigurationIDMappingList");
         if (v.ltm_configuration_id_mapping_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_LTMConfigurationIDMappingList(b, &val.*);
         }
     }
     if (v.proposed_ltml2_reset_config_list != null) {
         b.setPath("LTMPSCellInformation_AddReq.proposedLTML2ResetConfig-List");
         if (v.proposed_ltml2_reset_config_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_LTML2ResetConfig_List(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("LTMPSCellInformation_AddReq.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.LTMPSCellInformation_AddReq_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LTMPSCellInformation_AddReq_ExtIEs);
         }
     }
@@ -131,12 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMPSCellInformation_AddReq) ru
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -222,7 +219,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMPSCellInformation_AddReq
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -232,7 +229,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMPSCellInformation_AddReq
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -244,12 +240,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMPSCellInformation_AddReq
 
 pub fn validateImpl(v: *const LTMPSCellInformation_AddReq) runtime.Error!void {
     if (v.ie_extensions) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_LTMPSCellInformation_AddReq_ExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_LTMPSCellInformation_AddReq_ExtIEs);
     }
-    return;
 }

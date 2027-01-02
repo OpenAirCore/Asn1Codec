@@ -35,10 +35,18 @@ pub const AltTTT_CellsToAddMod_r12 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,7 +55,7 @@ pub const AltTTT_CellsToAddMod_r12 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AltTTT_CellsToAddMod_r12) runtime.Error!void {
     b.setPath("AltTTT_CellsToAddMod_r12");
     b.setPath("AltTTT_CellsToAddMod_r12.cellIndex-r12");
-    try b.encodeConstrainedInt(@as(i64, v.cell_index_r12), 1, root.maxCellMeas);
+    try b.encodeConstrainedInt(v.cell_index_r12, 1, root.maxCellMeas);
     b.setPath("AltTTT_CellsToAddMod_r12.physCellIdRange-r12");
     try internal.encode_PhysCellIdRange(b, &v.phys_cell_id_range_r12);
 }
@@ -67,5 +75,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AltTTT_CellsToAddMod_r12 {
 
 pub fn validateImpl(v: *const AltTTT_CellsToAddMod_r12) runtime.Error!void {
     _ = v;
-    return;
 }

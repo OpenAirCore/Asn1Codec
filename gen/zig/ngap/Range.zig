@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // Range is an ENUMERATED type
 pub const Range = enum(i64) {
@@ -41,19 +39,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Range {
         const _raw = std.math.add(i64, 9, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 8);
-    return switch (_raw) {
-        0 => .m50,
-        1 => .m80,
-        2 => .m180,
-        3 => .m200,
-        4 => .m350,
-        5 => .m400,
-        6 => .m500,
-        7 => .m700,
-        8 => .m1000,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 8));
 }
 
 pub fn validateImpl(v: *const Range) runtime.Error!void { _ = v; }

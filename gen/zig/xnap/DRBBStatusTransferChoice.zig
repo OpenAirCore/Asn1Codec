@@ -37,44 +37,40 @@ pub const DRBBStatusTransferChoice = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn DRBBStatusTransferChoiceVariantIndex(v: *const DRBBStatusTransferChoice) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .pdcp_sn_12bits => 0,
-        .pdcp_sn_18bits => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBBStatusTransferChoice) runtime.Error!void {
     b.setPath("DRBBStatusTransferChoice");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .pdcp_sn_12bits => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("DRBBStatusTransferChoice.pdcp-sn-12bits");
             try internal.encode_DRBBStatusTransfer12bitsSN(b, &payload.*);
             return;
         },
         .pdcp_sn_18bits => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("DRBBStatusTransferChoice.pdcp-sn-18bits");
             try internal.encode_DRBBStatusTransfer18bitsSN(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("DRBBStatusTransferChoice.choice-extension");
             try runtime.encodeList(b, root.DRBBStatusTransferChoice_ExtIEs, payload, 0, -1, false, internal.encode_DRBBStatusTransferChoice_ExtIEs);
@@ -91,16 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBBStatusTransferChoice {
     switch (idx) {
         0 => {
             b.setPath("DRBBStatusTransferChoice.pdcp-sn-12bits");
-            var _val: root.DRBBStatusTransfer12bitsSN = undefined;
-            _val = try internal.decode_DRBBStatusTransfer12bitsSN(b);
+            const _val = try internal.decode_DRBBStatusTransfer12bitsSN(b);
             const _ptr = try b.create(root.DRBBStatusTransfer12bitsSN);
             _ptr.* = _val;
             return .{ .pdcp_sn_12bits = _ptr };
         },
         1 => {
             b.setPath("DRBBStatusTransferChoice.pdcp-sn-18bits");
-            var _val: root.DRBBStatusTransfer18bitsSN = undefined;
-            _val = try internal.decode_DRBBStatusTransfer18bitsSN(b);
+            const _val = try internal.decode_DRBBStatusTransfer18bitsSN(b);
             const _ptr = try b.create(root.DRBBStatusTransfer18bitsSN);
             _ptr.* = _val;
             return .{ .pdcp_sn_18bits = _ptr };

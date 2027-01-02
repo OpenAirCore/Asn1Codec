@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MasterInformationBlock_TDD_NB_r15_Sib1_CarrierInfo_r15 = enum(i64) { anchor = 0, non_anchor = 1, };
-
 // MasterInformationBlock_TDD_NB_r15 is a SEQUENCE type
 pub const MasterInformationBlock_TDD_NB_r15 = struct {
+    pub const Sib1_CarrierInfo_r15Enum = enum(i64) { anchor = 0, non_anchor = 1, };
     system_frame_number_msb_r15: runtime.BitString = .{},
     hyper_sfn_lsb_r15: runtime.BitString = .{},
     scheduling_info_sib1_r15: i64 = 0,
     system_info_value_tag_r15: i64 = 0,
     ab_enabled_r15: bool = false,
     operation_mode_info_r15: root.MasterInformationBlock_TDD_NB_r15_OperationModeInfo_r15 = .{ .none = {} },
-    sib1_carrier_info_r15: MasterInformationBlock_TDD_NB_r15_Sib1_CarrierInfo_r15 = @as(MasterInformationBlock_TDD_NB_r15_Sib1_CarrierInfo_r15, .anchor),
+    sib1_carrier_info_r15: MasterInformationBlock_TDD_NB_r15.Sib1_CarrierInfo_r15Enum = .anchor,
     ab_enabled_5_gc_r16: bool = false,
     spare: runtime.BitString = .{},
 
@@ -44,10 +43,18 @@ pub const MasterInformationBlock_TDD_NB_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,9 +67,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MasterInformationBlock_TDD_NB_r
     b.setPath("MasterInformationBlock_TDD_NB_r15.hyperSFN-LSB-r15");
     try b.encodeBitString((v.hyper_sfn_lsb_r15).data, 2, 2, 2);
     b.setPath("MasterInformationBlock_TDD_NB_r15.schedulingInfoSIB1-r15");
-    try b.encodeConstrainedInt(@as(i64, v.scheduling_info_sib1_r15), 0, 15);
+    try b.encodeConstrainedInt(v.scheduling_info_sib1_r15, 0, 15);
     b.setPath("MasterInformationBlock_TDD_NB_r15.systemInfoValueTag-r15");
-    try b.encodeConstrainedInt(@as(i64, v.system_info_value_tag_r15), 0, 31);
+    try b.encodeConstrainedInt(v.system_info_value_tag_r15, 0, 31);
     b.setPath("MasterInformationBlock_TDD_NB_r15.ab-Enabled-r15");
     try b.encodeBoolean(v.ab_enabled_r15);
     b.setPath("MasterInformationBlock_TDD_NB_r15.operationModeInfo-r15");
@@ -105,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MasterInformationBlock_TDD_
 
 pub fn validateImpl(v: *const MasterInformationBlock_TDD_NB_r15) runtime.Error!void {
     _ = v;
-    return;
 }

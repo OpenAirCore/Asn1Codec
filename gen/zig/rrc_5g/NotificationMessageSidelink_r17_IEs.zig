@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const NotificationMessageSidelink_r17_IEs_IndicationType_r17 = enum(i64) { relay_ue_uu_rlf = 0, relay_ue_ho = 1, relay_ue_cell_reselection = 2, relay_ue_uu_rrc_failure = 3, };
 
 // NotificationMessageSidelink_r17_IEs is a SEQUENCE type
 pub const NotificationMessageSidelink_r17_IEs = struct {
-    indication_type_r17: ?NotificationMessageSidelink_r17_IEs_IndicationType_r17 = null,
+    pub const IndicationType_r17Enum = enum(i64) { relay_ue_uu_rlf = 0, relay_ue_ho = 1, relay_ue_cell_reselection = 2, relay_ue_uu_rrc_failure = 3, };
+    indication_type_r17: ?NotificationMessageSidelink_r17_IEs.IndicationType_r17Enum = null,
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
@@ -39,10 +37,18 @@ pub const NotificationMessageSidelink_r17_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,7 +62,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NotificationMessageSidelink_r17
     if (v.indication_type_r17 != null) {
         b.setPath("NotificationMessageSidelink_r17_IEs.indicationType-r17");
         if (v.indication_type_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1890: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1890, 4);
         }
@@ -64,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NotificationMessageSidelink_r17
     if (v.late_non_critical_extension != null) {
         b.setPath("NotificationMessageSidelink_r17_IEs.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
-            runtime.ignore(val);
             try b.encodeOctetString(val.*, 0, -1);
         }
     }
@@ -108,5 +112,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NotificationMessageSidelink
 
 pub fn validateImpl(v: *const NotificationMessageSidelink_r17_IEs) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,25 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const EUTRA_5GC_Parameters_r15_Eutra_5GC_r15 = enum(i64) { supported = 0, };
-pub const EUTRA_5GC_Parameters_r15_Eutra_EPC_HO_EUTRA_5GC_r15 = enum(i64) { supported = 0, };
-pub const EUTRA_5GC_Parameters_r15_Ho_EUTRA_5GC_FDD_TDD_r15 = enum(i64) { supported = 0, };
-pub const EUTRA_5GC_Parameters_r15_Ho_InterfreqEUTRA_5GC_r15 = enum(i64) { supported = 0, };
-pub const EUTRA_5GC_Parameters_r15_Ims_VoiceOverMCG_BearerEUTRA_5GC_r15 = enum(i64) { supported = 0, };
-pub const EUTRA_5GC_Parameters_r15_InactiveState_r15 = enum(i64) { supported = 0, };
-pub const EUTRA_5GC_Parameters_r15_ReflectiveQoS_r15 = enum(i64) { supported = 0, };
 
 // EUTRA_5GC_Parameters_r15 is a SEQUENCE type
 pub const EUTRA_5GC_Parameters_r15 = struct {
-    eutra_5_gc_r15: ?EUTRA_5GC_Parameters_r15_Eutra_5GC_r15 = null,
-    eutra_epc_ho_eutra_5_gc_r15: ?EUTRA_5GC_Parameters_r15_Eutra_EPC_HO_EUTRA_5GC_r15 = null,
-    ho_eutra_5_gc_fdd_tdd_r15: ?EUTRA_5GC_Parameters_r15_Ho_EUTRA_5GC_FDD_TDD_r15 = null,
-    ho_interfreq_eutra_5_gc_r15: ?EUTRA_5GC_Parameters_r15_Ho_InterfreqEUTRA_5GC_r15 = null,
-    ims_voice_over_mcg_bearer_eutra_5_gc_r15: ?EUTRA_5GC_Parameters_r15_Ims_VoiceOverMCG_BearerEUTRA_5GC_r15 = null,
-    inactive_state_r15: ?EUTRA_5GC_Parameters_r15_InactiveState_r15 = null,
-    reflective_qo_s_r15: ?EUTRA_5GC_Parameters_r15_ReflectiveQoS_r15 = null,
+    pub const Eutra_5GC_r15Enum = enum(i64) { supported = 0, };
+    pub const Eutra_EPC_HO_EUTRA_5GC_r15Enum = enum(i64) { supported = 0, };
+    pub const Ho_EUTRA_5GC_FDD_TDD_r15Enum = enum(i64) { supported = 0, };
+    pub const Ho_InterfreqEUTRA_5GC_r15Enum = enum(i64) { supported = 0, };
+    pub const Ims_VoiceOverMCG_BearerEUTRA_5GC_r15Enum = enum(i64) { supported = 0, };
+    pub const InactiveState_r15Enum = enum(i64) { supported = 0, };
+    pub const ReflectiveQoS_r15Enum = enum(i64) { supported = 0, };
+    eutra_5_gc_r15: ?EUTRA_5GC_Parameters_r15.Eutra_5GC_r15Enum = null,
+    eutra_epc_ho_eutra_5_gc_r15: ?EUTRA_5GC_Parameters_r15.Eutra_EPC_HO_EUTRA_5GC_r15Enum = null,
+    ho_eutra_5_gc_fdd_tdd_r15: ?EUTRA_5GC_Parameters_r15.Ho_EUTRA_5GC_FDD_TDD_r15Enum = null,
+    ho_interfreq_eutra_5_gc_r15: ?EUTRA_5GC_Parameters_r15.Ho_InterfreqEUTRA_5GC_r15Enum = null,
+    ims_voice_over_mcg_bearer_eutra_5_gc_r15: ?EUTRA_5GC_Parameters_r15.Ims_VoiceOverMCG_BearerEUTRA_5GC_r15Enum = null,
+    inactive_state_r15: ?EUTRA_5GC_Parameters_r15.InactiveState_r15Enum = null,
+    reflective_qo_s_r15: ?EUTRA_5GC_Parameters_r15.ReflectiveQoS_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -48,10 +46,18 @@ pub const EUTRA_5GC_Parameters_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -69,7 +75,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_5GC_Parameters_r15) runti
     if (v.eutra_5_gc_r15 != null) {
         b.setPath("EUTRA_5GC_Parameters_r15.eutra-5GC-r15");
         if (v.eutra_5_gc_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_996: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_996, 1);
         }
@@ -77,7 +82,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_5GC_Parameters_r15) runti
     if (v.eutra_epc_ho_eutra_5_gc_r15 != null) {
         b.setPath("EUTRA_5GC_Parameters_r15.eutra-EPC-HO-EUTRA-5GC-r15");
         if (v.eutra_epc_ho_eutra_5_gc_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_997: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_997, 1);
         }
@@ -85,7 +89,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_5GC_Parameters_r15) runti
     if (v.ho_eutra_5_gc_fdd_tdd_r15 != null) {
         b.setPath("EUTRA_5GC_Parameters_r15.ho-EUTRA-5GC-FDD-TDD-r15");
         if (v.ho_eutra_5_gc_fdd_tdd_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_998: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_998, 1);
         }
@@ -93,7 +96,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_5GC_Parameters_r15) runti
     if (v.ho_interfreq_eutra_5_gc_r15 != null) {
         b.setPath("EUTRA_5GC_Parameters_r15.ho-InterfreqEUTRA-5GC-r15");
         if (v.ho_interfreq_eutra_5_gc_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_999: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_999, 1);
         }
@@ -101,7 +103,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_5GC_Parameters_r15) runti
     if (v.ims_voice_over_mcg_bearer_eutra_5_gc_r15 != null) {
         b.setPath("EUTRA_5GC_Parameters_r15.ims-VoiceOverMCG-BearerEUTRA-5GC-r15");
         if (v.ims_voice_over_mcg_bearer_eutra_5_gc_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1000: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1000, 1);
         }
@@ -109,7 +110,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_5GC_Parameters_r15) runti
     if (v.inactive_state_r15 != null) {
         b.setPath("EUTRA_5GC_Parameters_r15.inactiveState-r15");
         if (v.inactive_state_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1001: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1001, 1);
         }
@@ -117,7 +117,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_5GC_Parameters_r15) runti
     if (v.reflective_qo_s_r15 != null) {
         b.setPath("EUTRA_5GC_Parameters_r15.reflectiveQoS-r15");
         if (v.reflective_qo_s_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1002: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1002, 1);
         }
@@ -184,5 +183,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_5GC_Parameters_r15 {
 
 pub fn validateImpl(v: *const EUTRA_5GC_Parameters_r15) runtime.Error!void {
     _ = v;
-    return;
 }

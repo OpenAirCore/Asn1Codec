@@ -36,36 +36,34 @@ pub const RRCSetup_Initiated_Reporting = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RRCSetup_Initiated_ReportingVariantIndex(v: *const RRCSetup_Initiated_Reporting) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rrc_setup_reporting_with_uerlf_report => 0,
-        .choice_extension => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCSetup_Initiated_Reporting) runtime.Error!void {
     b.setPath("RRCSetup_Initiated_Reporting");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rrc_setup_reporting_with_uerlf_report => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("RRCSetup_Initiated_Reporting.rRCSetup-reporting-with-UERLFReport");
             try internal.encode_RRCSetup_Initiated_Reporting_with_UERLFReport(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("RRCSetup_Initiated_Reporting.choice-extension");
             try runtime.encodeList(b, root.RRCSetup_Initiated_Reporting_ExtIEs, payload, 0, -1, false, internal.encode_RRCSetup_Initiated_Reporting_ExtIEs);
@@ -82,8 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCSetup_Initiated_Reportin
     switch (idx) {
         0 => {
             b.setPath("RRCSetup_Initiated_Reporting.rRCSetup-reporting-with-UERLFReport");
-            var _val: root.RRCSetup_Initiated_Reporting_with_UERLFReport = undefined;
-            _val = try internal.decode_RRCSetup_Initiated_Reporting_with_UERLFReport(b);
+            const _val = try internal.decode_RRCSetup_Initiated_Reporting_with_UERLFReport(b);
             const _ptr = try b.create(root.RRCSetup_Initiated_Reporting_with_UERLFReport);
             _ptr.* = _val;
             return .{ .rrc_setup_reporting_with_uerlf_report = _ptr };

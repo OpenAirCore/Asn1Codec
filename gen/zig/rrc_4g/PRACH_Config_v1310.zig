@@ -38,10 +38,18 @@ pub const PRACH_Config_v1310 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,36 +65,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRACH_Config_v1310) runtime.Err
     if (v.rsrp_thresholds_prach_info_list_r13 != null) {
         b.setPath("PRACH_Config_v1310.rsrp-ThresholdsPrachInfoList-r13");
         if (v.rsrp_thresholds_prach_info_list_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_RSRP_ThresholdsPrachInfoList_r13(b, &val.*);
         }
     }
     if (v.mpdcch_start_sf_css_ra_r13 != null) {
         b.setPath("PRACH_Config_v1310.mpdcch-startSF-CSS-RA-r13");
         if (v.mpdcch_start_sf_css_ra_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13(b, &val.*);
         }
     }
     if (v.prach_hopping_offset_r13 != null) {
         b.setPath("PRACH_Config_v1310.prach-HoppingOffset-r13");
         if (v.prach_hopping_offset_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 94);
+            try b.encodeConstrainedInt(val.*, 0, 94);
         }
     }
     if (v.prach_parameters_list_ce_r13 != null) {
         b.setPath("PRACH_Config_v1310.prach-ParametersListCE-r13");
         if (v.prach_parameters_list_ce_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_PRACH_ParametersListCE_r13(b, &val.*);
         }
     }
     if (v.initial_ce_level_r13 != null) {
         b.setPath("PRACH_Config_v1310.initial-CE-level-r13");
         if (v.initial_ce_level_r13) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 3);
+            try b.encodeConstrainedInt(val.*, 0, 3);
         }
     }
 }
@@ -137,5 +140,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRACH_Config_v1310 {
 
 pub fn validateImpl(v: *const PRACH_Config_v1310) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // UERLFReportContainer is a CHOICE type
 pub const UERLFReportContainer = union(enum) {
     none: void,
-    nr_uerlf_report_container: *root.UERLFReportContainerNR,
-    lte_uerlf_report_container: *root.UERLFReportContainerLTE,
+    nr_uerlf_report_container: root.UERLFReportContainerNR,
+    lte_uerlf_report_container: root.UERLFReportContainerLTE,
     choice_extension: []root.UERLFReportContainer_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,44 +37,40 @@ pub const UERLFReportContainer = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn UERLFReportContainerVariantIndex(v: *const UERLFReportContainer) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .nr_uerlf_report_container => 0,
-        .lte_uerlf_report_container => 1,
-        .choice_extension => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UERLFReportContainer) runtime.Error!void {
     b.setPath("UERLFReportContainer");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .nr_uerlf_report_container => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("UERLFReportContainer.nR-UERLFReportContainer");
-            try internal.encode_UERLFReportContainerNR(b, &payload.*);
+            try internal.encode_UERLFReportContainerNR(b, &payload);
             return;
         },
         .lte_uerlf_report_container => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("UERLFReportContainer.lTE-UERLFReportContainer");
-            try internal.encode_UERLFReportContainerLTE(b, &payload.*);
+            try internal.encode_UERLFReportContainerLTE(b, &payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("UERLFReportContainer.choice-Extension");
             try runtime.encodeList(b, root.UERLFReportContainer_ExtIEs, payload, 0, -1, false, internal.encode_UERLFReportContainer_ExtIEs);
@@ -91,19 +87,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UERLFReportContainer {
     switch (idx) {
         0 => {
             b.setPath("UERLFReportContainer.nR-UERLFReportContainer");
-            var _val: root.UERLFReportContainerNR = undefined;
-            _val = try internal.decode_UERLFReportContainerNR(b);
-            const _ptr = try b.create(root.UERLFReportContainerNR);
-            _ptr.* = _val;
-            return .{ .nr_uerlf_report_container = _ptr };
+            return .{ .nr_uerlf_report_container = try internal.decode_UERLFReportContainerNR(b) };
         },
         1 => {
             b.setPath("UERLFReportContainer.lTE-UERLFReportContainer");
-            var _val: root.UERLFReportContainerLTE = undefined;
-            _val = try internal.decode_UERLFReportContainerLTE(b);
-            const _ptr = try b.create(root.UERLFReportContainerLTE);
-            _ptr.* = _val;
-            return .{ .lte_uerlf_report_container = _ptr };
+            return .{ .lte_uerlf_report_container = try internal.decode_UERLFReportContainerLTE(b) };
         },
         2 => {
             b.setPath("UERLFReportContainer.choice-Extension");

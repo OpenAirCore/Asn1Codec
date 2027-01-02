@@ -3,16 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10_Interleaving_r10 = enum(i64) { crs = 0, };
-pub const RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10_NoInterleaving_r10 = enum(i64) { crs = 0, dmrs = 1, };
 
 // RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10 is a CHOICE type
 pub const RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10 = union(enum) {
+    pub const Interleaving_r10Enum = enum(i64) { crs = 0, };
+    pub const NoInterleaving_r10Enum = enum(i64) { crs = 0, dmrs = 1, };
     none: void,
-    interleaving_r10: RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10_Interleaving_r10,
-    no_interleaving_r10: RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10_NoInterleaving_r10,
+    interleaving_r10: RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10.Interleaving_r10Enum,
+    no_interleaving_r10: RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10.NoInterleaving_r10Enum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -39,29 +37,28 @@ pub const RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10 = union(enu
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10VariantIndex(v: *const RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .interleaving_r10 => 0,
-        .no_interleaving_r10 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10) runtime.Error!void {
     b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .interleaving_r10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10.interleaving-r10");
             const _enum_int_2084: i64 = @intFromEnum(payload);
@@ -69,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RN_SubframeConfig_r10_Rpdcch_Co
             return;
         },
         .no_interleaving_r10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10.noInterleaving-r10");
             const _enum_int_2085: i64 = @intFromEnum(payload);
@@ -87,15 +83,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RN_SubframeConfig_r10_Rpdcc
     switch (idx) {
         0 => {
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10.interleaving-r10");
-            var _val: RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10_Interleaving_r10 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(1));
-            return .{ .interleaving_r10 = _val };
+            return .{ .interleaving_r10 = @enumFromInt(try b.decodeEnumerated(1)) };
         },
         1 => {
             b.setPath("RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10.noInterleaving-r10");
-            var _val: RN_SubframeConfig_r10_Rpdcch_Config_r10_DemodulationRS_r10_NoInterleaving_r10 = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(2));
-            return .{ .no_interleaving_r10 = _val };
+            return .{ .no_interleaving_r10 = @enumFromInt(try b.decodeEnumerated(2)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

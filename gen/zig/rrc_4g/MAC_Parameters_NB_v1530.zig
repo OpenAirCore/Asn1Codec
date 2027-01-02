@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MAC_Parameters_NB_v1530_Sr_SPS_BSR_r15 = enum(i64) { supported = 0, };
 
 // MAC_Parameters_NB_v1530 is a SEQUENCE type
 pub const MAC_Parameters_NB_v1530 = struct {
-    sr_sps_bsr_r15: ?MAC_Parameters_NB_v1530_Sr_SPS_BSR_r15 = null,
+    pub const Sr_SPS_BSR_r15Enum = enum(i64) { supported = 0, };
+    sr_sps_bsr_r15: ?MAC_Parameters_NB_v1530.Sr_SPS_BSR_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +34,18 @@ pub const MAC_Parameters_NB_v1530 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,7 +57,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_Parameters_NB_v1530) runtim
     if (v.sr_sps_bsr_r15 != null) {
         b.setPath("MAC_Parameters_NB_v1530.sr-SPS-BSR-r15");
         if (v.sr_sps_bsr_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1524: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1524, 1);
         }
@@ -76,5 +81,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_Parameters_NB_v1530 {
 
 pub fn validateImpl(v: *const MAC_Parameters_NB_v1530) runtime.Error!void {
     _ = v;
-    return;
 }

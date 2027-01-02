@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // E_RABToBeSetupItemBearerSUReqExtIEsValue is a CHOICE type for E_RABToBeSetupItemBearerSUReqExtIEs values
 pub const E_RABToBeSetupItemBearerSUReqExtIEsValue = union(enum) {
     none: void,
-    correlation_id: *root.Correlation_ID,
-    bearer_type: *root.BearerType,
-    ethernet_type: *root.Ethernet_Type,
+    correlation_id: root.Correlation_ID,
+    bearer_type: root.BearerType,
+    ethernet_type: root.Ethernet_Type,
     security_indication: *root.SecurityIndication,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +38,18 @@ pub const E_RABToBeSetupItemBearerSUReqExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,13 +68,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABToBeSetupItemBearerSUReqEx
     switch (v.*) {
         .none => {},
         .correlation_id => |payload| {
-            try internal.encode_Correlation_ID(b, payload);
+            try internal.encode_Correlation_ID(b, &payload);
         },
         .bearer_type => |payload| {
-            try internal.encode_BearerType(b, payload);
+            try internal.encode_BearerType(b, &payload);
         },
         .ethernet_type => |payload| {
-            try internal.encode_Ethernet_Type(b, payload);
+            try internal.encode_Ethernet_Type(b, &payload);
         },
         .security_indication => |payload| {
             try internal.encode_SecurityIndication(b, payload);
@@ -81,35 +89,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABToBeSetupItemBearerSUR
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Correlation_ID = undefined;
-            val_tmp = try internal.decode_Correlation_ID(b);
-            const ptr = try b.create(root.Correlation_ID);
-            ptr.* = val_tmp;
-            return .{ .correlation_id = ptr };
+            return .{ .correlation_id = try internal.decode_Correlation_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BearerType = undefined;
-            val_tmp = try internal.decode_BearerType(b);
-            const ptr = try b.create(root.BearerType);
-            ptr.* = val_tmp;
-            return .{ .bearer_type = ptr };
+            return .{ .bearer_type = try internal.decode_BearerType(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Ethernet_Type = undefined;
-            val_tmp = try internal.decode_Ethernet_Type(b);
-            const ptr = try b.create(root.Ethernet_Type);
-            ptr.* = val_tmp;
-            return .{ .ethernet_type = ptr };
+            return .{ .ethernet_type = try internal.decode_Ethernet_Type(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SecurityIndication = undefined;
-            val_tmp = try internal.decode_SecurityIndication(b);
             const ptr = try b.create(root.SecurityIndication);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecurityIndication(b);
             return .{ .security_indication = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

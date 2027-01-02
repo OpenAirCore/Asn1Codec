@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // DAPS_PowerCoordinationInfo_r16 is a SEQUENCE type
 pub const DAPS_PowerCoordinationInfo_r16 = struct {
@@ -36,10 +35,18 @@ pub const DAPS_PowerCoordinationInfo_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,11 +55,11 @@ pub const DAPS_PowerCoordinationInfo_r16 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DAPS_PowerCoordinationInfo_r16) runtime.Error!void {
     b.setPath("DAPS_PowerCoordinationInfo_r16");
     b.setPath("DAPS_PowerCoordinationInfo_r16.p-DAPS-Source-r16");
-    try b.encodeConstrainedInt(@as(i64, v.p_daps_source_r16), 1, 16);
+    try b.encodeConstrainedInt(v.p_daps_source_r16, 1, 16);
     b.setPath("DAPS_PowerCoordinationInfo_r16.p-DAPS-Target-r16");
-    try b.encodeConstrainedInt(@as(i64, v.p_daps_target_r16), 1, 16);
+    try b.encodeConstrainedInt(v.p_daps_target_r16, 1, 16);
     b.setPath("DAPS_PowerCoordinationInfo_r16.powerControlMode-r16");
-    try b.encodeConstrainedInt(@as(i64, v.power_control_mode_r16), 1, 2);
+    try b.encodeConstrainedInt(v.power_control_mode_r16, 1, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DAPS_PowerCoordinationInfo_r16 {
@@ -72,5 +79,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DAPS_PowerCoordinationInfo_
 
 pub fn validateImpl(v: *const DAPS_PowerCoordinationInfo_r16) runtime.Error!void {
     _ = v;
-    return;
 }

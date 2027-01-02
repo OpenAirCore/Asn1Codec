@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CarrierInfoNR_r17_SubcarrierSpacingSSB_r17 = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz120 = 2, k_hz240 = 3, k_hz480 = 4, spare1 = 5, };
-
 // CarrierInfoNR_r17 is a SEQUENCE type
 pub const CarrierInfoNR_r17 = struct {
+    pub const SubcarrierSpacingSSB_r17Enum = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz120 = 2, k_hz240 = 3, k_hz480 = 4, spare1 = 5, };
     carrier_freq_r17: root.ARFCN_ValueNR_r15 = 0,
-    subcarrier_spacing_ssb_r17: CarrierInfoNR_r17_SubcarrierSpacingSSB_r17 = @as(CarrierInfoNR_r17_SubcarrierSpacingSSB_r17, .k_hz15),
+    subcarrier_spacing_ssb_r17: CarrierInfoNR_r17.SubcarrierSpacingSSB_r17Enum = .k_hz15,
     smtc_r17: ?root.MTC_SSB_NR_r15 = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,10 +37,18 @@ pub const CarrierInfoNR_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -58,7 +65,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierInfoNR_r17) runtime.Erro
     if (v.smtc_r17 != null) {
         b.setPath("CarrierInfoNR_r17.smtc-r17");
         if (v.smtc_r17) |*val| {
-            runtime.ignore(val);
             try internal.encode_MTC_SSB_NR_r15(b, &val.*);
         }
     }
@@ -86,5 +92,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierInfoNR_r17 {
 
 pub fn validateImpl(v: *const CarrierInfoNR_r17) runtime.Error!void {
     _ = v;
-    return;
 }

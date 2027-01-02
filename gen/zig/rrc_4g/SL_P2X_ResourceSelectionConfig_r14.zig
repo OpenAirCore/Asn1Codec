@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SL_P2X_ResourceSelectionConfig_r14_PartialSensing_r14 = enum(i64) { true = 0, };
-pub const SL_P2X_ResourceSelectionConfig_r14_RandomSelection_r14 = enum(i64) { true = 0, };
 
 // SL_P2X_ResourceSelectionConfig_r14 is a SEQUENCE type
 pub const SL_P2X_ResourceSelectionConfig_r14 = struct {
-    partial_sensing_r14: ?SL_P2X_ResourceSelectionConfig_r14_PartialSensing_r14 = null,
-    random_selection_r14: ?SL_P2X_ResourceSelectionConfig_r14_RandomSelection_r14 = null,
+    pub const PartialSensing_r14Enum = enum(i64) { true = 0, };
+    pub const RandomSelection_r14Enum = enum(i64) { true = 0, };
+    partial_sensing_r14: ?SL_P2X_ResourceSelectionConfig_r14.PartialSensing_r14Enum = null,
+    random_selection_r14: ?SL_P2X_ResourceSelectionConfig_r14.RandomSelection_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const SL_P2X_ResourceSelectionConfig_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +60,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_P2X_ResourceSelectionConfig_
     if (v.partial_sensing_r14 != null) {
         b.setPath("SL_P2X_ResourceSelectionConfig_r14.partialSensing-r14");
         if (v.partial_sensing_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1291: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1291, 1);
         }
@@ -62,7 +67,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_P2X_ResourceSelectionConfig_
     if (v.random_selection_r14 != null) {
         b.setPath("SL_P2X_ResourceSelectionConfig_r14.randomSelection-r14");
         if (v.random_selection_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_1292: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1292, 1);
         }
@@ -94,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_P2X_ResourceSelectionCon
 
 pub fn validateImpl(v: *const SL_P2X_ResourceSelectionConfig_r14) runtime.Error!void {
     _ = v;
-    return;
 }

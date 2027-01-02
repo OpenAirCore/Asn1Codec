@@ -69,10 +69,18 @@ pub const AS_Context = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -100,14 +108,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
     if (v.reestablishment_info != null) {
         b.setPath("AS_Context.reestablishmentInfo");
         if (v.reestablishment_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_ReestablishmentInfo(b, &val.*);
         }
     }
     if (v.config_restrict_info != null) {
         b.setPath("AS_Context.configRestrictInfo");
         if (v.config_restrict_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_ConfigRestrictInfoSCG(b, &val.*);
         }
     }
@@ -115,7 +121,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
         var ext_count: usize = 6;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -123,8 +131,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -137,7 +143,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
             if (v.ran_notification_area_info != null) {
                 group_payload_0.setPath("AS_Context.ran-NotificationAreaInfo");
                 if (v.ran_notification_area_info) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RAN_NotificationAreaInfo(group_payload_0, &val.*);
                 }
             }
@@ -182,7 +187,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
             if (v.selected_band_combination_sn != null) {
                 group_payload_2.setPath("AS_Context.selectedBandCombinationSN");
                 if (v.selected_band_combination_sn) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_BandCombinationInfoSN(group_payload_2, &val.*);
                 }
             }
@@ -208,28 +212,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
             if (v.config_restrict_info_daps_r16 != null) {
                 group_payload_3.setPath("AS_Context.configRestrictInfoDAPS-r16");
                 if (v.config_restrict_info_daps_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ConfigRestrictInfoDAPS_r16(group_payload_3, &val.*);
                 }
             }
             if (v.sidelink_ue_information_nr_r16 != null) {
                 group_payload_3.setPath("AS_Context.sidelinkUEInformationNR-r16");
                 if (v.sidelink_ue_information_nr_r16) |*val| {
-                    runtime.ignore(val);
                     try group_payload_3.encodeOctetString(val.*, 0, -1);
                 }
             }
             if (v.sidelink_ue_information_eutra_r16 != null) {
                 group_payload_3.setPath("AS_Context.sidelinkUEInformationEUTRA-r16");
                 if (v.sidelink_ue_information_eutra_r16) |*val| {
-                    runtime.ignore(val);
                     try group_payload_3.encodeOctetString(val.*, 0, -1);
                 }
             }
             if (v.ue_assistance_information_eutra_r16 != null) {
                 group_payload_3.setPath("AS_Context.ueAssistanceInformationEUTRA-r16");
                 if (v.ue_assistance_information_eutra_r16) |*val| {
-                    runtime.ignore(val);
                     try group_payload_3.encodeOctetString(val.*, 0, -1);
                 }
             }
@@ -246,7 +246,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
             if (v.need_for_gaps_info_nr_r16 != null) {
                 group_payload_3.setPath("AS_Context.needForGapsInfoNR-r16");
                 if (v.need_for_gaps_info_nr_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NeedForGapsInfoNR_r16(group_payload_3, &val.*);
                 }
             }
@@ -267,7 +266,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
             if (v.config_restrict_info_daps_v1640 != null) {
                 group_payload_4.setPath("AS_Context.configRestrictInfoDAPS-v1640");
                 if (v.config_restrict_info_daps_v1640) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ConfigRestrictInfoDAPS_v1640(group_payload_4, &val.*);
                 }
             }
@@ -290,14 +288,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
             if (v.need_for_gap_ncsg_info_nr_r17 != null) {
                 group_payload_5.setPath("AS_Context.needForGapNCSG-InfoNR-r17");
                 if (v.need_for_gap_ncsg_info_nr_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NeedForGapNCSG_InfoNR_r17(group_payload_5, &val.*);
                 }
             }
             if (v.need_for_gap_ncsg_info_eutra_r17 != null) {
                 group_payload_5.setPath("AS_Context.needForGapNCSG-InfoEUTRA-r17");
                 if (v.need_for_gap_ncsg_info_eutra_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NeedForGapNCSG_InfoEUTRA_r17(group_payload_5, &val.*);
                 }
             }
@@ -378,7 +374,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -519,5 +515,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context {
 
 pub fn validateImpl(v: *const AS_Context) runtime.Error!void {
     _ = v;
-    return;
 }

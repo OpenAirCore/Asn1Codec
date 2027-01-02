@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // NPN_AccessInformation is a CHOICE type
 pub const NPN_AccessInformation = union(enum) {
     none: void,
-    pni_npn_access_information: *root.CellCAGList,
+    pni_npn_access_information: root.CellCAGList,
     choice_extensions: []root.NPN_AccessInformation_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,36 +36,34 @@ pub const NPN_AccessInformation = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NPN_AccessInformationVariantIndex(v: *const NPN_AccessInformation) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .pni_npn_access_information => 0,
-        .choice_extensions => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NPN_AccessInformation) runtime.Error!void {
     b.setPath("NPN_AccessInformation");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .pni_npn_access_information => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("NPN_AccessInformation.pNI-NPN-Access-Information");
-            try internal.encode_CellCAGList(b, &payload.*);
+            try internal.encode_CellCAGList(b, &payload);
             return;
         },
         .choice_extensions => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("NPN_AccessInformation.choice-Extensions");
             try runtime.encodeList(b, root.NPN_AccessInformation_ExtIEs, payload, 0, -1, false, internal.encode_NPN_AccessInformation_ExtIEs);
@@ -82,11 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPN_AccessInformation {
     switch (idx) {
         0 => {
             b.setPath("NPN_AccessInformation.pNI-NPN-Access-Information");
-            var _val: root.CellCAGList = undefined;
-            _val = try internal.decode_CellCAGList(b);
-            const _ptr = try b.create(root.CellCAGList);
-            _ptr.* = _val;
-            return .{ .pni_npn_access_information = _ptr };
+            return .{ .pni_npn_access_information = try internal.decode_CellCAGList(b) };
         },
         1 => {
             b.setPath("NPN_AccessInformation.choice-Extensions");

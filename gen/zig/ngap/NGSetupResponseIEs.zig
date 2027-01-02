@@ -37,10 +37,18 @@ pub const NGSetupResponseIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const NGSetupResponseIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NGSetupResponseIEs) runtime.Error!void {
     b.setPath("NGSetupResponseIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGSetupResponseIEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ServedGUAMIList(child, payload);
+            try internal.encode_ServedGUAMIList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGSetupResponseIEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RelativeAMFCapacity(child, payload);
+            try internal.encode_RelativeAMFCapacity(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGSetupResponseIEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PLMNSupportList(child, payload);
+            try internal.encode_PLMNSupportList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGSetupResponseIEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UERetentionInformation(child, payload);
+            try internal.encode_UERetentionInformation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGSetupResponseIEs) runtime.Err
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_IAB_Supported(child, payload);
+            try internal.encode_IAB_Supported(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -139,7 +147,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEs {
     var v: NGSetupResponseIEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_AMFName => {
             b.setPath("NGSetupResponseIEs.value.AMFName");
@@ -147,10 +155,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMFName = undefined;
-            val_tmp = try internal.decode_AMFName(child);
             const ptr = try b.create(root.AMFName);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_AMFName(child);
             v.value = .{ .amf_name = ptr };
         },
         root.ProtocolIEID_id_ServedGUAMIList => {
@@ -159,11 +165,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ServedGUAMIList = undefined;
-            val_tmp = try internal.decode_ServedGUAMIList(child);
-            const ptr = try b.create(root.ServedGUAMIList);
-            ptr.* = val_tmp;
-            v.value = .{ .served_guami_list = ptr };
+            v.value = .{ .served_guami_list = try internal.decode_ServedGUAMIList(child) };
         },
         root.ProtocolIEID_id_RelativeAMFCapacity => {
             b.setPath("NGSetupResponseIEs.value.RelativeAMFCapacity");
@@ -171,11 +173,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RelativeAMFCapacity = undefined;
-            val_tmp = try internal.decode_RelativeAMFCapacity(child);
-            const ptr = try b.create(root.RelativeAMFCapacity);
-            ptr.* = val_tmp;
-            v.value = .{ .relative_amf_capacity = ptr };
+            v.value = .{ .relative_amf_capacity = try internal.decode_RelativeAMFCapacity(child) };
         },
         root.ProtocolIEID_id_PLMNSupportList => {
             b.setPath("NGSetupResponseIEs.value.PLMNSupportList");
@@ -183,11 +181,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PLMNSupportList = undefined;
-            val_tmp = try internal.decode_PLMNSupportList(child);
-            const ptr = try b.create(root.PLMNSupportList);
-            ptr.* = val_tmp;
-            v.value = .{ .plmn_support_list = ptr };
+            v.value = .{ .plmn_support_list = try internal.decode_PLMNSupportList(child) };
         },
         root.ProtocolIEID_id_CriticalityDiagnostics => {
             b.setPath("NGSetupResponseIEs.value.CriticalityDiagnostics");
@@ -195,10 +189,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(child);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(child);
             v.value = .{ .criticality_diagnostics = ptr };
         },
         root.ProtocolIEID_id_UERetentionInformation => {
@@ -207,11 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UERetentionInformation = undefined;
-            val_tmp = try internal.decode_UERetentionInformation(child);
-            const ptr = try b.create(root.UERetentionInformation);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_retention_information = ptr };
+            v.value = .{ .ue_retention_information = try internal.decode_UERetentionInformation(child) };
         },
         root.ProtocolIEID_id_IAB_Supported => {
             b.setPath("NGSetupResponseIEs.value.IAB_Supported");
@@ -219,11 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.IAB_Supported = undefined;
-            val_tmp = try internal.decode_IAB_Supported(child);
-            const ptr = try b.create(root.IAB_Supported);
-            ptr.* = val_tmp;
-            v.value = .{ .iab_supported = ptr };
+            v.value = .{ .iab_supported = try internal.decode_IAB_Supported(child) };
         },
         root.ProtocolIEID_id_Extended_AMFName => {
             b.setPath("NGSetupResponseIEs.value.Extended_AMFName");
@@ -231,10 +215,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Extended_AMFName = undefined;
-            val_tmp = try internal.decode_Extended_AMFName(child);
             const ptr = try b.create(root.Extended_AMFName);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Extended_AMFName(child);
             v.value = .{ .extended_amf_name = ptr };
         },
         else => {
@@ -259,7 +241,7 @@ pub fn validateImpl(v: *const NGSetupResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_ServedGUAMIList => {
             switch (v.value) {
                 .served_guami_list => |payload| {
-                    internal.validate_ServedGUAMIList(payload) catch return error.ConstraintViolation;
+                    internal.validate_ServedGUAMIList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -269,7 +251,7 @@ pub fn validateImpl(v: *const NGSetupResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_RelativeAMFCapacity => {
             switch (v.value) {
                 .relative_amf_capacity => |payload| {
-                    internal.validate_RelativeAMFCapacity(payload) catch return error.ConstraintViolation;
+                    internal.validate_RelativeAMFCapacity(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -279,7 +261,7 @@ pub fn validateImpl(v: *const NGSetupResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_PLMNSupportList => {
             switch (v.value) {
                 .plmn_support_list => |payload| {
-                    internal.validate_PLMNSupportList(payload) catch return error.ConstraintViolation;
+                    internal.validate_PLMNSupportList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -299,7 +281,7 @@ pub fn validateImpl(v: *const NGSetupResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_UERetentionInformation => {
             switch (v.value) {
                 .ue_retention_information => |payload| {
-                    internal.validate_UERetentionInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERetentionInformation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -309,7 +291,7 @@ pub fn validateImpl(v: *const NGSetupResponseIEs) runtime.Error!void {
         root.ProtocolIEID_id_IAB_Supported => {
             switch (v.value) {
                 .iab_supported => |payload| {
-                    internal.validate_IAB_Supported(payload) catch return error.ConstraintViolation;
+                    internal.validate_IAB_Supported(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

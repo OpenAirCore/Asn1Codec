@@ -37,10 +37,18 @@ pub const SearchSpaceExt_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,24 +63,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpaceExt_r16) runtime.Err
     if (v.control_resource_set_id_r16 != null) {
         b.setPath("SearchSpaceExt_r16.controlResourceSetId-r16");
         if (v.control_resource_set_id_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_ControlResourceSetId_r16(b, &val.*);
         }
     }
     if (v.search_space_type_r16 != null) {
         b.setPath("SearchSpaceExt_r16.searchSpaceType-r16");
         if (v.search_space_type_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_SearchSpaceExt_r16_SearchSpaceType_r16(b, &val.*);
         }
     }
     if (v.search_space_group_id_list_r16 != null) {
         b.setPath("SearchSpaceExt_r16.searchSpaceGroupIdList-r16");
         if (v.search_space_group_id_list_r16) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, i64, val.*, 1, 2, false, struct {
                 fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                    try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 1);
+                    try enc.encodeConstrainedInt(item_val.*, 0, 1);
                 }
             }.item);
         }
@@ -80,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpaceExt_r16) runtime.Err
     if (v.freq_monitor_locations_r16 != null) {
         b.setPath("SearchSpaceExt_r16.freqMonitorLocations-r16");
         if (v.freq_monitor_locations_r16) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 5, 5, 5);
         }
     }
@@ -109,9 +113,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpaceExt_r16 {
     }
     if (_p_2) {
         b.setPath("SearchSpaceExt_r16.searchSpaceGroupIdList-r16");
-        v.search_space_group_id_list_r16 =  try runtime.decodeList(b, i64, 1, 2, false, struct {
+        v.search_space_group_id_list_r16 = try runtime.decodeList(b, i64, 1, 2, false, struct {
             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                return try dec.decodeConstrainedInt(0, 1);
+                return dec.decodeConstrainedInt(0, 1);
             }
         }.item);
     } else {
@@ -129,5 +133,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpaceExt_r16 {
 
 pub fn validateImpl(v: *const SearchSpaceExt_r16) runtime.Error!void {
     _ = v;
-    return;
 }

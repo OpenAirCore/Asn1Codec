@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // DRB_Activity is an ENUMERATED type
 pub const DRB_Activity = enum(i64) {
@@ -34,12 +32,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Activity {
         const _raw = std.math.add(i64, 2, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 1);
-    return switch (_raw) {
-        0 => .active,
-        1 => .not_active,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 1));
 }
 
 pub fn validateImpl(v: *const DRB_Activity) runtime.Error!void { _ = v; }

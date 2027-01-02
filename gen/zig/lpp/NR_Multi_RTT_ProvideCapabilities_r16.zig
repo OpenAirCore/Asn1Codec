@@ -5,36 +5,35 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NR_Multi_RTT_ProvideCapabilities_r16_AdditionalPathsReport_r16 = enum(i64) { supported = 0, };
-pub const NR_Multi_RTT_ProvideCapabilities_r16_PeriodicalReporting_r16 = enum(i64) { supported = 0, };
-pub const NR_Multi_RTT_ProvideCapabilities_r16_Ten_ms_unit_ResponseTime_r17 = enum(i64) { supported = 0, };
-pub const NR_Multi_RTT_ProvideCapabilities_r16_AdditionalPathsExtSupport_r17 = enum(i64) { n4 = 0, n6 = 1, n8 = 2, };
-pub const NR_Multi_RTT_ProvideCapabilities_r16_MultiMeasInSameMeasReport_r17 = enum(i64) { supported = 0, };
-pub const NR_Multi_RTT_ProvideCapabilities_r16_Mg_ActivationRequest_r17 = enum(i64) { supported = 0, };
-pub const NR_Multi_RTT_ProvideCapabilities_r16_PosMeasGapSupport_r17 = enum(i64) { supported = 0, };
-pub const NR_Multi_RTT_ProvideCapabilities_r16_Nr_MultiRTT_OnDemandPRS_ForBWA_Support_r18 = enum(i64) { supported = 0, };
-
 // NR_Multi_RTT_ProvideCapabilities_r16 is a SEQUENCE type
 pub const NR_Multi_RTT_ProvideCapabilities_r16 = struct {
+    pub const AdditionalPathsReport_r16Enum = enum(i64) { supported = 0, };
+    pub const PeriodicalReporting_r16Enum = enum(i64) { supported = 0, };
+    pub const Ten_ms_unit_ResponseTime_r17Enum = enum(i64) { supported = 0, };
+    pub const AdditionalPathsExtSupport_r17Enum = enum(i64) { n4 = 0, n6 = 1, n8 = 2, };
+    pub const MultiMeasInSameMeasReport_r17Enum = enum(i64) { supported = 0, };
+    pub const Mg_ActivationRequest_r17Enum = enum(i64) { supported = 0, };
+    pub const PosMeasGapSupport_r17Enum = enum(i64) { supported = 0, };
+    pub const Nr_MultiRTT_OnDemandPRS_ForBWA_Support_r18Enum = enum(i64) { supported = 0, };
     nr_multi_rtt_prs_capability_r16: root.NR_DL_PRS_ResourcesCapability_r16 = .{},
     nr_multi_rtt_measurement_capability_r16: root.NR_Multi_RTT_MeasurementCapability_r16 = .{},
     nr_dl_prs_qcl_processing_capability_r16: root.NR_DL_PRS_QCL_ProcessingCapability_r16 = .{},
     nr_dl_prs_processing_capability_r16: root.NR_DL_PRS_ProcessingCapability_r16 = .{},
     nr_ul_srs_capability_r16: root.NR_UL_SRS_Capability_r16 = .{},
-    additional_paths_report_r16: ?NR_Multi_RTT_ProvideCapabilities_r16_AdditionalPathsReport_r16 = null,
-    periodical_reporting_r16: ?NR_Multi_RTT_ProvideCapabilities_r16_PeriodicalReporting_r16 = null,
-    ten_ms_unit_response_time_r17: ?NR_Multi_RTT_ProvideCapabilities_r16_Ten_ms_unit_ResponseTime_r17 = null,
+    additional_paths_report_r16: ?NR_Multi_RTT_ProvideCapabilities_r16.AdditionalPathsReport_r16Enum = null,
+    periodical_reporting_r16: ?NR_Multi_RTT_ProvideCapabilities_r16.PeriodicalReporting_r16Enum = null,
+    ten_ms_unit_response_time_r17: ?NR_Multi_RTT_ProvideCapabilities_r16.Ten_ms_unit_ResponseTime_r17Enum = null,
     nr_dl_prs_expected_ao_d_or_ao_a_sup_r17: ?runtime.BitString = null,
     nr_multi_rtt_on_demand_dl_prs_support_r17: ?root.NR_On_Demand_DL_PRS_Support_r17 = null,
     nr_ue_rx_tx_teg_id_reporting_support_r17: ?runtime.BitString = null,
     nr_los_nlos_indicator_support_r17: ?root.NR_Multi_RTT_ProvideCapabilities_r16_Nr_los_nlos_IndicatorSupport_r17 = null,
-    additional_paths_ext_support_r17: ?NR_Multi_RTT_ProvideCapabilities_r16_AdditionalPathsExtSupport_r17 = null,
+    additional_paths_ext_support_r17: ?NR_Multi_RTT_ProvideCapabilities_r16.AdditionalPathsExtSupport_r17Enum = null,
     scheduled_location_request_supported_r17: ?root.ScheduledLocationTimeSupport_r17 = null,
     nr_dl_prs_assistance_data_validity_r17: ?root.NR_Multi_RTT_ProvideCapabilities_r16_Nr_dl_prs_AssistanceDataValidity_r17 = null,
-    multi_meas_in_same_meas_report_r17: ?NR_Multi_RTT_ProvideCapabilities_r16_MultiMeasInSameMeasReport_r17 = null,
-    mg_activation_request_r17: ?NR_Multi_RTT_ProvideCapabilities_r16_Mg_ActivationRequest_r17 = null,
-    pos_meas_gap_support_r17: ?NR_Multi_RTT_ProvideCapabilities_r16_PosMeasGapSupport_r17 = null,
-    nr_multi_rtt_on_demand_prs_for_bwa_support_r18: ?NR_Multi_RTT_ProvideCapabilities_r16_Nr_MultiRTT_OnDemandPRS_ForBWA_Support_r18 = null,
+    multi_meas_in_same_meas_report_r17: ?NR_Multi_RTT_ProvideCapabilities_r16.MultiMeasInSameMeasReport_r17Enum = null,
+    mg_activation_request_r17: ?NR_Multi_RTT_ProvideCapabilities_r16.Mg_ActivationRequest_r17Enum = null,
+    pos_meas_gap_support_r17: ?NR_Multi_RTT_ProvideCapabilities_r16.PosMeasGapSupport_r17Enum = null,
+    nr_multi_rtt_on_demand_prs_for_bwa_support_r18: ?NR_Multi_RTT_ProvideCapabilities_r16.Nr_MultiRTT_OnDemandPRS_ForBWA_Support_r18Enum = null,
     periodic_reporting_interval_ms_support_r18: ?root.PeriodicReportingIntervalMsSupport_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
@@ -65,10 +64,18 @@ pub const NR_Multi_RTT_ProvideCapabilities_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -106,7 +113,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_ProvideCapabilitie
     if (v.additional_paths_report_r16 != null) {
         b.setPath("NR_Multi_RTT_ProvideCapabilities_r16.additionalPathsReport-r16");
         if (v.additional_paths_report_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_702: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_702, 1);
         }
@@ -114,7 +120,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_ProvideCapabilitie
     if (v.periodical_reporting_r16 != null) {
         b.setPath("NR_Multi_RTT_ProvideCapabilities_r16.periodicalReporting-r16");
         if (v.periodical_reporting_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_703: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_703, 1);
         }
@@ -123,7 +128,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_ProvideCapabilitie
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -131,8 +138,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_ProvideCapabilitie
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -154,7 +159,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_ProvideCapabilitie
             if (v.ten_ms_unit_response_time_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_ProvideCapabilities_r16.ten-ms-unit-ResponseTime-r17");
                 if (v.ten_ms_unit_response_time_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_704: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_704, 1);
                 }
@@ -162,35 +166,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_ProvideCapabilitie
             if (v.nr_dl_prs_expected_ao_d_or_ao_a_sup_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_ProvideCapabilities_r16.nr-DL-PRS-ExpectedAoD-or-AoA-Sup-r17");
                 if (v.nr_dl_prs_expected_ao_d_or_ao_a_sup_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_0.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 8);
                 }
             }
             if (v.nr_multi_rtt_on_demand_dl_prs_support_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_ProvideCapabilities_r16.nr-Multi-RTT-On-Demand-DL-PRS-Support-r17");
                 if (v.nr_multi_rtt_on_demand_dl_prs_support_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_On_Demand_DL_PRS_Support_r17(group_payload_0, &val.*);
                 }
             }
             if (v.nr_ue_rx_tx_teg_id_reporting_support_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_ProvideCapabilities_r16.nr-UE-RxTx-TEG-ID-ReportingSupport-r17");
                 if (v.nr_ue_rx_tx_teg_id_reporting_support_r17) |*val| {
-                    runtime.ignore(val);
                     try group_payload_0.encodeBitString((val.*).data, @intCast((val.*).bit_len), 1, 8);
                 }
             }
             if (v.nr_los_nlos_indicator_support_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_ProvideCapabilities_r16.nr-los-nlos-IndicatorSupport-r17");
                 if (v.nr_los_nlos_indicator_support_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_Multi_RTT_ProvideCapabilities_r16_Nr_los_nlos_IndicatorSupport_r17(group_payload_0, &val.*);
                 }
             }
             if (v.additional_paths_ext_support_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_ProvideCapabilities_r16.additionalPathsExtSupport-r17");
                 if (v.additional_paths_ext_support_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_705: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_705, 3);
                 }
@@ -198,21 +197,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_ProvideCapabilitie
             if (v.scheduled_location_request_supported_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_ProvideCapabilities_r16.scheduledLocationRequestSupported-r17");
                 if (v.scheduled_location_request_supported_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_ScheduledLocationTimeSupport_r17(group_payload_0, &val.*);
                 }
             }
             if (v.nr_dl_prs_assistance_data_validity_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_ProvideCapabilities_r16.nr-dl-prs-AssistanceDataValidity-r17");
                 if (v.nr_dl_prs_assistance_data_validity_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_Multi_RTT_ProvideCapabilities_r16_Nr_dl_prs_AssistanceDataValidity_r17(group_payload_0, &val.*);
                 }
             }
             if (v.multi_meas_in_same_meas_report_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_ProvideCapabilities_r16.multiMeasInSameMeasReport-r17");
                 if (v.multi_meas_in_same_meas_report_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_706: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_706, 1);
                 }
@@ -220,7 +216,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_ProvideCapabilitie
             if (v.mg_activation_request_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_ProvideCapabilities_r16.mg-ActivationRequest-r17");
                 if (v.mg_activation_request_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_707: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_707, 1);
                 }
@@ -242,7 +237,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_ProvideCapabilitie
             if (v.pos_meas_gap_support_r17 != null) {
                 group_payload_1.setPath("NR_Multi_RTT_ProvideCapabilities_r16.posMeasGapSupport-r17");
                 if (v.pos_meas_gap_support_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_708: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_708, 1);
                 }
@@ -265,7 +259,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_ProvideCapabilitie
             if (v.nr_multi_rtt_on_demand_prs_for_bwa_support_r18 != null) {
                 group_payload_2.setPath("NR_Multi_RTT_ProvideCapabilities_r16.nr-MultiRTT-OnDemandPRS-ForBWA-Support-r18");
                 if (v.nr_multi_rtt_on_demand_prs_for_bwa_support_r18) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_709: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_709, 1);
                 }
@@ -273,7 +266,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_ProvideCapabilitie
             if (v.periodic_reporting_interval_ms_support_r18 != null) {
                 group_payload_2.setPath("NR_Multi_RTT_ProvideCapabilities_r16.periodicReportingIntervalMsSupport-r18");
                 if (v.periodic_reporting_interval_ms_support_r18) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_PeriodicReportingIntervalMsSupport_r18(group_payload_2, &val.*);
                 }
             }
@@ -348,7 +340,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_ProvideCapabil
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -468,5 +460,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_ProvideCapabil
 
 pub fn validateImpl(v: *const NR_Multi_RTT_ProvideCapabilities_r16) runtime.Error!void {
     _ = v;
-    return;
 }

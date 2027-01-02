@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // TRPType is an ENUMERATED type
 pub const TRPType = enum(i64) {
@@ -39,15 +37,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPType {
         const _raw = std.math.add(i64, 5, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 4);
-    return switch (_raw) {
-        0 => .prs_only_tp,
-        1 => .srs_only_rp,
-        2 => .tp,
-        3 => .rp,
-        4 => .trp,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 4));
 }
 
 pub fn validateImpl(v: *const TRPType) runtime.Error!void { _ = v; }

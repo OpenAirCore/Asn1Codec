@@ -48,10 +48,18 @@ pub const OTDOA_SignalMeasurementInformation_NB_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -73,25 +81,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_SignalMeasurementInformat
     b.setPath("OTDOA_SignalMeasurementInformation_NB_r14.systemFrameNumber-r14");
     try b.encodeBitString((v.system_frame_number_r14).data, 10, 10, 10);
     b.setPath("OTDOA_SignalMeasurementInformation_NB_r14.physCellIdRef-r14");
-    try b.encodeConstrainedInt(@as(i64, v.phys_cell_id_ref_r14), 0, 503);
+    try b.encodeConstrainedInt(v.phys_cell_id_ref_r14, 0, 503);
     if (v.cell_global_id_ref_r14 != null) {
         b.setPath("OTDOA_SignalMeasurementInformation_NB_r14.cellGlobalIdRef-r14");
         if (v.cell_global_id_ref_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_ECGI(b, &val.*);
         }
     }
     if (v.earfcn_ref_r14 != null) {
         b.setPath("OTDOA_SignalMeasurementInformation_NB_r14.earfcnRef-r14");
         if (v.earfcn_ref_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_ARFCN_ValueEUTRA_r14(b, &val.*);
         }
     }
     if (v.reference_quality_r14 != null) {
         b.setPath("OTDOA_SignalMeasurementInformation_NB_r14.referenceQuality-r14");
         if (v.reference_quality_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_OTDOA_MeasQuality(b, &val.*);
         }
     }
@@ -100,42 +105,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_SignalMeasurementInformat
     if (v.tp_id_ref_r14 != null) {
         b.setPath("OTDOA_SignalMeasurementInformation_NB_r14.tpIdRef-r14");
         if (v.tp_id_ref_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 4095);
+            try b.encodeConstrainedInt(val.*, 0, 4095);
         }
     }
     if (v.prs_id_ref_r14 != null) {
         b.setPath("OTDOA_SignalMeasurementInformation_NB_r14.prsIdRef-r14");
         if (v.prs_id_ref_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 4095);
+            try b.encodeConstrainedInt(val.*, 0, 4095);
         }
     }
     if (v.additional_paths_ref_r14 != null) {
         b.setPath("OTDOA_SignalMeasurementInformation_NB_r14.additionalPathsRef-r14");
         if (v.additional_paths_ref_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_AdditionalPathList_r14(b, &val.*);
         }
     }
     if (v.nprs_id_ref_r14 != null) {
         b.setPath("OTDOA_SignalMeasurementInformation_NB_r14.nprsIdRef-r14");
         if (v.nprs_id_ref_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 4095);
+            try b.encodeConstrainedInt(val.*, 0, 4095);
         }
     }
     if (v.carrier_freq_offset_nb_ref_r14 != null) {
         b.setPath("OTDOA_SignalMeasurementInformation_NB_r14.carrierFreqOffsetNB-Ref-r14");
         if (v.carrier_freq_offset_nb_ref_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_CarrierFreqOffsetNB_r14(b, &val.*);
         }
     }
     if (v.hyper_sfn_r14 != null) {
         b.setPath("OTDOA_SignalMeasurementInformation_NB_r14.hyperSFN-r14");
         if (v.hyper_sfn_r14) |*val| {
-            runtime.ignore(val);
             try b.encodeBitString((val.*).data, 10, 10, 10);
         }
     }
@@ -147,12 +146,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_SignalMeasurementInformat
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -250,7 +244,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_SignalMeasurementInfo
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -260,7 +254,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_SignalMeasurementInfo
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -272,5 +265,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_SignalMeasurementInfo
 
 pub fn validateImpl(v: *const OTDOA_SignalMeasurementInformation_NB_r14) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const Other_Parameters_v1530_AssistInfoBitForLC_r15 = enum(i64) { supported = 0, };
-pub const Other_Parameters_v1530_TimeReferenceProvision_r15 = enum(i64) { supported = 0, };
-pub const Other_Parameters_v1530_FlightPathPlan_r15 = enum(i64) { supported = 0, };
 
 // Other_Parameters_v1530 is a SEQUENCE type
 pub const Other_Parameters_v1530 = struct {
-    assist_info_bit_for_lc_r15: ?Other_Parameters_v1530_AssistInfoBitForLC_r15 = null,
-    time_reference_provision_r15: ?Other_Parameters_v1530_TimeReferenceProvision_r15 = null,
-    flight_path_plan_r15: ?Other_Parameters_v1530_FlightPathPlan_r15 = null,
+    pub const AssistInfoBitForLC_r15Enum = enum(i64) { supported = 0, };
+    pub const TimeReferenceProvision_r15Enum = enum(i64) { supported = 0, };
+    pub const FlightPathPlan_r15Enum = enum(i64) { supported = 0, };
+    assist_info_bit_for_lc_r15: ?Other_Parameters_v1530.AssistInfoBitForLC_r15Enum = null,
+    time_reference_provision_r15: ?Other_Parameters_v1530.TimeReferenceProvision_r15Enum = null,
+    flight_path_plan_r15: ?Other_Parameters_v1530.FlightPathPlan_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const Other_Parameters_v1530 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,7 +63,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Other_Parameters_v1530) runtime
     if (v.assist_info_bit_for_lc_r15 != null) {
         b.setPath("Other_Parameters_v1530.assistInfoBitForLC-r15");
         if (v.assist_info_bit_for_lc_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1092: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1092, 1);
         }
@@ -65,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Other_Parameters_v1530) runtime
     if (v.time_reference_provision_r15 != null) {
         b.setPath("Other_Parameters_v1530.timeReferenceProvision-r15");
         if (v.time_reference_provision_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1093: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1093, 1);
         }
@@ -73,7 +77,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Other_Parameters_v1530) runtime
     if (v.flight_path_plan_r15 != null) {
         b.setPath("Other_Parameters_v1530.flightPathPlan-r15");
         if (v.flight_path_plan_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1094: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1094, 1);
         }
@@ -112,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Other_Parameters_v1530 {
 
 pub fn validateImpl(v: *const Other_Parameters_v1530) runtime.Error!void {
     _ = v;
-    return;
 }

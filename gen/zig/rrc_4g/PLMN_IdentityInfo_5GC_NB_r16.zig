@@ -5,16 +5,15 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PLMN_IdentityInfo_5GC_NB_r16_CellReservedForOperatorUse_r16 = enum(i64) { reserved = 0, not_reserved = 1, };
-pub const PLMN_IdentityInfo_5GC_NB_r16_Ng_U_DataTransfer_r16 = enum(i64) { true = 0, };
-pub const PLMN_IdentityInfo_5GC_NB_r16_Up_CIoT_5GS_Optimisation_r16 = enum(i64) { true = 0, };
-
 // PLMN_IdentityInfo_5GC_NB_r16 is a SEQUENCE type
 pub const PLMN_IdentityInfo_5GC_NB_r16 = struct {
+    pub const CellReservedForOperatorUse_r16Enum = enum(i64) { reserved = 0, not_reserved = 1, };
+    pub const Ng_U_DataTransfer_r16Enum = enum(i64) { true = 0, };
+    pub const Up_CIoT_5GS_Optimisation_r16Enum = enum(i64) { true = 0, };
     plmn_identity_5_gc_r16: root.PLMN_IdentityInfo_5GC_NB_r16_Plmn_Identity_5GC_r16 = .{ .none = {} },
-    cell_reserved_for_operator_use_r16: PLMN_IdentityInfo_5GC_NB_r16_CellReservedForOperatorUse_r16 = @as(PLMN_IdentityInfo_5GC_NB_r16_CellReservedForOperatorUse_r16, .reserved),
-    ng_u_data_transfer_r16: ?PLMN_IdentityInfo_5GC_NB_r16_Ng_U_DataTransfer_r16 = null,
-    up_c_io_t_5_gs_optimisation_r16: ?PLMN_IdentityInfo_5GC_NB_r16_Up_CIoT_5GS_Optimisation_r16 = null,
+    cell_reserved_for_operator_use_r16: PLMN_IdentityInfo_5GC_NB_r16.CellReservedForOperatorUse_r16Enum = .reserved,
+    ng_u_data_transfer_r16: ?PLMN_IdentityInfo_5GC_NB_r16.Ng_U_DataTransfer_r16Enum = null,
+    up_c_io_t_5_gs_optimisation_r16: ?PLMN_IdentityInfo_5GC_NB_r16.Up_CIoT_5GS_Optimisation_r16Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +40,18 @@ pub const PLMN_IdentityInfo_5GC_NB_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PLMN_IdentityInfo_5GC_NB_r16) r
     if (v.ng_u_data_transfer_r16 != null) {
         b.setPath("PLMN_IdentityInfo_5GC_NB_r16.ng-U-DataTransfer-r16");
         if (v.ng_u_data_transfer_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1361: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1361, 1);
         }
@@ -70,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PLMN_IdentityInfo_5GC_NB_r16) r
     if (v.up_c_io_t_5_gs_optimisation_r16 != null) {
         b.setPath("PLMN_IdentityInfo_5GC_NB_r16.up-CIoT-5GS-Optimisation-r16");
         if (v.up_c_io_t_5_gs_optimisation_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_1362: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1362, 1);
         }
@@ -106,5 +111,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMN_IdentityInfo_5GC_NB_r1
 
 pub fn validateImpl(v: *const PLMN_IdentityInfo_5GC_NB_r16) runtime.Error!void {
     _ = v;
-    return;
 }

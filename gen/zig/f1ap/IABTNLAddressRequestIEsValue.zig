@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // IABTNLAddressRequestIEsValue is a CHOICE type for IABTNLAddressRequestIEs values
 pub const IABTNLAddressRequestIEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
+    transaction_id: root.TransactionID,
     ia_bv4_addresses_requested: *root.IABv4AddressesRequested,
     iabi_pv6_request_type: *root.IABIPv6RequestType,
-    iab_tnl_addresses_to_remove_list: *root.IAB_TNL_Addresses_To_Remove_List,
+    iab_tnl_addresses_to_remove_list: root.IAB_TNL_Addresses_To_Remove_List,
     iab_tnl_addresses_exception: *root.IAB_TNL_Addresses_Exception,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -39,10 +39,18 @@ pub const IABTNLAddressRequestIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTNLAddressRequestIEsValue) r
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .ia_bv4_addresses_requested => |payload| {
             try internal.encode_IABv4AddressesRequested(b, payload);
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTNLAddressRequestIEsValue) r
             try internal.encode_IABIPv6RequestType(b, payload);
         },
         .iab_tnl_addresses_to_remove_list => |payload| {
-            try internal.encode_IAB_TNL_Addresses_To_Remove_List(b, payload);
+            try internal.encode_IAB_TNL_Addresses_To_Remove_List(b, &payload);
         },
         .iab_tnl_addresses_exception => |payload| {
             try internal.encode_IAB_TNL_Addresses_Exception(b, payload);
@@ -86,43 +94,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTNLAddressRequestIEsValu
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IABv4AddressesRequested = undefined;
-            val_tmp = try internal.decode_IABv4AddressesRequested(b);
             const ptr = try b.create(root.IABv4AddressesRequested);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IABv4AddressesRequested(b);
             return .{ .ia_bv4_addresses_requested = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IABIPv6RequestType = undefined;
-            val_tmp = try internal.decode_IABIPv6RequestType(b);
             const ptr = try b.create(root.IABIPv6RequestType);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IABIPv6RequestType(b);
             return .{ .iabi_pv6_request_type = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IAB_TNL_Addresses_To_Remove_List = undefined;
-            val_tmp = try internal.decode_IAB_TNL_Addresses_To_Remove_List(b);
-            const ptr = try b.create(root.IAB_TNL_Addresses_To_Remove_List);
-            ptr.* = val_tmp;
-            return .{ .iab_tnl_addresses_to_remove_list = ptr };
+            return .{ .iab_tnl_addresses_to_remove_list = try internal.decode_IAB_TNL_Addresses_To_Remove_List(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IAB_TNL_Addresses_Exception = undefined;
-            val_tmp = try internal.decode_IAB_TNL_Addresses_Exception(b);
             const ptr = try b.create(root.IAB_TNL_Addresses_Exception);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_IAB_TNL_Addresses_Exception(b);
             return .{ .iab_tnl_addresses_exception = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

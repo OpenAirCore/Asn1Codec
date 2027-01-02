@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const CarrierFreqNBIOT_r16_CarrierFreqOffset_r16 = enum(i64) { v_10 = 0, v_9 = 1, v_8dot5 = 2, v_8 = 3, v_7 = 4, v_6 = 5, v_5 = 6, v_4dot5 = 7, v_4 = 8, v_3 = 9, v_2 = 10, v_1 = 11, v_0dot5 = 12, v0 = 13, v1 = 14, v2 = 15, v3 = 16, v3dot5 = 17, v4 = 18, v5 = 19, v6 = 20, v7 = 21, v7dot5 = 22, v8 = 23, v9 = 24, };
-
 // CarrierFreqNBIOT_r16 is a SEQUENCE type
 pub const CarrierFreqNBIOT_r16 = struct {
+    pub const CarrierFreqOffset_r16Enum = enum(i64) { v_10 = 0, v_9 = 1, v_8dot5 = 2, v_8 = 3, v_7 = 4, v_6 = 5, v_5 = 6, v_4dot5 = 7, v_4 = 8, v_3 = 9, v_2 = 10, v_1 = 11, v_0dot5 = 12, v0 = 13, v1 = 14, v2 = 15, v3 = 16, v3dot5 = 17, v4 = 18, v5 = 19, v6 = 20, v7 = 21, v7dot5 = 22, v8 = 23, v9 = 24, };
     carrier_freq_r16: root.ARFCN_ValueEUTRA_r9 = 0,
-    carrier_freq_offset_r16: CarrierFreqNBIOT_r16_CarrierFreqOffset_r16 = @as(CarrierFreqNBIOT_r16_CarrierFreqOffset_r16, .v_10),
+    carrier_freq_offset_r16: CarrierFreqNBIOT_r16.CarrierFreqOffset_r16Enum = .v_10,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -37,10 +36,18 @@ pub const CarrierFreqNBIOT_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,5 +77,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqNBIOT_r16 {
 
 pub fn validateImpl(v: *const CarrierFreqNBIOT_r16) runtime.Error!void {
     _ = v;
-    return;
 }

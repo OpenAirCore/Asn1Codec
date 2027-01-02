@@ -8,10 +8,10 @@ const internal = @import("_internal.zig");
 // TargeteNB_ToSourceeNB_TransparentContainer_ExtIEsValue is a CHOICE type for TargeteNB_ToSourceeNB_TransparentContainer_ExtIEs values
 pub const TargeteNB_ToSourceeNB_TransparentContainer_ExtIEsValue = union(enum) {
     none: void,
-    daps_response_info_list: *root.DAPSResponseInfoList,
-    racs_indication: *root.RACSIndication,
-    e_rab_security_result_list: *root.E_RABSecurityResultList,
-    direct_forwarding_path_availability: *root.Direct_Forwarding_Path_Availability,
+    daps_response_info_list: root.DAPSResponseInfoList,
+    racs_indication: root.RACSIndication,
+    e_rab_security_result_list: root.E_RABSecurityResultList,
+    direct_forwarding_path_availability: root.Direct_Forwarding_Path_Availability,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +38,18 @@ pub const TargeteNB_ToSourceeNB_TransparentContainer_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,16 +68,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargeteNB_ToSourceeNB_Transpare
     switch (v.*) {
         .none => {},
         .daps_response_info_list => |payload| {
-            try internal.encode_DAPSResponseInfoList(b, payload);
+            try internal.encode_DAPSResponseInfoList(b, &payload);
         },
         .racs_indication => |payload| {
-            try internal.encode_RACSIndication(b, payload);
+            try internal.encode_RACSIndication(b, &payload);
         },
         .e_rab_security_result_list => |payload| {
-            try internal.encode_E_RABSecurityResultList(b, payload);
+            try internal.encode_E_RABSecurityResultList(b, &payload);
         },
         .direct_forwarding_path_availability => |payload| {
-            try internal.encode_Direct_Forwarding_Path_Availability(b, payload);
+            try internal.encode_Direct_Forwarding_Path_Availability(b, &payload);
         },
     }
 }
@@ -81,36 +89,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargeteNB_ToSourceeNB_Trans
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DAPSResponseInfoList = undefined;
-            val_tmp = try internal.decode_DAPSResponseInfoList(b);
-            const ptr = try b.create(root.DAPSResponseInfoList);
-            ptr.* = val_tmp;
-            return .{ .daps_response_info_list = ptr };
+            return .{ .daps_response_info_list = try internal.decode_DAPSResponseInfoList(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RACSIndication = undefined;
-            val_tmp = try internal.decode_RACSIndication(b);
-            const ptr = try b.create(root.RACSIndication);
-            ptr.* = val_tmp;
-            return .{ .racs_indication = ptr };
+            return .{ .racs_indication = try internal.decode_RACSIndication(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_RABSecurityResultList = undefined;
-            val_tmp = try internal.decode_E_RABSecurityResultList(b);
-            const ptr = try b.create(root.E_RABSecurityResultList);
-            ptr.* = val_tmp;
-            return .{ .e_rab_security_result_list = ptr };
+            return .{ .e_rab_security_result_list = try internal.decode_E_RABSecurityResultList(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Direct_Forwarding_Path_Availability = undefined;
-            val_tmp = try internal.decode_Direct_Forwarding_Path_Availability(b);
-            const ptr = try b.create(root.Direct_Forwarding_Path_Availability);
-            ptr.* = val_tmp;
-            return .{ .direct_forwarding_path_availability = ptr };
+            return .{ .direct_forwarding_path_availability = try internal.decode_Direct_Forwarding_Path_Availability(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

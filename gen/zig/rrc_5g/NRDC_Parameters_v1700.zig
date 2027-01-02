@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NRDC_Parameters_v1700_F1c_OverNR_RRC_r17 = enum(i64) { supported = 0, };
-
 // NRDC_Parameters_v1700 is a SEQUENCE type
 pub const NRDC_Parameters_v1700 = struct {
-    f1c_over_nr_rrc_r17: ?NRDC_Parameters_v1700_F1c_OverNR_RRC_r17 = null,
+    pub const F1c_OverNR_RRC_r17Enum = enum(i64) { supported = 0, };
+    f1c_over_nr_rrc_r17: ?NRDC_Parameters_v1700.F1c_OverNR_RRC_r17Enum = null,
     meas_and_mob_parameters_nrdc_v1700: root.MeasAndMobParametersMRDC_v1700 = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +36,18 @@ pub const NRDC_Parameters_v1700 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,7 +59,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRDC_Parameters_v1700) runtime.
     if (v.f1c_over_nr_rrc_r17 != null) {
         b.setPath("NRDC_Parameters_v1700.f1c-OverNR-RRC-r17");
         if (v.f1c_over_nr_rrc_r17) |*val| {
-            runtime.ignore(val);
             const _enum_int_1249: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1249, 1);
         }
@@ -81,5 +87,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRDC_Parameters_v1700 {
 
 pub fn validateImpl(v: *const NRDC_Parameters_v1700) runtime.Error!void {
     _ = v;
-    return;
 }

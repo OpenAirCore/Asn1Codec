@@ -37,10 +37,18 @@ pub const MeasurementRequest_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const MeasurementRequest_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime.Error!void {
     b.setPath("MeasurementRequest_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Measurement_ID(child, payload);
+            try internal.encode_Measurement_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TRP_MeasurementRequestList(child, payload);
+            try internal.encode_TRP_MeasurementRequestList(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_ReportCharacteristics(child, payload);
+            try internal.encode_ReportCharacteristics(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasurementPeriodicity(child, payload);
+            try internal.encode_MeasurementPeriodicity(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TRPMeasurementQuantities(child, payload);
+            try internal.encode_TRPMeasurementQuantities(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RelativeTime1900(child, payload);
+            try internal.encode_RelativeTime1900(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasurementBeamInfoRequest(child, payload);
+            try internal.encode_MeasurementBeamInfoRequest(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +142,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SystemFrameNumber(child, payload);
+            try internal.encode_SystemFrameNumber(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_SlotNumber(child, payload);
+            try internal.encode_SlotNumber(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -152,7 +160,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasurementPeriodicityExtended(child, payload);
+            try internal.encode_MeasurementPeriodicityExtended(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -170,7 +178,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasurementCharacteristicsRequestIndicator(child, payload);
+            try internal.encode_MeasurementCharacteristicsRequestIndicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -179,7 +187,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasurementTimeOccasion(child, payload);
+            try internal.encode_MeasurementTimeOccasion(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -188,7 +196,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasurementAmount(child, payload);
+            try internal.encode_MeasurementAmount(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -197,7 +205,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementRequest_IEs) runtime
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TimeWindowInformation_Measurement_List(child, payload);
+            try internal.encode_TimeWindowInformation_Measurement_List(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -211,7 +219,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
     var v: MeasurementRequest_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_LMF_Measurement_ID => {
             b.setPath("MeasurementRequest_IEs.value.Measurement_ID");
@@ -219,11 +227,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Measurement_ID = undefined;
-            val_tmp = try internal.decode_Measurement_ID(child);
-            const ptr = try b.create(root.Measurement_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .measurement_id = ptr };
+            v.value = .{ .measurement_id = try internal.decode_Measurement_ID(child) };
         },
         root.ProtocolIEID_id_TRP_MeasurementRequestList => {
             b.setPath("MeasurementRequest_IEs.value.TRP_MeasurementRequestList");
@@ -231,11 +235,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TRP_MeasurementRequestList = undefined;
-            val_tmp = try internal.decode_TRP_MeasurementRequestList(child);
-            const ptr = try b.create(root.TRP_MeasurementRequestList);
-            ptr.* = val_tmp;
-            v.value = .{ .trp_measurement_request_list = ptr };
+            v.value = .{ .trp_measurement_request_list = try internal.decode_TRP_MeasurementRequestList(child) };
         },
         root.ProtocolIEID_id_ReportCharacteristics => {
             b.setPath("MeasurementRequest_IEs.value.ReportCharacteristics");
@@ -243,11 +243,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ReportCharacteristics = undefined;
-            val_tmp = try internal.decode_ReportCharacteristics(child);
-            const ptr = try b.create(root.ReportCharacteristics);
-            ptr.* = val_tmp;
-            v.value = .{ .report_characteristics = ptr };
+            v.value = .{ .report_characteristics = try internal.decode_ReportCharacteristics(child) };
         },
         root.ProtocolIEID_id_MeasurementPeriodicity => {
             b.setPath("MeasurementRequest_IEs.value.MeasurementPeriodicity");
@@ -255,11 +251,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MeasurementPeriodicity = undefined;
-            val_tmp = try internal.decode_MeasurementPeriodicity(child);
-            const ptr = try b.create(root.MeasurementPeriodicity);
-            ptr.* = val_tmp;
-            v.value = .{ .measurement_periodicity = ptr };
+            v.value = .{ .measurement_periodicity = try internal.decode_MeasurementPeriodicity(child) };
         },
         root.ProtocolIEID_id_TRPMeasurementQuantities => {
             b.setPath("MeasurementRequest_IEs.value.TRPMeasurementQuantities");
@@ -267,11 +259,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TRPMeasurementQuantities = undefined;
-            val_tmp = try internal.decode_TRPMeasurementQuantities(child);
-            const ptr = try b.create(root.TRPMeasurementQuantities);
-            ptr.* = val_tmp;
-            v.value = .{ .trp_measurement_quantities = ptr };
+            v.value = .{ .trp_measurement_quantities = try internal.decode_TRPMeasurementQuantities(child) };
         },
         root.ProtocolIEID_id_SFNInitialisationTime => {
             b.setPath("MeasurementRequest_IEs.value.RelativeTime1900");
@@ -279,11 +267,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RelativeTime1900 = undefined;
-            val_tmp = try internal.decode_RelativeTime1900(child);
-            const ptr = try b.create(root.RelativeTime1900);
-            ptr.* = val_tmp;
-            v.value = .{ .relative_time1900 = ptr };
+            v.value = .{ .relative_time1900 = try internal.decode_RelativeTime1900(child) };
         },
         root.ProtocolIEID_id_SRSConfiguration => {
             b.setPath("MeasurementRequest_IEs.value.SRSConfiguration");
@@ -291,10 +275,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SRSConfiguration = undefined;
-            val_tmp = try internal.decode_SRSConfiguration(child);
             const ptr = try b.create(root.SRSConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SRSConfiguration(child);
             v.value = .{ .srs_configuration = ptr };
         },
         root.ProtocolIEID_id_MeasurementBeamInfoRequest => {
@@ -303,11 +285,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MeasurementBeamInfoRequest = undefined;
-            val_tmp = try internal.decode_MeasurementBeamInfoRequest(child);
-            const ptr = try b.create(root.MeasurementBeamInfoRequest);
-            ptr.* = val_tmp;
-            v.value = .{ .measurement_beam_info_request = ptr };
+            v.value = .{ .measurement_beam_info_request = try internal.decode_MeasurementBeamInfoRequest(child) };
         },
         root.ProtocolIEID_id_SystemFrameNumber => {
             b.setPath("MeasurementRequest_IEs.value.SystemFrameNumber");
@@ -315,11 +293,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SystemFrameNumber = undefined;
-            val_tmp = try internal.decode_SystemFrameNumber(child);
-            const ptr = try b.create(root.SystemFrameNumber);
-            ptr.* = val_tmp;
-            v.value = .{ .system_frame_number = ptr };
+            v.value = .{ .system_frame_number = try internal.decode_SystemFrameNumber(child) };
         },
         root.ProtocolIEID_id_SlotNumber => {
             b.setPath("MeasurementRequest_IEs.value.SlotNumber");
@@ -327,11 +301,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SlotNumber = undefined;
-            val_tmp = try internal.decode_SlotNumber(child);
-            const ptr = try b.create(root.SlotNumber);
-            ptr.* = val_tmp;
-            v.value = .{ .slot_number = ptr };
+            v.value = .{ .slot_number = try internal.decode_SlotNumber(child) };
         },
         root.ProtocolIEID_id_MeasurementPeriodicityExtended => {
             b.setPath("MeasurementRequest_IEs.value.MeasurementPeriodicityExtended");
@@ -339,11 +309,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MeasurementPeriodicityExtended = undefined;
-            val_tmp = try internal.decode_MeasurementPeriodicityExtended(child);
-            const ptr = try b.create(root.MeasurementPeriodicityExtended);
-            ptr.* = val_tmp;
-            v.value = .{ .measurement_periodicity_extended = ptr };
+            v.value = .{ .measurement_periodicity_extended = try internal.decode_MeasurementPeriodicityExtended(child) };
         },
         root.ProtocolIEID_id_ResponseTime => {
             b.setPath("MeasurementRequest_IEs.value.ResponseTime");
@@ -351,10 +317,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.ResponseTime = undefined;
-            val_tmp = try internal.decode_ResponseTime(child);
             const ptr = try b.create(root.ResponseTime);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_ResponseTime(child);
             v.value = .{ .response_time = ptr };
         },
         root.ProtocolIEID_id_MeasurementCharacteristicsRequestIndicator => {
@@ -363,11 +327,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MeasurementCharacteristicsRequestIndicator = undefined;
-            val_tmp = try internal.decode_MeasurementCharacteristicsRequestIndicator(child);
-            const ptr = try b.create(root.MeasurementCharacteristicsRequestIndicator);
-            ptr.* = val_tmp;
-            v.value = .{ .measurement_characteristics_request_indicator = ptr };
+            v.value = .{ .measurement_characteristics_request_indicator = try internal.decode_MeasurementCharacteristicsRequestIndicator(child) };
         },
         root.ProtocolIEID_id_MeasurementTimeOccasion => {
             b.setPath("MeasurementRequest_IEs.value.MeasurementTimeOccasion");
@@ -375,11 +335,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MeasurementTimeOccasion = undefined;
-            val_tmp = try internal.decode_MeasurementTimeOccasion(child);
-            const ptr = try b.create(root.MeasurementTimeOccasion);
-            ptr.* = val_tmp;
-            v.value = .{ .measurement_time_occasion = ptr };
+            v.value = .{ .measurement_time_occasion = try internal.decode_MeasurementTimeOccasion(child) };
         },
         root.ProtocolIEID_id_MeasurementAmount => {
             b.setPath("MeasurementRequest_IEs.value.MeasurementAmount");
@@ -387,11 +343,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MeasurementAmount = undefined;
-            val_tmp = try internal.decode_MeasurementAmount(child);
-            const ptr = try b.create(root.MeasurementAmount);
-            ptr.* = val_tmp;
-            v.value = .{ .measurement_amount = ptr };
+            v.value = .{ .measurement_amount = try internal.decode_MeasurementAmount(child) };
         },
         root.ProtocolIEID_id_TimeWindowInformation_Measurement_List => {
             b.setPath("MeasurementRequest_IEs.value.TimeWindowInformation_Measurement_List");
@@ -399,11 +351,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementRequest_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TimeWindowInformation_Measurement_List = undefined;
-            val_tmp = try internal.decode_TimeWindowInformation_Measurement_List(child);
-            const ptr = try b.create(root.TimeWindowInformation_Measurement_List);
-            ptr.* = val_tmp;
-            v.value = .{ .time_window_information_measurement_list = ptr };
+            v.value = .{ .time_window_information_measurement_list = try internal.decode_TimeWindowInformation_Measurement_List(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -417,7 +365,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_LMF_Measurement_ID => {
             switch (v.value) {
                 .measurement_id => |payload| {
-                    internal.validate_Measurement_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_Measurement_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -427,7 +375,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_TRP_MeasurementRequestList => {
             switch (v.value) {
                 .trp_measurement_request_list => |payload| {
-                    internal.validate_TRP_MeasurementRequestList(payload) catch return error.ConstraintViolation;
+                    internal.validate_TRP_MeasurementRequestList(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -437,7 +385,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_ReportCharacteristics => {
             switch (v.value) {
                 .report_characteristics => |payload| {
-                    internal.validate_ReportCharacteristics(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportCharacteristics(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -447,7 +395,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_MeasurementPeriodicity => {
             switch (v.value) {
                 .measurement_periodicity => |payload| {
-                    internal.validate_MeasurementPeriodicity(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasurementPeriodicity(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -457,7 +405,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_TRPMeasurementQuantities => {
             switch (v.value) {
                 .trp_measurement_quantities => |payload| {
-                    internal.validate_TRPMeasurementQuantities(payload) catch return error.ConstraintViolation;
+                    internal.validate_TRPMeasurementQuantities(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -467,7 +415,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_SFNInitialisationTime => {
             switch (v.value) {
                 .relative_time1900 => |payload| {
-                    internal.validate_RelativeTime1900(payload) catch return error.ConstraintViolation;
+                    internal.validate_RelativeTime1900(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -487,7 +435,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_MeasurementBeamInfoRequest => {
             switch (v.value) {
                 .measurement_beam_info_request => |payload| {
-                    internal.validate_MeasurementBeamInfoRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasurementBeamInfoRequest(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -497,7 +445,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_SystemFrameNumber => {
             switch (v.value) {
                 .system_frame_number => |payload| {
-                    internal.validate_SystemFrameNumber(payload) catch return error.ConstraintViolation;
+                    internal.validate_SystemFrameNumber(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -507,7 +455,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_SlotNumber => {
             switch (v.value) {
                 .slot_number => |payload| {
-                    internal.validate_SlotNumber(payload) catch return error.ConstraintViolation;
+                    internal.validate_SlotNumber(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -517,7 +465,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_MeasurementPeriodicityExtended => {
             switch (v.value) {
                 .measurement_periodicity_extended => |payload| {
-                    internal.validate_MeasurementPeriodicityExtended(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasurementPeriodicityExtended(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -537,7 +485,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_MeasurementCharacteristicsRequestIndicator => {
             switch (v.value) {
                 .measurement_characteristics_request_indicator => |payload| {
-                    internal.validate_MeasurementCharacteristicsRequestIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasurementCharacteristicsRequestIndicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -547,7 +495,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_MeasurementTimeOccasion => {
             switch (v.value) {
                 .measurement_time_occasion => |payload| {
-                    internal.validate_MeasurementTimeOccasion(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasurementTimeOccasion(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -557,7 +505,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_MeasurementAmount => {
             switch (v.value) {
                 .measurement_amount => |payload| {
-                    internal.validate_MeasurementAmount(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasurementAmount(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -567,7 +515,7 @@ pub fn validateImpl(v: *const MeasurementRequest_IEs) runtime.Error!void {
         root.ProtocolIEID_id_TimeWindowInformation_Measurement_List => {
             switch (v.value) {
                 .time_window_information_measurement_list => |payload| {
-                    internal.validate_TimeWindowInformation_Measurement_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_TimeWindowInformation_Measurement_List(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

@@ -37,10 +37,18 @@ pub const InitialUEMessage_IEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const InitialUEMessage_IEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.Error!void {
     b.setPath("InitialUEMessage_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolIE_ID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RAN_UE_NGAP_ID(child, payload);
+            try internal.encode_RAN_UE_NGAP_ID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_NAS_PDU(child, payload);
+            try internal.encode_NAS_PDU(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RRCEstablishmentCause(child, payload);
+            try internal.encode_RRCEstablishmentCause(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AMFSetID(child, payload);
+            try internal.encode_AMFSetID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_UEContextRequest(child, payload);
+            try internal.encode_UEContextRequest(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AllowedNSSAI(child, payload);
+            try internal.encode_AllowedNSSAI(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PLMNIdentity(child, payload);
+            try internal.encode_PLMNIdentity(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -152,7 +160,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_IABNodeIndication(child, payload);
+            try internal.encode_IABNodeIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +169,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_CEmodeBSupport_Indicator(child, payload);
+            try internal.encode_CEmodeBSupport_Indicator(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -170,7 +178,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_LTEM_Indication(child, payload);
+            try internal.encode_LTEM_Indication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -179,7 +187,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_EDT_Session(child, payload);
+            try internal.encode_EDT_Session(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -188,7 +196,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_AuthenticatedIndication(child, payload);
+            try internal.encode_AuthenticatedIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -206,7 +214,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_RedCapIndication(child, payload);
+            try internal.encode_RedCapIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -220,7 +228,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
     var v: InitialUEMessage_IEs = .{};
     v.id = try internal.decode_ProtocolIE_ID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             b.setPath("InitialUEMessage_IEs.value.RAN_UE_NGAP_ID");
@@ -228,11 +236,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try internal.decode_RAN_UE_NGAP_ID(child);
-            const ptr = try b.create(root.RAN_UE_NGAP_ID);
-            ptr.* = val_tmp;
-            v.value = .{ .ran_ue_ngap_id = ptr };
+            v.value = .{ .ran_ue_ngap_id = try internal.decode_RAN_UE_NGAP_ID(child) };
         },
         root.ProtocolIEID_id_NAS_PDU => {
             b.setPath("InitialUEMessage_IEs.value.NAS_PDU");
@@ -240,11 +244,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NAS_PDU = undefined;
-            val_tmp = try internal.decode_NAS_PDU(child);
-            const ptr = try b.create(root.NAS_PDU);
-            ptr.* = val_tmp;
-            v.value = .{ .nas_pdu = ptr };
+            v.value = .{ .nas_pdu = try internal.decode_NAS_PDU(child) };
         },
         root.ProtocolIEID_id_UserLocationInformation => {
             b.setPath("InitialUEMessage_IEs.value.UserLocationInformation");
@@ -252,10 +252,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UserLocationInformation = undefined;
-            val_tmp = try internal.decode_UserLocationInformation(child);
             const ptr = try b.create(root.UserLocationInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UserLocationInformation(child);
             v.value = .{ .user_location_information = ptr };
         },
         root.ProtocolIEID_id_RRCEstablishmentCause => {
@@ -264,11 +262,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RRCEstablishmentCause = undefined;
-            val_tmp = try internal.decode_RRCEstablishmentCause(child);
-            const ptr = try b.create(root.RRCEstablishmentCause);
-            ptr.* = val_tmp;
-            v.value = .{ .rrc_establishment_cause = ptr };
+            v.value = .{ .rrc_establishment_cause = try internal.decode_RRCEstablishmentCause(child) };
         },
         root.ProtocolIEID_id_FiveG_S_TMSI => {
             b.setPath("InitialUEMessage_IEs.value.FiveG_S_TMSI");
@@ -276,10 +270,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.FiveG_S_TMSI = undefined;
-            val_tmp = try internal.decode_FiveG_S_TMSI(child);
             const ptr = try b.create(root.FiveG_S_TMSI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_FiveG_S_TMSI(child);
             v.value = .{ .five_g_s_tmsi = ptr };
         },
         root.ProtocolIEID_id_AMFSetID => {
@@ -288,11 +280,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AMFSetID = undefined;
-            val_tmp = try internal.decode_AMFSetID(child);
-            const ptr = try b.create(root.AMFSetID);
-            ptr.* = val_tmp;
-            v.value = .{ .amf_set_id = ptr };
+            v.value = .{ .amf_set_id = try internal.decode_AMFSetID(child) };
         },
         root.ProtocolIEID_id_UEContextRequest => {
             b.setPath("InitialUEMessage_IEs.value.UEContextRequest");
@@ -300,11 +288,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.UEContextRequest = undefined;
-            val_tmp = try internal.decode_UEContextRequest(child);
-            const ptr = try b.create(root.UEContextRequest);
-            ptr.* = val_tmp;
-            v.value = .{ .ue_context_request = ptr };
+            v.value = .{ .ue_context_request = try internal.decode_UEContextRequest(child) };
         },
         root.ProtocolIEID_id_AllowedNSSAI => {
             b.setPath("InitialUEMessage_IEs.value.AllowedNSSAI");
@@ -312,11 +296,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AllowedNSSAI = undefined;
-            val_tmp = try internal.decode_AllowedNSSAI(child);
-            const ptr = try b.create(root.AllowedNSSAI);
-            ptr.* = val_tmp;
-            v.value = .{ .allowed_nssai = ptr };
+            v.value = .{ .allowed_nssai = try internal.decode_AllowedNSSAI(child) };
         },
         root.ProtocolIEID_id_SourceToTarget_AMFInformationReroute => {
             b.setPath("InitialUEMessage_IEs.value.SourceToTarget_AMFInformationReroute");
@@ -324,10 +304,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.SourceToTarget_AMFInformationReroute = undefined;
-            val_tmp = try internal.decode_SourceToTarget_AMFInformationReroute(child);
             const ptr = try b.create(root.SourceToTarget_AMFInformationReroute);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SourceToTarget_AMFInformationReroute(child);
             v.value = .{ .source_to_target_amf_information_reroute = ptr };
         },
         root.ProtocolIEID_id_SelectedPLMNIdentity => {
@@ -336,11 +314,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PLMNIdentity = undefined;
-            val_tmp = try internal.decode_PLMNIdentity(child);
-            const ptr = try b.create(root.PLMNIdentity);
-            ptr.* = val_tmp;
-            v.value = .{ .plmn_identity = ptr };
+            v.value = .{ .plmn_identity = try internal.decode_PLMNIdentity(child) };
         },
         root.ProtocolIEID_id_IABNodeIndication => {
             b.setPath("InitialUEMessage_IEs.value.IABNodeIndication");
@@ -348,11 +322,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.IABNodeIndication = undefined;
-            val_tmp = try internal.decode_IABNodeIndication(child);
-            const ptr = try b.create(root.IABNodeIndication);
-            ptr.* = val_tmp;
-            v.value = .{ .iab_node_indication = ptr };
+            v.value = .{ .iab_node_indication = try internal.decode_IABNodeIndication(child) };
         },
         root.ProtocolIEID_id_CEmodeBSupport_Indicator => {
             b.setPath("InitialUEMessage_IEs.value.CEmodeBSupport_Indicator");
@@ -360,11 +330,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.CEmodeBSupport_Indicator = undefined;
-            val_tmp = try internal.decode_CEmodeBSupport_Indicator(child);
-            const ptr = try b.create(root.CEmodeBSupport_Indicator);
-            ptr.* = val_tmp;
-            v.value = .{ .c_emode_b_support_indicator = ptr };
+            v.value = .{ .c_emode_b_support_indicator = try internal.decode_CEmodeBSupport_Indicator(child) };
         },
         root.ProtocolIEID_id_LTEM_Indication => {
             b.setPath("InitialUEMessage_IEs.value.LTEM_Indication");
@@ -372,11 +338,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.LTEM_Indication = undefined;
-            val_tmp = try internal.decode_LTEM_Indication(child);
-            const ptr = try b.create(root.LTEM_Indication);
-            ptr.* = val_tmp;
-            v.value = .{ .ltem_indication = ptr };
+            v.value = .{ .ltem_indication = try internal.decode_LTEM_Indication(child) };
         },
         root.ProtocolIEID_id_EDT_Session => {
             b.setPath("InitialUEMessage_IEs.value.EDT_Session");
@@ -384,11 +346,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.EDT_Session = undefined;
-            val_tmp = try internal.decode_EDT_Session(child);
-            const ptr = try b.create(root.EDT_Session);
-            ptr.* = val_tmp;
-            v.value = .{ .edt_session = ptr };
+            v.value = .{ .edt_session = try internal.decode_EDT_Session(child) };
         },
         root.ProtocolIEID_id_AuthenticatedIndication => {
             b.setPath("InitialUEMessage_IEs.value.AuthenticatedIndication");
@@ -396,11 +354,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.AuthenticatedIndication = undefined;
-            val_tmp = try internal.decode_AuthenticatedIndication(child);
-            const ptr = try b.create(root.AuthenticatedIndication);
-            ptr.* = val_tmp;
-            v.value = .{ .authenticated_indication = ptr };
+            v.value = .{ .authenticated_indication = try internal.decode_AuthenticatedIndication(child) };
         },
         root.ProtocolIEID_id_NPN_AccessInformation => {
             b.setPath("InitialUEMessage_IEs.value.NPN_AccessInformation");
@@ -408,10 +362,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.NPN_AccessInformation = undefined;
-            val_tmp = try internal.decode_NPN_AccessInformation(child);
             const ptr = try b.create(root.NPN_AccessInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NPN_AccessInformation(child);
             v.value = .{ .npn_access_information = ptr };
         },
         root.ProtocolIEID_id_RedCapIndication => {
@@ -420,11 +372,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEs {
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.RedCapIndication = undefined;
-            val_tmp = try internal.decode_RedCapIndication(child);
-            const ptr = try b.create(root.RedCapIndication);
-            ptr.* = val_tmp;
-            v.value = .{ .red_cap_indication = ptr };
+            v.value = .{ .red_cap_indication = try internal.decode_RedCapIndication(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -438,7 +386,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_RAN_UE_NGAP_ID => {
             switch (v.value) {
                 .ran_ue_ngap_id => |payload| {
-                    internal.validate_RAN_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAN_UE_NGAP_ID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -448,7 +396,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_NAS_PDU => {
             switch (v.value) {
                 .nas_pdu => |payload| {
-                    internal.validate_NAS_PDU(payload) catch return error.ConstraintViolation;
+                    internal.validate_NAS_PDU(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -468,7 +416,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_RRCEstablishmentCause => {
             switch (v.value) {
                 .rrc_establishment_cause => |payload| {
-                    internal.validate_RRCEstablishmentCause(payload) catch return error.ConstraintViolation;
+                    internal.validate_RRCEstablishmentCause(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -488,7 +436,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_AMFSetID => {
             switch (v.value) {
                 .amf_set_id => |payload| {
-                    internal.validate_AMFSetID(payload) catch return error.ConstraintViolation;
+                    internal.validate_AMFSetID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -498,7 +446,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_UEContextRequest => {
             switch (v.value) {
                 .ue_context_request => |payload| {
-                    internal.validate_UEContextRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_UEContextRequest(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -508,7 +456,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_AllowedNSSAI => {
             switch (v.value) {
                 .allowed_nssai => |payload| {
-                    internal.validate_AllowedNSSAI(payload) catch return error.ConstraintViolation;
+                    internal.validate_AllowedNSSAI(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -528,7 +476,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_SelectedPLMNIdentity => {
             switch (v.value) {
                 .plmn_identity => |payload| {
-                    internal.validate_PLMNIdentity(payload) catch return error.ConstraintViolation;
+                    internal.validate_PLMNIdentity(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -538,7 +486,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_IABNodeIndication => {
             switch (v.value) {
                 .iab_node_indication => |payload| {
-                    internal.validate_IABNodeIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_IABNodeIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -548,7 +496,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_CEmodeBSupport_Indicator => {
             switch (v.value) {
                 .c_emode_b_support_indicator => |payload| {
-                    internal.validate_CEmodeBSupport_Indicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_CEmodeBSupport_Indicator(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -558,7 +506,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_LTEM_Indication => {
             switch (v.value) {
                 .ltem_indication => |payload| {
-                    internal.validate_LTEM_Indication(payload) catch return error.ConstraintViolation;
+                    internal.validate_LTEM_Indication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -568,7 +516,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_EDT_Session => {
             switch (v.value) {
                 .edt_session => |payload| {
-                    internal.validate_EDT_Session(payload) catch return error.ConstraintViolation;
+                    internal.validate_EDT_Session(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -578,7 +526,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_AuthenticatedIndication => {
             switch (v.value) {
                 .authenticated_indication => |payload| {
-                    internal.validate_AuthenticatedIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_AuthenticatedIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -598,7 +546,7 @@ pub fn validateImpl(v: *const InitialUEMessage_IEs) runtime.Error!void {
         root.ProtocolIEID_id_RedCapIndication => {
             switch (v.value) {
                 .red_cap_indication => |payload| {
-                    internal.validate_RedCapIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_RedCapIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

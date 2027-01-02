@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF_Sf_Medium = enum(i64) { db_6 = 0, db_4 = 1, db_2 = 2, db0 = 3, };
-pub const SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF_Sf_High = enum(i64) { db_6 = 0, db_4 = 1, db_2 = 2, db0 = 3, };
 
 // SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF is a SEQUENCE type
 pub const SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF = struct {
-    sf_medium: SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF_Sf_Medium = @as(SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF_Sf_Medium, .db_6),
-    sf_high: SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF_Sf_High = @as(SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF_Sf_High, .db_6),
+    pub const Sf_MediumEnum = enum(i64) { db_6 = 0, db_4 = 1, db_2 = 2, db0 = 3, };
+    pub const Sf_HighEnum = enum(i64) { db_6 = 0, db_4 = 1, db_2 = 2, db0 = 3, };
+    sf_medium: SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF.Sf_MediumEnum = .db_6,
+    sf_high: SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF.Sf_HighEnum = .db_6,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF = st
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,5 +78,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB2_CellReselectionInfoCom
 
 pub fn validateImpl(v: *const SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars_Q_HystSF) runtime.Error!void {
     _ = v;
-    return;
 }

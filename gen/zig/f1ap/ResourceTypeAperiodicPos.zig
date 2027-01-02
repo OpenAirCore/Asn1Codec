@@ -35,10 +35,18 @@ pub const ResourceTypeAperiodicPos = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,11 +56,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceTypeAperiodicPos) runti
     b.setPath("ResourceTypeAperiodicPos");
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("ResourceTypeAperiodicPos.slotOffset");
-    try b.encodeConstrainedInt(@as(i64, v.slot_offset), 0, 32);
+    try b.encodeConstrainedInt(v.slot_offset, 0, 32);
     if (v.ie_extensions != null) {
         b.setPath("ResourceTypeAperiodicPos.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.ResourceTypeAperiodicPos_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ResourceTypeAperiodicPos_ExtIEs);
         }
     }
@@ -78,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceTypeAperiodicPos {
 
 pub fn validateImpl(v: *const ResourceTypeAperiodicPos) runtime.Error!void {
     _ = v;
-    return;
 }

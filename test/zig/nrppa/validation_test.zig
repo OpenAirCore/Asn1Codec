@@ -2,8 +2,8 @@ const std = @import("std");
 const m = @import("nrppa");
 
 test "nrppa validation mismatch and duplicate" {
-    var misc: m.CauseMisc = m.CauseMiscUnspecified;
-    var cause = m.Cause{ .misc = &misc };
+    const misc: m.CauseMisc = m.CauseMiscUnspecified;
+    var cause = m.Cause{ .misc = misc };
     var ie = m.ErrorIndication_IEs{
         .id = m.ProtocolIEID_id_Cause,
         .criticality = m.CriticalityIgnore,

@@ -8,11 +8,11 @@ const internal = @import("_internal.zig");
 // CUDUCellSwitchNotificationIEsValue is a CHOICE type for CUDUCellSwitchNotificationIEs values
 pub const CUDUCellSwitchNotificationIEsValue = union(enum) {
     none: void,
-    gnb_cu_ue_f1_ap_id: *root.GNB_CU_UE_F1AP_ID,
-    gnb_du_ue_f1_ap_id: *root.GNB_DU_UE_F1AP_ID,
+    gnb_cu_ue_f1_ap_id: root.GNB_CU_UE_F1AP_ID,
+    gnb_du_ue_f1_ap_id: root.GNB_DU_UE_F1AP_ID,
     nrcgi: *root.NRCGI,
     ltm_cell_switch_information: *root.LTMCellSwitchInformation,
-    ta_information_list: *root.TAInformation_List,
+    ta_information_list: root.TAInformation_List,
     last_visited_ltm_cells: *root.LastVisitedLTMCells,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,10 +40,18 @@ pub const CUDUCellSwitchNotificationIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,10 +72,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUDUCellSwitchNotificationIEsVa
     switch (v.*) {
         .none => {},
         .gnb_cu_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_CU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(b, &payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
-            try internal.encode_GNB_DU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, &payload);
         },
         .nrcgi => |payload| {
             try internal.encode_NRCGI(b, payload);
@@ -76,7 +84,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CUDUCellSwitchNotificationIEsVa
             try internal.encode_LTMCellSwitchInformation(b, payload);
         },
         .ta_information_list => |payload| {
-            try internal.encode_TAInformation_List(b, payload);
+            try internal.encode_TAInformation_List(b, &payload);
         },
         .last_visited_ltm_cells => |payload| {
             try internal.encode_LastVisitedLTMCells(b, payload);
@@ -91,51 +99,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CUDUCellSwitchNotificationI
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_ue_f1_ap_id = ptr };
+            return .{ .gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_ue_f1_ap_id = ptr };
+            return .{ .gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRCGI = undefined;
-            val_tmp = try internal.decode_NRCGI(b);
             const ptr = try b.create(root.NRCGI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NRCGI(b);
             return .{ .nrcgi = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMCellSwitchInformation = undefined;
-            val_tmp = try internal.decode_LTMCellSwitchInformation(b);
             const ptr = try b.create(root.LTMCellSwitchInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LTMCellSwitchInformation(b);
             return .{ .ltm_cell_switch_information = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TAInformation_List = undefined;
-            val_tmp = try internal.decode_TAInformation_List(b);
-            const ptr = try b.create(root.TAInformation_List);
-            ptr.* = val_tmp;
-            return .{ .ta_information_list = ptr };
+            return .{ .ta_information_list = try internal.decode_TAInformation_List(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LastVisitedLTMCells = undefined;
-            val_tmp = try internal.decode_LastVisitedLTMCells(b);
             const ptr = try b.create(root.LastVisitedLTMCells);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LastVisitedLTMCells(b);
             return .{ .last_visited_ltm_cells = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

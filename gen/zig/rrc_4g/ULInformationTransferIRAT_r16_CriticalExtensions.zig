@@ -36,36 +36,34 @@ pub const ULInformationTransferIRAT_r16_CriticalExtensions = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn ULInformationTransferIRAT_r16_CriticalExtensionsVariantIndex(v: *const ULInformationTransferIRAT_r16_CriticalExtensions) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .c1 => 0,
-        .critical_extensions_future => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ULInformationTransferIRAT_r16_CriticalExtensions) runtime.Error!void {
     b.setPath("ULInformationTransferIRAT_r16_CriticalExtensions");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .c1 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("ULInformationTransferIRAT_r16_CriticalExtensions.c1");
             try internal.encode_ULInformationTransferIRAT_r16_CriticalExtensions_C1(b, payload);
             return;
         },
         .critical_extensions_future => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("ULInformationTransferIRAT_r16_CriticalExtensions.criticalExtensionsFuture");
             _ = payload.*;
@@ -82,8 +80,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ULInformationTransferIRAT_r
     switch (idx) {
         0 => {
             b.setPath("ULInformationTransferIRAT_r16_CriticalExtensions.c1");
-            var _val: root.ULInformationTransferIRAT_r16_CriticalExtensions_C1 = undefined;
-            _val = try internal.decode_ULInformationTransferIRAT_r16_CriticalExtensions_C1(b);
+            const _val = try internal.decode_ULInformationTransferIRAT_r16_CriticalExtensions_C1(b);
             const _ptr = try b.create(root.ULInformationTransferIRAT_r16_CriticalExtensions_C1);
             _ptr.* = _val;
             return .{ .c1 = _ptr };

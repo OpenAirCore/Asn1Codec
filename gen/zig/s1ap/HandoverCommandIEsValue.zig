@@ -8,13 +8,13 @@ const internal = @import("_internal.zig");
 // HandoverCommandIEsValue is a CHOICE type for HandoverCommandIEs values
 pub const HandoverCommandIEsValue = union(enum) {
     none: void,
-    mme_ue_s1_ap_id: *root.MME_UE_S1AP_ID,
-    enb_ue_s1_ap_id: *root.ENB_UE_S1AP_ID,
-    handover_type: *root.HandoverType,
-    nas_security_parametersfrom_e_utran: *root.NASSecurityParametersfromE_UTRAN,
-    e_rab_subjectto_data_forwarding_list: *root.E_RABSubjecttoDataForwardingList,
-    e_rab_list: *root.E_RABList,
-    target_to_source_transparent_container: *root.Target_ToSource_TransparentContainer,
+    mme_ue_s1_ap_id: root.MME_UE_S1AP_ID,
+    enb_ue_s1_ap_id: root.ENB_UE_S1AP_ID,
+    handover_type: root.HandoverType,
+    nas_security_parametersfrom_e_utran: root.NASSecurityParametersfromE_UTRAN,
+    e_rab_subjectto_data_forwarding_list: root.E_RABSubjecttoDataForwardingList,
+    e_rab_list: root.E_RABList,
+    target_to_source_transparent_container: root.Target_ToSource_TransparentContainer,
     criticality_diagnostics: *root.CriticalityDiagnostics,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -42,10 +42,18 @@ pub const HandoverCommandIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,25 +76,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverCommandIEsValue) runtim
     switch (v.*) {
         .none => {},
         .mme_ue_s1_ap_id => |payload| {
-            try internal.encode_MME_UE_S1AP_ID(b, payload);
+            try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
-            try internal.encode_ENB_UE_S1AP_ID(b, payload);
+            try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .handover_type => |payload| {
-            try internal.encode_HandoverType(b, payload);
+            try internal.encode_HandoverType(b, &payload);
         },
         .nas_security_parametersfrom_e_utran => |payload| {
-            try internal.encode_NASSecurityParametersfromE_UTRAN(b, payload);
+            try internal.encode_NASSecurityParametersfromE_UTRAN(b, &payload);
         },
         .e_rab_subjectto_data_forwarding_list => |payload| {
-            try internal.encode_E_RABSubjecttoDataForwardingList(b, payload);
+            try internal.encode_E_RABSubjecttoDataForwardingList(b, &payload);
         },
         .e_rab_list => |payload| {
-            try internal.encode_E_RABList(b, payload);
+            try internal.encode_E_RABList(b, &payload);
         },
         .target_to_source_transparent_container => |payload| {
-            try internal.encode_Target_ToSource_TransparentContainer(b, payload);
+            try internal.encode_Target_ToSource_TransparentContainer(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
@@ -101,67 +109,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverCommandIEsValue {
     const idx = try b.decodeEnumerated(8);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_MME_UE_S1AP_ID(b);
-            const ptr = try b.create(root.MME_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .mme_ue_s1_ap_id = ptr };
+            return .{ .mme_ue_s1_ap_id = try internal.decode_MME_UE_S1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(b);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .enb_ue_s1_ap_id = ptr };
+            return .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.HandoverType = undefined;
-            val_tmp = try internal.decode_HandoverType(b);
-            const ptr = try b.create(root.HandoverType);
-            ptr.* = val_tmp;
-            return .{ .handover_type = ptr };
+            return .{ .handover_type = try internal.decode_HandoverType(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NASSecurityParametersfromE_UTRAN = undefined;
-            val_tmp = try internal.decode_NASSecurityParametersfromE_UTRAN(b);
-            const ptr = try b.create(root.NASSecurityParametersfromE_UTRAN);
-            ptr.* = val_tmp;
-            return .{ .nas_security_parametersfrom_e_utran = ptr };
+            return .{ .nas_security_parametersfrom_e_utran = try internal.decode_NASSecurityParametersfromE_UTRAN(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_RABSubjecttoDataForwardingList = undefined;
-            val_tmp = try internal.decode_E_RABSubjecttoDataForwardingList(b);
-            const ptr = try b.create(root.E_RABSubjecttoDataForwardingList);
-            ptr.* = val_tmp;
-            return .{ .e_rab_subjectto_data_forwarding_list = ptr };
+            return .{ .e_rab_subjectto_data_forwarding_list = try internal.decode_E_RABSubjecttoDataForwardingList(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_RABList = undefined;
-            val_tmp = try internal.decode_E_RABList(b);
-            const ptr = try b.create(root.E_RABList);
-            ptr.* = val_tmp;
-            return .{ .e_rab_list = ptr };
+            return .{ .e_rab_list = try internal.decode_E_RABList(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Target_ToSource_TransparentContainer = undefined;
-            val_tmp = try internal.decode_Target_ToSource_TransparentContainer(b);
-            const ptr = try b.create(root.Target_ToSource_TransparentContainer);
-            ptr.* = val_tmp;
-            return .{ .target_to_source_transparent_container = ptr };
+            return .{ .target_to_source_transparent_container = try internal.decode_Target_ToSource_TransparentContainer(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

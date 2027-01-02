@@ -5,14 +5,13 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MBMS_ROM_Info_r19_Mbms_ROM_SubcarrierSpacing_r19 = enum(i64) { k_hz15 = 0, k_hz7dot5 = 1, k_hz2dot5 = 2, k_hz1dot25 = 3, };
-pub const MBMS_ROM_Info_r19_Mbms_Bandwidth_r19 = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n30 = 3, n35 = 4, n40 = 5, n50 = 6, n75 = 7, n100 = 8, };
-
 // MBMS_ROM_Info_r19 is a SEQUENCE type
 pub const MBMS_ROM_Info_r19 = struct {
+    pub const Mbms_ROM_SubcarrierSpacing_r19Enum = enum(i64) { k_hz15 = 0, k_hz7dot5 = 1, k_hz2dot5 = 2, k_hz1dot25 = 3, };
+    pub const Mbms_Bandwidth_r19Enum = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n30 = 3, n35 = 4, n40 = 5, n50 = 6, n75 = 7, n100 = 8, };
     mbms_rom_freq_r19: root.ARFCN_ValueEUTRA_r9 = 0,
-    mbms_rom_subcarrier_spacing_r19: MBMS_ROM_Info_r19_Mbms_ROM_SubcarrierSpacing_r19 = @as(MBMS_ROM_Info_r19_Mbms_ROM_SubcarrierSpacing_r19, .k_hz15),
-    mbms_bandwidth_r19: MBMS_ROM_Info_r19_Mbms_Bandwidth_r19 = @as(MBMS_ROM_Info_r19_Mbms_Bandwidth_r19, .n6),
+    mbms_rom_subcarrier_spacing_r19: MBMS_ROM_Info_r19.Mbms_ROM_SubcarrierSpacing_r19Enum = .k_hz15,
+    mbms_bandwidth_r19: MBMS_ROM_Info_r19.Mbms_Bandwidth_r19Enum = .n6,
     mbms_soft_buffer_size_parameters_r19: root.PMCH_SoftBufferSizeParameters_r19 = .{},
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -40,10 +39,18 @@ pub const MBMS_ROM_Info_r19 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -82,5 +89,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_ROM_Info_r19 {
 
 pub fn validateImpl(v: *const MBMS_ROM_Info_r19) runtime.Error!void {
     _ = v;
-    return;
 }

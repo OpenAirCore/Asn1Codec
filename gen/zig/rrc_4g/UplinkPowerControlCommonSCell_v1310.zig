@@ -5,19 +5,18 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const UplinkPowerControlCommonSCell_v1310_DeltaF_PUCCH_Format3_r12 = enum(i64) { delta_f_1 = 0, delta_f0 = 1, delta_f1 = 2, delta_f2 = 3, delta_f3 = 4, delta_f4 = 5, delta_f5 = 6, delta_f6 = 7, };
-pub const UplinkPowerControlCommonSCell_v1310_DeltaF_PUCCH_Format1bCS_r12 = enum(i64) { delta_f1 = 0, delta_f2 = 1, spare2 = 2, spare1 = 3, };
-pub const UplinkPowerControlCommonSCell_v1310_DeltaF_PUCCH_Format4_r13 = enum(i64) { delta_f16 = 0, delta_f15 = 1, delta_f14 = 2, delta_f13 = 3, delta_f12 = 4, delta_f11 = 5, delta_f10 = 6, spare1 = 7, };
-pub const UplinkPowerControlCommonSCell_v1310_DeltaF_PUCCH_Format5_13 = enum(i64) { delta_f13 = 0, delta_f12 = 1, delta_f11 = 2, delta_f10 = 3, delta_f9 = 4, delta_f8 = 5, delta_f7 = 6, spare1 = 7, };
-
 // UplinkPowerControlCommonSCell_v1310 is a SEQUENCE type
 pub const UplinkPowerControlCommonSCell_v1310 = struct {
+    pub const DeltaF_PUCCH_Format3_r12Enum = enum(i64) { delta_f_1 = 0, delta_f0 = 1, delta_f1 = 2, delta_f2 = 3, delta_f3 = 4, delta_f4 = 5, delta_f5 = 6, delta_f6 = 7, };
+    pub const DeltaF_PUCCH_Format1bCS_r12Enum = enum(i64) { delta_f1 = 0, delta_f2 = 1, spare2 = 2, spare1 = 3, };
+    pub const DeltaF_PUCCH_Format4_r13Enum = enum(i64) { delta_f16 = 0, delta_f15 = 1, delta_f14 = 2, delta_f13 = 3, delta_f12 = 4, delta_f11 = 5, delta_f10 = 6, spare1 = 7, };
+    pub const DeltaF_PUCCH_Format5_13Enum = enum(i64) { delta_f13 = 0, delta_f12 = 1, delta_f11 = 2, delta_f10 = 3, delta_f9 = 4, delta_f8 = 5, delta_f7 = 6, spare1 = 7, };
     p0_nominal_pucch: i64 = 0,
     delta_f_list_pucch: root.DeltaFList_PUCCH = .{},
-    delta_f_pucch_format3_r12: ?UplinkPowerControlCommonSCell_v1310_DeltaF_PUCCH_Format3_r12 = null,
-    delta_f_pucch_format1b_cs_r12: ?UplinkPowerControlCommonSCell_v1310_DeltaF_PUCCH_Format1bCS_r12 = null,
-    delta_f_pucch_format4_r13: ?UplinkPowerControlCommonSCell_v1310_DeltaF_PUCCH_Format4_r13 = null,
-    delta_f_pucch_format5_13: ?UplinkPowerControlCommonSCell_v1310_DeltaF_PUCCH_Format5_13 = null,
+    delta_f_pucch_format3_r12: ?UplinkPowerControlCommonSCell_v1310.DeltaF_PUCCH_Format3_r12Enum = null,
+    delta_f_pucch_format1b_cs_r12: ?UplinkPowerControlCommonSCell_v1310.DeltaF_PUCCH_Format1bCS_r12Enum = null,
+    delta_f_pucch_format4_r13: ?UplinkPowerControlCommonSCell_v1310.DeltaF_PUCCH_Format4_r13Enum = null,
+    delta_f_pucch_format5_13: ?UplinkPowerControlCommonSCell_v1310.DeltaF_PUCCH_Format5_13Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +43,18 @@ pub const UplinkPowerControlCommonSCell_v1310 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,13 +67,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkPowerControlCommonSCell_v
     try b.encodeBoolean(v.delta_f_pucch_format4_r13 != null);
     try b.encodeBoolean(v.delta_f_pucch_format5_13 != null);
     b.setPath("UplinkPowerControlCommonSCell_v1310.p0-NominalPUCCH");
-    try b.encodeConstrainedInt(@as(i64, v.p0_nominal_pucch), -127, -96);
+    try b.encodeConstrainedInt(v.p0_nominal_pucch, -127, -96);
     b.setPath("UplinkPowerControlCommonSCell_v1310.deltaFList-PUCCH");
     try internal.encode_DeltaFList_PUCCH(b, &v.delta_f_list_pucch);
     if (v.delta_f_pucch_format3_r12 != null) {
         b.setPath("UplinkPowerControlCommonSCell_v1310.deltaF-PUCCH-Format3-r12");
         if (v.delta_f_pucch_format3_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_515: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_515, 8);
         }
@@ -74,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkPowerControlCommonSCell_v
     if (v.delta_f_pucch_format1b_cs_r12 != null) {
         b.setPath("UplinkPowerControlCommonSCell_v1310.deltaF-PUCCH-Format1bCS-r12");
         if (v.delta_f_pucch_format1b_cs_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_516: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_516, 4);
         }
@@ -82,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkPowerControlCommonSCell_v
     if (v.delta_f_pucch_format4_r13 != null) {
         b.setPath("UplinkPowerControlCommonSCell_v1310.deltaF-PUCCH-Format4-r13");
         if (v.delta_f_pucch_format4_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_517: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_517, 8);
         }
@@ -90,7 +94,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkPowerControlCommonSCell_v
     if (v.delta_f_pucch_format5_13 != null) {
         b.setPath("UplinkPowerControlCommonSCell_v1310.deltaF-PUCCH-Format5-13");
         if (v.delta_f_pucch_format5_13) |*val| {
-            runtime.ignore(val);
             const _enum_int_518: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_518, 8);
         }
@@ -140,5 +143,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkPowerControlCommonSCe
 
 pub fn validateImpl(v: *const UplinkPowerControlCommonSCell_v1310) runtime.Error!void {
     _ = v;
-    return;
 }

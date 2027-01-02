@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const NPRACH_ConfigSIB_NB_v1530_Edt_Parameters_r15_Edt_SmallTBS_Subset_r15 = enum(i64) { true = 0, };
-
 // NPRACH_ConfigSIB_NB_v1530_Edt_Parameters_r15 is a SEQUENCE type
 pub const NPRACH_ConfigSIB_NB_v1530_Edt_Parameters_r15 = struct {
-    edt_small_tbs_subset_r15: ?NPRACH_ConfigSIB_NB_v1530_Edt_Parameters_r15_Edt_SmallTBS_Subset_r15 = null,
+    pub const Edt_SmallTBS_Subset_r15Enum = enum(i64) { true = 0, };
+    edt_small_tbs_subset_r15: ?NPRACH_ConfigSIB_NB_v1530_Edt_Parameters_r15.Edt_SmallTBS_Subset_r15Enum = null,
     edt_tbs_info_list_r15: root.EDT_TBS_InfoList_NB_r15 = &.{},
     nprach_parameters_list_edt_r15: ?root.NPRACH_ParametersList_NB_r14 = null,
 
@@ -38,10 +37,18 @@ pub const NPRACH_ConfigSIB_NB_v1530_Edt_Parameters_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -54,7 +61,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ConfigSIB_NB_v1530_Edt_P
     if (v.edt_small_tbs_subset_r15 != null) {
         b.setPath("NPRACH_ConfigSIB_NB_v1530_Edt_Parameters_r15.edt-SmallTBS-Subset-r15");
         if (v.edt_small_tbs_subset_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1977: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1977, 1);
         }
@@ -64,7 +70,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ConfigSIB_NB_v1530_Edt_P
     if (v.nprach_parameters_list_edt_r15 != null) {
         b.setPath("NPRACH_ConfigSIB_NB_v1530_Edt_Parameters_r15.nprach-ParametersListEDT-r15");
         if (v.nprach_parameters_list_edt_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_NPRACH_ParametersList_NB_r14(b, &val.*);
         }
     }
@@ -97,5 +102,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACH_ConfigSIB_NB_v1530_E
 
 pub fn validateImpl(v: *const NPRACH_ConfigSIB_NB_v1530_Edt_Parameters_r15) runtime.Error!void {
     _ = v;
-    return;
 }

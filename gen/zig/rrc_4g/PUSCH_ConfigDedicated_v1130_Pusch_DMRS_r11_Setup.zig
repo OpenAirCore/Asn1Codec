@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PUSCH_ConfigDedicated_v1130_Pusch_DMRS_r11_Setup is a SEQUENCE type
 pub const PUSCH_ConfigDedicated_v1130_Pusch_DMRS_r11_Setup = struct {
@@ -35,10 +34,18 @@ pub const PUSCH_ConfigDedicated_v1130_Pusch_DMRS_r11_Setup = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,9 +54,9 @@ pub const PUSCH_ConfigDedicated_v1130_Pusch_DMRS_r11_Setup = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ConfigDedicated_v1130_Pusch_DMRS_r11_Setup) runtime.Error!void {
     b.setPath("PUSCH_ConfigDedicated_v1130_Pusch_DMRS_r11_Setup");
     b.setPath("PUSCH_ConfigDedicated_v1130_Pusch_DMRS_r11_Setup.nPUSCH-Identity-r11");
-    try b.encodeConstrainedInt(@as(i64, v.npusch_identity_r11), 0, 509);
+    try b.encodeConstrainedInt(v.npusch_identity_r11, 0, 509);
     b.setPath("PUSCH_ConfigDedicated_v1130_Pusch_DMRS_r11_Setup.nDMRS-CSH-Identity-r11");
-    try b.encodeConstrainedInt(@as(i64, v.ndmrs_csh_identity_r11), 0, 509);
+    try b.encodeConstrainedInt(v.ndmrs_csh_identity_r11, 0, 509);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ConfigDedicated_v1130_Pusch_DMRS_r11_Setup {
@@ -67,5 +74,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ConfigDedicated_v1130
 
 pub fn validateImpl(v: *const PUSCH_ConfigDedicated_v1130_Pusch_DMRS_r11_Setup) runtime.Error!void {
     _ = v;
-    return;
 }

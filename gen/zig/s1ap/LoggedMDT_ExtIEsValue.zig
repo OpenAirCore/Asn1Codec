@@ -38,10 +38,18 @@ pub const LoggedMDT_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -81,35 +89,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LoggedMDT_ExtIEsValue {
     const idx = try b.decodeEnumerated(4);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BluetoothMeasurementConfiguration = undefined;
-            val_tmp = try internal.decode_BluetoothMeasurementConfiguration(b);
             const ptr = try b.create(root.BluetoothMeasurementConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_BluetoothMeasurementConfiguration(b);
             return .{ .bluetooth_measurement_configuration = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.WLANMeasurementConfiguration = undefined;
-            val_tmp = try internal.decode_WLANMeasurementConfiguration(b);
             const ptr = try b.create(root.WLANMeasurementConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_WLANMeasurementConfiguration(b);
             return .{ .wlan_measurement_configuration = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LoggedMDTTrigger = undefined;
-            val_tmp = try internal.decode_LoggedMDTTrigger(b);
             const ptr = try b.create(root.LoggedMDTTrigger);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_LoggedMDTTrigger(b);
             return .{ .logged_mdt_trigger = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SensorMeasurementConfiguration = undefined;
-            val_tmp = try internal.decode_SensorMeasurementConfiguration(b);
             const ptr = try b.create(root.SensorMeasurementConfiguration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SensorMeasurementConfiguration(b);
             return .{ .sensor_measurement_configuration = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

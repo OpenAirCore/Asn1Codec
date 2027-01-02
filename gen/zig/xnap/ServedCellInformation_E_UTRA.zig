@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const ServedCellInformation_E_UTRA_FreqBandIndicatorPriority = enum(i64) { not_broadcast = 0, broadcast = 1, _, };
-pub const ServedCellInformation_E_UTRA_BandwidthReducedSI = enum(i64) { scheduled = 0, _, };
-
 // ServedCellInformation_E_UTRA is a SEQUENCE type
 pub const ServedCellInformation_E_UTRA = struct {
+    pub const FreqBandIndicatorPriorityEnum = enum(i64) { not_broadcast = 0, broadcast = 1, _, };
+    pub const BandwidthReducedSIEnum = enum(i64) { scheduled = 0, _, };
     e_utra_pci: root.E_UTRAPCI = 0,
     e_utra_cgi: root.E_UTRA_CGI = .{},
     tac: root.TAC = &.{},
@@ -20,8 +19,8 @@ pub const ServedCellInformation_E_UTRA = struct {
     prach_configuration: ?root.E_UTRAPRACHConfiguration = null,
     mbsf_nsubframe_info: ?root.MBSFNSubframeInfo_E_UTRA = null,
     multiband_info: ?root.E_UTRAMultibandInfoList = null,
-    freq_band_indicator_priority: ?ServedCellInformation_E_UTRA_FreqBandIndicatorPriority = null,
-    bandwidth_reduced_si: ?ServedCellInformation_E_UTRA_BandwidthReducedSI = null,
+    freq_band_indicator_priority: ?ServedCellInformation_E_UTRA.FreqBandIndicatorPriorityEnum = null,
+    bandwidth_reduced_si: ?ServedCellInformation_E_UTRA.BandwidthReducedSIEnum = null,
     protected_e_utra_resource_indication: ?root.ProtectedE_UTRAResourceIndication = null,
     ie_extensions: ?[]root.ServedCellInformation_E_UTRA_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
@@ -53,10 +52,18 @@ pub const ServedCellInformation_E_UTRA = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -84,7 +91,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellInformation_E_UTRA) r
     if (v.ranac != null) {
         b.setPath("ServedCellInformation_E_UTRA.ranac");
         if (v.ranac) |*val| {
-            runtime.ignore(val);
             try internal.encode_RANAC(b, &val.*);
         }
     }
@@ -95,35 +101,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellInformation_E_UTRA) r
     if (v.numberof_antenna_ports != null) {
         b.setPath("ServedCellInformation_E_UTRA.numberofAntennaPorts");
         if (v.numberof_antenna_ports) |*val| {
-            runtime.ignore(val);
             try internal.encode_NumberOfAntennaPorts_E_UTRA(b, &val.*);
         }
     }
     if (v.prach_configuration != null) {
         b.setPath("ServedCellInformation_E_UTRA.prach-configuration");
         if (v.prach_configuration) |*val| {
-            runtime.ignore(val);
             try internal.encode_E_UTRAPRACHConfiguration(b, &val.*);
         }
     }
     if (v.mbsf_nsubframe_info != null) {
         b.setPath("ServedCellInformation_E_UTRA.mBSFNsubframeInfo");
         if (v.mbsf_nsubframe_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_MBSFNSubframeInfo_E_UTRA(b, &val.*);
         }
     }
     if (v.multiband_info != null) {
         b.setPath("ServedCellInformation_E_UTRA.multibandInfo");
         if (v.multiband_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_E_UTRAMultibandInfoList(b, &val.*);
         }
     }
     if (v.freq_band_indicator_priority != null) {
         b.setPath("ServedCellInformation_E_UTRA.freqBandIndicatorPriority");
         if (v.freq_band_indicator_priority) |*val| {
-            runtime.ignore(val);
             const _enum_int_306: i64 = @intFromEnum(val.*);
             if (_enum_int_306 < 2) {
                 try b.encodeBoolean(false);
@@ -137,7 +138,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellInformation_E_UTRA) r
     if (v.bandwidth_reduced_si != null) {
         b.setPath("ServedCellInformation_E_UTRA.bandwidthReducedSI");
         if (v.bandwidth_reduced_si) |*val| {
-            runtime.ignore(val);
             const _enum_int_307: i64 = @intFromEnum(val.*);
             if (_enum_int_307 < 1) {
                 try b.encodeBoolean(false);
@@ -151,14 +151,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellInformation_E_UTRA) r
     if (v.protected_e_utra_resource_indication != null) {
         b.setPath("ServedCellInformation_E_UTRA.protectedE-UTRAResourceIndication");
         if (v.protected_e_utra_resource_indication) |*val| {
-            runtime.ignore(val);
             try internal.encode_ProtectedE_UTRAResourceIndication(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("ServedCellInformation_E_UTRA.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.ServedCellInformation_E_UTRA_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ServedCellInformation_E_UTRA_ExtIEs);
         }
     }
@@ -170,12 +168,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellInformation_E_UTRA) r
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -291,7 +284,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedCellInformation_E_UTR
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -301,7 +294,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedCellInformation_E_UTR
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -313,12 +305,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedCellInformation_E_UTR
 
 pub fn validateImpl(v: *const ServedCellInformation_E_UTRA) runtime.Error!void {
     if (v.ie_extensions) |items| {
-        for (items, 0..) |item, item_i| {
-            for (items[0..item_i]) |prev| {
-                if (prev.id == item.id) return error.ConstraintViolation;
-            }
-            internal.validate_ServedCellInformation_E_UTRA_ExtIEs(&item) catch return error.ConstraintViolation;
-        }
+        if (runtime.hasDuplicateField(items, "id")) return error.ConstraintViolation;
+        try runtime.validateAll(items, internal.validate_ServedCellInformation_E_UTRA_ExtIEs);
     }
-    return;
 }

@@ -37,23 +37,22 @@ pub const TDD_UL_DL_SlotConfig_Symbols = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn TDD_UL_DL_SlotConfig_SymbolsVariantIndex(v: *const TDD_UL_DL_SlotConfig_Symbols) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .all_downlink => 0,
-        .all_uplink => 1,
-        .explicit => 2,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TDD_UL_DL_SlotConfig_Symbols) runtime.Error!void {
     b.setPath("TDD_UL_DL_SlotConfig_Symbols");
@@ -72,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TDD_UL_DL_SlotConfig_Symbols) r
             return;
         },
         .explicit => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("TDD_UL_DL_SlotConfig_Symbols.explicit");
             try internal.encode_TDD_UL_DL_SlotConfig_Symbols_Explicit(b, payload);
@@ -99,8 +97,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TDD_UL_DL_SlotConfig_Symbol
         },
         2 => {
             b.setPath("TDD_UL_DL_SlotConfig_Symbols.explicit");
-            var _val: root.TDD_UL_DL_SlotConfig_Symbols_Explicit = undefined;
-            _val = try internal.decode_TDD_UL_DL_SlotConfig_Symbols_Explicit(b);
+            const _val = try internal.decode_TDD_UL_DL_SlotConfig_Symbols_Explicit(b);
             const _ptr = try b.create(root.TDD_UL_DL_SlotConfig_Symbols_Explicit);
             _ptr.* = _val;
             return .{ .explicit = _ptr };

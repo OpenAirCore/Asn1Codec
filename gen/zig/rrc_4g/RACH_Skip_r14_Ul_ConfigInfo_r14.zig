@@ -3,14 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RACH_Skip_r14_Ul_ConfigInfo_r14_Ul_SchedInterval_r14 = enum(i64) { sf2 = 0, sf5 = 1, sf10 = 2, };
 
 // RACH_Skip_r14_Ul_ConfigInfo_r14 is a SEQUENCE type
 pub const RACH_Skip_r14_Ul_ConfigInfo_r14 = struct {
+    pub const Ul_SchedInterval_r14Enum = enum(i64) { sf2 = 0, sf5 = 1, sf10 = 2, };
     number_of_conf_ul_processes_r14: i64 = 0,
-    ul_sched_interval_r14: RACH_Skip_r14_Ul_ConfigInfo_r14_Ul_SchedInterval_r14 = @as(RACH_Skip_r14_Ul_ConfigInfo_r14_Ul_SchedInterval_r14, .sf2),
+    ul_sched_interval_r14: RACH_Skip_r14_Ul_ConfigInfo_r14.Ul_SchedInterval_r14Enum = .sf2,
     ul_start_subframe_r14: i64 = 0,
     ul_grant_r14: runtime.BitString = .{},
 
@@ -39,10 +37,18 @@ pub const RACH_Skip_r14_Ul_ConfigInfo_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,12 +57,12 @@ pub const RACH_Skip_r14_Ul_ConfigInfo_r14 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_Skip_r14_Ul_ConfigInfo_r14) runtime.Error!void {
     b.setPath("RACH_Skip_r14_Ul_ConfigInfo_r14");
     b.setPath("RACH_Skip_r14_Ul_ConfigInfo_r14.numberOfConfUL-Processes-r14");
-    try b.encodeConstrainedInt(@as(i64, v.number_of_conf_ul_processes_r14), 1, 8);
+    try b.encodeConstrainedInt(v.number_of_conf_ul_processes_r14, 1, 8);
     b.setPath("RACH_Skip_r14_Ul_ConfigInfo_r14.ul-SchedInterval-r14");
     const _enum_int_1818: i64 = @intFromEnum(v.ul_sched_interval_r14);
     try b.encodeEnumerated(_enum_int_1818, 3);
     b.setPath("RACH_Skip_r14_Ul_ConfigInfo_r14.ul-StartSubframe-r14");
-    try b.encodeConstrainedInt(@as(i64, v.ul_start_subframe_r14), 0, 9);
+    try b.encodeConstrainedInt(v.ul_start_subframe_r14, 0, 9);
     b.setPath("RACH_Skip_r14_Ul_ConfigInfo_r14.ul-Grant-r14");
     try b.encodeBitString((v.ul_grant_r14).data, 16, 16, 16);
 }
@@ -80,5 +86,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_Skip_r14_Ul_ConfigInfo
 
 pub fn validateImpl(v: *const RACH_Skip_r14_Ul_ConfigInfo_r14) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -37,10 +37,18 @@ pub const QoSFlowLevelQoSParameters_ExtIEs = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,7 +56,7 @@ pub const QoSFlowLevelQoSParameters_ExtIEs = struct {
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIEs) runtime.Error!void {
     b.setPath("QoSFlowLevelQoSParameters_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     try internal.encode_ProtocolExtensionID(b, &v.id);
     try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
@@ -62,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_PDUSessionID(child, payload);
+            try internal.encode_PDUSessionID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_BitRate(child, payload);
+            try internal.encode_BitRate(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +88,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_QosMonitoringRequest(child, payload);
+            try internal.encode_QosMonitoringRequest(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_TransportLayerAddress(child, payload);
+            try internal.encode_TransportLayerAddress(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MMSID(child, payload);
+            try internal.encode_MMSID(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_Indication_of_Bitrate_Adaptation(child, payload);
+            try internal.encode_Indication_of_Bitrate_Adaptation(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_DLPDUSetInformationMarkingSupportIndication(child, payload);
+            try internal.encode_DLPDUSetInformationMarkingSupportIndication(child, &payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -139,7 +147,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
     var v: QoSFlowLevelQoSParameters_ExtIEs = .{};
     v.id = try internal.decode_ProtocolExtensionID(b);
     v.criticality = try internal.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    b.setIeContext(v.id, @as(i64, @intFromEnum(v.criticality)));
     switch (v.id) {
         root.ProtocolIEID_id_PDUSessionID => {
             b.setPath("QoSFlowLevelQoSParameters_ExtIEs.extension.PDUSessionID");
@@ -147,11 +155,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSessionID = undefined;
-            val_tmp = try internal.decode_PDUSessionID(child);
-            const ptr = try b.create(root.PDUSessionID);
-            ptr.* = val_tmp;
-            v.extension = .{ .pdu_session_id = ptr };
+            v.extension = .{ .pdu_session_id = try internal.decode_PDUSessionID(child) };
         },
         root.ProtocolIEID_id_ULPDUSessionAggregateMaximumBitRate => {
             b.setPath("QoSFlowLevelQoSParameters_ExtIEs.extension.BitRate");
@@ -159,11 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.BitRate = undefined;
-            val_tmp = try internal.decode_BitRate(child);
-            const ptr = try b.create(root.BitRate);
-            ptr.* = val_tmp;
-            v.extension = .{ .bit_rate = ptr };
+            v.extension = .{ .bit_rate = try internal.decode_BitRate(child) };
         },
         root.ProtocolIEID_id_QosMonitoringRequest => {
             b.setPath("QoSFlowLevelQoSParameters_ExtIEs.extension.QosMonitoringRequest");
@@ -171,11 +171,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.QosMonitoringRequest = undefined;
-            val_tmp = try internal.decode_QosMonitoringRequest(child);
-            const ptr = try b.create(root.QosMonitoringRequest);
-            ptr.* = val_tmp;
-            v.extension = .{ .qos_monitoring_request = ptr };
+            v.extension = .{ .qos_monitoring_request = try internal.decode_QosMonitoringRequest(child) };
         },
         root.ProtocolIEID_id_PDCPTerminatingNodeDLTNLAddrInfo => {
             b.setPath("QoSFlowLevelQoSParameters_ExtIEs.extension.TransportLayerAddress");
@@ -183,11 +179,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try internal.decode_TransportLayerAddress(child);
-            const ptr = try b.create(root.TransportLayerAddress);
-            ptr.* = val_tmp;
-            v.extension = .{ .transport_layer_address = ptr };
+            v.extension = .{ .transport_layer_address = try internal.decode_TransportLayerAddress(child) };
         },
         root.ProtocolIEID_id_PDUSetQoSParameters => {
             b.setPath("QoSFlowLevelQoSParameters_ExtIEs.extension.PDUSetQoSParameters");
@@ -195,10 +187,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.PDUSetQoSParameters = undefined;
-            val_tmp = try internal.decode_PDUSetQoSParameters(child);
             const ptr = try b.create(root.PDUSetQoSParameters);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_PDUSetQoSParameters(child);
             v.extension = .{ .pdu_set_qo_s_parameters = ptr };
         },
         root.ProtocolIEID_id_MMSID => {
@@ -207,11 +197,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.MMSID = undefined;
-            val_tmp = try internal.decode_MMSID(child);
-            const ptr = try b.create(root.MMSID);
-            ptr.* = val_tmp;
-            v.extension = .{ .mmsid = ptr };
+            v.extension = .{ .mmsid = try internal.decode_MMSID(child) };
         },
         root.ProtocolIEID_id_Indication_of_Bitrate_Adaptation => {
             b.setPath("QoSFlowLevelQoSParameters_ExtIEs.extension.Indication_of_Bitrate_Adaptation");
@@ -219,11 +205,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.Indication_of_Bitrate_Adaptation = undefined;
-            val_tmp = try internal.decode_Indication_of_Bitrate_Adaptation(child);
-            const ptr = try b.create(root.Indication_of_Bitrate_Adaptation);
-            ptr.* = val_tmp;
-            v.extension = .{ .indication_of_bitrate_adaptation = ptr };
+            v.extension = .{ .indication_of_bitrate_adaptation = try internal.decode_Indication_of_Bitrate_Adaptation(child) };
         },
         root.ProtocolIEID_id_DLPDUSetInformationMarkingSupportIndication => {
             b.setPath("QoSFlowLevelQoSParameters_ExtIEs.extension.DLPDUSetInformationMarkingSupportIndication");
@@ -231,11 +213,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             const data = try b.decodeOctetString(0, -1);
             var child_storage = b.child(data);
             const child = &child_storage;
-            var val_tmp: root.DLPDUSetInformationMarkingSupportIndication = undefined;
-            val_tmp = try internal.decode_DLPDUSetInformationMarkingSupportIndication(child);
-            const ptr = try b.create(root.DLPDUSetInformationMarkingSupportIndication);
-            ptr.* = val_tmp;
-            v.extension = .{ .dlpdu_set_information_marking_support_indication = ptr };
+            v.extension = .{ .dlpdu_set_information_marking_support_indication = try internal.decode_DLPDUSetInformationMarkingSupportIndication(child) };
         },
         else => {
             v.unknown_value = try b.decodeOctetString(0, -1);
@@ -249,7 +227,7 @@ pub fn validateImpl(v: *const QoSFlowLevelQoSParameters_ExtIEs) runtime.Error!vo
         root.ProtocolIEID_id_PDUSessionID => {
             switch (v.extension) {
                 .pdu_session_id => |payload| {
-                    internal.validate_PDUSessionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -259,7 +237,7 @@ pub fn validateImpl(v: *const QoSFlowLevelQoSParameters_ExtIEs) runtime.Error!vo
         root.ProtocolIEID_id_ULPDUSessionAggregateMaximumBitRate => {
             switch (v.extension) {
                 .bit_rate => |payload| {
-                    internal.validate_BitRate(payload) catch return error.ConstraintViolation;
+                    internal.validate_BitRate(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -269,7 +247,7 @@ pub fn validateImpl(v: *const QoSFlowLevelQoSParameters_ExtIEs) runtime.Error!vo
         root.ProtocolIEID_id_QosMonitoringRequest => {
             switch (v.extension) {
                 .qos_monitoring_request => |payload| {
-                    internal.validate_QosMonitoringRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_QosMonitoringRequest(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -279,7 +257,7 @@ pub fn validateImpl(v: *const QoSFlowLevelQoSParameters_ExtIEs) runtime.Error!vo
         root.ProtocolIEID_id_PDCPTerminatingNodeDLTNLAddrInfo => {
             switch (v.extension) {
                 .transport_layer_address => |payload| {
-                    internal.validate_TransportLayerAddress(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransportLayerAddress(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -299,7 +277,7 @@ pub fn validateImpl(v: *const QoSFlowLevelQoSParameters_ExtIEs) runtime.Error!vo
         root.ProtocolIEID_id_MMSID => {
             switch (v.extension) {
                 .mmsid => |payload| {
-                    internal.validate_MMSID(payload) catch return error.ConstraintViolation;
+                    internal.validate_MMSID(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -309,7 +287,7 @@ pub fn validateImpl(v: *const QoSFlowLevelQoSParameters_ExtIEs) runtime.Error!vo
         root.ProtocolIEID_id_Indication_of_Bitrate_Adaptation => {
             switch (v.extension) {
                 .indication_of_bitrate_adaptation => |payload| {
-                    internal.validate_Indication_of_Bitrate_Adaptation(payload) catch return error.ConstraintViolation;
+                    internal.validate_Indication_of_Bitrate_Adaptation(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
@@ -319,7 +297,7 @@ pub fn validateImpl(v: *const QoSFlowLevelQoSParameters_ExtIEs) runtime.Error!vo
         root.ProtocolIEID_id_DLPDUSetInformationMarkingSupportIndication => {
             switch (v.extension) {
                 .dlpdu_set_information_marking_support_indication => |payload| {
-                    internal.validate_DLPDUSetInformationMarkingSupportIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_DLPDUSetInformationMarkingSupportIndication(&payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }

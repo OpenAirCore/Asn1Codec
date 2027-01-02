@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const MBSFNAreaConfiguration_r9_CommonSF_AllocPeriod_r9 = enum(i64) { rf4 = 0, rf8 = 1, rf16 = 2, rf32 = 3, rf64 = 4, rf128 = 5, rf256 = 6, };
-
 // MBSFNAreaConfiguration_r9 is a SEQUENCE type
 pub const MBSFNAreaConfiguration_r9 = struct {
+    pub const CommonSF_AllocPeriod_r9Enum = enum(i64) { rf4 = 0, rf8 = 1, rf16 = 2, rf32 = 3, rf64 = 4, rf128 = 5, rf256 = 6, };
     common_sf_alloc_r9: root.CommonSF_AllocPatternList_r9 = &.{},
-    common_sf_alloc_period_r9: MBSFNAreaConfiguration_r9_CommonSF_AllocPeriod_r9 = @as(MBSFNAreaConfiguration_r9_CommonSF_AllocPeriod_r9, .rf4),
+    common_sf_alloc_period_r9: MBSFNAreaConfiguration_r9.CommonSF_AllocPeriod_r9Enum = .rf4,
     pmch_info_list_r9: root.PMCH_InfoList_r9 = &.{},
     non_critical_extension: ?root.MBSFNAreaConfiguration_v930_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
@@ -40,10 +39,18 @@ pub const MBSFNAreaConfiguration_r9 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -91,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFNAreaConfiguration_r9 {
 
 pub fn validateImpl(v: *const MBSFNAreaConfiguration_r9) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -44,10 +44,18 @@ pub const NR_DL_TDOA_ProvideAssistanceData_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,28 +76,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_ProvideAssistanceDat
     if (v.nr_dl_prs_assistance_data_r16 != null) {
         b.setPath("NR_DL_TDOA_ProvideAssistanceData_r16.nr-DL-PRS-AssistanceData-r16");
         if (v.nr_dl_prs_assistance_data_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_DL_PRS_AssistanceData_r16(b, &val.*);
         }
     }
     if (v.nr_selected_dl_prs_index_list_r16 != null) {
         b.setPath("NR_DL_TDOA_ProvideAssistanceData_r16.nr-SelectedDL-PRS-IndexList-r16");
         if (v.nr_selected_dl_prs_index_list_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_SelectedDL_PRS_IndexList_r16(b, &val.*);
         }
     }
     if (v.nr_position_calculation_assistance_r16 != null) {
         b.setPath("NR_DL_TDOA_ProvideAssistanceData_r16.nr-PositionCalculationAssistance-r16");
         if (v.nr_position_calculation_assistance_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_PositionCalculationAssistance_r16(b, &val.*);
         }
     }
     if (v.nr_dl_tdoa_error_r16 != null) {
         b.setPath("NR_DL_TDOA_ProvideAssistanceData_r16.nr-DL-TDOA-Error-r16");
         if (v.nr_dl_tdoa_error_r16) |*val| {
-            runtime.ignore(val);
             try internal.encode_NR_DL_TDOA_Error_r16(b, &val.*);
         }
     }
@@ -97,7 +101,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_ProvideAssistanceDat
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -105,8 +111,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_ProvideAssistanceDat
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -121,21 +125,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_ProvideAssistanceDat
             if (v.nr_on_demand_dl_prs_configurations_r17 != null) {
                 group_payload_0.setPath("NR_DL_TDOA_ProvideAssistanceData_r16.nr-On-Demand-DL-PRS-Configurations-r17");
                 if (v.nr_on_demand_dl_prs_configurations_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_On_Demand_DL_PRS_Configurations_r17(group_payload_0, &val.*);
                 }
             }
             if (v.nr_on_demand_dl_prs_configurations_selected_index_list_r17 != null) {
                 group_payload_0.setPath("NR_DL_TDOA_ProvideAssistanceData_r16.nr-On-Demand-DL-PRS-Configurations-Selected-IndexList-r17");
                 if (v.nr_on_demand_dl_prs_configurations_selected_index_list_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_On_Demand_DL_PRS_Configurations_Selected_IndexList_r17(group_payload_0, &val.*);
                 }
             }
             if (v.assistance_data_validity_area_r17 != null) {
                 group_payload_0.setPath("NR_DL_TDOA_ProvideAssistanceData_r16.assistanceDataValidityArea-r17");
                 if (v.assistance_data_validity_area_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_AreaID_CellList_r17(group_payload_0, &val.*);
                 }
             }
@@ -156,7 +157,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_ProvideAssistanceDat
             if (v.nr_periodic_assist_data_r18 != null) {
                 group_payload_1.setPath("NR_DL_TDOA_ProvideAssistanceData_r16.nr-PeriodicAssistData-r18");
                 if (v.nr_periodic_assist_data_r18) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_NR_PeriodicAssistData_r18(group_payload_1, &val.*);
                 }
             }
@@ -226,7 +226,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_TDOA_ProvideAssistanc
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -281,5 +281,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_TDOA_ProvideAssistanc
 
 pub fn validateImpl(v: *const NR_DL_TDOA_ProvideAssistanceData_r16) runtime.Error!void {
     _ = v;
-    return;
 }

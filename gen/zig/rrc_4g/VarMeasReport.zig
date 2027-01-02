@@ -39,10 +39,18 @@ pub const VarMeasReport = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,33 +67,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarMeasReport) runtime.Error!vo
     if (v.meas_id_v1250 != null) {
         b.setPath("VarMeasReport.measId-v1250");
         if (v.meas_id_v1250) |*val| {
-            runtime.ignore(val);
             try internal.encode_MeasId_v1250(b, &val.*);
         }
     }
     if (v.cells_triggered_list != null) {
         b.setPath("VarMeasReport.cellsTriggeredList");
         if (v.cells_triggered_list) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellsTriggeredList(b, &val.*);
         }
     }
     if (v.csi_rs_triggered_list_r12 != null) {
         b.setPath("VarMeasReport.csi-RS-TriggeredList-r12");
         if (v.csi_rs_triggered_list_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_CSI_RS_TriggeredList_r12(b, &val.*);
         }
     }
     if (v.pools_triggered_list_r14 != null) {
         b.setPath("VarMeasReport.poolsTriggeredList-r14");
         if (v.pools_triggered_list_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_Tx_ResourcePoolMeasList_r14(b, &val.*);
         }
     }
     b.setPath("VarMeasReport.numberOfReportsSent");
-    try b.encodeUnconstrainedInt(@as(i64, v.number_of_reports_sent));
+    try b.encodeUnconstrainedInt(v.number_of_reports_sent);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarMeasReport {
@@ -131,5 +135,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarMeasReport {
 
 pub fn validateImpl(v: *const VarMeasReport) runtime.Error!void {
     _ = v;
-    return;
 }

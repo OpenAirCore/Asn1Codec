@@ -3,71 +3,69 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MAC_ParametersCommon_Lcp_Restriction = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Dummy = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Lch_ToSCellRestriction = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_RecommendedBitRate = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_RecommendedBitRateQuery = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_RecommendedBitRateMultiplier_r16 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_PreEmptiveBSR_r16 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_AutonomousTransmission_r16 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Lch_PriorityBasedPrioritization_r16 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Lch_ToConfiguredGrantMapping_r16 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Lch_ToGrantPriorityRestriction_r16 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_SinglePHR_P_r16 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Ul_LBT_FailureDetectionRecovery_r16 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Tdd_MPE_P_MPR_Reporting_r16 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Lcid_ExtensionIAB_r16 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_SpCell_BFR_CBRA_r16 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Srs_ResourceId_Ext_r16 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_EnhancedUuDRX_forSidelink_r17 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Mg_ActivationRequestPRS_Meas_r17 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Mg_ActivationCommPRS_Meas_r17 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_IntraCG_Prioritization_r17 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_JointPrioritizationCG_Retx_Timer_r17 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_SurvivalTime_r17 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Lcg_ExtensionIAB_r17 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Harq_FeedbackDisabled_r17 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Uplink_Harq_ModeB_r17 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_Sr_TriggeredBy_TA_Report_r17 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_ExtendedDRX_CycleInactive_r17 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_SimultaneousSR_PUSCH_DiffPUCCH_groups_r17 = enum(i64) { supported = 0, };
-pub const MAC_ParametersCommon_LastTransmissionUL_r17 = enum(i64) { supported = 0, };
 
 // MAC_ParametersCommon is a SEQUENCE type
 pub const MAC_ParametersCommon = struct {
-    lcp_restriction: ?MAC_ParametersCommon_Lcp_Restriction = null,
-    dummy: ?MAC_ParametersCommon_Dummy = null,
-    lch_to_s_cell_restriction: ?MAC_ParametersCommon_Lch_ToSCellRestriction = null,
-    recommended_bit_rate: ?MAC_ParametersCommon_RecommendedBitRate = null,
-    recommended_bit_rate_query: ?MAC_ParametersCommon_RecommendedBitRateQuery = null,
-    recommended_bit_rate_multiplier_r16: ?MAC_ParametersCommon_RecommendedBitRateMultiplier_r16 = null,
-    pre_emptive_bsr_r16: ?MAC_ParametersCommon_PreEmptiveBSR_r16 = null,
-    autonomous_transmission_r16: ?MAC_ParametersCommon_AutonomousTransmission_r16 = null,
-    lch_priority_based_prioritization_r16: ?MAC_ParametersCommon_Lch_PriorityBasedPrioritization_r16 = null,
-    lch_to_configured_grant_mapping_r16: ?MAC_ParametersCommon_Lch_ToConfiguredGrantMapping_r16 = null,
-    lch_to_grant_priority_restriction_r16: ?MAC_ParametersCommon_Lch_ToGrantPriorityRestriction_r16 = null,
-    single_phr_p_r16: ?MAC_ParametersCommon_SinglePHR_P_r16 = null,
-    ul_lbt_failure_detection_recovery_r16: ?MAC_ParametersCommon_Ul_LBT_FailureDetectionRecovery_r16 = null,
-    tdd_mpe_p_mpr_reporting_r16: ?MAC_ParametersCommon_Tdd_MPE_P_MPR_Reporting_r16 = null,
-    lcid_extension_iab_r16: ?MAC_ParametersCommon_Lcid_ExtensionIAB_r16 = null,
-    sp_cell_bfr_cbra_r16: ?MAC_ParametersCommon_SpCell_BFR_CBRA_r16 = null,
-    srs_resource_id_ext_r16: ?MAC_ParametersCommon_Srs_ResourceId_Ext_r16 = null,
-    enhanced_uu_drx_for_sidelink_r17: ?MAC_ParametersCommon_EnhancedUuDRX_forSidelink_r17 = null,
-    mg_activation_request_prs_meas_r17: ?MAC_ParametersCommon_Mg_ActivationRequestPRS_Meas_r17 = null,
-    mg_activation_comm_prs_meas_r17: ?MAC_ParametersCommon_Mg_ActivationCommPRS_Meas_r17 = null,
-    intra_cg_prioritization_r17: ?MAC_ParametersCommon_IntraCG_Prioritization_r17 = null,
-    joint_prioritization_cg_retx_timer_r17: ?MAC_ParametersCommon_JointPrioritizationCG_Retx_Timer_r17 = null,
-    survival_time_r17: ?MAC_ParametersCommon_SurvivalTime_r17 = null,
-    lcg_extension_iab_r17: ?MAC_ParametersCommon_Lcg_ExtensionIAB_r17 = null,
-    harq_feedback_disabled_r17: ?MAC_ParametersCommon_Harq_FeedbackDisabled_r17 = null,
-    uplink_harq_mode_b_r17: ?MAC_ParametersCommon_Uplink_Harq_ModeB_r17 = null,
-    sr_triggered_by_ta_report_r17: ?MAC_ParametersCommon_Sr_TriggeredBy_TA_Report_r17 = null,
-    extended_drx_cycle_inactive_r17: ?MAC_ParametersCommon_ExtendedDRX_CycleInactive_r17 = null,
-    simultaneous_sr_pusch_diff_pucch_groups_r17: ?MAC_ParametersCommon_SimultaneousSR_PUSCH_DiffPUCCH_groups_r17 = null,
-    last_transmission_ul_r17: ?MAC_ParametersCommon_LastTransmissionUL_r17 = null,
+    pub const Lcp_RestrictionEnum = enum(i64) { supported = 0, };
+    pub const DummyEnum = enum(i64) { supported = 0, };
+    pub const Lch_ToSCellRestrictionEnum = enum(i64) { supported = 0, };
+    pub const RecommendedBitRateEnum = enum(i64) { supported = 0, };
+    pub const RecommendedBitRateQueryEnum = enum(i64) { supported = 0, };
+    pub const RecommendedBitRateMultiplier_r16Enum = enum(i64) { supported = 0, };
+    pub const PreEmptiveBSR_r16Enum = enum(i64) { supported = 0, };
+    pub const AutonomousTransmission_r16Enum = enum(i64) { supported = 0, };
+    pub const Lch_PriorityBasedPrioritization_r16Enum = enum(i64) { supported = 0, };
+    pub const Lch_ToConfiguredGrantMapping_r16Enum = enum(i64) { supported = 0, };
+    pub const Lch_ToGrantPriorityRestriction_r16Enum = enum(i64) { supported = 0, };
+    pub const SinglePHR_P_r16Enum = enum(i64) { supported = 0, };
+    pub const Ul_LBT_FailureDetectionRecovery_r16Enum = enum(i64) { supported = 0, };
+    pub const Tdd_MPE_P_MPR_Reporting_r16Enum = enum(i64) { supported = 0, };
+    pub const Lcid_ExtensionIAB_r16Enum = enum(i64) { supported = 0, };
+    pub const SpCell_BFR_CBRA_r16Enum = enum(i64) { supported = 0, };
+    pub const Srs_ResourceId_Ext_r16Enum = enum(i64) { supported = 0, };
+    pub const EnhancedUuDRX_forSidelink_r17Enum = enum(i64) { supported = 0, };
+    pub const Mg_ActivationRequestPRS_Meas_r17Enum = enum(i64) { supported = 0, };
+    pub const Mg_ActivationCommPRS_Meas_r17Enum = enum(i64) { supported = 0, };
+    pub const IntraCG_Prioritization_r17Enum = enum(i64) { supported = 0, };
+    pub const JointPrioritizationCG_Retx_Timer_r17Enum = enum(i64) { supported = 0, };
+    pub const SurvivalTime_r17Enum = enum(i64) { supported = 0, };
+    pub const Lcg_ExtensionIAB_r17Enum = enum(i64) { supported = 0, };
+    pub const Harq_FeedbackDisabled_r17Enum = enum(i64) { supported = 0, };
+    pub const Uplink_Harq_ModeB_r17Enum = enum(i64) { supported = 0, };
+    pub const Sr_TriggeredBy_TA_Report_r17Enum = enum(i64) { supported = 0, };
+    pub const ExtendedDRX_CycleInactive_r17Enum = enum(i64) { supported = 0, };
+    pub const SimultaneousSR_PUSCH_DiffPUCCH_groups_r17Enum = enum(i64) { supported = 0, };
+    pub const LastTransmissionUL_r17Enum = enum(i64) { supported = 0, };
+    lcp_restriction: ?MAC_ParametersCommon.Lcp_RestrictionEnum = null,
+    dummy: ?MAC_ParametersCommon.DummyEnum = null,
+    lch_to_s_cell_restriction: ?MAC_ParametersCommon.Lch_ToSCellRestrictionEnum = null,
+    recommended_bit_rate: ?MAC_ParametersCommon.RecommendedBitRateEnum = null,
+    recommended_bit_rate_query: ?MAC_ParametersCommon.RecommendedBitRateQueryEnum = null,
+    recommended_bit_rate_multiplier_r16: ?MAC_ParametersCommon.RecommendedBitRateMultiplier_r16Enum = null,
+    pre_emptive_bsr_r16: ?MAC_ParametersCommon.PreEmptiveBSR_r16Enum = null,
+    autonomous_transmission_r16: ?MAC_ParametersCommon.AutonomousTransmission_r16Enum = null,
+    lch_priority_based_prioritization_r16: ?MAC_ParametersCommon.Lch_PriorityBasedPrioritization_r16Enum = null,
+    lch_to_configured_grant_mapping_r16: ?MAC_ParametersCommon.Lch_ToConfiguredGrantMapping_r16Enum = null,
+    lch_to_grant_priority_restriction_r16: ?MAC_ParametersCommon.Lch_ToGrantPriorityRestriction_r16Enum = null,
+    single_phr_p_r16: ?MAC_ParametersCommon.SinglePHR_P_r16Enum = null,
+    ul_lbt_failure_detection_recovery_r16: ?MAC_ParametersCommon.Ul_LBT_FailureDetectionRecovery_r16Enum = null,
+    tdd_mpe_p_mpr_reporting_r16: ?MAC_ParametersCommon.Tdd_MPE_P_MPR_Reporting_r16Enum = null,
+    lcid_extension_iab_r16: ?MAC_ParametersCommon.Lcid_ExtensionIAB_r16Enum = null,
+    sp_cell_bfr_cbra_r16: ?MAC_ParametersCommon.SpCell_BFR_CBRA_r16Enum = null,
+    srs_resource_id_ext_r16: ?MAC_ParametersCommon.Srs_ResourceId_Ext_r16Enum = null,
+    enhanced_uu_drx_for_sidelink_r17: ?MAC_ParametersCommon.EnhancedUuDRX_forSidelink_r17Enum = null,
+    mg_activation_request_prs_meas_r17: ?MAC_ParametersCommon.Mg_ActivationRequestPRS_Meas_r17Enum = null,
+    mg_activation_comm_prs_meas_r17: ?MAC_ParametersCommon.Mg_ActivationCommPRS_Meas_r17Enum = null,
+    intra_cg_prioritization_r17: ?MAC_ParametersCommon.IntraCG_Prioritization_r17Enum = null,
+    joint_prioritization_cg_retx_timer_r17: ?MAC_ParametersCommon.JointPrioritizationCG_Retx_Timer_r17Enum = null,
+    survival_time_r17: ?MAC_ParametersCommon.SurvivalTime_r17Enum = null,
+    lcg_extension_iab_r17: ?MAC_ParametersCommon.Lcg_ExtensionIAB_r17Enum = null,
+    harq_feedback_disabled_r17: ?MAC_ParametersCommon.Harq_FeedbackDisabled_r17Enum = null,
+    uplink_harq_mode_b_r17: ?MAC_ParametersCommon.Uplink_Harq_ModeB_r17Enum = null,
+    sr_triggered_by_ta_report_r17: ?MAC_ParametersCommon.Sr_TriggeredBy_TA_Report_r17Enum = null,
+    extended_drx_cycle_inactive_r17: ?MAC_ParametersCommon.ExtendedDRX_CycleInactive_r17Enum = null,
+    simultaneous_sr_pusch_diff_pucch_groups_r17: ?MAC_ParametersCommon.SimultaneousSR_PUSCH_DiffPUCCH_groups_r17Enum = null,
+    last_transmission_ul_r17: ?MAC_ParametersCommon.LastTransmissionUL_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -97,10 +95,18 @@ pub const MAC_ParametersCommon = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -143,7 +149,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
     if (v.lcp_restriction != null) {
         b.setPath("MAC_ParametersCommon.lcp-Restriction");
         if (v.lcp_restriction) |*val| {
-            runtime.ignore(val);
             const _enum_int_986: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_986, 1);
         }
@@ -151,7 +156,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
     if (v.dummy != null) {
         b.setPath("MAC_ParametersCommon.dummy");
         if (v.dummy) |*val| {
-            runtime.ignore(val);
             const _enum_int_987: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_987, 1);
         }
@@ -159,7 +163,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
     if (v.lch_to_s_cell_restriction != null) {
         b.setPath("MAC_ParametersCommon.lch-ToSCellRestriction");
         if (v.lch_to_s_cell_restriction) |*val| {
-            runtime.ignore(val);
             const _enum_int_988: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_988, 1);
         }
@@ -168,7 +171,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
         var ext_count: usize = 5;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -176,8 +181,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -191,7 +194,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.recommended_bit_rate != null) {
                 group_payload_0.setPath("MAC_ParametersCommon.recommendedBitRate");
                 if (v.recommended_bit_rate) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_989: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_989, 1);
                 }
@@ -199,7 +201,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.recommended_bit_rate_query != null) {
                 group_payload_0.setPath("MAC_ParametersCommon.recommendedBitRateQuery");
                 if (v.recommended_bit_rate_query) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_990: i64 = @intFromEnum(val.*);
                     try group_payload_0.encodeEnumerated(_enum_int_990, 1);
                 }
@@ -230,7 +231,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.recommended_bit_rate_multiplier_r16 != null) {
                 group_payload_1.setPath("MAC_ParametersCommon.recommendedBitRateMultiplier-r16");
                 if (v.recommended_bit_rate_multiplier_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_991: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_991, 1);
                 }
@@ -238,7 +238,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.pre_emptive_bsr_r16 != null) {
                 group_payload_1.setPath("MAC_ParametersCommon.preEmptiveBSR-r16");
                 if (v.pre_emptive_bsr_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_992: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_992, 1);
                 }
@@ -246,7 +245,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.autonomous_transmission_r16 != null) {
                 group_payload_1.setPath("MAC_ParametersCommon.autonomousTransmission-r16");
                 if (v.autonomous_transmission_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_993: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_993, 1);
                 }
@@ -254,7 +252,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.lch_priority_based_prioritization_r16 != null) {
                 group_payload_1.setPath("MAC_ParametersCommon.lch-PriorityBasedPrioritization-r16");
                 if (v.lch_priority_based_prioritization_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_994: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_994, 1);
                 }
@@ -262,7 +259,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.lch_to_configured_grant_mapping_r16 != null) {
                 group_payload_1.setPath("MAC_ParametersCommon.lch-ToConfiguredGrantMapping-r16");
                 if (v.lch_to_configured_grant_mapping_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_995: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_995, 1);
                 }
@@ -270,7 +266,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.lch_to_grant_priority_restriction_r16 != null) {
                 group_payload_1.setPath("MAC_ParametersCommon.lch-ToGrantPriorityRestriction-r16");
                 if (v.lch_to_grant_priority_restriction_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_996: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_996, 1);
                 }
@@ -278,7 +273,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.single_phr_p_r16 != null) {
                 group_payload_1.setPath("MAC_ParametersCommon.singlePHR-P-r16");
                 if (v.single_phr_p_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_997: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_997, 1);
                 }
@@ -286,7 +280,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.ul_lbt_failure_detection_recovery_r16 != null) {
                 group_payload_1.setPath("MAC_ParametersCommon.ul-LBT-FailureDetectionRecovery-r16");
                 if (v.ul_lbt_failure_detection_recovery_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_998: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_998, 1);
                 }
@@ -294,7 +287,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.tdd_mpe_p_mpr_reporting_r16 != null) {
                 group_payload_1.setPath("MAC_ParametersCommon.tdd-MPE-P-MPR-Reporting-r16");
                 if (v.tdd_mpe_p_mpr_reporting_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_999: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_999, 1);
                 }
@@ -302,7 +294,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.lcid_extension_iab_r16 != null) {
                 group_payload_1.setPath("MAC_ParametersCommon.lcid-ExtensionIAB-r16");
                 if (v.lcid_extension_iab_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1000: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_1000, 1);
                 }
@@ -324,7 +315,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.sp_cell_bfr_cbra_r16 != null) {
                 group_payload_2.setPath("MAC_ParametersCommon.spCell-BFR-CBRA-r16");
                 if (v.sp_cell_bfr_cbra_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1001: i64 = @intFromEnum(val.*);
                     try group_payload_2.encodeEnumerated(_enum_int_1001, 1);
                 }
@@ -346,7 +336,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.srs_resource_id_ext_r16 != null) {
                 group_payload_3.setPath("MAC_ParametersCommon.srs-ResourceId-Ext-r16");
                 if (v.srs_resource_id_ext_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1002: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_1002, 1);
                 }
@@ -380,7 +369,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.enhanced_uu_drx_for_sidelink_r17 != null) {
                 group_payload_4.setPath("MAC_ParametersCommon.enhancedUuDRX-forSidelink-r17");
                 if (v.enhanced_uu_drx_for_sidelink_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1003: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1003, 1);
                 }
@@ -388,7 +376,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.mg_activation_request_prs_meas_r17 != null) {
                 group_payload_4.setPath("MAC_ParametersCommon.mg-ActivationRequestPRS-Meas-r17");
                 if (v.mg_activation_request_prs_meas_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1004: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1004, 1);
                 }
@@ -396,7 +383,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.mg_activation_comm_prs_meas_r17 != null) {
                 group_payload_4.setPath("MAC_ParametersCommon.mg-ActivationCommPRS-Meas-r17");
                 if (v.mg_activation_comm_prs_meas_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1005: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1005, 1);
                 }
@@ -404,7 +390,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.intra_cg_prioritization_r17 != null) {
                 group_payload_4.setPath("MAC_ParametersCommon.intraCG-Prioritization-r17");
                 if (v.intra_cg_prioritization_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1006: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1006, 1);
                 }
@@ -412,7 +397,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.joint_prioritization_cg_retx_timer_r17 != null) {
                 group_payload_4.setPath("MAC_ParametersCommon.jointPrioritizationCG-Retx-Timer-r17");
                 if (v.joint_prioritization_cg_retx_timer_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1007: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1007, 1);
                 }
@@ -420,7 +404,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.survival_time_r17 != null) {
                 group_payload_4.setPath("MAC_ParametersCommon.survivalTime-r17");
                 if (v.survival_time_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1008: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1008, 1);
                 }
@@ -428,7 +411,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.lcg_extension_iab_r17 != null) {
                 group_payload_4.setPath("MAC_ParametersCommon.lcg-ExtensionIAB-r17");
                 if (v.lcg_extension_iab_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1009: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1009, 1);
                 }
@@ -436,7 +418,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.harq_feedback_disabled_r17 != null) {
                 group_payload_4.setPath("MAC_ParametersCommon.harq-FeedbackDisabled-r17");
                 if (v.harq_feedback_disabled_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1010: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1010, 1);
                 }
@@ -444,7 +425,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.uplink_harq_mode_b_r17 != null) {
                 group_payload_4.setPath("MAC_ParametersCommon.uplink-Harq-ModeB-r17");
                 if (v.uplink_harq_mode_b_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1011: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1011, 1);
                 }
@@ -452,7 +432,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.sr_triggered_by_ta_report_r17 != null) {
                 group_payload_4.setPath("MAC_ParametersCommon.sr-TriggeredBy-TA-Report-r17");
                 if (v.sr_triggered_by_ta_report_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1012: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1012, 1);
                 }
@@ -460,7 +439,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.extended_drx_cycle_inactive_r17 != null) {
                 group_payload_4.setPath("MAC_ParametersCommon.extendedDRX-CycleInactive-r17");
                 if (v.extended_drx_cycle_inactive_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1013: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1013, 1);
                 }
@@ -468,7 +446,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.simultaneous_sr_pusch_diff_pucch_groups_r17 != null) {
                 group_payload_4.setPath("MAC_ParametersCommon.simultaneousSR-PUSCH-DiffPUCCH-groups-r17");
                 if (v.simultaneous_sr_pusch_diff_pucch_groups_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1014: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1014, 1);
                 }
@@ -476,7 +453,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_ParametersCommon) runtime.E
             if (v.last_transmission_ul_r17 != null) {
                 group_payload_4.setPath("MAC_ParametersCommon.lastTransmissionUL-r17");
                 if (v.last_transmission_ul_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_1015: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_1015, 1);
                 }
@@ -563,7 +539,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_ParametersCommon {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -785,5 +761,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_ParametersCommon {
 
 pub fn validateImpl(v: *const MAC_ParametersCommon) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const TxHoppingConfiguration_OverlapValue = enum(i64) { rb0 = 0, rb1 = 1, rb2 = 2, rb4 = 3, };
-
 // TxHoppingConfiguration is a SEQUENCE type
 pub const TxHoppingConfiguration = struct {
-    overlap_value: TxHoppingConfiguration_OverlapValue = @as(TxHoppingConfiguration_OverlapValue, .rb0),
+    pub const OverlapValueEnum = enum(i64) { rb0 = 0, rb1 = 1, rb2 = 2, rb4 = 3, };
+    overlap_value: TxHoppingConfiguration.OverlapValueEnum = .rb0,
     number_of_hops: i64 = 0,
     slot_offset_for_remaining_hops_list: root.SlotOffsetForRemainingHopsList = &.{},
     ie_extensions: ?[]root.TxHoppingConfiguration_ExtIEs = null,
@@ -42,10 +41,18 @@ pub const TxHoppingConfiguration = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,13 +67,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TxHoppingConfiguration) runtime
     const _enum_int_308: i64 = @intFromEnum(v.overlap_value);
     try b.encodeEnumerated(_enum_int_308, 4);
     b.setPath("TxHoppingConfiguration.numberOfHops");
-    try b.encodeConstrainedInt(@as(i64, v.number_of_hops), 2, 6);
+    try b.encodeConstrainedInt(v.number_of_hops, 2, 6);
     b.setPath("TxHoppingConfiguration.slotOffsetForRemainingHopsList");
     try internal.encode_SlotOffsetForRemainingHopsList(b, &v.slot_offset_for_remaining_hops_list);
     if (v.ie_extensions != null) {
         b.setPath("TxHoppingConfiguration.iE-extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.TxHoppingConfiguration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_TxHoppingConfiguration_ExtIEs);
         }
     }
@@ -78,12 +84,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TxHoppingConfiguration) runtime
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -125,7 +126,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TxHoppingConfiguration {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -135,7 +136,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TxHoppingConfiguration {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -147,5 +147,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TxHoppingConfiguration {
 
 pub fn validateImpl(v: *const TxHoppingConfiguration) runtime.Error!void {
     _ = v;
-    return;
 }

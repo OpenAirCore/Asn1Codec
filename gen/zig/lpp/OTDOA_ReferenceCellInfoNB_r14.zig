@@ -5,17 +5,16 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const OTDOA_ReferenceCellInfoNB_r14_Eutra_NumCRS_Ports_r14 = enum(i64) { ports1_or_2 = 0, ports4 = 1, };
-pub const OTDOA_ReferenceCellInfoNB_r14_Otdoa_SIB1_NB_repetitions_r14 = enum(i64) { r4 = 0, r8 = 1, r16 = 2, };
-
 // OTDOA_ReferenceCellInfoNB_r14 is a SEQUENCE type
 pub const OTDOA_ReferenceCellInfoNB_r14 = struct {
+    pub const Eutra_NumCRS_Ports_r14Enum = enum(i64) { ports1_or_2 = 0, ports4 = 1, };
+    pub const Otdoa_SIB1_NB_repetitions_r14Enum = enum(i64) { r4 = 0, r8 = 1, r16 = 2, };
     phys_cell_id_nb_r14: ?i64 = null,
     cell_global_id_nb_r14: ?root.ECGI = null,
     carrier_freq_ref_r14: ?root.CarrierFreq_NB_r14 = null,
     earfcn_r14: ?root.ARFCN_ValueEUTRA_r14 = null,
-    eutra_num_crs_ports_r14: ?OTDOA_ReferenceCellInfoNB_r14_Eutra_NumCRS_Ports_r14 = null,
-    otdoa_sib1_nb_repetitions_r14: ?OTDOA_ReferenceCellInfoNB_r14_Otdoa_SIB1_NB_repetitions_r14 = null,
+    eutra_num_crs_ports_r14: ?OTDOA_ReferenceCellInfoNB_r14.Eutra_NumCRS_Ports_r14Enum = null,
+    otdoa_sib1_nb_repetitions_r14: ?OTDOA_ReferenceCellInfoNB_r14.Otdoa_SIB1_NB_repetitions_r14Enum = null,
     nprs_info_r14: ?root.PRS_Info_NB_r14 = null,
     nprs_info_type2_v1470: ?root.PRS_Info_NB_r14 = null,
     tdd_config_r15: ?root.TDD_Config_v1520 = null,
@@ -48,10 +47,18 @@ pub const OTDOA_ReferenceCellInfoNB_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -73,35 +80,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ReferenceCellInfoNB_r14) 
     if (v.phys_cell_id_nb_r14 != null) {
         b.setPath("OTDOA_ReferenceCellInfoNB_r14.physCellIdNB-r14");
         if (v.phys_cell_id_nb_r14) |*val| {
-            runtime.ignore(val);
-            try b.encodeConstrainedInt(@as(i64, val.*), 0, 503);
+            try b.encodeConstrainedInt(val.*, 0, 503);
         }
     }
     if (v.cell_global_id_nb_r14 != null) {
         b.setPath("OTDOA_ReferenceCellInfoNB_r14.cellGlobalIdNB-r14");
         if (v.cell_global_id_nb_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_ECGI(b, &val.*);
         }
     }
     if (v.carrier_freq_ref_r14 != null) {
         b.setPath("OTDOA_ReferenceCellInfoNB_r14.carrierFreqRef-r14");
         if (v.carrier_freq_ref_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_CarrierFreq_NB_r14(b, &val.*);
         }
     }
     if (v.earfcn_r14 != null) {
         b.setPath("OTDOA_ReferenceCellInfoNB_r14.earfcn-r14");
         if (v.earfcn_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_ARFCN_ValueEUTRA_r14(b, &val.*);
         }
     }
     if (v.eutra_num_crs_ports_r14 != null) {
         b.setPath("OTDOA_ReferenceCellInfoNB_r14.eutra-NumCRS-Ports-r14");
         if (v.eutra_num_crs_ports_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_373: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_373, 2);
         }
@@ -109,7 +111,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ReferenceCellInfoNB_r14) 
     if (v.otdoa_sib1_nb_repetitions_r14 != null) {
         b.setPath("OTDOA_ReferenceCellInfoNB_r14.otdoa-SIB1-NB-repetitions-r14");
         if (v.otdoa_sib1_nb_repetitions_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_374: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_374, 3);
         }
@@ -117,7 +118,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ReferenceCellInfoNB_r14) 
     if (v.nprs_info_r14 != null) {
         b.setPath("OTDOA_ReferenceCellInfoNB_r14.nprsInfo-r14");
         if (v.nprs_info_r14) |*val| {
-            runtime.ignore(val);
             try internal.encode_PRS_Info_NB_r14(b, &val.*);
         }
     }
@@ -125,7 +125,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ReferenceCellInfoNB_r14) 
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -133,8 +135,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ReferenceCellInfoNB_r14) 
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -147,7 +147,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ReferenceCellInfoNB_r14) 
             if (v.nprs_info_type2_v1470 != null) {
                 group_payload_0.setPath("OTDOA_ReferenceCellInfoNB_r14.nprsInfo-Type2-v1470");
                 if (v.nprs_info_type2_v1470) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_PRS_Info_NB_r14(group_payload_0, &val.*);
                 }
             }
@@ -168,7 +167,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ReferenceCellInfoNB_r14) 
             if (v.tdd_config_r15 != null) {
                 group_payload_1.setPath("OTDOA_ReferenceCellInfoNB_r14.tdd-config-r15");
                 if (v.tdd_config_r15) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_TDD_Config_v1520(group_payload_1, &val.*);
                 }
             }
@@ -257,7 +255,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_ReferenceCellInfoNB_r
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -298,5 +296,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_ReferenceCellInfoNB_r
 
 pub fn validateImpl(v: *const OTDOA_ReferenceCellInfoNB_r14) runtime.Error!void {
     _ = v;
-    return;
 }

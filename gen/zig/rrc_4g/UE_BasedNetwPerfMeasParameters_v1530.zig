@@ -3,19 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const UE_BasedNetwPerfMeasParameters_v1530_LoggedMeasBT_r15 = enum(i64) { supported = 0, };
-pub const UE_BasedNetwPerfMeasParameters_v1530_LoggedMeasWLAN_r15 = enum(i64) { supported = 0, };
-pub const UE_BasedNetwPerfMeasParameters_v1530_ImmMeasBT_r15 = enum(i64) { supported = 0, };
-pub const UE_BasedNetwPerfMeasParameters_v1530_ImmMeasWLAN_r15 = enum(i64) { supported = 0, };
 
 // UE_BasedNetwPerfMeasParameters_v1530 is a SEQUENCE type
 pub const UE_BasedNetwPerfMeasParameters_v1530 = struct {
-    logged_meas_bt_r15: ?UE_BasedNetwPerfMeasParameters_v1530_LoggedMeasBT_r15 = null,
-    logged_meas_wlan_r15: ?UE_BasedNetwPerfMeasParameters_v1530_LoggedMeasWLAN_r15 = null,
-    imm_meas_bt_r15: ?UE_BasedNetwPerfMeasParameters_v1530_ImmMeasBT_r15 = null,
-    imm_meas_wlan_r15: ?UE_BasedNetwPerfMeasParameters_v1530_ImmMeasWLAN_r15 = null,
+    pub const LoggedMeasBT_r15Enum = enum(i64) { supported = 0, };
+    pub const LoggedMeasWLAN_r15Enum = enum(i64) { supported = 0, };
+    pub const ImmMeasBT_r15Enum = enum(i64) { supported = 0, };
+    pub const ImmMeasWLAN_r15Enum = enum(i64) { supported = 0, };
+    logged_meas_bt_r15: ?UE_BasedNetwPerfMeasParameters_v1530.LoggedMeasBT_r15Enum = null,
+    logged_meas_wlan_r15: ?UE_BasedNetwPerfMeasParameters_v1530.LoggedMeasWLAN_r15Enum = null,
+    imm_meas_bt_r15: ?UE_BasedNetwPerfMeasParameters_v1530.ImmMeasBT_r15Enum = null,
+    imm_meas_wlan_r15: ?UE_BasedNetwPerfMeasParameters_v1530.ImmMeasWLAN_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -42,10 +40,18 @@ pub const UE_BasedNetwPerfMeasParameters_v1530 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,7 +66,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_BasedNetwPerfMeasParameters_
     if (v.logged_meas_bt_r15 != null) {
         b.setPath("UE_BasedNetwPerfMeasParameters_v1530.loggedMeasBT-r15");
         if (v.logged_meas_bt_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1071: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1071, 1);
         }
@@ -68,7 +73,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_BasedNetwPerfMeasParameters_
     if (v.logged_meas_wlan_r15 != null) {
         b.setPath("UE_BasedNetwPerfMeasParameters_v1530.loggedMeasWLAN-r15");
         if (v.logged_meas_wlan_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1072: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1072, 1);
         }
@@ -76,7 +80,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_BasedNetwPerfMeasParameters_
     if (v.imm_meas_bt_r15 != null) {
         b.setPath("UE_BasedNetwPerfMeasParameters_v1530.immMeasBT-r15");
         if (v.imm_meas_bt_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1073: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1073, 1);
         }
@@ -84,7 +87,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_BasedNetwPerfMeasParameters_
     if (v.imm_meas_wlan_r15 != null) {
         b.setPath("UE_BasedNetwPerfMeasParameters_v1530.immMeasWLAN-r15");
         if (v.imm_meas_wlan_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1074: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1074, 1);
         }
@@ -130,5 +132,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_BasedNetwPerfMeasParamet
 
 pub fn validateImpl(v: *const UE_BasedNetwPerfMeasParameters_v1530) runtime.Error!void {
     _ = v;
-    return;
 }

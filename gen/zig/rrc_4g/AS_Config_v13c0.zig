@@ -37,10 +37,18 @@ pub const AS_Config_v13c0 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -55,28 +63,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config_v13c0) runtime.Error!
     if (v.radio_resource_config_dedicated_v13c01 != null) {
         b.setPath("AS_Config_v13c0.radioResourceConfigDedicated-v13c01");
         if (v.radio_resource_config_dedicated_v13c01) |*val| {
-            runtime.ignore(val);
             try internal.encode_RadioResourceConfigDedicated_v1370(b, &val.*);
         }
     }
     if (v.radio_resource_config_dedicated_v13c02 != null) {
         b.setPath("AS_Config_v13c0.radioResourceConfigDedicated-v13c02");
         if (v.radio_resource_config_dedicated_v13c02) |*val| {
-            runtime.ignore(val);
             try internal.encode_RadioResourceConfigDedicated_v13c0(b, &val.*);
         }
     }
     if (v.s_cell_to_add_mod_list_v13c0 != null) {
         b.setPath("AS_Config_v13c0.sCellToAddModList-v13c0");
         if (v.s_cell_to_add_mod_list_v13c0) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellToAddModList_v13c0(b, &val.*);
         }
     }
     if (v.s_cell_to_add_mod_list_ext_v13c0 != null) {
         b.setPath("AS_Config_v13c0.sCellToAddModListExt-v13c0");
         if (v.s_cell_to_add_mod_list_ext_v13c0) |*val| {
-            runtime.ignore(val);
             try internal.encode_SCellToAddModListExt_v13c0(b, &val.*);
         }
     }
@@ -121,5 +125,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config_v13c0 {
 
 pub fn validateImpl(v: *const AS_Config_v13c0) runtime.Error!void {
     _ = v;
-    return;
 }

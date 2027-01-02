@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18 is a CHOICE type
 pub const NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18 = union(enum) {
@@ -38,55 +37,49 @@ pub const NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShot
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18VariantIndex(v: *const NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .scs15_r18 => 0,
-        .scs30_r18 => 1,
-        .scs60_r18 => 2,
-        .scs120_r18 => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18) runtime.Error!void {
     b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .scs15_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18.scs15-r18");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 10239);
+            try b.encodeConstrainedInt(payload, 0, 10239);
             return;
         },
         .scs30_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18.scs30-r18");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 20479);
+            try b.encodeConstrainedInt(payload, 0, 20479);
             return;
         },
         .scs60_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18.scs60-r18");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 40959);
+            try b.encodeConstrainedInt(payload, 0, 40959);
             return;
         },
         .scs120_r18 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18.scs120-r18");
-            try b.encodeConstrainedInt(@as(i64, payload), 0, 81919);
+            try b.encodeConstrainedInt(payload, 0, 81919);
             return;
         },
     }
@@ -100,27 +93,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_MeasurementTimeWi
     switch (idx) {
         0 => {
             b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18.scs15-r18");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 10239);
-            return .{ .scs15_r18 = _val };
+            return .{ .scs15_r18 = try b.decodeConstrainedInt(0, 10239) };
         },
         1 => {
             b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18.scs30-r18");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 20479);
-            return .{ .scs30_r18 = _val };
+            return .{ .scs30_r18 = try b.decodeConstrainedInt(0, 20479) };
         },
         2 => {
             b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18.scs60-r18");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 40959);
-            return .{ .scs60_r18 = _val };
+            return .{ .scs60_r18 = try b.decodeConstrainedInt(0, 40959) };
         },
         3 => {
             b.setPath("NR_DL_PRS_MeasurementTimeWindowsConfigElement_r18_Nr_PeriodicOrOneShotTimeWindow_r18_Nr_OneShotSlotOffsetTimeWindow_r18.scs120-r18");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(0, 81919);
-            return .{ .scs120_r18 = _val };
+            return .{ .scs120_r18 = try b.decodeConstrainedInt(0, 81919) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

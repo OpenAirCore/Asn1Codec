@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const TDD_Config_NB_r15_SubframeAssignment_r15 = enum(i64) { sa1 = 0, sa2 = 1, sa3 = 2, sa4 = 3, sa5 = 4, };
-pub const TDD_Config_NB_r15_SpecialSubframePatterns_r15 = enum(i64) { ssp0 = 0, ssp1 = 1, ssp2 = 2, ssp3 = 3, ssp4 = 4, ssp5 = 5, ssp6 = 6, ssp7 = 7, ssp8 = 8, ssp9 = 9, ssp10 = 10, ssp10_crs_less_dw_pts = 11, };
 
 // TDD_Config_NB_r15 is a SEQUENCE type
 pub const TDD_Config_NB_r15 = struct {
-    subframe_assignment_r15: TDD_Config_NB_r15_SubframeAssignment_r15 = @as(TDD_Config_NB_r15_SubframeAssignment_r15, .sa1),
-    special_subframe_patterns_r15: TDD_Config_NB_r15_SpecialSubframePatterns_r15 = @as(TDD_Config_NB_r15_SpecialSubframePatterns_r15, .ssp0),
+    pub const SubframeAssignment_r15Enum = enum(i64) { sa1 = 0, sa2 = 1, sa3 = 2, sa4 = 3, sa5 = 4, };
+    pub const SpecialSubframePatterns_r15Enum = enum(i64) { ssp0 = 0, ssp1 = 1, ssp2 = 2, ssp3 = 3, ssp4 = 4, ssp5 = 5, ssp6 = 6, ssp7 = 7, ssp8 = 8, ssp9 = 9, ssp10 = 10, ssp10_crs_less_dw_pts = 11, };
+    subframe_assignment_r15: TDD_Config_NB_r15.SubframeAssignment_r15Enum = .sa1,
+    special_subframe_patterns_r15: TDD_Config_NB_r15.SpecialSubframePatterns_r15Enum = .ssp0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,10 +36,18 @@ pub const TDD_Config_NB_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -72,5 +78,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TDD_Config_NB_r15 {
 
 pub fn validateImpl(v: *const TDD_Config_NB_r15) runtime.Error!void {
     _ = v;
-    return;
 }

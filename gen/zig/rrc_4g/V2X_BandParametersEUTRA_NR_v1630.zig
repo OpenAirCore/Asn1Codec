@@ -36,22 +36,22 @@ pub const V2X_BandParametersEUTRA_NR_v1630 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn V2X_BandParametersEUTRA_NR_v1630VariantIndex(v: *const V2X_BandParametersEUTRA_NR_v1630) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .eutra => 0,
-        .nr => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const V2X_BandParametersEUTRA_NR_v1630) runtime.Error!void {
     b.setPath("V2X_BandParametersEUTRA_NR_v1630");
@@ -64,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const V2X_BandParametersEUTRA_NR_v163
             return;
         },
         .nr => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("V2X_BandParametersEUTRA_NR_v1630.nr");
             try internal.encode_V2X_BandParametersEUTRA_NR_v1630_Nr(b, payload);
@@ -86,8 +85,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!V2X_BandParametersEUTRA_NR_
         },
         1 => {
             b.setPath("V2X_BandParametersEUTRA_NR_v1630.nr");
-            var _val: root.V2X_BandParametersEUTRA_NR_v1630_Nr = undefined;
-            _val = try internal.decode_V2X_BandParametersEUTRA_NR_v1630_Nr(b);
+            const _val = try internal.decode_V2X_BandParametersEUTRA_NR_v1630_Nr(b);
             const _ptr = try b.create(root.V2X_BandParametersEUTRA_NR_v1630_Nr);
             _ptr.* = _val;
             return .{ .nr = _ptr };

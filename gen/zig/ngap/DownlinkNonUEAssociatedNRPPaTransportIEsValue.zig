@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // DownlinkNonUEAssociatedNRPPaTransportIEsValue is a CHOICE type for DownlinkNonUEAssociatedNRPPaTransportIEs values
 pub const DownlinkNonUEAssociatedNRPPaTransportIEsValue = union(enum) {
     none: void,
-    routing_id: *root.RoutingID,
-    nrp_pa_pdu: *root.NRPPa_PDU,
+    routing_id: root.RoutingID,
+    nrp_pa_pdu: root.NRPPa_PDU,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const DownlinkNonUEAssociatedNRPPaTransportIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,10 +64,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkNonUEAssociatedNRPPaTra
     switch (v.*) {
         .none => {},
         .routing_id => |payload| {
-            try internal.encode_RoutingID(b, payload);
+            try internal.encode_RoutingID(b, &payload);
         },
         .nrp_pa_pdu => |payload| {
-            try internal.encode_NRPPa_PDU(b, payload);
+            try internal.encode_NRPPa_PDU(b, &payload);
         },
     }
 }
@@ -71,20 +79,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkNonUEAssociatedNRPP
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RoutingID = undefined;
-            val_tmp = try internal.decode_RoutingID(b);
-            const ptr = try b.create(root.RoutingID);
-            ptr.* = val_tmp;
-            return .{ .routing_id = ptr };
+            return .{ .routing_id = try internal.decode_RoutingID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRPPa_PDU = undefined;
-            val_tmp = try internal.decode_NRPPa_PDU(b);
-            const ptr = try b.create(root.NRPPa_PDU);
-            ptr.* = val_tmp;
-            return .{ .nrp_pa_pdu = ptr };
+            return .{ .nrp_pa_pdu = try internal.decode_NRPPa_PDU(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

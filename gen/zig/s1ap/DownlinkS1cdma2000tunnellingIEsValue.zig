@@ -8,12 +8,12 @@ const internal = @import("_internal.zig");
 // DownlinkS1cdma2000tunnellingIEsValue is a CHOICE type for DownlinkS1cdma2000tunnellingIEs values
 pub const DownlinkS1cdma2000tunnellingIEsValue = union(enum) {
     none: void,
-    mme_ue_s1_ap_id: *root.MME_UE_S1AP_ID,
-    enb_ue_s1_ap_id: *root.ENB_UE_S1AP_ID,
-    e_rab_subjectto_data_forwarding_list: *root.E_RABSubjecttoDataForwardingList,
-    cdma2000_ho_status: *root.Cdma2000HOStatus,
-    cdma2000_rat_type: *root.Cdma2000RATType,
-    cdma2000_pdu: *root.Cdma2000PDU,
+    mme_ue_s1_ap_id: root.MME_UE_S1AP_ID,
+    enb_ue_s1_ap_id: root.ENB_UE_S1AP_ID,
+    e_rab_subjectto_data_forwarding_list: root.E_RABSubjecttoDataForwardingList,
+    cdma2000_ho_status: root.Cdma2000HOStatus,
+    cdma2000_rat_type: root.Cdma2000RATType,
+    cdma2000_pdu: root.Cdma2000PDU,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +40,18 @@ pub const DownlinkS1cdma2000tunnellingIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,22 +72,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkS1cdma2000tunnellingIEs
     switch (v.*) {
         .none => {},
         .mme_ue_s1_ap_id => |payload| {
-            try internal.encode_MME_UE_S1AP_ID(b, payload);
+            try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
-            try internal.encode_ENB_UE_S1AP_ID(b, payload);
+            try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .e_rab_subjectto_data_forwarding_list => |payload| {
-            try internal.encode_E_RABSubjecttoDataForwardingList(b, payload);
+            try internal.encode_E_RABSubjecttoDataForwardingList(b, &payload);
         },
         .cdma2000_ho_status => |payload| {
-            try internal.encode_Cdma2000HOStatus(b, payload);
+            try internal.encode_Cdma2000HOStatus(b, &payload);
         },
         .cdma2000_rat_type => |payload| {
-            try internal.encode_Cdma2000RATType(b, payload);
+            try internal.encode_Cdma2000RATType(b, &payload);
         },
         .cdma2000_pdu => |payload| {
-            try internal.encode_Cdma2000PDU(b, payload);
+            try internal.encode_Cdma2000PDU(b, &payload);
         },
     }
 }
@@ -91,52 +99,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkS1cdma2000tunnellin
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_MME_UE_S1AP_ID(b);
-            const ptr = try b.create(root.MME_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .mme_ue_s1_ap_id = ptr };
+            return .{ .mme_ue_s1_ap_id = try internal.decode_MME_UE_S1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(b);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .enb_ue_s1_ap_id = ptr };
+            return .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_RABSubjecttoDataForwardingList = undefined;
-            val_tmp = try internal.decode_E_RABSubjecttoDataForwardingList(b);
-            const ptr = try b.create(root.E_RABSubjecttoDataForwardingList);
-            ptr.* = val_tmp;
-            return .{ .e_rab_subjectto_data_forwarding_list = ptr };
+            return .{ .e_rab_subjectto_data_forwarding_list = try internal.decode_E_RABSubjecttoDataForwardingList(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cdma2000HOStatus = undefined;
-            val_tmp = try internal.decode_Cdma2000HOStatus(b);
-            const ptr = try b.create(root.Cdma2000HOStatus);
-            ptr.* = val_tmp;
-            return .{ .cdma2000_ho_status = ptr };
+            return .{ .cdma2000_ho_status = try internal.decode_Cdma2000HOStatus(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cdma2000RATType = undefined;
-            val_tmp = try internal.decode_Cdma2000RATType(b);
-            const ptr = try b.create(root.Cdma2000RATType);
-            ptr.* = val_tmp;
-            return .{ .cdma2000_rat_type = ptr };
+            return .{ .cdma2000_rat_type = try internal.decode_Cdma2000RATType(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cdma2000PDU = undefined;
-            val_tmp = try internal.decode_Cdma2000PDU(b);
-            const ptr = try b.create(root.Cdma2000PDU);
-            ptr.* = val_tmp;
-            return .{ .cdma2000_pdu = ptr };
+            return .{ .cdma2000_pdu = try internal.decode_Cdma2000PDU(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

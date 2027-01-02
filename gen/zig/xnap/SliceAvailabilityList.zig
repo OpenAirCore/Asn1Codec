@@ -43,24 +43,22 @@ pub const SliceAvailabilityList = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SliceAvailabilityListVariantIndex(v: *const SliceAvailabilityList) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .unavailable_cell_list => 0,
-        .available_cell_list => 1,
-        .choice_extension => 2,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SliceAvailabilityList) runtime.Error!void {
     b.setPath("SliceAvailabilityList");
@@ -73,7 +71,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SliceAvailabilityList) runtime.
             return;
         },
         .unavailable_cell_list => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("SliceAvailabilityList.unavailableCellList");
@@ -81,7 +78,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SliceAvailabilityList) runtime.
             return;
         },
         .available_cell_list => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("SliceAvailabilityList.availableCellList");
@@ -89,7 +85,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SliceAvailabilityList) runtime.
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("SliceAvailabilityList.choice-extension");
@@ -113,16 +108,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SliceAvailabilityList {
     switch (idx) {
         0 => {
             b.setPath("SliceAvailabilityList.unavailableCellList");
-            var _val: root.UnavailableCellList = undefined;
-            _val = try internal.decode_UnavailableCellList(b);
+            const _val = try internal.decode_UnavailableCellList(b);
             const _ptr = try b.create(root.UnavailableCellList);
             _ptr.* = _val;
             return .{ .unavailable_cell_list = _ptr };
         },
         1 => {
             b.setPath("SliceAvailabilityList.availableCellList");
-            var _val: root.AvailableCellList = undefined;
-            _val = try internal.decode_AvailableCellList(b);
+            const _val = try internal.decode_AvailableCellList(b);
             const _ptr = try b.create(root.AvailableCellList);
             _ptr.* = _val;
             return .{ .available_cell_list = _ptr };

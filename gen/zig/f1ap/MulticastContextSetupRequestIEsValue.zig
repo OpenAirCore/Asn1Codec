@@ -8,13 +8,13 @@ const internal = @import("_internal.zig");
 // MulticastContextSetupRequestIEsValue is a CHOICE type for MulticastContextSetupRequestIEs values
 pub const MulticastContextSetupRequestIEsValue = union(enum) {
     none: void,
-    gnb_cu_mbs_f1_ap_id: *root.GNB_CU_MBS_F1AP_ID,
+    gnb_cu_mbs_f1_ap_id: root.GNB_CU_MBS_F1AP_ID,
     mbs_session_id: *root.MBS_Session_ID,
     mbs_service_area: *root.MBS_ServiceArea,
     snssai: *root.SNSSAI,
-    multicast_mr_bs_to_be_setup_list: *root.MulticastMRBs_ToBeSetup_List,
+    multicast_mr_bs_to_be_setup_list: root.MulticastMRBs_ToBeSetup_List,
     multicast_cu2_durrc_info: *root.MulticastCU2DURRCInfo,
-    mbs_multicast_session_reception_state: *root.MBSMulticastSessionReceptionState,
+    mbs_multicast_session_reception_state: root.MBSMulticastSessionReceptionState,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -41,10 +41,18 @@ pub const MulticastContextSetupRequestIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -66,7 +74,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastContextSetupRequestIEs
     switch (v.*) {
         .none => {},
         .gnb_cu_mbs_f1_ap_id => |payload| {
-            try internal.encode_GNB_CU_MBS_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_MBS_F1AP_ID(b, &payload);
         },
         .mbs_session_id => |payload| {
             try internal.encode_MBS_Session_ID(b, payload);
@@ -78,13 +86,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastContextSetupRequestIEs
             try internal.encode_SNSSAI(b, payload);
         },
         .multicast_mr_bs_to_be_setup_list => |payload| {
-            try internal.encode_MulticastMRBs_ToBeSetup_List(b, payload);
+            try internal.encode_MulticastMRBs_ToBeSetup_List(b, &payload);
         },
         .multicast_cu2_durrc_info => |payload| {
             try internal.encode_MulticastCU2DURRCInfo(b, payload);
         },
         .mbs_multicast_session_reception_state => |payload| {
-            try internal.encode_MBSMulticastSessionReceptionState(b, payload);
+            try internal.encode_MBSMulticastSessionReceptionState(b, &payload);
         },
     }
 }
@@ -96,60 +104,33 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastContextSetupReques
     const idx = try b.decodeEnumerated(7);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_MBS_F1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_MBS_F1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_MBS_F1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_mbs_f1_ap_id = ptr };
+            return .{ .gnb_cu_mbs_f1_ap_id = try internal.decode_GNB_CU_MBS_F1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_Session_ID = undefined;
-            val_tmp = try internal.decode_MBS_Session_ID(b);
             const ptr = try b.create(root.MBS_Session_ID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBS_Session_ID(b);
             return .{ .mbs_session_id = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBS_ServiceArea = undefined;
-            val_tmp = try internal.decode_MBS_ServiceArea(b);
             const ptr = try b.create(root.MBS_ServiceArea);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MBS_ServiceArea(b);
             return .{ .mbs_service_area = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SNSSAI = undefined;
-            val_tmp = try internal.decode_SNSSAI(b);
             const ptr = try b.create(root.SNSSAI);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SNSSAI(b);
             return .{ .snssai = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MulticastMRBs_ToBeSetup_List = undefined;
-            val_tmp = try internal.decode_MulticastMRBs_ToBeSetup_List(b);
-            const ptr = try b.create(root.MulticastMRBs_ToBeSetup_List);
-            ptr.* = val_tmp;
-            return .{ .multicast_mr_bs_to_be_setup_list = ptr };
+            return .{ .multicast_mr_bs_to_be_setup_list = try internal.decode_MulticastMRBs_ToBeSetup_List(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MulticastCU2DURRCInfo = undefined;
-            val_tmp = try internal.decode_MulticastCU2DURRCInfo(b);
             const ptr = try b.create(root.MulticastCU2DURRCInfo);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_MulticastCU2DURRCInfo(b);
             return .{ .multicast_cu2_durrc_info = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MBSMulticastSessionReceptionState = undefined;
-            val_tmp = try internal.decode_MBSMulticastSessionReceptionState(b);
-            const ptr = try b.create(root.MBSMulticastSessionReceptionState);
-            ptr.* = val_tmp;
-            return .{ .mbs_multicast_session_reception_state = ptr };
+            return .{ .mbs_multicast_session_reception_state = try internal.decode_MBSMulticastSessionReceptionState(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

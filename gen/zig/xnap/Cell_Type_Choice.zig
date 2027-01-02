@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // Cell_Type_Choice is a CHOICE type
 pub const Cell_Type_Choice = union(enum) {
     none: void,
-    ng_ran_e_utra: *root.E_UTRA_Cell_Identity,
-    ng_ran_nr: *root.NR_Cell_Identity,
-    e_utran: *root.E_UTRA_Cell_Identity,
+    ng_ran_e_utra: root.E_UTRA_Cell_Identity,
+    ng_ran_nr: root.NR_Cell_Identity,
+    e_utran: root.E_UTRA_Cell_Identity,
     choice_extension: []root.Cell_Type_Choice_ExtIEs,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -38,52 +38,46 @@ pub const Cell_Type_Choice = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn Cell_Type_ChoiceVariantIndex(v: *const Cell_Type_Choice) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ng_ran_e_utra => 0,
-        .ng_ran_nr => 1,
-        .e_utran => 2,
-        .choice_extension => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Cell_Type_Choice) runtime.Error!void {
     b.setPath("Cell_Type_Choice");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ng_ran_e_utra => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("Cell_Type_Choice.ng-ran-e-utra");
-            try internal.encode_E_UTRA_Cell_Identity(b, &payload.*);
+            try internal.encode_E_UTRA_Cell_Identity(b, &payload);
             return;
         },
         .ng_ran_nr => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("Cell_Type_Choice.ng-ran-nr");
-            try internal.encode_NR_Cell_Identity(b, &payload.*);
+            try internal.encode_NR_Cell_Identity(b, &payload);
             return;
         },
         .e_utran => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("Cell_Type_Choice.e-utran");
-            try internal.encode_E_UTRA_Cell_Identity(b, &payload.*);
+            try internal.encode_E_UTRA_Cell_Identity(b, &payload);
             return;
         },
         .choice_extension => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("Cell_Type_Choice.choice-extension");
             try runtime.encodeList(b, root.Cell_Type_Choice_ExtIEs, payload, 0, -1, false, internal.encode_Cell_Type_Choice_ExtIEs);
@@ -100,27 +94,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cell_Type_Choice {
     switch (idx) {
         0 => {
             b.setPath("Cell_Type_Choice.ng-ran-e-utra");
-            var _val: root.E_UTRA_Cell_Identity = undefined;
-            _val = try internal.decode_E_UTRA_Cell_Identity(b);
-            const _ptr = try b.create(root.E_UTRA_Cell_Identity);
-            _ptr.* = _val;
-            return .{ .ng_ran_e_utra = _ptr };
+            return .{ .ng_ran_e_utra = try internal.decode_E_UTRA_Cell_Identity(b) };
         },
         1 => {
             b.setPath("Cell_Type_Choice.ng-ran-nr");
-            var _val: root.NR_Cell_Identity = undefined;
-            _val = try internal.decode_NR_Cell_Identity(b);
-            const _ptr = try b.create(root.NR_Cell_Identity);
-            _ptr.* = _val;
-            return .{ .ng_ran_nr = _ptr };
+            return .{ .ng_ran_nr = try internal.decode_NR_Cell_Identity(b) };
         },
         2 => {
             b.setPath("Cell_Type_Choice.e-utran");
-            var _val: root.E_UTRA_Cell_Identity = undefined;
-            _val = try internal.decode_E_UTRA_Cell_Identity(b);
-            const _ptr = try b.create(root.E_UTRA_Cell_Identity);
-            _ptr.* = _val;
-            return .{ .e_utran = _ptr };
+            return .{ .e_utran = try internal.decode_E_UTRA_Cell_Identity(b) };
         },
         3 => {
             b.setPath("Cell_Type_Choice.choice-extension");

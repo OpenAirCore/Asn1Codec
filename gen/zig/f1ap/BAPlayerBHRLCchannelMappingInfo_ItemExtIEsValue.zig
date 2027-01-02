@@ -8,8 +8,8 @@ const internal = @import("_internal.zig");
 // BAPlayerBHRLCchannelMappingInfo_ItemExtIEsValue is a CHOICE type for BAPlayerBHRLCchannelMappingInfo_ItemExtIEs values
 pub const BAPlayerBHRLCchannelMappingInfo_ItemExtIEsValue = union(enum) {
     none: void,
-    ingress_non_f1terminating_topology_indicator: *root.IngressNonF1terminatingTopologyIndicator,
-    egress_non_f1terminating_topology_indicator: *root.EgressNonF1terminatingTopologyIndicator,
+    ingress_non_f1terminating_topology_indicator: root.IngressNonF1terminatingTopologyIndicator,
+    egress_non_f1terminating_topology_indicator: root.EgressNonF1terminatingTopologyIndicator,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -36,10 +36,18 @@ pub const BAPlayerBHRLCchannelMappingInfo_ItemExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,10 +64,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPlayerBHRLCchannelMappingInfo
     switch (v.*) {
         .none => {},
         .ingress_non_f1terminating_topology_indicator => |payload| {
-            try internal.encode_IngressNonF1terminatingTopologyIndicator(b, payload);
+            try internal.encode_IngressNonF1terminatingTopologyIndicator(b, &payload);
         },
         .egress_non_f1terminating_topology_indicator => |payload| {
-            try internal.encode_EgressNonF1terminatingTopologyIndicator(b, payload);
+            try internal.encode_EgressNonF1terminatingTopologyIndicator(b, &payload);
         },
     }
 }
@@ -71,20 +79,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPlayerBHRLCchannelMapping
     const idx = try b.decodeEnumerated(2);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.IngressNonF1terminatingTopologyIndicator = undefined;
-            val_tmp = try internal.decode_IngressNonF1terminatingTopologyIndicator(b);
-            const ptr = try b.create(root.IngressNonF1terminatingTopologyIndicator);
-            ptr.* = val_tmp;
-            return .{ .ingress_non_f1terminating_topology_indicator = ptr };
+            return .{ .ingress_non_f1terminating_topology_indicator = try internal.decode_IngressNonF1terminatingTopologyIndicator(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EgressNonF1terminatingTopologyIndicator = undefined;
-            val_tmp = try internal.decode_EgressNonF1terminatingTopologyIndicator(b);
-            const ptr = try b.create(root.EgressNonF1terminatingTopologyIndicator);
-            ptr.* = val_tmp;
-            return .{ .egress_non_f1terminating_topology_indicator = ptr };
+            return .{ .egress_non_f1terminating_topology_indicator = try internal.decode_EgressNonF1terminatingTopologyIndicator(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // NRPaging_eDRX_Cycle is an ENUMERATED type
 pub const NRPaging_eDRX_Cycle = enum(i64) {
@@ -45,23 +43,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRPaging_eDRX_Cycle {
         const _raw = std.math.add(i64, 13, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 12);
-    return switch (_raw) {
-        0 => .hfquarter,
-        1 => .hfhalf,
-        2 => .hf1,
-        3 => .hf2,
-        4 => .hf4,
-        5 => .hf8,
-        6 => .hf16,
-        7 => .hf32,
-        8 => .hf64,
-        9 => .hf128,
-        10 => .hf256,
-        11 => .hf512,
-        12 => .hf1024,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 12));
 }
 
 pub fn validateImpl(v: *const NRPaging_eDRX_Cycle) runtime.Error!void { _ = v; }

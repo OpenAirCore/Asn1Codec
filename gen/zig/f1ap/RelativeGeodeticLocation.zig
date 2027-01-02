@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const RelativeGeodeticLocation_Milli_Arc_SecondUnits = enum(i64) { zerodot03 = 0, zerodot3 = 1, three = 2, _, };
-pub const RelativeGeodeticLocation_HeightUnits = enum(i64) { mm = 0, cm = 1, m = 2, _, };
-
 // RelativeGeodeticLocation is a SEQUENCE type
 pub const RelativeGeodeticLocation = struct {
-    milli_arc_second_units: RelativeGeodeticLocation_Milli_Arc_SecondUnits = @as(RelativeGeodeticLocation_Milli_Arc_SecondUnits, .zerodot03),
-    height_units: RelativeGeodeticLocation_HeightUnits = @as(RelativeGeodeticLocation_HeightUnits, .mm),
+    pub const Milli_Arc_SecondUnitsEnum = enum(i64) { zerodot03 = 0, zerodot3 = 1, three = 2, _, };
+    pub const HeightUnitsEnum = enum(i64) { mm = 0, cm = 1, m = 2, _, };
+    milli_arc_second_units: RelativeGeodeticLocation.Milli_Arc_SecondUnitsEnum = .zerodot03,
+    height_units: RelativeGeodeticLocation.HeightUnitsEnum = .mm,
     delta_latitude: i64 = 0,
     delta_longitude: i64 = 0,
     delta_height: i64 = 0,
@@ -43,10 +42,18 @@ pub const RelativeGeodeticLocation = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -74,17 +81,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativeGeodeticLocation) runti
         try b.encodeNormallySmallLength(_enum_int_212 - 3);
     }
     b.setPath("RelativeGeodeticLocation.deltaLatitude");
-    try b.encodeConstrainedInt(@as(i64, v.delta_latitude), -1024, 1023);
+    try b.encodeConstrainedInt(v.delta_latitude, -1024, 1023);
     b.setPath("RelativeGeodeticLocation.deltaLongitude");
-    try b.encodeConstrainedInt(@as(i64, v.delta_longitude), -1024, 1023);
+    try b.encodeConstrainedInt(v.delta_longitude, -1024, 1023);
     b.setPath("RelativeGeodeticLocation.deltaHeight");
-    try b.encodeConstrainedInt(@as(i64, v.delta_height), -1024, 1023);
+    try b.encodeConstrainedInt(v.delta_height, -1024, 1023);
     b.setPath("RelativeGeodeticLocation.locationUncertainty");
     try internal.encode_LocationUncertainty(b, &v.location_uncertainty);
     if (v.ie_extensions != null) {
         b.setPath("RelativeGeodeticLocation.iE-extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.RelativeGeodeticLocation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_RelativeGeodeticLocation_ExtIEs);
         }
     }
@@ -134,5 +140,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativeGeodeticLocation {
 
 pub fn validateImpl(v: *const RelativeGeodeticLocation) runtime.Error!void {
     _ = v;
-    return;
 }

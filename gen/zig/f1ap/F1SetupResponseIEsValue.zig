@@ -8,15 +8,15 @@ const internal = @import("_internal.zig");
 // F1SetupResponseIEsValue is a CHOICE type for F1SetupResponseIEs values
 pub const F1SetupResponseIEsValue = union(enum) {
     none: void,
-    transaction_id: *root.TransactionID,
+    transaction_id: root.TransactionID,
     gnb_cu_name: *root.GNB_CU_Name,
-    cells_to_be_activated_list: *root.Cells_to_be_Activated_List,
+    cells_to_be_activated_list: root.Cells_to_be_Activated_List,
     rrc_version: *root.RRC_Version,
     transport_layer_address_info: *root.Transport_Layer_Address_Info,
     ul_bh_non_up_traffic_mapping: *root.UL_BH_Non_UP_Traffic_Mapping,
-    bap_address: *root.BAPAddress,
+    bap_address: root.BAPAddress,
     extended_gnb_cu_name: *root.Extended_GNB_CU_Name,
-    ncgi_to_be_updated_list: *root.NCGI_to_be_Updated_List,
+    ncgi_to_be_updated_list: root.NCGI_to_be_Updated_List,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -43,10 +43,18 @@ pub const F1SetupResponseIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -70,13 +78,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const F1SetupResponseIEsValue) runtim
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try internal.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, &payload);
         },
         .gnb_cu_name => |payload| {
             try internal.encode_GNB_CU_Name(b, payload);
         },
         .cells_to_be_activated_list => |payload| {
-            try internal.encode_Cells_to_be_Activated_List(b, payload);
+            try internal.encode_Cells_to_be_Activated_List(b, &payload);
         },
         .rrc_version => |payload| {
             try internal.encode_RRC_Version(b, payload);
@@ -88,13 +96,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const F1SetupResponseIEsValue) runtim
             try internal.encode_UL_BH_Non_UP_Traffic_Mapping(b, payload);
         },
         .bap_address => |payload| {
-            try internal.encode_BAPAddress(b, payload);
+            try internal.encode_BAPAddress(b, &payload);
         },
         .extended_gnb_cu_name => |payload| {
             try internal.encode_Extended_GNB_CU_Name(b, payload);
         },
         .ncgi_to_be_updated_list => |payload| {
-            try internal.encode_NCGI_to_be_Updated_List(b, payload);
+            try internal.encode_NCGI_to_be_Updated_List(b, &payload);
         },
     }
 }
@@ -106,76 +114,41 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!F1SetupResponseIEsValue {
     const idx = try b.decodeEnumerated(9);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TransactionID = undefined;
-            val_tmp = try internal.decode_TransactionID(b);
-            const ptr = try b.create(root.TransactionID);
-            ptr.* = val_tmp;
-            return .{ .transaction_id = ptr };
+            return .{ .transaction_id = try internal.decode_TransactionID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_Name = undefined;
-            val_tmp = try internal.decode_GNB_CU_Name(b);
             const ptr = try b.create(root.GNB_CU_Name);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_GNB_CU_Name(b);
             return .{ .gnb_cu_name = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Cells_to_be_Activated_List = undefined;
-            val_tmp = try internal.decode_Cells_to_be_Activated_List(b);
-            const ptr = try b.create(root.Cells_to_be_Activated_List);
-            ptr.* = val_tmp;
-            return .{ .cells_to_be_activated_list = ptr };
+            return .{ .cells_to_be_activated_list = try internal.decode_Cells_to_be_Activated_List(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RRC_Version = undefined;
-            val_tmp = try internal.decode_RRC_Version(b);
             const ptr = try b.create(root.RRC_Version);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_RRC_Version(b);
             return .{ .rrc_version = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Transport_Layer_Address_Info = undefined;
-            val_tmp = try internal.decode_Transport_Layer_Address_Info(b);
             const ptr = try b.create(root.Transport_Layer_Address_Info);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Transport_Layer_Address_Info(b);
             return .{ .transport_layer_address_info = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UL_BH_Non_UP_Traffic_Mapping = undefined;
-            val_tmp = try internal.decode_UL_BH_Non_UP_Traffic_Mapping(b);
             const ptr = try b.create(root.UL_BH_Non_UP_Traffic_Mapping);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_UL_BH_Non_UP_Traffic_Mapping(b);
             return .{ .ul_bh_non_up_traffic_mapping = ptr };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BAPAddress = undefined;
-            val_tmp = try internal.decode_BAPAddress(b);
-            const ptr = try b.create(root.BAPAddress);
-            ptr.* = val_tmp;
-            return .{ .bap_address = ptr };
+            return .{ .bap_address = try internal.decode_BAPAddress(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Extended_GNB_CU_Name = undefined;
-            val_tmp = try internal.decode_Extended_GNB_CU_Name(b);
             const ptr = try b.create(root.Extended_GNB_CU_Name);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Extended_GNB_CU_Name(b);
             return .{ .extended_gnb_cu_name = ptr };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NCGI_to_be_Updated_List = undefined;
-            val_tmp = try internal.decode_NCGI_to_be_Updated_List(b);
-            const ptr = try b.create(root.NCGI_to_be_Updated_List);
-            ptr.* = val_tmp;
-            return .{ .ncgi_to_be_updated_list = ptr };
+            return .{ .ncgi_to_be_updated_list = try internal.decode_NCGI_to_be_Updated_List(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

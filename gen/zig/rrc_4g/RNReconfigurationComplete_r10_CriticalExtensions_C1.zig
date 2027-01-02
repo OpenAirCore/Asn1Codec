@@ -38,31 +38,28 @@ pub const RNReconfigurationComplete_r10_CriticalExtensions_C1 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RNReconfigurationComplete_r10_CriticalExtensions_C1VariantIndex(v: *const RNReconfigurationComplete_r10_CriticalExtensions_C1) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .rn_reconfiguration_complete_r10 => 0,
-        .spare3 => 1,
-        .spare2 => 2,
-        .spare1 => 3,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RNReconfigurationComplete_r10_CriticalExtensions_C1) runtime.Error!void {
     b.setPath("RNReconfigurationComplete_r10_CriticalExtensions_C1");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .rn_reconfiguration_complete_r10 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("RNReconfigurationComplete_r10_CriticalExtensions_C1.rnReconfigurationComplete-r10");
             try internal.encode_RNReconfigurationComplete_r10_IEs(b, &payload.*);
@@ -97,8 +94,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RNReconfigurationComplete_r
     switch (idx) {
         0 => {
             b.setPath("RNReconfigurationComplete_r10_CriticalExtensions_C1.rnReconfigurationComplete-r10");
-            var _val: root.RNReconfigurationComplete_r10_IEs = undefined;
-            _val = try internal.decode_RNReconfigurationComplete_r10_IEs(b);
+            const _val = try internal.decode_RNReconfigurationComplete_r10_IEs(b);
             const _ptr = try b.create(root.RNReconfigurationComplete_r10_IEs);
             _ptr.* = _val;
             return .{ .rn_reconfiguration_complete_r10 = _ptr };

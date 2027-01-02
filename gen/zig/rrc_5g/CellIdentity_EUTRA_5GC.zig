@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CellIdentity_EUTRA_5GC is a CHOICE type
 pub const CellIdentity_EUTRA_5GC = union(enum) {
@@ -36,39 +35,37 @@ pub const CellIdentity_EUTRA_5GC = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn CellIdentity_EUTRA_5GCVariantIndex(v: *const CellIdentity_EUTRA_5GC) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .cell_identity_eutra => 0,
-        .cell_id_index => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellIdentity_EUTRA_5GC) runtime.Error!void {
     b.setPath("CellIdentity_EUTRA_5GC");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .cell_identity_eutra => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("CellIdentity_EUTRA_5GC.cellIdentity-EUTRA");
             try b.encodeBitString((payload).data, 28, 28, 28);
             return;
         },
         .cell_id_index => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("CellIdentity_EUTRA_5GC.cellId-index");
-            try b.encodeConstrainedInt(@as(i64, payload), 1, root.maxPLMN);
+            try b.encodeConstrainedInt(payload, 1, root.maxPLMN);
             return;
         },
     }
@@ -82,15 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellIdentity_EUTRA_5GC {
     switch (idx) {
         0 => {
             b.setPath("CellIdentity_EUTRA_5GC.cellIdentity-EUTRA");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(28, 28);
-            return .{ .cell_identity_eutra = _val };
+            return .{ .cell_identity_eutra = try b.decodeBitString(28, 28) };
         },
         1 => {
             b.setPath("CellIdentity_EUTRA_5GC.cellId-index");
-            var _val: i64 = undefined;
-            _val = try b.decodeConstrainedInt(1, root.maxPLMN);
-            return .{ .cell_id_index = _val };
+            return .{ .cell_id_index = try b.decodeConstrainedInt(1, root.maxPLMN) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

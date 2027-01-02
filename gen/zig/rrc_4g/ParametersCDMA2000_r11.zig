@@ -40,10 +40,18 @@ pub const ParametersCDMA2000_r11 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,23 +67,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ParametersCDMA2000_r11) runtime
     if (v.system_time_info_r11 != null) {
         b.setPath("ParametersCDMA2000_r11.systemTimeInfo-r11");
         if (v.system_time_info_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_ParametersCDMA2000_r11_SystemTimeInfo_r11(b, &val.*);
         }
     }
     b.setPath("ParametersCDMA2000_r11.searchWindowSize-r11");
-    try b.encodeConstrainedInt(@as(i64, v.search_window_size_r11), 0, 15);
+    try b.encodeConstrainedInt(v.search_window_size_r11, 0, 15);
     if (v.parameters_hrpd_r11 != null) {
         b.setPath("ParametersCDMA2000_r11.parametersHRPD-r11");
         if (v.parameters_hrpd_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_ParametersCDMA2000_r11_ParametersHRPD_r11(b, &val.*);
         }
     }
     if (v.parameters1_xrtt_r11 != null) {
         b.setPath("ParametersCDMA2000_r11.parameters1XRTT-r11");
         if (v.parameters1_xrtt_r11) |*val| {
-            runtime.ignore(val);
             try internal.encode_ParametersCDMA2000_r11_Parameters1XRTT_r11(b, &val.*);
         }
     }
@@ -87,12 +92,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ParametersCDMA2000_r11) runtime
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -144,7 +144,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ParametersCDMA2000_r11 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -154,7 +154,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ParametersCDMA2000_r11 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -166,5 +165,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ParametersCDMA2000_r11 {
 
 pub fn validateImpl(v: *const ParametersCDMA2000_r11) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -35,10 +35,18 @@ pub const MeasResultNR_MeasResult_RsIndexResults = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -51,14 +59,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultNR_MeasResult_RsIndex
     if (v.results_ssb_indexes != null) {
         b.setPath("MeasResultNR_MeasResult_RsIndexResults.resultsSSB-Indexes");
         if (v.results_ssb_indexes) |*val| {
-            runtime.ignore(val);
             try internal.encode_ResultsPerSSB_IndexList(b, &val.*);
         }
     }
     if (v.results_csi_rs_indexes != null) {
         b.setPath("MeasResultNR_MeasResult_RsIndexResults.resultsCSI-RS-Indexes");
         if (v.results_csi_rs_indexes) |*val| {
-            runtime.ignore(val);
             try internal.encode_ResultsPerCSI_RS_IndexList(b, &val.*);
         }
     }
@@ -89,5 +95,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultNR_MeasResult_RsI
 
 pub fn validateImpl(v: *const MeasResultNR_MeasResult_RsIndexResults) runtime.Error!void {
     _ = v;
-    return;
 }

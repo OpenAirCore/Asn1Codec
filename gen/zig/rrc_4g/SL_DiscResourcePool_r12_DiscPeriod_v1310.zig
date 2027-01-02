@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SL_DiscResourcePool_r12_DiscPeriod_v1310_Setup = enum(i64) { rf4 = 0, rf6 = 1, rf7 = 2, rf8 = 3, rf12 = 4, rf14 = 5, rf24 = 6, rf28 = 7, };
 
 // SL_DiscResourcePool_r12_DiscPeriod_v1310 is a CHOICE type
 pub const SL_DiscResourcePool_r12_DiscPeriod_v1310 = union(enum) {
+    pub const SetupEnum = enum(i64) { rf4 = 0, rf6 = 1, rf7 = 2, rf8 = 3, rf12 = 4, rf14 = 5, rf24 = 6, rf28 = 7, };
     none: void,
     release: void,
-    setup: SL_DiscResourcePool_r12_DiscPeriod_v1310_Setup,
+    setup: SL_DiscResourcePool_r12_DiscPeriod_v1310.SetupEnum,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -38,22 +36,22 @@ pub const SL_DiscResourcePool_r12_DiscPeriod_v1310 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SL_DiscResourcePool_r12_DiscPeriod_v1310VariantIndex(v: *const SL_DiscResourcePool_r12_DiscPeriod_v1310) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .release => 0,
-        .setup => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscResourcePool_r12_DiscPeriod_v1310) runtime.Error!void {
     b.setPath("SL_DiscResourcePool_r12_DiscPeriod_v1310");
@@ -66,7 +64,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscResourcePool_r12_DiscPer
             return;
         },
         .setup => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SL_DiscResourcePool_r12_DiscPeriod_v1310.setup");
             const _enum_int_1944: i64 = @intFromEnum(payload);
@@ -89,9 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DiscResourcePool_r12_Dis
         },
         1 => {
             b.setPath("SL_DiscResourcePool_r12_DiscPeriod_v1310.setup");
-            var _val: SL_DiscResourcePool_r12_DiscPeriod_v1310_Setup = undefined;
-            _val = @enumFromInt(try b.decodeEnumerated(8));
-            return .{ .setup = _val };
+            return .{ .setup = @enumFromInt(try b.decodeEnumerated(8)) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

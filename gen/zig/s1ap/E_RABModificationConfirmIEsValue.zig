@@ -8,12 +8,12 @@ const internal = @import("_internal.zig");
 // E_RABModificationConfirmIEsValue is a CHOICE type for E_RABModificationConfirmIEs values
 pub const E_RABModificationConfirmIEsValue = union(enum) {
     none: void,
-    mme_ue_s1_ap_id: *root.MME_UE_S1AP_ID,
-    enb_ue_s1_ap_id: *root.ENB_UE_S1AP_ID,
-    e_rab_modify_list_bearer_mod_conf: *root.E_RABModifyListBearerModConf,
-    e_rab_list: *root.E_RABList,
+    mme_ue_s1_ap_id: root.MME_UE_S1AP_ID,
+    enb_ue_s1_ap_id: root.ENB_UE_S1AP_ID,
+    e_rab_modify_list_bearer_mod_conf: root.E_RABModifyListBearerModConf,
+    e_rab_list: root.E_RABList,
     criticality_diagnostics: *root.CriticalityDiagnostics,
-    csg_membership_status: *root.CSGMembershipStatus,
+    csg_membership_status: root.CSGMembershipStatus,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +40,18 @@ pub const E_RABModificationConfirmIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -64,22 +72,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABModificationConfirmIEsValu
     switch (v.*) {
         .none => {},
         .mme_ue_s1_ap_id => |payload| {
-            try internal.encode_MME_UE_S1AP_ID(b, payload);
+            try internal.encode_MME_UE_S1AP_ID(b, &payload);
         },
         .enb_ue_s1_ap_id => |payload| {
-            try internal.encode_ENB_UE_S1AP_ID(b, payload);
+            try internal.encode_ENB_UE_S1AP_ID(b, &payload);
         },
         .e_rab_modify_list_bearer_mod_conf => |payload| {
-            try internal.encode_E_RABModifyListBearerModConf(b, payload);
+            try internal.encode_E_RABModifyListBearerModConf(b, &payload);
         },
         .e_rab_list => |payload| {
-            try internal.encode_E_RABList(b, payload);
+            try internal.encode_E_RABList(b, &payload);
         },
         .criticality_diagnostics => |payload| {
             try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .csg_membership_status => |payload| {
-            try internal.encode_CSGMembershipStatus(b, payload);
+            try internal.encode_CSGMembershipStatus(b, &payload);
         },
     }
 }
@@ -91,52 +99,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABModificationConfirmIEs
     const idx = try b.decodeEnumerated(6);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_MME_UE_S1AP_ID(b);
-            const ptr = try b.create(root.MME_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .mme_ue_s1_ap_id = ptr };
+            return .{ .mme_ue_s1_ap_id = try internal.decode_MME_UE_S1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try internal.decode_ENB_UE_S1AP_ID(b);
-            const ptr = try b.create(root.ENB_UE_S1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .enb_ue_s1_ap_id = ptr };
+            return .{ .enb_ue_s1_ap_id = try internal.decode_ENB_UE_S1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_RABModifyListBearerModConf = undefined;
-            val_tmp = try internal.decode_E_RABModifyListBearerModConf(b);
-            const ptr = try b.create(root.E_RABModifyListBearerModConf);
-            ptr.* = val_tmp;
-            return .{ .e_rab_modify_list_bearer_mod_conf = ptr };
+            return .{ .e_rab_modify_list_bearer_mod_conf = try internal.decode_E_RABModifyListBearerModConf(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.E_RABList = undefined;
-            val_tmp = try internal.decode_E_RABList(b);
-            const ptr = try b.create(root.E_RABList);
-            ptr.* = val_tmp;
-            return .{ .e_rab_list = ptr };
+            return .{ .e_rab_list = try internal.decode_E_RABList(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_CriticalityDiagnostics(b);
             return .{ .criticality_diagnostics = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CSGMembershipStatus = undefined;
-            val_tmp = try internal.decode_CSGMembershipStatus(b);
-            const ptr = try b.create(root.CSGMembershipStatus);
-            ptr.* = val_tmp;
-            return .{ .csg_membership_status = ptr };
+            return .{ .csg_membership_status = try internal.decode_CSGMembershipStatus(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

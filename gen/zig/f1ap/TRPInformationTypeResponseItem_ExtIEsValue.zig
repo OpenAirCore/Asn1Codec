@@ -8,9 +8,9 @@ const internal = @import("_internal.zig");
 // TRPInformationTypeResponseItem_ExtIEsValue is a CHOICE type for TRPInformationTypeResponseItem_ExtIEs values
 pub const TRPInformationTypeResponseItem_ExtIEsValue = union(enum) {
     none: void,
-    trp_type: *root.TRPType,
+    trp_type: root.TRPType,
     on_demand_prs_info: *root.OnDemandPRS_Info,
-    trp_tx_teg_association: *root.TRPTxTEGAssociation,
+    trp_tx_teg_association: root.TRPTxTEGAssociation,
     trp_beam_antenna_information: *root.TRPBeamAntennaInformation,
     mobile_trp_location_information: *root.Mobile_TRP_LocationInformation,
 
@@ -39,10 +39,18 @@ pub const TRPInformationTypeResponseItem_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -62,13 +70,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPInformationTypeResponseItem_
     switch (v.*) {
         .none => {},
         .trp_type => |payload| {
-            try internal.encode_TRPType(b, payload);
+            try internal.encode_TRPType(b, &payload);
         },
         .on_demand_prs_info => |payload| {
             try internal.encode_OnDemandPRS_Info(b, payload);
         },
         .trp_tx_teg_association => |payload| {
-            try internal.encode_TRPTxTEGAssociation(b, payload);
+            try internal.encode_TRPTxTEGAssociation(b, &payload);
         },
         .trp_beam_antenna_information => |payload| {
             try internal.encode_TRPBeamAntennaInformation(b, payload);
@@ -86,43 +94,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationTypeResponseI
     const idx = try b.decodeEnumerated(5);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TRPType = undefined;
-            val_tmp = try internal.decode_TRPType(b);
-            const ptr = try b.create(root.TRPType);
-            ptr.* = val_tmp;
-            return .{ .trp_type = ptr };
+            return .{ .trp_type = try internal.decode_TRPType(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.OnDemandPRS_Info = undefined;
-            val_tmp = try internal.decode_OnDemandPRS_Info(b);
             const ptr = try b.create(root.OnDemandPRS_Info);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_OnDemandPRS_Info(b);
             return .{ .on_demand_prs_info = ptr };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TRPTxTEGAssociation = undefined;
-            val_tmp = try internal.decode_TRPTxTEGAssociation(b);
-            const ptr = try b.create(root.TRPTxTEGAssociation);
-            ptr.* = val_tmp;
-            return .{ .trp_tx_teg_association = ptr };
+            return .{ .trp_tx_teg_association = try internal.decode_TRPTxTEGAssociation(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TRPBeamAntennaInformation = undefined;
-            val_tmp = try internal.decode_TRPBeamAntennaInformation(b);
             const ptr = try b.create(root.TRPBeamAntennaInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_TRPBeamAntennaInformation(b);
             return .{ .trp_beam_antenna_information = ptr };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Mobile_TRP_LocationInformation = undefined;
-            val_tmp = try internal.decode_Mobile_TRP_LocationInformation(b);
             const ptr = try b.create(root.Mobile_TRP_LocationInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_Mobile_TRP_LocationInformation(b);
             return .{ .mobile_trp_location_information = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

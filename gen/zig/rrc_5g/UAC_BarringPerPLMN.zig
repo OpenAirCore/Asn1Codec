@@ -35,10 +35,18 @@ pub const UAC_BarringPerPLMN = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -48,11 +56,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UAC_BarringPerPLMN) runtime.Err
     b.setPath("UAC_BarringPerPLMN");
     try b.encodeBoolean(v.uac_ac_barring_list_type != null);
     b.setPath("UAC_BarringPerPLMN.plmn-IdentityIndex");
-    try b.encodeConstrainedInt(@as(i64, v.plmn_identity_index), 1, root.maxPLMN);
+    try b.encodeConstrainedInt(v.plmn_identity_index, 1, root.maxPLMN);
     if (v.uac_ac_barring_list_type != null) {
         b.setPath("UAC_BarringPerPLMN.uac-ACBarringListType");
         if (v.uac_ac_barring_list_type) |*val| {
-            runtime.ignore(val);
             try internal.encode_UAC_BarringPerPLMN_Uac_ACBarringListType(b, &val.*);
         }
     }
@@ -78,5 +85,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UAC_BarringPerPLMN {
 
 pub fn validateImpl(v: *const UAC_BarringPerPLMN) runtime.Error!void {
     _ = v;
-    return;
 }

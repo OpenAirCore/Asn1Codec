@@ -9,7 +9,7 @@ const internal = @import("_internal.zig");
 pub const EarlySyncCandidateCellInformation_Item_ExtIEsValue = union(enum) {
     none: void,
     ssb_positions_in_burst: *root.SSB_PositionsInBurst,
-    ltm_residual_ta_info_list: *root.LTMResidualTAInfoList,
+    ltm_residual_ta_info_list: root.LTMResidualTAInfoList,
     early_sync_information_release: *root.EarlySyncInformationRelease,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +37,18 @@ pub const EarlySyncCandidateCellInformation_Item_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,7 +69,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EarlySyncCandidateCellInformati
             try internal.encode_SSB_PositionsInBurst(b, payload);
         },
         .ltm_residual_ta_info_list => |payload| {
-            try internal.encode_LTMResidualTAInfoList(b, payload);
+            try internal.encode_LTMResidualTAInfoList(b, &payload);
         },
         .early_sync_information_release => |payload| {
             try internal.encode_EarlySyncInformationRelease(b, payload);
@@ -76,27 +84,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EarlySyncCandidateCellInfor
     const idx = try b.decodeEnumerated(3);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SSB_PositionsInBurst = undefined;
-            val_tmp = try internal.decode_SSB_PositionsInBurst(b);
             const ptr = try b.create(root.SSB_PositionsInBurst);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SSB_PositionsInBurst(b);
             return .{ .ssb_positions_in_burst = ptr };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.LTMResidualTAInfoList = undefined;
-            val_tmp = try internal.decode_LTMResidualTAInfoList(b);
-            const ptr = try b.create(root.LTMResidualTAInfoList);
-            ptr.* = val_tmp;
-            return .{ .ltm_residual_ta_info_list = ptr };
+            return .{ .ltm_residual_ta_info_list = try internal.decode_LTMResidualTAInfoList(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EarlySyncInformationRelease = undefined;
-            val_tmp = try internal.decode_EarlySyncInformationRelease(b);
             const ptr = try b.create(root.EarlySyncInformationRelease);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_EarlySyncInformationRelease(b);
             return .{ .early_sync_information_release = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

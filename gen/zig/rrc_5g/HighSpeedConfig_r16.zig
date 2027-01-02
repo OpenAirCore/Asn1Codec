@@ -3,15 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const HighSpeedConfig_r16_HighSpeedMeasFlag_r16 = enum(i64) { true = 0, };
-pub const HighSpeedConfig_r16_HighSpeedDemodFlag_r16 = enum(i64) { true = 0, };
 
 // HighSpeedConfig_r16 is a SEQUENCE type
 pub const HighSpeedConfig_r16 = struct {
-    high_speed_meas_flag_r16: ?HighSpeedConfig_r16_HighSpeedMeasFlag_r16 = null,
-    high_speed_demod_flag_r16: ?HighSpeedConfig_r16_HighSpeedDemodFlag_r16 = null,
+    pub const HighSpeedMeasFlag_r16Enum = enum(i64) { true = 0, };
+    pub const HighSpeedDemodFlag_r16Enum = enum(i64) { true = 0, };
+    high_speed_meas_flag_r16: ?HighSpeedConfig_r16.HighSpeedMeasFlag_r16Enum = null,
+    high_speed_demod_flag_r16: ?HighSpeedConfig_r16.HighSpeedDemodFlag_r16Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -41,10 +39,18 @@ pub const HighSpeedConfig_r16 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -59,7 +65,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HighSpeedConfig_r16) runtime.Er
     if (v.high_speed_meas_flag_r16 != null) {
         b.setPath("HighSpeedConfig_r16.highSpeedMeasFlag-r16");
         if (v.high_speed_meas_flag_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_282: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_282, 1);
         }
@@ -67,7 +72,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HighSpeedConfig_r16) runtime.Er
     if (v.high_speed_demod_flag_r16 != null) {
         b.setPath("HighSpeedConfig_r16.highSpeedDemodFlag-r16");
         if (v.high_speed_demod_flag_r16) |*val| {
-            runtime.ignore(val);
             const _enum_int_283: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_283, 1);
         }
@@ -80,12 +84,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HighSpeedConfig_r16) runtime.Er
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -128,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HighSpeedConfig_r16 {
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -138,7 +137,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HighSpeedConfig_r16 {
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -150,5 +148,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HighSpeedConfig_r16 {
 
 pub fn validateImpl(v: *const HighSpeedConfig_r16) runtime.Error!void {
     _ = v;
-    return;
 }

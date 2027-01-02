@@ -8,7 +8,7 @@ const internal = @import("_internal.zig");
 // RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value is a CHOICE type
 pub const RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value = union(enum) {
     none: void,
-    ng_5_g_s_tmsi: *root.NG_5G_S_TMSI,
+    ng_5_g_s_tmsi: root.NG_5G_S_TMSI,
     ng_5_g_s_tmsi_part2: runtime.BitString,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -36,36 +36,34 @@ pub const RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn RRCSetupComplete_IEs_Ng_5G_S_TMSI_ValueVariantIndex(v: *const RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .ng_5_g_s_tmsi => 0,
-        .ng_5_g_s_tmsi_part2 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value) runtime.Error!void {
     b.setPath("RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .ng_5_g_s_tmsi => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value.ng-5G-S-TMSI");
-            try internal.encode_NG_5G_S_TMSI(b, &payload.*);
+            try internal.encode_NG_5G_S_TMSI(b, &payload);
             return;
         },
         .ng_5_g_s_tmsi_part2 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value.ng-5G-S-TMSI-Part2");
             try b.encodeBitString((payload).data, 9, 9, 9);
@@ -82,17 +80,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCSetupComplete_IEs_Ng_5G_
     switch (idx) {
         0 => {
             b.setPath("RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value.ng-5G-S-TMSI");
-            var _val: root.NG_5G_S_TMSI = undefined;
-            _val = try internal.decode_NG_5G_S_TMSI(b);
-            const _ptr = try b.create(root.NG_5G_S_TMSI);
-            _ptr.* = _val;
-            return .{ .ng_5_g_s_tmsi = _ptr };
+            return .{ .ng_5_g_s_tmsi = try internal.decode_NG_5G_S_TMSI(b) };
         },
         1 => {
             b.setPath("RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value.ng-5G-S-TMSI-Part2");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(9, 9);
-            return .{ .ng_5_g_s_tmsi_part2 = _val };
+            return .{ .ng_5_g_s_tmsi_part2 = try b.decodeBitString(9, 9) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

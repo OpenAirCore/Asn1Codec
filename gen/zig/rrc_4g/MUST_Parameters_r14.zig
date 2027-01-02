@@ -3,21 +3,19 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const MUST_Parameters_r14_Must_TM234_UpTo2Tx_r14 = enum(i64) { supported = 0, };
-pub const MUST_Parameters_r14_Must_TM89_UpToOneInterferingLayer_r14 = enum(i64) { supported = 0, };
-pub const MUST_Parameters_r14_Must_TM10_UpToOneInterferingLayer_r14 = enum(i64) { supported = 0, };
-pub const MUST_Parameters_r14_Must_TM89_UpToThreeInterferingLayers_r14 = enum(i64) { supported = 0, };
-pub const MUST_Parameters_r14_Must_TM10_UpToThreeInterferingLayers_r14 = enum(i64) { supported = 0, };
 
 // MUST_Parameters_r14 is a SEQUENCE type
 pub const MUST_Parameters_r14 = struct {
-    must_tm234_up_to2_tx_r14: ?MUST_Parameters_r14_Must_TM234_UpTo2Tx_r14 = null,
-    must_tm89_up_to_one_interfering_layer_r14: ?MUST_Parameters_r14_Must_TM89_UpToOneInterferingLayer_r14 = null,
-    must_tm10_up_to_one_interfering_layer_r14: ?MUST_Parameters_r14_Must_TM10_UpToOneInterferingLayer_r14 = null,
-    must_tm89_up_to_three_interfering_layers_r14: ?MUST_Parameters_r14_Must_TM89_UpToThreeInterferingLayers_r14 = null,
-    must_tm10_up_to_three_interfering_layers_r14: ?MUST_Parameters_r14_Must_TM10_UpToThreeInterferingLayers_r14 = null,
+    pub const Must_TM234_UpTo2Tx_r14Enum = enum(i64) { supported = 0, };
+    pub const Must_TM89_UpToOneInterferingLayer_r14Enum = enum(i64) { supported = 0, };
+    pub const Must_TM10_UpToOneInterferingLayer_r14Enum = enum(i64) { supported = 0, };
+    pub const Must_TM89_UpToThreeInterferingLayers_r14Enum = enum(i64) { supported = 0, };
+    pub const Must_TM10_UpToThreeInterferingLayers_r14Enum = enum(i64) { supported = 0, };
+    must_tm234_up_to2_tx_r14: ?MUST_Parameters_r14.Must_TM234_UpTo2Tx_r14Enum = null,
+    must_tm89_up_to_one_interfering_layer_r14: ?MUST_Parameters_r14.Must_TM89_UpToOneInterferingLayer_r14Enum = null,
+    must_tm10_up_to_one_interfering_layer_r14: ?MUST_Parameters_r14.Must_TM10_UpToOneInterferingLayer_r14Enum = null,
+    must_tm89_up_to_three_interfering_layers_r14: ?MUST_Parameters_r14.Must_TM89_UpToThreeInterferingLayers_r14Enum = null,
+    must_tm10_up_to_three_interfering_layers_r14: ?MUST_Parameters_r14.Must_TM10_UpToThreeInterferingLayers_r14Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -44,10 +42,18 @@ pub const MUST_Parameters_r14 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -63,7 +69,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MUST_Parameters_r14) runtime.Er
     if (v.must_tm234_up_to2_tx_r14 != null) {
         b.setPath("MUST_Parameters_r14.must-TM234-UpTo2Tx-r14");
         if (v.must_tm234_up_to2_tx_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_906: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_906, 1);
         }
@@ -71,7 +76,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MUST_Parameters_r14) runtime.Er
     if (v.must_tm89_up_to_one_interfering_layer_r14 != null) {
         b.setPath("MUST_Parameters_r14.must-TM89-UpToOneInterferingLayer-r14");
         if (v.must_tm89_up_to_one_interfering_layer_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_907: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_907, 1);
         }
@@ -79,7 +83,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MUST_Parameters_r14) runtime.Er
     if (v.must_tm10_up_to_one_interfering_layer_r14 != null) {
         b.setPath("MUST_Parameters_r14.must-TM10-UpToOneInterferingLayer-r14");
         if (v.must_tm10_up_to_one_interfering_layer_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_908: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_908, 1);
         }
@@ -87,7 +90,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MUST_Parameters_r14) runtime.Er
     if (v.must_tm89_up_to_three_interfering_layers_r14 != null) {
         b.setPath("MUST_Parameters_r14.must-TM89-UpToThreeInterferingLayers-r14");
         if (v.must_tm89_up_to_three_interfering_layers_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_909: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_909, 1);
         }
@@ -95,7 +97,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MUST_Parameters_r14) runtime.Er
     if (v.must_tm10_up_to_three_interfering_layers_r14 != null) {
         b.setPath("MUST_Parameters_r14.must-TM10-UpToThreeInterferingLayers-r14");
         if (v.must_tm10_up_to_three_interfering_layers_r14) |*val| {
-            runtime.ignore(val);
             const _enum_int_910: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_910, 1);
         }
@@ -148,5 +149,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MUST_Parameters_r14 {
 
 pub fn validateImpl(v: *const MUST_Parameters_r14) runtime.Error!void {
     _ = v;
-    return;
 }

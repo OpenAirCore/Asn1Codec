@@ -41,10 +41,18 @@ pub const SNSSAIRadioResourceStatus_Item = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -56,21 +64,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNSSAIRadioResourceStatus_Item)
     b.setPath("SNSSAIRadioResourceStatus_Item.sNSSAI");
     try internal.encode_SNSSAI(b, &v.snssai);
     b.setPath("SNSSAIRadioResourceStatus_Item.sNSSAIdlGBRPRBusage");
-    try b.encodeConstrainedInt(@as(i64, v.snssa_idl_gbrpr_busage), 0, 100);
+    try b.encodeConstrainedInt(v.snssa_idl_gbrpr_busage, 0, 100);
     b.setPath("SNSSAIRadioResourceStatus_Item.sNSSAIulGBRPRBusage");
-    try b.encodeConstrainedInt(@as(i64, v.snssa_iul_gbrpr_busage), 0, 100);
+    try b.encodeConstrainedInt(v.snssa_iul_gbrpr_busage, 0, 100);
     b.setPath("SNSSAIRadioResourceStatus_Item.sNSSAIdlNonGBRPRBusage");
-    try b.encodeConstrainedInt(@as(i64, v.snssa_idl_non_gbrpr_busage), 0, 100);
+    try b.encodeConstrainedInt(v.snssa_idl_non_gbrpr_busage, 0, 100);
     b.setPath("SNSSAIRadioResourceStatus_Item.sNSSAIulNonGBRPRBusage");
-    try b.encodeConstrainedInt(@as(i64, v.snssa_iul_non_gbrpr_busage), 0, 100);
+    try b.encodeConstrainedInt(v.snssa_iul_non_gbrpr_busage, 0, 100);
     b.setPath("SNSSAIRadioResourceStatus_Item.sNSSAIdlTotalPRBallocation");
-    try b.encodeConstrainedInt(@as(i64, v.snssa_idl_total_pr_ballocation), 0, 100);
+    try b.encodeConstrainedInt(v.snssa_idl_total_pr_ballocation, 0, 100);
     b.setPath("SNSSAIRadioResourceStatus_Item.sNSSAIulTotalPRBallocation");
-    try b.encodeConstrainedInt(@as(i64, v.snssa_iul_total_pr_ballocation), 0, 100);
+    try b.encodeConstrainedInt(v.snssa_iul_total_pr_ballocation, 0, 100);
     if (v.ie_extensions != null) {
         b.setPath("SNSSAIRadioResourceStatus_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.SNSSAIRadioResourceStatus_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SNSSAIRadioResourceStatus_Item_ExtIEs);
         }
     }
@@ -108,5 +115,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNSSAIRadioResourceStatus_I
 
 pub fn validateImpl(v: *const SNSSAIRadioResourceStatus_Item) runtime.Error!void {
     _ = v;
-    return;
 }

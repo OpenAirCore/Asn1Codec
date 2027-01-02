@@ -3,22 +3,20 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const SRS_Resources_MaxNumberAperiodicSRS_PerBWP = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, };
-pub const SRS_Resources_MaxNumberPeriodicSRS_PerBWP = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, };
-pub const SRS_Resources_MaxNumberSemiPersistentSRS_PerBWP = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, };
-pub const SRS_Resources_MaxNumberSRS_Ports_PerResource = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
 
 // SRS_Resources is a SEQUENCE type
 pub const SRS_Resources = struct {
-    max_number_aperiodic_srs_per_bwp: SRS_Resources_MaxNumberAperiodicSRS_PerBWP = @as(SRS_Resources_MaxNumberAperiodicSRS_PerBWP, .n1),
+    pub const MaxNumberAperiodicSRS_PerBWPEnum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, };
+    pub const MaxNumberPeriodicSRS_PerBWPEnum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, };
+    pub const MaxNumberSemiPersistentSRS_PerBWPEnum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, };
+    pub const MaxNumberSRS_Ports_PerResourceEnum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+    max_number_aperiodic_srs_per_bwp: SRS_Resources.MaxNumberAperiodicSRS_PerBWPEnum = .n1,
     max_number_aperiodic_srs_per_bwp_per_slot: i64 = 0,
-    max_number_periodic_srs_per_bwp: SRS_Resources_MaxNumberPeriodicSRS_PerBWP = @as(SRS_Resources_MaxNumberPeriodicSRS_PerBWP, .n1),
+    max_number_periodic_srs_per_bwp: SRS_Resources.MaxNumberPeriodicSRS_PerBWPEnum = .n1,
     max_number_periodic_srs_per_bwp_per_slot: i64 = 0,
-    max_number_semi_persistent_srs_per_bwp: SRS_Resources_MaxNumberSemiPersistentSRS_PerBWP = @as(SRS_Resources_MaxNumberSemiPersistentSRS_PerBWP, .n1),
+    max_number_semi_persistent_srs_per_bwp: SRS_Resources.MaxNumberSemiPersistentSRS_PerBWPEnum = .n1,
     max_number_semi_persistent_srs_per_bwp_per_slot: i64 = 0,
-    max_number_srs_ports_per_resource: SRS_Resources_MaxNumberSRS_Ports_PerResource = @as(SRS_Resources_MaxNumberSRS_Ports_PerResource, .n1),
+    max_number_srs_ports_per_resource: SRS_Resources.MaxNumberSRS_Ports_PerResourceEnum = .n1,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -45,10 +43,18 @@ pub const SRS_Resources = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -60,17 +66,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resources) runtime.Error!vo
     const _enum_int_942: i64 = @intFromEnum(v.max_number_aperiodic_srs_per_bwp);
     try b.encodeEnumerated(_enum_int_942, 5);
     b.setPath("SRS_Resources.maxNumberAperiodicSRS-PerBWP-PerSlot");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_aperiodic_srs_per_bwp_per_slot), 1, 6);
+    try b.encodeConstrainedInt(v.max_number_aperiodic_srs_per_bwp_per_slot, 1, 6);
     b.setPath("SRS_Resources.maxNumberPeriodicSRS-PerBWP");
     const _enum_int_943: i64 = @intFromEnum(v.max_number_periodic_srs_per_bwp);
     try b.encodeEnumerated(_enum_int_943, 5);
     b.setPath("SRS_Resources.maxNumberPeriodicSRS-PerBWP-PerSlot");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_periodic_srs_per_bwp_per_slot), 1, 6);
+    try b.encodeConstrainedInt(v.max_number_periodic_srs_per_bwp_per_slot, 1, 6);
     b.setPath("SRS_Resources.maxNumberSemiPersistentSRS-PerBWP");
     const _enum_int_944: i64 = @intFromEnum(v.max_number_semi_persistent_srs_per_bwp);
     try b.encodeEnumerated(_enum_int_944, 5);
     b.setPath("SRS_Resources.maxNumberSemiPersistentSRS-PerBWP-PerSlot");
-    try b.encodeConstrainedInt(@as(i64, v.max_number_semi_persistent_srs_per_bwp_per_slot), 1, 6);
+    try b.encodeConstrainedInt(v.max_number_semi_persistent_srs_per_bwp_per_slot, 1, 6);
     b.setPath("SRS_Resources.maxNumberSRS-Ports-PerResource");
     const _enum_int_945: i64 = @intFromEnum(v.max_number_srs_ports_per_resource);
     try b.encodeEnumerated(_enum_int_945, 3);
@@ -101,5 +107,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Resources {
 
 pub fn validateImpl(v: *const SRS_Resources) runtime.Error!void {
     _ = v;
-    return;
 }

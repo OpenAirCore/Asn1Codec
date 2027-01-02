@@ -5,12 +5,11 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_DiscConfigOtherInterFreq_r13_RefCarrierCommon_r13 = enum(i64) { p_cell = 0, };
-
 // SL_DiscConfigOtherInterFreq_r13 is a SEQUENCE type
 pub const SL_DiscConfigOtherInterFreq_r13 = struct {
+    pub const RefCarrierCommon_r13Enum = enum(i64) { p_cell = 0, };
     tx_power_info_r13: ?root.SL_DiscTxPowerInfoList_r12 = null,
-    ref_carrier_common_r13: ?SL_DiscConfigOtherInterFreq_r13_RefCarrierCommon_r13 = null,
+    ref_carrier_common_r13: ?SL_DiscConfigOtherInterFreq_r13.RefCarrierCommon_r13Enum = null,
     disc_sync_config_r13: ?root.SL_SyncConfigListNFreq_r13 = null,
     disc_cell_selection_info_r13: ?root.CellSelectionInfoNFreq_r13 = null,
 
@@ -39,10 +38,18 @@ pub const SL_DiscConfigOtherInterFreq_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -57,14 +64,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscConfigOtherInterFreq_r13
     if (v.tx_power_info_r13 != null) {
         b.setPath("SL_DiscConfigOtherInterFreq_r13.txPowerInfo-r13");
         if (v.tx_power_info_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_DiscTxPowerInfoList_r12(b, &val.*);
         }
     }
     if (v.ref_carrier_common_r13 != null) {
         b.setPath("SL_DiscConfigOtherInterFreq_r13.refCarrierCommon-r13");
         if (v.ref_carrier_common_r13) |*val| {
-            runtime.ignore(val);
             const _enum_int_260: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_260, 1);
         }
@@ -72,14 +77,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscConfigOtherInterFreq_r13
     if (v.disc_sync_config_r13 != null) {
         b.setPath("SL_DiscConfigOtherInterFreq_r13.discSyncConfig-r13");
         if (v.disc_sync_config_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_SL_SyncConfigListNFreq_r13(b, &val.*);
         }
     }
     if (v.disc_cell_selection_info_r13 != null) {
         b.setPath("SL_DiscConfigOtherInterFreq_r13.discCellSelectionInfo-r13");
         if (v.disc_cell_selection_info_r13) |*val| {
-            runtime.ignore(val);
             try internal.encode_CellSelectionInfoNFreq_r13(b, &val.*);
         }
     }
@@ -124,5 +127,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DiscConfigOtherInterFreq
 
 pub fn validateImpl(v: *const SL_DiscConfigOtherInterFreq_r13) runtime.Error!void {
     _ = v;
-    return;
 }

@@ -5,30 +5,29 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const STTI_SPT_BandParameters_r15_Dl_1024QAM_Slot_r15 = enum(i64) { supported = 0, };
-pub const STTI_SPT_BandParameters_r15_Dl_1024QAM_SubslotTA_1_r15 = enum(i64) { supported = 0, };
-pub const STTI_SPT_BandParameters_r15_Dl_1024QAM_SubslotTA_2_r15 = enum(i64) { supported = 0, };
-pub const STTI_SPT_BandParameters_r15_SimultaneousTx_differentTx_duration_r15 = enum(i64) { supported = 0, };
-pub const STTI_SPT_BandParameters_r15_STTI_FD_MIMO_Coexistence = enum(i64) { supported = 0, };
-pub const STTI_SPT_BandParameters_r15_STTI_SupportedCSI_Proc_r15 = enum(i64) { n1 = 0, n3 = 1, n4 = 2, };
-pub const STTI_SPT_BandParameters_r15_Ul_256QAM_Slot_r15 = enum(i64) { supported = 0, };
-pub const STTI_SPT_BandParameters_r15_Ul_256QAM_Subslot_r15 = enum(i64) { supported = 0, };
-
 // STTI_SPT_BandParameters_r15 is a SEQUENCE type
 pub const STTI_SPT_BandParameters_r15 = struct {
-    dl_1024_qam_slot_r15: ?STTI_SPT_BandParameters_r15_Dl_1024QAM_Slot_r15 = null,
-    dl_1024_qam_subslot_ta_1_r15: ?STTI_SPT_BandParameters_r15_Dl_1024QAM_SubslotTA_1_r15 = null,
-    dl_1024_qam_subslot_ta_2_r15: ?STTI_SPT_BandParameters_r15_Dl_1024QAM_SubslotTA_2_r15 = null,
-    simultaneous_tx_different_tx_duration_r15: ?STTI_SPT_BandParameters_r15_SimultaneousTx_differentTx_duration_r15 = null,
+    pub const Dl_1024QAM_Slot_r15Enum = enum(i64) { supported = 0, };
+    pub const Dl_1024QAM_SubslotTA_1_r15Enum = enum(i64) { supported = 0, };
+    pub const Dl_1024QAM_SubslotTA_2_r15Enum = enum(i64) { supported = 0, };
+    pub const SimultaneousTx_differentTx_duration_r15Enum = enum(i64) { supported = 0, };
+    pub const STTI_FD_MIMO_CoexistenceEnum = enum(i64) { supported = 0, };
+    pub const STTI_SupportedCSI_Proc_r15Enum = enum(i64) { n1 = 0, n3 = 1, n4 = 2, };
+    pub const Ul_256QAM_Slot_r15Enum = enum(i64) { supported = 0, };
+    pub const Ul_256QAM_Subslot_r15Enum = enum(i64) { supported = 0, };
+    dl_1024_qam_slot_r15: ?STTI_SPT_BandParameters_r15.Dl_1024QAM_Slot_r15Enum = null,
+    dl_1024_qam_subslot_ta_1_r15: ?STTI_SPT_BandParameters_r15.Dl_1024QAM_SubslotTA_1_r15Enum = null,
+    dl_1024_qam_subslot_ta_2_r15: ?STTI_SPT_BandParameters_r15.Dl_1024QAM_SubslotTA_2_r15Enum = null,
+    simultaneous_tx_different_tx_duration_r15: ?STTI_SPT_BandParameters_r15.SimultaneousTx_differentTx_duration_r15Enum = null,
     stti_ca_mimo_parameters_dl_r15: ?root.CA_MIMO_ParametersDL_r15 = null,
     stti_ca_mimo_parameters_ul_r15: root.CA_MIMO_ParametersUL_r15 = .{},
-    stti_fd_mimo_coexistence: ?STTI_SPT_BandParameters_r15_STTI_FD_MIMO_Coexistence = null,
+    stti_fd_mimo_coexistence: ?STTI_SPT_BandParameters_r15.STTI_FD_MIMO_CoexistenceEnum = null,
     stti_mimo_ca_parameters_per_bo_b_cs_r15: ?root.MIMO_CA_ParametersPerBoBC_r13 = null,
     stti_mimo_ca_parameters_per_bo_b_cs_v1530: ?root.MIMO_CA_ParametersPerBoBC_v1430 = null,
     stti_supported_combinations_r15: ?root.STTI_SupportedCombinations_r15 = null,
-    stti_supported_csi_proc_r15: ?STTI_SPT_BandParameters_r15_STTI_SupportedCSI_Proc_r15 = null,
-    ul_256_qam_slot_r15: ?STTI_SPT_BandParameters_r15_Ul_256QAM_Slot_r15 = null,
-    ul_256_qam_subslot_r15: ?STTI_SPT_BandParameters_r15_Ul_256QAM_Subslot_r15 = null,
+    stti_supported_csi_proc_r15: ?STTI_SPT_BandParameters_r15.STTI_SupportedCSI_Proc_r15Enum = null,
+    ul_256_qam_slot_r15: ?STTI_SPT_BandParameters_r15.Ul_256QAM_Slot_r15Enum = null,
+    ul_256_qam_subslot_r15: ?STTI_SPT_BandParameters_r15.Ul_256QAM_Subslot_r15Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -58,10 +57,18 @@ pub const STTI_SPT_BandParameters_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -86,7 +93,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const STTI_SPT_BandParameters_r15) ru
     if (v.dl_1024_qam_slot_r15 != null) {
         b.setPath("STTI_SPT_BandParameters_r15.dl-1024QAM-Slot-r15");
         if (v.dl_1024_qam_slot_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_862: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_862, 1);
         }
@@ -94,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const STTI_SPT_BandParameters_r15) ru
     if (v.dl_1024_qam_subslot_ta_1_r15 != null) {
         b.setPath("STTI_SPT_BandParameters_r15.dl-1024QAM-SubslotTA-1-r15");
         if (v.dl_1024_qam_subslot_ta_1_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_863: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_863, 1);
         }
@@ -102,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const STTI_SPT_BandParameters_r15) ru
     if (v.dl_1024_qam_subslot_ta_2_r15 != null) {
         b.setPath("STTI_SPT_BandParameters_r15.dl-1024QAM-SubslotTA-2-r15");
         if (v.dl_1024_qam_subslot_ta_2_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_864: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_864, 1);
         }
@@ -110,7 +114,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const STTI_SPT_BandParameters_r15) ru
     if (v.simultaneous_tx_different_tx_duration_r15 != null) {
         b.setPath("STTI_SPT_BandParameters_r15.simultaneousTx-differentTx-duration-r15");
         if (v.simultaneous_tx_different_tx_duration_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_865: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_865, 1);
         }
@@ -118,7 +121,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const STTI_SPT_BandParameters_r15) ru
     if (v.stti_ca_mimo_parameters_dl_r15 != null) {
         b.setPath("STTI_SPT_BandParameters_r15.sTTI-CA-MIMO-ParametersDL-r15");
         if (v.stti_ca_mimo_parameters_dl_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_CA_MIMO_ParametersDL_r15(b, &val.*);
         }
     }
@@ -127,7 +129,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const STTI_SPT_BandParameters_r15) ru
     if (v.stti_fd_mimo_coexistence != null) {
         b.setPath("STTI_SPT_BandParameters_r15.sTTI-FD-MIMO-Coexistence");
         if (v.stti_fd_mimo_coexistence) |*val| {
-            runtime.ignore(val);
             const _enum_int_866: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_866, 1);
         }
@@ -135,28 +136,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const STTI_SPT_BandParameters_r15) ru
     if (v.stti_mimo_ca_parameters_per_bo_b_cs_r15 != null) {
         b.setPath("STTI_SPT_BandParameters_r15.sTTI-MIMO-CA-ParametersPerBoBCs-r15");
         if (v.stti_mimo_ca_parameters_per_bo_b_cs_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_CA_ParametersPerBoBC_r13(b, &val.*);
         }
     }
     if (v.stti_mimo_ca_parameters_per_bo_b_cs_v1530 != null) {
         b.setPath("STTI_SPT_BandParameters_r15.sTTI-MIMO-CA-ParametersPerBoBCs-v1530");
         if (v.stti_mimo_ca_parameters_per_bo_b_cs_v1530) |*val| {
-            runtime.ignore(val);
             try internal.encode_MIMO_CA_ParametersPerBoBC_v1430(b, &val.*);
         }
     }
     if (v.stti_supported_combinations_r15 != null) {
         b.setPath("STTI_SPT_BandParameters_r15.sTTI-SupportedCombinations-r15");
         if (v.stti_supported_combinations_r15) |*val| {
-            runtime.ignore(val);
             try internal.encode_STTI_SupportedCombinations_r15(b, &val.*);
         }
     }
     if (v.stti_supported_csi_proc_r15 != null) {
         b.setPath("STTI_SPT_BandParameters_r15.sTTI-SupportedCSI-Proc-r15");
         if (v.stti_supported_csi_proc_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_867: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_867, 3);
         }
@@ -164,7 +161,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const STTI_SPT_BandParameters_r15) ru
     if (v.ul_256_qam_slot_r15 != null) {
         b.setPath("STTI_SPT_BandParameters_r15.ul-256QAM-Slot-r15");
         if (v.ul_256_qam_slot_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_868: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_868, 1);
         }
@@ -172,7 +168,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const STTI_SPT_BandParameters_r15) ru
     if (v.ul_256_qam_subslot_r15 != null) {
         b.setPath("STTI_SPT_BandParameters_r15.ul-256QAM-Subslot-r15");
         if (v.ul_256_qam_subslot_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_869: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_869, 1);
         }
@@ -185,12 +180,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const STTI_SPT_BandParameters_r15) ru
             try b.encodeExtensionBitmapLength(@intCast(ext_count));
             var ext_i: usize = 0;
             while (ext_i < ext_count) : (ext_i += 1) {
-                var present: bool = false;
-                switch (ext_i) {
-                    else => {
-                        present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
-                    },
-                }
+                const present = v.unknown_extension_payloads.len > ext_i and v.unknown_extension_payloads[ext_i] != null;
                 try b.encodeBoolean(present);
             }
             while (ext_i < v.unknown_extension_payloads.len) : (ext_i += 1) {
@@ -305,7 +295,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!STTI_SPT_BandParameters_r15
         if (ext_count > b.remainingBits()) return b.fail(error.BufferUnderflow);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -315,7 +305,6 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!STTI_SPT_BandParameters_r15
         while (_i < ext_count) : (_i += 1) {
             if (!ext_present[_i]) continue;
             const data = try b.decodeOctetString(0, -1);
-            if (data.len == 0) { v.unknown_extension_payloads[_i] = data; continue; }
             v.unknown_extension_payloads[_i] = data;
         }
         const ext_end = b.bitLen();
@@ -327,5 +316,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!STTI_SPT_BandParameters_r15
 
 pub fn validateImpl(v: *const STTI_SPT_BandParameters_r15) runtime.Error!void {
     _ = v;
-    return;
 }

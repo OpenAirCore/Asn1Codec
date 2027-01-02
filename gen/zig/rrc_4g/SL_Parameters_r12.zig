@@ -5,21 +5,20 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SL_Parameters_r12_CommSimultaneousTx_r12 = enum(i64) { supported = 0, };
-pub const SL_Parameters_r12_DiscScheduledResourceAlloc_r12 = enum(i64) { supported = 0, };
-pub const SL_Parameters_r12_Disc_UE_SelectedResourceAlloc_r12 = enum(i64) { supported = 0, };
-pub const SL_Parameters_r12_Disc_SLSS_r12 = enum(i64) { supported = 0, };
-pub const SL_Parameters_r12_DiscSupportedProc_r12 = enum(i64) { n50 = 0, n400 = 1, };
-
 // SL_Parameters_r12 is a SEQUENCE type
 pub const SL_Parameters_r12 = struct {
-    comm_simultaneous_tx_r12: ?SL_Parameters_r12_CommSimultaneousTx_r12 = null,
+    pub const CommSimultaneousTx_r12Enum = enum(i64) { supported = 0, };
+    pub const DiscScheduledResourceAlloc_r12Enum = enum(i64) { supported = 0, };
+    pub const Disc_UE_SelectedResourceAlloc_r12Enum = enum(i64) { supported = 0, };
+    pub const Disc_SLSS_r12Enum = enum(i64) { supported = 0, };
+    pub const DiscSupportedProc_r12Enum = enum(i64) { n50 = 0, n400 = 1, };
+    comm_simultaneous_tx_r12: ?SL_Parameters_r12.CommSimultaneousTx_r12Enum = null,
     comm_supported_bands_r12: ?root.FreqBandIndicatorListEUTRA_r12 = null,
     disc_supported_bands_r12: ?root.SupportedBandInfoList_r12 = null,
-    disc_scheduled_resource_alloc_r12: ?SL_Parameters_r12_DiscScheduledResourceAlloc_r12 = null,
-    disc_ue_selected_resource_alloc_r12: ?SL_Parameters_r12_Disc_UE_SelectedResourceAlloc_r12 = null,
-    disc_slss_r12: ?SL_Parameters_r12_Disc_SLSS_r12 = null,
-    disc_supported_proc_r12: ?SL_Parameters_r12_DiscSupportedProc_r12 = null,
+    disc_scheduled_resource_alloc_r12: ?SL_Parameters_r12.DiscScheduledResourceAlloc_r12Enum = null,
+    disc_ue_selected_resource_alloc_r12: ?SL_Parameters_r12.Disc_UE_SelectedResourceAlloc_r12Enum = null,
+    disc_slss_r12: ?SL_Parameters_r12.Disc_SLSS_r12Enum = null,
+    disc_supported_proc_r12: ?SL_Parameters_r12.DiscSupportedProc_r12Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -46,10 +45,18 @@ pub const SL_Parameters_r12 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -67,7 +74,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_r12) runtime.Erro
     if (v.comm_simultaneous_tx_r12 != null) {
         b.setPath("SL_Parameters_r12.commSimultaneousTx-r12");
         if (v.comm_simultaneous_tx_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_1194: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1194, 1);
         }
@@ -75,21 +81,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_r12) runtime.Erro
     if (v.comm_supported_bands_r12 != null) {
         b.setPath("SL_Parameters_r12.commSupportedBands-r12");
         if (v.comm_supported_bands_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_FreqBandIndicatorListEUTRA_r12(b, &val.*);
         }
     }
     if (v.disc_supported_bands_r12 != null) {
         b.setPath("SL_Parameters_r12.discSupportedBands-r12");
         if (v.disc_supported_bands_r12) |*val| {
-            runtime.ignore(val);
             try internal.encode_SupportedBandInfoList_r12(b, &val.*);
         }
     }
     if (v.disc_scheduled_resource_alloc_r12 != null) {
         b.setPath("SL_Parameters_r12.discScheduledResourceAlloc-r12");
         if (v.disc_scheduled_resource_alloc_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_1195: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1195, 1);
         }
@@ -97,7 +100,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_r12) runtime.Erro
     if (v.disc_ue_selected_resource_alloc_r12 != null) {
         b.setPath("SL_Parameters_r12.disc-UE-SelectedResourceAlloc-r12");
         if (v.disc_ue_selected_resource_alloc_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_1196: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1196, 1);
         }
@@ -105,7 +107,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_r12) runtime.Erro
     if (v.disc_slss_r12 != null) {
         b.setPath("SL_Parameters_r12.disc-SLSS-r12");
         if (v.disc_slss_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_1197: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1197, 1);
         }
@@ -113,7 +114,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_r12) runtime.Erro
     if (v.disc_supported_proc_r12 != null) {
         b.setPath("SL_Parameters_r12.discSupportedProc-r12");
         if (v.disc_supported_proc_r12) |*val| {
-            runtime.ignore(val);
             const _enum_int_1198: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1198, 2);
         }
@@ -180,5 +180,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_Parameters_r12 {
 
 pub fn validateImpl(v: *const SL_Parameters_r12) runtime.Error!void {
     _ = v;
-    return;
 }

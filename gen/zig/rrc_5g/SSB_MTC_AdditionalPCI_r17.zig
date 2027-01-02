@@ -5,13 +5,12 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const SSB_MTC_AdditionalPCI_r17_Periodicity_r17 = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, spare2 = 6, spare1 = 7, };
-
 // SSB_MTC_AdditionalPCI_r17 is a SEQUENCE type
 pub const SSB_MTC_AdditionalPCI_r17 = struct {
+    pub const Periodicity_r17Enum = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, spare2 = 6, spare1 = 7, };
     additional_pci_index_r17: root.AdditionalPCIIndex_r17 = 0,
     additional_pci_r17: root.PhysCellId = 0,
-    periodicity_r17: SSB_MTC_AdditionalPCI_r17_Periodicity_r17 = @as(SSB_MTC_AdditionalPCI_r17_Periodicity_r17, .ms5),
+    periodicity_r17: SSB_MTC_AdditionalPCI_r17.Periodicity_r17Enum = .ms5,
     ssb_positions_in_burst_r17: root.SSB_MTC_AdditionalPCI_r17_Ssb_PositionsInBurst_r17 = .{ .none = {} },
     ss_pbch_block_power_r17: i64 = 0,
 
@@ -40,10 +39,18 @@ pub const SSB_MTC_AdditionalPCI_r17 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -61,7 +68,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_MTC_AdditionalPCI_r17) runt
     b.setPath("SSB_MTC_AdditionalPCI_r17.ssb-PositionsInBurst-r17");
     try internal.encode_SSB_MTC_AdditionalPCI_r17_Ssb_PositionsInBurst_r17(b, &v.ssb_positions_in_burst_r17);
     b.setPath("SSB_MTC_AdditionalPCI_r17.ss-PBCH-BlockPower-r17");
-    try b.encodeConstrainedInt(@as(i64, v.ss_pbch_block_power_r17), -60, 50);
+    try b.encodeConstrainedInt(v.ss_pbch_block_power_r17, -60, 50);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSB_MTC_AdditionalPCI_r17 {
@@ -85,5 +92,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSB_MTC_AdditionalPCI_r17 {
 
 pub fn validateImpl(v: *const SSB_MTC_AdditionalPCI_r17) runtime.Error!void {
     _ = v;
-    return;
 }

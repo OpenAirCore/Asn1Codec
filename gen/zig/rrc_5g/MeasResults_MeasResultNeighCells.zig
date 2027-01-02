@@ -13,9 +13,9 @@ pub const MeasResults_MeasResultNeighCellsUnknownExtension = struct {
 
 pub const MeasResults_MeasResultNeighCells = union(enum) {
     none: void,
-    meas_result_list_nr: *root.MeasResultListNR,
-    meas_result_list_eutra: *root.MeasResultListEUTRA,
-    meas_result_list_utra_fdd_r16: *root.MeasResultListUTRA_FDD_r16,
+    meas_result_list_nr: root.MeasResultListNR,
+    meas_result_list_eutra: root.MeasResultListEUTRA,
+    meas_result_list_utra_fdd_r16: root.MeasResultListUTRA_FDD_r16,
     sl_meas_results_cand_relay_r17: []u8,
     unknown_extension: MeasResults_MeasResultNeighCellsUnknownExtension,
 
@@ -44,25 +44,22 @@ pub const MeasResults_MeasResultNeighCells = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn MeasResults_MeasResultNeighCellsVariantIndex(v: *const MeasResults_MeasResultNeighCells) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .meas_result_list_nr => 0,
-        .meas_result_list_eutra => 1,
-        .meas_result_list_utra_fdd_r16 => 2,
-        .sl_meas_results_cand_relay_r17 => 3,
-        .unknown_extension => null,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults_MeasResultNeighCells) runtime.Error!void {
     b.setPath("MeasResults_MeasResultNeighCells");
@@ -75,39 +72,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResults_MeasResultNeighCell
             return;
         },
         .meas_result_list_nr => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 1);
             b.setPath("MeasResults_MeasResultNeighCells.measResultListNR");
-            try internal.encode_MeasResultListNR(b, &payload.*);
+            try internal.encode_MeasResultListNR(b, &payload);
             return;
         },
         .meas_result_list_eutra => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(0);
             b.setPath("MeasResults_MeasResultNeighCells.measResultListEUTRA");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasResultListEUTRA(child, &payload.*);
+            try internal.encode_MeasResultListEUTRA(child, &payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .meas_result_list_utra_fdd_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(1);
             b.setPath("MeasResults_MeasResultNeighCells.measResultListUTRA-FDD-r16");
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try internal.encode_MeasResultListUTRA_FDD_r16(child, &payload.*);
+            try internal.encode_MeasResultListUTRA_FDD_r16(child, &payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
         .sl_meas_results_cand_relay_r17 => |payload| {
-            runtime.ignore(payload);
             try b.encodeBoolean(true);
             try b.encodeNormallySmallLength(2);
             b.setPath("MeasResults_MeasResultNeighCells.sl-MeasResultsCandRelay-r17");
@@ -137,25 +130,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResults_MeasResultNeigh
         switch (ext_idx) {
             0 => {
                 b.setPath("MeasResults_MeasResultNeighCells.measResultListEUTRA");
-                var _val: root.MeasResultListEUTRA = undefined;
-                _val = try internal.decode_MeasResultListEUTRA(payload);
-                const _ptr = try payload.create(root.MeasResultListEUTRA);
-                _ptr.* = _val;
-                return .{ .meas_result_list_eutra = _ptr };
+                return .{ .meas_result_list_eutra = try internal.decode_MeasResultListEUTRA(payload) };
             },
             1 => {
                 b.setPath("MeasResults_MeasResultNeighCells.measResultListUTRA-FDD-r16");
-                var _val: root.MeasResultListUTRA_FDD_r16 = undefined;
-                _val = try internal.decode_MeasResultListUTRA_FDD_r16(payload);
-                const _ptr = try payload.create(root.MeasResultListUTRA_FDD_r16);
-                _ptr.* = _val;
-                return .{ .meas_result_list_utra_fdd_r16 = _ptr };
+                return .{ .meas_result_list_utra_fdd_r16 = try internal.decode_MeasResultListUTRA_FDD_r16(payload) };
             },
             2 => {
                 b.setPath("MeasResults_MeasResultNeighCells.sl-MeasResultsCandRelay-r17");
-                var _val: []u8 = undefined;
-                _val = try payload.decodeOctetString(0, -1);
-                return .{ .sl_meas_results_cand_relay_r17 = _val };
+                return .{ .sl_meas_results_cand_relay_r17 = try payload.decodeOctetString(0, -1) };
             },
             else => return .{ .unknown_extension = .{ .index = ext_idx, .value = data } },
         }
@@ -164,11 +147,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResults_MeasResultNeigh
     switch (idx) {
         0 => {
             b.setPath("MeasResults_MeasResultNeighCells.measResultListNR");
-            var _val: root.MeasResultListNR = undefined;
-            _val = try internal.decode_MeasResultListNR(b);
-            const _ptr = try b.create(root.MeasResultListNR);
-            _ptr.* = _val;
-            return .{ .meas_result_list_nr = _ptr };
+            return .{ .meas_result_list_nr = try internal.decode_MeasResultListNR(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

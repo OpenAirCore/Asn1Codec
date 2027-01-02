@@ -8,26 +8,26 @@ const internal = @import("_internal.zig");
 // BearerContextModificationRequestIEsValue is a CHOICE type for BearerContextModificationRequestIEs values
 pub const BearerContextModificationRequestIEsValue = union(enum) {
     none: void,
-    gnb_cu_cp_ue_e1_ap_id: *root.GNB_CU_CP_UE_E1AP_ID,
-    gnb_cu_up_ue_e1_ap_id: *root.GNB_CU_UP_UE_E1AP_ID,
+    gnb_cu_cp_ue_e1_ap_id: root.GNB_CU_CP_UE_E1AP_ID,
+    gnb_cu_up_ue_e1_ap_id: root.GNB_CU_UP_UE_E1AP_ID,
     security_information: *root.SecurityInformation,
-    bit_rate: *root.BitRate,
-    bearer_context_status_change: *root.BearerContextStatusChange,
-    new_ul_tnl_information_required: *root.New_UL_TNL_Information_Required,
-    inactivity_timer: *root.Inactivity_Timer,
-    data_discard_required: *root.DataDiscardRequired,
+    bit_rate: root.BitRate,
+    bearer_context_status_change: root.BearerContextStatusChange,
+    new_ul_tnl_information_required: root.New_UL_TNL_Information_Required,
+    inactivity_timer: root.Inactivity_Timer,
+    data_discard_required: root.DataDiscardRequired,
     system_bearer_context_modification_request: *root.System_BearerContextModificationRequest,
-    ranueid: *root.RANUEID,
-    gnb_du_id: *root.GNB_DU_ID,
-    activity_notification_level: *root.ActivityNotificationLevel,
-    mdt_polluted_measurement_indicator: *root.MDTPollutedMeasurementIndicator,
-    ue_slice_maximum_bit_rate_list: *root.UESliceMaximumBitRateList,
-    scg_activation_status: *root.SCGActivationStatus,
-    sdt_continue_rohc: *root.SDTContinueROHC,
-    mdtplmn_modification_list: *root.MDTPLMNModificationList,
-    inactivity_information_request: *root.InactivityInformationRequest,
-    mt_sdt_information_request: *root.MT_SDT_Information_Request,
-    sdt_data_size_threshold: *root.SDT_data_size_threshold,
+    ranueid: root.RANUEID,
+    gnb_du_id: root.GNB_DU_ID,
+    activity_notification_level: root.ActivityNotificationLevel,
+    mdt_polluted_measurement_indicator: root.MDTPollutedMeasurementIndicator,
+    ue_slice_maximum_bit_rate_list: root.UESliceMaximumBitRateList,
+    scg_activation_status: root.SCGActivationStatus,
+    sdt_continue_rohc: root.SDTContinueROHC,
+    mdtplmn_modification_list: root.MDTPLMNModificationList,
+    inactivity_information_request: root.InactivityInformationRequest,
+    mt_sdt_information_request: root.MT_SDT_Information_Request,
+    sdt_data_size_threshold: root.SDT_data_size_threshold,
     data_collection_id: *root.DataCollectionID,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -55,10 +55,18 @@ pub const BearerContextModificationRequestIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -94,64 +102,64 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BearerContextModificationReques
     switch (v.*) {
         .none => {},
         .gnb_cu_cp_ue_e1_ap_id => |payload| {
-            try internal.encode_GNB_CU_CP_UE_E1AP_ID(b, payload);
+            try internal.encode_GNB_CU_CP_UE_E1AP_ID(b, &payload);
         },
         .gnb_cu_up_ue_e1_ap_id => |payload| {
-            try internal.encode_GNB_CU_UP_UE_E1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UP_UE_E1AP_ID(b, &payload);
         },
         .security_information => |payload| {
             try internal.encode_SecurityInformation(b, payload);
         },
         .bit_rate => |payload| {
-            try internal.encode_BitRate(b, payload);
+            try internal.encode_BitRate(b, &payload);
         },
         .bearer_context_status_change => |payload| {
-            try internal.encode_BearerContextStatusChange(b, payload);
+            try internal.encode_BearerContextStatusChange(b, &payload);
         },
         .new_ul_tnl_information_required => |payload| {
-            try internal.encode_New_UL_TNL_Information_Required(b, payload);
+            try internal.encode_New_UL_TNL_Information_Required(b, &payload);
         },
         .inactivity_timer => |payload| {
-            try internal.encode_Inactivity_Timer(b, payload);
+            try internal.encode_Inactivity_Timer(b, &payload);
         },
         .data_discard_required => |payload| {
-            try internal.encode_DataDiscardRequired(b, payload);
+            try internal.encode_DataDiscardRequired(b, &payload);
         },
         .system_bearer_context_modification_request => |payload| {
             try internal.encode_System_BearerContextModificationRequest(b, payload);
         },
         .ranueid => |payload| {
-            try internal.encode_RANUEID(b, payload);
+            try internal.encode_RANUEID(b, &payload);
         },
         .gnb_du_id => |payload| {
-            try internal.encode_GNB_DU_ID(b, payload);
+            try internal.encode_GNB_DU_ID(b, &payload);
         },
         .activity_notification_level => |payload| {
-            try internal.encode_ActivityNotificationLevel(b, payload);
+            try internal.encode_ActivityNotificationLevel(b, &payload);
         },
         .mdt_polluted_measurement_indicator => |payload| {
-            try internal.encode_MDTPollutedMeasurementIndicator(b, payload);
+            try internal.encode_MDTPollutedMeasurementIndicator(b, &payload);
         },
         .ue_slice_maximum_bit_rate_list => |payload| {
-            try internal.encode_UESliceMaximumBitRateList(b, payload);
+            try internal.encode_UESliceMaximumBitRateList(b, &payload);
         },
         .scg_activation_status => |payload| {
-            try internal.encode_SCGActivationStatus(b, payload);
+            try internal.encode_SCGActivationStatus(b, &payload);
         },
         .sdt_continue_rohc => |payload| {
-            try internal.encode_SDTContinueROHC(b, payload);
+            try internal.encode_SDTContinueROHC(b, &payload);
         },
         .mdtplmn_modification_list => |payload| {
-            try internal.encode_MDTPLMNModificationList(b, payload);
+            try internal.encode_MDTPLMNModificationList(b, &payload);
         },
         .inactivity_information_request => |payload| {
-            try internal.encode_InactivityInformationRequest(b, payload);
+            try internal.encode_InactivityInformationRequest(b, &payload);
         },
         .mt_sdt_information_request => |payload| {
-            try internal.encode_MT_SDT_Information_Request(b, payload);
+            try internal.encode_MT_SDT_Information_Request(b, &payload);
         },
         .sdt_data_size_threshold => |payload| {
-            try internal.encode_SDT_data_size_threshold(b, payload);
+            try internal.encode_SDT_data_size_threshold(b, &payload);
         },
         .data_collection_id => |payload| {
             try internal.encode_DataCollectionID(b, payload);
@@ -166,171 +174,72 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BearerContextModificationRe
     const idx = try b.decodeEnumerated(21);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_CP_UE_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_CP_UE_E1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_CP_UE_E1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_cp_ue_e1_ap_id = ptr };
+            return .{ .gnb_cu_cp_ue_e1_ap_id = try internal.decode_GNB_CU_CP_UE_E1AP_ID(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_CU_UP_UE_E1AP_ID = undefined;
-            val_tmp = try internal.decode_GNB_CU_UP_UE_E1AP_ID(b);
-            const ptr = try b.create(root.GNB_CU_UP_UE_E1AP_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_cu_up_ue_e1_ap_id = ptr };
+            return .{ .gnb_cu_up_ue_e1_ap_id = try internal.decode_GNB_CU_UP_UE_E1AP_ID(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SecurityInformation = undefined;
-            val_tmp = try internal.decode_SecurityInformation(b);
             const ptr = try b.create(root.SecurityInformation);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SecurityInformation(b);
             return .{ .security_information = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BitRate = undefined;
-            val_tmp = try internal.decode_BitRate(b);
-            const ptr = try b.create(root.BitRate);
-            ptr.* = val_tmp;
-            return .{ .bit_rate = ptr };
+            return .{ .bit_rate = try internal.decode_BitRate(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BearerContextStatusChange = undefined;
-            val_tmp = try internal.decode_BearerContextStatusChange(b);
-            const ptr = try b.create(root.BearerContextStatusChange);
-            ptr.* = val_tmp;
-            return .{ .bearer_context_status_change = ptr };
+            return .{ .bearer_context_status_change = try internal.decode_BearerContextStatusChange(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.New_UL_TNL_Information_Required = undefined;
-            val_tmp = try internal.decode_New_UL_TNL_Information_Required(b);
-            const ptr = try b.create(root.New_UL_TNL_Information_Required);
-            ptr.* = val_tmp;
-            return .{ .new_ul_tnl_information_required = ptr };
+            return .{ .new_ul_tnl_information_required = try internal.decode_New_UL_TNL_Information_Required(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Inactivity_Timer = undefined;
-            val_tmp = try internal.decode_Inactivity_Timer(b);
-            const ptr = try b.create(root.Inactivity_Timer);
-            ptr.* = val_tmp;
-            return .{ .inactivity_timer = ptr };
+            return .{ .inactivity_timer = try internal.decode_Inactivity_Timer(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DataDiscardRequired = undefined;
-            val_tmp = try internal.decode_DataDiscardRequired(b);
-            const ptr = try b.create(root.DataDiscardRequired);
-            ptr.* = val_tmp;
-            return .{ .data_discard_required = ptr };
+            return .{ .data_discard_required = try internal.decode_DataDiscardRequired(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.System_BearerContextModificationRequest = undefined;
-            val_tmp = try internal.decode_System_BearerContextModificationRequest(b);
             const ptr = try b.create(root.System_BearerContextModificationRequest);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_System_BearerContextModificationRequest(b);
             return .{ .system_bearer_context_modification_request = ptr };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RANUEID = undefined;
-            val_tmp = try internal.decode_RANUEID(b);
-            const ptr = try b.create(root.RANUEID);
-            ptr.* = val_tmp;
-            return .{ .ranueid = ptr };
+            return .{ .ranueid = try internal.decode_RANUEID(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.GNB_DU_ID = undefined;
-            val_tmp = try internal.decode_GNB_DU_ID(b);
-            const ptr = try b.create(root.GNB_DU_ID);
-            ptr.* = val_tmp;
-            return .{ .gnb_du_id = ptr };
+            return .{ .gnb_du_id = try internal.decode_GNB_DU_ID(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ActivityNotificationLevel = undefined;
-            val_tmp = try internal.decode_ActivityNotificationLevel(b);
-            const ptr = try b.create(root.ActivityNotificationLevel);
-            ptr.* = val_tmp;
-            return .{ .activity_notification_level = ptr };
+            return .{ .activity_notification_level = try internal.decode_ActivityNotificationLevel(b) };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MDTPollutedMeasurementIndicator = undefined;
-            val_tmp = try internal.decode_MDTPollutedMeasurementIndicator(b);
-            const ptr = try b.create(root.MDTPollutedMeasurementIndicator);
-            ptr.* = val_tmp;
-            return .{ .mdt_polluted_measurement_indicator = ptr };
+            return .{ .mdt_polluted_measurement_indicator = try internal.decode_MDTPollutedMeasurementIndicator(b) };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UESliceMaximumBitRateList = undefined;
-            val_tmp = try internal.decode_UESliceMaximumBitRateList(b);
-            const ptr = try b.create(root.UESliceMaximumBitRateList);
-            ptr.* = val_tmp;
-            return .{ .ue_slice_maximum_bit_rate_list = ptr };
+            return .{ .ue_slice_maximum_bit_rate_list = try internal.decode_UESliceMaximumBitRateList(b) };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SCGActivationStatus = undefined;
-            val_tmp = try internal.decode_SCGActivationStatus(b);
-            const ptr = try b.create(root.SCGActivationStatus);
-            ptr.* = val_tmp;
-            return .{ .scg_activation_status = ptr };
+            return .{ .scg_activation_status = try internal.decode_SCGActivationStatus(b) };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SDTContinueROHC = undefined;
-            val_tmp = try internal.decode_SDTContinueROHC(b);
-            const ptr = try b.create(root.SDTContinueROHC);
-            ptr.* = val_tmp;
-            return .{ .sdt_continue_rohc = ptr };
+            return .{ .sdt_continue_rohc = try internal.decode_SDTContinueROHC(b) };
         },
         16 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MDTPLMNModificationList = undefined;
-            val_tmp = try internal.decode_MDTPLMNModificationList(b);
-            const ptr = try b.create(root.MDTPLMNModificationList);
-            ptr.* = val_tmp;
-            return .{ .mdtplmn_modification_list = ptr };
+            return .{ .mdtplmn_modification_list = try internal.decode_MDTPLMNModificationList(b) };
         },
         17 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.InactivityInformationRequest = undefined;
-            val_tmp = try internal.decode_InactivityInformationRequest(b);
-            const ptr = try b.create(root.InactivityInformationRequest);
-            ptr.* = val_tmp;
-            return .{ .inactivity_information_request = ptr };
+            return .{ .inactivity_information_request = try internal.decode_InactivityInformationRequest(b) };
         },
         18 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MT_SDT_Information_Request = undefined;
-            val_tmp = try internal.decode_MT_SDT_Information_Request(b);
-            const ptr = try b.create(root.MT_SDT_Information_Request);
-            ptr.* = val_tmp;
-            return .{ .mt_sdt_information_request = ptr };
+            return .{ .mt_sdt_information_request = try internal.decode_MT_SDT_Information_Request(b) };
         },
         19 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SDT_data_size_threshold = undefined;
-            val_tmp = try internal.decode_SDT_data_size_threshold(b);
-            const ptr = try b.create(root.SDT_data_size_threshold);
-            ptr.* = val_tmp;
-            return .{ .sdt_data_size_threshold = ptr };
+            return .{ .sdt_data_size_threshold = try internal.decode_SDT_data_size_threshold(b) };
         },
         20 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DataCollectionID = undefined;
-            val_tmp = try internal.decode_DataCollectionID(b);
             const ptr = try b.create(root.DataCollectionID);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_DataCollectionID(b);
             return .{ .data_collection_id = ptr };
         },
         else => return b.fail(error.ConstraintViolation),

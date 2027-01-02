@@ -8,24 +8,24 @@ const internal = @import("_internal.zig");
 // ServedCellInformation_NR_ExtIEsValue is a CHOICE type for ServedCellInformation_NR_ExtIEs values
 pub const ServedCellInformation_NR_ExtIEsValue = union(enum) {
     none: void,
-    bplmn_id_info_nr: *root.BPLMN_ID_Info_NR,
-    configured_tac_indication: *root.ConfiguredTACIndication,
+    bplmn_id_info_nr: root.BPLMN_ID_Info_NR,
+    configured_tac_indication: root.ConfiguredTACIndication,
     ssb_positions_in_burst: *root.SSB_PositionsInBurst,
-    nr_cell_prach_config: *root.NRCellPRACHConfig,
+    nr_cell_prach_config: root.NRCellPRACHConfig,
     npn_broadcast_information: *root.NPN_Broadcast_Information,
-    csi_rs_transmission_indication: *root.CSI_RSTransmissionIndication,
+    csi_rs_transmission_indication: root.CSI_RSTransmissionIndication,
     sfn_offset: *root.SFN_Offset,
-    supported_mbs_fsa_id_list: *root.Supported_MBS_FSA_ID_List,
-    nr_u_channel_info_list: *root.NR_U_ChannelInfo_List,
-    additional_measurement_timing_configuration_list: *root.Additional_Measurement_Timing_Configuration_List,
-    redcap_bcast_information: *root.Redcap_Bcast_Information,
-    e_redcap_bcast_information: *root.ERedcap_Bcast_Information,
-    mobile_iab_cell: *root.MobileIABCell,
-    xr_bcast_information: *root.XR_Bcast_Information,
-    barring_exemptionfor_emer_call_info: *root.BarringExemptionforEmerCallInfo,
+    supported_mbs_fsa_id_list: root.Supported_MBS_FSA_ID_List,
+    nr_u_channel_info_list: root.NR_U_ChannelInfo_List,
+    additional_measurement_timing_configuration_list: root.Additional_Measurement_Timing_Configuration_List,
+    redcap_bcast_information: root.Redcap_Bcast_Information,
+    e_redcap_bcast_information: root.ERedcap_Bcast_Information,
+    mobile_iab_cell: root.MobileIABCell,
+    xr_bcast_information: root.XR_Bcast_Information,
+    barring_exemptionfor_emer_call_info: root.BarringExemptionforEmerCallInfo,
     nzp_csi_rs_resources_config: *root.NZP_CSI_RS_Resources_Config,
     srs_resource_configuration: *root.SRS_Resource_Configuration,
-    early_rach_resources_requester_id: *root.EarlyRACHResourcesRequesterID,
+    early_rach_resources_requester_id: root.EarlyRACHResourcesRequesterID,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -52,10 +52,18 @@ pub const ServedCellInformation_NR_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -88,49 +96,49 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellInformation_NR_ExtIEs
     switch (v.*) {
         .none => {},
         .bplmn_id_info_nr => |payload| {
-            try internal.encode_BPLMN_ID_Info_NR(b, payload);
+            try internal.encode_BPLMN_ID_Info_NR(b, &payload);
         },
         .configured_tac_indication => |payload| {
-            try internal.encode_ConfiguredTACIndication(b, payload);
+            try internal.encode_ConfiguredTACIndication(b, &payload);
         },
         .ssb_positions_in_burst => |payload| {
             try internal.encode_SSB_PositionsInBurst(b, payload);
         },
         .nr_cell_prach_config => |payload| {
-            try internal.encode_NRCellPRACHConfig(b, payload);
+            try internal.encode_NRCellPRACHConfig(b, &payload);
         },
         .npn_broadcast_information => |payload| {
             try internal.encode_NPN_Broadcast_Information(b, payload);
         },
         .csi_rs_transmission_indication => |payload| {
-            try internal.encode_CSI_RSTransmissionIndication(b, payload);
+            try internal.encode_CSI_RSTransmissionIndication(b, &payload);
         },
         .sfn_offset => |payload| {
             try internal.encode_SFN_Offset(b, payload);
         },
         .supported_mbs_fsa_id_list => |payload| {
-            try internal.encode_Supported_MBS_FSA_ID_List(b, payload);
+            try internal.encode_Supported_MBS_FSA_ID_List(b, &payload);
         },
         .nr_u_channel_info_list => |payload| {
-            try internal.encode_NR_U_ChannelInfo_List(b, payload);
+            try internal.encode_NR_U_ChannelInfo_List(b, &payload);
         },
         .additional_measurement_timing_configuration_list => |payload| {
-            try internal.encode_Additional_Measurement_Timing_Configuration_List(b, payload);
+            try internal.encode_Additional_Measurement_Timing_Configuration_List(b, &payload);
         },
         .redcap_bcast_information => |payload| {
-            try internal.encode_Redcap_Bcast_Information(b, payload);
+            try internal.encode_Redcap_Bcast_Information(b, &payload);
         },
         .e_redcap_bcast_information => |payload| {
-            try internal.encode_ERedcap_Bcast_Information(b, payload);
+            try internal.encode_ERedcap_Bcast_Information(b, &payload);
         },
         .mobile_iab_cell => |payload| {
-            try internal.encode_MobileIABCell(b, payload);
+            try internal.encode_MobileIABCell(b, &payload);
         },
         .xr_bcast_information => |payload| {
-            try internal.encode_XR_Bcast_Information(b, payload);
+            try internal.encode_XR_Bcast_Information(b, &payload);
         },
         .barring_exemptionfor_emer_call_info => |payload| {
-            try internal.encode_BarringExemptionforEmerCallInfo(b, payload);
+            try internal.encode_BarringExemptionforEmerCallInfo(b, &payload);
         },
         .nzp_csi_rs_resources_config => |payload| {
             try internal.encode_NZP_CSI_RS_Resources_Config(b, payload);
@@ -139,7 +147,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellInformation_NR_ExtIEs
             try internal.encode_SRS_Resource_Configuration(b, payload);
         },
         .early_rach_resources_requester_id => |payload| {
-            try internal.encode_EarlyRACHResourcesRequesterID(b, payload);
+            try internal.encode_EarlyRACHResourcesRequesterID(b, &payload);
         },
     }
 }
@@ -151,148 +159,68 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedCellInformation_NR_Ex
     const idx = try b.decodeEnumerated(18);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BPLMN_ID_Info_NR = undefined;
-            val_tmp = try internal.decode_BPLMN_ID_Info_NR(b);
-            const ptr = try b.create(root.BPLMN_ID_Info_NR);
-            ptr.* = val_tmp;
-            return .{ .bplmn_id_info_nr = ptr };
+            return .{ .bplmn_id_info_nr = try internal.decode_BPLMN_ID_Info_NR(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ConfiguredTACIndication = undefined;
-            val_tmp = try internal.decode_ConfiguredTACIndication(b);
-            const ptr = try b.create(root.ConfiguredTACIndication);
-            ptr.* = val_tmp;
-            return .{ .configured_tac_indication = ptr };
+            return .{ .configured_tac_indication = try internal.decode_ConfiguredTACIndication(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SSB_PositionsInBurst = undefined;
-            val_tmp = try internal.decode_SSB_PositionsInBurst(b);
             const ptr = try b.create(root.SSB_PositionsInBurst);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SSB_PositionsInBurst(b);
             return .{ .ssb_positions_in_burst = ptr };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NRCellPRACHConfig = undefined;
-            val_tmp = try internal.decode_NRCellPRACHConfig(b);
-            const ptr = try b.create(root.NRCellPRACHConfig);
-            ptr.* = val_tmp;
-            return .{ .nr_cell_prach_config = ptr };
+            return .{ .nr_cell_prach_config = try internal.decode_NRCellPRACHConfig(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NPN_Broadcast_Information = undefined;
-            val_tmp = try internal.decode_NPN_Broadcast_Information(b);
             const ptr = try b.create(root.NPN_Broadcast_Information);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NPN_Broadcast_Information(b);
             return .{ .npn_broadcast_information = ptr };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.CSI_RSTransmissionIndication = undefined;
-            val_tmp = try internal.decode_CSI_RSTransmissionIndication(b);
-            const ptr = try b.create(root.CSI_RSTransmissionIndication);
-            ptr.* = val_tmp;
-            return .{ .csi_rs_transmission_indication = ptr };
+            return .{ .csi_rs_transmission_indication = try internal.decode_CSI_RSTransmissionIndication(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SFN_Offset = undefined;
-            val_tmp = try internal.decode_SFN_Offset(b);
             const ptr = try b.create(root.SFN_Offset);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SFN_Offset(b);
             return .{ .sfn_offset = ptr };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Supported_MBS_FSA_ID_List = undefined;
-            val_tmp = try internal.decode_Supported_MBS_FSA_ID_List(b);
-            const ptr = try b.create(root.Supported_MBS_FSA_ID_List);
-            ptr.* = val_tmp;
-            return .{ .supported_mbs_fsa_id_list = ptr };
+            return .{ .supported_mbs_fsa_id_list = try internal.decode_Supported_MBS_FSA_ID_List(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NR_U_ChannelInfo_List = undefined;
-            val_tmp = try internal.decode_NR_U_ChannelInfo_List(b);
-            const ptr = try b.create(root.NR_U_ChannelInfo_List);
-            ptr.* = val_tmp;
-            return .{ .nr_u_channel_info_list = ptr };
+            return .{ .nr_u_channel_info_list = try internal.decode_NR_U_ChannelInfo_List(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Additional_Measurement_Timing_Configuration_List = undefined;
-            val_tmp = try internal.decode_Additional_Measurement_Timing_Configuration_List(b);
-            const ptr = try b.create(root.Additional_Measurement_Timing_Configuration_List);
-            ptr.* = val_tmp;
-            return .{ .additional_measurement_timing_configuration_list = ptr };
+            return .{ .additional_measurement_timing_configuration_list = try internal.decode_Additional_Measurement_Timing_Configuration_List(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Redcap_Bcast_Information = undefined;
-            val_tmp = try internal.decode_Redcap_Bcast_Information(b);
-            const ptr = try b.create(root.Redcap_Bcast_Information);
-            ptr.* = val_tmp;
-            return .{ .redcap_bcast_information = ptr };
+            return .{ .redcap_bcast_information = try internal.decode_Redcap_Bcast_Information(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ERedcap_Bcast_Information = undefined;
-            val_tmp = try internal.decode_ERedcap_Bcast_Information(b);
-            const ptr = try b.create(root.ERedcap_Bcast_Information);
-            ptr.* = val_tmp;
-            return .{ .e_redcap_bcast_information = ptr };
+            return .{ .e_redcap_bcast_information = try internal.decode_ERedcap_Bcast_Information(b) };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MobileIABCell = undefined;
-            val_tmp = try internal.decode_MobileIABCell(b);
-            const ptr = try b.create(root.MobileIABCell);
-            ptr.* = val_tmp;
-            return .{ .mobile_iab_cell = ptr };
+            return .{ .mobile_iab_cell = try internal.decode_MobileIABCell(b) };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.XR_Bcast_Information = undefined;
-            val_tmp = try internal.decode_XR_Bcast_Information(b);
-            const ptr = try b.create(root.XR_Bcast_Information);
-            ptr.* = val_tmp;
-            return .{ .xr_bcast_information = ptr };
+            return .{ .xr_bcast_information = try internal.decode_XR_Bcast_Information(b) };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.BarringExemptionforEmerCallInfo = undefined;
-            val_tmp = try internal.decode_BarringExemptionforEmerCallInfo(b);
-            const ptr = try b.create(root.BarringExemptionforEmerCallInfo);
-            ptr.* = val_tmp;
-            return .{ .barring_exemptionfor_emer_call_info = ptr };
+            return .{ .barring_exemptionfor_emer_call_info = try internal.decode_BarringExemptionforEmerCallInfo(b) };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.NZP_CSI_RS_Resources_Config = undefined;
-            val_tmp = try internal.decode_NZP_CSI_RS_Resources_Config(b);
             const ptr = try b.create(root.NZP_CSI_RS_Resources_Config);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_NZP_CSI_RS_Resources_Config(b);
             return .{ .nzp_csi_rs_resources_config = ptr };
         },
         16 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SRS_Resource_Configuration = undefined;
-            val_tmp = try internal.decode_SRS_Resource_Configuration(b);
             const ptr = try b.create(root.SRS_Resource_Configuration);
-            ptr.* = val_tmp;
+            ptr.* = try internal.decode_SRS_Resource_Configuration(b);
             return .{ .srs_resource_configuration = ptr };
         },
         17 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.EarlyRACHResourcesRequesterID = undefined;
-            val_tmp = try internal.decode_EarlyRACHResourcesRequesterID(b);
-            const ptr = try b.create(root.EarlyRACHResourcesRequesterID);
-            ptr.* = val_tmp;
-            return .{ .early_rach_resources_requester_id = ptr };
+            return .{ .early_rach_resources_requester_id = try internal.decode_EarlyRACHResourcesRequesterID(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

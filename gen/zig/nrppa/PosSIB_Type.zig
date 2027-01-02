@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PosSIB_Type is an ENUMERATED type
 pub const PosSIB_Type = enum(i64) {
@@ -88,49 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSIB_Type {
         const _raw = std.math.add(i64, 39, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 38);
-    return switch (_raw) {
-        0 => .pos_sib_type1_1,
-        1 => .pos_sib_type1_2,
-        2 => .pos_sib_type1_3,
-        3 => .pos_sib_type1_4,
-        4 => .pos_sib_type1_5,
-        5 => .pos_sib_type1_6,
-        6 => .pos_sib_type1_7,
-        7 => .pos_sib_type1_8,
-        8 => .pos_sib_type2_1,
-        9 => .pos_sib_type2_2,
-        10 => .pos_sib_type2_3,
-        11 => .pos_sib_type2_4,
-        12 => .pos_sib_type2_5,
-        13 => .pos_sib_type2_6,
-        14 => .pos_sib_type2_7,
-        15 => .pos_sib_type2_8,
-        16 => .pos_sib_type2_9,
-        17 => .pos_sib_type2_10,
-        18 => .pos_sib_type2_11,
-        19 => .pos_sib_type2_12,
-        20 => .pos_sib_type2_13,
-        21 => .pos_sib_type2_14,
-        22 => .pos_sib_type2_15,
-        23 => .pos_sib_type2_16,
-        24 => .pos_sib_type2_17,
-        25 => .pos_sib_type2_18,
-        26 => .pos_sib_type2_19,
-        27 => .pos_sib_type2_20,
-        28 => .pos_sib_type2_21,
-        29 => .pos_sib_type2_22,
-        30 => .pos_sib_type2_23,
-        31 => .pos_sib_type2_24,
-        32 => .pos_sib_type2_25,
-        33 => .pos_sib_type3_1,
-        34 => .pos_sib_type4_1,
-        35 => .pos_sib_type5_1,
-        36 => .pos_sib_type6_1,
-        37 => .pos_sib_type6_2,
-        38 => .pos_sib_type6_3,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 38));
 }
 
 pub fn validateImpl(v: *const PosSIB_Type) runtime.Error!void { _ = v; }

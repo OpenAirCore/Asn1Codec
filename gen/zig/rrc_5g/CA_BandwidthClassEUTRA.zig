@@ -2,8 +2,6 @@
 // Copyright 2026 南京锐空达
 const std = @import("std");
 const runtime = @import("zigruntime");
-const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // CA_BandwidthClassEUTRA is an ENUMERATED type
 pub const CA_BandwidthClassEUTRA = enum(i64) {
@@ -38,16 +36,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_BandwidthClassEUTRA {
         const _raw = std.math.add(i64, 6, ns) catch return b.fail(error.ConstraintViolation);
         return @enumFromInt(_raw);
     }
-    const _raw = try b.decodeConstrainedInt(0, 5);
-    return switch (_raw) {
-        0 => .a,
-        1 => .b,
-        2 => .c,
-        3 => .d,
-        4 => .e,
-        5 => .f,
-        else => return b.fail(error.InvalidEnum),
-    };
+    return @enumFromInt(try b.decodeConstrainedInt(0, 5));
 }
 
 pub fn validateImpl(v: *const CA_BandwidthClassEUTRA) runtime.Error!void { _ = v; }

@@ -3,13 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const CSI_IM_Resource_Csi_IM_ResourceElementPattern_Pattern1_SubcarrierLocation_p1 = enum(i64) { s0 = 0, s4 = 1, s8 = 2, };
 
 // CSI_IM_Resource_Csi_IM_ResourceElementPattern_Pattern1 is a SEQUENCE type
 pub const CSI_IM_Resource_Csi_IM_ResourceElementPattern_Pattern1 = struct {
-    subcarrier_location_p1: CSI_IM_Resource_Csi_IM_ResourceElementPattern_Pattern1_SubcarrierLocation_p1 = @as(CSI_IM_Resource_Csi_IM_ResourceElementPattern_Pattern1_SubcarrierLocation_p1, .s0),
+    pub const SubcarrierLocation_p1Enum = enum(i64) { s0 = 0, s4 = 1, s8 = 2, };
+    subcarrier_location_p1: CSI_IM_Resource_Csi_IM_ResourceElementPattern_Pattern1.SubcarrierLocation_p1Enum = .s0,
     symbol_location_p1: i64 = 0,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
@@ -37,10 +35,18 @@ pub const CSI_IM_Resource_Csi_IM_ResourceElementPattern_Pattern1 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -52,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_IM_Resource_Csi_IM_Resource
     const _enum_int_2368: i64 = @intFromEnum(v.subcarrier_location_p1);
     try b.encodeEnumerated(_enum_int_2368, 3);
     b.setPath("CSI_IM_Resource_Csi_IM_ResourceElementPattern_Pattern1.symbolLocation-p1");
-    try b.encodeConstrainedInt(@as(i64, v.symbol_location_p1), 0, 13);
+    try b.encodeConstrainedInt(v.symbol_location_p1, 0, 13);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_IM_Resource_Csi_IM_ResourceElementPattern_Pattern1 {
@@ -70,5 +76,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_IM_Resource_Csi_IM_Reso
 
 pub fn validateImpl(v: *const CSI_IM_Resource_Csi_IM_ResourceElementPattern_Pattern1) runtime.Error!void {
     _ = v;
-    return;
 }

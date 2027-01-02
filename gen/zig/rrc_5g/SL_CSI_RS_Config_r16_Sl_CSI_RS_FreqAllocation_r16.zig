@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // SL_CSI_RS_Config_r16_Sl_CSI_RS_FreqAllocation_r16 is a CHOICE type
 pub const SL_CSI_RS_Config_r16_Sl_CSI_RS_FreqAllocation_r16 = union(enum) {
@@ -36,36 +35,34 @@ pub const SL_CSI_RS_Config_r16_Sl_CSI_RS_FreqAllocation_r16 = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
-
-fn SL_CSI_RS_Config_r16_Sl_CSI_RS_FreqAllocation_r16VariantIndex(v: *const SL_CSI_RS_Config_r16_Sl_CSI_RS_FreqAllocation_r16) ?usize {
-    return switch (v.*) {
-        .none => null,
-        .sl_one_antenna_port_r16 => 0,
-        .sl_two_antenna_port_r16 => 1,
-    };
-}
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_CSI_RS_Config_r16_Sl_CSI_RS_FreqAllocation_r16) runtime.Error!void {
     b.setPath("SL_CSI_RS_Config_r16_Sl_CSI_RS_FreqAllocation_r16");
     switch (v.*) {
         .none => return b.fail(error.ConstraintViolation),
         .sl_one_antenna_port_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SL_CSI_RS_Config_r16_Sl_CSI_RS_FreqAllocation_r16.sl-OneAntennaPort-r16");
             try b.encodeBitString((payload).data, 12, 12, 12);
             return;
         },
         .sl_two_antenna_port_r16 => |payload| {
-            runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SL_CSI_RS_Config_r16_Sl_CSI_RS_FreqAllocation_r16.sl-TwoAntennaPort-r16");
             try b.encodeBitString((payload).data, 6, 6, 6);
@@ -82,15 +79,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_CSI_RS_Config_r16_Sl_CSI
     switch (idx) {
         0 => {
             b.setPath("SL_CSI_RS_Config_r16_Sl_CSI_RS_FreqAllocation_r16.sl-OneAntennaPort-r16");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(12, 12);
-            return .{ .sl_one_antenna_port_r16 = _val };
+            return .{ .sl_one_antenna_port_r16 = try b.decodeBitString(12, 12) };
         },
         1 => {
             b.setPath("SL_CSI_RS_Config_r16_Sl_CSI_RS_FreqAllocation_r16.sl-TwoAntennaPort-r16");
-            var _val: runtime.BitString = undefined;
-            _val = try b.decodeBitString(6, 6);
-            return .{ .sl_two_antenna_port_r16 = _val };
+            return .{ .sl_two_antenna_port_r16 = try b.decodeBitString(6, 6) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

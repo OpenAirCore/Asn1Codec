@@ -43,13 +43,26 @@ pub const Encoder = struct {
     }
 
     /// Create an encoder that writes directly into a caller-provided buffer.
-    pub fn initFixed(buffer: []u8, encoding: Encoding, diag: ?*Diagnostic) Encoder {
+    /// Temporary nested allocations use `allocator`.
+    pub fn initBufferWithAllocator(buffer: []u8, encoding: Encoding, allocator: Allocator, diag: ?*Diagnostic) Encoder {
         return .{
             .encoding = encoding,
-            .allocator = std.heap.page_allocator,
+            .allocator = allocator,
             .fixed_buffer = buffer,
             .diag = diag,
         };
+    }
+
+    /// Create an encoder that writes directly into a caller-provided buffer.
+    /// Nested temporary allocations fall back to the page allocator; prefer
+    /// `initBufferWithAllocator` or `encodeInto` when allocation matters.
+    pub fn initBuffer(buffer: []u8, encoding: Encoding, diag: ?*Diagnostic) Encoder {
+        return initBufferWithAllocator(buffer, encoding, std.heap.page_allocator, diag);
+    }
+
+    /// Backward-compatible alias for `initBuffer`.
+    pub fn initFixed(buffer: []u8, encoding: Encoding, diag: ?*Diagnostic) Encoder {
+        return initBuffer(buffer, encoding, diag);
     }
 
     pub fn deinit(self: *Encoder) void {
@@ -87,7 +100,7 @@ pub const Encoder = struct {
 
     pub fn toOwnedSlice(self: *Encoder) Error![]u8 {
         if (self.fixed_buffer != null) {
-            return self.allocator.dupe(u8, self.bytes()) catch return self.fail(error.OutOfMemory);
+            return self.fail(error.Unsupported);
         }
         return self.data.toOwnedSlice(self.allocator) catch return self.fail(error.OutOfMemory);
     }
@@ -129,8 +142,8 @@ pub const Encoder = struct {
 
     pub fn fail(self: *Encoder, err: Error) Error {
         if (self.diag) |d| {
-            if (!d.captured) {
-                d.captured = true;
+            if (!d.present) {
+                d.present = true;
                 d.direction = .encode;
                 d.encoding = self.encoding;
                 d.path = self.current_path;

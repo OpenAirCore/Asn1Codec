@@ -8,30 +8,30 @@ const internal = @import("_internal.zig");
 // DUtoCURRCInformation_ExtIEsValue is a CHOICE type for DUtoCURRCInformation_ExtIEs values
 pub const DUtoCURRCInformation_ExtIEsValue = union(enum) {
     none: void,
-    drx_long_cycle_start_offset: *root.DRX_LongCycleStartOffset,
-    selected_band_combination_index: *root.SelectedBandCombinationIndex,
-    selected_feature_set_entry_index: *root.SelectedFeatureSetEntryIndex,
-    ph_info_scg: *root.Ph_InfoSCG,
-    requested_band_combination_index: *root.RequestedBandCombinationIndex,
-    requested_feature_set_entry_index: *root.RequestedFeatureSetEntryIndex,
-    drx_config: *root.DRX_Config,
-    pdcch_blind_detection_scg: *root.PDCCH_BlindDetectionSCG,
-    requested_pdcch_blind_detection_scg: *root.Requested_PDCCH_BlindDetectionSCG,
-    ph_info_mcg: *root.Ph_InfoMCG,
-    meas_gap_sharing_config: *root.MeasGapSharingConfig,
-    sl_phy_mac_rlc_config: *root.SL_PHY_MAC_RLC_Config,
-    sl_config_dedicated_eutra_info: *root.SL_ConfigDedicatedEUTRA_Info,
-    requested_p_max_fr2: *root.RequestedP_MaxFR2,
-    sdt_mac_phy_cg_config: *root.SDT_MAC_PHY_CG_Config,
-    musim_gap_config: *root.MUSIM_GapConfig,
-    sl_rlc_channel_to_add_mod_list: *root.SL_RLC_ChannelToAddModList,
-    inter_frequency_config_no_gap: *root.InterFrequencyConfig_NoGap,
-    ul_gap_fr2_config: *root.UL_GapFR2_Config,
-    two_phr_mode_mcg: *root.TwoPHRModeMCG,
-    two_phr_mode_scg: *root.TwoPHRModeSCG,
-    ncd_ssb_red_cap_initial_bwp_sdt: *root.Ncd_SSB_RedCapInitialBWP_SDT,
-    serv_cell_info_list: *root.ServCellInfoList,
-    sl_phy_mac_rlc_config_ext: *root.SL_PHY_MAC_RLC_ConfigExt,
+    drx_long_cycle_start_offset: root.DRX_LongCycleStartOffset,
+    selected_band_combination_index: root.SelectedBandCombinationIndex,
+    selected_feature_set_entry_index: root.SelectedFeatureSetEntryIndex,
+    ph_info_scg: root.Ph_InfoSCG,
+    requested_band_combination_index: root.RequestedBandCombinationIndex,
+    requested_feature_set_entry_index: root.RequestedFeatureSetEntryIndex,
+    drx_config: root.DRX_Config,
+    pdcch_blind_detection_scg: root.PDCCH_BlindDetectionSCG,
+    requested_pdcch_blind_detection_scg: root.Requested_PDCCH_BlindDetectionSCG,
+    ph_info_mcg: root.Ph_InfoMCG,
+    meas_gap_sharing_config: root.MeasGapSharingConfig,
+    sl_phy_mac_rlc_config: root.SL_PHY_MAC_RLC_Config,
+    sl_config_dedicated_eutra_info: root.SL_ConfigDedicatedEUTRA_Info,
+    requested_p_max_fr2: root.RequestedP_MaxFR2,
+    sdt_mac_phy_cg_config: root.SDT_MAC_PHY_CG_Config,
+    musim_gap_config: root.MUSIM_GapConfig,
+    sl_rlc_channel_to_add_mod_list: root.SL_RLC_ChannelToAddModList,
+    inter_frequency_config_no_gap: root.InterFrequencyConfig_NoGap,
+    ul_gap_fr2_config: root.UL_GapFR2_Config,
+    two_phr_mode_mcg: root.TwoPHRModeMCG,
+    two_phr_mode_scg: root.TwoPHRModeSCG,
+    ncd_ssb_red_cap_initial_bwp_sdt: root.Ncd_SSB_RedCapInitialBWP_SDT,
+    serv_cell_info_list: root.ServCellInfoList,
+    sl_phy_mac_rlc_config_ext: root.SL_PHY_MAC_RLC_ConfigExt,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -58,10 +58,18 @@ pub const DUtoCURRCInformation_ExtIEsValue = union(enum) {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -100,76 +108,76 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DUtoCURRCInformation_ExtIEsValu
     switch (v.*) {
         .none => {},
         .drx_long_cycle_start_offset => |payload| {
-            try internal.encode_DRX_LongCycleStartOffset(b, payload);
+            try internal.encode_DRX_LongCycleStartOffset(b, &payload);
         },
         .selected_band_combination_index => |payload| {
-            try internal.encode_SelectedBandCombinationIndex(b, payload);
+            try internal.encode_SelectedBandCombinationIndex(b, &payload);
         },
         .selected_feature_set_entry_index => |payload| {
-            try internal.encode_SelectedFeatureSetEntryIndex(b, payload);
+            try internal.encode_SelectedFeatureSetEntryIndex(b, &payload);
         },
         .ph_info_scg => |payload| {
-            try internal.encode_Ph_InfoSCG(b, payload);
+            try internal.encode_Ph_InfoSCG(b, &payload);
         },
         .requested_band_combination_index => |payload| {
-            try internal.encode_RequestedBandCombinationIndex(b, payload);
+            try internal.encode_RequestedBandCombinationIndex(b, &payload);
         },
         .requested_feature_set_entry_index => |payload| {
-            try internal.encode_RequestedFeatureSetEntryIndex(b, payload);
+            try internal.encode_RequestedFeatureSetEntryIndex(b, &payload);
         },
         .drx_config => |payload| {
-            try internal.encode_DRX_Config(b, payload);
+            try internal.encode_DRX_Config(b, &payload);
         },
         .pdcch_blind_detection_scg => |payload| {
-            try internal.encode_PDCCH_BlindDetectionSCG(b, payload);
+            try internal.encode_PDCCH_BlindDetectionSCG(b, &payload);
         },
         .requested_pdcch_blind_detection_scg => |payload| {
-            try internal.encode_Requested_PDCCH_BlindDetectionSCG(b, payload);
+            try internal.encode_Requested_PDCCH_BlindDetectionSCG(b, &payload);
         },
         .ph_info_mcg => |payload| {
-            try internal.encode_Ph_InfoMCG(b, payload);
+            try internal.encode_Ph_InfoMCG(b, &payload);
         },
         .meas_gap_sharing_config => |payload| {
-            try internal.encode_MeasGapSharingConfig(b, payload);
+            try internal.encode_MeasGapSharingConfig(b, &payload);
         },
         .sl_phy_mac_rlc_config => |payload| {
-            try internal.encode_SL_PHY_MAC_RLC_Config(b, payload);
+            try internal.encode_SL_PHY_MAC_RLC_Config(b, &payload);
         },
         .sl_config_dedicated_eutra_info => |payload| {
-            try internal.encode_SL_ConfigDedicatedEUTRA_Info(b, payload);
+            try internal.encode_SL_ConfigDedicatedEUTRA_Info(b, &payload);
         },
         .requested_p_max_fr2 => |payload| {
-            try internal.encode_RequestedP_MaxFR2(b, payload);
+            try internal.encode_RequestedP_MaxFR2(b, &payload);
         },
         .sdt_mac_phy_cg_config => |payload| {
-            try internal.encode_SDT_MAC_PHY_CG_Config(b, payload);
+            try internal.encode_SDT_MAC_PHY_CG_Config(b, &payload);
         },
         .musim_gap_config => |payload| {
-            try internal.encode_MUSIM_GapConfig(b, payload);
+            try internal.encode_MUSIM_GapConfig(b, &payload);
         },
         .sl_rlc_channel_to_add_mod_list => |payload| {
-            try internal.encode_SL_RLC_ChannelToAddModList(b, payload);
+            try internal.encode_SL_RLC_ChannelToAddModList(b, &payload);
         },
         .inter_frequency_config_no_gap => |payload| {
-            try internal.encode_InterFrequencyConfig_NoGap(b, payload);
+            try internal.encode_InterFrequencyConfig_NoGap(b, &payload);
         },
         .ul_gap_fr2_config => |payload| {
-            try internal.encode_UL_GapFR2_Config(b, payload);
+            try internal.encode_UL_GapFR2_Config(b, &payload);
         },
         .two_phr_mode_mcg => |payload| {
-            try internal.encode_TwoPHRModeMCG(b, payload);
+            try internal.encode_TwoPHRModeMCG(b, &payload);
         },
         .two_phr_mode_scg => |payload| {
-            try internal.encode_TwoPHRModeSCG(b, payload);
+            try internal.encode_TwoPHRModeSCG(b, &payload);
         },
         .ncd_ssb_red_cap_initial_bwp_sdt => |payload| {
-            try internal.encode_Ncd_SSB_RedCapInitialBWP_SDT(b, payload);
+            try internal.encode_Ncd_SSB_RedCapInitialBWP_SDT(b, &payload);
         },
         .serv_cell_info_list => |payload| {
-            try internal.encode_ServCellInfoList(b, payload);
+            try internal.encode_ServCellInfoList(b, &payload);
         },
         .sl_phy_mac_rlc_config_ext => |payload| {
-            try internal.encode_SL_PHY_MAC_RLC_ConfigExt(b, payload);
+            try internal.encode_SL_PHY_MAC_RLC_ConfigExt(b, &payload);
         },
     }
 }
@@ -181,196 +189,76 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
     const idx = try b.decodeEnumerated(24);
     switch (idx) {
         0 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRX_LongCycleStartOffset = undefined;
-            val_tmp = try internal.decode_DRX_LongCycleStartOffset(b);
-            const ptr = try b.create(root.DRX_LongCycleStartOffset);
-            ptr.* = val_tmp;
-            return .{ .drx_long_cycle_start_offset = ptr };
+            return .{ .drx_long_cycle_start_offset = try internal.decode_DRX_LongCycleStartOffset(b) };
         },
         1 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SelectedBandCombinationIndex = undefined;
-            val_tmp = try internal.decode_SelectedBandCombinationIndex(b);
-            const ptr = try b.create(root.SelectedBandCombinationIndex);
-            ptr.* = val_tmp;
-            return .{ .selected_band_combination_index = ptr };
+            return .{ .selected_band_combination_index = try internal.decode_SelectedBandCombinationIndex(b) };
         },
         2 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SelectedFeatureSetEntryIndex = undefined;
-            val_tmp = try internal.decode_SelectedFeatureSetEntryIndex(b);
-            const ptr = try b.create(root.SelectedFeatureSetEntryIndex);
-            ptr.* = val_tmp;
-            return .{ .selected_feature_set_entry_index = ptr };
+            return .{ .selected_feature_set_entry_index = try internal.decode_SelectedFeatureSetEntryIndex(b) };
         },
         3 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Ph_InfoSCG = undefined;
-            val_tmp = try internal.decode_Ph_InfoSCG(b);
-            const ptr = try b.create(root.Ph_InfoSCG);
-            ptr.* = val_tmp;
-            return .{ .ph_info_scg = ptr };
+            return .{ .ph_info_scg = try internal.decode_Ph_InfoSCG(b) };
         },
         4 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RequestedBandCombinationIndex = undefined;
-            val_tmp = try internal.decode_RequestedBandCombinationIndex(b);
-            const ptr = try b.create(root.RequestedBandCombinationIndex);
-            ptr.* = val_tmp;
-            return .{ .requested_band_combination_index = ptr };
+            return .{ .requested_band_combination_index = try internal.decode_RequestedBandCombinationIndex(b) };
         },
         5 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RequestedFeatureSetEntryIndex = undefined;
-            val_tmp = try internal.decode_RequestedFeatureSetEntryIndex(b);
-            const ptr = try b.create(root.RequestedFeatureSetEntryIndex);
-            ptr.* = val_tmp;
-            return .{ .requested_feature_set_entry_index = ptr };
+            return .{ .requested_feature_set_entry_index = try internal.decode_RequestedFeatureSetEntryIndex(b) };
         },
         6 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.DRX_Config = undefined;
-            val_tmp = try internal.decode_DRX_Config(b);
-            const ptr = try b.create(root.DRX_Config);
-            ptr.* = val_tmp;
-            return .{ .drx_config = ptr };
+            return .{ .drx_config = try internal.decode_DRX_Config(b) };
         },
         7 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.PDCCH_BlindDetectionSCG = undefined;
-            val_tmp = try internal.decode_PDCCH_BlindDetectionSCG(b);
-            const ptr = try b.create(root.PDCCH_BlindDetectionSCG);
-            ptr.* = val_tmp;
-            return .{ .pdcch_blind_detection_scg = ptr };
+            return .{ .pdcch_blind_detection_scg = try internal.decode_PDCCH_BlindDetectionSCG(b) };
         },
         8 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Requested_PDCCH_BlindDetectionSCG = undefined;
-            val_tmp = try internal.decode_Requested_PDCCH_BlindDetectionSCG(b);
-            const ptr = try b.create(root.Requested_PDCCH_BlindDetectionSCG);
-            ptr.* = val_tmp;
-            return .{ .requested_pdcch_blind_detection_scg = ptr };
+            return .{ .requested_pdcch_blind_detection_scg = try internal.decode_Requested_PDCCH_BlindDetectionSCG(b) };
         },
         9 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Ph_InfoMCG = undefined;
-            val_tmp = try internal.decode_Ph_InfoMCG(b);
-            const ptr = try b.create(root.Ph_InfoMCG);
-            ptr.* = val_tmp;
-            return .{ .ph_info_mcg = ptr };
+            return .{ .ph_info_mcg = try internal.decode_Ph_InfoMCG(b) };
         },
         10 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MeasGapSharingConfig = undefined;
-            val_tmp = try internal.decode_MeasGapSharingConfig(b);
-            const ptr = try b.create(root.MeasGapSharingConfig);
-            ptr.* = val_tmp;
-            return .{ .meas_gap_sharing_config = ptr };
+            return .{ .meas_gap_sharing_config = try internal.decode_MeasGapSharingConfig(b) };
         },
         11 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SL_PHY_MAC_RLC_Config = undefined;
-            val_tmp = try internal.decode_SL_PHY_MAC_RLC_Config(b);
-            const ptr = try b.create(root.SL_PHY_MAC_RLC_Config);
-            ptr.* = val_tmp;
-            return .{ .sl_phy_mac_rlc_config = ptr };
+            return .{ .sl_phy_mac_rlc_config = try internal.decode_SL_PHY_MAC_RLC_Config(b) };
         },
         12 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SL_ConfigDedicatedEUTRA_Info = undefined;
-            val_tmp = try internal.decode_SL_ConfigDedicatedEUTRA_Info(b);
-            const ptr = try b.create(root.SL_ConfigDedicatedEUTRA_Info);
-            ptr.* = val_tmp;
-            return .{ .sl_config_dedicated_eutra_info = ptr };
+            return .{ .sl_config_dedicated_eutra_info = try internal.decode_SL_ConfigDedicatedEUTRA_Info(b) };
         },
         13 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.RequestedP_MaxFR2 = undefined;
-            val_tmp = try internal.decode_RequestedP_MaxFR2(b);
-            const ptr = try b.create(root.RequestedP_MaxFR2);
-            ptr.* = val_tmp;
-            return .{ .requested_p_max_fr2 = ptr };
+            return .{ .requested_p_max_fr2 = try internal.decode_RequestedP_MaxFR2(b) };
         },
         14 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SDT_MAC_PHY_CG_Config = undefined;
-            val_tmp = try internal.decode_SDT_MAC_PHY_CG_Config(b);
-            const ptr = try b.create(root.SDT_MAC_PHY_CG_Config);
-            ptr.* = val_tmp;
-            return .{ .sdt_mac_phy_cg_config = ptr };
+            return .{ .sdt_mac_phy_cg_config = try internal.decode_SDT_MAC_PHY_CG_Config(b) };
         },
         15 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.MUSIM_GapConfig = undefined;
-            val_tmp = try internal.decode_MUSIM_GapConfig(b);
-            const ptr = try b.create(root.MUSIM_GapConfig);
-            ptr.* = val_tmp;
-            return .{ .musim_gap_config = ptr };
+            return .{ .musim_gap_config = try internal.decode_MUSIM_GapConfig(b) };
         },
         16 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SL_RLC_ChannelToAddModList = undefined;
-            val_tmp = try internal.decode_SL_RLC_ChannelToAddModList(b);
-            const ptr = try b.create(root.SL_RLC_ChannelToAddModList);
-            ptr.* = val_tmp;
-            return .{ .sl_rlc_channel_to_add_mod_list = ptr };
+            return .{ .sl_rlc_channel_to_add_mod_list = try internal.decode_SL_RLC_ChannelToAddModList(b) };
         },
         17 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.InterFrequencyConfig_NoGap = undefined;
-            val_tmp = try internal.decode_InterFrequencyConfig_NoGap(b);
-            const ptr = try b.create(root.InterFrequencyConfig_NoGap);
-            ptr.* = val_tmp;
-            return .{ .inter_frequency_config_no_gap = ptr };
+            return .{ .inter_frequency_config_no_gap = try internal.decode_InterFrequencyConfig_NoGap(b) };
         },
         18 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.UL_GapFR2_Config = undefined;
-            val_tmp = try internal.decode_UL_GapFR2_Config(b);
-            const ptr = try b.create(root.UL_GapFR2_Config);
-            ptr.* = val_tmp;
-            return .{ .ul_gap_fr2_config = ptr };
+            return .{ .ul_gap_fr2_config = try internal.decode_UL_GapFR2_Config(b) };
         },
         19 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TwoPHRModeMCG = undefined;
-            val_tmp = try internal.decode_TwoPHRModeMCG(b);
-            const ptr = try b.create(root.TwoPHRModeMCG);
-            ptr.* = val_tmp;
-            return .{ .two_phr_mode_mcg = ptr };
+            return .{ .two_phr_mode_mcg = try internal.decode_TwoPHRModeMCG(b) };
         },
         20 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.TwoPHRModeSCG = undefined;
-            val_tmp = try internal.decode_TwoPHRModeSCG(b);
-            const ptr = try b.create(root.TwoPHRModeSCG);
-            ptr.* = val_tmp;
-            return .{ .two_phr_mode_scg = ptr };
+            return .{ .two_phr_mode_scg = try internal.decode_TwoPHRModeSCG(b) };
         },
         21 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.Ncd_SSB_RedCapInitialBWP_SDT = undefined;
-            val_tmp = try internal.decode_Ncd_SSB_RedCapInitialBWP_SDT(b);
-            const ptr = try b.create(root.Ncd_SSB_RedCapInitialBWP_SDT);
-            ptr.* = val_tmp;
-            return .{ .ncd_ssb_red_cap_initial_bwp_sdt = ptr };
+            return .{ .ncd_ssb_red_cap_initial_bwp_sdt = try internal.decode_Ncd_SSB_RedCapInitialBWP_SDT(b) };
         },
         22 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.ServCellInfoList = undefined;
-            val_tmp = try internal.decode_ServCellInfoList(b);
-            const ptr = try b.create(root.ServCellInfoList);
-            ptr.* = val_tmp;
-            return .{ .serv_cell_info_list = ptr };
+            return .{ .serv_cell_info_list = try internal.decode_ServCellInfoList(b) };
         },
         23 => {
-            if (b.encoding == .aper) b.alignToByte();
-            var val_tmp: root.SL_PHY_MAC_RLC_ConfigExt = undefined;
-            val_tmp = try internal.decode_SL_PHY_MAC_RLC_ConfigExt(b);
-            const ptr = try b.create(root.SL_PHY_MAC_RLC_ConfigExt);
-            ptr.* = val_tmp;
-            return .{ .sl_phy_mac_rlc_config_ext = ptr };
+            return .{ .sl_phy_mac_rlc_config_ext = try internal.decode_SL_PHY_MAC_RLC_ConfigExt(b) };
         },
         else => return b.fail(error.ConstraintViolation),
     }

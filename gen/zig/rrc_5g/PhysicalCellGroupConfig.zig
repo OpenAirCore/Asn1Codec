@@ -5,46 +5,45 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const PhysicalCellGroupConfig_Harq_ACK_SpatialBundlingPUCCH = enum(i64) { true = 0, };
-pub const PhysicalCellGroupConfig_Harq_ACK_SpatialBundlingPUSCH = enum(i64) { true = 0, };
-pub const PhysicalCellGroupConfig_Pdsch_HARQ_ACK_Codebook = enum(i64) { semi_static = 0, dynamic = 1, };
-pub const PhysicalCellGroupConfig_XScale = enum(i64) { db0 = 0, db6 = 1, spare2 = 2, spare1 = 3, };
-pub const PhysicalCellGroupConfig_Harq_ACK_SpatialBundlingPUCCH_secondaryPUCCHgroup_r16 = enum(i64) { enabled = 0, disabled = 1, };
-pub const PhysicalCellGroupConfig_Harq_ACK_SpatialBundlingPUSCH_secondaryPUCCHgroup_r16 = enum(i64) { enabled = 0, disabled = 1, };
-pub const PhysicalCellGroupConfig_Pdsch_HARQ_ACK_Codebook_secondaryPUCCHgroup_r16 = enum(i64) { semi_static = 0, dynamic = 1, };
-pub const PhysicalCellGroupConfig_Nrdc_PCmode_FR1_r16 = enum(i64) { semi_static_mode1 = 0, semi_static_mode2 = 1, dynamic = 2, };
-pub const PhysicalCellGroupConfig_Nrdc_PCmode_FR2_r16 = enum(i64) { semi_static_mode1 = 0, semi_static_mode2 = 1, dynamic = 2, };
-pub const PhysicalCellGroupConfig_Pdsch_HARQ_ACK_Codebook_r16 = enum(i64) { enhanced_dynamic = 0, };
-pub const PhysicalCellGroupConfig_Nfi_TotalDAI_Included_r16 = enum(i64) { true = 0, };
-pub const PhysicalCellGroupConfig_Ul_TotalDAI_Included_r16 = enum(i64) { true = 0, };
-pub const PhysicalCellGroupConfig_Pdsch_HARQ_ACK_OneShotFeedback_r16 = enum(i64) { true = 0, };
-pub const PhysicalCellGroupConfig_Pdsch_HARQ_ACK_OneShotFeedbackNDI_r16 = enum(i64) { true = 0, };
-pub const PhysicalCellGroupConfig_Pdsch_HARQ_ACK_OneShotFeedbackCBG_r16 = enum(i64) { true = 0, };
-pub const PhysicalCellGroupConfig_DownlinkAssignmentIndexDCI_0_2_r16 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_DownlinkAssignmentIndexDCI_1_2_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
-pub const PhysicalCellGroupConfig_AckNackFeedbackMode_r16 = enum(i64) { joint = 0, separate = 1, };
-pub const PhysicalCellGroupConfig_BdFactorR_r16 = enum(i64) { n1 = 0, };
-pub const PhysicalCellGroupConfig_Pdsch_HARQ_ACK_EnhType3DCI_FieldSecondaryPUCCHgroup_r17 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_Pdsch_HARQ_ACK_EnhType3DCI_Field_r17 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_Pdsch_HARQ_ACK_Retx_r17 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_Pdsch_HARQ_ACK_RetxSecondaryPUCCHgroup_r17 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_Pucch_sSCellDyn_r17 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_Pucch_sSCellDynSecondaryPUCCHgroup_r17 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_Uci_MuxWithDiffPrio_r17 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_Uci_MuxWithDiffPrioSecondaryPUCCHgroup_r17 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_SimultaneousPUCCH_PUSCH_r17 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_SimultaneousPUCCH_PUSCH_SecondaryPUCCHgroup_r17 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_PrioLowDG_HighCG_r17 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_PrioHighDG_LowCG_r17 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_TwoQCLTypeDforPDCCHRepetition_r17 = enum(i64) { enabled = 0, };
-pub const PhysicalCellGroupConfig_SimultaneousSR_PUSCH_diffPUCCH_Groups_r17 = enum(i64) { enabled = 0, };
-
 // PhysicalCellGroupConfig is a SEQUENCE type
 pub const PhysicalCellGroupConfig = struct {
-    harq_ack_spatial_bundling_pucch: ?PhysicalCellGroupConfig_Harq_ACK_SpatialBundlingPUCCH = null,
-    harq_ack_spatial_bundling_pusch: ?PhysicalCellGroupConfig_Harq_ACK_SpatialBundlingPUSCH = null,
+    pub const Harq_ACK_SpatialBundlingPUCCHEnum = enum(i64) { true = 0, };
+    pub const Harq_ACK_SpatialBundlingPUSCHEnum = enum(i64) { true = 0, };
+    pub const Pdsch_HARQ_ACK_CodebookEnum = enum(i64) { semi_static = 0, dynamic = 1, };
+    pub const XScaleEnum = enum(i64) { db0 = 0, db6 = 1, spare2 = 2, spare1 = 3, };
+    pub const Harq_ACK_SpatialBundlingPUCCH_secondaryPUCCHgroup_r16Enum = enum(i64) { enabled = 0, disabled = 1, };
+    pub const Harq_ACK_SpatialBundlingPUSCH_secondaryPUCCHgroup_r16Enum = enum(i64) { enabled = 0, disabled = 1, };
+    pub const Pdsch_HARQ_ACK_Codebook_secondaryPUCCHgroup_r16Enum = enum(i64) { semi_static = 0, dynamic = 1, };
+    pub const Nrdc_PCmode_FR1_r16Enum = enum(i64) { semi_static_mode1 = 0, semi_static_mode2 = 1, dynamic = 2, };
+    pub const Nrdc_PCmode_FR2_r16Enum = enum(i64) { semi_static_mode1 = 0, semi_static_mode2 = 1, dynamic = 2, };
+    pub const Pdsch_HARQ_ACK_Codebook_r16Enum = enum(i64) { enhanced_dynamic = 0, };
+    pub const Nfi_TotalDAI_Included_r16Enum = enum(i64) { true = 0, };
+    pub const Ul_TotalDAI_Included_r16Enum = enum(i64) { true = 0, };
+    pub const Pdsch_HARQ_ACK_OneShotFeedback_r16Enum = enum(i64) { true = 0, };
+    pub const Pdsch_HARQ_ACK_OneShotFeedbackNDI_r16Enum = enum(i64) { true = 0, };
+    pub const Pdsch_HARQ_ACK_OneShotFeedbackCBG_r16Enum = enum(i64) { true = 0, };
+    pub const DownlinkAssignmentIndexDCI_0_2_r16Enum = enum(i64) { enabled = 0, };
+    pub const DownlinkAssignmentIndexDCI_1_2_r16Enum = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+    pub const AckNackFeedbackMode_r16Enum = enum(i64) { joint = 0, separate = 1, };
+    pub const BdFactorR_r16Enum = enum(i64) { n1 = 0, };
+    pub const Pdsch_HARQ_ACK_EnhType3DCI_FieldSecondaryPUCCHgroup_r17Enum = enum(i64) { enabled = 0, };
+    pub const Pdsch_HARQ_ACK_EnhType3DCI_Field_r17Enum = enum(i64) { enabled = 0, };
+    pub const Pdsch_HARQ_ACK_Retx_r17Enum = enum(i64) { enabled = 0, };
+    pub const Pdsch_HARQ_ACK_RetxSecondaryPUCCHgroup_r17Enum = enum(i64) { enabled = 0, };
+    pub const Pucch_sSCellDyn_r17Enum = enum(i64) { enabled = 0, };
+    pub const Pucch_sSCellDynSecondaryPUCCHgroup_r17Enum = enum(i64) { enabled = 0, };
+    pub const Uci_MuxWithDiffPrio_r17Enum = enum(i64) { enabled = 0, };
+    pub const Uci_MuxWithDiffPrioSecondaryPUCCHgroup_r17Enum = enum(i64) { enabled = 0, };
+    pub const SimultaneousPUCCH_PUSCH_r17Enum = enum(i64) { enabled = 0, };
+    pub const SimultaneousPUCCH_PUSCH_SecondaryPUCCHgroup_r17Enum = enum(i64) { enabled = 0, };
+    pub const PrioLowDG_HighCG_r17Enum = enum(i64) { enabled = 0, };
+    pub const PrioHighDG_LowCG_r17Enum = enum(i64) { enabled = 0, };
+    pub const TwoQCLTypeDforPDCCHRepetition_r17Enum = enum(i64) { enabled = 0, };
+    pub const SimultaneousSR_PUSCH_diffPUCCH_Groups_r17Enum = enum(i64) { enabled = 0, };
+    harq_ack_spatial_bundling_pucch: ?PhysicalCellGroupConfig.Harq_ACK_SpatialBundlingPUCCHEnum = null,
+    harq_ack_spatial_bundling_pusch: ?PhysicalCellGroupConfig.Harq_ACK_SpatialBundlingPUSCHEnum = null,
     p_nr_fr1: ?root.P_Max = null,
-    pdsch_harq_ack_codebook: PhysicalCellGroupConfig_Pdsch_HARQ_ACK_Codebook = @as(PhysicalCellGroupConfig_Pdsch_HARQ_ACK_Codebook, .semi_static),
+    pdsch_harq_ack_codebook: PhysicalCellGroupConfig.Pdsch_HARQ_ACK_CodebookEnum = .semi_static,
     tpc_srs_rnti: ?root.RNTI_Value = null,
     tpc_pucch_rnti: ?root.RNTI_Value = null,
     tpc_pusch_rnti: ?root.RNTI_Value = null,
@@ -52,54 +51,54 @@ pub const PhysicalCellGroupConfig = struct {
     cs_rnti: ?root.SetupRelease = null,
     mcs_c_rnti: ?root.RNTI_Value = null,
     p_ue_fr1: ?root.P_Max = null,
-    x_scale: ?PhysicalCellGroupConfig_XScale = null,
+    x_scale: ?PhysicalCellGroupConfig.XScaleEnum = null,
     pdcch_blind_detection: ?root.SetupRelease = null,
     dcp_config_r16: ?root.SetupRelease = null,
-    harq_ack_spatial_bundling_pucch_secondary_pucc_hgroup_r16: ?PhysicalCellGroupConfig_Harq_ACK_SpatialBundlingPUCCH_secondaryPUCCHgroup_r16 = null,
-    harq_ack_spatial_bundling_pusch_secondary_pucc_hgroup_r16: ?PhysicalCellGroupConfig_Harq_ACK_SpatialBundlingPUSCH_secondaryPUCCHgroup_r16 = null,
-    pdsch_harq_ack_codebook_secondary_pucc_hgroup_r16: ?PhysicalCellGroupConfig_Pdsch_HARQ_ACK_Codebook_secondaryPUCCHgroup_r16 = null,
+    harq_ack_spatial_bundling_pucch_secondary_pucc_hgroup_r16: ?PhysicalCellGroupConfig.Harq_ACK_SpatialBundlingPUCCH_secondaryPUCCHgroup_r16Enum = null,
+    harq_ack_spatial_bundling_pusch_secondary_pucc_hgroup_r16: ?PhysicalCellGroupConfig.Harq_ACK_SpatialBundlingPUSCH_secondaryPUCCHgroup_r16Enum = null,
+    pdsch_harq_ack_codebook_secondary_pucc_hgroup_r16: ?PhysicalCellGroupConfig.Pdsch_HARQ_ACK_Codebook_secondaryPUCCHgroup_r16Enum = null,
     p_nr_fr2_r16: ?root.P_Max = null,
     p_ue_fr2_r16: ?root.P_Max = null,
-    nrdc_p_cmode_fr1_r16: ?PhysicalCellGroupConfig_Nrdc_PCmode_FR1_r16 = null,
-    nrdc_p_cmode_fr2_r16: ?PhysicalCellGroupConfig_Nrdc_PCmode_FR2_r16 = null,
-    pdsch_harq_ack_codebook_r16: ?PhysicalCellGroupConfig_Pdsch_HARQ_ACK_Codebook_r16 = null,
-    nfi_total_dai_included_r16: ?PhysicalCellGroupConfig_Nfi_TotalDAI_Included_r16 = null,
-    ul_total_dai_included_r16: ?PhysicalCellGroupConfig_Ul_TotalDAI_Included_r16 = null,
-    pdsch_harq_ack_one_shot_feedback_r16: ?PhysicalCellGroupConfig_Pdsch_HARQ_ACK_OneShotFeedback_r16 = null,
-    pdsch_harq_ack_one_shot_feedback_ndi_r16: ?PhysicalCellGroupConfig_Pdsch_HARQ_ACK_OneShotFeedbackNDI_r16 = null,
-    pdsch_harq_ack_one_shot_feedback_cbg_r16: ?PhysicalCellGroupConfig_Pdsch_HARQ_ACK_OneShotFeedbackCBG_r16 = null,
-    downlink_assignment_index_dci_0_2_r16: ?PhysicalCellGroupConfig_DownlinkAssignmentIndexDCI_0_2_r16 = null,
-    downlink_assignment_index_dci_1_2_r16: ?PhysicalCellGroupConfig_DownlinkAssignmentIndexDCI_1_2_r16 = null,
+    nrdc_p_cmode_fr1_r16: ?PhysicalCellGroupConfig.Nrdc_PCmode_FR1_r16Enum = null,
+    nrdc_p_cmode_fr2_r16: ?PhysicalCellGroupConfig.Nrdc_PCmode_FR2_r16Enum = null,
+    pdsch_harq_ack_codebook_r16: ?PhysicalCellGroupConfig.Pdsch_HARQ_ACK_Codebook_r16Enum = null,
+    nfi_total_dai_included_r16: ?PhysicalCellGroupConfig.Nfi_TotalDAI_Included_r16Enum = null,
+    ul_total_dai_included_r16: ?PhysicalCellGroupConfig.Ul_TotalDAI_Included_r16Enum = null,
+    pdsch_harq_ack_one_shot_feedback_r16: ?PhysicalCellGroupConfig.Pdsch_HARQ_ACK_OneShotFeedback_r16Enum = null,
+    pdsch_harq_ack_one_shot_feedback_ndi_r16: ?PhysicalCellGroupConfig.Pdsch_HARQ_ACK_OneShotFeedbackNDI_r16Enum = null,
+    pdsch_harq_ack_one_shot_feedback_cbg_r16: ?PhysicalCellGroupConfig.Pdsch_HARQ_ACK_OneShotFeedbackCBG_r16Enum = null,
+    downlink_assignment_index_dci_0_2_r16: ?PhysicalCellGroupConfig.DownlinkAssignmentIndexDCI_0_2_r16Enum = null,
+    downlink_assignment_index_dci_1_2_r16: ?PhysicalCellGroupConfig.DownlinkAssignmentIndexDCI_1_2_r16Enum = null,
     pdsch_harq_ack_codebook_list_r16: ?root.SetupRelease = null,
-    ack_nack_feedback_mode_r16: ?PhysicalCellGroupConfig_AckNackFeedbackMode_r16 = null,
+    ack_nack_feedback_mode_r16: ?PhysicalCellGroupConfig.AckNackFeedbackMode_r16Enum = null,
     pdcch_blind_detection_ca_comb_indicator_r16: ?root.SetupRelease = null,
     pdcch_blind_detection2_r16: ?root.SetupRelease = null,
     pdcch_blind_detection3_r16: ?root.SetupRelease = null,
-    bd_factor_r_r16: ?PhysicalCellGroupConfig_BdFactorR_r16 = null,
+    bd_factor_r_r16: ?PhysicalCellGroupConfig.BdFactorR_r16Enum = null,
     pdsch_harq_ack_enh_type3_to_add_mod_list_r17: ?[]root.PDSCH_HARQ_ACK_EnhType3_r17 = null,
     pdsch_harq_ack_enh_type3_to_release_list_r17: ?[]root.PDSCH_HARQ_ACK_EnhType3Index_r17 = null,
     pdsch_harq_ack_enh_type3_secondary_to_add_mod_list_r17: ?[]root.PDSCH_HARQ_ACK_EnhType3_r17 = null,
     pdsch_harq_ack_enh_type3_secondary_to_release_list_r17: ?[]root.PDSCH_HARQ_ACK_EnhType3Index_r17 = null,
-    pdsch_harq_ack_enh_type3_dci_field_secondary_pucc_hgroup_r17: ?PhysicalCellGroupConfig_Pdsch_HARQ_ACK_EnhType3DCI_FieldSecondaryPUCCHgroup_r17 = null,
-    pdsch_harq_ack_enh_type3_dci_field_r17: ?PhysicalCellGroupConfig_Pdsch_HARQ_ACK_EnhType3DCI_Field_r17 = null,
-    pdsch_harq_ack_retx_r17: ?PhysicalCellGroupConfig_Pdsch_HARQ_ACK_Retx_r17 = null,
-    pdsch_harq_ack_retx_secondary_pucc_hgroup_r17: ?PhysicalCellGroupConfig_Pdsch_HARQ_ACK_RetxSecondaryPUCCHgroup_r17 = null,
+    pdsch_harq_ack_enh_type3_dci_field_secondary_pucc_hgroup_r17: ?PhysicalCellGroupConfig.Pdsch_HARQ_ACK_EnhType3DCI_FieldSecondaryPUCCHgroup_r17Enum = null,
+    pdsch_harq_ack_enh_type3_dci_field_r17: ?PhysicalCellGroupConfig.Pdsch_HARQ_ACK_EnhType3DCI_Field_r17Enum = null,
+    pdsch_harq_ack_retx_r17: ?PhysicalCellGroupConfig.Pdsch_HARQ_ACK_Retx_r17Enum = null,
+    pdsch_harq_ack_retx_secondary_pucc_hgroup_r17: ?PhysicalCellGroupConfig.Pdsch_HARQ_ACK_RetxSecondaryPUCCHgroup_r17Enum = null,
     pucch_s_s_cell_r17: ?root.SCellIndex = null,
     pucch_s_s_cell_secondary_pucc_hgroup_r17: ?root.SCellIndex = null,
-    pucch_s_s_cell_dyn_r17: ?PhysicalCellGroupConfig_Pucch_sSCellDyn_r17 = null,
-    pucch_s_s_cell_dyn_secondary_pucc_hgroup_r17: ?PhysicalCellGroupConfig_Pucch_sSCellDynSecondaryPUCCHgroup_r17 = null,
+    pucch_s_s_cell_dyn_r17: ?PhysicalCellGroupConfig.Pucch_sSCellDyn_r17Enum = null,
+    pucch_s_s_cell_dyn_secondary_pucc_hgroup_r17: ?PhysicalCellGroupConfig.Pucch_sSCellDynSecondaryPUCCHgroup_r17Enum = null,
     pucch_s_s_cell_pattern_r17: ?[]i64 = null,
     pucch_s_s_cell_pattern_secondary_pucc_hgroup_r17: ?[]i64 = null,
-    uci_mux_with_diff_prio_r17: ?PhysicalCellGroupConfig_Uci_MuxWithDiffPrio_r17 = null,
-    uci_mux_with_diff_prio_secondary_pucc_hgroup_r17: ?PhysicalCellGroupConfig_Uci_MuxWithDiffPrioSecondaryPUCCHgroup_r17 = null,
-    simultaneous_pucch_pusch_r17: ?PhysicalCellGroupConfig_SimultaneousPUCCH_PUSCH_r17 = null,
-    simultaneous_pucch_pusch_secondary_pucc_hgroup_r17: ?PhysicalCellGroupConfig_SimultaneousPUCCH_PUSCH_SecondaryPUCCHgroup_r17 = null,
-    prio_low_dg_high_cg_r17: ?PhysicalCellGroupConfig_PrioLowDG_HighCG_r17 = null,
-    prio_high_dg_low_cg_r17: ?PhysicalCellGroupConfig_PrioHighDG_LowCG_r17 = null,
-    two_qcl_type_dfor_pdcch_repetition_r17: ?PhysicalCellGroupConfig_TwoQCLTypeDforPDCCHRepetition_r17 = null,
+    uci_mux_with_diff_prio_r17: ?PhysicalCellGroupConfig.Uci_MuxWithDiffPrio_r17Enum = null,
+    uci_mux_with_diff_prio_secondary_pucc_hgroup_r17: ?PhysicalCellGroupConfig.Uci_MuxWithDiffPrioSecondaryPUCCHgroup_r17Enum = null,
+    simultaneous_pucch_pusch_r17: ?PhysicalCellGroupConfig.SimultaneousPUCCH_PUSCH_r17Enum = null,
+    simultaneous_pucch_pusch_secondary_pucc_hgroup_r17: ?PhysicalCellGroupConfig.SimultaneousPUCCH_PUSCH_SecondaryPUCCHgroup_r17Enum = null,
+    prio_low_dg_high_cg_r17: ?PhysicalCellGroupConfig.PrioLowDG_HighCG_r17Enum = null,
+    prio_high_dg_low_cg_r17: ?PhysicalCellGroupConfig.PrioHighDG_LowCG_r17Enum = null,
+    two_qcl_type_dfor_pdcch_repetition_r17: ?PhysicalCellGroupConfig.TwoQCLTypeDforPDCCHRepetition_r17Enum = null,
     multicast_config_r17: ?root.SetupRelease = null,
     pdcch_blind_detection_ca_comb_indicator_r17: ?root.SetupRelease = null,
-    simultaneous_sr_pusch_diff_pucch_groups_r17: ?PhysicalCellGroupConfig_SimultaneousSR_PUSCH_diffPUCCH_Groups_r17 = null,
+    simultaneous_sr_pusch_diff_pucch_groups_r17: ?PhysicalCellGroupConfig.SimultaneousSR_PUSCH_diffPUCCH_Groups_r17Enum = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
@@ -129,10 +128,18 @@ pub const PhysicalCellGroupConfig = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -203,7 +210,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
     if (v.harq_ack_spatial_bundling_pucch != null) {
         b.setPath("PhysicalCellGroupConfig.harq-ACK-SpatialBundlingPUCCH");
         if (v.harq_ack_spatial_bundling_pucch) |*val| {
-            runtime.ignore(val);
             const _enum_int_421: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_421, 1);
         }
@@ -211,7 +217,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
     if (v.harq_ack_spatial_bundling_pusch != null) {
         b.setPath("PhysicalCellGroupConfig.harq-ACK-SpatialBundlingPUSCH");
         if (v.harq_ack_spatial_bundling_pusch) |*val| {
-            runtime.ignore(val);
             const _enum_int_422: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_422, 1);
         }
@@ -219,7 +224,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
     if (v.p_nr_fr1 != null) {
         b.setPath("PhysicalCellGroupConfig.p-NR-FR1");
         if (v.p_nr_fr1) |*val| {
-            runtime.ignore(val);
             try internal.encode_P_Max(b, &val.*);
         }
     }
@@ -229,35 +233,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
     if (v.tpc_srs_rnti != null) {
         b.setPath("PhysicalCellGroupConfig.tpc-SRS-RNTI");
         if (v.tpc_srs_rnti) |*val| {
-            runtime.ignore(val);
             try internal.encode_RNTI_Value(b, &val.*);
         }
     }
     if (v.tpc_pucch_rnti != null) {
         b.setPath("PhysicalCellGroupConfig.tpc-PUCCH-RNTI");
         if (v.tpc_pucch_rnti) |*val| {
-            runtime.ignore(val);
             try internal.encode_RNTI_Value(b, &val.*);
         }
     }
     if (v.tpc_pusch_rnti != null) {
         b.setPath("PhysicalCellGroupConfig.tpc-PUSCH-RNTI");
         if (v.tpc_pusch_rnti) |*val| {
-            runtime.ignore(val);
             try internal.encode_RNTI_Value(b, &val.*);
         }
     }
     if (v.sp_csi_rnti != null) {
         b.setPath("PhysicalCellGroupConfig.sp-CSI-RNTI");
         if (v.sp_csi_rnti) |*val| {
-            runtime.ignore(val);
             try internal.encode_RNTI_Value(b, &val.*);
         }
     }
     if (v.cs_rnti != null) {
         b.setPath("PhysicalCellGroupConfig.cs-RNTI");
         if (v.cs_rnti) |*val| {
-            runtime.ignore(val);
             try internal.encode_SetupRelease(b, &val.*);
         }
     }
@@ -265,7 +264,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
         var ext_count: usize = 6;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
         const ext_payloads = b.allocator.alloc(?[]u8, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_payloads);
         const ext_owned = b.allocator.alloc(bool, ext_count) catch return b.fail(error.OutOfMemory);
+        defer b.allocator.free(ext_owned);
         @memset(ext_payloads, null);
         @memset(ext_owned, false);
         defer {
@@ -273,8 +274,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             while (_k < ext_count) : (_k += 1) {
                 if (ext_owned[_k]) { if (ext_payloads[_k]) |data| b.allocator.free(data); }
             }
-            b.allocator.free(ext_owned);
-            b.allocator.free(ext_payloads);
         }
         var _u: usize = 0; while (_u < @min(v.unknown_extension_payloads.len, ext_count)) : (_u += 1) {
             if (v.unknown_extension_payloads[_u]) |data| ext_payloads[_u] = data;
@@ -288,14 +287,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.mcs_c_rnti != null) {
                 group_payload_0.setPath("PhysicalCellGroupConfig.mcs-C-RNTI");
                 if (v.mcs_c_rnti) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_RNTI_Value(group_payload_0, &val.*);
                 }
             }
             if (v.p_ue_fr1 != null) {
                 group_payload_0.setPath("PhysicalCellGroupConfig.p-UE-FR1");
                 if (v.p_ue_fr1) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_P_Max(group_payload_0, &val.*);
                 }
             }
@@ -316,7 +313,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.x_scale != null) {
                 group_payload_1.setPath("PhysicalCellGroupConfig.xScale");
                 if (v.x_scale) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_424: i64 = @intFromEnum(val.*);
                     try group_payload_1.encodeEnumerated(_enum_int_424, 4);
                 }
@@ -338,7 +334,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pdcch_blind_detection != null) {
                 group_payload_2.setPath("PhysicalCellGroupConfig.pdcch-BlindDetection");
                 if (v.pdcch_blind_detection) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_2, &val.*);
                 }
             }
@@ -380,14 +375,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.dcp_config_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.dcp-Config-r16");
                 if (v.dcp_config_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_3, &val.*);
                 }
             }
             if (v.harq_ack_spatial_bundling_pucch_secondary_pucc_hgroup_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.harq-ACK-SpatialBundlingPUCCH-secondaryPUCCHgroup-r16");
                 if (v.harq_ack_spatial_bundling_pucch_secondary_pucc_hgroup_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_425: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_425, 2);
                 }
@@ -395,7 +388,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.harq_ack_spatial_bundling_pusch_secondary_pucc_hgroup_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.harq-ACK-SpatialBundlingPUSCH-secondaryPUCCHgroup-r16");
                 if (v.harq_ack_spatial_bundling_pusch_secondary_pucc_hgroup_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_426: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_426, 2);
                 }
@@ -403,7 +395,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pdsch_harq_ack_codebook_secondary_pucc_hgroup_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-Codebook-secondaryPUCCHgroup-r16");
                 if (v.pdsch_harq_ack_codebook_secondary_pucc_hgroup_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_427: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_427, 2);
                 }
@@ -411,21 +402,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.p_nr_fr2_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.p-NR-FR2-r16");
                 if (v.p_nr_fr2_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_P_Max(group_payload_3, &val.*);
                 }
             }
             if (v.p_ue_fr2_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.p-UE-FR2-r16");
                 if (v.p_ue_fr2_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_P_Max(group_payload_3, &val.*);
                 }
             }
             if (v.nrdc_p_cmode_fr1_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.nrdc-PCmode-FR1-r16");
                 if (v.nrdc_p_cmode_fr1_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_428: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_428, 3);
                 }
@@ -433,7 +421,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.nrdc_p_cmode_fr2_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.nrdc-PCmode-FR2-r16");
                 if (v.nrdc_p_cmode_fr2_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_429: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_429, 3);
                 }
@@ -441,7 +428,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pdsch_harq_ack_codebook_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-Codebook-r16");
                 if (v.pdsch_harq_ack_codebook_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_430: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_430, 1);
                 }
@@ -449,7 +435,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.nfi_total_dai_included_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.nfi-TotalDAI-Included-r16");
                 if (v.nfi_total_dai_included_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_431: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_431, 1);
                 }
@@ -457,7 +442,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.ul_total_dai_included_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.ul-TotalDAI-Included-r16");
                 if (v.ul_total_dai_included_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_432: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_432, 1);
                 }
@@ -465,7 +449,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pdsch_harq_ack_one_shot_feedback_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-OneShotFeedback-r16");
                 if (v.pdsch_harq_ack_one_shot_feedback_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_433: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_433, 1);
                 }
@@ -473,7 +456,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pdsch_harq_ack_one_shot_feedback_ndi_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-OneShotFeedbackNDI-r16");
                 if (v.pdsch_harq_ack_one_shot_feedback_ndi_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_434: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_434, 1);
                 }
@@ -481,7 +463,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pdsch_harq_ack_one_shot_feedback_cbg_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-OneShotFeedbackCBG-r16");
                 if (v.pdsch_harq_ack_one_shot_feedback_cbg_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_435: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_435, 1);
                 }
@@ -489,7 +470,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.downlink_assignment_index_dci_0_2_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.downlinkAssignmentIndexDCI-0-2-r16");
                 if (v.downlink_assignment_index_dci_0_2_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_436: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_436, 1);
                 }
@@ -497,7 +477,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.downlink_assignment_index_dci_1_2_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.downlinkAssignmentIndexDCI-1-2-r16");
                 if (v.downlink_assignment_index_dci_1_2_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_437: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_437, 3);
                 }
@@ -505,14 +484,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pdsch_harq_ack_codebook_list_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-CodebookList-r16");
                 if (v.pdsch_harq_ack_codebook_list_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_3, &val.*);
                 }
             }
             if (v.ack_nack_feedback_mode_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.ackNackFeedbackMode-r16");
                 if (v.ack_nack_feedback_mode_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_438: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_438, 2);
                 }
@@ -520,28 +497,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pdcch_blind_detection_ca_comb_indicator_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.pdcch-BlindDetectionCA-CombIndicator-r16");
                 if (v.pdcch_blind_detection_ca_comb_indicator_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_3, &val.*);
                 }
             }
             if (v.pdcch_blind_detection2_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.pdcch-BlindDetection2-r16");
                 if (v.pdcch_blind_detection2_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_3, &val.*);
                 }
             }
             if (v.pdcch_blind_detection3_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.pdcch-BlindDetection3-r16");
                 if (v.pdcch_blind_detection3_r16) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_3, &val.*);
                 }
             }
             if (v.bd_factor_r_r16 != null) {
                 group_payload_3.setPath("PhysicalCellGroupConfig.bdFactorR-r16");
                 if (v.bd_factor_r_r16) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_439: i64 = @intFromEnum(val.*);
                     try group_payload_3.encodeEnumerated(_enum_int_439, 1);
                 }
@@ -585,35 +558,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pdsch_harq_ack_enh_type3_to_add_mod_list_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-EnhType3ToAddModList-r17");
                 if (v.pdsch_harq_ack_enh_type3_to_add_mod_list_r17) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_4, root.PDSCH_HARQ_ACK_EnhType3_r17, val.*, 1, 8, false, internal.encode_PDSCH_HARQ_ACK_EnhType3_r17);
                 }
             }
             if (v.pdsch_harq_ack_enh_type3_to_release_list_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-EnhType3ToReleaseList-r17");
                 if (v.pdsch_harq_ack_enh_type3_to_release_list_r17) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_4, root.PDSCH_HARQ_ACK_EnhType3Index_r17, val.*, 1, 8, false, internal.encode_PDSCH_HARQ_ACK_EnhType3Index_r17);
                 }
             }
             if (v.pdsch_harq_ack_enh_type3_secondary_to_add_mod_list_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-EnhType3SecondaryToAddModList-r17");
                 if (v.pdsch_harq_ack_enh_type3_secondary_to_add_mod_list_r17) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_4, root.PDSCH_HARQ_ACK_EnhType3_r17, val.*, 1, 8, false, internal.encode_PDSCH_HARQ_ACK_EnhType3_r17);
                 }
             }
             if (v.pdsch_harq_ack_enh_type3_secondary_to_release_list_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-EnhType3SecondaryToReleaseList-r17");
                 if (v.pdsch_harq_ack_enh_type3_secondary_to_release_list_r17) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_4, root.PDSCH_HARQ_ACK_EnhType3Index_r17, val.*, 1, 8, false, internal.encode_PDSCH_HARQ_ACK_EnhType3Index_r17);
                 }
             }
             if (v.pdsch_harq_ack_enh_type3_dci_field_secondary_pucc_hgroup_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-EnhType3DCI-FieldSecondaryPUCCHgroup-r17");
                 if (v.pdsch_harq_ack_enh_type3_dci_field_secondary_pucc_hgroup_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_440: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_440, 1);
                 }
@@ -621,7 +589,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pdsch_harq_ack_enh_type3_dci_field_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-EnhType3DCI-Field-r17");
                 if (v.pdsch_harq_ack_enh_type3_dci_field_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_441: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_441, 1);
                 }
@@ -629,7 +596,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pdsch_harq_ack_retx_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-Retx-r17");
                 if (v.pdsch_harq_ack_retx_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_442: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_442, 1);
                 }
@@ -637,7 +603,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pdsch_harq_ack_retx_secondary_pucc_hgroup_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pdsch-HARQ-ACK-RetxSecondaryPUCCHgroup-r17");
                 if (v.pdsch_harq_ack_retx_secondary_pucc_hgroup_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_443: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_443, 1);
                 }
@@ -645,21 +610,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pucch_s_s_cell_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pucch-sSCell-r17");
                 if (v.pucch_s_s_cell_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SCellIndex(group_payload_4, &val.*);
                 }
             }
             if (v.pucch_s_s_cell_secondary_pucc_hgroup_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pucch-sSCellSecondaryPUCCHgroup-r17");
                 if (v.pucch_s_s_cell_secondary_pucc_hgroup_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SCellIndex(group_payload_4, &val.*);
                 }
             }
             if (v.pucch_s_s_cell_dyn_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pucch-sSCellDyn-r17");
                 if (v.pucch_s_s_cell_dyn_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_444: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_444, 1);
                 }
@@ -667,7 +629,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pucch_s_s_cell_dyn_secondary_pucc_hgroup_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pucch-sSCellDynSecondaryPUCCHgroup-r17");
                 if (v.pucch_s_s_cell_dyn_secondary_pucc_hgroup_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_445: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_445, 1);
                 }
@@ -675,10 +636,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pucch_s_s_cell_pattern_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pucch-sSCellPattern-r17");
                 if (v.pucch_s_s_cell_pattern_r17) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_4, i64, val.*, 1, root.maxNrofSlots, false, struct {
                         fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                            try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 1);
+                            try enc.encodeConstrainedInt(item_val.*, 0, 1);
                         }
                     }.item);
                 }
@@ -686,10 +646,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.pucch_s_s_cell_pattern_secondary_pucc_hgroup_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pucch-sSCellPatternSecondaryPUCCHgroup-r17");
                 if (v.pucch_s_s_cell_pattern_secondary_pucc_hgroup_r17) |*val| {
-                    runtime.ignore(val);
                     try runtime.encodeList(group_payload_4, i64, val.*, 1, root.maxNrofSlots, false, struct {
                         fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-                            try enc.encodeConstrainedInt(@as(i64, item_val.*), 0, 1);
+                            try enc.encodeConstrainedInt(item_val.*, 0, 1);
                         }
                     }.item);
                 }
@@ -697,7 +656,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.uci_mux_with_diff_prio_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.uci-MuxWithDiffPrio-r17");
                 if (v.uci_mux_with_diff_prio_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_446: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_446, 1);
                 }
@@ -705,7 +663,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.uci_mux_with_diff_prio_secondary_pucc_hgroup_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.uci-MuxWithDiffPrioSecondaryPUCCHgroup-r17");
                 if (v.uci_mux_with_diff_prio_secondary_pucc_hgroup_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_447: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_447, 1);
                 }
@@ -713,7 +670,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.simultaneous_pucch_pusch_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.simultaneousPUCCH-PUSCH-r17");
                 if (v.simultaneous_pucch_pusch_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_448: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_448, 1);
                 }
@@ -721,7 +677,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.simultaneous_pucch_pusch_secondary_pucc_hgroup_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.simultaneousPUCCH-PUSCH-SecondaryPUCCHgroup-r17");
                 if (v.simultaneous_pucch_pusch_secondary_pucc_hgroup_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_449: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_449, 1);
                 }
@@ -729,7 +684,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.prio_low_dg_high_cg_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.prioLowDG-HighCG-r17");
                 if (v.prio_low_dg_high_cg_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_450: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_450, 1);
                 }
@@ -737,7 +691,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.prio_high_dg_low_cg_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.prioHighDG-LowCG-r17");
                 if (v.prio_high_dg_low_cg_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_451: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_451, 1);
                 }
@@ -745,7 +698,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.two_qcl_type_dfor_pdcch_repetition_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.twoQCLTypeDforPDCCHRepetition-r17");
                 if (v.two_qcl_type_dfor_pdcch_repetition_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_452: i64 = @intFromEnum(val.*);
                     try group_payload_4.encodeEnumerated(_enum_int_452, 1);
                 }
@@ -753,14 +705,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.multicast_config_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.multicastConfig-r17");
                 if (v.multicast_config_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_4, &val.*);
                 }
             }
             if (v.pdcch_blind_detection_ca_comb_indicator_r17 != null) {
                 group_payload_4.setPath("PhysicalCellGroupConfig.pdcch-BlindDetectionCA-CombIndicator-r17");
                 if (v.pdcch_blind_detection_ca_comb_indicator_r17) |*val| {
-                    runtime.ignore(val);
                     try internal.encode_SetupRelease(group_payload_4, &val.*);
                 }
             }
@@ -781,7 +731,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalCellGroupConfig) runtim
             if (v.simultaneous_sr_pusch_diff_pucch_groups_r17 != null) {
                 group_payload_5.setPath("PhysicalCellGroupConfig.simultaneousSR-PUSCH-diffPUCCH-Groups-r17");
                 if (v.simultaneous_sr_pusch_diff_pucch_groups_r17) |*val| {
-                    runtime.ignore(val);
                     const _enum_int_453: i64 = @intFromEnum(val.*);
                     try group_payload_5.encodeEnumerated(_enum_int_453, 1);
                 }
@@ -928,7 +877,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalCellGroupConfig {
         const ext_count: usize = @intCast(ext_count_i);
         const alloc_count = b.allocSlice(?[]u8, ext_count) catch |e| return b.fail(e);
         v.unknown_extension_payloads = alloc_count;
-        var _zi: usize = 0; while (_zi < ext_count) : (_zi += 1) { alloc_count[_zi] = null; }
+        @memset(alloc_count, null);
         const ext_present = b.allocSlice(bool, ext_count) catch |e| return b.fail(e);
         var _i: usize = 0;
         while (_i < ext_count) : (_i += 1) {
@@ -1229,9 +1178,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalCellGroupConfig {
                     }
                     if (p_12) {
                         payload.setPath("PhysicalCellGroupConfig.pucch-sSCellPattern-r17");
-                        v.pucch_s_s_cell_pattern_r17 =  try runtime.decodeList(payload, i64, 1, root.maxNrofSlots, false, struct {
+                        v.pucch_s_s_cell_pattern_r17 = try runtime.decodeList(payload, i64, 1, root.maxNrofSlots, false, struct {
                             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                                return try dec.decodeConstrainedInt(0, 1);
+                                return dec.decodeConstrainedInt(0, 1);
                             }
                         }.item);
                     } else {
@@ -1239,9 +1188,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalCellGroupConfig {
                     }
                     if (p_13) {
                         payload.setPath("PhysicalCellGroupConfig.pucch-sSCellPatternSecondaryPUCCHgroup-r17");
-                        v.pucch_s_s_cell_pattern_secondary_pucc_hgroup_r17 =  try runtime.decodeList(payload, i64, 1, root.maxNrofSlots, false, struct {
+                        v.pucch_s_s_cell_pattern_secondary_pucc_hgroup_r17 = try runtime.decodeList(payload, i64, 1, root.maxNrofSlots, false, struct {
                             fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-                                return try dec.decodeConstrainedInt(0, 1);
+                                return dec.decodeConstrainedInt(0, 1);
                             }
                         }.item);
                     } else {
@@ -1321,5 +1270,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalCellGroupConfig {
 
 pub fn validateImpl(v: *const PhysicalCellGroupConfig) runtime.Error!void {
     _ = v;
-    return;
 }

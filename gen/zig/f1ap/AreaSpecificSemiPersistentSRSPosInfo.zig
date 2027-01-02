@@ -5,11 +5,10 @@ const runtime = @import("zigruntime");
 const root = @import("root.zig");
 const internal = @import("_internal.zig");
 
-pub const AreaSpecificSemiPersistentSRSPosInfo_SRSTransmissionType = enum(i64) { activate = 0, deactivate = 1, _, };
-
 // AreaSpecificSemiPersistentSRSPosInfo is a SEQUENCE type
 pub const AreaSpecificSemiPersistentSRSPosInfo = struct {
-    srs_transmission_type: AreaSpecificSemiPersistentSRSPosInfo_SRSTransmissionType = @as(AreaSpecificSemiPersistentSRSPosInfo_SRSTransmissionType, .activate),
+    pub const SRSTransmissionTypeEnum = enum(i64) { activate = 0, deactivate = 1, _, };
+    srs_transmission_type: AreaSpecificSemiPersistentSRSPosInfo.SRSTransmissionTypeEnum = .activate,
     srs_resource_set_id: root.SRSResourceSetID = 0,
     spatial_relation_info: ?root.SpatialRelationInfo = null,
     spatial_relation_per_srs_resource: ?root.SpatialRelationPerSRSResource = null,
@@ -40,10 +39,18 @@ pub const AreaSpecificSemiPersistentSRSPosInfo = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -68,21 +75,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaSpecificSemiPersistentSRSPo
     if (v.spatial_relation_info != null) {
         b.setPath("AreaSpecificSemiPersistentSRSPosInfo.spatialRelationInfo");
         if (v.spatial_relation_info) |*val| {
-            runtime.ignore(val);
             try internal.encode_SpatialRelationInfo(b, &val.*);
         }
     }
     if (v.spatial_relation_per_srs_resource != null) {
         b.setPath("AreaSpecificSemiPersistentSRSPosInfo.spatialRelationPerSRSResource");
         if (v.spatial_relation_per_srs_resource) |*val| {
-            runtime.ignore(val);
             try internal.encode_SpatialRelationPerSRSResource(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("AreaSpecificSemiPersistentSRSPosInfo.iE-Extensions");
         if (v.ie_extensions) |*val| {
-            runtime.ignore(val);
             try runtime.encodeList(b, root.AreaSpecificSemiPersistentSRSPosInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_AreaSpecificSemiPersistentSRSPosInfo_ExtIEs);
         }
     }
@@ -131,5 +135,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaSpecificSemiPersistentS
 
 pub fn validateImpl(v: *const AreaSpecificSemiPersistentSRSPosInfo) runtime.Error!void {
     _ = v;
-    return;
 }

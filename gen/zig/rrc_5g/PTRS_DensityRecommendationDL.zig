@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // PTRS_DensityRecommendationDL is a SEQUENCE type
 pub const PTRS_DensityRecommendationDL = struct {
@@ -38,10 +37,18 @@ pub const PTRS_DensityRecommendationDL = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -50,15 +57,15 @@ pub const PTRS_DensityRecommendationDL = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PTRS_DensityRecommendationDL) runtime.Error!void {
     b.setPath("PTRS_DensityRecommendationDL");
     b.setPath("PTRS_DensityRecommendationDL.frequencyDensity1");
-    try b.encodeConstrainedInt(@as(i64, v.frequency_density1), 1, 276);
+    try b.encodeConstrainedInt(v.frequency_density1, 1, 276);
     b.setPath("PTRS_DensityRecommendationDL.frequencyDensity2");
-    try b.encodeConstrainedInt(@as(i64, v.frequency_density2), 1, 276);
+    try b.encodeConstrainedInt(v.frequency_density2, 1, 276);
     b.setPath("PTRS_DensityRecommendationDL.timeDensity1");
-    try b.encodeConstrainedInt(@as(i64, v.time_density1), 0, 29);
+    try b.encodeConstrainedInt(v.time_density1, 0, 29);
     b.setPath("PTRS_DensityRecommendationDL.timeDensity2");
-    try b.encodeConstrainedInt(@as(i64, v.time_density2), 0, 29);
+    try b.encodeConstrainedInt(v.time_density2, 0, 29);
     b.setPath("PTRS_DensityRecommendationDL.timeDensity3");
-    try b.encodeConstrainedInt(@as(i64, v.time_density3), 0, 29);
+    try b.encodeConstrainedInt(v.time_density3, 0, 29);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PTRS_DensityRecommendationDL {
@@ -82,5 +89,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PTRS_DensityRecommendationD
 
 pub fn validateImpl(v: *const PTRS_DensityRecommendationDL) runtime.Error!void {
     _ = v;
-    return;
 }

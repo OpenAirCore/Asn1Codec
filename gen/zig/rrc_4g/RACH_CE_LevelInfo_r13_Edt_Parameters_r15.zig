@@ -3,17 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
-
-pub const RACH_CE_LevelInfo_r13_Edt_Parameters_r15_Edt_TBS_r15 = enum(i64) { b328 = 0, b408 = 1, b504 = 2, b600 = 3, b712 = 4, b808 = 5, b936 = 6, b1000or456 = 7, };
-pub const RACH_CE_LevelInfo_r13_Edt_Parameters_r15_Mac_ContentionResolutionTimer_r15 = enum(i64) { sf240 = 0, sf480 = 1, sf960 = 2, sf1920 = 3, sf3840 = 4, sf5760 = 5, sf7680 = 6, sf10240 = 7, };
 
 // RACH_CE_LevelInfo_r13_Edt_Parameters_r15 is a SEQUENCE type
 pub const RACH_CE_LevelInfo_r13_Edt_Parameters_r15 = struct {
+    pub const Edt_TBS_r15Enum = enum(i64) { b328 = 0, b408 = 1, b504 = 2, b600 = 3, b712 = 4, b808 = 5, b936 = 6, b1000or456 = 7, };
+    pub const Mac_ContentionResolutionTimer_r15Enum = enum(i64) { sf240 = 0, sf480 = 1, sf960 = 2, sf1920 = 3, sf3840 = 4, sf5760 = 5, sf7680 = 6, sf10240 = 7, };
     edt_last_preamble_r15: i64 = 0,
     edt_small_tbs_enabled_r15: bool = false,
-    edt_tbs_r15: RACH_CE_LevelInfo_r13_Edt_Parameters_r15_Edt_TBS_r15 = @as(RACH_CE_LevelInfo_r13_Edt_Parameters_r15_Edt_TBS_r15, .b328),
-    mac_contention_resolution_timer_r15: ?RACH_CE_LevelInfo_r13_Edt_Parameters_r15_Mac_ContentionResolutionTimer_r15 = null,
+    edt_tbs_r15: RACH_CE_LevelInfo_r13_Edt_Parameters_r15.Edt_TBS_r15Enum = .b328,
+    mac_contention_resolution_timer_r15: ?RACH_CE_LevelInfo_r13_Edt_Parameters_r15.Mac_ContentionResolutionTimer_r15Enum = null,
 
     /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
@@ -40,10 +38,18 @@ pub const RACH_CE_LevelInfo_r13_Edt_Parameters_r15 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -53,7 +59,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_CE_LevelInfo_r13_Edt_Param
     b.setPath("RACH_CE_LevelInfo_r13_Edt_Parameters_r15");
     try b.encodeBoolean(v.mac_contention_resolution_timer_r15 != null);
     b.setPath("RACH_CE_LevelInfo_r13_Edt_Parameters_r15.edt-LastPreamble-r15");
-    try b.encodeConstrainedInt(@as(i64, v.edt_last_preamble_r15), 0, 63);
+    try b.encodeConstrainedInt(v.edt_last_preamble_r15, 0, 63);
     b.setPath("RACH_CE_LevelInfo_r13_Edt_Parameters_r15.edt-SmallTBS-Enabled-r15");
     try b.encodeBoolean(v.edt_small_tbs_enabled_r15);
     b.setPath("RACH_CE_LevelInfo_r13_Edt_Parameters_r15.edt-TBS-r15");
@@ -62,7 +68,6 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_CE_LevelInfo_r13_Edt_Param
     if (v.mac_contention_resolution_timer_r15 != null) {
         b.setPath("RACH_CE_LevelInfo_r13_Edt_Parameters_r15.mac-ContentionResolutionTimer-r15");
         if (v.mac_contention_resolution_timer_r15) |*val| {
-            runtime.ignore(val);
             const _enum_int_1735: i64 = @intFromEnum(val.*);
             try b.encodeEnumerated(_enum_int_1735, 8);
         }
@@ -93,5 +98,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_CE_LevelInfo_r13_Edt_P
 
 pub fn validateImpl(v: *const RACH_CE_LevelInfo_r13_Edt_Parameters_r15) runtime.Error!void {
     _ = v;
-    return;
 }

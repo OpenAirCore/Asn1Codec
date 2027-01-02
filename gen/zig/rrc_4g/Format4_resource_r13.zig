@@ -3,7 +3,6 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
-const internal = @import("_internal.zig");
 
 // Format4_resource_r13 is a SEQUENCE type
 pub const Format4_resource_r13 = struct {
@@ -35,10 +34,18 @@ pub const Format4_resource_r13 = struct {
         return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithArena`.
     pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
     /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeWithAllocator(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeWithAllocator(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// Backward-compatible alias for `decodeWithAllocator`.
     pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
         return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
@@ -47,9 +54,9 @@ pub const Format4_resource_r13 = struct {
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Format4_resource_r13) runtime.Error!void {
     b.setPath("Format4_resource_r13");
     b.setPath("Format4_resource_r13.startingPRB-format4-r13");
-    try b.encodeConstrainedInt(@as(i64, v.starting_prb_format4_r13), 0, 109);
+    try b.encodeConstrainedInt(v.starting_prb_format4_r13, 0, 109);
     b.setPath("Format4_resource_r13.numberOfPRB-format4-r13");
-    try b.encodeConstrainedInt(@as(i64, v.number_of_prb_format4_r13), 0, 7);
+    try b.encodeConstrainedInt(v.number_of_prb_format4_r13, 0, 7);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Format4_resource_r13 {
@@ -67,5 +74,4 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Format4_resource_r13 {
 
 pub fn validateImpl(v: *const Format4_resource_r13) runtime.Error!void {
     _ = v;
-    return;
 }
